@@ -141,7 +141,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#sheet button', { hasText:/^Save$/ }).first().click(); await page.waitForTimeout(600);
     const e2 = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); const i=(c.items||[]).find(x=>x.id==='6'); return i ? i.note : null; });
     ok('Edit item: hold "Mango" and drag it first — saved as "Mango, Raspberries"', JSON.stringify(e0)==='["Raspberries","Mango"]' && e1[0]==='Mango' && e2==='Mango, Raspberries', JSON.stringify({ e0, e1, e2 }));
-    ok('a Regular with a note carries .hasnote (both tile kinds), so it follows the list\'s note rules', (rp.match(/noteS\?" hasnote":""/g)||[]).length===2, '');
+    /* SUPERSEDED by v3.24: both Regular kinds are drawn by the one tile (tileHTML), which adds .hasnote when it is given a note;
+       still protects: a Regular passes its note, so it carries .hasnote and follows the list's note rules */
+    const th = src.slice(src.indexOf('function tileHTML('), src.indexOf('function pillHTML('));
+    ok('a Regular with a note carries .hasnote (both tile kinds), so it follows the list\'s note rules', /o\.note\?' hasnote':''/.test(th) && /tileHTML\(\{[^\n]*note:nl/.test(rp) && (rp.match(/return tile\("reg-(in|out)"/g)||[]).length===2, '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

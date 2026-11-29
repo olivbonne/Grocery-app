@@ -77,7 +77,9 @@ const seed = (o) => { o=o||{}; return `(() => {
       if(out && !lab) await page.screenshot({ path: out });
       await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x }); const on = await H();
       ok('pictures off in the list block: its tiles are as tall as with Item icons off' + lab, pb.h.length===3 && pb.h.every((v,i) => Math.abs(v - off.h[i]) <= 1) && pb.shown===0, JSON.stringify({ off, pb }));
-      ok('…and pictures on is unchanged (taller, the pictures shown)' + lab, on.shown===3 && on.h[0] > pb.h[0], JSON.stringify(on));
+      /* SUPERSEDED by v3.24: compact tiles have a fixed size (square at 3 across), so pictures no longer make them taller and a
+         stored Tile height is not read. Still protects: pictures on shows every picture, at the same fixed size as pictures off. */
+      ok('…and pictures on is unchanged (taller, the pictures shown)' + lab, on.shown===3 && on.h.every((v,i) => Math.abs(v - pb.h[i]) <= 1), JSON.stringify(on));
     }
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

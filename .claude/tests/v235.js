@@ -159,7 +159,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 8 the aisle badge ───────────────────────────────────────────── */
     await mk({ store:'dand', items:[it('a1','Bread','fresh')], extra:'localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_sorts", JSON.stringify({shop:"location"}));' });
     const bd = await page.evaluate(()=>{ const b=document.querySelector('#zoomer .paisle'); if(!b) return null; const cs=getComputedStyle(b); return { t:b.textContent, bg:cs.backgroundColor, h:Math.round(b.getBoundingClientRect().height) }; });
-    ok('(8) the aisle number is a paper badge reading "A1"', bd && bd.t==='A1' && bd.bg!=='rgba(0, 0, 0, 0)' && bd.h>=18, JSON.stringify(bd));
+    /* SUPERSEDED by v3.24: the one tile sizes its marks per layout (17px in variable width, docs/tile-spec.md); still protects a paper badge reading "A1" at mark size */
+    ok('(8) the aisle number is a paper badge reading "A1"', bd && bd.t==='A1' && bd.bg!=='rgba(0, 0, 0, 0)' && bd.h>=17, JSON.stringify(bd));
     await shot('aisle');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

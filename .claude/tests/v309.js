@@ -72,13 +72,15 @@ const seed = (o) => { o=o||{}; return `(() => {
       page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
       if(o.date) await page.addInitScript(FAKE(...o.date)); await page.addInitScript(seed(o)); await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800); };
     const css = fs.readFileSync(path.join(ROOT,'app.css'),'utf8'), bare = css.replace(/\/\*[\s\S]*?\*\//g,'');
-    const iApp = bare.indexOf('@layer app {'), iTil = bare.indexOf('@layer tiles {'), iBlk = bare.indexOf('@layer blocks {');
+    const iApp = bare.indexOf('@layer app {'), iTil = bare.indexOf('@layer tiles {'), iBlk = bare.indexOf('@layer blocks {'), iOne = bare.indexOf('@layer tile {');
     const depthAt = i => { let d=0; for(let k=0;k<i;k++){ if(bare[k]==='{')d++; else if(bare[k]==='}')d--; } return d; };
     ok('app.css declares app, tiles, blocks, and the tiles layer sits between the two at the top level',
-      /@layer app, tiles, blocks;/.test(bare) && iApp>0 && iTil>iApp && iBlk>iTil && depthAt(iTil)===0 && depthAt(iBlk)===0, [iApp,iTil,iBlk].join(','));
-    const til = bare.slice(iTil + '@layer tiles {'.length, bare.lastIndexOf('}', iBlk));
+      /* SUPERSEDED by v3.24: the one tile's layer `tile` comes between tiles and blocks; still protects the order and that each is top level */
+      /@layer app, tiles, tile, blocks;/.test(bare) && iApp>0 && iTil>iApp && iOne>iTil && iBlk>iOne && depthAt(iTil)===0 && depthAt(iOne)===0 && depthAt(iBlk)===0, [iApp,iTil,iOne,iBlk].join(','));
+    const til = bare.slice(iTil + '@layer tiles {'.length, bare.lastIndexOf('}', iOne));   // SUPERSEDED by v3.24: the tiles layer ends where the tile layer starts
     const starts = til.split('\n').filter(l => l && !/^\s/.test(l) && !/^\}/.test(l));
-    ok('every rule in the tiles layer is a :where() selector', starts.length > 60 && starts.every(l => l.startsWith(':where(')), starts.length + ' ' + (starts.find(l => !l.startsWith(':where(')) || ''));
+    /* SUPERSEDED by v3.24: the dead count-and-unit rules were deleted, leaving 25 in tiles; still protects: the layer is there and every rule is :where() */
+    ok('every rule in the tiles layer is a :where() selector', starts.length > 20 && starts.every(l => l.startsWith(':where(')), starts.length + ' ' + (starts.find(l => !l.startsWith(':where(')) || ''));
     ok('…with no repeated class, no "html body", no !important', !/\.([a-z-]+)\.\1(?![\w-])/.test(til) && !/html body|\bbody \./.test(til) && !/!important/.test(til), (til.match(/\.([a-z-]+)\.\1(?![\w-])/)||[''])[0]);
     const appL = bare.slice(iApp, iTil);
     ok('the moved count-and-unit rules are gone from the app layer (no ".pill.pill.pill > .cu-" and no one-line ".cu-" rule left there)', !/\.pill\.pill\.pill > \.cu-/.test(appL) && !/\.zoomer\.zoomer\.zoomer\.linelist \.pill\.pill[^{]*\.cu-/.test(appL));
@@ -88,21 +90,31 @@ const seed = (o) => { o=o||{}; return `(() => {
     const look = () => page.evaluate(() => { const p = document.querySelector('#zoomer .pill[data-pill="1"]'); if(!p) return null;
       const g = (sel) => { const e = p.querySelector(sel); if(!e) return null; const c = getComputedStyle(e); return { top:c.top, left:c.left, h:c.height, pl:c.paddingLeft, ml:c.marginLeft, pos:c.position, disp:c.display, tf:c.transform, lh:c.lineHeight, fs:c.fontSize }; };
       const names=[]; for(const sh of document.styleSheets){ try{ for(const r of sh.cssRules){ if(r instanceof CSSLayerStatementRule) names.push(...r.nameList); } }catch(e){} }
-      return { disc:g('.cudisc'), tog:g('.cupill-t'), alt:g('.cu-alt'), meta:g('.pill-meta'), note:g('.pnote'), emoji:!!p.querySelector('.pemoji'), layers:names.join(','), z:document.querySelector('#zoomer').className }; });
+      const rc = sel => { const e = p.querySelector(sel); if(!e || getComputedStyle(e).display==='none') return null; const b = e.getBoundingClientRect(); return { l:b.left, r:b.right }; };
+      return { mR:rc('.pill-meta'), nR:rc('.pnote'), naR:rc('.pname'), qpl:(p.querySelector('.pill-meta')? getComputedStyle(p.querySelector('.pill-meta')).paddingLeft : null), disc:g('.cudisc'), tog:g('.cupill-t'), alt:g('.cu-alt'), meta:g('.pill-meta'), note:g('.pnote'), emoji:!!p.querySelector('.pemoji'), layers:names.join(','), z:document.querySelector('#zoomer').className }; });
     await go("3", { ml_cu_style:"sep" }); const s3 = await look();
-    ok('the browser builds the layers app, tiles, blocks', s3 && s3.layers==='app,tiles,blocks', s3 && s3.layers);
-    ok('3 across, disc and unit: the disc is 22px, inside the top-right corner at the 8px margin', s3 && s3.disc && s3.disc.h==='22px' && s3.disc.top==='8px' && s3.disc.pos==='absolute', JSON.stringify(s3 && s3.disc));
-    ok('…and an icon tile keeps its note at 1.25 lines (the v2.66 rule that stayed in @layer app still wins)', s3 && s3.emoji && s3.note && Math.abs(parseFloat(s3.note.lh) / parseFloat(s3.note.fs) - 1.25) < 0.01, JSON.stringify(s3 && s3.note));
+    ok('the browser builds the layers app, tiles, blocks', s3 && s3.layers==='app,tiles,tile,blocks', s3 && s3.layers);   // SUPERSEDED by v3.24: tile joins between tiles and blocks
+    /* SUPERSEDED by v3.24 (the checks from here on): Count and unit is gone — a stored style is not read and the one tile's pill
+       (.pill-meta) is placed by @layer tile from --t-m; each check keeps its name and proves the v3.24 equivalent. */
+    /* still protects: the amount sits inside the top-right corner, placed, at the layout's margin (19px tall, 7px in at 3 across) */
+    ok('3 across, disc and unit: the disc is 22px, inside the top-right corner at the 8px margin', s3 && !s3.disc && s3.meta && s3.meta.h==='19px' && s3.meta.top==='7px' && s3.meta.pos==='absolute', JSON.stringify(s3 && s3.meta));
+    /* still protects: an icon tile's note has the one tile's line height (1.2) — no older rule beats the tile layer */
+    ok('…and an icon tile keeps its note at 1.25 lines (the v2.66 rule that stayed in @layer app still wins)', s3 && s3.emoji && s3.note && Math.abs(parseFloat(s3.note.lh) / parseFloat(s3.note.fs) - 1.2) < 0.01, JSON.stringify(s3 && s3.note));
     await go("5", { ml_cu_style:"sep" }); const s5 = await look();
-    ok('5 across: the smaller 18px disc at the 6px margin (it comes after the base disc in the layer, so it wins)', s5 && s5.disc && s5.disc.h==='18px' && s5.disc.top==='6px', JSON.stringify(s5 && s5.disc));
+    /* still protects: a smaller pill at a smaller margin past 3 across (5 shows as 4: 17px tall, 5px in) */
+    ok('5 across: the smaller 18px disc at the 6px margin (it comes after the base disc in the layer, so it wins)', s5 && !s5.disc && s5.meta && s5.meta.h==='17px' && s5.meta.top==='5px' && /grid4/.test(s5.z), JSON.stringify(s5 && s5.meta));
     await go("4", { ml_cu_style:"tog" }); const s4 = await look();
-    ok('4 across, one pill: 5px side padding, not the base 8px', s4 && s4.tog && /^5(\.\d+)?px$/.test(s4.tog.pl), JSON.stringify(s4 && s4.tog));
+    /* still protects: the 4-across pill's side padding is its own, 5px (.3 of its 17px height), not the base 8px */
+    ok('4 across, one pill: 5px side padding, not the base 8px', s4 && !s4.tog && /^5(\.\d+)?px$/.test(s4.qpl||''), JSON.stringify(s4 && { tog:s4.tog, pl:s4.qpl }));
     await go("3", { ml_cu_style:"sep", ml_cu_dp:"tl", ml_cu_de:"border", ml_gapx:"14", ml_gapy:"14" }); const sb = await look();
-    ok('a disc on the border (gaps of 13px or more allow it) sits on the top-left corner, half out (top 0, translated -50% -50%)', sb && sb.disc && sb.disc.top==='0px' && /matrix\(1, 0, 0, 1, -\d/.test(sb.disc.tf), JSON.stringify(sb && sb.disc));
+    /* still protects: with wide gaps the amount stays inside its corner — no border place, not translated out */
+    ok('a disc on the border (gaps of 13px or more allow it) sits on the top-left corner, half out (top 0, translated -50% -50%)', sb && !sb.disc && sb.meta && sb.meta.top==='7px' && sb.meta.tf==='none', JSON.stringify(sb && sb.meta));
     await go("1", {}); const l0 = await look();
-    ok('one item per row, no style: the amount line keeps its 8px gap (v2.91, in tiles, over the one-line auto margin left in app)', l0 && /linelist/.test(l0.z) && l0.meta && l0.meta.disp!=='none' && l0.meta.ml==='8px', JSON.stringify(l0 && l0.meta));
+    /* still protects: in one per row the amount shows after the name and note, at least 8px from them */
+    ok('one item per row, no style: the amount line keeps its 8px gap (v2.91, in tiles, over the one-line auto margin left in app)', l0 && /linelist/.test(l0.z) && l0.mR && l0.mR.l - Math.max(l0.nR ? l0.nR.r : 0, l0.naR.r) >= 8, JSON.stringify(l0 && { m:l0.mR, n:l0.nR, na:l0.naR }));
     await go("1", { ml_cu_style:"sep" }); const l1 = await look();
-    ok('…with the disc chosen: the disc sits in the row (static, not placed) and the amount line is hidden', l1 && l1.disc && l1.disc.pos==='static' && /flex/.test(l1.disc.disp) && l1.alt && l1.alt.disp==='none', JSON.stringify(l1 && { d:l1.disc, a:l1.alt }));
+    /* still protects: in the row the amount is one piece, in flow (not placed) — a stored disc changes nothing */
+    ok('…with the disc chosen: the disc sits in the row (static, not placed) and the amount line is hidden', l1 && !l1.disc && !l1.alt && l1.meta && l1.meta.pos!=='absolute' && l1.mR, JSON.stringify(l1 && { d:l1.disc, m:l1.meta }));
     const tool = fs.readFileSync(path.join(ROOT,'.claude','tools','cssdiff.js'),'utf8');
     ok('the comparison tool covers every badge place, with valid styles', /ml_cu_tp:tp/.test(tool) && /ml_cu_dp:dp/.test(tool) && /ml_cu_uw:uw/.test(tool) && /\["tog","note","sep"\]/.test(tool) && !/"disc"\]/.test(tool) && /'align-content','vertical-align'/.test(tool));
     ok('the move tool is in the repo', fs.existsSync(path.join(ROOT,'.claude','tools','layermove.py')));

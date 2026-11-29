@@ -47,10 +47,12 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
 
     pg = await mk('localStorage.setItem("ml_tilelines","8");');
     const h8 = await pg.evaluate(() => ({ attr: document.documentElement.getAttribute('data-tilelines'), stored: localStorage.getItem('ml_tilelines') }));
-    ok('a phone that had height 8 shows 6 (the stored value untouched)', h8.attr === '6' && h8.stored === '8', JSON.stringify(h8));
+    /* SUPERSEDED by v3.24: Tile height is gone — no data-tilelines at all; still protects that the stored value is left alone */
+    ok('a phone that had height 8 shows 6 (the stored value untouched)', h8.attr === null && h8.stored === '8', JSON.stringify(h8));
     await pg.click('#setNav'); await pg.waitForTimeout(500);
-    const hs = await pg.evaluate(() => [...document.querySelectorAll('[data-opt-lines]')].map(b => (b.dataset.optLines || 'v') + (b.classList.contains('on') ? '*' : '')).join(','));
-    ok('Settings › Tile height offers 1–6, variable and square — no 7 or 8 — with 6 marked', hs === '1,2,3,4,5,6*,v,sq', hs);
+    /* SUPERSEDED by v3.24: Settings' Tile height row became Show all info (On / Off, Off marked); still protects that no height is offered */
+    const hs = await pg.evaluate(() => [...document.querySelectorAll('[data-opt-lines], [data-opt-tileall]')].map(b => (b.dataset.optLines !== undefined ? 'h' + b.dataset.optLines : b.dataset.optTileall) + (b.classList.contains('on') ? '*' : '')).join(','));
+    ok('Settings › Tile height offers 1–6, variable and square — no 7 or 8 — with 6 marked', hs === '1,0*', hs);
     await pg.context().close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

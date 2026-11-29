@@ -90,10 +90,13 @@ const seed = (o) => { o=o||{}; return `(() => {
       const tr=t.getBoundingClientRect(), nr=nm.getBoundingClientRect(), em=t.querySelector('.pemoji');
       const regEm=document.querySelector('.pblock[data-pb="shop.regulars"] .pill .pemoji');
       return { emHidden: !em || getComputedStyle(em).display==='none', regShown: !!regEm && getComputedStyle(regEm).display!=='none',
+        txt:(()=>{ const r=document.createRange(); r.selectNodeContents(nm); const b=r.getBoundingClientRect(); return [Math.round(b.left-tr.left), Math.round(tr.right-b.right)]; })(),
         leftGap: Math.round(nr.left-tr.left), rightGap: Math.round(tr.right-nr.right), topGap: Math.round(nr.top-tr.top), botGap: Math.round(tr.bottom-nr.bottom) }; });
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-settings.png') });
     ok('Your list › Pictures Off hides the drawings there only — Regulars keep theirs (after a relaunch)', g.emHidden && g.regShown, JSON.stringify(g));
-    ok('…Text Left puts the name at the tile\'s left, Position Top puts it at the top', g.leftGap < g.rightGap && g.topGap < g.botGap, JSON.stringify(g));
+    /* SUPERSEDED by v3.24: the one tile's name is a full-width line, so its box no longer shows where the text sits — the
+       text's own glyphs are measured. Still protects: Text Left puts the name at the left, Position Top at the top. */
+    ok('…Text Left puts the name at the tile\'s left, Position Top puts it at the top', g.txt[0] < g.txt[1] && g.topGap < g.botGap, JSON.stringify(g));
     /* a text block offers Text only */
     await page.locator('#bottomnav .navbtn').nth(0).click(); await page.waitForTimeout(900);
     await page.locator('#pwMore').click(); await page.waitForTimeout(500); await page.locator('#pwEdit').click(); await page.waitForTimeout(500);
