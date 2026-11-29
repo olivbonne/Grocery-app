@@ -112,7 +112,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('one page margin: Plan, Shop and Settings start at the same left edge, and Page margins › Left 30 moves all three by the same amount',
       e14.plan===e14.shop && e14.shop===e14.settings && e30.plan===e30.shop && e30.shop===e30.settings && e30.shop-e14.shop>=12, JSON.stringify({ e14, e30 }));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8'), src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
-    ok('…and the setting says it is for every page (with its French)', src.includes('t("The space around every page — Plan, Shop and Settings.")') && fr.includes('"The space around every page — Plan, Shop and Settings."') && fr.includes('"At the till"'));
+    /* SUPERSEDED by v3.26: the Advanced look page moved to js/lookpage.js, where the app's t is A.t — the text is looked for in
+       both files. Still protects: the setting says it is for every page, with its French. */
+    const lpSrc = fs.readFileSync(path.join(ROOT, 'js', 'lookpage.js'), 'utf8');
+    ok('…and the setting says it is for every page (with its French)', (src + lpSrc).includes('t("The space around every page — Plan, Shop and Settings.")') && fr.includes('"The space around every page — Plan, Shop and Settings."') && fr.includes('"At the till"'));
 
     /* ── 3. the till prompts from the top ── */
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE+'localStorage.setItem("ml_store","dand"); localStorage.setItem("ml_cardnudge", String(Date.now())); localStorage.setItem("ml_rcptnudge", String(Date.now()));' });
