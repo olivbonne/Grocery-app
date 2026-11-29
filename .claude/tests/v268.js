@@ -89,7 +89,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('the line under an item\'s name is as big as its quantity', fs13.note && (!fs13.qty || fs13.note===fs13.qty), JSON.stringify(fs13));
 
     /* B. shape settings */
-    const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
+    /* SUPERSEDED by v3.25: NUMOPT moved to js/look.js — the source read is the app AND the look module. Still protects: Edit
+       item's roundness reaches 28 and its gap has Across and Down. */
+    const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8') + fs.readFileSync(path.join(ROOT,'js','look.js'),'utf8');
     ok('Edit item roundness goes to 28, and its gap has Across and Down', /erad:\s*\{[^}]*max:\s*28/.test(src) && /egapy:\s*\{[^}]*ls:\s*"ml_epgapy"/.test(src), '');
 
     /* C. no AI explanation */
