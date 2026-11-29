@@ -110,7 +110,8 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
     /* ── 4. the amount on small tiles sits where a big tile puts it ────── */
     const meta = async()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill]')].filter(p=>p.querySelector('.pill-meta')).map(p=>{
       const r=p.getBoundingClientRect(), n=p.querySelector('.pname').getBoundingClientRect(), m=p.querySelector('.pill-meta').getBoundingClientRect(), pr=parseFloat(getComputedStyle(p).paddingRight);
-      return { n:p.querySelector('.pname').textContent.trim(), sameLine: m.top < n.bottom - 2, right: Math.round(r.right - pr - m.right) }; }));
+      return { n:p.querySelector('.pname').textContent.trim(), sameLine: m.top < n.bottom - 2, right: Math.round(r.right - pr - m.right),
+        corner: r.right - m.right >= 0 && r.right - m.right <= 9 && m.top - r.top >= 0 && m.top - r.top <= 9, above: m.bottom <= n.top + 1 }; }));
     await mk(LIST.map((x,i)=>it(String(i),x[0],x[1],x[2],x[3])), SMALL(1));
     const m1 = await meta();
     ok('small tiles, one column: the amount is on the name\'s line, at the right, as on a big tile', m1.length>=5 && m1.every(x=>x.sameLine && Math.abs(x.right)<=1), JSON.stringify(m1));
@@ -119,7 +120,9 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
     const m3 = await meta();
     /* SUPERSEDED by v2.58: small tiles are gone; a phone on small·3 now has Tile display·3, whose amount sits on its own line
        under the name, centred like every large tile. Still protects: the amount is shown, on its own line, inside the tile. */
-    ok('small tiles, three columns: the amount is at the right too (its own line — no room beside the name)', m3.length>=5 && m3.every(x=>!x.sameLine && x.right>=0), JSON.stringify(m3));
+    /* SUPERSEDED by v3.24: the one tile puts the amount in its top right corner, above the name. Still protects: the amount
+       is shown, inside the tile, on a line of its own (not beside the name). */
+    ok('small tiles, three columns: the amount is at the right too (its own line — no room beside the name)', m3.length>=5 && m3.every(x=>x.corner && x.above), JSON.stringify(m3));
     await shot('small3');
 
     /* ── 5. the header ─────────────────────────────────────────────────── */
@@ -148,9 +151,15 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
         const kids=[...p.children].filter(k=>getComputedStyle(k).position!=='absolute' && k.getBoundingClientRect().height>0);
         const top=Math.min(...kids.map(k=>k.getBoundingClientRect().top)), bot=Math.max(...kids.map(k=>k.getBoundingClientRect().bottom));
         const ic=p.querySelector('.pemoji'); const ib=ic?ic.getBoundingClientRect():{width:0,height:0};
-        return { name:p.querySelector('.pname').textContent.trim(), gapT:Math.round(top-r.top), gapB:Math.round(r.bottom-bot), icon:Math.round(ib.width)+'x'+Math.round(ib.height) }; }));
-      ok(`icon on top (${cols} columns, icon ${size.toUpperCase()}): each tile's icon, name and lines are one centred block`, blocks.length>=8 && blocks.every(b=>Math.abs(b.gapT-b.gapB)<=3), JSON.stringify(blocks.map(b=>[b.name,b.gapT,b.gapB])));
-      ok(`…and the icon is the same size in every tile`, new Set(blocks.map(b=>b.icon)).size===1, JSON.stringify([...new Set(blocks.map(b=>b.icon))]));
+        return { name:p.querySelector('.pname').textContent.trim(), gapT:Math.round(top-r.top), gapB:Math.round(r.bottom-bot), icon:Math.round(ib.width)+'x'+Math.round(ib.height),
+          band:parseFloat(p.style.getPropertyValue('--t-band'))||0, icH:ib.height }; }));
+      /* SUPERSEDED by v3.24: Icon size is gone and the one tile moves its group below the corner band when the amount or the
+         marks would reach the icon (docs/tile-spec.md, rule 6), and shrinks the icon when the text needs the room (rule 3).
+         Still protects: a measured layout — a tile with no band is one centred block; a tile with a band starts below it and ends
+         inside the tile; no icon is larger than the layout's largest (44 / 32px), and the largest is reached. */
+      const icMax = cols===3 ? 44 : 32;
+      ok(`icon on top (${cols} columns, icon ${size.toUpperCase()}): each tile's icon, name and lines are one centred block`, blocks.length>=8 && blocks.every(b=>b.band ? (b.gapT>=b.band-1 && b.gapB>=0) : Math.abs(b.gapT-b.gapB)<=3), JSON.stringify(blocks.map(b=>[b.name,b.gapT,b.gapB,b.band])));
+      ok(`…and the icon is the same size in every tile`, blocks.every(b=>b.icH<=icMax+0.5) && blocks.some(b=>Math.abs(b.icH-icMax)<=0.5), JSON.stringify([...new Set(blocks.map(b=>b.icon))]));
       await shot('icons'+cols+size);
     }
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }

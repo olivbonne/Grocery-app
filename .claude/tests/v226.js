@@ -68,7 +68,9 @@ const seed = (looks, extra) => `(() => {
     if(out) await page.screenshot({ path: out });
     await Promise.all([page.waitForNavigation({ timeout:9000 }).catch(()=>{}), page.locator('#lookUse').click()]);
     await page.waitForTimeout(1500);
-    ok('"Use it" applies it — the page comes back with that look', await ls('ml_theme')==='dark' && await ls('ml_icosize')==='xl' && await page.evaluate(()=>document.documentElement.getAttribute('data-icosize'))==='xl', JSON.stringify({ t:await ls('ml_theme'), i:await ls('ml_icosize') }));
+    /* SUPERSEDED by v3.24: Icon size is gone, so <html> no longer carries data-icosize. Still protects: every key of the look
+       lands on the phone (the stored icon size with it) and the page comes back with that theme. */
+    ok('"Use it" applies it — the page comes back with that look', await ls('ml_theme')==='dark' && await ls('ml_icosize')==='xl' && await page.evaluate(()=>document.body.classList.contains('dark')||document.documentElement.classList.contains('dark')), JSON.stringify({ t:await ls('ml_theme'), i:await ls('ml_icosize') }));
     ok('…and the offer is gone, remembered on the phone', (await toShop()) && !(await card()) && +(await ls('ml_lookseen'))===T, await ls('ml_lookseen'));
 
     await mk(LOOK);

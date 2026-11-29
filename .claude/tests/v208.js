@@ -126,8 +126,10 @@ const SEED = `(() => {
     ok('Fine really draws thinner', sf && s0 && sf.w < s0.w*0.7, JSON.stringify({regular:s0, fine:sf}));
     await page.evaluate(()=>{ localStorage.setItem('ml_linew','regular'); localStorage.setItem('ml_icosize','xl'); }); await load(); await tap('#cartNavP, #cartNav');
     const sx = await stroke();
+    /* SUPERSEDED by v3.24: Icon size is gone, so a stored XL no longer zooms the icon (zoom 1). Still protects: the drawn
+       line is the same weight whatever was stored (stroke × zoom = 1.4px). */
     ok('at XL the line is drawn at the same weight as at S — no longer bolder (stroke × zoom = 1.4px)',
-       sx && Math.abs(sx.zoom-2.2)<0.01 && Math.abs(sx.w*sx.zoom-1.4)<0.02, JSON.stringify(sx));
+       sx && Math.abs(sx.w*sx.zoom-1.4)<0.02, JSON.stringify(sx));
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

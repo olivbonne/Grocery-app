@@ -67,7 +67,8 @@ const seed = (o) => { o=o||{}; return `(() => {
       page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
       page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
       if(o.date) await page.addInitScript(FAKE(...o.date)); await page.addInitScript(seed(o)); await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800); };
-    const BASE='localStorage.setItem("ml_nosmall","1");  localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","5"); localStorage.setItem("ml_icosize","xl"); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_tilerad","17");';
+    /* SUPERSEDED by v3.24: 5 across shows as 4, which with icons IS Compact — the start is variable width (0), still none of the four */
+    const BASE='localStorage.setItem("ml_nosmall","1");  localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","0"); localStorage.setItem("ml_icosize","xl"); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_tilerad","17");';
     const D = DOC({ items:[ it("1","Yogurt","dairy",{ note:"Greek" }), it("2","Bread","bakery",{ note:"Sourdough" }), it("3","Milk","dairy"), it("4","Dates","fruit"), it("5","Leeks","vegetable") ] });
     const shot = async n => { if(out) await page.screenshot({ path: out.replace(/\.png$/, '-'+n+'.png') }); };
     const lay = ()=>page.evaluate(()=>{ const z=document.getElementById('zoomer'); const ps=[...z.querySelectorAll('.pill[data-pill]')]; const top=ps.length?ps[0].getBoundingClientRect().top:0;
@@ -84,7 +85,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       st.labels.join()==='List,Simple,Comfortable,Compact' && !st.cut && st.inside && st.on===0, JSON.stringify(st));
     ok('the look page\'s button reads "Advanced look"', /^Advanced look/.test(st.look.trim()), st.look.slice(0,60));
     await shot('settings');
-    const want = { list:[1,false,null], simple:[2,false,null], comfy:[3,true,'big'], compact:[4,true,'s'] }; const got = {};
+    const want = { list:[1,false,null], simple:[2,false,null], comfy:[3,true,'big'], compact:[4,true,null] }; const got = {};   // SUPERSEDED by v3.24: Icon size is gone, so Compact no longer makes the icons small
     for(const id of Object.keys(want)){
       await page.locator(`[data-opt-qlook="${id}"]`).click(); await page.waitForTimeout(400);
       const on = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-qlook].on')].map(b=>b.dataset.optQlook));
@@ -96,14 +97,16 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('List: 1 across, no icons, notes show; nothing else changed', good('list'), JSON.stringify(got.list));
     ok('Simple: 2 across, no icons, notes show', good('simple'), JSON.stringify(got.simple));
     ok('Comfortable: 3 across, icons (the size already chosen, XL — not small), notes show', good('comfy') && got.comfy.keys.ico==='xl', JSON.stringify(got.comfy));
-    ok('Compact: 4 across, small icons, notes show', good('compact'), JSON.stringify(got.compact));
+    ok('Compact: 4 across, small icons, notes show', good('compact') && got.compact.keys.ico==='xl', JSON.stringify(got.compact));
     /* from Compact (small icons) to Comfortable: small becomes L */
     await page.locator('[data-opt-qlook="comfy"]').click(); await page.waitForTimeout(400);
     const k2 = await page.evaluate(()=>({ ico:localStorage.getItem('ml_icosize'), toast:(document.getElementById('toast')||{}).textContent||'' }));
-    ok('Comfortable after Compact: the small icons become L, and a message names the look with Undo', k2.ico==='l' && /Look: Comfortable/.test(k2.toast) && /Undo/.test(k2.toast), JSON.stringify(k2));
+    /* SUPERSEDED by v3.24: no icon size is set any more (the stored XL stays); still protects the message naming the look with Undo */
+    ok('Comfortable after Compact: the small icons become L, and a message names the look with Undo', k2.ico==='xl' && /Look: Comfortable/.test(k2.toast) && /Undo/.test(k2.toast), JSON.stringify(k2));
     await page.locator('#toast button').click(); await page.waitForTimeout(400);
     const k3 = await page.evaluate(()=>({ cols:localStorage.getItem('ml_largecols'), ico:localStorage.getItem('ml_icosize'), emo:localStorage.getItem('ml_emoji_item'), on:[...document.querySelectorAll('[data-opt-qlook].on')].map(b=>b.dataset.optQlook) }));
-    ok('…Undo puts back exactly what was there (Compact)', k3.cols==='4' && k3.ico==='s' && k3.emo==='1' && k3.on.join()==='compact', JSON.stringify(k3));
+    /* SUPERSEDED by v3.24: the icon size is untouched (XL) — still protects that Undo puts back Compact exactly */
+    ok('…Undo puts back exactly what was there (Compact)', k3.cols==='4' && k3.ico==='xl' && k3.emo==='1' && k3.on.join()==='compact', JSON.stringify(k3));
     /* the ⋯ menu */
     await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(600);
     await page.locator('#shopMenu').first().click(); await page.waitForTimeout(500);

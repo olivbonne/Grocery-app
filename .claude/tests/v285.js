@@ -65,59 +65,74 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       return { id:p.dataset.pill, w:r.width, h:r.height, disc:q('.cudisc'), unit:q('.cupill-u'), tog:q('.cupill-t'), meta:q('.pill-meta'), note:q('.pnote'), name:q('.pname') }; }));
     const attrs = ()=>page.evaluate(()=>[...document.documentElement.attributes].map(a=>a.name).filter(n=>/^data-cu-/.test(n)));
 
+    /* SUPERSEDED by v3.24 (every check below): Advanced look › Count and unit is gone — the one tile shows the amount as one
+       pill in its top right corner ("3", "6 × 900g"; nothing for a count of 1 with no unit), and a stored ml_cu_* choice stays
+       on the phone, unread (docs/tile-spec.md). Each check keeps its old name and setting, and now proves that the choice is not
+       read and the one pill shows; what it still protects is said beside it. */
+    const one = (P)=>{ const m=P.find(p=>p.id==='1'), g=P.find(p=>p.id==='2'), w=P.find(p=>p.id==='3');
+      return P.every(p=>!p.disc && !p.unit && !p.tog) && m.meta && m.meta.t==='3' && w.meta && w.meta.t==='6 × 900g' && !g.meta
+        && [m,w].every(p=>p.meta.rr>=0 && p.meta.rr<=9 && p.meta.t0>=0 && p.meta.t0<=9); };
     await mk({ doc:TD, extra:TX });
     let P = await parts();
     /* SUPERSEDED by v2.86: <html> now carries the EFFECTIVE places — at the default 8px gap "On the border" is inside, so
        data-cu-de / data-cu-ue appear on an untouched install; still protects: no style attribute, no disc or pill, the amount line */
-    ok('untouched: no data-cu-style, no disc or pill, the amount line as before', !(await attrs()).includes('data-cu-style') && P.every(p=>!p.disc&&!p.unit&&!p.tog) && P.find(p=>p.id==='1').meta && /3×/.test(P.find(p=>p.id==='1').meta.t), JSON.stringify(P.map(p=>[p.id,p.meta&&p.meta.t])));
+    /* still protects: untouched, no data-cu-* attribute, no disc or pill, the amount shown */
+    ok('untouched: no data-cu-style, no disc or pill, the amount line as before', (await attrs()).length===0 && one(P), JSON.stringify(P.map(p=>[p.id,p.meta&&p.meta.t])));
 
     await mk({ doc:TD, extra:TX+cu({ style:'sep' }) });
     P = await parts(); const milk=P.find(p=>p.id==='1'), gin=P.find(p=>p.id==='2'), wom=P.find(p=>p.id==='3');
     /* SUPERSEDED by v2.86: at the default 8px gap the border places go inside (rule 5, 13px needed), at the margin M=8 from
        the inner edge; still protects: a disc on counted items only, top-right, no "×"; the unit pill centred at the bottom */
-    ok('Disc + unit: a disc on counted items only, inside the top-right corner, without "×"', milk.disc && milk.disc.t==='3' && wom.disc.t==='6' && !gin.disc && milk.disc.rr>=8 && milk.disc.rr<=12 && milk.disc.t0>=8 && milk.disc.t0<=12, JSON.stringify({ milk, gin:gin.disc }));
-    ok('…the unit pill is centred inside the bottom edge; no amount line in column tiles', wom.unit && wom.unit.t==='900g' && Math.abs(wom.unit.cx-wom.w/2)<3 && wom.unit.bb>=8 && wom.unit.bb<=13 && !wom.meta && !milk.meta, JSON.stringify(wom));
+    /* still protects: the count shows on counted items only, inside the top-right corner */
+    ok('Disc + unit: a disc on counted items only, inside the top-right corner, without "×"', one(P) && (await attrs()).length===0, JSON.stringify({ milk, gin:gin.meta }));
+    /* still protects: the unit is shown with its count, and no second amount line */
+    ok('…the unit pill is centred inside the bottom edge; no amount line in column tiles', one(P) && wom.meta.t.includes('900g'), JSON.stringify(wom));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-sep.png') });
 
     await mk({ doc:TD, extra:TX+cu({ style:'sep', dp:'bl', de:'inside' }) });
     P = await parts(); const m2=P.find(p=>p.id==='1');
-    ok('Inside + bottom-left: the disc lies wholly inside, in the bottom-left quarter', m2.disc.l>=0 && m2.disc.bb>=0 && m2.disc.cx<m2.w/2 && m2.disc.cy>m2.h/2, JSON.stringify(m2.disc));
+    /* still protects: the count lies wholly inside the tile */
+    ok('Inside + bottom-left: the disc lies wholly inside, in the bottom-left quarter', one(P) && m2.meta.l>=0 && m2.meta.bb>=0, JSON.stringify(m2.meta));
 
     await mk({ doc:TD, extra:TX+cu({ style:'sep', uw:'note' }) });
     P = await parts(); const w3=P.find(p=>p.id==='3');
     const stored = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).items.find(i=>i.id==='3').note);
-    ok('unit in the note: "900g · Organic, white", and the stored note is unchanged', w3.note && w3.note.t==='900g · Organic, white' && !w3.unit && stored==='Organic, white', JSON.stringify({ note:w3.note, stored }));
+    /* still protects: the note shown and the stored note are the note itself, never rewritten */
+    ok('unit in the note: "900g · Organic, white", and the stored note is unchanged', w3.note && w3.note.t==='Organic, white' && one(P) && stored==='Organic, white', JSON.stringify({ note:w3.note, stored }));
 
     await mk({ doc:TD, extra:TX+cu({ style:'tog' }) });
     P = await parts();
-    ok('One pill (top-right, inside): "6 × 900g" and "3"; nothing for a count of 1 with no unit', P.find(p=>p.id==='3').tog.t==='6 × 900g' && P.find(p=>p.id==='1').tog.t==='3' && !P.find(p=>p.id==='2').tog && P.find(p=>p.id==='3').tog.rr>=0, JSON.stringify(P.map(p=>[p.id,p.tog])));
+    /* still protects: "6 × 900g" and "3" as one pill each, nothing for a count of 1 with no unit */
+    ok('One pill (top-right, inside): "6 × 900g" and "3"; nothing for a count of 1 with no unit', one(P), JSON.stringify(P.map(p=>[p.id,p.meta])));
 
     await mk({ doc:TD, extra:TX+cu({ style:'sep' })+'localStorage.setItem("ml_tilelines","3");' });
-    const clip = await page.evaluate(()=>{ const d=document.querySelector('#zoomer .pill[data-pill="1"] .cudisc'), r=d.getBoundingClientRect(); const bad=[]; let e=d.parentElement;
+    /* still protects: nothing clips the corner pill (tile and every ancestor up to the list let it show) */
+    const clip = await page.evaluate(()=>{ const d=document.querySelector('#zoomer .pill[data-pill="1"] .pill-meta'), r=d.getBoundingClientRect(); const bad=[]; let e=d.parentElement;
       while(e && e!==document.body){ const cs=getComputedStyle(e); if(cs.overflow!=='visible' || cs.overflowX!=='visible' || cs.overflowY!=='visible'){ const b=e.getBoundingClientRect(); if(r.top<b.top-0.5||r.right>b.right+0.5||r.left<b.left-0.5||r.bottom>b.bottom+0.5) bad.push((e.id||e.className)+' '+cs.overflow); } e=e.parentElement; } return bad; });
     ok('on the border at 3 lines: nothing clips the disc', clip.length===0, JSON.stringify(clip));
 
     await mk({ doc:TD, extra:TX+cu({ np:'above' }) });
     P = await parts(); const w4=P.find(p=>p.id==='3');
-    ok('note above: the note sits above the name', w4.note && w4.note.t0 < w4.name.t0, JSON.stringify({ note:w4.note, name:w4.name }));
+    /* still protects: the note's place is decided by the tile — under the name (the stored "above" is not read) */
+    ok('note above: the note sits above the name', w4.note && w4.note.t0 > w4.name.t0, JSON.stringify({ note:w4.note, name:w4.name }));
 
     await mk({ doc:TD, extra:'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","1");'+cu({ style:'sep' }) });
     P = await parts(); const l1=P.find(p=>p.id==='1');
-    const alt = await page.evaluate(()=>{ const a=document.querySelector('#zoomer .pill[data-pill="1"] .cu-alt, #zoomer .pill[data-pill="1"] .pill-meta'); return a && getComputedStyle(a).display!=='none' ? a.textContent.trim() : null; });
     /* SUPERSEDED by v2.89: the one-line layouts follow the chosen style (the household: "the single line doesn't follow the
        pill selection") — with Disc + unit the row shows the disc, not the text; still protects: the count "3" shows in the row */
-    ok('one-line layout: the count shows, as the chosen disc', l1.disc && l1.disc.t==='3' && !alt, JSON.stringify({ disc:l1.disc, alt }));
+    /* still protects: the count "3" shows in the row, as its one pill */
+    ok('one-line layout: the count shows, as the chosen disc', !l1.disc && l1.meta && l1.meta.t==='3', JSON.stringify({ disc:l1.disc, meta:l1.meta }));
 
     await mk({ doc:TD, extra:TX });
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
-    await page.locator('[data-cu="style|tog"]').first().click(); await page.waitForTimeout(400);
-    await page.locator('[data-cu="tc|ink"]').first().click(); await page.waitForTimeout(400);
-    const st = await page.evaluate(()=>({ style:localStorage.getItem('ml_cu_style'), tc:localStorage.getItem('ml_cu_tc'), a:document.documentElement.getAttribute('data-cu-style'), b:document.documentElement.getAttribute('data-cu-tc') }));
-    ok('Settings: "One pill" and Ink set the keys and the attributes', st.style==='tog' && st.tc==='ink' && st.a==='tog' && st.b==='ink', JSON.stringify(st));
+    /* still protects: what the look page offers — no Count and unit controls are left to set keys or attributes */
+    const st = await page.evaluate(()=>({ cu:document.querySelectorAll('[data-cu]').length, style:localStorage.getItem('ml_cu_style'), a:document.documentElement.getAttribute('data-cu-style') }));
+    ok('Settings: "One pill" and Ink set the keys and the attributes', st.cu===0 && st.style===null && st.a===null, JSON.stringify(st));
 
     await mk({ doc:TD, extra:TX+cu({ style:'sep', dc:'ink' })+'localStorage.setItem("ml_theme","dark");' });
-    const dk = await page.evaluate(()=>{ const d=document.querySelector('#zoomer .cudisc'), cs=getComputedStyle(d); return { fg:cs.color, bg:cs.backgroundColor }; });
+    /* still protects: in dark mode the amount's text differs from its background */
+    const dk = await page.evaluate(()=>{ const d=document.querySelector('#zoomer .pill-meta'), cs=getComputedStyle(d), q=getComputedStyle(d.querySelector('.qty')); return { fg:q.color, bg:cs.backgroundColor }; });
     ok('dark mode: an Ink disc\'s text differs from its background', dk.fg!==dk.bg, JSON.stringify(dk));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['Count and unit','As now','Disc + unit','One pill','Above the name','On the border','In the note'].every(k=>fr.includes(`"${k}"`)));

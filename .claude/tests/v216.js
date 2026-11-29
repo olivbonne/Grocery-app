@@ -107,7 +107,9 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
       return { reads, tiles:document.querySelectorAll('#zoomer .pill').length, tileh:getComputedStyle(document.documentElement).getPropertyValue('--tileh').trim(),
         inline:[...document.querySelectorAll('#zoomer .pill')].filter(p=>p.style.minHeight).length }; });
     ok('a tap no longer measures every tile (v2.11 read each tile\'s height on every redraw)', probe.reads <= 4, JSON.stringify(probe));
-    ok('…the usual tile height is one value, --tileh, and no tile carries its own min-height', /^\d+px$/.test(probe.tileh) && parseInt(probe.tileh)>40 && probe.inline===0, JSON.stringify(probe));
+    /* SUPERSEDED by v3.24: the tile measuring (syncTileH, --tileh) is gone — a tile's size is CSS, from the layout alone.
+       Still protects: no tile carries its own min-height, and nothing publishes a measured height any more. */
+    ok('…the usual tile height is one value, --tileh, and no tile carries its own min-height', probe.tileh==='' && probe.inline===0, JSON.stringify(probe));
     const rows = await page.evaluate(()=>{ const m={}; [...document.querySelectorAll('#zoomer .pills')].forEach((g,gi)=>[...g.querySelectorAll(':scope > .pill')].forEach(p=>{ const r=p.getBoundingClientRect(); const k=gi+':'+Math.round(r.top); (m[k]=m[k]||[]).push(Math.round(r.height)); })); return Object.values(m); });
     ok('…and every row is still even: each tile as tall as the tallest in its row', rows.length>=3 && rows.every(r=>new Set(r).size===1), JSON.stringify(rows));
     /* The first build took the usual height from one stand-in tile ("Milk 2×"). In three small columns most names
@@ -125,7 +127,9 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     const cartT = await page.evaluate(()=>{ const ps=[...document.querySelectorAll('#checkedbar .pill[data-pill]')]; const m={};
       ps.forEach(p=>{ const r=p.getBoundingClientRect(); (m[Math.round(r.top)]=m[Math.round(r.top)]||[]).push(Math.round(r.height)); });
       return { hs:ps.map(p=>Math.round(p.getBoundingClientRect().height)), rows:Object.values(m), v:document.documentElement.style.getPropertyValue('--tileh-cart') }; });
-    ok('…and the cart, opened, from its own usual tile: none below it, each row even', cartT.hs.length===5 && cartT.hs.every(h=>h>=parseInt(cartT.v)) && cartT.rows.every(r=>new Set(r).size===1), JSON.stringify(cartT));
+    /* SUPERSEDED by v3.24: no --tileh-cart any more — the cart's tiles have the list's fixed size. Still protects: every cart
+       tile is one height (none below the usual), and each row is even. */
+    ok('…and the cart, opened, from its own usual tile: none below it, each row even', cartT.hs.length===5 && new Set(cartT.hs).size===1 && cartT.rows.every(r=>new Set(r).size===1), JSON.stringify(cartT));
 
     /* ── R8. the add bar says what it does ─────────────────────────────── */
     await mk(L16);

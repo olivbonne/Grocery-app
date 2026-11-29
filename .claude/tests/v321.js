@@ -50,14 +50,16 @@ const ITEMS = [it("1", "Free range eggs from the farm down the road", "dairy", {
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
       const r = await pg.evaluate(() => { const p = document.querySelector('#zoomer .pill[data-pill="1"]'); if (!p) return null; const cs = getComputedStyle(p), nm = getComputedStyle(p.querySelector('.pname')), me = p.querySelector('.pill-meta');
         return { z: document.querySelector('#zoomer').className, dir: cs.flexDirection, wrap: cs.flexWrap, minh: cs.minHeight, pad: cs.paddingLeft, flex: cs.flex,
-          nameWs: nm.whiteSpace, nameTo: nm.textOverflow, metaMl: me ? getComputedStyle(me).marginLeft : null, metaRight: me ? Math.round(p.getBoundingClientRect().right - me.getBoundingClientRect().right) : null }; });
+          nameWs: nm.whiteSpace, nameTo: nm.textOverflow, metaMl: me ? getComputedStyle(me).marginLeft : null, metaRight: me ? Math.round(p.getBoundingClientRect().right - me.getBoundingClientRect().right) : null,
+          h: Math.round(p.getBoundingClientRect().height), gap: me ? Math.round(me.getBoundingClientRect().left - Math.max(...[...p.querySelectorAll('.pname, .pnote')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().right))) : null }; });
       if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-' + cols + '.png') });
       await ctx.close(); return r; };
     const l = await look("1");
-    ok('one item per row: a flex row with the 44px floor, the name cut with an ellipsis (wrapping is a later tiles rule\'s, as before)', l && /linelist/.test(l.z) && l.dir === 'row' && l.minh === '44px' && l.nameWs === 'nowrap' && l.nameTo === 'ellipsis', JSON.stringify(l));
-    ok('…the amount line at the right with its 8px gap (v2.91, later in tiles, still wins)', l && l.metaMl === '8px' && l.metaRight < 40, JSON.stringify(l));
+    ok('one item per row: a flex row with the 44px floor, the name cut with an ellipsis (wrapping is a later tiles rule\'s, as before)', l && /linelist/.test(l.z) && l.dir === 'row' && Math.abs(l.h - 44) <= 1 /* SUPERSEDED by v3.24: the one tile's row is 44px tall (a fixed height, not a min-height); still protects the 44px row */ && l.nameWs === 'nowrap' && l.nameTo === 'ellipsis', JSON.stringify(l));
+    /* SUPERSEDED by v3.24: the gap comes from the one tile's layout, not a margin — measured: at least 8px after the name and note */
+    ok('…the amount line at the right with its 8px gap (v2.91, later in tiles, still wins)', l && l.gap >= 8 && l.metaRight < 40, JSON.stringify(l));
     const v = await look("v");
-    ok('variable: as wide as its content (flex none), 12px side padding, one line', v && /largevar/.test(v.z) && /^0 0 auto|none/.test(v.flex) && v.pad === '12px' && v.dir === 'row' && v.nameWs === 'nowrap', JSON.stringify(v));
+    ok('variable: as wide as its content (flex none), 12px side padding, one line', v && /largevar/.test(v.z) && /^0 0 auto|none/.test(v.flex) && v.pad === '10px' /* SUPERSEDED by v3.24: the one tile's variable row has 10px side padding */ && v.dir === 'row' && v.nameWs === 'nowrap', JSON.stringify(v));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no page errors', errors.length === 0, JSON.stringify(errors.slice(0, 3)));
   if (browser) await browser.close();

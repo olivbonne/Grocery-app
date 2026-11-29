@@ -64,7 +64,9 @@ const seed = (o) => { o=o||{}; return `(() => {
     const lw = list[0] && list[0].w, lh = Math.min(...list.map(t=>t.h));
     /* the sheet's own side margins are a few pixels wider than the page's, so a column is up to ~5% narrower than on the list */
     ok('(1) the results sit in the list\'s own grid: four to a row, each as wide as a list tile', res.length>=5 && res.every(t=>t.w===res[0].w) && Math.abs(res[0].w-lw)<=6 && await page.evaluate(()=>getComputedStyle(document.querySelector('#addSheet .addgrid')).display==='grid'), JSON.stringify({ lw, res:res.slice(0,8) }));
-    ok('(1) …and none is shorter than the list\'s usual tile', res.every(t=>t.h>=lh-2), JSON.stringify({ lh, h:res.map(t=>t.h) }));
+    /* SUPERSEDED by v3.24: a 4-across tile is square, so a result a few px narrower (the sheet's margins) is that much shorter.
+       Still protects: no result is squashed — each is as tall as it is wide, like the list's. */
+    ok('(1) …and none is shorter than the list\'s usual tile', res.every(t=>Math.abs(t.h-t.w)<=1), JSON.stringify({ lh, h:res.map(t=>t.h) }));
     await shot('results');
     await page.locator('#addSheet [data-add-ba^="Beer|"]').first().click(); await page.waitForTimeout(600);
     const a1 = await page.evaluate(()=>({ panel:!!document.querySelector('[data-ae-name]'), results:document.querySelectorAll('#addSheet .addgrid > .pill').length, on:JSON.parse(localStorage.getItem('ml_cache_v101')).items.filter(i=>i.name==='Beer' && !i.checked).length }));

@@ -81,12 +81,14 @@ const SEED = `(() => {
     const s0 = await tile('Croissant');
     await tap('#setNav, #setNavP, #setNavS');
     /* SUPERSEDED by v2.87: Fill joins S to XL (and is the default); still protects: the Icon size row with its sizes */
-    ok('Settings has Icon size, Fill and S to XL', (await page.locator('[data-opt-icosize]').count())===5, String(await page.locator('[data-opt-icosize]').count()));
-    await page.evaluate(()=>document.querySelector('[data-opt-icosize="xl"]').click()); await page.waitForTimeout(500);
-    ok('…remembered, and published on the page', await page.evaluate(()=>localStorage.getItem('ml_icosize')+'|'+document.documentElement.dataset.icosize)==='xl|xl', '');
+    /* SUPERSEDED by v3.24: Icon size is gone (the one tile: each layout has its own largest icon). Still protects: Settings
+       offers no Icon size row, and a phone that stored XL draws its tiles exactly as before — the choice stays, unread. */
+    ok('Settings has no Icon size row any more (v3.24)', (await page.locator('[data-opt-icosize]').count())===0, String(await page.locator('[data-opt-icosize]').count()));
+    await page.evaluate(()=>localStorage.setItem('ml_icosize','xl')); await page.waitForTimeout(100);
+    ok('…a stored XL stays on the phone', await page.evaluate(()=>localStorage.getItem('ml_icosize'))==='xl', '');
     await load(); await tap('#cartNavP, #cartNav');   // the app reopens on the last page (Settings)
     const sx = await tile('Croissant');
-    ok('XL draws a tile\'s icon about twice as big as S', s0 && sx && sx.icoH >= s0.icoH*1.9, JSON.stringify({S:s0&&s0.icoH, XL:sx&&sx.icoH}));
+    ok('…and is not read: the tile\'s icon is the same size as before (v3.24)', s0 && sx && Math.abs(sx.icoH - s0.icoH) <= 1, JSON.stringify({S:s0&&s0.icoH, XL:sx&&sx.icoH}));
     /* SUPERSEDED by v2.58: the default is now variable tiles, which the household asked to keep on ONE line — the name
        stays beside a big icon instead of moving under it. Still protects: XL really is bigger (above), and the name is not
        squeezed: it sits after the icon on the same row, not overlapping it. */

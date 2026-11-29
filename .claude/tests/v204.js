@@ -72,7 +72,7 @@ const seed = (fill) => `(() => {
     return { kind: ill?'ill':(cm?'cmark':(e&&e.textContent.trim()?'emoji':'none')),
       front: f ? f.getAttribute('d').slice(0,40) : null,
       frontFill: f ? getComputedStyle(f).fill : null, bg: getComputedStyle(p).backgroundColor,
-      iconColor: e ? getComputedStyle(e).color : null, qtyColor: qty ? getComputedStyle(qty).color : null,
+      iconColor: e ? getComputedStyle(e).color : null, qtyColor: qty ? getComputedStyle(qty).color : null, metaBg: p.querySelector('.pill-meta') ? getComputedStyle(p.querySelector('.pill-meta')).backgroundColor : null, txt: getComputedStyle(p.querySelector('.pname')||p).color,
       text: e ? e.textContent.trim() : '' }; }, name);
   const heading = (label)=>page.evaluate((l)=>{
     const h=[...document.querySelectorAll('.chead')].find(x=>x.textContent.includes(l)); if(!h) return null;
@@ -99,7 +99,9 @@ const seed = (fill) => `(() => {
     const gravel = await pill('Aquarium gravel');
     ok('an item in a household-made category keeps an emoji fallback, not a blank', gravel && gravel.kind!=='ill' && gravel.kind!=='cmark' && gravel.text!=='', JSON.stringify(gravel));
     ok('…while Dog food, now in the catalogue, is drawn (v2.06)', dog && dog.kind==='ill', JSON.stringify(dog));
-    ok('the drawing takes the tile\'s meta colour', thigh && norm(thigh.iconColor)===norm(thigh.qtyColor), JSON.stringify({i:thigh.iconColor,q:thigh.qtyColor}));
+    /* SUPERSEDED by v3.24: the amount is one white pill filled with the category's colour (the one tile), so the drawing
+       matches the pill's fill, not its text. Still protects: the drawing takes the tile's category (meta) colour. */
+    ok('the drawing takes the tile\'s meta colour', thigh && norm(thigh.iconColor)===norm(thigh.metaBg), JSON.stringify({i:thigh.iconColor,q:thigh.metaBg}));
     ok('its front shape is filled with the tile\'s own background', thigh && norm(thigh.frontFill)===norm(thigh.bg), JSON.stringify({f:thigh.frontFill,bg:thigh.bg}));
     await page.evaluate(()=>{ const h=document.querySelector('#checkedHead'); if(h && !document.querySelector('.checkedscroll')) h.click(); });   // the cart drawer starts closed (v2.00)
     await page.waitForTimeout(500);
@@ -113,7 +115,9 @@ const seed = (fill) => `(() => {
     await mk('full');
     const full = await pill('Chicken thigh');
     ok('on a Full tile the front shape takes the tile\'s fill, not the page\'s', full && norm(full.frontFill)===norm(full.bg), JSON.stringify(full && {f:full.frontFill,bg:full.bg}));
-    ok('…and the line takes the tile\'s text colour, so it shows on the fill', full && norm(full.iconColor)===norm(full.qtyColor), JSON.stringify(full && {i:full.iconColor,q:full.qtyColor}));
+    /* SUPERSEDED by v3.24: on a Full tile the amount pill is no longer text in the tile's text colour; the line is compared
+       with the name's colour instead. Still protects: on the fill the drawing is drawn in the tile's text colour. */
+    ok('…and the line takes the tile\'s text colour, so it shows on the fill', full && norm(full.iconColor)===norm(full.txt), JSON.stringify(full && {i:full.iconColor,q:full.txt}));
 
     /* ── C. the switch ─────────────────────────────────────────────────── */
     await mk();

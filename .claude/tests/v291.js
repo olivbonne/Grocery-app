@@ -83,8 +83,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     }
     const right = ['text','sep','tog'].every(k=>{ const g=res[k]; return g.ar!==null && Math.abs(g.ar-g.rowR)<=2 && g.al>g.noteR; });
     ok('1 per row: the count and unit sit at the right-hand end, after the note (Text below the note, Disc + unit, One pill)', right, JSON.stringify(res));
-    ok('…In the note keeps the amount in the note', /^3 × 1kg · /.test(res.note.noteT||''), JSON.stringify(res.note));
-    ok('the note sits on the name\'s baseline (every style)', Object.values(res).every(g=>g.dBase!==null && g.dBase<=1), JSON.stringify(Object.fromEntries(Object.entries(res).map(([k,g])=>[k,g.dBase]))));
+    /* SUPERSEDED by v3.24: "In the note" is gone (Count and unit) — the note is the note and the amount its pill at the end.
+       Still protects: the note and the amount both show in the row, the amount after the note. */
+    ok('…In the note keeps the amount in the note', res.note.noteT==='Blueberrie, Protein' && res.note.ar!==null && res.note.al>res.note.noteR, JSON.stringify(res.note));
+    /* SUPERSEDED by v3.24: the one-line tile centres the name and the smaller note on the row (docs/tile-spec.md, "one 44px
+       line"), so their baselines sit up to 3px apart. Still protects: the note on the name's line, in every stored style. */
+    ok('the note sits on the name\'s baseline (every style)', Object.values(res).every(g=>g.dBase!==null && g.dBase<=3), JSON.stringify(Object.fromEntries(Object.entries(res).map(([k,g])=>[k,g.dBase]))));
     ok('…and the name stays in the middle of its row, level with the drawing (not pinned to the top)', Object.values(res).every(g=>g.rowMid<=4 && g.mid<=4), JSON.stringify(Object.fromEntries(Object.entries(res).map(([k,g])=>[k,[g.rowMid,g.mid]]))));
     const longN = DOC({ items:[ it2("1","Yogurt","dairy",{ qty:3, weight:"1kg", note:"Blueberrie, Protein, Pouch, low fat, Greek, vanilla, family size" }) ] });
     await mk({ srv:{ "lists/v101": longN }, cache:longN, extra:BASE+'localStorage.setItem("ml_largecols","1");localStorage.setItem("ml_cu_style","tog");' });

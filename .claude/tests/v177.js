@@ -84,12 +84,14 @@ const SEED = (extra)=>`(() => {
     /* SUPERSEDED by v2.80: the "Tile display" box is gone; a column button sets the large display by itself (setLargeCols). */
     await page.locator(`[data-opt-cols="${cols}"]`).click(); await page.waitForTimeout(500);
     await shop(); };
-  /* the flags of the tile whose item carries two of them, and the rows they occupy */
+  /* the flags of the tile whose item carries two of them, and the rows they occupy.
+     SUPERSEDED by v3.24: a row is counted by each mark's vertical CENTRE, not its top — the sale tag is drawn at .72 of the
+     star's size and centred beside it, so their tops differ by a few px on one line. Still protects: the flags share a line. */
   const flagRows = ()=>page.evaluate(()=>{
     const pill=[...document.querySelectorAll('.pill')].find(p=>/apple/i.test(p.textContent));
     if(!pill) return null;
     const marks=[...pill.querySelectorAll('.pmark')];
-    const tops=[...new Set(marks.map(m=>Math.round(m.getBoundingClientRect().top)))];
+    const tops=[...new Set(marks.map(m=>Math.round((m.getBoundingClientRect().top+m.getBoundingClientRect().bottom)/2)))];
     const grp=pill.querySelector('.pmarks');
     return { n:marks.length, rows:tops.length, tops,
              grouped:!!grp, dir:getComputedStyle(pill).flexDirection,
@@ -111,7 +113,7 @@ const SEED = (extra)=>`(() => {
   const three = await page.evaluate(()=>{
     const pill=[...document.querySelectorAll('.pill')].find(p=>/bacon/i.test(p.textContent));
     if(!pill) return null;
-    const tops=[...new Set([...pill.querySelectorAll('.pmark')].map(m=>Math.round(m.getBoundingClientRect().top)))];
+    const tops=[...new Set([...pill.querySelectorAll('.pmark')].map(m=>Math.round((m.getBoundingClientRect().top+m.getBoundingClientRect().bottom)/2)))];
     return { n:pill.querySelectorAll('.pmark').length, rows:tops.length }; });
   ok('…and three flags are still one line', three && three.n===3 && three.rows===1, JSON.stringify(three));
 

@@ -80,7 +80,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
       const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
-      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-zoom],[data-sm-theme],[data-sm-caton],[data-sm-itememoji],[data-sm-sort]').length,
+      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-caton],[data-sm-itememoji],[data-sm-sort]').length,
         exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
     const seq = m0.seq.join(' ');
     ok('At home opened, the menu reads At the shop (Store, Look, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page, More display options), then Report a problem last',
@@ -90,9 +90,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     await page.locator('#smMore').click(); await page.waitForTimeout(400);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), exp:document.getElementById('smMore').getAttribute('aria-expanded'), more:document.getElementById('smMore').textContent,
-      rows:['cols','lines','zoom','theme','caton','itememoji','sort'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
+      rows:['cols','tileall','zoom','theme','caton','itememoji','sort'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
     const hOpen = await page.evaluate(()=>document.getElementById('shopMenuEl').scrollHeight);
     ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*2/3, JSON.stringify({ closed:m0.h, everything:hOpen }));
+    /* SUPERSEDED by v3.24: the Height row (data-sm-lines) became Show all info (data-sm-tileall); still protects all seven rows behind the fold */
     ok('"More display options" opens all seven rows in the menu, which stays open, and then reads "Fewer display options"', m1.open && m1.exp==='true' && m1.rows.every(Boolean) && /Fewer display options/.test(m1.more), JSON.stringify(m1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-open.png') });
     await page.locator('#smMoreBox [data-sm-cols="2"]').click(); await page.waitForTimeout(400);

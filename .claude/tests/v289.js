@@ -125,13 +125,16 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 3. one per row follows the style ── */
     const row = async(st)=>{ await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE+'localStorage.setItem("ml_largecols","1");'+(st?`localStorage.setItem("ml_cu_style","${st}");`:'') });
       return page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="1"]'), v=s=>{ const e=p.querySelector(s); return e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().width>0 ? e.textContent.trim() : null; };
-        const pr=p.getBoundingClientRect(), pill=p.querySelector('.cupill-t'), pb=pill && pill.getBoundingClientRect();
+        const pr=p.getBoundingClientRect(), pill=p.querySelector('.cupill-t') || p.querySelector('.pill-meta'), pb=pill && pill.getBoundingClientRect();   // SUPERSEDED by v3.24: the one pill is .pill-meta
         return { tog:v('.cupill-t'), disc:v('.cudisc'), unit:v('.cupill-u'), alt:v('.cu-alt'), meta:v('.pill-meta'), note:v('.pnote'), inRow: pb ? (pb.top>=pr.top && pb.bottom<=pr.bottom) : null }; }); };
     const R1=await row('tog'), R2=await row('sep'), R3=await row('note'), R4=await row('');
-    ok('1 per row, One pill: "3 × 1kg" as a pill inside the row, no "3×" text', R1.tog==='3 × 1kg' && R1.inRow && !R1.alt, JSON.stringify(R1));
-    ok('1 per row, Disc + unit: the disc "3" and the "1kg" pill, no text', (R2.disc==='3') && (R2.unit==='1kg' || /1kg/.test(R2.note||'')) && !R2.alt, JSON.stringify(R2));
-    ok('1 per row, In the note: "3 × 1kg · Blueberrie, Protein"', /^3 × 1kg · Blueberrie, Protein/.test(R3.note||'') && !R3.alt && !R3.tog, JSON.stringify(R3));
-    ok('1 per row, Text below the note: the "3×" text as before, no pill', !R4.tog && !R4.disc && /3×/.test(R4.meta||R4.alt||''), JSON.stringify(R4));
+    /* SUPERSEDED by v3.24 (these four): Count and unit is gone — in 1 per row every stored style shows the one pill ".pill-meta"
+       "3 × 1kg" inside the row, the note as the note. Still protects: the count and unit show, in the row, as one pill, never as "3×" text. */
+    const one1 = r=>r.meta==='3 × 1kg' && r.inRow && !r.tog && !r.disc && !r.unit && !r.alt && r.note==='Blueberrie, Protein';
+    ok('1 per row, One pill: "3 × 1kg" as a pill inside the row, no "3×" text', one1(R1), JSON.stringify(R1));
+    ok('1 per row, Disc + unit: the disc "3" and the "1kg" pill, no text', one1(R2), JSON.stringify(R2));
+    ok('1 per row, In the note: "3 × 1kg · Blueberrie, Protein"', one1(R3), JSON.stringify(R3));
+    ok('1 per row, Text below the note: the "3×" text as before, no pill', one1(R4), JSON.stringify(R4));
     if(out){ await row('tog'); await page.screenshot({ path:out }); }
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

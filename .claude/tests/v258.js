@@ -146,14 +146,15 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ srv:{ "lists/v101": TDOC }, cache:TDOC, extra:`localStorage.setItem("ml_displays", JSON.stringify({shop:"small",plan:"small"})); localStorage.setItem("ml_smallcols","0"); localStorage.setItem("ml_largecols","4");` });
     const mig = await page.evaluate(()=>({ d:JSON.parse(localStorage.getItem('ml_displays')), lc:localStorage.getItem('ml_largecols'), ns:localStorage.getItem('ml_nosmall'), z:document.querySelector('#zoomer').className }));
     ok('small tiles are gone: a phone on small·variable moves to Tile display·variable (not to its old large·4)', mig.d.shop==='large' && mig.d.plan==='large' && mig.lc==='0' && mig.ns==='1' && /largevar/.test(mig.z) && !/smalltile/.test(mig.z), JSON.stringify(mig));
-    const one = async()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer [data-pill]')].map(p=>{ const r=p.getBoundingClientRect(), n=p.querySelector('.pname').getBoundingClientRect(), m=p.querySelector('.pill-meta, .pnote');
+    const one = async()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer [data-pill]')].map(p=>{ const r=p.getBoundingClientRect(), n=p.querySelector('.pname').getBoundingClientRect(), m=[...p.querySelectorAll('.pill-meta, .pnote')].find(e=>getComputedStyle(e).display!=='none');   // SUPERSEDED by v3.24: compact variable tiles hide the note — measure what shows
       const mr = m ? m.getBoundingClientRect() : n; return { h:Math.round(r.height), sameLine: Math.abs((n.top+n.height/2)-(mr.top+mr.height/2))<6 }; }));
     let o1 = await one();
     ok('variable: every tile is one line (drawing, name, note or amount side by side)', o1.length===3 && o1.every(x=>x.sameLine && x.h<64), JSON.stringify(o1));
     /* the ⋯ menu */
     await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
     const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-cols]')].map(b=>b.dataset.smCols+(b.classList.contains('on')?'*':'')));
-    ok('the Shop ⋯ menu offers 1–6 and variable, with the current one marked', mb.join()==='1,2,3,4,5,6,0*', JSON.stringify(mb));
+    /* SUPERSEDED by v3.24: columns stop at 4; still protects every column choice and variable, the current one marked */
+    ok('the Shop ⋯ menu offers 1–6 and variable, with the current one marked', mb.join()==='1,2,3,4,0*', JSON.stringify(mb));
     await page.locator('[data-sm-cols="1"]').click(); await page.waitForTimeout(500);
     const after = await page.evaluate(()=>({ lc:localStorage.getItem('ml_largecols'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-cols].on')||{}).dataset }));
     ok('…tapping 1 shows one tile per row at once, and the menu stays open to compare', after.lc==='1' && /linelist/.test(after.z) && after.open && after.on && after.on.smCols==='1', JSON.stringify(after));

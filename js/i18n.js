@@ -405,6 +405,8 @@ export const FR = {
   "Group by category": "Grouper par catégorie",
   "On": "Oui",
   "Off": "Non",
+  "Show all info": "Tout afficher",
+  "Every tile at its full size: the whole note and the full icon. A row grows to fit its tallest tile.": "Chaque tuile en entier : toute la note et l’icône en grand. Une rangée s’agrandit à la taille de sa plus haute tuile.",
   "Group by subcategory": "Grouper par sous-catégorie",
   "Item icons": "Icônes des articles",
   "Icon size": "Taille des icônes",

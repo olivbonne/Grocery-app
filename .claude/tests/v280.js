@@ -74,8 +74,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v2.81: the ↕ glyph looked unlike the ↔ beside it; the button is the width's ↔ turned 90°. Still protected:
        the variable-height button is visibly vertical. */
     /* SUPERSEDED by v2.82: the arrow is a drawn mark (iOS drew the characters as emoji), turned upright for height. */
-    const vb = await page.evaluate(()=>{ const s=document.querySelector('[data-sm-lines=""] svg.arrowmk.up'); return s ? { tr:getComputedStyle(s).transform } : null; });
-    ok('the ⋯ menu\'s variable-height button is the arrow turned upright', vb && /^matrix\([^,]+, 1, -1,/.test(vb.tr), JSON.stringify(vb));
+    /* SUPERSEDED by v3.24: there is no variable height any more (Tile height is gone). Still protects: the menu's arrow is the
+       drawn mark, on the variable-WIDTH button only, not turned, and no height button is left. */
+    const vb = await page.evaluate(()=>({ w:!!document.querySelector('[data-sm-cols="0"] svg.arrowmk:not(.up)'), up:document.querySelectorAll('svg.arrowmk.up').length, lines:document.querySelectorAll('[data-sm-lines]').length }));
+    ok('the ⋯ menu\'s variable-height button is the arrow turned upright', vb.w && vb.up===0 && vb.lines===0, JSON.stringify(vb));
     await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(300);
 
     /* the note in the one-line layouts, filled tiles */
@@ -106,7 +108,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","3");' });
     await page.locator('#setNav').click(); await page.waitForTimeout(600);
     const st = await page.evaluate(()=>({ across:/Tiles across/.test(document.body.textContent), old:/Tile display/.test(document.body.textContent), box:document.querySelectorAll('[data-tiledisp], .tdopt').length,
-      varh:!!document.querySelector('[data-opt-lines=""] svg.arrowmk.up') }));
+      varh:!document.querySelector('[data-opt-lines], svg.arrowmk.up') && !!document.querySelector('[data-opt-cols="0"] svg.arrowmk') }));   // SUPERSEDED by v3.24: no height buttons; the width's arrow stays
     ok('Settings: "Tiles across", no "Tile display" box', st.across && !st.old && st.box===0, JSON.stringify(st));
     ok('…the variable-height button is the turned arrow too', st.varh===true, JSON.stringify(st));   // SUPERSEDED by v2.81 (was ↕), v2.82 (drawn)
     await page.locator('[data-opt-cols="2"]').click(); await page.waitForTimeout(500);
