@@ -113,7 +113,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('Customise the look › Edit item: its background and roundness reach the pills', lk.bg==='rgb(255, 224, 138)' && lk.r==='4px', JSON.stringify(lk));
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
     /* SUPERSEDED by v2.69: the section is "Sheets" now, with Edit item as its first choice. */
-    ok('…and "Sheets" (with Edit item) is a section of the look page', /LOOK_SECTS = new Set\([^)]*"Sheets"/.test(src) && /data-lk-sheet/.test(src), '');
+    /* SUPERSEDED by v3.26: the look page's markup (data-lk-sheet) moved to js/lookpage.js — looked for in both files.
+       Still protects: "Sheets" is a look-page section and its sheet picker exists. */
+    const lpSrc263 = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'lookpage.js'), 'utf8');
+    ok('…and "Sheets" (with Edit item) is a section of the look page', /LOOK_SECTS = new Set\([^)]*"Sheets"/.test(src) && /data-lk-sheet/.test(src + lpSrc263), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

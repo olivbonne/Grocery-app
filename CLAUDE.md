@@ -12,8 +12,10 @@ for byte. Later phases move cohesive parts of `js/app.js` into modules of their 
 statement for statement by `.claude/tools/lookmove.js` (cssdiff 0). It is NOT pure: it keeps the look settings. What it needs from the app
 comes through `LOOK_APP` (getters onto the app's own bindings, so values are read live), handed to `lookBoot()` at the point of start-up where
 the code used to run. A look name the app assigns needs a setter there (`set_lookSheet`) — an imported binding cannot be assigned, and
-the syntax gate does not catch that. A new look function goes in look.js; if it needs an app name, add a getter to LOOK_APP. The Advanced
-look page's HTML and wiring are still in app.js (`optionsBody`/`wireOptions`) — the next phase. Firebase Firestore for
+the syntax gate does not catch that. A new look function goes in look.js; if it needs an app name, add a getter to LOOK_APP. **v3.26: the Advanced
+look page is `js/lookpage.js`** (`lookPageHTML(L)` — L carries optionsBody's row helpers — and `wireLookPage()`), moved by the same tool;
+it imports the look's own names from look.js and reaches the app through `LOOKPAGE_APP`. `lookmove.js` takes any module name
+and never overwrites an existing module. Firebase Firestore for
 live household sync, Vercel serves `main` as static files. Used as an iPhone home-screen app, portrait-only,
 max-width 480px.
 
@@ -109,8 +111,8 @@ or what it read), `aisle.js` (v2.28, a photo of an aisle sign → its number and
   calls), from what is still ticked, in tick order. Never learn from a tick itself: a wrong tap, untapped, must leave no trace.
 - **Settings has two layers (v2.18).** Sections named in `LOOK_SECTS` show only on the "Advanced look" page (called "Customise the look" until v3.02)
   (`#optLook` opens it, `#lookBack` or the Settings tab returns); everything else is everyday Settings. A new section
-  is everyday unless it is added there. v3.02: `QUICK_LOOKS` (List, Simple, Comfortable, Compact) set only tiles across, item icons and icon
-  size — in Settings › Appearance and the ⋯ menu (`applyQuickLook`). v3.23: everyday Settings is six sections — Look, Shopping, Smart features (with `.optsub` subheads, Plan & recipes among them),
+  is everyday unless it is added there. v3.02: `QUICK_LOOKS` (List, Simple, Comfortable, Compact) set only tiles across (v3.26;
+  icons and icon size are no longer part of them) — in Settings › Appearance and the ⋯ menu (`applyQuickLook`). v3.23: everyday Settings is six sections — Look, Shopping, Smart features (with `.optsub` subheads, Plan & recipes among them),
   Lists & people (History a subhead), Your data, Help (its diagnostics folded behind `#optDiagFold`); a new row joins one of these,
   not a new section. Actions (read a receipt, which store is cheaper, what we spend, occasions, cards, the stock-up list, the aisle
   map) are not settings: they live in the Shop ⋯ menu, and the Settings search finds them through `.optacts`. Since v2.32 an explanation under a setting is written as

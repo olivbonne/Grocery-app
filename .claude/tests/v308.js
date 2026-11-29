@@ -75,16 +75,18 @@ const seed = (o) => { o=o||{}; return `(() => {
        display options' fold now sits inside it. Still protects: the order, Report last, the display rows folded away */
     const seqOf = ()=>page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim()).join(' '));
     const seqHome = await seqOf(), homeExp = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
-    ok('closed, the menu reads At the shop: Store, Look, card, receipt, then the At home fold (marked closed), then Report a problem last',
-      seqHome==='#At the shop Store Look smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
+    /* SUPERSEDED by v3.26: More display options sits right under Look, outside At home; still protects the order and Report last */
+    ok('closed, the menu reads At the shop: Store, Look, More display options, card, receipt, then the At home fold (marked closed), then Report a problem last',
+      seqHome==='#At the shop Store Look smMore smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
       const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
       return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-caton],[data-sm-itememoji],[data-sm-sort]').length,
         exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
     const seq = m0.seq.join(' ');
-    ok('At home opened, the menu reads At the shop (Store, Look, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page, More display options), then Report a problem last',
-      /^#At the shop Store Look smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smMore smReport$/.test(seq), seq);
+    /* SUPERSEDED by v3.26: More display options moved under Look, so At home no longer lists it */
+    ok('At home opened, the menu reads At the shop (Store, Look, More display options, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
+      /^#At the shop Store Look smMore smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);
     ok('closed, none of the seven display rows is shown', m0.display===0, String(m0.display));
     ok('the opener says "More display options", is marked closed, and its mark is drawn', /More display options/.test(m0.more) && m0.exp==='false' && m0.svg && !/[›→▸▾⌄]/.test(m0.more), m0.more);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });

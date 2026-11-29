@@ -6,31 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.25";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.25";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.25";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.25";
-import { compareStores, worthIt } from "./compare.js?v=3.25";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.25";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.25";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.25";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.25";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.25";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.25";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.25";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.25";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.25";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.25";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.25";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.25";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.25";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.25";   /* v3.25: the look — see LOOK_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.26";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.26";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.26";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.26";
+import { compareStores, worthIt } from "./compare.js?v=3.26";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.26";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.26";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.26";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.26";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.26";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.26";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.26";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.26";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.26";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.26";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.26";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.26";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.26";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.26";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.26";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.25";
+const APP_VERSION = "v3.26";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -1016,23 +1017,24 @@ function catEmojiOn(){ return _emojiCat===null ? true : _emojiCat==="1"; }
 function itemEmojiOn(){ return _emojiItem===null ? true : _emojiItem==="1"; }
 function setCatEmoji(on){ _emojiCat = on?"1":"0"; localStorage.setItem("ml_emoji_cat", _emojiCat); render(); }
 function setItemEmoji(on){ _emojiItem = on?"1":"0"; localStorage.setItem("ml_emoji_item", _emojiItem); render(); }
-/* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone). */
+/* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone).
+   v3.26: a quick look is a name for 1–4 across; it no longer touches item icons (they differed from the number buttons). */
 const QUICK_LOOKS = [
-  { id:"list",    label:"List",        cols:1, icons:false },
-  { id:"simple",  label:"Simple",      cols:2, icons:false },
-  { id:"comfy",   label:"Comfortable", cols:3, icons:true },
-  { id:"compact", label:"Compact",     cols:4, icons:true } ];
-function quickLookNow(){ const c=largeCols(), on=itemEmojiOn();   // which one the settings match now, or ""
-  const q=QUICK_LOOKS.find(q=>q.cols===c && q.icons===on);
+  { id:"list",    label:"List",        cols:1 },
+  { id:"simple",  label:"Simple",      cols:2 },
+  { id:"comfy",   label:"Comfortable", cols:3 },
+  { id:"compact", label:"Compact",     cols:4 } ];
+function quickLookNow(){ const c=largeCols();   // which one the settings match now, or ""
+  const q=QUICK_LOOKS.find(q=>q.cols===c);
   return (q && dispBase()==="large") ? q.id : ""; }
 function applyQuickLook(id){ const q=QUICK_LOOKS.find(x=>x.id===id); if(!q || quickLookNow()===id) return;
-  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays), emo:localStorage.getItem("ml_emoji_item") };
+  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays) };
   const put=(k,v)=>{ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
-  const set=(cols,emo,disp)=>{ put("ml_largecols",cols); put("ml_emoji_item",emo);
-    displays=disp; put("ml_displays", JSON.stringify(displays)); _emojiItem=emo; };
+  const set=(cols,disp)=>{ put("ml_largecols",cols);
+    displays=disp; put("ml_displays", JSON.stringify(displays)); };
   const d=Object.assign({}, displays); d[optMode()]="large";
-  set(String(q.cols), q.icons?"1":"0", d);
-  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, was.emo, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
+  set(String(q.cols), d);
+  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
   render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; toastAction=null; softRender(); }, 5000); }
 // Smart add (AI ✨) on/off — global; ON keeps the ✨ button by the add box, OFF hides it.
 let _smart = localStorage.getItem("ml_smart");
@@ -5940,6 +5942,18 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
     ${/* v3.22 (the household): what is used in the shop first — the store, the look, the card, the receipt, undo; the rest folds under "At home" (closed each time the menu opens); Report a problem stays last */""}<div class="smgroup">${t("At the shop")}</div>
     ${/* v2.72: choose the shop here, as Settings › Shopping › Store does — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Store")}</span>${(!smStoreOpen && !smStoreAdding) ? `<div class="smcols smstores"><button class="colbtn on" data-sm-storecur aria-expanded="false">${esc(cur ? cur.name : t("Auto-detect"))}</button><button class="colbtn smchange" id="smStoreChange" aria-expanded="false">${t("Change")}</button></div>` : `<div class="smcols smstores">${shops.map(s=>`<button class="colbtn ${storeSel===s.id?'on':''}" data-sm-store="${esc(s.id)}">${esc(s.name)}</button>`).join("")}<button class="colbtn smadd" data-sm-storeadd>${t("＋ New shop")}</button></div>`}${smStoreAdding?`<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>`:""}</div>
     ${/* v3.02 (U1): the four quick looks, as in Settings › Appearance — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Look")}</span><div class="smcols">${QUICK_LOOKS.map(q=>`<button class="colbtn ${quickLookNow()===q.id?'on':''}" data-sm-look="${q.id}">${t(q.label)}</button>`).join("")}</div></div>
+    ${/* v3.08 (U3): the rest of the display options fold under one button — open for this session only */""}<button class="smmore" id="smMore" aria-expanded="${smMoreOpen}" aria-controls="smMoreBox">${t(smMoreOpen ? "Fewer display options" : "More display options")} <span aria-hidden="true" class="smmore-c${smMoreOpen?' open':''}">${CHEV_SVG}</span></button>
+    ${smMoreOpen ? `<div id="smMoreBox">
+    <div class="smtiles"><span class="smtlabel">${t("Tiles")}</span><div class="smcols">${[1,2,3,4].map(n=>`<button class="colbtn ${largeCols()===n?'on':''}" data-sm-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${largeCols()===0?'on':''}" data-sm-cols="0" aria-label="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div></div>
+    ${/* v3.24: Show all info, under Tiles — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Show all info")}</span><div class="smcols"><button class="colbtn ${tileAll()?'on':''}" data-sm-tileall="1">${t("On")}</button><button class="colbtn ${!tileAll()?'on':''}" data-sm-tileall="0">${t("Off")}</button></div></div>
+    ${/* v2.63 item C: Text size, as in Settings — the menu stays open */""}<div class="smtiles smzoom"><span class="smtlabel">${t("Text size")}</span><div class="smcols"><button class="colbtn" data-sm-zoom="-1" aria-label="${t("Smaller text")}">−</button><span class="smzpct">${Math.round(dens()*100)}%</span><button class="colbtn" data-sm-zoom="1" aria-label="${t("Larger text")}">+</button></div></div>
+    ${/* v2.68 (the household): Theme, Group by category and Sort, as in Settings — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Theme")}</span><div class="smcols"><button class="colbtn ${theme==='light'?'on':''}" data-sm-theme="light">${t("Light")}</button><button class="colbtn ${theme==='dark'?'on':''}" data-sm-theme="dark">${t("Dark")}</button></div></div>
+    <div class="smtiles smtext"><span class="smtlabel">${t("Group by category")}</span><div class="smcols"><button class="colbtn ${catOn?'on':''}" data-sm-caton="1">${t("On")}</button><button class="colbtn ${!catOn?'on':''}" data-sm-caton="0">${t("Off")}</button></div></div>
+    ${/* v2.91 (the household): Item icons, as in Settings — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Item icons")}</span><div class="smcols"><button class="colbtn ${itemEmojiOn()?'on':''}" data-sm-itememoji="1">${t("On")}</button><button class="colbtn ${!itemEmojiOn()?'on':''}" data-sm-itememoji="0">${t("Off")}</button></div></div>
+    ${(()=>{ const cs=(displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // as Settings reads it
+      const sb=(v,l)=>`<button class="colbtn ${cs===v?'on':''}" data-sm-sort="${v}">${l}</button>`;
+      return `<div class="smtiles smtext"><span class="smtlabel">${t("Sort")}</span><div class="smcols">${(displayFor()==="flat" && shopMode && aiSortOK())?sb("ai",t("✨ AI")):""}${displayFor()==="flat"?sb("location",t("Location")):""}${sb("cat",t("Category"))}${sb("alpha",t("A–Z"))}</div></div>`; })()}
+    </div>` : ""}
     ${item("smCard", CARD_SVG(18), cardsGet().length ? t("Show my card") : t("Add a membership card"))}
     ${item("smRcpt", CAMERA_SVG(18), t("Read a receipt"))}
     ${undoLog.slice(-3).reverse().map(u=>`<button class="smitem" data-undo="${esc(u.id)}" role="menuitem">${UNDO_SVG(18)}<span>${t("Undo")}: ${esc(u.label)} <span class="smtime">${undoAgo(u.at)}</span></span></button>`).join("")}${/* v3.17 */""}
@@ -5953,18 +5967,6 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
     ${item("smOcc", SAVE_SVG(18), t("Occasions — BBQ, camping…"))}
     ${item("smSpend", FLAG_TAG_SVG, t("What we spend"))}
     ${item("smEditPage", PAGE_EDIT_SVG(18), t("Edit this page"))}${/* v2.95 */""}
-    ${/* v3.08 (U3): the rest of the display options fold under one button — open for this session only */""}<button class="smmore" id="smMore" aria-expanded="${smMoreOpen}" aria-controls="smMoreBox">${t(smMoreOpen ? "Fewer display options" : "More display options")} <span aria-hidden="true" class="smmore-c${smMoreOpen?' open':''}">${CHEV_SVG}</span></button>
-    ${smMoreOpen ? `<div id="smMoreBox">
-    <div class="smtiles"><span class="smtlabel">${t("Tiles")}</span><div class="smcols">${[1,2,3,4].map(n=>`<button class="colbtn ${largeCols()===n?'on':''}" data-sm-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${largeCols()===0?'on':''}" data-sm-cols="0" aria-label="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div></div>
-    ${/* v3.24: Show all info, under Tiles — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Show all info")}</span><div class="smcols"><button class="colbtn ${tileAll()?'on':''}" data-sm-tileall="1">${t("On")}</button><button class="colbtn ${!tileAll()?'on':''}" data-sm-tileall="0">${t("Off")}</button></div></div>
-    ${/* v2.63 item C: Text size, as in Settings — the menu stays open */""}<div class="smtiles smzoom"><span class="smtlabel">${t("Text size")}</span><div class="smcols"><button class="colbtn" data-sm-zoom="-1" aria-label="${t("Smaller text")}">−</button><span class="smzpct">${Math.round(dens()*100)}%</span><button class="colbtn" data-sm-zoom="1" aria-label="${t("Larger text")}">+</button></div></div>
-    ${/* v2.68 (the household): Theme, Group by category and Sort, as in Settings — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Theme")}</span><div class="smcols"><button class="colbtn ${theme==='light'?'on':''}" data-sm-theme="light">${t("Light")}</button><button class="colbtn ${theme==='dark'?'on':''}" data-sm-theme="dark">${t("Dark")}</button></div></div>
-    <div class="smtiles smtext"><span class="smtlabel">${t("Group by category")}</span><div class="smcols"><button class="colbtn ${catOn?'on':''}" data-sm-caton="1">${t("On")}</button><button class="colbtn ${!catOn?'on':''}" data-sm-caton="0">${t("Off")}</button></div></div>
-    ${/* v2.91 (the household): Item icons, as in Settings — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Item icons")}</span><div class="smcols"><button class="colbtn ${itemEmojiOn()?'on':''}" data-sm-itememoji="1">${t("On")}</button><button class="colbtn ${!itemEmojiOn()?'on':''}" data-sm-itememoji="0">${t("Off")}</button></div></div>
-    ${(()=>{ const cs=(displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // as Settings reads it
-      const sb=(v,l)=>`<button class="colbtn ${cs===v?'on':''}" data-sm-sort="${v}">${l}</button>`;
-      return `<div class="smtiles smtext"><span class="smtlabel">${t("Sort")}</span><div class="smcols">${(displayFor()==="flat" && shopMode && aiSortOK())?sb("ai",t("✨ AI")):""}${displayFor()==="flat"?sb("location",t("Location")):""}${sb("cat",t("Category"))}${sb("alpha",t("A–Z"))}</div></div>`; })()}
-    </div>` : ""}
     </div>` : ""}
     <div class="smsep"></div>
     ${item("smReport", REPORT_SVG(18), t("Report a problem"))}
@@ -7384,7 +7386,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-sharepx]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_sharepx", b.dataset.optSharepx); }catch(e){} render(); });   // v2.47
   app.querySelectorAll("[data-opt-rcptask]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_rcptask", b.dataset.optRcptask); }catch(e){} render(); });   // v2.17
   const opc=app.querySelector("#optPriceClear"); if(opc) opc.onclick=()=>{ if(confirm("Forget every remembered price, and what you spent, in this list?")){ const now=Date.now(); state.prices={}; state.spend=[]; state.clr=Object.assign({}, state.clr, { prices:now, spend:now }); save(); render(); } };
-  app.querySelectorAll("[data-opt-fill]").forEach(b=>b.onclick=()=>{ if(fillMode()!==b.dataset.optFill) setFill(b.dataset.optFill); });
+  wireLookPage();   // v3.26: the Advanced look page's handlers
   const ozm=app.querySelector("#optZoomMinus"); if(ozm) ozm.onclick=()=>setDensity(dens()-0.1);
   const ozp=app.querySelector("#optZoomPlus"); if(ozp) ozp.onclick=()=>setDensity(dens()+0.1);
   app.querySelectorAll("[data-opt-sound]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optSound==="1"; if(soundOn!==want) toggleSound(); });
@@ -7422,121 +7424,7 @@ function wireOptions(){
   app.querySelectorAll("[data-tiledisp]").forEach(b=>b.onclick=()=>setDispBase(b.dataset.tiledisp));   // v1.29 sets the display base only; grouping is separate
   app.querySelectorAll("[data-opt-cols]").forEach(b=>b.onclick=()=>setLargeCols(+b.dataset.optCols));
   app.querySelectorAll("[data-opt-tileall]").forEach(b=>b.onclick=()=>{ const on=b.dataset.optTileall==="1"; if(tileAll()!==on) setTileAll(on); });   // v3.24
-  app.querySelectorAll("[data-opt-accent]").forEach(b=>b.onclick=()=>setAccent(b.dataset.optAccent));
-  app.querySelectorAll("[data-opt-textcol]").forEach(b=>b.onclick=()=>setTextCol(b.dataset.optTextcol));
-  app.querySelectorAll("[data-opt-tilebg]").forEach(b=>b.onclick=()=>setTileBg(b.dataset.optTilebg));
-  app.querySelectorAll("[data-opt-tilebrd]").forEach(b=>b.onclick=()=>setTileBrd(b.dataset.optTilebrd));
-  app.querySelectorAll("[data-opt-tiletext]").forEach(b=>b.onclick=()=>setTileTxt(b.dataset.optTiletext));
-  app.querySelectorAll("[data-opt-utilebg]").forEach(b=>b.onclick=()=>setUTileBg(b.dataset.optUtilebg));
-  app.querySelectorAll("[data-opt-utilebrd]").forEach(b=>b.onclick=()=>setUTileBrd(b.dataset.optUtilebrd));
-  app.querySelectorAll("[data-opt-utiletext]").forEach(b=>b.onclick=()=>setUTileTxt(b.dataset.optUtiletext));
-  app.querySelectorAll("[data-opt-epilltext]").forEach(b=>b.onclick=()=>setEPillTxt(b.dataset.optEpilltext));   // v2.63 item D
-  app.querySelectorAll("[data-opt-epillbg]").forEach(b=>b.onclick=()=>setEPillBg(b.dataset.optEpillbg));
-  app.querySelectorAll("[data-opt-epillbrd]").forEach(b=>b.onclick=()=>setEPillBrd(b.dataset.optEpillbrd));
-  /* v2.69: the sheet looks — which sheet the page shows, and every sheet x prop row (the edit pill trio is wired above) */
-  /* v2.74: the layout rows — data-lk-<key>="<sheet>|<value>" */
-  LK_LAYOUT.forEach(k=>app.querySelectorAll("[data-lk-"+k+"]").forEach(b=>b.onclick=()=>{ const [sh,v]=b.getAttribute("data-lk-"+k).split("|"); setLkLay(sh,k,v||""); }));
-  app.querySelectorAll("[data-lk-sheet]").forEach(b=>b.onclick=()=>{ if(lookSheet!==b.dataset.lkSheet){ set_lookSheet(b.dataset.lkSheet); render(); } });
-  SHEET_LOOKS.forEach(sh=>SHEET_PROPS.forEach(p=>{ if(sh==="edit" && LK_ALIAS[p]) return; const a="data-"+lkAttr(sh,p);
-    app.querySelectorAll("["+a+"]").forEach(b=>b.onclick=()=>setLk(sh,p,b.getAttribute(a))); }));
-  app.querySelectorAll("[data-opt-cattext]").forEach(b=>b.onclick=()=>setCatTxt(b.dataset.optCattext));
-  /* v1.76 items 1 & 2: the seven new rows, wired exactly like the nine above them. */
-  app.querySelectorAll("[data-opt-topbar]").forEach(b=>b.onclick=()=>setTopBar(b.dataset.optTopbar));
-  app.querySelectorAll("[data-opt-navbar]").forEach(b=>b.onclick=()=>setNavBar(b.dataset.optNavbar));
-  app.querySelectorAll("[data-opt-srchbar]").forEach(b=>b.onclick=()=>setSrchBar(b.dataset.optSrchbar));
-  app.querySelectorAll("[data-opt-toptile]").forEach(b=>b.onclick=()=>setTopTile(b.dataset.optToptile));   // v2.13
-  app.querySelectorAll("[data-opt-navsel]").forEach(b=>b.onclick=()=>setNavSel(b.dataset.optNavsel));
-  app.querySelectorAll("[data-opt-cathdbg]").forEach(b=>b.onclick=()=>setCatHdBg(b.dataset.optCathdbg));
-  app.querySelectorAll("[data-opt-cathdbrd]").forEach(b=>b.onclick=()=>setCatHdBrd(b.dataset.optCathdbrd));
-  app.querySelectorAll("[data-opt-reghdtext]").forEach(b=>b.onclick=()=>setRegHdTxt(b.dataset.optReghdtext));
-  app.querySelectorAll("[data-opt-reghdbg]").forEach(b=>b.onclick=()=>setRegHdBg(b.dataset.optReghdbg));
-  app.querySelectorAll("[data-opt-reghdbrd]").forEach(b=>b.onclick=()=>setRegHdBrd(b.dataset.optReghdbrd));
-  /* v1.76 item 1: the two transparency steppers — the key and the direction travel in the attribute,
-     the same shape [data-opt-shade] uses. */
-  app.querySelectorAll("[data-opt-bara]").forEach(b=>b.onclick=()=>{
-    const [k,d]=b.dataset.optBara.split("|"); bumpBarAlpha(k, parseInt(d,10)); });
-  /* v1.67 item 2: one handler for all nine custom pickers — the row's own attribute name says which
-     setting it belongs to, so the map is the only thing to keep in step. `input` rather than `change`
-     so the page follows the colour while it is being dragged. */
-  const CUSTOM_SET = { "opt-accent":setAccent, "opt-textcol":setTextCol, "opt-cattext":setCatTxt,
-    "opt-tiletext":setTileTxt, "opt-tilebg":setTileBg, "opt-tilebrd":setTileBrd,
-    "opt-utiletext":setUTileTxt, "opt-utilebg":setUTileBg, "opt-utilebrd":setUTileBrd,
-    "opt-epilltext":setEPillTxt, "opt-epillbg":setEPillBg, "opt-epillbrd":setEPillBrd,   // v2.63 item D
-    /* v1.76 items 1 & 2: sixteen now. Every one of these setters takes `quiet`, so the custom picker
-       can follow the drag without rebuilding the page underneath it. */
-    "opt-topbar":setTopBar, "opt-navbar":setNavBar,
-    /* v1.78: the third overlay tile. */
-    "opt-srchbar":setSrchBar,
-    "opt-toptile":setTopTile, "opt-navsel":setNavSel,   // v2.13
-    "opt-cathdbg":setCatHdBg, "opt-cathdbrd":setCatHdBrd,
-    "opt-reghdtext":setRegHdTxt, "opt-reghdbg":setRegHdBg, "opt-reghdbrd":setRegHdBrd };
-  SHEET_LOOKS.forEach(sh=>SHEET_PROPS.forEach(p=>{ const a=lkAttr(sh,p); if(!CUSTOM_SET[a]) CUSTOM_SET[a]=(v,q)=>setLk(sh,p,v,q); }));   // v2.69
-  app.querySelectorAll("[data-opt-custom]").forEach(inp=>{
-    const fn=CUSTOM_SET[inp.dataset.optCustom]; if(!fn) return;
-    /* v1.70: `change` is NOT "the picker closed" — on iOS it fires for every colour chosen inside the
-       still-open overlay, so committing here re-rendered mid-pick and ejected you after one choice.
-       Both events are quiet now; the rebuild waits for the picker to actually be finished with. */
-    inp.oninput=()=>{ _colorPicking=true; colorPeek(true); fn(inp.value, true); };
-    inp.onchange=()=>{ fn(inp.value, true);
-      /* …except where `change` really does mean "closed": a desktop dialog returns focus elsewhere
-         before firing it, and there is no blur to wait for. */
-      if(document.activeElement!==inp) endColorPick(); };
-    inp.onblur=()=>{ endColorPick(); }; });
-  /* v1.75 item 1: one selector for all nine step controls on Auto rows — the row's key and the
-     direction travel in the attribute, the same shape the Calm switch used. */
-  app.querySelectorAll("[data-opt-shade]").forEach(b=>b.onclick=()=>{
-    const [k,d]=b.dataset.optShade.split("|"); setShade(k, parseInt(d,10)); });
-  app.querySelectorAll("[data-opt-transdir]").forEach(b=>b.onclick=()=>setTransDir(b.dataset.optTransdir));
-  app.querySelectorAll("[data-opt-transspd]").forEach(b=>b.onclick=()=>setTransSpd(b.dataset.optTransspd));
-  app.querySelectorAll("[data-opt-srchalign]").forEach(b=>b.onclick=()=>setSrchAlign(b.dataset.optSrchalign));
-  app.querySelectorAll("[data-app-use]").forEach(b=>b.onclick=()=>useAppSlot(+b.dataset.appUse));
-  app.querySelectorAll("[data-app-save]").forEach(b=>b.onclick=()=>{ appSaveAsk=+b.dataset.appSave; render(); });
-  app.querySelectorAll("[data-app-saveyes]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.appSaveyes; appSaveAsk=null; saveAppSlot(i); });
-  app.querySelectorAll("[data-app-saveno]").forEach(b=>b.onclick=()=>{ appSaveAsk=null; render(); });
-  app.querySelectorAll("[data-app-starthere]").forEach(b=>b.onclick=()=>{
-    const cur=appSel()===null ? "0" : String(appSel());
-    setAppStart(appStart()===cur ? "" : cur); });
-  const oaf=app.querySelector("#optAppFactory"); if(oaf) oaf.onclick=()=>factoryAppearance();
-  app.querySelectorAll("[data-opt-num]").forEach(b=>b.onclick=()=>bumpNum(b.dataset.optNum, +b.dataset.optDelta));
-  /* v1.80: the user tiles' controls. Same attribute shape as the bars above — the id, the key and the
-     direction travel in the attribute, so a tile added later needs no new handler. */
-  app.querySelectorAll("[data-tile-num]").forEach(b=>b.onclick=()=>{
-    const [id,k,d]=b.dataset.tileNum.split("|"); bumpTile(id, k, parseInt(d,10)); });
-  app.querySelectorAll("[data-tile-alpha]").forEach(b=>b.onclick=()=>{
-    const [id,d]=b.dataset.tileAlpha.split("|"); bumpTileAlpha(id, parseInt(d,10)); });
-  app.querySelectorAll("[data-tile-shade]").forEach(b=>b.onclick=()=>{
-    const [id,d]=b.dataset.tileShade.split("|"); bumpTileShade(id, parseInt(d,10)); });
-  app.querySelectorAll("[data-tile-col]").forEach(b=>b.onclick=()=>{
-    const [id,v]=b.dataset.tileCol.split("|"); patchTile(id,"col",v); });
-  app.querySelectorAll("[data-tile-act]").forEach(b=>b.onclick=()=>{
-    const [id,v]=b.dataset.tileAct.split("|"); patchTile(id,"act",v); });
-  app.querySelectorAll("[data-tile-cat]").forEach(b=>b.onclick=()=>{
-    const [id,v]=b.dataset.tileCat.split("|"); patchTile(id,"cat",v); });
-  app.querySelectorAll("[data-tile-del]").forEach(b=>b.onclick=()=>deleteTile(b.dataset.tileDel));
-  /* v1.80: the two text fields are written on `input` WITHOUT a render — a render rebuilds
-     app.innerHTML, which destroys the focused field, and iOS drops the keyboard the instant that
-     happens (the v1.45 note; #catInput is handled the same way). The value is persisted on every
-     keystroke and the page is rebuilt once, on blur, when the field is finished with. */
-  const tileText=(attr,key)=>app.querySelectorAll(`[data-tile-${attr}]`).forEach(inp=>{
-    const id=inp.dataset[attr==="label"?"tileLabel":"tileEmoji"];
-    inp.oninput=()=>{ const a=userTiles(); const t=a.find(x=>x.id===id); if(!t) return;
-      t[key]=inp.value; writeTiles(a); };
-    inp.onblur=()=>render(); });
-  tileText("label","label"); tileText("emoji","emoji");
-  /* v1.80: the custom picker follows the drag quietly, exactly as the v1.68 pickers do — committing
-     on every colour chosen inside a still-open iOS overlay would rebuild the page underneath it. */
-  app.querySelectorAll("[data-tile-custom]").forEach(inp=>{
-    const id=inp.dataset.tileCustom;
-    const quietSet=v=>{ const a=userTiles(); const t=a.find(x=>x.id===id); if(!t) return;
-      t.col=v; writeTiles(a); applyTheme(); };
-    inp.oninput=()=>{ _colorPicking=true; colorPeek(true); quietSet(inp.value); };
-    inp.onchange=()=>{ quietSet(inp.value); if(document.activeElement!==inp) endColorPick(); };
-    inp.onblur=()=>{ endColorPick(); }; });
-  const aut=app.querySelector("#addUserTile"); if(aut) aut.onclick=addUserTile;
   wireUserTiles();
-  const onr=app.querySelector("#optNumReset"); if(onr) onr.onclick=()=>resetNums();
-  const ons=app.querySelector("#optNumSave"); if(ons) ons.onclick=()=>saveNumDefs();
-  const onf=app.querySelector("#optNumFactory"); if(onf) onf.onclick=()=>factoryNums();
   app.querySelectorAll("[data-opt-wall]").forEach(b=>b.onclick=()=>{ if(wall!==b.dataset.optWall) setWall(b.dataset.optWall); });
   const wc=app.querySelector("[data-opt-wallcustom]");
   if(wc){ wc.oninput=()=>{ _colorPicking=true; colorPeek(true); setWall(wc.value, true); };
@@ -7553,7 +7441,6 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-iconstyle]").forEach(b=>b.onclick=()=>{ if(iconStyle()!==b.dataset.optIconstyle) setIconStyle(b.dataset.optIconstyle); });
   app.querySelectorAll("[data-opt-itememoji]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optItememoji==="1"; if(itemEmojiOn()!==want) setItemEmoji(want); });
   app.querySelectorAll("[data-opt-qlook]").forEach(b=>b.onclick=()=>applyQuickLook(b.dataset.optQlook));   // v3.02 (U1)
-  app.querySelectorAll("[data-opt-linew]").forEach(b=>b.onclick=()=>{ if(lineW()!==b.dataset.optLinew) setLineW(b.dataset.optLinew); });
   app.querySelectorAll("[data-opt-useloc]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optUseloc==="1"; if(useLoc!==want){ useLoc=want; localStorage.setItem("ml_useloc", want?"1":"0"); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(want) ensureLocCheck(); render(); } });
   app.querySelectorAll("[data-opt-store]").forEach(b=>b.onclick=()=>{ const v=b.dataset.optStore; if(storeSel!==v){ storeSel=v; localStorage.setItem("ml_store", v); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(v==="auto") ensureLocCheck(); render(); } });
   const sadd=app.querySelector("[data-store-add]"); if(sadd) sadd.onclick=()=>{ const id="c"+uid().slice(0,6); state.stores=state.stores||[]; state.stores.push({id,name:"New store",aisles:[]}); storeSel=id; localStorage.setItem("ml_store", id); save(); render(); };
@@ -8068,6 +7955,10 @@ function applyStoredAppearance(o){
 /* v1.57 item 2: a factory reset resets the LOOK and nothing else — `ml_appslots` is deliberately
    excluded from the sweep, so the saved looks survive it. */
 function factoryAppearance(){ try{ localStorage.removeItem("ml_appsel"); }catch(e){} applyStoredAppearance(null); }
+/* the Advanced look page (v3.26): its sections' markup and its handlers lives in js/lookpage.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const LOOKPAGE_APP = { get APP_SLOTS(){ return APP_SLOTS; }, get TRANS_DIRS(){ return TRANS_DIRS; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get appSaveAsk(){ return appSaveAsk; }, set appSaveAsk(v){ appSaveAsk = v; }, get appSel(){ return appSel; }, get appSlots(){ return appSlots; }, get appStart(){ return appStart; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get factoryAppearance(){ return factoryAppearance; }, get iconStyle(){ return iconStyle; }, get me(){ return me; }, get render(){ return render; }, get saveAppSlot(){ return saveAppSlot; }, get setAppStart(){ return setAppStart; }, get setTransDir(){ return setTransDir; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transDir(){ return transDir; }, get transSpd(){ return transSpd; }, get useAppSlot(){ return useAppSlot; } };
+lookpageBoot(LOOKPAGE_APP);
 function optionsBody(){
   const row=(label,control)=>`<div class="optrow"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
   const rowNL=(label,control)=>`<div class="optrow optnl"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;   // v1.29 no dividing line
@@ -8221,186 +8112,7 @@ function optionsBody(){
           are real preferences, but they are not what someone opens Settings to find — and they sat
           in front of Sort and Smart add. Their own section, folded by default. */""}
     <button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars, headings and tiles")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>
-    ${sectHR("Layout & motion")}
-    ${me ? `<button class="optaction" id="optLookSend" style="margin:2px 0 6px">${/* v2.26 */""}${t("Send this look to my other phones")}</button>
-    <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${tf("Open the list on your other phone as {me} and it offers this look, once. Only the look travels — not your list or settings.", { me:esc(me) })}</div>` : ""}
-    ${/* v1.57 item 2: four slots. One saved look was not enough to compare two ideas — which is what
-          anyone actually does with this. Applying is one tap; saving is a deliberate second row, so a
-          mis-tap costs you a preview rather than the look you had. */""}
-    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${t("My appearance")}</span><div class="optwide">
-      <div class="slotrow"><span class="slotcap">${t("Use")}</span><div class="slotgrid">${
-        appSlots().map((s,i)=>`<button data-app-use="${i}" class="colbtn2 slotbtn ${s?'':'empty'} ${String(appSel())===String(i)?'on':''} ${String(appStart())===String(i)?'start':''}" ${s?'':'disabled'} title="${s&&s.__preset?esc(s.__preset):tf('Slot {n}', { n:i+1 })}">${s&&s.__preset?esc(s.__preset):(i+1)}</button>`).join("")}</div></div>
-      <div class="slotrow"><span class="slotcap">${t("Save to")}</span><div class="slotgrid">${
-        [...Array(APP_SLOTS)].map((_,i)=>`<button data-app-save="${i}" class="colbtn2 slotbtn ${appSaveAsk===i?'on':''}">${i+1}</button>`).join("")}</div></div>
-      ${appSaveAsk===null ? "" : `<div class="slotrow"><span class="slotcap"></span><div class="slotgrid slotask">
-        <span class="slotasktxt">${tf("Replace slot {n}?", { n:appSaveAsk+1 })}</span>
-        <button data-app-saveyes="${appSaveAsk}" class="colbtn2 slotbtn on">${t("Save")}</button>
-        <button data-app-saveno="1" class="colbtn2 slotbtn">${t("Cancel")}</button></div></div>`}
-      ${/* v1.63 item 3: which slot the app opens in. A third row of nine buttons would have made this
-            one block half the Appearance section, and it never needed nine: the slot you want to start
-            in is the one you are using, so this marks THAT one. Off (the default) is how the app has
-            always behaved — it opens with whatever you last left it as. With a start slot set, anything
-            you change afterwards is a try-out that lasts until the next launch, which is the point.
-            Which slot it is stays visible as a ring on the Use row above. */""}
-      <div class="numbtns"><button data-app-starthere="1" class="colbtn2 ${appStart()!==null&&appStart()===String(appSel())?'on':''}">${
-        appStart()===null ? t("Start in this slot")
-        : appStart()===String(appSel()) ? t("Starts in this slot")
-        : tf("Start in this slot (now {n})", { n:+appStart()+1 })}</button><button id="optAppFactory" class="colbtn2">${t("Factory default")}</button></div></div></div>
-    ${/* v1.79 item 3: Page margins moved out of Tiles and in with the other settings that resize
-          everything at once — it measures the whole page, not a tile.
-          v2.00: no longer beside Text size; the appearance machinery moved one section down, under
-          the folded "Layout & motion", and Page margins moved with it. */""}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Page margins")}</span><div class="optwide">
-      <div class="numgrid">${numCell("padl")}${numCell("padr")}${numCell("padt")}${numCell("padb")}</div>
-      <div class="numbtns"><button id="optNumSave" class="colbtn2">${t("Set as my default")}</button>${
-        hasNumDefs()?`<button id="optNumReset" class="colbtn2">${t("Reset to mine")}</button>`:""
-      }<button id="optNumFactory" class="colbtn2">${t("Factory default")}</button></div></div></div>
-    <div class="opthint">${t("The space around every page — Plan, Shop and Settings.")}</div>
-    <div class="optrow"><span class="optlabel">${t("Page layout")}</span><div class="numbtns"><button id="optEditShop" class="colbtn2">${t("Edit Shop")}</button><button id="optEditPlan" class="colbtn2">${t("Edit Plan")}</button><button id="optPageReset" class="colbtn2">${t("Reset all")}</button></div></div>
-    <div class="opthint">${t("Move, hide and resize the parts of the Shop and Plan pages. Also in each page's ⋯ menu.")}</div>
-    ${/* v1.75 item 3: the two page-change controls sit with Text size and the wallpaper — the settings
-          that change how the whole app looks and moves rather than one part of it. */""}
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Page slides in from")}</span><div class="optwide">
-      <div class="seg segfull seg5">${Object.keys(TRANS_DIRS).map(k=>
-        `<button data-opt-transdir="${k}" class="${transDir===k?'on':''}">${t(TRANS_DIRS[k])}</button>`).join("")}</div></div></div>
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Page change speed")}</span><div class="optwide">
-      <div class="seg segfull seg5">${["instant","fast","normal","slow","slower"].map(k=>
-        `<button data-opt-transspd="${k}" class="${transSpd===k?'on':''}">${t(k.charAt(0).toUpperCase()+k.slice(1))}</button>`).join("")}</div></div></div>
-
-    ${sectHR("Colour")}
-    ${/* v1.57 item 2: "Colour accent" renamed. It has not been only an accent for several versions —
-          it drives the nav highlight, the user chips and the selected states. */""}
-    ${colRow(t("Colour details"), "opt-accent", accent, "accent", {page:true})}
-    ${colRow(t("Text colour"), "opt-textcol", textCol, "text", {pal:TEXTCOLS, page:true})}
-
-    ${sectHR("Bars and overlays")}
-    ${/* v1.76 items 1 & 3: these two are the app's frame — they belong together and not inside Colour,
-          because each is a colour AND a transparency AND a height, which is a different kind of
-          decision from "what colour is this one thing".
-          v1.78: three tiles now, each read as ONE thing under its own subhead — colour, then where it
-          sits and how big it is, then how much of the page shows through it. The old combined
-          "Bar transparency" and "Bar height" rows made you hold two tiles in your head at once to
-          change one; the height numbers are the same barT/barB, just moved into the grid they belong
-          to. Dragging these tiles on the page, and adding tiles of your own, are the next two
-          versions — this one is only the numbers. */""}
-    ${subhead("Top bar")}
-    ${colRow(t("Colour"), "opt-topbar", topBar, "topbar", {page:true})}
-    ${colRow(t("Name, count and store"), "opt-toptile", topTile, "toptile", {page:true})}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Size and place")}</span><div class="optwide">
-      <div class="numgrid">${numCell("topx")}${numCell("topy")}${numCell("topw")}${numCell("barT")}${numCell("topr")}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">
-        <div class="numcell"><span>${t("Top")}</span><div class="seg"><button data-opt-bara="top|-1" aria-label="${t("Less")}">−</button><span class="numval">${barAlpha("top")}%</span><button data-opt-bara="top|1" aria-label="${t("More")}">+</button></div></div>
-      </div></div></div>
-    ${subhead("Bottom bar")}
-    ${colRow(t("Colour"), "opt-navbar", navBar, "navbar", {page:true})}
-    ${colRow(t("Selected tab"), "opt-navsel", navSel, "navsel", {page:true})}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Size and place")}</span><div class="optwide">
-      <div class="numgrid">${numCell("navx")}${numCell("navy")}${numCell("navw")}${numCell("barB")}${numCell("navr")}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">
-        <div class="numcell"><span>${t("Bottom")}</span><div class="seg"><button data-opt-bara="nav|-1" aria-label="${t("Less")}">−</button><span class="numval">${barAlpha("nav")}%</span><button data-opt-bara="nav|1" aria-label="${t("More")}">+</button></div></div>
-      </div></div></div>
-    ${subhead("Search bar")}
-    ${colRow(t("Colour"), "opt-srchbar", srchBar, "srchbar", {page:true})}
-    ${rowNL(t("Align"), `<div class="seg segfull">${Object.keys(SRCH_ALIGN).map(k=>
-      `<button data-opt-srchalign="${k}" class="${srchAlign()===k?'on':''}">${t(SRCH_ALIGN[k])}</button>`).join("")}</div>`)}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Size and place")}</span><div class="optwide">
-      <div class="numgrid">${numCell("srchx")}${numCell("srchy")}${numCell("srchw")}${numCell("srchh")}${numCell("srchr")}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">
-        <div class="numcell"><span>${t("Search")}</span><div class="seg"><button data-opt-bara="srch|-1" aria-label="${t("Less")}">−</button><span class="numval">${barAlpha("srch")}%</span><button data-opt-bara="srch|1" aria-label="${t("More")}">+</button></div></div>
-      </div></div></div>
-    ${/* v1.80: tiles of your own, under the same subhead-per-tile rule the three built-ins got in
-          v1.78 — one tile reads as ONE thing: what it says, what it does, then colour, transparency
-          and where it sits. The controls are deliberately the same shape as the bars' controls, so
-          there is nothing new to learn once you have moved the search bar once. */""}
-    ${subhead("My tiles")}
-    ${userTiles().map(ut=>`
-    <div class="optsub">${ut.label?esc(ut.label):t("Shortcut")}</div>
-    <div class="optrow optnl" style="gap:7px">
-      <input data-tile-label="${esc(ut.id)}" value="${esc(ut.label||"")}" placeholder="${t("Label")}" autocomplete="off" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px;font-weight:600" />
-      <input data-tile-emoji="${esc(ut.id)}" value="${esc(ut.emoji||"")}" placeholder="🙂" autocomplete="off" style="flex:0 0 62px;width:62px;text-align:center;padding:10px 6px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:16px" />
-    </div>
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Does")}</span><div class="optwide">
-      <div class="seg segfull" style="flex-wrap:wrap">${Object.keys(TILE_ACTS).map(k=>
-        `<button data-tile-act="${esc(ut.id)}|${k}" class="${ut.act===k?'on':''}">${t(TILE_ACTS[k])}</button>`).join("")}</div></div></div>
-    ${ut.act!=="cat" ? "" : `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Category")}</span><div class="optwide">
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${catList().map(c=>
-        `<button class="catchip" data-tile-cat="${esc(ut.id)}|${esc(c.id)}" style="${ut.cat===c.id?`background:${c.color};border-color:${c.color};color:#fff`:''}">${catIcon(c,15)} ${esc(catLabel(c))}</button>`).join("")}</div></div></div>`}
-    ${tileColRow(ut)}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">
-        <div class="numcell"><span>${t("Tile")}</span><div class="seg"><button data-tile-alpha="${esc(ut.id)}|-1" aria-label="${t("Less")}">−</button><span class="numval">${(ut.alpha===undefined?100:parseInt(ut.alpha,10)||0)}%</span><button data-tile-alpha="${esc(ut.id)}|1" aria-label="${t("More")}">+</button></div></div>
-      </div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Size and place")}</span><div class="optwide">
-      <div class="numgrid">${Object.keys(TILE_NUM).map(k=>
-        `<div class="numcell"><span>${t(TILE_NUM[k].label)}</span><div class="seg"><button data-tile-num="${esc(ut.id)}|${k}|-1" aria-label="${t("Less")}">−</button><span class="numval">${parseInt(ut[k],10)||0}</span><button data-tile-num="${esc(ut.id)}|${k}|1" aria-label="${t("More")}">+</button></div></div>`).join("")}</div></div></div>
-    <button class="optaction" data-tile-del="${esc(ut.id)}" style="border-color:#C24A33;color:#C24A33">${t("Delete this tile")}</button>`).join("")}
-    <button class="optaction" id="addUserTile">＋ ${t("Add a tile")}</button>
-
-    ${sectHR("Category headings")}
-    ${/* v1.76 items 2 & 3: the heading's three colours, twice — the list and Regulars head different
-          kinds of thing and someone who wants them to differ has no other way to say so. Category
-          text moved out of Colour to sit with the surface it paints on, and Category icons moved up
-          from the bottom of Tiles: it is a heading control, not a tile one. */""}
-    ${/* v2.18: Category icons and Icon style moved again, into everyday Tiles — this section is colours only now, on the look page. */""}
-    ${subhead("On the list")}
-    ${colRow(t("Text"), "opt-cattext", catTxt, "cat", {pal:TEXTCOLS, page:true})}
-    ${colRow(t("Background"), "opt-cathdbg", catHdBg, "cathdbg", {page:true})}
-    ${colRow(t("Border"), "opt-cathdbrd", catHdBrd, "cathdbrd", {page:true})}
-    ${subhead("In Regulars")}
-    ${colRow(t("Text"), "opt-reghdtext", regHdTxt, "reghdtext", {pal:TEXTCOLS, page:true})}
-    ${colRow(t("Background"), "opt-reghdbg", regHdBg, "reghdbg", {page:true})}
-    ${colRow(t("Border"), "opt-reghdbrd", regHdBrd, "reghdbrd", {page:true})}
-
-    ${/* v2.18 (R12): the tiles' colours and shape are the look page's; what a tile shows stays in everyday Tiles. */""}
-    ${sectHR("Tile colours and shape")}
-    ${/* v3.23: moved here from everyday Tiles */""}${iconStyle()==="drawn" ? row(t("Line weight"), `<div class="seg">${[["fine","Fine"],["thin","Thin"],["regular","Regular"],["bold","Bold"]].map(([k,l])=>`<button data-opt-linew="${k}" class="${lineW()===k?'on':''}">${t(l)}</button>`).join("")}</div>`) : ""}
-    ${rowNL(t("Tile appearance"), `<div class="seg"><button data-opt-fill="full" class="${fillMode()==='full'?'on':''}"><span class="tdswatch" data-sw="full" style="background:var(--accent)"></span>${t("Full")}</button><button data-opt-fill="accent" class="${fillMode()==='accent'?'on':''}"><span class="tdswatch" data-sw="accent" style="border:1.5px solid var(--muted2);border-left:4px solid var(--accent)"></span>${t("Accent")}</button><button data-opt-fill="empty" class="${fillMode()==='empty'?'on':''}"><span class="tdswatch" data-sw="empty" style="border:1.5px solid var(--muted2)"></span>${t("Empty")}</button></div>`)}
-    ${/* v1.57 item 2: the two tile states, each with the same three colours in the same order, so the
-          two blocks can be read against each other. */""}
-    ${subhead("Selected tiles · on the list")}
-    ${colRow(t("Text"), "opt-tiletext", tileTxt, "tiletext", {pal:TEXTCOLS, page:true})}
-    ${colRow(t("Background"), "opt-tilebg", tileBg, "tilebg", {page:true})}
-    ${colRow(t("Border"), "opt-tilebrd", tileBrd, "tilebrd", {page:true})}
-    ${subhead("Unselected tiles · in Regulars")}
-    ${colRow(t("Text"), "opt-utiletext", uTileTxt, "utiletext", {pal:TEXTCOLS, page:true})}
-    ${colRow(t("Background"), "opt-utilebg", uTileBg, "utilebg", {page:true})}
-    ${colRow(t("Border"), "opt-utilebrd", uTileBrd, "utilebrd", {page:true})}
-    ${/* v2.18: roundness and gap are the tiles' shape, not part of "Unselected tiles" above them — their own subhead */""}
-    ${subhead("Shape")}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Tile roundness")}</span><div class="optwide">
-      <div class="numgrid">${numCell("rad")}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Tile gap")}</span><div class="optwide">
-      <div class="numgrid">${numCell("gapx")}${numCell("gapy")}</div></div></div>
-    ${/* v2.63 item D: the Edit item pills — the same three colours as a tile state, and their shape */""}
-    ${/* v2.69: one section for every sliding sheet — pick the sheet, then its surface, its pills and their shape */""}
-    ${sectHR("Sheets")}
-    ${rowNL(t("Sheet"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sheets"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${t(l)}</button>`).join("")}</div>`)}
-    ${colRow(t("Background"), lkAttr(lookSheet,"bg"), lkGet(lookSheet,"bg"), lkId(lookSheet,"bg"), {page:true})}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">${numCell("lk_"+lookSheet+"_alpha")}</div></div></div>${/* v2.70: how opaque the sheet is, % */""}
-    ${colRow(t("Text"), lkAttr(lookSheet,"text"), lkGet(lookSheet,"text"), lkId(lookSheet,"text"), {pal:TEXTCOLS, page:true})}
-    ${subhead("Buttons and tiles")}
-    ${colRow(t("Text"), lkAttr(lookSheet,"ptext"), lkGet(lookSheet,"ptext"), lkId(lookSheet,"ptext"), {pal:TEXTCOLS, page:true})}
-    ${colRow(t("Background"), lkAttr(lookSheet,"pbg"), lkGet(lookSheet,"pbg"), lkId(lookSheet,"pbg"), {page:true})}
-    ${colRow(t("Border"), lkAttr(lookSheet,"pbrd"), lkGet(lookSheet,"pbrd"), lkId(lookSheet,"pbrd"), {page:true})}
-    ${subhead("Shape")}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Roundness")}</span><div class="optwide">
-      <div class="numgrid">${numCell(lkNumKey(lookSheet,"rad"))}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Gap")}</span><div class="optwide">
-      <div class="numgrid">${numCell(lkNumKey(lookSheet,"gapx"))}${numCell(lkNumKey(lookSheet,"gapy"))}</div></div></div>
-    ${/* v2.74: the layout — Rows and Choices in two levels, the row names, the gap between rows (Choices only for sheets without rows) */""}
-    ${subhead("Layout")}
-    ${(()=>{ const hasRows = lookSheet==="edit" || lookSheet==="smart";
-      const seg=k=>`<div class="smcols lklay">${[["","Default"],["1"],["2"],["3"],["4"],["5"],["6"],["v"]].map(([v,l])=>`<button class="colbtn ${lkLay(lookSheet,k)===v?'on':''}" data-lk-${k}="${lookSheet}|${v}"${v==="v"?` aria-label="${t("Variable width")}"`:""}${v===""?' style="width:auto;padding:0 10px"':""}>${v===""?t(l):v==="v"?arrowSVG():v}</button>`).join("")}</div>`;
-      const wide=(l,c)=>`<div class="optrow optrow-wide optnl"><span class="optlabel">${l}</span><div class="optwide">${c}</div></div>`;   // the label above: eight buttons do not fit beside it
-      return `${hasRows ? wide(t("Rows"), seg("rows")) : ""}
-    ${wide(t("Choices"), seg("chcols"))}
-    ${hasRows ? rowNL(t("Row names"), `<div class="seg"><button data-lk-names="${lookSheet}|" class="${lkLay(lookSheet,"names")!=="0"?'on':''}">${t("On")}</button><button data-lk-names="${lookSheet}|0" class="${lkLay(lookSheet,"names")==="0"?'on':''}">${t("Off")}</button></div>`) : ""}
-    ${hasRows ? `<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Row gap")}</span><div class="optwide">
-      <div class="numgrid">${numCell("lk_"+lookSheet+"_rgapx")}${numCell("lk_"+lookSheet+"_rgapy")}${numCell("lk_"+lookSheet+"_l2gap")}</div></div></div>` : ""}`; })()}
+    ${lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR })}
     ${sect("Shopping")}${/* v2.30: was "Sort" — the store, its order, its aisle map, and the sound and screen while you shop (Sound folded in) */""}
     ${rowNL(t("Location"), `<div class="seg"><button data-opt-useloc="1" class="${useLoc?'on':''}">${t("On")}</button><button data-opt-useloc="0" class="${!useLoc?'on':''}">${t("Off")}</button></div>`)}
     <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Store")}</span><div class="optwide">
