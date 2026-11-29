@@ -27,7 +27,7 @@ prices from receipts but there may be a better way to import all the shop data."
   or commercial (licensed data and legal advice then).
 - The household's additions: a barcode scan looks the product up in that price data; a photo of the fridge — the AI
   recognising the products (barcodes are rarely readable in such a photo; a native app's live scanner could read several).
-- Waiting on the owner (25 Oct 2026): an Apify account (its key in Vercel), how products are pinned (pasted links and/or
+- v3.19 built the weekly shelf-price feed (Apify, `api/prices.js`) and v2.94 the fridge photo (`api/fridge.js`). Still open: barcode lookup in the price data, the cheapest basket across shops, the hotprices.org history. Was waiting on the owner (25 Oct 2026): an Apify account (its key in Vercel), how products are pinned (pasted links and/or
   an AI-proposed match), the hotprices.org permission email, the fridge-photo approach. Built after the S8 step 3
   database move, since the price records live there.
 

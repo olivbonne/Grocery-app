@@ -2579,8 +2579,8 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   /* the amount: one pill, the category's colour, white text (the .qty carries the colour: the theme rules recolour .pill-meta) */
   :where(.pill.tile > .pill-meta) { box-sizing:border-box; margin:0; border:0; flex:none; display:flex; align-items:center; justify-content:center; gap:0;
     height:var(--t-amth); min-width:var(--t-amth); padding:0 calc(var(--t-amth) * .3); border-radius:calc(var(--t-amth) / 2);
-    white-space:nowrap; font-size:var(--t-amt); font-weight:800; line-height:1; background:var(--tcat, var(--accent)); opacity:1; z-index:1; }
-  :where(.pill.tile > .pill-meta > .qty) { color:#fff; font:inherit; margin:0; padding:0; }
+    white-space:nowrap; font-size:var(--t-amt); font-weight:800; line-height:1; background:var(--tpill, var(--tcat, var(--accent))); opacity:1; z-index:1; }
+  :where(.pill.tile > .pill-meta > .qty) { color:var(--tqty, #fff); font:inherit; margin:0; padding:0; }
   :where(.pill.tile.tfull > .pill-meta) { background:#fff; }
   :where(.pill.tile.tfull > .pill-meta > .qty) { color:var(--tcat, var(--accent)); }
   :where(.pill.tile.reg-out > .pill-meta) { background:transparent; box-shadow:inset 0 0 0 1.5px var(--tcat, var(--accent)); }
@@ -2614,7 +2614,7 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   :where(.zoomer.gridmode .pills > .pill.tile)::before, :where(.zoomer.gridmode .pills > .pill.tile)::after { content:""; flex:1 1 0; min-height:0; }
   :where(.zoomer.gridmode .pills > .pill.tile)::before { min-height:max(0px, calc(var(--t-band, 0px) - 8px)); }
   /* rule 4: the biggest icon that fits — it gives way first when the name and note need the room */
-  :where(.zoomer.gridmode .pills > .pill.tile > .pemoji) { flex:0 1 var(--t-ic); width:100%; height:auto; min-height:0; max-height:var(--t-ic); margin-bottom:2px; }
+  :where(.zoomer.gridmode .pills > .pill.tile > .pemoji) { flex:0 1 var(--t-ic); width:auto; max-width:100%; aspect-ratio:1 / 1; align-self:center; height:auto; min-height:0; max-height:var(--t-ic); margin-bottom:2px; }
   /* rule 2: name up to 2 lines, note up to 2 lines */
   :where(.zoomer.gridmode .pills > .pill.tile > .pname) { flex:none; width:100%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
   :where(.zoomer.gridmode .pills > .pill.tile > .pnote) { flex:none; width:100%; margin-top:1px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
@@ -2623,6 +2623,8 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   :where(.zoomer.gridmode .pills > .pill.tile > .pill-meta) { position:absolute; top:var(--t-m); right:var(--t-m); left:auto; bottom:auto; }
   :where(.zoomer.gridmode .pills > .pill.tile > .pmarks) { position:absolute; top:var(--t-m); left:calc(var(--t-m) + 2px); right:auto; bottom:auto; }
   :where(.zoomer.gridmode .pills > .pill.tile > .pmarks.tstack) { flex-direction:column; align-items:flex-start; }
+  /* when even stacked they would reach the amount, or there are three or more: a row of their own, under the amount */
+  :where(.zoomer.gridmode .pills > .pill.tile > .pmarks.tbelow) { top:calc(var(--t-m) + var(--t-amth) + 2px); right:var(--t-m); flex-wrap:wrap; }
 
   /* ── 1 across and variable width: one line ─────────────────────────────────────────────── */
   :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile) {

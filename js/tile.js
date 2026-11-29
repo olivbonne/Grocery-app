@@ -29,18 +29,25 @@ export function flagsW(kinds, v){ let w = 0;
 
 /* A column tile's corner decisions. cols 2–4; W the tile's width in px; kinds the corner marks in order ("aisle", "star",
    "tag", "clock", "dot"); amt the amount text; icon whether an icon is shown.
-   → { stack, band }: stack — the marks go one under another (only when side by side they would reach the amount);
-   band — px from the top the icon and text must start below (0: they are centred freely). With an icon the band counts
-   only when the amount or the marks would reach the icon; without one, whenever there is a corner mark or an amount. */
+   → { stack, below, band }:
+   - the marks sit side by side in the top left; when that would reach the amount, two marks stack one under the other
+     (stack); when that still reaches it, or there are three or more, they move to a row under the amount (below);
+   - band — px from the top the icon and text must start below (0: they are centred freely). With an icon it counts only
+     when the amount or the marks would reach the icon (marks under the amount always do); without one, whenever there
+     is a corner mark or an amount. */
 export function tileFit(o){ const v = TILE_V[o && o.cols]; const W = +(o && o.W) || 0;
-  if(!v || !W) return { stack:false, band:0 };
+  if(!v || !W) return { stack:false, below:false, band:0 };
   const kinds = (o.kinds || []).filter(Boolean), n = kinds.length, pw = amtW(o.amt, v), fw = flagsW(kinds, v);
-  const stack = n > 1 && pw > 0 && v.m + 2 + fw + 3 > W - v.m - pw;
-  const fW = stack ? Math.max(...kinds.map(k => flagsW([k], v))) : fw;
-  const fH = n ? (stack ? n * v.flag + (n - 1) * 2 : v.flag) : 0;
+  const room = W - v.m - pw - 3 - (v.m + 2);                      // between the marks' left edge and the amount
+  const one = Math.max(0, ...kinds.map(k => flagsW([k], v)));
+  const side = !n || !pw || fw <= room;
+  const stack = !side && n === 2 && one <= room;
+  const below = !side && !stack;
+  const rows = below ? Math.max(1, Math.ceil(fw / Math.max(1, W - 2 * v.m - 4))) : 1;
+  const fH = !n ? 0 : stack ? 2 * v.flag + 2 : below ? v.amth + 2 + rows * v.flag + (rows - 1) * 2 : v.flag;
   const tall = Math.max(pw ? v.amth : 0, fH);
-  if(!tall) return { stack, band:0 };
-  if(!o.icon) return { stack, band: Math.ceil(v.m + tall + 3) };
-  const half = W / 2, ic = v.ic;
-  const hit = (pw > 0 && half + ic / 2 + 2 > W - v.m - pw) || (n > 0 && v.m + 2 + fW + 2 > half - ic / 2);
-  return { stack, band: hit ? Math.ceil(v.m + tall + 2) : 0 }; }
+  if(!tall) return { stack, below, band:0 };
+  if(!o.icon) return { stack, below, band: Math.ceil(v.m + tall + 3) };
+  const half = W / 2, ic = v.ic, fW = stack ? one : fw;
+  const hit = below || (pw > 0 && half + ic / 2 + 2 > W - v.m - pw) || (n > 0 && v.m + 2 + fW + 2 > half - ic / 2);
+  return { stack, below, band: hit ? Math.ceil(v.m + tall + 2) : 0 }; }

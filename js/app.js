@@ -6,30 +6,30 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.23";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.23";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.23";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.23";
-import { compareStores, worthIt } from "./compare.js?v=3.23";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.23";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.23";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.23";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.23";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.23";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.23";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.23";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.23";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.23";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.23";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.23";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.23";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.23";   /* v3.24: the one tile — docs/tile-spec.md */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.24";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.24";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.24";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.24";
+import { compareStores, worthIt } from "./compare.js?v=3.24";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.24";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.24";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.24";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.24";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.24";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.24";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.24";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.24";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.24";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.24";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.24";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.24";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.24";   /* v3.24: the one tile — docs/tile-spec.md */
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.23";
+const APP_VERSION = "v3.24";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -4915,7 +4915,9 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
   if(zw && tf){ const tb=Math.max(0, tf.getBoundingClientRect().bottom); if(cb) cb.style.top = Math.floor(tb) + "px";
     const peb=document.getElementById("pageEditBar"); if(peb) peb.style.top = Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + "px";   // v2.95, as the till panel
     const ttp=document.getElementById("tillTop"); if(ttp) ttp.style.top = Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + "px";   // v2.93 under the header, and under the cart when both show
-    zw.style.marginTop = Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + "px";
+    /* v3.24: and under the till panel when it shows — it is fixed, so without this the list's first row sat beneath it
+       (taller tiles used to start just below it by luck; the square ones did not) */
+    zw.style.marginTop = (Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + (ttp ? ttp.offsetHeight : 0)) + "px";
     /* v2.29: a card at the top of the list ("Got the receipt?", the 10% shop…) was covered by the Undo message after Save to
        Regulars. The message drops to just below any card that sits where it would. */
     let tt = Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + 10;
@@ -5279,16 +5281,26 @@ function aisleNo(it){ const st=activeStore(); if(!st || st.market || st.id==="ho
 var _tileW = 0;   // var: boot-order rule
 function tileWidthNow(){ const c=tileCols(largeCols()); if(dispBase()!=="large" || c<2) return 0;
   const z=document.getElementById("zoomer"), gap=Math.max(0, numVal("gapx"));
-  const zw = (z && z.clientWidth) ? z.clientWidth - numVal("padl") - numVal("padr") : Math.min(window.innerWidth||390, 480) - 28 - numVal("padl") - numVal("padr");
+  /* the row itself, as the stylesheet sees it (100cqw of .pills); before the first draw, the screen less the page's sides */
+  const row=z && z.querySelector(".pills"), zw = (row && row.clientWidth) ? row.clientWidth : Math.min(window.innerWidth||390, 480) - numVal("padl") - numVal("padr");
   return Math.max(0, (zw - (c-1)*gap) / c); }
+/* the amount's text on the category colour: white or the brand's ink, whichever reads better (WCAG contrast) — white on the
+   fruit yellow was 2.95:1 (v2.16 set 4.5:1 as the floor)
+   — and when neither reaches 4.5:1 (the meat red with white was 4.47), the pill is darkened a step at a time until white does */
+function tilePill(hex){ let h=String(hex||"").replace("#",""); if(!/^[0-9a-f]{6}$/i.test(h)) return "";
+  const L=x=>{ const v=[0,2,4].map(i=>{ const c=parseInt(x.slice(i,i+2),16)/255; return c<=0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); }); return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; };
+  const inkL=L("21351f"), w=x=>1.05/(L(x)+0.05), k=x=>(L(x)+0.05)/(inkL+0.05);
+  if(k(h)>=4.5 && k(h)>w(h)) return "--tqty:#21351F;";
+  for(let i=0; i<12 && w(h)<4.5; i++) h=[0,2,4].map(j=>Math.round(parseInt(h.slice(j,j+2),16)*0.94).toString(16).padStart(2,"0")).join("");
+  return "--tqty:#fff;--tpill:#"+h+";"; }
 function tileIcon(em, qcol, photo){ if(photo) return photo; if(!em) return "";
   return `<span class="pemoji" aria-hidden="true" style="color:${qcol}">${/^\s*</.test(em) ? em : `<span class="pei">${em}</span>`}</span>`; }
 /* o: { cls, attrs, style, color, full, icon (markup), name, note, amt, marks:[{ k:"aisle"|"dot"|"star"|"tag"|"clock", h }] } */
 function tileHTML(o){ const marks=o.marks||[], c=tileCols(largeCols());
   const fit=(dispBase()==="large" && c>=2) ? tileFit({ cols:c, W:_tileW, kinds:marks.map(m=>m.k).filter(k=>k!=="dot"), amt:o.amt, icon:!!o.icon }) : { stack:false, band:0 };
-  const mk = marks.length ? `<span class="pmarks${fit.stack?' tstack':''}">${marks.map(m=>m.h).join("")}</span>` : "";
+  const mk = marks.length ? `<span class="pmarks${fit.stack?' tstack':''}${fit.below?' tbelow':''}">${marks.map(m=>m.h).join("")}</span>` : "";
   const amt = o.amt ? `<span class="pill-meta"><span class="qty">${esc(o.amt)}</span></span>` : "";
-  return `<button class="pill tile${o.cls?' '+o.cls:''}${o.full?' tfull':''}${o.note?' hasnote':''}" ${o.attrs} style="--tcat:${o.color};${fit.band?`--t-band:${fit.band}px;`:""}${o.style||""}">`
+  return `<button class="pill tile${o.cls?' '+o.cls:''}${o.full?' tfull':''}${o.note?' hasnote':''}" ${o.attrs} style="--tcat:${o.color};${tilePill(o.color)}${fit.band?`--t-band:${fit.band}px;`:""}${o.style||""}">`
     + `${mk}${amt}${o.icon||""}<span class="pname">${esc(o.name)}</span>${o.note?`<span class="pnote">${esc(o.note)}</span>`:""}</button>`; }
 function pillHTML(i, cat){
   // v1.37 item 5: a checked (in-cart) item renders EXACTLY like it does on the shop list — same

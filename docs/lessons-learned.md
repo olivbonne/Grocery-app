@@ -342,3 +342,13 @@ the household asked for is not a lesson.*
     escaped again where it is drawn — so "Salt & pepper" read "Salt &amp; pepper" (noticed by the executor while building
     v3.17's undo, fixed there; the English-only text also missed its French). *Guard:* a message is built raw with `tf()` and
     escaped once, where it is drawn; the v3.17 suite deletes "Salt & pepper" and reads the toast.
+
+75. **A fixed panel must reserve its own room.** The till panel ("Got the receipt?") is `position:fixed` under the header,
+    but the list's top margin counted only the header and the cart, so the panel covered the list's first row. Taller tiles
+    had started just below it by luck; v3.24's square tiles did not, and v232 could no longer tap the first tile (found by
+    the executor while superseding the older suites, fixed in v3.24). *Guard:* `syncZoomHeight` adds the panel's height to
+    the list's top margin; v232 taps a first-row tile with the panel showing.
+76. **Measure what the stylesheet measures.** v3.24's corner decisions first took the tile's width from the zoomer less its
+    padding, which counted the page's sides twice: every tile read 9px narrower than it was, and the marks were pushed down
+    on tiles with room to spare (found by the v3.24 suite, fixed there). *Guard:* `tileWidthNow()` reads the `.pills` row
+    itself — the element the stylesheet's `100cqw` is — and the v3.24 suite checks a tile with room has no band.
