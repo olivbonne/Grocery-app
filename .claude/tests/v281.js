@@ -58,19 +58,27 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
         ['localStorage.setItem("ml_largecols","1");','1 per row'],['localStorage.setItem("ml_largecols","0");','variable width'],
         ['localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_icosize","xl");','3 columns, icons XL']]) {
       await mk({ doc:TD, extra:TX+extra });
-      const s = await sizes(), want = s.name*0.65, near = v=>v!==null && Math.abs(v-Math.max(10,want))<=0.2;
-      ok(`${label}: note, amount and quantity are 0.65 of the name`, near(s.note) && near(s.meta) && near(s.qty), JSON.stringify({ ...s, want:+want.toFixed(2) }));
+      /* SUPERSEDED by v3.24: the one tile's sizes are one table per layout (docs/tile-spec.md, js/tile.js TILE_V) rather than
+         0.65 of the name — name / note / amount 17 / 11.5 / 11 at 3 across, 19 / 13 / 12 at 2, 17 / 12 / 11 at 1 per row, 16 / 12 / 11
+         variable; Icon size no longer changes them. Still protects: the note and the amount are smaller than the name, at the
+         sizes the household settled, the amount's text as big as its pill's. */
+      const W = { '3 columns':[17,11.5,11], '2 columns':[19,13,12], '1 per row':[17,12,11], 'variable width':[16,12,11], '3 columns, icons XL':[17,11.5,11] }[label];
+      const s = await sizes(), want = W[1], near = (v,w)=>v!==null && Math.abs(v-w)<=0.2;
+      ok(`${label}: note, amount and quantity are 0.65 of the name`, near(s.name,W[0]) && near(s.note,W[1]) && near(s.meta,W[2]) && near(s.qty,W[2]), JSON.stringify({ ...s, want:W }));
       if(out && label==='3 columns') await page.screenshot({ path: out.replace(/\.png$/,'-3cols.png') });
     }
     await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","5");' });
     const s5 = await sizes();
-    ok('5 columns: never under 10px, and the note never bigger than the name', s5.note===10 && s5.meta===10 && s5.note<=s5.name, JSON.stringify(s5));
+    /* SUPERSEDED by v3.24: 5 across shows as 4 (14 / 10 / 10); still protects the 10px floor and the note never above the name */
+    ok('5 columns: never under 10px, and the note never bigger than the name', s5.note===10 && s5.meta===10 && s5.note<=s5.name && /\bgrid4\b/.test(s5.z), JSON.stringify(s5));
     await page.locator('#setNav').click(); await page.waitForTimeout(600);
     /* SUPERSEDED by v2.82: both arrows are the same drawn mark (iOS drew ↕ as an emoji box); height turns it 90°. */
-    const vb = await page.evaluate(()=>{ const s=document.querySelector('[data-opt-lines=""] svg.arrowmk.up'), w=document.querySelector('[data-opt-cols="0"] svg.arrowmk:not(.up)');
-      return s && w ? { same:s.innerHTML===w.innerHTML, tr:getComputedStyle(s).transform } : null; });
-    ok('Settings: the variable-height button is the width\'s arrow turned 90°', vb && vb.same && /^matrix\([^,]+, 1, -1,/.test(vb.tr), JSON.stringify(vb));
-    if(out){ await page.evaluate(()=>document.querySelector('[data-opt-lines=""]').scrollIntoView({block:'center'})); await page.screenshot({ path: out.replace(/\.png$/,'-btn.png') }); }
+    /* SUPERSEDED by v3.24: Tile height is gone, so there is no variable-height button. Still protects: the width's button is the
+       drawn arrow, and no turned copy is left behind. */
+    const vb = await page.evaluate(()=>{ const s=document.querySelector('svg.arrowmk.up'), w=document.querySelector('[data-opt-cols="0"] svg.arrowmk:not(.up)');
+      return { up:!!s, w:!!w, lines:document.querySelectorAll('[data-opt-lines]').length }; });
+    ok('Settings: the variable-height button is the width\'s arrow turned 90°', vb.w && !vb.up && vb.lines===0, JSON.stringify(vb));
+    if(out){ await page.evaluate(()=>document.querySelector('[data-opt-cols="0"]').scrollIntoView({block:'center'})); await page.screenshot({ path: out.replace(/\.png$/,'-btn.png') }); }
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

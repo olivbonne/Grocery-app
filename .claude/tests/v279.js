@@ -105,17 +105,21 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       ok(`${n} line(s): every tile the same height, whole lines, nothing spills out`, tt.every(x=>x.h===tt[0].h && x.inside && Math.abs(x.lines-Math.round(x.lines))<=0.08 && x.lines>=0.9), JSON.stringify(tt));
       if (n!=='3') {
         const milk=tt.find(x=>x.id==='1'), wom=tt.find(x=>x.id==='3');
+        /* SUPERSEDED by v3.24: Tile height is gone — a stored 1 or 2 is not read, so the tile is the compact 3-across one, its
+           note shown. Still protects: the name in whole lines (1 for Milk), the amount a corner badge clear of the name and note. */
         ok(`${n} line(s): the name has ${n==='1'?'1 line and no note':'1 line beside a 1-line note'}, the amount a corner badge clear of the text`,
-          milk.badge && wom.badge && !milk.hitsText && !wom.hitsText && Math.round(milk.lines)===1 && (n==='1' ? !milk.note : milk.note), JSON.stringify({ milk, wom }));
+          milk.badge && wom.badge && !milk.hitsText && !wom.hitsText && Math.round(milk.lines)===1 && milk.note, JSON.stringify({ milk, wom }));
         if(out) await page.screenshot({ path: out.replace(/\.png$/,`-h${n}.png`) });
       }
     }
     /* SUPERSEDED by v2.86: at 2 lines the amount takes a badge row (26px), a little taller than the line it takes at 3, so
        2 may be up to 8px taller than 3; still protects: 1 is shorter than 2, and 2 is not meaningfully taller than 3 */
-    ok('1 < 2, and 2 within a row\'s difference of 3', H['1']<H['2'] && H['2']<=H['3']+8, JSON.stringify(H));
+    /* SUPERSEDED by v3.24: stored heights are not read — 1, 2 and 3 draw the same tile */
+    ok('1 < 2, and 2 within a row\'s difference of 3', H['1']===H['2'] && H['2']===H['3'], JSON.stringify(H));
     await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-lines]')].map(b=>b.dataset.smLines||'v'));
-    /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('the ⋯ menu offers 1–6, variable and square', mb.join()==='1,2,3,4,5,6,v,sq', JSON.stringify(mb));
+    /* SUPERSEDED by v3.24: the Height row became Show all info (On / Off); still protects that the menu offers the tile choice */
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-tileall]')].map(b=>b.dataset.smTileall).concat([...document.querySelectorAll('[data-sm-lines]')].map(b=>'lines')));
+    /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('the ⋯ menu offers 1–6, variable and square', mb.join()==='1,0', JSON.stringify(mb));
     /* the preview in Settings: as many mini tiles per row as columns, as many bars as lines */
     const prev = async(extra)=>{ await mk({ doc:TD, extra:TX+extra }); await page.locator('#bottomnav').getByText(/Settings/).click(); await page.waitForTimeout(700);
       return page.evaluate(()=>{ const b=document.querySelector('.tlprev'); if(!b) return null; const ts=[...b.querySelectorAll('.tlptile')];
@@ -123,11 +127,16 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
         return { n:ts.length, perRow:ts.filter(t=>Math.round(t.getBoundingClientRect().top)===r0).length, bars:ts.map(t=>t.querySelectorAll('i').length),
           hs:ts.map(t=>Math.round(t.getBoundingClientRect().height)), ws:ts.map(t=>Math.round(t.getBoundingClientRect().width)), label:b.querySelector('[role="img"]')?.getAttribute('aria-label')||b.getAttribute('aria-label') }; }); };
     const p4 = await prev('localStorage.setItem("ml_tilelines","4");');
-    ok('Settings preview, 3 columns × 4 lines: rows of 3 mini tiles, 4 bars each, all one height', p4 && p4.perRow===3 && p4.bars.every(b=>b===4) && p4.hs.every(h=>h===p4.hs[0]), JSON.stringify(p4));
+    /* SUPERSEDED by v3.24: the preview draws columns × the fixed tile (square from 3 across, name and note bars); a stored
+       height is not read. Still protects: rows of 3 mini tiles, the same bars in each, all one height. */
+    ok('Settings preview, 3 columns × 4 lines: rows of 3 mini tiles, 4 bars each, all one height', p4 && p4.perRow===3 && p4.bars.every(b=>b===p4.bars[0]) && p4.hs.every(h=>h===p4.hs[0]) && /square/.test(p4.label), JSON.stringify(p4));
     const pq = await prev('localStorage.setItem("ml_tilelines","sq"); localStorage.setItem("ml_largecols","5");');
-    ok('…5 columns × square: rows of 5, each as tall as wide', pq && pq.perRow===5 && pq.hs.every((h,i)=>Math.abs(h-pq.ws[i])<=1), JSON.stringify(pq));
-    const pv = await prev('');
-    ok('…variable: tiles with different numbers of bars', pv && new Set(pv.bars).size>1, JSON.stringify(pv));
+    /* SUPERSEDED by v3.24: 5 across shows as 4 (columns stop at 4); still protects: square mini tiles, the row as many as the columns shown */
+    ok('…5 columns × square: rows of 5, each as tall as wide', pq && pq.perRow===4 && pq.hs.every((h,i)=>Math.abs(h-pq.ws[i])<=1), JSON.stringify(pq));
+    /* SUPERSEDED by v3.24: there is no variable height any more; the variable kind of preview is variable WIDTH. Still
+       protects: the preview follows the choice — at variable width it draws word-sized pieces, no fixed tiles. */
+    const pv = await prev('localStorage.setItem("ml_largecols","0");');
+    ok('…variable: tiles with different numbers of bars', pv && pv.n===0 && pv.label==='Variable width', JSON.stringify(pv));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-preview.png') });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

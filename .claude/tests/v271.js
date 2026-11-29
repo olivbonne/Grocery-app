@@ -75,8 +75,12 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 2. the tile: note above the amount */
     await mk({ doc:DOC({ items:[it("1","Yogurt","fresh",{ note:"greek", qty:2, weight:"1kg" })] }), extra:'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3");' });
     const tl = await page.evaluate(()=>{ const p=document.querySelector('.pill[data-pill="1"]'); const n=p&&p.querySelector('.pnote'), m=p&&p.querySelector('.pill-meta');
-      return { has:!!(n&&m), noteTop:n?n.getBoundingClientRect().bottom:0, metaTop:m?m.getBoundingClientRect().top:0, grid:!!document.querySelector('.shop .zoomer.gridmode') }; });
-    ok('on a grid tile the note sits above the amount', tl.has && tl.grid && tl.noteTop <= tl.metaTop + 1, JSON.stringify(tl));
+      const nm=p&&p.querySelector('.pname'), r=p&&p.getBoundingClientRect(), mr=m&&m.getBoundingClientRect();
+      return { has:!!(n&&m), noteTop:n?n.getBoundingClientRect().bottom:0, metaTop:m?m.getBoundingClientRect().top:0, grid:!!document.querySelector('.shop .zoomer.gridmode'),
+        noteUnder: !!(n&&nm) && n.getBoundingClientRect().top >= nm.getBoundingClientRect().bottom - 1, corner: !!mr && r.right-mr.right<=9 && mr.top-r.top<=9, txt: m?m.textContent.trim():'' }; });
+    /* SUPERSEDED by v3.24: the one tile puts the amount in the top right corner as one pill ("2 × 1kg"), so it is above the
+       note, not under it. Still protects: on a grid tile the note sits under the name, and the amount is shown, whole. */
+    ok('on a grid tile the note sits above the amount', tl.has && tl.grid && tl.noteUnder && tl.corner && tl.txt==='2 × 1kg', JSON.stringify(tl));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-tile.png') });
 
     /* 3. settings to the account */

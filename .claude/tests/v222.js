@@ -137,7 +137,10 @@ const seed = (store, extra) => `(() => {
                                   ['large tiles, 4 columns', D('large','localStorage.setItem("ml_largecols","4");'), 3],
                                   ['the list', D('list'), 3, true],
                                   ['XL icons in 2 small columns', D('small','localStorage.setItem("ml_smallcols","2"); localStorage.setItem("ml_icosize","xl");'), 3],
-                                  ['tiles sized to their words, with a long note', LONG, 4, true]]){
+                                  /* SUPERSEDED by v3.24: compact variable tiles show no note (docs/tile-spec.md); with Show all info the
+                                     note is under the name. Still protects: the name keeps its room, a long note stays inside its tile and
+                                     the tile inside its row. */
+                                  ['tiles sized to their words, with a long note', LONG + ' localStorage.setItem("ml_tileall","1");', 4, false]]){
       /* SUPERSEDED by v2.58 (the household): one per row and tiles sized to their words keep everything on ONE line — the
          note beside the name, not under it. Still protects in those two: the name keeps its room, the note stays inside the
          tile, the tile inside its row (a long note is cut short with "…", never pushed off the screen). */

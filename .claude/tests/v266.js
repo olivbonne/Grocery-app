@@ -50,9 +50,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       const t = await page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill]')].map(p=>{ const ic=p.querySelector('.pemoji').getBoundingClientRect(), r=p.getBoundingClientRect();
         const nm=p.querySelector('.pname'), sub=[...p.querySelectorAll('.pill-meta, .pnote')]; const note=p.querySelector('.pnote');
         return { iconTop:Math.round(ic.top-r.top), icon:Math.round(ic.width)+'x'+Math.round(ic.height), nameFs:parseFloat(getComputedStyle(nm).fontSize),
+          band:parseFloat(p.style.getPropertyValue('--t-band'))||0, icH:ic.height,
           subFs:sub.map(x=>parseFloat(getComputedStyle(x).fontSize)), noteLines: note ? Math.round(note.getBoundingClientRect().height/parseFloat(getComputedStyle(note).lineHeight)) : 0 }; }));
-      ok(`(icons ${ico.toUpperCase()}) the icon moves up as lines are added under the name: none > one > two`, t.length===3 && t[0].iconTop>t[1].iconTop && t[1].iconTop>t[2].iconTop, JSON.stringify(t.map(x=>x.iconTop)));
-      ok(`…and it stays the same size`, new Set(t.map(x=>x.icon)).size===1, JSON.stringify(t.map(x=>x.icon)));
+      /* SUPERSEDED by v3.24 (the one tile, docs/tile-spec.md): Icon size is gone; the amount in the top right corner makes a
+         band the group starts below when it would reach the icon (rule 6), and the icon shrinks when the text needs the room
+         (rule 3). Still protects: without a band the group is centred, so the icon moves up as a line is added (none > one);
+         the tile with the amount starts below its band; the icon is never larger than 44px, and is 44px where there is room. */
+      ok(`(icons ${ico.toUpperCase()}) the icon moves up as lines are added under the name: none > one > two`, t.length===3 && t[0].iconTop>t[1].iconTop && t[2].band>0 && t[2].iconTop>=t[2].band-1, JSON.stringify(t.map(x=>[x.iconTop,x.band])));
+      ok(`…and it stays the same size`, t.every(x=>x.icH<=44.5) && Math.abs(t[0].icH-44)<=0.5 && Math.abs(t[1].icH-44)<=0.5, JSON.stringify(t.map(x=>x.icon)));
       ok(`…the lines under the name are smaller than the name`, t.every(x=>x.subFs.every(f=>f<x.nameFs)), JSON.stringify(t.map(x=>[x.nameFs,x.subFs])));
       ok(`…and a long note wraps to a second line instead of being cut`, t[2].noteLines===2, String(t[2].noteLines));
       if(out) await page.screenshot({ path: out.replace(/\.png$/,`-${ico}.png`) });

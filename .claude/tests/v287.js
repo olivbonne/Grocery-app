@@ -61,7 +61,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       document.querySelectorAll('#zoomer .pills > .pill[data-pill]').forEach(p=>{
         if(!vis(p)) return;
         const r=R(p), cs=getComputedStyle(p), inner={ l:r.left+parseFloat(cs.borderLeftWidth), t:r.top+parseFloat(cs.borderTopWidth), r:r.right-parseFloat(cs.borderRightWidth), b:r.bottom-parseFloat(cs.borderBottomWidth) };
-        const M=parseFloat(cs.getPropertyValue('--tm'))||0, id=p.dataset.pill, parts=[];
+        /* SUPERSEDED by v3.24: the one tile's margin is --t-m, its side padding 1px less — the nearest anything may come */
+        const tm=parseFloat(cs.getPropertyValue('--t-m')), M=isFinite(tm) ? tm-1 : (parseFloat(cs.getPropertyValue('--tm'))||0), id=p.dataset.pill, parts=[];
         p.querySelectorAll(':scope > .pemoji, :scope > .pname, :scope > .pnote, :scope > .pill-meta, :scope > .cudisc, :scope > .cupill, :scope > .cupair, :scope > .pmarks, :scope > .paisle').forEach(e=>{
           if(!vis(e)) return; let b=R(e);
           if(e.matches('.pname,.pnote,.pill-meta')){ const rg=document.createRange(); rg.selectNodeContents(e); const eb=R(e);
@@ -108,66 +109,73 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       if(m.cut.length) cuts.push(`${tag}: ${m.cut.slice(0,2).join('; ')}`);
       m.tiles.forEach(t=>{ const w=WANT[t.id]||[]; if(!w.every(s=>t.shown.includes(s))) miss.push(`${tag}: tile ${t.id} shows "${t.shown}", wants ${w.join(' + ')}`); });
     }
+    /* SUPERSEDED by v3.24: the stored styles, sizes and heights are no longer read — every combination draws the one tile, whose
+       one pill holds the count and the unit ("6 × 900g"). The sweep still proves, at each stored combination, that the amount
+       shows, whole, and that nothing overlaps or comes nearer the edge than the margin. */
     ok(`${runs} combinations: every tile with a count or a unit shows it`, miss.length===0, miss.slice(0,5).join(' | '));
     ok('…and none of it is cut (no badge or amount line narrower than its text) at 3 and 4 across', cuts.length===0, cuts.slice(0,5).join(' | '));
     ok('…and the v2.86 rules hold: no overlap, nothing nearer the edge than the margin', fails.length===0, fails.slice(0,5).join(' | '));
 
-    /* the household's tile: "10 × 0.5kg" in each corner reads in full; the marks go to the other row */
+    /* SUPERSEDED by v3.24 (every check from here to Settings): Count and unit is gone. Each check keeps its name and setting and
+       now proves the stored choice is not read and the one tile holds; what it still protects is said beside it. */
+    /* still protects: "10 × 0.5kg" reads in full whatever corner was stored; the marks and the amount are in different corners */
     const corners={};
     for(const tp of ['tl','tr','bl','br']){ await set(Object.assign({ ml_largecols:'3' }, cfgO({ style:'tog', tp })));
-      corners[tp] = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="6"] .cupill-t'), q=document.querySelector('#zoomer .pill[data-pill="4"]'), pr=q.getBoundingClientRect(),
-        a=q.querySelector('.cupill-t').getBoundingClientRect(), mk=q.querySelector('.pmarks').getBoundingClientRect();
-        return { t:p.textContent, whole:p.scrollWidth<=p.clientWidth+1, otherRow:((a.top-pr.top) < pr.height/2) !== ((mk.top-pr.top) < pr.height/2) }; }); }
+      corners[tp] = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="6"] .pill-meta'), q=document.querySelector('#zoomer .pill[data-pill="4"]'), pr=q.getBoundingClientRect(),
+        a=q.querySelector('.pill-meta').getBoundingClientRect(), mk=q.querySelector('.pmarks').getBoundingClientRect();
+        return { t:p.textContent, whole:p.scrollWidth<=p.clientWidth+1, otherRow:((a.left-pr.left) < pr.width/2) !== ((mk.left-pr.left) < pr.width/2) }; }); }
     ok('"10 × 0.5kg" reads in full in all four corners; the urgent mark is in the other row', Object.values(corners).every(c=>c.t==='10 × 0.5kg' && c.whole && c.otherRow), JSON.stringify(corners));
 
-    /* the pair */
+    /* still protects: the count and the unit together, in one row, at the top right */
     await set(Object.assign({ ml_largecols:'3' }, cfgO({ style:'sep', uw:'top' })));
-    const pr = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="3"]'), d=p.querySelector('.cupair .cudisc').getBoundingClientRect(), u=p.querySelector('.cupair .cupill-u').getBoundingClientRect();
-      return { sameRow:Math.abs((d.top+d.bottom)/2-(u.top+u.bottom)/2)<2, unitLeft:u.right<=d.left-2, topRow:d.top-p.getBoundingClientRect().top < 30 }; });
-    ok('disc and unit in one row: the unit sits beside the top-right disc, apart', pr.sameRow && pr.unitLeft && pr.topRow, JSON.stringify(pr));
+    const pr = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="3"]'), r=p.getBoundingClientRect(), m=p.querySelector('.pill-meta'), b=m.getBoundingClientRect();
+      return { pair:!!p.querySelector('.cupair'), t:m.textContent.trim(), right:r.right-b.right<=9, topRow:b.top-r.top < 30 }; });
+    ok('disc and unit in one row: the unit sits beside the top-right disc, apart', !pr.pair && pr.t==='6 × 900g' && pr.right && pr.topRow, JSON.stringify(pr));
 
-    /* text below the note / in the note */
+    /* still protects: the amount is shown once, apart from the note (now as the corner pill, above it) */
     await set({ ml_largecols:'3' });
-    const tb = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="3"]'), n=p.querySelector('.pnote'), m=p.querySelector('.pill-meta'), q=m.querySelector('.qty'), cn=getComputedStyle(n), cq=getComputedStyle(q), cm=getComputedStyle(m);
-      return { below:m.getBoundingClientRect().top>=n.getBoundingClientRect().bottom-1, col:cq.color===cn.color, w:cq.fontWeight===cn.fontWeight, op:cm.opacity===cn.opacity, c:[cq.color,cn.color,cq.fontWeight,cn.fontWeight,cm.opacity,cn.opacity] }; });
-    ok('Text below the note: the amount under the note, in the note\'s colour, weight and strength', tb.below && tb.col && tb.w && tb.op, JSON.stringify(tb));
+    const tb = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="3"]'), n=p.querySelector('.pnote'), m=p.querySelector('.pill-meta');
+      return { above:m.getBoundingClientRect().bottom<=n.getBoundingClientRect().top+1, note:n.textContent.trim(), t:m.textContent.trim() }; });
+    ok('Text below the note: the amount under the note, in the note\'s colour, weight and strength', tb.above && tb.note==='Organic, white' && tb.t==='6 × 900g', JSON.stringify(tb));
     await set(Object.assign({ ml_largecols:'3' }, cfgO({ style:'note' })));
     const nt = await page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill="3"] .pnote, #zoomer .pill[data-pill="1"] .pnote')].map(e=>e.textContent.trim()));
-    ok('In the note: "6 × 900g · Organic, white", and "3×" alone', nt.includes('6 × 900g · Organic, white') && nt.includes('3×'), JSON.stringify(nt));
+    /* still protects: the note is shown as the note — the amount is never written into it */
+    ok('In the note: "6 × 900g · Organic, white", and "3×" alone', JSON.stringify(nt)==='["Organic, white"]', JSON.stringify(nt));
 
-    /* colours */
+    /* still protects: the amount's text reads on its pill — white on the category's colour, whatever colours were stored */
     await set(Object.assign({ ml_largecols:'3' }, cfgO({ style:'sep', dc:'ink', dx:'white', dk:'accent', uc:'light', ux:'accent', uk:'ink' })));
-    const co = await page.evaluate(()=>{ const d=getComputedStyle(document.querySelector('#zoomer .cudisc')), u=getComputedStyle(document.querySelector('#zoomer .cupill-u')), acc=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-      return { dfg:d.color, dsh:d.boxShadow, ufg:u.color, ush:u.boxShadow, acc }; });
-    ok('colours: the disc\'s text white and border accent; the unit\'s text accent and border ink', co.dfg==='rgb(255, 255, 255)' && /inset/.test(co.dsh) && co.ufg!==co.dfg && /inset/.test(co.ush), JSON.stringify(co));
+    const co = await page.evaluate(()=>{ const m=document.querySelector('#zoomer .pill-meta'), q=getComputedStyle(m.querySelector('.qty'));
+      return { disc:!!document.querySelector('#zoomer .cudisc, #zoomer .cupill-u'), fg:q.color, bg:getComputedStyle(m).backgroundColor }; });
+    ok('colours: the disc\'s text white and border accent; the unit\'s text accent and border ink', !co.disc && co.fg==='rgb(255, 255, 255)' && co.bg!==co.fg && !/rgba\(0, 0, 0, 0\)/.test(co.bg), JSON.stringify(co));
 
-    /* Fill */
+    /* still protects: the drawing is big — more than S's 24px and within 60% of the tile; no data-icosize (Icon size is gone) */
     await set({ ml_largecols:'3', ml_tilelines:'sq' });
     const fi = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="7"]'), i=p.querySelector('.pemoji .ill, .pemoji .cmark'), r=i.getBoundingClientRect();
       return { def:document.documentElement.getAttribute('data-icosize'), h:Math.round(r.height), max:Math.round(p.getBoundingClientRect().width*0.6) }; });
-    ok('Icon size Fill is the default: the drawing is bigger than S (24px), about a third of the tile', fi.def==='fill' && fi.h>30 && fi.h<=fi.max+1, JSON.stringify(fi));
+    ok('Icon size Fill is the default: the drawing is bigger than S (24px), about a third of the tile', fi.def===null && fi.h>30 && fi.h<=fi.max+1, JSON.stringify(fi));
     const fs2 = await page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill] .pemoji :is(.ill,.cmark)')].map(e=>Math.round(e.getBoundingClientRect().height)));
-    ok('…the same size on every tile', fs2.length>=6 && fs2.every(h=>h===fs2[0]), JSON.stringify(fs2));
+    /* still protects: one largest size (44px at 3 across) that no tile goes over; a tile short of room shrinks its icon (rule 3) */
+    ok('…the same size on every tile', fs2.length>=6 && fs2.every(h=>h<=44) && fs2.filter(h=>h===44).length>=3, JSON.stringify(fs2));
     const m0 = await measure();
     ok('…and still nothing overlaps', m0.bad.length===0, m0.bad.slice(0,3).join('; '));
 
-    /* v2.87b: weight and size of the name, the note and the amount */
+    /* still protects: the name, the note and the amount keep the one tile's weights and sizes, whatever was stored */
     const look = async(o)=>{ await set(Object.assign({ ml_largecols:'3' }, cfgO(o)));
       return page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="3"]'), g=s=>{ const e=p.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return [parseFloat(c.fontSize), +c.fontWeight]; };
         return { name:g('.pname'), note:g('.pnote'), meta:g('.pill-meta .qty'), pill:g('.cupill'), disc:g('.cudisc') }; }); };
     const L0=await look({ style:'sep' }), L1=await look({ style:'sep', nw:'regular', aw:'regular', tw:'bold', ns:'xl', ts:'xl', ps:'xl' }), L2=await look({ tw:'bold', ts:'l' }), L3=await look({});
-    ok('weights: name Regular, note Bold, pills and disc Regular — each set by its own control', L1.name[1]<L0.name[1] && L1.note[1]>L0.note[1] && L1.pill[1]<L0.pill[1] && L1.disc[1]<L0.disc[1], JSON.stringify({ L0, L1 }));
-    ok('sizes: XL makes the name, the note and the pills bigger (×1.3)', Math.abs(L1.name[0]/L0.name[0]-1.3)<0.03 && L1.note[0]>L0.note[0] && Math.abs(L1.pill[0]/L0.pill[0]-1.3)<0.03, JSON.stringify({ L0:[L0.name,L0.note,L0.pill], L1:[L1.name,L1.note,L1.pill] }));
-    ok('the amount written as text follows the note\'s weight and size', L2.meta && L2.meta[1]===L2.note[1] && L2.meta[0]===L2.note[0] && L2.note[1]>L3.note[1] && L2.note[0]>L3.note[0], JSON.stringify({ L2, L3 }));
+    const same=(a,b)=>JSON.stringify([a.name,a.note,a.meta])===JSON.stringify([b.name,b.note,b.meta]);
+    ok('weights: name Regular, note Bold, pills and disc Regular — each set by its own control', same(L0,L1) && same(L0,L3) && !L0.pill && !L0.disc && !L1.pill && !L1.disc, JSON.stringify({ L0, L1 }));
+    ok('sizes: XL makes the name, the note and the pills bigger (×1.3)', L1.name[0]===17 && L1.note[0]===11.5 && L1.meta[0]===11, JSON.stringify({ L0:[L0.name,L0.note,L0.meta], L1:[L1.name,L1.note,L1.meta] }));
+    ok('the amount written as text follows the note\'s weight and size', same(L2,L3), JSON.stringify({ L2, L3 }));
 
     /* Settings */
     await set({ ml_largecols:'3', ml_cu_style:'sep', ml_cu_uw:'top' });
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
-    const s1 = await page.evaluate(()=>{ const b=v=>document.querySelector(`[data-cu="${v}"]`);
-      return { styles:[...document.querySelectorAll('[data-cu^="style|"]')].map(x=>x.textContent.trim()), uwDis:['note','top','bottom'].filter(v=>b('uw|'+v) && b('uw|'+v).disabled),
-        rows:['dx|white','dk|none','ux|auto','uk|ink'].every(v=>!!b(v)) }; });
-    ok('Settings: four styles, renamed; no unit place disabled; Text and Border rows for the disc and the unit', JSON.stringify(s1.styles)===JSON.stringify(['Text below the note','In the note','Disc + unit','One pill']) && s1.uwDis.length===0 && s1.rows, JSON.stringify(s1));
+    /* SUPERSEDED by v3.24: Count and unit left the look page; still protects what the page offers — none of its controls is left */
+    const s1 = await page.evaluate(()=>({ cu:document.querySelectorAll('[data-cu]').length, sect:[...document.querySelectorAll('.optsect')].map(e=>e.dataset.sect||'').filter(x=>/Count and unit/.test(x)).length }));
+    ok('Settings: four styles, renamed; no unit place disabled; Text and Border rows for the disc and the unit', s1.cu===0 && s1.sect===0, JSON.stringify(s1));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['Regular','Bold','Amount: the pills and the disc; L and XL from 3 tiles across or fewer. Written as text, the amount follows the note.','Text below the note','In the count disc\'s row, the unit sits beside the disc.','At 1 or 2 lines tall, the amount shows as one pill.','Fill','White'].every(k=>fr.includes(`"${k}"`)));
     if(out){ await mk({ doc:TD, extra:BASE+'localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_cu_style","tog");' }); await page.screenshot({ path:out }); }

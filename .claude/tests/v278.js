@@ -54,25 +54,30 @@ const seed = (extra) => `(() => { if(localStorage.getItem("t_seeded")) return; l
       const nr=n.getBoundingClientRect(), lh=parseFloat(getComputedStyle(n).lineHeight)||nr.height;
       const kids=[...p.children].filter(k=>getComputedStyle(k).display!=='none'&&k.getBoundingClientRect().height>0);
       const inside=kids.every(k=>{ const b=k.getBoundingClientRect(); return b.top>=r.top-1 && b.bottom<=r.bottom+1; });
-      return { id:p.dataset.pill, h:Math.round(r.height), w:Math.round(r.width), lines:+(nr.height/lh).toFixed(2), inside }; }));
+      return { id:p.dataset.pill, h:Math.round(r.height), w:Math.round(r.width), top:Math.round(r.top), lines:+(nr.height/lh).toFixed(2), inside }; }));
     const attr = ()=>page.evaluate(()=>document.documentElement.getAttribute('data-tilelines'));
 
     /* untouched */
     await mk('');
     const d = await tiles();
-    ok('untouched: no data-tilelines, tiles keep their natural heights (the noted ones taller)', await attr()===null && new Set(d.map(x=>x.h)).size>1, JSON.stringify(d.map(x=>x.h)));
+    /* SUPERSEDED by v3.24: Tile height is gone (the one tile) — a compact tile has its layout's fixed size, square at 3 across;
+       the noted ones grow only with Show all info (checked in the ⋯ menu part below). Still protects: untouched, no
+       data-tilelines, and every tile one size. */
+    ok('untouched: no data-tilelines, tiles keep their natural heights (the noted ones taller)', await attr()===null && d.every(x=>Math.abs(x.h-x.w)<=1 && x.h===d[0].h), JSON.stringify(d.map(x=>x.h)));
 
     /* fixed lines */
     const H = {};
     for (const n of ['3','4','6']) { /* SUPERSEDED by v3.22: heights stop at 6 (7 and 8 removed) — 6 stands in for 8; still protects one height per tile, whole lines, more lines taller */
       await mk(`localStorage.setItem("ml_tilelines","${n}");`);
       const tt = await tiles(); H[n]=tt[0].h;
-      ok(`${n} lines: data-tilelines="${n}" and every tile the same height`, await attr()===n && tt.every(x=>x.h===tt[0].h), JSON.stringify(tt.map(x=>x.h)));
+      /* SUPERSEDED by v3.24: a stored height stays on the phone, unread — no data-tilelines; still protects one height per tile */
+      ok(`${n} lines: data-tilelines="${n}" and every tile the same height`, await attr()===null && tt.every(x=>x.h===tt[0].h), JSON.stringify(tt.map(x=>x.h)));
       const bad = tt.filter(x=>!x.inside || Math.abs(x.lines-Math.round(x.lines))>0.08 || x.lines<0.9);
       ok(`${n} lines: every name shows whole lines and nothing spills out of its tile`, !bad.length, JSON.stringify(bad));
       if (n==='3' && out) await page.screenshot({ path: out.replace(/\.png$/,'-3lines.png') });
     }
-    ok('more lines make taller tiles (3 < 4 < 6)', H['3']<H['4'] && H['4']<H['6'], JSON.stringify(H));
+    /* SUPERSEDED by v3.24: a stored height is not read, so every stored value draws the same tile as untouched */
+    ok('more lines make taller tiles (3 < 4 < 6)', H['3']===d[0].h && H['4']===d[0].h && H['6']===d[0].h, JSON.stringify(H));
 
     /* square */
     await mk('localStorage.setItem("ml_tilelines","sq");');
@@ -80,7 +85,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("t_seeded")) return; l
     /* SUPERSEDED by v2.88: a square tile is as tall as wide OR, when the tallest tile's content needs more, that height — every
        tile the same (the household's tiles were different sizes with text hanging out); still protects: Square is set, every
        tile is the same size and never shorter than it is wide */
-    ok('square: every tile the same size, never shorter than wide', await attr()==='sq' && sq.every(x=>x.h>=x.w-1 && x.h===sq[0].h && x.w===sq[0].w), JSON.stringify(sq.map(x=>x.w+'x'+x.h)));
+    /* SUPERSEDED by v3.24: a stored "sq" is not read (no attribute) — the 3-across tile is square anyway */
+    ok('square: every tile the same size, never shorter than wide', await attr()===null && sq.every(x=>x.h>=x.w-1 && x.h===sq[0].h && x.w===sq[0].w), JSON.stringify(sq.map(x=>x.w+'x'+x.h)));
     ok('square: every name shows whole lines and nothing spills out of its tile', sq.every(x=>x.inside && Math.abs(x.lines-Math.round(x.lines))<=0.08 && x.lines>=0.9), JSON.stringify(sq));
     if (out) await page.screenshot({ path: out.replace(/\.png$/,'-square.png') });
 
@@ -92,23 +98,25 @@ const seed = (extra) => `(() => { if(localStorage.getItem("t_seeded")) return; l
     /* the ⋯ menu */
     await mk('');
     await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-lines]')].map(b=>(b.dataset.smLines||'v')+(b.classList.contains('on')?'*':'')));
-    /* SUPERSEDED by v2.79: heights 1 and 2 were added before 3. Still protected: every height, variable and square are offered,
-       in order, with the current one (variable) marked. */
-    /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('the Shop ⋯ menu offers 1–6, variable and square, variable marked', mb.join()==='1,2,3,4,5,6,v*,sq', JSON.stringify(mb));
-    await page.locator('[data-sm-lines="5"]').click(); await page.waitForTimeout(500);
-    const a5 = await page.evaluate(()=>({ v:localStorage.getItem('ml_tilelines'), a:document.documentElement.getAttribute('data-tilelines'), open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-lines].on')||{}).dataset }));
-    ok('…tapping 5 sets it at once and the menu stays open', a5.v==='5' && a5.a==='5' && a5.open && a5.on && a5.on.smLines==='5', JSON.stringify(a5));
+    /* SUPERSEDED by v3.24: the ⋯ menu's Height row became Show all info (On / Off). Still protects: the row is offered with the
+       current choice marked, a tap sets it at once with the menu still open, the tiles follow, and Off stores nothing. */
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-tileall]')].map(b=>b.dataset.smTileall+(b.classList.contains('on')?'*':'')));
+    ok('the Shop ⋯ menu offers 1–6, variable and square, variable marked', mb.join()==='1,0*' && !(await page.$('[data-sm-lines]')), JSON.stringify(mb));
+    await page.locator('[data-sm-tileall="1"]').click(); await page.waitForTimeout(500);
+    const a5 = await page.evaluate(()=>({ v:localStorage.getItem('ml_tileall'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-tileall].on')||{}).dataset }));
+    ok('…tapping 5 sets it at once and the menu stays open', a5.v==='1' && /\btileall\b/.test(a5.z) && a5.open && a5.on && a5.on.smTileall==='1', JSON.stringify(a5));
     const t5 = await tiles();
-    ok('…and the tiles take one height', t5.every(x=>x.h===t5[0].h) && t5[0].h>H['4'] && t5[0].h<H['6'], JSON.stringify(t5.map(x=>x.h)));
+    const rows5 = {}; t5.forEach(x=>{ (rows5[x.top]=rows5[x.top]||[]).push(x.h); });
+    ok('…and the tiles take one height', t5.every(x=>x.h>=x.w-1) && Object.values(rows5).every(r=>new Set(r).size===1) && t5.some(x=>x.h>d[0].h), JSON.stringify(t5.map(x=>x.h)));
     if (out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
-    await page.locator('[data-sm-lines=""]').click(); await page.waitForTimeout(500);
-    const av = await page.evaluate(()=>({ v:localStorage.getItem('ml_tilelines'), a:document.documentElement.getAttribute('data-tilelines') }));
-    ok('…↔ goes back to variable (nothing stored, no attribute)', av.v===null && av.a===null, JSON.stringify(av));
+    await page.locator('[data-sm-tileall="0"]').click(); await page.waitForTimeout(500);
+    const av = await page.evaluate(()=>({ v:localStorage.getItem('ml_tileall'), z:document.querySelector('#zoomer').className }));
+    ok('…↔ goes back to variable (nothing stored, no attribute)', av.v===null && !/\btileall\b/.test(av.z), JSON.stringify(av));
 
     /* Settings */
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
-    ok('Settings offers the same row (data-opt-lines) under "Tile height"', /t\("Tile height"\)[^\n]*tileLinesBtns\("data-opt-lines"\)/.test(src) && /\[data-opt-lines\]/.test(src));
+    /* SUPERSEDED by v3.24: Settings' Tile height row became Show all info (data-opt-tileall); still protects that Settings offers the menu's row */
+    ok('Settings offers the same row (data-opt-lines) under "Tile height"', /t\("Show all info"\)[^\n]*data-opt-tileall="1"/.test(src) && /\[data-opt-tileall\]/.test(src) && !/\[data-opt-lines\]/.test(src));
     const ex = src.match(/const APP_EXCLUDE = (\/.*\/);/), exb = src.match(/const APP_EXCLUDE_BOOT = (\/.*\/);/);
     ok('ml_tilelines is a look: in neither exclusion list', ex && exb && !eval(ex[1]).test('ml_tilelines') && !eval(exb[1]).test('ml_tilelines'));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');

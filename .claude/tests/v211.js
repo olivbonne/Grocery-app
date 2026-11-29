@@ -83,7 +83,9 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     const list = [["Chicken","meat",8,"500g"],["Shrimp","meat"],["Scallop","meat"],["Dragonfruit","fruit"],["Lemon","fruit",1,"1/2"],["Chilli","vegetable",2,"large"],
       ["Cucumber","vegetable",2],["Garlic","vegetable",9,"cloves"],["Ginger","vegetable"],["Green bean","vegetable"],["Mint","vegetable"],["Mushroom","vegetable",2,"225 g"],
       ["Shallot","vegetable"],["Tomato","vegetable"],["Wombok cabbage","vegetable",6,"heaped cups"],["Baguette","fresh"]].map((x,i)=>it(String(i),x[0],x[1],x[2],x[3]));
-    await mk(list, GRID4);
+    /* SUPERSEDED by v3.24: compact tiles are a fixed size (square at 4 across), so a row grows only with Show all info
+       (ml_tileall). Still protects: a tall tile grows only its own row, and every tile in that row matches it. */
+    await mk(list, GRID4 + ' localStorage.setItem("ml_tileall","1");');
     const rows = await page.evaluate(()=>{ const m={}; [...document.querySelectorAll('#zoomer .pill[data-pill]')].forEach(p=>{ const r=p.getBoundingClientRect(); const k=Math.round(r.top);
       (m[k]=m[k]||[]).push({ n:p.querySelector('.pname').textContent.trim(), h:Math.round(r.height) }); }); return Object.values(m); });
     const womRow = rows.find(r=>r.some(x=>/Wombok/.test(x.n)));

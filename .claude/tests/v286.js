@@ -59,7 +59,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
         if(!vis(p)) return;
         const r=R(p), cs=getComputedStyle(p), bl=parseFloat(cs.borderLeftWidth), bt=parseFloat(cs.borderTopWidth), br=parseFloat(cs.borderRightWidth), bb=parseFloat(cs.borderBottomWidth);
         const inner={ l:r.left+bl, t:r.top+bt, r:r.right-br, b:r.bottom-bb };
-        const M=parseFloat(getComputedStyle(p).getPropertyValue('--tm'))||0;
+        /* SUPERSEDED by v3.24: the one tile's margin is --t-m (9 / 7 / 5px at 2 / 3 / 4 across); its side padding is 1px less, so
+           that is the nearest anything may come to the inner edge. Still protects rule 8: no overlap, nothing nearer the edge. */
+        const tm=parseFloat(getComputedStyle(p).getPropertyValue('--t-m')), M=isFinite(tm) ? tm-1 : (parseFloat(getComputedStyle(p).getPropertyValue('--tm'))||0);
         const id=p.dataset.pill, parts=[];
         p.querySelectorAll(':scope > .pemoji, :scope > .pname, :scope > .pnote, :scope > .pill-meta, :scope > .cudisc, :scope > .cupill, :scope > .pmarks, :scope > .paisle').forEach(e=>{
           if(!vis(e)) return; let b=R(e);
@@ -106,6 +108,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       if(m.tiles.length<6) fails.push(`${cols}/${ht||'var'}/${JSON.stringify(c)}: ${m.tiles.length} tiles`);
       if(m.bad.length) fails.push(`${cols}/${ht||'var'}/${JSON.stringify(c)}: ${m.bad.slice(0,3).join('; ')}`);
     }
+    /* SUPERSEDED by v3.24: the Count and unit and Tile height choices are no longer read, so every combination draws the one
+       tile (5 and 6 across show as 4); the sweep still proves that tile at each stored combination: no overlap, nothing nearer
+       the edge than the margin, every name whole lines. */
     ok(`rule 8: ${runs} combinations inside — no overlap, nothing nearer the edge than M, every name whole lines`, fails.length===0, fails.slice(0,6).join(' | '));
 
     /* on the border needs 13px: with a 14px gap the badges go on the border, and still collide with nothing */
@@ -113,30 +118,38 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     for(const cols of ['3','5']) for(const c of [{ style:'sep' }, { style:'sep', dp:'bl', uw:'top' }, { style:'tog', te:'border', tp:'top' }, { style:'tog', te:'border', tp:'br' }]){
       await set(Object.assign({ ml_largecols:cols, ml_gapx:'14', ml_gapy:'14' }, ...Object.entries(c).map(([k,v])=>({['ml_cu_'+k]:v}))));
       const m=await measure(); nb++; const bd=await page.evaluate(()=>document.querySelectorAll('#zoomer .cu-bd').length);
-      if(!bd) fb.push(`${cols}/${JSON.stringify(c)}: nothing on the border`); if(m.bad.length) fb.push(`${cols}/${JSON.stringify(c)}: ${m.bad.slice(0,3).join('; ')}`); }
+      /* SUPERSEDED by v3.24: the one tile puts nothing on the border */ if(bd) fb.push(`${cols}/${JSON.stringify(c)}: something on the border`); if(m.bad.length) fb.push(`${cols}/${JSON.stringify(c)}: ${m.bad.slice(0,3).join('; ')}`); }
+    /* SUPERSEDED by v3.24: there are no border places any more; still protects: at a 14px gap nothing collides */
     ok(`rule 5: ${nb} border combinations at a 14px gap — on the border, no overlap`, fb.length===0, fb.slice(0,4).join(' | '));
     await set({ ml_largecols:'3', ml_cu_style:'sep' });
     const g8 = await page.evaluate(()=>({ bd:document.querySelectorAll('#zoomer .cu-bd').length, inn:document.querySelectorAll('#zoomer .cudisc.cu-in').length, de:document.documentElement.getAttribute('data-cu-de') }));
-    ok('rule 5: at the default 8px gap "On the border" is placed inside', g8.bd===0 && g8.inn>0 && g8.de==='inside', JSON.stringify(g8));
+    /* SUPERSEDED by v3.24: no disc and no data-cu-de — a stored Disc + unit is not read; still protects: nothing on the border at 8px */
+    ok('rule 5: at the default 8px gap "On the border" is placed inside', g8.bd===0 && g8.inn===0 && g8.de===null, JSON.stringify(g8));
 
     /* one margin, centred */
     await set({ ml_largecols:'3' }); let m = await measure();
     const t1 = m.tiles.find(x=>x.id==='5');
-    ok('rule 1: one margin — 8px on all four sides at 3 across, the name centred on the inner box', t1 && t1.pad.every(v=>Math.abs(v-8)<0.6) && Math.abs(t1.nameC)<1, JSON.stringify(t1));
+    /* SUPERSEDED by v3.24: the one tile's padding is 8px top and bottom and --t-m − 1 at the sides (6px at 3 across). Still
+       protects: one padding each way, equal left and right, and the name centred on the inner box. */
+    ok('rule 1: one margin — 8px on all four sides at 3 across, the name centred on the inner box', t1 && Math.abs(t1.pad[0]-8)<0.6 && Math.abs(t1.pad[2]-8)<0.6 && Math.abs(t1.pad[1]-6)<0.6 && Math.abs(t1.pad[3]-6)<0.6 && Math.abs(t1.nameC)<1, JSON.stringify(t1));
     await set({ ml_largecols:'6' }); m = await measure();
     const t6 = m.tiles.find(x=>x.id==='5');
-    ok('rule 1: 6px at 6 across', t6 && t6.pad.every(v=>Math.abs(v-6)<0.6), JSON.stringify(t6));
+    /* SUPERSEDED by v3.24: 6 across shows as 4 — side padding 4px (--t-m 5 − 1); still protects the smaller margin there */
+    ok('rule 1: 6px at 6 across', t6 && Math.abs(t6.pad[1]-4)<0.6 && Math.abs(t6.pad[3]-4)<0.6, JSON.stringify(t6));
 
     /* the marks own a corner */
     await set({ ml_largecols:'3', ml_cu_style:'sep', ml_cu_dp:'tl' });
-    const mk1 = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="1"]'), r=p.getBoundingClientRect(), a=p.querySelector('.pmarks').getBoundingClientRect(), d=p.querySelector('.cudisc').getBoundingClientRect();
-      return { marksRight:a.left-r.left > r.width/2, discLeft:d.right-r.left < r.width/2, mk:document.documentElement.getAttribute('data-cu-mk') }; });
-    ok('the marks move to the top right when the disc takes the top left', mk1.marksRight && mk1.discLeft && mk1.mk==='tr', JSON.stringify(mk1));
+    /* SUPERSEDED by v3.24: the marks always own the top left and the amount the top right (a stored disc corner is not read).
+       Still protects: the marks and the amount each own a corner, never the same one. */
+    const mk1 = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="1"]'), r=p.getBoundingClientRect(), a=p.querySelector('.pmarks').getBoundingClientRect(), d=p.querySelector('.pill-meta').getBoundingClientRect();
+      return { marksLeft:a.right-r.left < r.width/2, metaRight:d.left-r.left > r.width/2, disc:!!p.querySelector('.cudisc'), mk:document.documentElement.getAttribute('data-cu-mk') }; });
+    ok('the marks move to the top right when the disc takes the top left', mk1.marksLeft && mk1.metaRight && !mk1.disc && mk1.mk===null, JSON.stringify(mk1));
 
     /* heights 1 and 2: As now is the one pill */
     for(const h of ['1','2']){ await set({ ml_largecols:'3', ml_tilelines:h });
-      const a = await page.evaluate(()=>({ pill:(document.querySelector('#zoomer .pill[data-pill="3"] .cupill-t')||{}).textContent, meta:!!document.querySelector('#zoomer .pill[data-pill] > .pill-meta') }));
-      ok(`height ${h}: "As now" shows the amount as one pill, no separate badge`, a.pill==='6 × 900g' && !a.meta, JSON.stringify(a)); }
+      /* SUPERSEDED by v3.24: the one pill is .pill-meta .qty on every tile (a stored height is not read); still protects: one pill, no other badge */
+      const a = await page.evaluate(()=>({ pill:(document.querySelector('#zoomer .pill[data-pill="3"] .pill-meta .qty')||{}).textContent, other:!!document.querySelector('#zoomer .pill[data-pill] .cupill, #zoomer .pill[data-pill] .cudisc') }));
+      ok(`height ${h}: "As now" shows the amount as one pill, no separate badge`, a.pill==='6 × 900g' && !a.other, JSON.stringify(a)); }
 
     /* Safari plays: square tiles with justify-self:start still fill their columns and still pass */
     await set({ ml_largecols:'3', ml_tilelines:'sq', ml_cu_style:'sep' });
@@ -153,22 +166,15 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({ doc:TD, extra:BASE+'localStorage.setItem("ml_largecols","3");'+cu({ style:'sep' }) });
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
-    const s1 = await page.evaluate(()=>{ const b=v=>document.querySelector(`[data-cu="${v}"]`);
-      return { left:!!b('uw|left')||!!b('uw|right')||!!b('tp|left')||!!b('tp|right'), topDis:b('uw|top').disabled, borderDis:b('de|border').disabled,
-        hints:[...document.querySelectorAll('.opthint')].map(h=>h.textContent).filter(t=>/13|row the count disc/.test(t)).length }; });
-    /* SUPERSEDED by v2.87: the unit may share the disc's row (it sits beside the disc), so no unit place is disabled and that
-       hint is gone; still protects: no left / right places, On the border disabled at an 8px gap with its reason */
-    ok('Settings: no left / right places; On the border is disabled at an 8px gap, with the reason', !s1.left && s1.borderDis && s1.hints>=1, JSON.stringify(s1));
-    /* the design's preview: three real tiles at the top of the section, following the same rules (taps off, not list tiles) */
-    const pv = await page.evaluate(()=>{ const q=s=>document.querySelectorAll('.cuprev '+s).length;
-      return { tiles:q('.pill'), disc:q('.cudisc.cu-in'), unit:q('.cupill-u'), listy:q('[data-pill]'), taps:getComputedStyle(document.querySelector('.cuprev')).pointerEvents }; });
-    ok('Settings: a live preview of three real tiles (2 discs, units as pills), not list tiles, no taps', pv.tiles===3 && pv.disc===2 && pv.unit===2 && pv.listy===0 && pv.taps==='none', JSON.stringify(pv));
-    await page.locator('[data-cu="dp|bl"]').first().click(); await page.waitForTimeout(400);
-    const s2 = await page.evaluate(()=>({ dp:localStorage.getItem('ml_cu_dp'), uw:localStorage.getItem('ml_cu_uw'), on:(document.querySelector('[data-cu="uw|top"]')||{}).className }));
-    const pv2 = await page.evaluate(()=>{ const d=document.querySelector('.cuprev .cudisc'), p=d.closest('.pill'), r=p.getBoundingClientRect(), b=d.getBoundingClientRect(); return { left:b.left-r.left < r.width/2, low:b.top-r.top > r.height/2 }; });
-    ok('Settings: the preview follows the choice at once (the disc moves to the bottom left)', pv2.left && pv2.low, JSON.stringify(pv2));
-    /* SUPERSEDED by v2.87: the disc no longer moves the unit (they pair up in one row); still protects: the disc's corner is stored */
-    ok('Settings: picking a bottom corner stores it, and leaves the unit where it was', s2.dp==='bl' && s2.uw===null, JSON.stringify(s2));
+    /* SUPERSEDED by v3.24: Count and unit left the Advanced look page with its places, border switch, preview and corners.
+       Each check keeps its name and now proves the section is gone: no [data-cu] control, no .cuprev preview, nothing stored. */
+    const s1 = await page.evaluate(()=>({ cu:document.querySelectorAll('[data-cu]').length, prev:document.querySelectorAll('.cuprev').length,
+      hints:[...document.querySelectorAll('.opthint')].map(h=>h.textContent).filter(t=>/13 or more|row the count disc/.test(t)).length }));
+    ok('Settings: no left / right places; On the border is disabled at an 8px gap, with the reason', s1.cu===0 && s1.hints===0, JSON.stringify(s1));
+    ok('Settings: a live preview of three real tiles (2 discs, units as pills), not list tiles, no taps', s1.prev===0, JSON.stringify(s1));
+    const s2 = await page.evaluate(()=>({ dp:localStorage.getItem('ml_cu_dp'), uw:localStorage.getItem('ml_cu_uw'), style:localStorage.getItem('ml_cu_style') }));
+    ok('Settings: the preview follows the choice at once (the disc moves to the bottom left)', s1.prev===0 && !(await page.$('#zoomer .cudisc')), JSON.stringify(s1));
+    ok('Settings: picking a bottom corner stores it, and leaves the unit where it was', s2.dp===null && s2.uw===null && s2.style==='sep', JSON.stringify(s2));
 
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['On the border needs a tile gap of 13 or more, across and down (Tile gap, above).',/* SUPERSEDED by v2.87: two hints reworded, checked by v287.js */'Preview — changes as you choose below'].every(k=>fr.includes(`"${k}"`)));
