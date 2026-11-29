@@ -12,8 +12,10 @@ for byte. Later phases move cohesive parts of `js/app.js` into modules of their 
 statement for statement by `.claude/tools/lookmove.js` (cssdiff 0). It is NOT pure: it keeps the look settings. What it needs from the app
 comes through `LOOK_APP` (getters onto the app's own bindings, so values are read live), handed to `lookBoot()` at the point of start-up where
 the code used to run. A look name the app assigns needs a setter there (`set_lookSheet`) — an imported binding cannot be assigned, and
-the syntax gate does not catch that. A new look function goes in look.js; if it needs an app name, add a getter to LOOK_APP. The Advanced
-look page's HTML and wiring are still in app.js (`optionsBody`/`wireOptions`) — the next phase. Firebase Firestore for
+the syntax gate does not catch that. A new look function goes in look.js; if it needs an app name, add a getter to LOOK_APP. **v3.26: the Advanced
+look page is `js/lookpage.js`** (`lookPageHTML(L)` — L carries optionsBody's row helpers — and `wireLookPage()`), moved by the same tool;
+it imports the look's own names from look.js and reaches the app through `LOOKPAGE_APP`. `lookmove.js` takes any module name
+and never overwrites an existing module. Firebase Firestore for
 live household sync, Vercel serves `main` as static files. Used as an iPhone home-screen app, portrait-only,
 max-width 480px.
 
