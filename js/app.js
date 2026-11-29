@@ -23,6 +23,7 @@ import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.23";   /* v2.45 (architect
 import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.23";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
 import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.23";   /* v3.04: the cards' logic (architecture review L17) */
 import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.23";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.23";   /* v3.24: the one tile — docs/tile-spec.md */
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
    v3.05: a Vercel preview gets the preview project (js/env.js). */
@@ -913,7 +914,7 @@ function applyTheme(){ _cardHexMemo=null; const t = THEMES[theme] || THEMES.ligh
        with the Settings swatches, so it must mean the same thing in both places. */
     (typeof wall!=="undefined" && wall && isTintWall(wall)) ? "luminosity, normal" : "normal");
   if(typeof fill!=="undefined") applyFill();
-  applyIcoSize(); applyLineW(); applyTileLines(); applyCu(); }
+  applyLineW(); }
 function setTheme(v){ v = normTheme(v); if(!THEMES[v]) return; theme = v; localStorage.setItem("ml_theme", theme); applyTheme(); render(); }
 function toggleTheme(){ setTheme(theme==="dark" ? "light" : "dark"); }   // kept for back-compat
 /* v1.41 item 2: three looks now — full (solid category colour), accent (transparent + coloured left
@@ -931,124 +932,19 @@ function fillMode(){ return fill; }
    mode is published on <html> instead, and one late CSS rule enforces it at equal weight. */
 function applyFill(){ try{ document.documentElement.setAttribute("data-fill", fill); }catch(e){} }
 function setFill(m){ fill=m; localStorage.setItem("ml_fill", m); applyFill(); render(); }
-/* v2.07: how big a tile's icon is drawn — S (today's size), M, L, XL. A LOOK, like tile roundness, so
-   appearance slots carry it and it is deliberately NOT in APP_EXCLUDE. Published on <html> like
-   data-fill; the stylesheet does the rest. No const here: applyTheme() runs this at boot. */
-function icoSize(){ try{ const v=localStorage.getItem("ml_icosize"); return /^(fill|s|m|l|xl)$/.test(v||"") ? v : "fill"; }catch(e){ return "fill"; } }
-function applyIcoSize(){ try{ document.documentElement.setAttribute("data-icosize", icoSize()); }catch(e){} }
-/* v2.78: how tall a tile is — "" variable (the v2.16 floor, the default), "3"…"8" a fixed number of text lines (syncTileH
-   measures one probe tile of that many lines into --tileh-fixed), or "sq" as tall as it is wide. A LOOK, like the icon size,
-   so it is deliberately NOT in APP_EXCLUDE. Published on <html> as data-tilelines only when set; the one-line layouts
-   (.linelist, .largevar) ignore it in the stylesheet. No const here: applyTheme() runs this at boot. */
 /* v2.82: the width / height arrows are drawn (interface chrome gets drawn marks, CLAUDE.md): iOS showed the ↕ character as a
    blue emoji box. One mark, turned upright for height. A function so it is ready whenever render() first runs. */
 function arrowSVG(up){ return `<svg class="arrowmk${up?' up':''}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>`; }
-function tileLines(){ try{ const v=localStorage.getItem("ml_tilelines")||""; return /^[78]$/.test(v) ? "6" : /^([1-6]|sq)$/.test(v) ? v : ""; }catch(e){ return ""; } }   // v3.22: 7 and 8 are no longer offered; a phone that had one shows 6
-function applyTileLines(){ try{ const v=tileLines(), h=document.documentElement; if(v) h.setAttribute("data-tilelines", v); else h.removeAttribute("data-tilelines"); }catch(e){} }
-function setTileLines(v){ v=String(v||""); try{ if(/^([1-6]|sq)$/.test(v)) localStorage.setItem("ml_tilelines", v); else localStorage.removeItem("ml_tilelines"); }catch(e){} applyTileLines(); applyCu(); render(); }
-/* v2.85: the count and the unit on column tiles — "" as now (the "5× 3 lb" line), "sep" a count disc + a unit pill, "tog"
-   one pill. LOOK keys (ml_cu_*), so deliberately NOT in APP_EXCLUDE. Published on <html> as data-cu-* only when not the
-   default (an untouched install gets no attribute). var: applyTheme() runs applyCu() at boot. */
-var CU_KEYS = { style:["","note","sep","tog"], np:["","above"], dp:["tr","tl","bl","br"], de:["border","inside"],
-  dc:["accent","ink","cat","blue","green","grey"], uw:["bottom","top","right","left","note"], ue:["border","inside"],
-  uc:["ink","light","accent","cat","grey"], tp:["tr","top","tl","left","bl","bottom","br","right"], te:["inside","border"],
-  tc:["accent","ink","cat","light","blue","grey"],
-  dx:["auto","white","ink","accent","cat","grey"], dk:["none","white","ink","accent","cat","grey"],
-  ux:["auto","white","ink","accent","cat","grey"], uk:["none","white","ink","accent","cat","grey"],
-  tx:["auto","white","ink","accent","cat","grey"], tk:["none","white","ink","accent","cat","grey"],
-  nw:["bold","regular"], tw:["regular","bold"], aw:["bold","regular"], ns:["m","s","l","xl"], ts:["m","s","l","xl"], ps:["m","s","l","xl"] };
-function cuGet(k){ const l=CU_KEYS[k]; if(!l) return ""; try{ const v=localStorage.getItem("ml_cu_"+k); return (v!=null && l.includes(v)) ? v : l[0]; }catch(e){ return l[0]; } }
-function applyCu(){ try{ _cuE = cuCalc(); const h=document.documentElement; Object.keys(CU_KEYS).forEach(k=>{ const v=_cuE[k]; if(v!==CU_KEYS[k][0]) h.setAttribute("data-cu-"+k, v); else h.removeAttribute("data-cu-"+k); });
-  if(_cuE.mk!=="tl") h.setAttribute("data-cu-mk", _cuE.mk); else h.removeAttribute("data-cu-mk");
-  /* v2.89: the STORED style, for the one-line layouts (the effective one's 1–2-line switch to the pill is about column heights) */
-  const ls=cuGet("style"); if(ls!=="") h.setAttribute("data-cu-ls", ls); else h.removeAttribute("data-cu-ls"); }catch(e){} }
-function setCu(k,v){ const l=CU_KEYS[k]; if(!l) return; v=String(v||""); try{ if(l.includes(v) && v!==l[0]) localStorage.setItem("ml_cu_"+k, v); else localStorage.removeItem("ml_cu_"+k); }catch(e){}
-  applyTheme(); render(); }
-/* v2.86 (the tile-rules canvas): what the settings ask for, made to fit the rules — the unit pill and the one pill lost the
-   side edges (they landed on the name); "On the border" needs 13px between tiles, or it goes inside; the unit pill never
-   shares a row with the disc (it takes the other row); at heights 1 and 2 "As now" is the one pill; the marks own the first
-   free corner (tl, tr, bl, br), never one in a row whose middle holds a pill. Cached: applyCu() recomputes it. */
-var CU_GAP = 13, _cuE = null;
-function cuBand(p){ return /^(top|tl|tr)$/.test(p) ? "t" : "b"; }
-function cuBorderOK(){ return numVal("gapx")>=CU_GAP && numVal("gapy")>=CU_GAP; }
-function cuCalc(){
-  const e={}; Object.keys(CU_KEYS).forEach(k=>e[k]=cuGet(k));
-  if(!e.style && /^[12]$/.test(tileLines())) e.style="tog";
-  if(e.style==="note" && tileLines()==="1") e.style="tog";
-  if(e.uw==="left" || e.uw==="right") e.uw="bottom";
-  if(e.tp==="left" || e.tp==="right") e.tp="tr";
-  if(e.style==="sep" && e.uw==="note" && tileLines()==="1") e.uw="bottom";   // v2.87: at 1 line the note is hidden, so the unit is a pill
-  /* v2.87: the unit may share the disc's row, beside it — at 3 or fewer across; wider, a disc + "1 bunch" does not fit the row
-     (64px at 4 across; at 3 across with XL pills, 102px in 99), so the unit takes the other row as in v2.86 */
-  let gc=3; try{ gc=gridCols(); }catch(x){}   // applyTheme() runs this at boot, before the display settings exist (CLAUDE.md boot order)
-  e.pair = (gc<=2 || (gc===3 && e.ps!=="xl")) && e.style==="sep" && e.uw!=="note" && cuBand(e.uw)===cuBand(e.dp);
-  if(e.style==="sep" && e.uw!=="note" && !e.pair && cuBand(e.uw)===cuBand(e.dp)) e.uw = cuBand(e.dp)==="t" ? "bottom" : "top";
-  if(!cuBorderOK()){ e.de="inside"; e.ue="inside"; e.te="inside"; }
-  const own=new Set(), mid=new Set();
-  if(e.style==="sep"){ own.add(e.dp); if(e.pair) mid.add(cuBand(e.dp)); else if(e.uw!=="note") mid.add(cuBand(e.uw)); }
-  if(e.style==="tog"){ mid.add(cuBand(e.tp)); if(e.tp!=="top" && e.tp!=="bottom") own.add(e.tp); }
-  e.mk = ["tl","tr","bl","br"].find(c=>!own.has(c) && !mid.has(cuBand(c))) || "tl";
-  return e;
-}
-function cuEff(){ return _cuE || (_cuE = cuCalc()); }
-/* the classes of one badge: its place, and inside (cu-in + its band cu-t / cu-b, which reserves the row) or on the border */
-function cuAt(p, place, aisle){ const inside = place!=="border" || (aisle && p==="tr");
-  return `cu-p-${p} ${inside ? "cu-in cu-"+cuBand(p) : "cu-bd"}`; }
-/* v2.85: the disc and pills of one tile. null when the style is "as now" (the tile is then exactly today's markup). `meta`
-   is today's amount line (inner markup): it is kept as .cu-alt, hidden in column tiles and shown in the one-line layouts
-   (.linelist, .largevar), which keep today's amount line whatever the setting — the disc and pills are for column tiles.
-   `nu` is the unit to show in the note (unit "In the note"): display only, never stored.
-   v2.86: places are classes now (see cuAt) — the EFFECTIVE settings (cuEff); `aisle` = the tile shows an aisle badge. */
-function cuParts(qty, unit, catColor, meta, aisle){
-  const e=cuEff(), st=e.style; if(!st) return null;
-  const n=qty||1, u=unit||"", cv=catColor?` style="--cucat:${catColor}"`:"";
-  let h="", nu="";
-  if(st==="note"){
-    const s = (n>1 && u) ? n+" × "+u : n>1 ? n+"×" : u;
-    nu=s;
-  } else if(st==="sep" && e.pair){
-    const d = n>1 ? `<span class="cudisc" aria-label="${tf("Quantity {n}",{n})}"${cv}>${n}</span>` : "",
-      p = u ? `<span class="cupill cupill-u"${cv}>${esc(u)}</span>` : "";
-    if(d||p) h+=`<span class="cupair ${cuAt(e.dp, "inside", aisle)}">${/r$/.test(e.dp) ? p+d : d+p}</span>`;
-  } else if(st==="sep"){
-    if(n>1) h+=`<span class="cudisc ${cuAt(e.dp, e.de, aisle)}" aria-label="${tf("Quantity {n}",{n})}"${cv}>${n}</span>`;
-    if(u){ if(e.uw==="note") nu=u; else h+=`<span class="cupill cupill-u ${cuAt(e.uw, e.ue, aisle)}"${cv}>${esc(u)}</span>`; }
-  } else {
-    const s = (n>1 && u) ? n+" × "+u : n>1 ? String(n) : u;
-    if(s) h+=`<span class="cupill cupill-t ${cuAt(e.tp, e.te, aisle)}"${cv}>${esc(s)}</span>`;
-  }
-  if(meta) h+=`<span class="cu-alt">${meta}</span>`;
-  return { h, nu };
-}
-/* v2.85: the note span with the unit in front when the unit lives in the note; `.cu-nu` is hidden in the one-line layouts */
-function cuNote(nl, nu){ if(!nu) return nl ? `<span class="pnote">${esc(nl)}</span>` : "";
-  return `<span class="pnote${nl?'':' cu-only'}"><span class="cu-nu">${esc(nu)}${nl?" · ":""}</span>${esc(nl||"")}</span>`; }
-function tileLinesBtns(attr){ return [1,2,3,4,5,6].map(n=>`<button class="colbtn ${tileLines()===String(n)?'on':''}" ${attr}="${n}">${n}</button>`).join("")
-  +`<button class="colbtn ${tileLines()===''?'on':''}" ${attr}="" aria-label="${t("Variable height")}">${arrowSVG(true)}</button><button class="colbtn ${tileLines()==='sq'?'on':''}" ${attr}="sq" aria-label="${t("Square")}">□</button>`; }
-/* v2.86: Settings › Count and unit opens with three real tiles — pillHTML's own markup inside a 3-across column grid, so
-   the places, bands and margins are exactly the list's. Sample items, never stored; data-pill becomes data-cuprev so
-   nothing that looks for list tiles (taps, syncTileH, suites) finds them, and the preview takes no taps. */
-function cuPrevHTML(){
-  const S=[{ id:"cuprev1", name:"Apples", cat:"fruit", qty:5, weight:"1kg", note:"Pink Lady", tags:["urgent"], starred:true },
-    { id:"cuprev2", name:"Milk", cat:"dairy", qty:2, weight:"2L", tags:[] },
-    { id:"cuprev3", name:"Eggs", cat:"dairy", qty:1, weight:"", note:"Free range", tags:[] }];
-  const tiles=S.map(i=>{ const c=CAT(i.cat)||catList()[0]||{ id:i.cat, color:"var(--muted2)" };
-    return pillHTML(Object.assign({ checked:false }, i), c).replace(/data-pill="/g, 'data-cuprev="'); }).join("");
-  return `<div class="shop cuprev" aria-hidden="true"><div class="zoomer ${styl()} gridmode grid3"><div class="pills">${tiles}</div></div></div>`
-    + `<div class="tlprevhint">${t("Preview — changes as you choose below")}</div>`;
-}
-/* v2.79: Settings › Tiles › Preview — the list in miniature as tile display and height combine. Bars, not real tiles. */
+/* v2.79: Settings › Tiles › Preview — the list in miniature as the tiles across show it. Bars, not real tiles.
+   v3.24: there is no height setting now — square tiles at 3 and 4 across, 172:162 at 2 (docs/tile-spec.md). */
 function tilePrevHTML(){
-  const large=dispBase()==='large', cols=large?largeCols():4, h=tileLines(), dot=itemEmojiOn();
-  const hl=h==='sq'?t("square"):h?tf("{n} lines",{n:h}):t("variable height");
-  if(large && cols===1) return `<div class="tlprev tlprev-list" role="img" aria-label="${t("1 per row")}"><i></i><i></i><i></i></div><div class="tlprevhint">${t("Height applies to tiles in columns.")}</div>`;
-  if(large && cols===0) return `<div class="tlprev tlprev-var" role="img" aria-label="${t("Variable width")}">${Array.from({length:7},()=>'<u></u>').join("")}</div><div class="tlprevhint">${t("Height applies to tiles in columns.")}</div>`;
-  const vary=[1,3,2,1,2,3];
-  const tiles=Array.from({length:cols*2},(_,k)=>{ const n=h==='sq'?2:h?+h:vary[k%vary.length];
-    return `<span class="tlptile${h==='sq'?' tlpsq':''}">${dot?'<em></em>':''}${Array.from({length:n},()=>'<i></i>').join("")}</span>`; }).join("");
+  const large=dispBase()==='large', cols=large?tileCols(largeCols()):4, dot=itemEmojiOn();
+  if(large && cols===1) return `<div class="tlprev tlprev-list" role="img" aria-label="${t("1 per row")}"><i></i><i></i><i></i></div>`;
+  if(large && cols===0) return `<div class="tlprev tlprev-var" role="img" aria-label="${t("Variable width")}">${Array.from({length:7},()=>'<u></u>').join("")}</div>`;
+  const sq=cols>=3, hl=sq?t("square"):"172:162";
+  const tiles=Array.from({length:cols*2},()=>`<span class="tlptile tlpsq"${sq?'':' style="aspect-ratio:172/162"'}>${dot?'<em></em>':''}<i></i><i></i></span>`).join("");
   return `<div class="tlprev tlprev-grid" role="img" aria-label="${tf("{cols} columns, {height}",{cols,height:hl})}" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div>`;
 }
-function setIcoSize(v){ try{ localStorage.setItem("ml_icosize", /^(fill|s|m|l|xl)$/.test(v||"") ? v : "fill"); }catch(e){} applyIcoSize(); render(); }
 /* v2.08: how heavy the drawn lines are — fine, thin, regular (the v2.04 weight) or bold. A LOOK, like the
    icon size, so it is deliberately NOT in APP_EXCLUDE. */
 function lineW(){ try{ const v=localStorage.getItem("ml_linew"); return /^(fine|thin|regular|bold)$/.test(v||"") ? v : "regular"; }catch(e){ return "regular"; } }
@@ -1780,9 +1676,13 @@ function dispBase(){ const d=displays[optMode()];
   if(d==="list") return "list";
   return "large"; }                                   // v2.58: Small tiles are gone — everything else is large
 function largeCols(){ const d=displays[optMode()];
-  if(d==="grid3") return 3; if(d==="grid4") return 4; if(d==="grid5") return 5;
+  if(d==="grid3") return 3; if(d==="grid4") return 4; if(d==="grid5") return 4;
   const v=parseInt(localStorage.getItem("ml_largecols")||"0",10);
-  return (v>=0&&v<=6)?v:0; }   // v1.39: 0 = variable width (tiles size to the word), 1..6 = fixed columns
+  return (v>=0&&v<=6) ? Math.min(v,4) : 0; }   // v1.39: 0 = variable width (tiles size to the word), 1..4 = fixed columns; v3.24: 5 and 6 across are no longer offered — a phone set to them shows 4
+/* v3.24: Show all info — every tile at its full size (the whole note, the full icon). A LOOK, like Tiles across, so it is
+   deliberately NOT in APP_EXCLUDE. */
+function tileAll(){ try{ return localStorage.getItem("ml_tileall")==="1"; }catch(e){ return false; } }
+function setTileAll(on){ try{ if(on) localStorage.setItem("ml_tileall","1"); else localStorage.removeItem("ml_tileall"); }catch(e){} render(); }
 function displayFor(){ return catOn ? "cat" : "flat"; }
 function lineList(){ return dispBase()==="list" || (dispBase()==="large" && largeCols()===1); }   // v1.43 item 4: large·1 renders as the old List
 /* v1.43 item 4: large·1 must NOT also emit `gridmode grid1` — the list layout and the 1-column grid
@@ -1802,23 +1702,23 @@ function catEmojiOn(){ return _emojiCat===null ? true : _emojiCat==="1"; }
 function itemEmojiOn(){ return _emojiItem===null ? true : _emojiItem==="1"; }
 function setCatEmoji(on){ _emojiCat = on?"1":"0"; localStorage.setItem("ml_emoji_cat", _emojiCat); render(); }
 function setItemEmoji(on){ _emojiItem = on?"1":"0"; localStorage.setItem("ml_emoji_item", _emojiItem); render(); }
-/* v3.02 (U1, the household's four): a quick look sets tiles across, item icons and icon size — nothing else. */
+/* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone). */
 const QUICK_LOOKS = [
   { id:"list",    label:"List",        cols:1, icons:false },
   { id:"simple",  label:"Simple",      cols:2, icons:false },
-  { id:"comfy",   label:"Comfortable", cols:3, icons:true,  ico:"big" },    // "big": keeps the size chosen, unless it is S → L
-  { id:"compact", label:"Compact",     cols:4, icons:true,  ico:"s" } ];
-function quickLookNow(){ const c=largeCols(), on=itemEmojiOn(), s=icoSize();   // which one the settings match now, or ""
-  const q=QUICK_LOOKS.find(q=>q.cols===c && q.icons===on && (!q.icons || (q.ico==="s" ? s==="s" : s!=="s")));
+  { id:"comfy",   label:"Comfortable", cols:3, icons:true },
+  { id:"compact", label:"Compact",     cols:4, icons:true } ];
+function quickLookNow(){ const c=largeCols(), on=itemEmojiOn();   // which one the settings match now, or ""
+  const q=QUICK_LOOKS.find(q=>q.cols===c && q.icons===on);
   return (q && dispBase()==="large") ? q.id : ""; }
 function applyQuickLook(id){ const q=QUICK_LOOKS.find(x=>x.id===id); if(!q || quickLookNow()===id) return;
-  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays), emo:localStorage.getItem("ml_emoji_item"), ico:localStorage.getItem("ml_icosize") };
+  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays), emo:localStorage.getItem("ml_emoji_item") };
   const put=(k,v)=>{ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
-  const set=(cols,emo,ico,disp)=>{ put("ml_largecols",cols); put("ml_emoji_item",emo); put("ml_icosize",ico);
-    displays=disp; put("ml_displays", JSON.stringify(displays)); _emojiItem=emo; applyIcoSize(); };
+  const set=(cols,emo,disp)=>{ put("ml_largecols",cols); put("ml_emoji_item",emo);
+    displays=disp; put("ml_displays", JSON.stringify(displays)); _emojiItem=emo; };
   const d=Object.assign({}, displays); d[optMode()]="large";
-  set(String(q.cols), q.icons?"1":"0", !q.icons ? was.ico : (q.ico==="s" ? "s" : (icoSize()==="s" ? "l" : was.ico)), d);
-  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, was.emo, was.ico, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
+  set(String(q.cols), q.icons?"1":"0", d);
+  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, was.emo, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
   render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; toastAction=null; softRender(); }, 5000); }
 // Smart add (AI ✨) on/off — global; ON keeps the ✨ button by the add box, OFF hides it.
 let _smart = localStorage.getItem("ml_smart");
@@ -4037,7 +3937,7 @@ const FLAG_STAR_SVG = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="c
    symbol could only ever be a fraction of the icon's height; the box is 28×20 instead, with the %
    spanning 12 of those 20 units, so at 1.25em of icon the symbol lands at ~0.75em — a digit's
    height. The tag is sized around the symbol rather than the other way round. */
-const FLAG_TAG_SVG = `<svg viewBox="0 0 28 20" height="1em" width="1.4em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.6 2.4H11.2c-.44 0-.86.17-1.17.47l-6.6 6.4a1.05 1.05 0 000 1.46l6.6 6.4c.31.3.73.47 1.17.47h14.4A1.4 1.4 0 0027 16.2V3.8a1.4 1.4 0 00-1.4-1.4z"/><circle cx="7.9" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M13.6 15.4l8-10.8" stroke-width="1.8"/><circle cx="15.3" cy="6.9" r="2.1"/><circle cx="19.9" cy="13.1" r="2.1"/></svg>`;
+const FLAG_TAG_SVG = `<svg viewBox="0 0 28 20" height="1em" width="1.4em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25.6 2.4H11.2c-.44 0-.86.17-1.17.47l-6.6 6.4a1.05 1.05 0 000 1.46l6.6 6.4c.31.3.73.47 1.17.47h14.4A1.4 1.4 0 0027 16.2V3.8a1.4 1.4 0 00-1.4-1.4z"/><path d="M13.6 15.4l8-10.8" stroke-width="1.8"/><circle cx="15.3" cy="6.9" r="2.1"/><circle cx="19.9" cy="13.1" r="2.1"/></svg>`;
 /* the plainest clock that still reads as one: a ring and two hands, no ticks, no bezel */
 const FLAG_CLOCK_SVG = `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.3 2"/></svg>`;
 const FLAG_ICON = { urgent:FLAG_STAR_SVG, discount:FLAG_TAG_SVG, convenient:FLAG_CLOCK_SVG };
@@ -4160,14 +4060,11 @@ function addPillHTML(m, firstOfName){
   const on=!!m.onId;
   const full=fillMode()==='full';
   const style = full ? fullStyle(cat.color, !!on) : (fillMode()==="empty" ? `border-left:1.5px solid var(--line)` : `border-left:4px solid ${catEdge(cat.color, !!on)}`);
-  const qcol = metaCol(cat.color, !!on, full); const qtxt = (full) ? qcol : readableOn(qcol, tileGroundHex(!!on));
-  const meta=[(m.qty>1?m.qty+"×":""), m.weight].filter(Boolean).join(" ");
-  const cuA = cuParts(m.qty, m.weight, cat.color, meta?`<span class="qty" style="color:${qtxt}">${esc(meta)}</span>`:"", false);   // v2.85
-  const metaS = cuA ? cuA.h + cuNote(m.note||"", cuA.nu) : (meta?`<span class="pill-meta"><span class="qty" style="color:${qtxt}">${esc(meta)}</span></span>`:"") + (m.note?`<span class="pnote">${esc(m.note)}</span>`:"");   // v2.90: the note too, so two Tofus read apart
-  const em=itemIcon(m.name,m.cat); const emS=em?`<span class="pemoji" aria-hidden="true" style="color:${qcol}">${em}</span>`:"";
+  const qcol = metaCol(cat.color, !!on, full);
+  const em=itemIcon(m.name,m.cat);
   const attr = on ? `data-add-inc="${m.onId}"` : (m.predKey?`data-add-pred="${esc(m.predKey)}"` : m.ba?`data-add-ba="${esc(m.name)}|${m.cat}" data-reg-note="${esc(m.note||"")}"` : `data-add-dict="${esc(m.name)}|${m.cat}"`);
   const another = (on && firstOfName!==false) ? `<button class="pill addanother" data-add-another="${m.onId}" style="border:1.5px dashed var(--accent);color:var(--accent);background:transparent">+ ${esc(t("another"))} ${esc(cap(m.name))}</button>` : "";   // v2.90
-  return `<button class="pill${m.note?' hasnote':''}" ${attr} style="${style}">${emS}<span class="pname">${esc(cap(m.name))}</span>${metaS}</button>${another}`;
+  return tileHTML({ cls:"", attrs:attr, style, color:cat.color, full: full && on, icon:tileIcon(em, qcol, ""), name:cap(m.name), note:m.note||"", amt:amtText(m.qty, m.weight), marks:[] }) + another;   // v3.24: the one tile (v2.90: the note too, so two Tofus read apart)
 }
 // v1.34 item 4: nothing typed → nothing shown (no browsing). Typing shows matches as a
 // single horizontally-scrolling row of the app's literal item pills — same look as the real
@@ -4200,7 +4097,7 @@ function addSheetRows(){
   /* v1.43 item 4: `largeCols()>1`, not `>0` — large·1 is now the list layout, and emitting
      `gridmode grid1` here turned the single horizontally-scrolling result strip into a one-column
      grid. The list look wants the base shop-pill sizing, exactly as the old "list" mode did. */
-  return `<div class="shop addwrap"><div class="zoomer ${styl()}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${(dispBase()==='large'&&largeCols()>1)?(' gridmode grid'+largeCols()):''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})"><div class="pills addgrid">${cells}</div></div></div>`;   /* v2.42: .pills, so the results take the list's own grid and tile sizes */
+  return `<div class="shop addwrap"><div class="zoomer ${styl()}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${(dispBase()==='large'&&largeCols()>1)?(' gridmode grid'+largeCols()):''}${tileAll()?' tileall':''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})"><div class="pills addgrid">${cells}</div></div></div>`;   /* v2.42: .pills, so the results take the list's own grid and tile sizes */
 }
 function addBodyHTML(){
   /* v1.47: once an item is picked, its Edit panel is the whole point of the sheet — the leftover
@@ -5007,78 +4904,7 @@ function watchZoomer(z){ if(!z || typeof ResizeObserver==="undefined" || _zoomEl
   if(_zoomRO) _zoomRO.disconnect(); _zoomEl=z;
   _zoomRO=new ResizeObserver(()=>{ if(!z.isConnected) return; const zw=z.parentElement; if(zw) zw.style.height=zoomWrapH(z, zw)+"px"; });
   _zoomRO.observe(z); }
-/* v2.10, changed in v2.11: tiles share a height, but a tile with more to say grows only its own row.
-   Every tile gets at least the page's usual height (the 90th percentile of natural heights, so one tall
-   "Wombok cabbage · 6× heaped cups" cannot set it); each row then takes its own tallest tile. The household:
-   "when adding wombok cabbage the height increase for all tile, I only want height to increase for that line". */
-/* v2.16: tiles in a row match the row's tallest and are never shorter than the usual tile — without measuring
-   every tile on every tap. v2.10–v2.11 did that (equalizeTiles), and it was over half of each redraw (27–41 ms
-   for a 60-item list). Now the rows stretch their tiles by themselves (CSS), and the usual height, --tileh, is
-   still the 90th percentile of the tiles' natural heights (so one tall "Wombok cabbage · 6× heaped cups" cannot
-   set it) — but each tile is measured ONCE, as an unstretched copy in a hidden probe, and remembered by what it
-   shows (its words, its marks, in the cart or not) until the layout changes: the layout, icons, theme, line
-   weight, fill, tile width or the fonts arriving. A tap that only moves or folds tiles measures nothing.
-   (One stand-in probe tile, "Milk 2×", was tried first: in three columns most names take two lines, and the
-   categories came out at different heights.) The cart is its own group, as it was in v2.11. */
-const _tileSig = {}, _tileNat = {}, _tileFix = {}, _tileFixSig = {};
-function full_lines(z){ return z.classList.contains("linelist") || z.classList.contains("largevar"); }   // v2.78: the one-line layouts ignore the height setting
-/* v3.12: a tile in a block whose pictures are off (Edit this page › the block's settings) is measured without them — the probe
-   sits outside the block, where the block's `.pb-noimg` rule does not reach — and is remembered apart ("n") */
-function tileNoImg(p){ return !!p.closest(".pblock.pb-noimg"); }
-function tileKey(p){ return (p.classList.contains("done") ? "d" : "") + (tileNoImg(p) ? "n" : "") + "|" + p.querySelectorAll(".pemoji,.pmark,.penddot").length + "|" + p.textContent; }
-function syncTileH(){ try{
-  const h=document.documentElement;
-  /* v2.86: fixed heights count the bands — a band any column tile in view uses is kept by every tile (the CSS), so it is
-     measured into the probe; set before measuring, and part of the signature */
-  const cuTB=!!document.querySelector(".shop .zoomer.gridmode .pill > .cu-t"), cuBB=!!document.querySelector(".shop .zoomer.gridmode .pill > .cu-b");
-  h.toggleAttribute("data-cu-tb", cuTB); h.toggleAttribute("data-cu-bb", cuBB);
-  [["--tileh", document.getElementById("zoomer"), "#zoomer .pill[data-pill], #zoomer .pill[data-reg-rm], #zoomer .pill[data-reg-add]"],
-   ["--tileh-cart", document.querySelector("#checkedbar .zoomer"), "#checkedbar .pill[data-pill]"]].forEach(([v, z, sel])=>{
-    if(!z || !z.closest(".shop")) return;
-    const tiles=[...document.querySelectorAll(sel)].filter(p=>p.offsetParent!==null);   // not the hidden urgent duplicates
-    if(!tiles.length) return;
-    const grid=z.classList.contains("gridmode"), full=grid || z.classList.contains("linelist");
-    const w=grid ? tiles[0].offsetWidth : tiles[0].parentElement.clientWidth;
-    const sig=[z.className, h.getAttribute("data-icosize"), h.getAttribute("data-theme"), h.getAttribute("data-linew"), h.getAttribute("data-tilebg"),
-      document.body.className, fillMode(), itemEmojiOn(), iconStyle(), w, document.fonts ? document.fonts.status : "", tileLines(), cuTB, cuBB, h.getAttribute("data-cu-style"), ["nw","tw","aw","ns","ts","ps"].map(k=>h.getAttribute("data-cu-"+k)).join(","), (tiles[0] && tileNoImg(tiles[0])) ? "noimg" : ""].join("|");   // v3.12: a block's pictures off changes the fixed height
-    if(_tileSig[v]!==sig || _tileNat[v].size>2000){ _tileSig[v]=sig; _tileNat[v]=new Map(); }   // a new layout, or a long day of edits
-    const nat=_tileNat[v], keys=tiles.map(tileKey), miss=new Map();
-    keys.forEach((k,i)=>{ if(!nat.has(k) && !miss.has(k)) miss.set(k, tiles[i]); });
-    if(miss.size){
-      // grid tiles are the column's width; free-width tiles take their own width, up to the row's
-      const host=document.createElement("div"); host.className="tileprobe"; host.setAttribute("aria-hidden","true");
-      host.style.cssText="position:absolute;left:0;top:0;width:"+Math.max(40, w)+"px;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:"+(full?"stretch":"flex-start");
-      miss.forEach(p=>{ const c=p.cloneNode(true); c.classList.remove("justpop"); if(tileNoImg(p)) c.querySelectorAll(".pemoji, .pphoto").forEach(e=>e.remove()); host.appendChild(c); });
-      z.appendChild(host);
-      const ks=[...miss.keys()]; [...host.children].forEach((c,i)=>{ const r=c.getBoundingClientRect(), k=(c.offsetWidth && r.width) ? r.width/c.offsetWidth : 1; nat.set(ks[i], Math.ceil(r.height/k - 0.01)); });   // v2.87: rounded UP — a Fill drawing is a fraction of a pixel tall, and offsetHeight rounded 121.6 down to a floor its row then exceeded
-      host.remove();
-    }
-    const hs=keys.map(k=>nat.get(k)).sort((a,b)=>a-b), base=hs[Math.floor(0.9*(hs.length-1))]||0;
-    if(base>0 && h.style.getPropertyValue(v)!==base+"px") h.style.setProperty(v, base+"px");
-    /* v2.88: Square — every tile the tallest tile's height (or as wide, whichever is more; CSS takes the larger) */
-    if(tileLines()==="sq"){ const top=hs[hs.length-1]||0; if(top>0 && h.style.getPropertyValue(v+"-sq")!==top+"px") h.style.setProperty(v+"-sq", top+"px"); }
-    else if(h.style.getPropertyValue(v+"-sq")) h.style.removeProperty(v+"-sq");
-    /* v2.78: a fixed number of lines — ONE probe tile, a copy of a real tile of this layout (its icon and marks kept),
-       its note and amount taken out and its name N lines of "Ag", unclamped. Measured once per layout signature
-       (tileLines() is in it); the main list and the cart each get their own. */
-    const nl=tileLines(), fv=v+"-fixed";
-    if(/^[1-8]$/.test(nl) && !full_lines(z)){
-      if(_tileFix[fv]===undefined || _tileFixSig[fv]!==sig){
-        const host=document.createElement("div"); host.className="tileprobe"; host.setAttribute("aria-hidden","true");
-        host.style.cssText="position:absolute;left:0;top:0;width:"+Math.max(40, w)+"px;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:stretch";
-        const c=tiles[0].cloneNode(true); c.classList.remove("justpop","hasnote"); if(tileNoImg(tiles[0])) c.querySelectorAll(".pemoji, .pphoto").forEach(e=>e.remove());   // v3.12
-        c.querySelectorAll(".pnote,.pill-meta").forEach(e=>e.remove());
-        c.style.height="auto"; c.style.minHeight="0"; c.style.aspectRatio="auto";
-        const pn=c.querySelector(".pname"); if(pn){ pn.innerHTML=Array.from({length:+nl},()=>"Ag").join("<br>"); pn.style.webkitLineClamp="unset"; pn.style.display="block"; }
-        host.appendChild(c); z.appendChild(host);
-        /* v2.86: the note and the amount are taken out, but a real tile keeps the gap above each (rule 4, G) — count them */
-        _tileFix[fv]=c.offsetHeight + 2*(parseFloat(getComputedStyle(c).rowGap)||0); _tileFixSig[fv]=sig; host.remove();
-      }
-      if(_tileFix[fv]>0 && h.style.getPropertyValue(fv)!==_tileFix[fv]+"px") h.style.setProperty(fv, _tileFix[fv]+"px");
-    }
-  });
-}catch(e){} }
-function syncZoomHeight(){ syncTileH(); const z=document.getElementById("zoomer"); const bb=document.getElementById("bottomnav"); const tf=document.getElementById("topfix");
+function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=document.getElementById("bottomnav"); const tf=document.getElementById("topfix");
   const zw=z?z.parentElement:null;
   /* v1.78: the BOTTOM edge, not the height. What the content has to clear is where the bar actually
      ends, and --topy moves the bar down the screen without changing how tall it is — measured by height
@@ -5252,7 +5078,7 @@ function pinAddSheet(){
   if(instant){ void as.offsetHeight; as.style.transition = prevTrans; }   // reflow before the transition comes back
 }
 function render(){
-  _cuE=null;   // v2.87: the places depend on the columns too (the disc and the unit pair up only at 3 or fewer across)
+  _tileW = tileWidthNow();   // v3.24: once per render
   queueMicrotask(syncWakeLock);   // v2.16 keep-screen-on follows every change of page and cart
   prefsSchedule();   // v2.71: every settings change ends in a render — the one central place; it only arms a 4 s timer
   queueMicrotask(()=>{ try{ healStuck(); }catch(e){} });   // v2.29 (a microtask: after the module has finished loading)
@@ -5446,42 +5272,55 @@ function aisleNo(it){ const st=activeStore(); if(!st || st.market || st.id==="ho
   if(am){ const k=mapRank(am, it.name, it.cat); return (k>=0 && am[k].n) ? String(am[k].n) : ""; }
   if(!st.aisles || !st.naisles) return "";
   const r=aisleRankBase(it); return (r>=11 && r<=10+st.naisles) ? String(r-10) : ""; }
+/* v3.24: THE TILE (docs/tile-spec.md) — every item tile on the Shop page and in the + sheet is built here, so it has one
+   anatomy: the marks (top left), the amount (top right), then icon, name and note as one centred group. tileFit (js/tile.js)
+   decides from the text alone whether the marks stack and whether the group starts below the corner band — nothing is
+   measured but the row's width, once per render (_tileW). */
+var _tileW = 0;   // var: boot-order rule
+function tileWidthNow(){ const c=tileCols(largeCols()); if(dispBase()!=="large" || c<2) return 0;
+  const z=document.getElementById("zoomer"), gap=Math.max(0, numVal("gapx"));
+  const zw = (z && z.clientWidth) ? z.clientWidth - numVal("padl") - numVal("padr") : Math.min(window.innerWidth||390, 480) - 28 - numVal("padl") - numVal("padr");
+  return Math.max(0, (zw - (c-1)*gap) / c); }
+function tileIcon(em, qcol, photo){ if(photo) return photo; if(!em) return "";
+  return `<span class="pemoji" aria-hidden="true" style="color:${qcol}">${/^\s*</.test(em) ? em : `<span class="pei">${em}</span>`}</span>`; }
+/* o: { cls, attrs, style, color, full, icon (markup), name, note, amt, marks:[{ k:"aisle"|"dot"|"star"|"tag"|"clock", h }] } */
+function tileHTML(o){ const marks=o.marks||[], c=tileCols(largeCols());
+  const fit=(dispBase()==="large" && c>=2) ? tileFit({ cols:c, W:_tileW, kinds:marks.map(m=>m.k).filter(k=>k!=="dot"), amt:o.amt, icon:!!o.icon }) : { stack:false, band:0 };
+  const mk = marks.length ? `<span class="pmarks${fit.stack?' tstack':''}">${marks.map(m=>m.h).join("")}</span>` : "";
+  const amt = o.amt ? `<span class="pill-meta"><span class="qty">${esc(o.amt)}</span></span>` : "";
+  return `<button class="pill tile${o.cls?' '+o.cls:''}${o.full?' tfull':''}${o.note?' hasnote':''}" ${o.attrs} style="--tcat:${o.color};${fit.band?`--t-band:${fit.band}px;`:""}${o.style||""}">`
+    + `${mk}${amt}${o.icon||""}<span class="pname">${esc(o.name)}</span>${o.note?`<span class="pnote">${esc(o.note)}</span>`:""}</button>`; }
 function pillHTML(i, cat){
   // v1.37 item 5: a checked (in-cart) item renders EXACTLY like it does on the shop list — same
   // fill, same category edge, same meta colour. `.pill.done` then greys + strikes it, so it reads
   // as "bought" without collapsing into an anonymous empty tile.
   const checked=i.checked; const full=fillMode()==="full";
   const edge = cat.color;
-  const qcol = metaCol(cat.color, true, full); const qtxt = (full) ? qcol : readableOn(qcol, tileGroundHex(true));
+  const qcol = metaCol(cat.color, true, full);
   // --edge carries the category colour so `.shop .pill.done` can keep it (the base `.pill.done`
   // rule forces border-left-color to grey with !important, which is what flattened cart tiles).
   const style = `--edge:${catEdge(cat.color, true)};` + (full ? fullStyle(cat.color, true) : (fillMode()==="empty" ? `border-left:1.5px solid var(--line)` : `border-left:4px solid ${catEdge(edge, true)}`));
-  const meta = `${(i.qty||1)>1?`<span class="qty" style="color:${qtxt}">${i.qty}×</span>`:""}${i.weight?`<span class="qty" style="color:${qtxt}">${esc(showAmt(i.weight))}</span>`:""}`;
   /* v1.58 item 1: all three flags show on the tile now, not just the star. `starred` OR the urgent
      tag counts — the chip writes both, but an item saved before v1.58 has only `starred`. */
   const tg = Array.isArray(i.tags) ? i.tags : [];
   const urgent = !checked && (i.starred || tg.includes("urgent"));
-  const mk = (svg,col,title)=>`<span class="pmark" style="color:${col}" title="${title}">${svg}</span>`;
+  const mk = (svg,col,title,x)=>`<span class="pmark${x?' '+x:''}" style="color:${col}" title="${title}">${svg}</span>`;
   /* v1.77 item 1: the flags are one group, not three children. On a large tile the pill is a COLUMN,
      so three separate spans became three stacked lines — an item that is urgent AND discounted took
      two rows of the tile before its own name. Wrapped, they stay a row inside a column tile and are
      unchanged inside a row one. The saving dot goes in with them: it is the same kind of marker. */
-  const markInner = `${dirtyIds.has(i.id)?`<span class="penddot" title="Saving…"></span>`:""}`
-    + `${urgent?mk(FLAG_STAR_SVG, full?'#fff':'#E8A91D', 'Urgent'):""}`
-    + `${(!checked&&tg.includes("discount"))?mk(FLAG_TAG_SVG,'currentColor',t("If on sale")):""}`
-    + `${(!checked&&tg.includes("convenient"))?mk(FLAG_CLOCK_SVG,'currentColor','If convenient'):""}`;
-  const marks = markInner ? `<span class="pmarks cu-p-${cuEff().mk} cu-in cu-${cuBand(cuEff().mk)}">${markInner}</span>` : "";   // v2.86: the marks own a corner
-  // v1.20 unified row anatomy (shared with regPill): emoji · name, then qty/weight pushed to the right.
-  // No check circle — tapping the whole row checks it. Selected/on-list uses the Full/Empty tile look.
   const em = itemIcon(i.name, i.cat);
-  const emS = photoTile(i) || (em?`<span class="pemoji" aria-hidden="true" style="color:${qcol}">${em}</span>`:"");   // v2.96 PHOTOS hook
+  const ph = photoTile(i);   // v2.96 PHOTOS hook (a .pemoji.pphoto span)
   const nl = noteLine(i);   // v2.22 which shop, and the note
-  const ai = (_aisleTags && !checked) ? aisleNo(i) : "";   // v2.86: once, for the badge and the places
-  const cuP = cuParts(i.qty||1, i.weight?showAmt(i.weight):"", cat.color, meta, !!ai);   // v2.85: null = as now
-  const tail = cuP ? cuP.h + cuNote(nl, cuP.nu) : `${meta?`<span class="pill-meta">${meta}</span>`:""}${nl?`<span class="pnote">${esc(nl)}</span>`:""}`;
-  return `<button class="pill ${checked?'done':''} ${urgent?'urgent-dup':''} ${i.id===lastPop?'justpop':''}${(nl||(cuP&&cuP.nu))?' hasnote':''}" data-pill="${i.id}" style="${style}">`
-    +`${ai ? `<span class="paisle" aria-label="Aisle ${esc(ai)}"><i aria-hidden="true">A</i>${esc(ai)}</span>` : ""}${emS}${marks}<span class="pname">${esc(cap(tileName(i.name)))}</span>${tail}`
-    +`</button>`;
+  const ai = (_aisleTags && !checked) ? aisleNo(i) : "";
+  /* v3.24: the marks, in order — aisle, the saving dot, urgent, on sale, if convenient (the tile puts them top left) */
+  const marks = [];
+  if(ai) marks.push({ k:"aisle", h:`<span class="paisle" aria-label="Aisle ${esc(ai)}"><i aria-hidden="true">A</i>${esc(ai)}</span>` });
+  if(dirtyIds.has(i.id)) marks.push({ k:"dot", h:`<span class="penddot" title="Saving…"></span>` });
+  if(urgent) marks.push({ k:"star", h:mk(FLAG_STAR_SVG, full?'#fff':'#E8A91D', 'Urgent') });
+  if(!checked && tg.includes("discount")) marks.push({ k:"tag", h:mk(FLAG_TAG_SVG,'currentColor',t("If on sale"),"ptag") });
+  if(!checked && tg.includes("convenient")) marks.push({ k:"clock", h:mk(FLAG_CLOCK_SVG,'currentColor','If convenient') });
+  return tileHTML({ cls:[checked?'done':'', urgent?'urgent-dup':'', i.id===lastPop?'justpop':''].filter(Boolean).join(" "), attrs:`data-pill="${i.id}"`, style, color:cat.color, full:full && !checked, icon: ph ? ph : tileIcon(em, qcol, ""), name:cap(tileName(i.name)), note:nl, amt:amtText(i.qty, i.weight?showAmt(i.weight):""), marks });
 }
 function pillRow(items, cat){ return `<div class="pills">${items.map(i=>pillHTML(i,cat)).join("")}</div>`; }
 function pillsMixed(items){ return `<div class="pills">${items.map(i=>pillHTML(i, CAT(i.cat))).join("")}</div>`; }
@@ -5531,23 +5370,19 @@ function regPill(entry, cat, it){
   const q = selected ? (it.qty||1) : (entry.qty||1);
   const w = selected ? (it.weight||"") : (entry.weight||"");
   const full = selected && fillMode()==="full";
-  const qcol = metaCol(cat.color, selected, full); const qtxt = (full) ? qcol : readableOn(qcol, tileGroundHex(selected));
+  const qcol = metaCol(cat.color, selected, full);
   const em = itemIcon(entry.name, cat.id);
-  const emS = photoTile(selected && it && it.ph ? it : entry) || (em?`<span class="pemoji" aria-hidden="true" style="color:${qcol}">${em}</span>`:"");   // v2.96 PHOTOS hook
-  const meta = `${q>1?`<span class="qty" style="color:${qtxt}">${q}×</span>`:""}${w?`<span class="qty" style="color:${qtxt}">${esc(w)}</span>`:""}`;
-  const cuR = cuParts(q, w, cat.color, meta, false);   // v2.85: null = as now
-  const metaS = cuR ? cuR.h : meta?`<span class="pill-meta">${meta}</span>`:"";
-  const name = `<span class="pname">${esc(cap(tileName(entry.name)))}</span>`;   // v2.10: own span so it can be clamped and measured
+  const photo = photoTile(selected && it && it.ph ? it : entry);   // v2.96 PHOTOS hook
   /* v2.68: a Regular is its name, category AND note — the tile shows its note, as a list item does, and carries it */
   const nl = noteLine(selected ? it : entry);
-  const noteS = cuR ? cuNote(nl, cuR.nu) : nl ? `<span class="pnote">${esc(nl)}</span>` : "";
+  const tile = (cls, attrs, style) => tileHTML({ cls, attrs, style, color:cat.color, full, icon: photo || tileIcon(em, qcol, ""), name:cap(tileName(entry.name)), note:nl, amt:amtText(q, w), marks:[] });   // v3.24: the one tile
   const nAttr = ` data-reg-note="${esc(entry.note||"")}"`;
   if(selected){
     /* v1.57 item 1: only the category-driven parts stay inline. Fill, line and text now come from
        CSS so that one rule owns all four sides of the border — see .pill.reg-in / .pill.reg-out. */
     const style = full ? fullStyle(cat.color, true)
       : (fillMode()==="empty" ? "" : `border-left:4px solid ${catEdge(cat.color, true)}`);
-    return `<button class="pill reg-in${noteS?" hasnote":""}" data-reg-rm="${it.id}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr} style="${style}">${emS}${name}${metaS}${noteS}</button>`;
+    return tile("reg-in", `data-reg-rm="${it.id}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr}`, style);
   }
   /* v1.57 item 1: the unselected regular used to hard-code its own border, background and text
      inline. The Empty-mode rule repaints border-left-color with !important, which beat the inline
@@ -5556,7 +5391,7 @@ function regPill(entry, cat, it){
   const outStyle = fillMode()==="full" ? fullStyle(cat.color, false)
     : fillMode()==="empty" ? ""
     : `border-left:4px solid ${catEdge(cat.color, false)}`;
-  return `<button class="pill reg-out${noteS?" hasnote":""}" data-reg-add="${esc(entry.name)}|${esc(entry.cat)}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr} style="${outStyle}">${emS}${name}${metaS}${noteS}</button>`;
+  return tile("reg-out", `data-reg-add="${esc(entry.name)}|${esc(entry.cat)}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr}`, outStyle);
 }
 /* v2.56 item 5: Regulars a person has dragged into order carry a numeric `pos` and come first, in that order; the rest
    stay A–Z after them — so nothing moves until someone reorders a category. */
@@ -5744,7 +5579,7 @@ function renderMain(){
         <button class="checkedbarhead" id="checkedHead"><span class="chk-in"><span class="chk-tick">✓</span><span class="chk-txt"><span class="chk-n">${tf("{n} in cart", { n:done })}</span>${(()=>{ const e=cartEstimate(); return e.priced ? `<span class="cartest">${tf("about {x}", { x:priceMoney(e.total) })}${e.priced<e.n?tf(" for {a} of {b}", { a:e.priced, b:e.n }):""}</span>` : ""; })()}</span></span><svg class="cbtri${checkedOpen?' open':''}" width="8" height="9.5" viewBox="0 0 8 9.5" aria-hidden="true"><path d="M1 .6 L7.4 4.75 L1 8.9 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>
         <button id="sweepBtn" class="sweepbtn sweepbanner">${t("Save to Regulars")}</button>
       </div>
-      ${checkedOpen?`<div class="checkedscroll"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">${pillsMixed(checkedItems.slice().sort((a,b)=>(b.checkedAt||0)-(a.checkedAt||0)))}</div></div>`:""}
+      ${checkedOpen?`<div class="checkedscroll"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${tileAll()?' tileall':''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">${pillsMixed(checkedItems.slice().sort((a,b)=>(b.checkedAt||0)-(a.checkedAt||0)))}</div></div>`:""}
     </div>` : "";
   app.innerHTML = `
     <div class="topfix" id="topfix">
@@ -5768,7 +5603,7 @@ function renderMain(){
     </div>
     ${checkedBar}${tillTop}
     <div class="wrap ${shopMode?'shop':''}" role="main">
-    <div class="zoomwrap"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}" id="zoomer" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">
+    <div class="zoomwrap"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${tileAll()?' tileall':''}" id="zoomer" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">
       ${lockedHTML()}${newerDataHTML()}${pageBlocksHTML("shop", { "shop.notes": `${shoppingHTML()}${(()=>{ const lp=lookCardHTML()||prefsCardHTML(), ins=installCardHTML(); return noticeStackHTML([tenCardHTML(), cmpCardHTML(), mergeCardHTML(), lp, ins, (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())]); })()}${(state.items.length===0)?`<div class="empty">
           ${/* v2.56 item 4: a drawn empty basket, and two ways to start — say it, or type it */""}
           <div class="empty-basket">${BASKET_SVG}</div>
@@ -6232,7 +6067,7 @@ function rptToday(){ const d=dayKey(new Date()); try{ const v=String(localStorag
 function rptCount(){ const d=dayKey(new Date()); try{ localStorage.setItem("ml_rptday", d+"|"+(rptToday()+1)); }catch(e){} }
 function rptDiag(){ let th=""; try{ th=document.documentElement.getAttribute("data-theme")||(document.body.classList.contains("dark")?"dark":"light"); }catch(e){}
   return { version:APP_VERSION, page:["plan","shop","settings"][curPageIdx()]||String(curPageIdx()), layout:dispBase()+" "+largeCols()+" cols",
-    icons:itemEmojiOn()?(iconStyle()+" "+icoSize()):"off", theme:th, screen:innerWidth+"x"+innerHeight, ua:String(navigator.userAgent||"").slice(0,120) }; }
+    icons:itemEmojiOn()?iconStyle():"off", theme:th, screen:innerWidth+"x"+innerHeight, ua:String(navigator.userAgent||"").slice(0,120) }; }
 function rptSheet(){
   const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${REPORT_SVG(18)} ${t("Report a problem")}</div>`;
   const wrap=b=>`<div class="sheet-bg kbpin" id="rptBg"><div class="sheet" id="rptSheet">${head}${b}</div></div>`;
@@ -6794,8 +6629,8 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
     ${item("smEditPage", PAGE_EDIT_SVG(18), t("Edit this page"))}${/* v2.95 */""}
     ${/* v3.08 (U3): the rest of the display options fold under one button — open for this session only */""}<button class="smmore" id="smMore" aria-expanded="${smMoreOpen}" aria-controls="smMoreBox">${t(smMoreOpen ? "Fewer display options" : "More display options")} <span aria-hidden="true" class="smmore-c${smMoreOpen?' open':''}">${CHEV_SVG}</span></button>
     ${smMoreOpen ? `<div id="smMoreBox">
-    <div class="smtiles"><span class="smtlabel">${t("Tiles")}</span><div class="smcols">${[1,2,3,4,5,6].map(n=>`<button class="colbtn ${largeCols()===n?'on':''}" data-sm-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${largeCols()===0?'on':''}" data-sm-cols="0" aria-label="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div></div>
-    ${/* v2.78: tile height, under Tiles — the menu stays open */""}<div class="smtiles"><span class="smtlabel">${t("Height")}</span><div class="smcols">${tileLinesBtns("data-sm-lines")}</div></div>
+    <div class="smtiles"><span class="smtlabel">${t("Tiles")}</span><div class="smcols">${[1,2,3,4].map(n=>`<button class="colbtn ${largeCols()===n?'on':''}" data-sm-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${largeCols()===0?'on':''}" data-sm-cols="0" aria-label="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div></div>
+    ${/* v3.24: Show all info, under Tiles — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Show all info")}</span><div class="smcols"><button class="colbtn ${tileAll()?'on':''}" data-sm-tileall="1">${t("On")}</button><button class="colbtn ${!tileAll()?'on':''}" data-sm-tileall="0">${t("Off")}</button></div></div>
     ${/* v2.63 item C: Text size, as in Settings — the menu stays open */""}<div class="smtiles smzoom"><span class="smtlabel">${t("Text size")}</span><div class="smcols"><button class="colbtn" data-sm-zoom="-1" aria-label="${t("Smaller text")}">−</button><span class="smzpct">${Math.round(dens()*100)}%</span><button class="colbtn" data-sm-zoom="1" aria-label="${t("Larger text")}">+</button></div></div>
     ${/* v2.68 (the household): Theme, Group by category and Sort, as in Settings — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Theme")}</span><div class="smcols"><button class="colbtn ${theme==='light'?'on':''}" data-sm-theme="light">${t("Light")}</button><button class="colbtn ${theme==='dark'?'on':''}" data-sm-theme="dark">${t("Dark")}</button></div></div>
     <div class="smtiles smtext"><span class="smtlabel">${t("Group by category")}</span><div class="smcols"><button class="colbtn ${catOn?'on':''}" data-sm-caton="1">${t("On")}</button><button class="colbtn ${!catOn?'on':''}" data-sm-caton="0">${t("Off")}</button></div></div>
@@ -6858,7 +6693,7 @@ function wireShopMenu(){
       if(m && bx){ const mr = m.getBoundingClientRect(), br = bx.getBoundingClientRect(); if(br.bottom > mr.bottom) m.scrollTop += Math.min(br.bottom - mr.bottom, br.top - mr.top); } } };
   app.querySelectorAll("[data-sm-cols]").forEach(c => c.onclick = () => setLargeCols(+c.dataset.smCols));
   app.querySelectorAll("[data-sm-look]").forEach(c => c.onclick = () => applyQuickLook(c.dataset.smLook));   // v3.02: the menu stays open, like Tiles
-  app.querySelectorAll("[data-sm-lines]").forEach(c => c.onclick = () => setTileLines(c.dataset.smLines));   // v2.78: the menu stays open, like Tiles
+  app.querySelectorAll("[data-sm-tileall]").forEach(c => c.onclick = () => setTileAll(c.dataset.smTileall==="1"));   // v3.24: the menu stays open, like Tiles
   app.querySelectorAll("[data-sm-zoom]").forEach(c => c.onclick = () => setDensity(dens() + 0.1 * (+c.dataset.smZoom)));   // v2.63: as #optZoomMinus/#optZoomPlus; setDensity re-renders, the menu stays open
   /* v2.68: each re-renders with the menu still open (shopMenuOpen is left true) */
   app.querySelectorAll("[data-sm-theme]").forEach(c => c.onclick = () => { if(theme !== c.dataset.smTheme) setTheme(c.dataset.smTheme); });
@@ -8093,8 +7928,8 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
    make Settings look broken the next time. var, not let: boot-order rule. */
 var setLook = false, optQuery = "", _lookY = 0;
 var optDiagOpen = false;   // v3.23: Settings › Help › Diagnostics folded; memory only, closed each launch. var: boot-order rule
-const LOOK_SECTS = new Set(["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Count and unit", "Sheets"]);   // v2.85: Count and unit
-const OPT_COLL_DEFAULT = ["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Count and unit", "Sheets"];   // v2.69: "Edit item" became "Sheets"   // v2.63: Edit item joins the look page, folded like the rest
+const LOOK_SECTS = new Set(["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sheets"]);   // v2.85: Count and unit (v3.24: gone)
+const OPT_COLL_DEFAULT = ["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sheets"];   // v2.69: "Edit item" became "Sheets"   // v2.63: Edit item joins the look page, folded like the rest
 function optColl(){ try{ const raw=localStorage.getItem("ml_optcoll"); if(raw===null) return new Set(OPT_COLL_DEFAULT);
     const a=JSON.parse(raw||"[]"); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } }
 /* Calls groupOptions() and NOT render(): folding a section must not rebuild the page and throw away
@@ -8260,7 +8095,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-sort]").forEach(b=>b.onclick=()=>setSort(b.dataset.optSort));
   app.querySelectorAll("[data-tiledisp]").forEach(b=>b.onclick=()=>setDispBase(b.dataset.tiledisp));   // v1.29 sets the display base only; grouping is separate
   app.querySelectorAll("[data-opt-cols]").forEach(b=>b.onclick=()=>setLargeCols(+b.dataset.optCols));
-  app.querySelectorAll("[data-opt-lines]").forEach(b=>b.onclick=()=>setTileLines(b.dataset.optLines));   // v2.78
+  app.querySelectorAll("[data-opt-tileall]").forEach(b=>b.onclick=()=>{ const on=b.dataset.optTileall==="1"; if(tileAll()!==on) setTileAll(on); });   // v3.24
   app.querySelectorAll("[data-opt-accent]").forEach(b=>b.onclick=()=>setAccent(b.dataset.optAccent));
   app.querySelectorAll("[data-opt-textcol]").forEach(b=>b.onclick=()=>setTextCol(b.dataset.optTextcol));
   app.querySelectorAll("[data-opt-tilebg]").forEach(b=>b.onclick=()=>setTileBg(b.dataset.optTilebg));
@@ -8275,7 +8110,6 @@ function wireOptions(){
   /* v2.69: the sheet looks — which sheet the page shows, and every sheet x prop row (the edit pill trio is wired above) */
   /* v2.74: the layout rows — data-lk-<key>="<sheet>|<value>" */
   LK_LAYOUT.forEach(k=>app.querySelectorAll("[data-lk-"+k+"]").forEach(b=>b.onclick=()=>{ const [sh,v]=b.getAttribute("data-lk-"+k).split("|"); setLkLay(sh,k,v||""); }));
-  app.querySelectorAll("[data-cu]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.cu.split("|"); setCu(k,v); });   // v2.85
   app.querySelectorAll("[data-lk-sheet]").forEach(b=>b.onclick=()=>{ if(lookSheet!==b.dataset.lkSheet){ lookSheet=b.dataset.lkSheet; render(); } });
   SHEET_LOOKS.forEach(sh=>SHEET_PROPS.forEach(p=>{ if(sh==="edit" && LK_ALIAS[p]) return; const a="data-"+lkAttr(sh,p);
     app.querySelectorAll("["+a+"]").forEach(b=>b.onclick=()=>setLk(sh,p,b.getAttribute(a))); }));
@@ -8393,7 +8227,6 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-iconstyle]").forEach(b=>b.onclick=()=>{ if(iconStyle()!==b.dataset.optIconstyle) setIconStyle(b.dataset.optIconstyle); });
   app.querySelectorAll("[data-opt-itememoji]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optItememoji==="1"; if(itemEmojiOn()!==want) setItemEmoji(want); });
   app.querySelectorAll("[data-opt-qlook]").forEach(b=>b.onclick=()=>applyQuickLook(b.dataset.optQlook));   // v3.02 (U1)
-  app.querySelectorAll("[data-opt-icosize]").forEach(b=>b.onclick=()=>{ if(icoSize()!==b.dataset.optIcosize) setIcoSize(b.dataset.optIcosize); });
   app.querySelectorAll("[data-opt-linew]").forEach(b=>b.onclick=()=>{ if(lineW()!==b.dataset.optLinew) setLineW(b.dataset.optLinew); });
   app.querySelectorAll("[data-opt-useloc]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optUseloc==="1"; if(useLoc!==want){ useLoc=want; localStorage.setItem("ml_useloc", want?"1":"0"); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(want) ensureLocCheck(); render(); } });
   app.querySelectorAll("[data-opt-store]").forEach(b=>b.onclick=()=>{ const v=b.dataset.optStore; if(storeSel!==v){ storeSel=v; localStorage.setItem("ml_store", v); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(v==="auto") ensureLocCheck(); render(); } });
@@ -9046,16 +8879,15 @@ function optionsBody(){
       <div class="tdlist">
         <div class="tdrow">
         ${/* v2.80: the "Tile display" box went (the household) — the numbers say it, the Preview row shows it */""}
-        <div class="dispcols">${[1,2,3,4,5,6].map(n=>`<button class="colbtn ${dispBase()==='large'&&largeCols()===n?'on':''}" data-opt-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${dispBase()==='large'&&largeCols()===0?'on':''}" data-opt-cols="0" title="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div>
+        <div class="dispcols">${[1,2,3,4].map(n=>`<button class="colbtn ${dispBase()==='large'&&largeCols()===n?'on':''}" data-opt-cols="${n}">${n}</button>`).join("")}<button class="colbtn ${dispBase()==='large'&&largeCols()===0?'on':''}" data-opt-cols="0" title="${t("Variable width — tiles size to the word")}">${arrowSVG()}</button></div>
         </div>
       </div></div></div>
-    ${/* v2.78: tile height, next to the columns */""}<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Tile height")}</span><div class="optwide"><div class="dispcols">${tileLinesBtns("data-opt-lines")}</div></div></div>
+    ${/* v3.24: Show all info, next to the columns */""}${rowNL(t("Show all info"), `<div class="seg"><button data-opt-tileall="1" class="${tileAll()?'on':''}">${t("On")}</button><button data-opt-tileall="0" class="${!tileAll()?'on':''}">${t("Off")}</button></div>`)}
+    <div class="opthint">${t("Every tile at its full size: the whole note and the full icon. A row grows to fit its tallest tile.")}</div>
     ${/* v2.79: what tile display and height make together — a picture, not real tiles */""}<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Preview")}</span><div class="optwide">${tilePrevHTML()}</div></div>
     ${rowNL(t("Group by category"), `<div class="seg"><button data-opt-caton="1" class="${catOn?'on':''}">${t("On")}</button><button data-opt-caton="0" class="${!catOn?'on':''}">${t("Off")}</button></div>`)}
     ${catOn ? rowNL(t("Group by subcategory"), `<div class="seg"><button data-opt-subon="1" class="${subOn?'on':''}">${t("On")}</button><button data-opt-subon="0" class="${!subOn?'on':''}">${t("Off")}</button></div>`) : ""}` : ""}
     ${row(t("Item icons"), `<div class="seg"><button data-opt-itememoji="1" class="${itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico">${iconStyle()==="drawn"?illSVG("bread"):"🍞"}</span>${t("On")}</button><button data-opt-itememoji="0" class="${!itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico off"></span>${t("Off")}</button></div>`)}
-    ${itemEmojiOn() ? row(t("Icon size"), `<div class="seg">${[["fill",t("Fill")],["s","S"],["m","M"],["l","L"],["xl","XL"]].map(([k,l])=>`<button data-opt-icosize="${k}" class="${icoSize()===k?'on':''}" aria-label="${tf("Icon size {x}", { x:l })}">${l}</button>`).join("")}</div>`) : ""}
-    ${(itemEmojiOn() && /^(l|xl)$/.test(icoSize())) ? `<div class="opthint">${t("At this size each tile shows its name under the icon.")}</div>` : ""}
     ${rowNL(t("Category icons"), `<div class="seg"><button data-opt-catemoji="1" class="${catEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico">${iconStyle()==="drawn"?catMarkSVG("vegetable"):"🥦"}</span>${t("On")}</button><button data-opt-catemoji="0" class="${!catEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico off"></span>${t("Off")}</button></div>`)}
     ${rowNL(t("Icon style"), `<div class="seg"><button data-opt-iconstyle="drawn" class="${iconStyle()==='drawn'?'on':''}"><span class="tdswatch tdswatch-ico">${catMarkSVG("vegetable")}</span>${t("Drawn")}</button><button data-opt-iconstyle="emoji" class="${iconStyle()==='emoji'?'on':''}">${t("Emoji")}</button></div>`)}
     <p class="hint" style="text-align:left;margin:0 0 12px">${t("Drawn uses line drawings for items and the nine standard categories; categories you made keep their emoji.")}</p>
@@ -9216,36 +9048,6 @@ function optionsBody(){
       <div class="numgrid">${numCell("rad")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Tile gap")}</span><div class="optwide">
       <div class="numgrid">${numCell("gapx")}${numCell("gapy")}</div></div></div>
-    ${/* v2.85: the count and the unit on column tiles — as now, a disc + a unit pill, or one pill; the note above or below the name */""}
-    ${sectHR("Count and unit")}
-    ${cuPrevHTML()}
-    ${(()=>{ const segB=(k,list,dis)=>{ const cur=/^(de|ue|te|uw|tp|dp)$/.test(k) ? cuEff()[k] : cuGet(k);   // v2.86: the places show what applies
-        return `<div class="seg">${list.map(([v,l])=>`<button data-cu="${k}|${v}" class="${cur===(v||CU_KEYS[k][0])?'on':''}"${dis&&dis.has(v)?' disabled aria-disabled="true"':''}>${t(l)}</button>`).join("")}</div>`; };
-      const CUC={accent:["var(--accent)","Accent"],ink:["var(--ink)","Ink"],cat:["linear-gradient(135deg,#E2502C,#3E8E3E 50%,#2F6FB5)","Category colour"],blue:["var(--cu-blue)","Blue"],green:["var(--cu-green)","Green"],grey:["var(--cu-grey)","Grey"],light:["var(--chip)","Light"],auto:["linear-gradient(135deg,#FFFFFF 50%,#21351F 50%)","Auto"],white:["#FFFFFF","White"],none:["transparent","None"]};
-      const swB=(k,list,label)=>rowNL(label||t("Colour"), `<div class="cuswrow">${list.map(c=>`<button data-cu="${k}|${c}" class="colsw ${cuGet(k)===c?'on':''}" style="background:${CUC[c][0]}${c==="none"?";border:1.5px dashed var(--line)":""}" aria-label="${t(CUC[c][1])}" title="${t(CUC[c][1])}"></button>`).join("")}</div>`);
-      const PL=[["border","On the border"],["inside","Inside"]], st=cuEff().style;   // v2.86: the sections of what applies (at 1–2 lines "Text below the note" is the one pill)
-      const bOK=cuBorderOK(), PD=bOK ? null : new Set(["border"]); let gapHint=!bOK;
-      const placeRow=k=>{ const r=rowNL(t("Place"), segB(k,PL,PD)) + (gapHint ? `<div class="opthint">${t("On the border needs a tile gap of 13 or more, across and down (Tile gap, above).")}</div>` : ""); gapHint=false; return r; };
-      const WT=[["regular","Regular"],["bold","Bold"]], SIZES=[["s","S"],["m","M"],["l","L"],["xl","XL"]];   // v2.87b: the weight and size of the name, the note and the amount
-      const twoSeg=(a,b)=>`<div class="custack">${a}${b}</div>`;
-      return subhead("Text")
-        + rowNL(t("Name"), twoSeg(segB("nw",WT), segB("ns",SIZES)))
-        + rowNL(t("Note"), twoSeg(segB("tw",WT), segB("ts",SIZES)))
-        + rowNL(t("Amount"), twoSeg(segB("aw",WT), segB("ps",SIZES)))
-        + `<div class="opthint">${t("Amount: the pills and the disc; L and XL from 3 tiles across or fewer. Written as text, the amount follows the note.")}</div>`
-        + rowNL(t("Style"), segB("style",[["","Text below the note"],["note","In the note"],["sep","Disc + unit"],["tog","One pill"]]))
-        + (/^[12]$/.test(tileLines()) ? `<div class="opthint">${t("At 1 or 2 lines tall, the amount shows as one pill.")}</div>` : "")
-        + rowNL(t("Note"), segB("np",[["","Below the name"],["above","Above the name"]]))
-        + (st==="sep" ? subhead("Count disc")
-          + rowNL(t("Corner"), segB("dp",[["tl","Top left"],["tr","Top right"],["bl","Bottom left"],["br","Bottom right"]]))
-          + placeRow("de") + swB("dc",CU_KEYS.dc,t("Background")) + swB("dx",CU_KEYS.dx,t("Text")) + swB("dk",CU_KEYS.dk,t("Border"))
-          + subhead("Unit")
-          + rowNL(t("Where"), segB("uw",[["note","In the note"],["top","Top"],["bottom","Bottom"]]))
-          + `<div class="opthint">${t("In the count disc's row, the unit sits beside the disc.")}</div>`
-          + (cuEff().uw!=="note" ? (cuEff().pair ? rowNL(t("Place"), segB("ue",PL,new Set(["border","inside"]))) : placeRow("ue")) + swB("uc",["light","ink","accent","cat","grey"],t("Background")) + swB("ux",CU_KEYS.ux,t("Text")) + swB("uk",CU_KEYS.uk,t("Border")) : "") : "")
-        + (st==="tog" ? subhead("Count × unit pill")
-          + rowNL(t("Position"), segB("tp",[["tr","Top right"],["top","Top"],["tl","Top left"],["bl","Bottom left"],["bottom","Bottom"],["br","Bottom right"]]))
-          + placeRow("te") + swB("tc",CU_KEYS.tc,t("Background")) + swB("tx",CU_KEYS.tx,t("Text")) + swB("tk",CU_KEYS.tk,t("Border")) : ""); })()}
     ${/* v2.63 item D: the Edit item pills — the same three colours as a tile state, and their shape */""}
     ${/* v2.69: one section for every sliding sheet — pick the sheet, then its surface, its pills and their shape */""}
     ${sectHR("Sheets")}

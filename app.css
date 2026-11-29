@@ -9,7 +9,7 @@
    New override rules go in a later layer with plain selectors — never repeat a class to win. Note: an !important rule in an
    EARLIER layer beats one in a later layer, so !important rules stay in `app`. Checked by .claude/tools/cssdiff.js (every
    element's computed style on 32 screens, before against after: zero differences). */
-@layer app, tiles, blocks;
+@layer app, tiles, tile, blocks;
 @layer app {
   /* Outfit variable font, self-hosted so type loads offline (home-screen PWA) and without a third-party request */
   @font-face{ font-family:'Outfit'; font-style:normal; font-weight:400 800; font-display:swap;
@@ -895,13 +895,11 @@
   .pill.hasnote .pnote { flex:0 0 100%; }
   /* small tiles in one or two columns keep their amount beside the name with nowrap — with a note that left the
      name no width at all, so these wrap too (the L/XL icon-on-top rule outweighs this and stays a column) */
-  .shop .zoomer.smalltile.grid1 .pill.hasnote, .shop .zoomer.smalltile.grid2 .pill.hasnote { flex-wrap:wrap; }
+
   /* the icon-on-top layouts are a COLUMN: wrapping one would start a second column beside the icon, so there the
      note is simply the last line, centred like the rest */
-  .shop .zoomer.gridmode:not(.smalltile) .pill.hasnote, .shop .zoomer.largevar .pill.hasnote,
-  html[data-icosize="l"] .shop .zoomer .pill.hasnote, html[data-icosize="xl"] .shop .zoomer .pill.hasnote { flex-wrap:nowrap; }
-  .shop .zoomer.gridmode:not(.smalltile) .pill.hasnote .pnote, .shop .zoomer.largevar .pill.hasnote .pnote,
-  html[data-icosize="l"] .shop .zoomer .pill.hasnote .pnote, html[data-icosize="xl"] .shop .zoomer .pill.hasnote .pnote { flex:none; width:100%; text-align:center; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill.hasnote, .shop .zoomer.largevar .pill.hasnote { flex-wrap:nowrap; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill.hasnote .pnote, .shop .zoomer.largevar .pill.hasnote .pnote { flex:none; width:100%; text-align:center; }
   /* v2.22 at a shop, what is for another one */
   .elsewhere { margin-top:6px; }
   .elsebtn { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; border:none; border-radius:12px; padding:10px 14px;
@@ -1183,15 +1181,13 @@
      The small-tile grids learned this in v1.41; the large ones had not. */
   .shop .zoomer.grid3 .pills { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .shop .zoomer.grid4 .pills { grid-template-columns:repeat(4, minmax(0,1fr)); }
-  .shop .zoomer.grid5 .pills { grid-template-columns:repeat(5, minmax(0,1fr)); }
+
   .shop .zoomer.gridmode .pill { flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:82px; padding:10px 6px; gap:2px; }
   .shop .zoomer.gridmode .pill .pemoji { margin:0; }
   .shop .zoomer.gridmode .pill .pill-meta { margin-left:0; padding-left:0; justify-content:center; }
   .shop .zoomer.grid4 .pill { font-size:13px; min-height:74px; padding:8px 4px; }
   .shop .zoomer.grid4 .pill .pemoji { font-size:16px; }
-  .shop .zoomer.grid5 .pill { font-size:11.5px; min-height:66px; padding:7px 3px; gap:1px; }
-  .shop .zoomer.grid5 .pill .pemoji { font-size:14px; }
-  .shop .zoomer.grid5 .pill .pill-meta { font-size:11px; }
+
   .shop .zoomer.grid1 .pills { grid-template-columns:1fr; }
   /* v1.39 item 5: Large tiles at VARIABLE width — big tiles that size to the word, no fixed columns */
   .shop .zoomer.largevar .pills { display:flex; flex-wrap:wrap; gap:max(0px, var(--tilegapy,8px)) max(0px, var(--tilegapx,8px)); }
@@ -1200,36 +1196,23 @@
   .shop .zoomer.largevar .pill .pemoji { margin:0; }
   .shop .zoomer.largevar .pill .pill-meta { margin-left:0; padding-left:0; justify-content:center; }
   .shop .zoomer.grid2 .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-  .shop .zoomer.grid6 .pills { grid-template-columns:repeat(6, minmax(0,1fr)); }
-  .shop .zoomer.grid6 .pill { font-size:10.5px; min-height:60px; padding:6px 2px; gap:1px; }
-  .shop .zoomer.grid6 .pill .pemoji { font-size:13px; }
-  .shop .zoomer.grid6 .pill .pill-meta { font-size:10px; }
+
   /* v1.29 Small tiles: compact chips of natural (content-based) width that wrap freely — NOT an equal-width grid */
-  .zoomer.smalltile .pills { align-items:flex-start; }
-  .shop .zoomer.smalltile .pill { min-height:44px; font-size:15px; padding:0 13px; gap:6px; }
+
   /* v1.41 item 2: small tiles in fixed columns keep their short single-line row anatomy — the
      generic .gridmode rule turns tiles into tall centred cards, which is the Large-tile look. */
-  .shop .zoomer.smalltile.gridmode .pill { flex-direction:row; align-items:center; justify-content:flex-start;
-    text-align:left; min-height:44px; padding:0 13px; gap:6px; }
-  .shop .zoomer.smalltile.gridmode .pill .pemoji { margin:0; }
-  .shop .zoomer.smalltile.gridmode .pill .pill-meta { margin-left:auto; }
+
   /* `1fr` floors at the content size, so one long name (e.g. "Yoghurt pot") widened its column and
      the row stopped being evenly divided. minmax(0,1fr) lets a column shrink below its content —
      these are single-line rows that must ellipsize, not push the grid out of true. */
-  .shop .zoomer.smalltile.gridmode .pills { grid-template-columns:repeat(var(--sc,3), minmax(0,1fr)); }
-  .shop .zoomer.smalltile.grid1 .pills { --sc:1; } .shop .zoomer.smalltile.grid2 .pills { --sc:2; }
-  .shop .zoomer.smalltile.grid3 .pills { --sc:3; } .shop .zoomer.smalltile.grid4 .pills { --sc:4; }
-  .shop .zoomer.smalltile.grid5 .pills { --sc:5; } .shop .zoomer.smalltile.grid6 .pills { --sc:6; }
+
   /* The name is a bare text node inside a flex pill, so text-overflow:ellipsis can never apply to it
      (it isn't a block box). Let long names WRAP instead of being sliced mid-word — the grid row
      stretches every cell to match, so the column stays tidy. */
-  .shop .zoomer.smalltile.gridmode .pill { min-width:0; white-space:normal; overflow-wrap:break-word; line-height:1.15; padding:6px 10px; }
+
   /* the qty/weight must never be squeezed into a vertical stack of characters — keep it on one line
      and let it wrap onto the next row of the tile instead of escaping past the tile's edge */
-  .shop .zoomer.smalltile.gridmode .pill { flex-wrap:wrap; overflow:hidden; }
-  .shop .zoomer.smalltile.gridmode .pill .pill-meta { flex:none; white-space:nowrap; }
-  .shop .zoomer.smalltile .pill .pemoji { font-size:16px; }
-  .shop .zoomer.smalltile .pill .pill-meta { font-size:12px; padding-left:7px; }
+
   /* v2.10: every tile in a layout is the same height (syncTileH() and the rows' CSS stretch set it) and a long name stops at
      two lines rather than making its tile taller than its neighbours. In fixed-column small tiles the row
      never wraps, so a tile whose name runs to two lines keeps its icon on the left like the rest. */
@@ -1244,42 +1227,25 @@
   /* B78 v2.78: tile height. Fixed lines: every tile is --tileh-fixed (syncTileH: one probe tile whose name is N lines),
      the cart's --tileh-cart-fixed; square: as tall as it is wide. The one-line layouts (.linelist, .largevar) ignore it.
      What does not fit: the name gives way first (clamped to the lines left after the amount and the note). */
-  html[data-tilelines]:not([data-tilelines="sq"]) .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-pill], html[data-tilelines]:not([data-tilelines="sq"]) .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-reg-rm], html[data-tilelines]:not([data-tilelines="sq"]) .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-reg-add], html[data-tilelines]:not([data-tilelines="sq"]) .shop .zoomer:not(.linelist):not(.largevar) .pills.addgrid > .pill { height:var(--tileh-fixed, auto); min-height:0; overflow:hidden; }
-  html[data-tilelines]:not([data-tilelines="sq"]) .checkedbar.shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-pill] { height:var(--tileh-cart-fixed, var(--tileh-fixed, auto)); min-height:0; overflow:hidden; }
-  html[data-tilelines="sq"] .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-pill], html[data-tilelines="sq"] .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-reg-rm], html[data-tilelines="sq"] .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-reg-add], html[data-tilelines="sq"] .shop .zoomer:not(.linelist):not(.largevar) .pills.addgrid > .pill { aspect-ratio:1/1; height:auto; min-height:0; overflow:hidden; width:100%; justify-self:stretch; align-self:start; }
+
   /* v2.80: square tiles are a column wide, whatever they hold — a box with an aspect ratio is not stretched across its grid
      column by default, so each was sized to its own text (round "Date", wide "Asparagus") */
-  html[data-tilelines="sq"] .checkedbar.shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-pill] { aspect-ratio:1/1; height:auto; min-height:0; overflow:hidden; width:100%; justify-self:stretch; align-self:start; }
+
   /* the budget: the amount takes a line, the note 1 line (2 from 5 lines), the name what is left; the name never shrinks
      below whole lines (flex would cut it through the middle) */
-  html[data-tilelines] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { flex-shrink:0; }
-  html[data-tilelines] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden; flex-shrink:0; }
-  html[data-tilelines="3"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:3; } html[data-tilelines="3"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:2; } html[data-tilelines="3"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:2; } html[data-tilelines="3"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:1; }
-  html[data-tilelines="4"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:4; } html[data-tilelines="4"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:3; } html[data-tilelines="4"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:3; } html[data-tilelines="4"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:2; }
-  html[data-tilelines="5"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:5; } html[data-tilelines="5"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:4; } html[data-tilelines="5"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:3; } html[data-tilelines="5"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:2; } html[data-tilelines="5"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { -webkit-line-clamp:2; }
-  html[data-tilelines="6"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:6; } html[data-tilelines="6"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:5; } html[data-tilelines="6"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:4; } html[data-tilelines="6"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:3; } html[data-tilelines="6"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { -webkit-line-clamp:2; }
-  html[data-tilelines="7"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:7; } html[data-tilelines="7"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:6; } html[data-tilelines="7"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:5; } html[data-tilelines="7"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:4; } html[data-tilelines="7"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { -webkit-line-clamp:2; }
-  html[data-tilelines="8"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:8; } html[data-tilelines="8"] .shop .zoomer:not(.linelist):not(.largevar) .pill:has(.pill-meta) .pname { -webkit-line-clamp:7; } html[data-tilelines="8"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:6; } html[data-tilelines="8"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:5; } html[data-tilelines="8"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { -webkit-line-clamp:2; }
-  html[data-tilelines="sq"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote:has(.pill-meta) .pname { -webkit-line-clamp:1; }
+
   /* SUPERSEDED by v2.86: in column tiles, "As now" at heights 1 and 2 is the one pill (cuCalc), so this badge no longer renders there; kept for any other layout.
      B79 v2.79: heights 1 and 2 — no room for the amount's line, so it becomes a badge in the top-right corner, above the name (bottom-right ran into the name and note) (the marks
      sit top-left, the aisle badge outside top-right); 1 line: the name only, the note hidden (still in Edit item);
      2 lines: the name 2 lines, or the name 1 + the note 1 */
-  html[data-tilelines="1"] .shop .zoomer:not(.linelist):not(.largevar) .pill, html[data-tilelines="2"] .shop .zoomer:not(.linelist):not(.largevar) .pill { position:relative; }
-  html[data-tilelines="1"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pill-meta, html[data-tilelines="2"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pill-meta { position:absolute; top:4px; right:5px; z-index:2; font-size:11px; line-height:1; margin:0; padding:2px 3px; border-radius:6px; background:inherit; }
-  html[data-tilelines="1"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:1; } html[data-tilelines="1"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { display:none; }
-  html[data-tilelines="2"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pname { -webkit-line-clamp:2; } html[data-tilelines="2"] .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pname { -webkit-line-clamp:1; }
+
   /* in fixed-column small tiles the icon and name share the first line and the amount takes its own line
      under the name — on one line the amount left a 115px tile no room for "Chicken thigh" */
-  .shop .zoomer.smalltile.gridmode .pill { flex-wrap:wrap; align-content:center; row-gap:0; column-gap:5px; padding:6px 8px; font-size:14px; }
-  .shop .zoomer.smalltile.gridmode .pill .pname { flex:1 1 0; }
-  .shop .zoomer.smalltile.gridmode .pill .pill-meta { flex:0 0 100%; margin-left:0; padding-left:27px; justify-content:flex-start; text-align:left; }
+
   /* v2.12: the amount sits where it does on a big tile — at the right. In one or two columns that is the
      same line as the name; in three or more there is no room beside the name, so it takes the next line,
      still at the right (the 27px indent under the icon read as a stray gap, worst with icons off). */
-  .shop .zoomer.smalltile.gridmode .pill .pill-meta { padding-left:0; justify-content:flex-end; text-align:right; }
-  .shop .zoomer.smalltile.grid1 .pill, .shop .zoomer.smalltile.grid2 .pill { flex-wrap:nowrap; }
-  .shop .zoomer.smalltile.grid1 .pill .pill-meta, .shop .zoomer.smalltile.grid2 .pill .pill-meta { flex:none; margin-left:auto; padding-left:7px; }
+
   /* v1.22 item 6 — settings rows with a wide control laid out label-left / control-right (like Theme) */
   .optrow-wide { align-items:center; }
   /* v1.55 item 2: a label beside a multi-row control should head the FIRST row, not float between
@@ -1770,34 +1736,26 @@
   .addrow .pemoji { font-size:17px; }
   /* v2.07: Icon size (Settings › Tiles). zoom scales the icon's own box, so the tile makes room for it —
      emoji and drawings alike, in every tile layout. */
-  html[data-icosize="m"] .shop .zoomer .pill .pemoji { zoom:1.3; --illzoom:1.3; }
-  html[data-icosize="l"] .shop .zoomer .pill .pemoji { zoom:1.7; --illzoom:1.7; margin:0; }
-  html[data-icosize="xl"] .shop .zoomer .pill .pemoji { zoom:2.2; --illzoom:2.2; margin:0; }
+
   /* …and at L and XL a row tile stacks: the icon on top, the name and amount centred under it, so the
      text is not squeezed beside an icon twice its height. */
-  html[data-icosize="l"] .shop .zoomer .pill, html[data-icosize="xl"] .shop .zoomer .pill,
-  html[data-icosize="l"] .shop .zoomer.smalltile.gridmode .pill, html[data-icosize="xl"] .shop .zoomer.smalltile.gridmode .pill {
-    flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding-top:8px; padding-bottom:8px; }
-  html[data-icosize="l"] .shop .zoomer .pill .pill-meta, html[data-icosize="xl"] .shop .zoomer .pill .pill-meta,
-  html[data-icosize="l"] .shop .zoomer.smalltile.gridmode .pill .pill-meta, html[data-icosize="xl"] .shop .zoomer.smalltile.gridmode .pill .pill-meta {
-    margin-left:0; padding-left:0; justify-content:center; flex:none; }   /* v2.29: in a COLUMN tile the small grids' 100% basis was the tile's
+
+   /* v2.29: in a COLUMN tile the small grids' 100% basis was the tile's
     HEIGHT — the amount line claimed it all and pushed the icon and name out of the top (the household's screenshot) */
   /* v2.13: stacked, the name keeps its own height. Small fixed-column tiles give the name flex:1 1 0 so it
      shares a ROW with the icon; once L/XL turns the tile into a column that same rule made the name's
      HEIGHT come from leftover space — nothing, with icons off — and the clamp's overflow:hidden cut the
      name away (the household's screenshot, every small-tile setting at L/XL). */
-  html[data-icosize="l"] .shop .zoomer .pill .pname, html[data-icosize="xl"] .shop .zoomer .pill .pname,
-  html[data-icosize="l"] .shop .zoomer.smalltile.gridmode .pill .pname, html[data-icosize="xl"] .shop .zoomer.smalltile.gridmode .pill .pname { flex:0 0 auto; }
-  html[data-icosize="l"] .shop .zoomer.smalltile.gridmode .pill, html[data-icosize="xl"] .shop .zoomer.smalltile.gridmode .pill { flex-wrap:nowrap; }
+
   /* v2.12: a tile with its icon on top reads in three fixed bands — the icon, then the name in two lines'
      room (a one-line name leaves the second empty), then the amount on the bottom line. Every name starts
      at the same height across the row, and every amount sits on the same bottom line. The flags move to
      the top-left corner so a starred tile's name does not start lower than its neighbours'. */
-  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji), .shop .zoomer.largevar .pill:has(> .pemoji), html[data-icosize="l"] .shop .zoomer .pill:has(> .pemoji), html[data-icosize="xl"] .shop .zoomer .pill:has(> .pemoji) {
+  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji), .shop .zoomer.largevar .pill:has(> .pemoji) {
     justify-content:flex-start; position:relative; }
-  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) .pname, .shop .zoomer.largevar .pill:has(> .pemoji) .pname, html[data-icosize="l"] .shop .zoomer .pill:has(> .pemoji) .pname, html[data-icosize="xl"] .shop .zoomer .pill:has(> .pemoji) .pname { line-height:1.2; min-height:2.4em; }
-  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) .pill-meta, .shop .zoomer.largevar .pill:has(> .pemoji) .pill-meta, html[data-icosize="l"] .shop .zoomer .pill:has(> .pemoji) .pill-meta, html[data-icosize="xl"] .shop .zoomer .pill:has(> .pemoji) .pill-meta { margin-top:auto; }
-  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) > .pmarks, .shop .zoomer.largevar .pill:has(> .pemoji) > .pmarks, html[data-icosize="l"] .shop .zoomer .pill:has(> .pemoji) > .pmarks, html[data-icosize="xl"] .shop .zoomer .pill:has(> .pemoji) > .pmarks { position:absolute; top:7px; left:9px; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) .pname, .shop .zoomer.largevar .pill:has(> .pemoji) .pname { line-height:1.2; min-height:2.4em; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) .pill-meta, .shop .zoomer.largevar .pill:has(> .pemoji) .pill-meta { margin-top:auto; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill:has(> .pemoji) > .pmarks, .shop .zoomer.largevar .pill:has(> .pemoji) > .pmarks { position:absolute; top:7px; left:9px; }
   /* v2.66 (the household, after another app's tiles): in the column grids the icon, the name and the lines under it are ONE
      centred block — a tile with nothing under its name shows the icon lowest, one line under it lifts the icon a little, two
      lines lift it more; the icon never changes size. The lines under the name are smaller than the name, and the note wraps
@@ -1814,10 +1772,8 @@
   /* v2.71 (the household): under the name, the note first, then the amount ("2× 1kg") — in the column grids and the L/XL
      stacked tiles. The icon (order 0) and the name (order 0) stay first; .pmarks is absolute there, so order does not move it.
      The one-line modes (1 per row, variable) keep their own order. */
-  .shop .zoomer.gridmode:not(.smalltile) .pill .pnote,
-  html[data-icosize="l"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pnote, html[data-icosize="xl"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pnote { order:20; }
-  .shop .zoomer.gridmode:not(.smalltile) .pill .pill-meta,
-  html[data-icosize="l"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pill-meta, html[data-icosize="xl"] .shop .zoomer:not(.linelist):not(.largevar) .pill .pill-meta { order:21; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill .pnote { order:20; }
+  .shop .zoomer.gridmode:not(.smalltile) .pill .pill-meta { order:21; }
   /* v1.16 display picker (2×2) */
   .dispgrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .dispopt { border:1.5px solid var(--line); background:var(--card); color:var(--text); font-weight:700; font-size:12.5px; padding:10px 6px; border-radius:11px; }
@@ -2438,96 +2394,47 @@ html[data-lk-smart-rows="v"][data-lk-smart-l2gap] [data-look="smart"] .edrows > 
    install has none of this in the DOM). .cudisc = the count, .cupill-u = the unit, .cupill-t = "5 × 500g" in one pill.
    Positions: inside = 6px in from the corner / edge (--cui 6px, --cuk 0); on the border = centred on the corner (±40%) /
    on the edge line (±50%) (--cui 0, --cuk 1). The one-line layouts keep today's amount line (.cu-alt) instead. */
-html .pill:has(> :is(.cudisc, .cupill)) { position:relative; }
-.cudisc, .cupill { position:absolute; z-index:3; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; pointer-events:none; }
-.cudisc { min-width:22px; height:22px; padding:0 6px; border-radius:11px; font-size:12px; font-weight:700; line-height:1; color:#fff; background:var(--cudisc-bg, var(--accent)); }
-.cupill { height:20px; padding:0 8px; border-radius:10px; font-size:11px; font-weight:700; line-height:1; background:var(--cupill-bg); color:var(--cupill-fg); }
-.cupill-u { --cupill-bg:var(--cupill-u-bg, var(--ink)); --cupill-fg:var(--cupill-u-fg, var(--card)); }   /* ink pill: the card colour for text, so it reads in dark mode too (ink is light there) */
-.cupill-t { --cupill-bg:var(--cupill-t-bg, var(--accent)); --cupill-fg:var(--cupill-t-fg, #fff); }
+
+   /* ink pill: the card colour for text, so it reads in dark mode too (ink is light there) */
+
 /* v2.86: the places moved to B86 below (classes set by cuAt) */
 /* colours (light = the chip ground with ink text; cat = the tile's category colour, --cucat on the element) */
-html[data-cu-dc="ink"] .cudisc { --cudisc-bg:var(--ink); color:var(--card); }
-html[data-cu-dc="cat"] .cudisc { --cudisc-bg:var(--cucat, var(--accent)); }
-html[data-cu-dc="blue"] .cudisc { --cudisc-bg:var(--cu-blue); }
-html[data-cu-dc="green"] .cudisc { --cudisc-bg:var(--cu-green); }
-html[data-cu-dc="grey"] .cudisc { --cudisc-bg:var(--cu-grey); }
-html[data-cu-uc="light"] .cupill-u { --cupill-u-bg:var(--chip); --cupill-u-fg:var(--ink); }
-html[data-cu-uc="accent"] .cupill-u { --cupill-u-bg:var(--accent); --cupill-u-fg:#fff; }
-html[data-cu-uc="cat"] .cupill-u { --cupill-u-bg:var(--cucat, var(--ink)); --cupill-u-fg:#fff; }
-html[data-cu-uc="grey"] .cupill-u { --cupill-u-bg:var(--cu-grey); --cupill-u-fg:#fff; }
-html[data-cu-tc="ink"] .cupill-t { --cupill-t-bg:var(--ink); --cupill-t-fg:var(--card); }
-html[data-cu-tc="cat"] .cupill-t { --cupill-t-bg:var(--cucat, var(--accent)); }
-html[data-cu-tc="light"] .cupill-t { --cupill-t-bg:var(--chip); --cupill-t-fg:var(--ink); }
-html[data-cu-tc="blue"] .cupill-t { --cupill-t-bg:var(--cu-blue); }
-html[data-cu-tc="grey"] .cupill-t { --cupill-t-bg:var(--cu-grey); }
+
 /* today's amount line, kept for the one-line layouts only (it is .cu-alt, not .pill-meta, so B78's :has(.pill-meta) clamps
    give the name the amount's line back in column tiles); the unit-in-note prefix likewise shows only in column tiles */
-.pill .cu-alt { display:none; }
+
 /* v3.09: the one-line layouts' amount line, the badge places, the disc and pill sizes and the one-item row are in
    @layer tiles (after this layer) — add to them there, in the order that wins */
 /* and room above the first row when something sits on a tile's top border */
-.shop .zoomer.gridmode .pills:has(> .pill > .cu-bd:is(.cu-p-tl,.cu-p-tr,.cu-p-top)) { padding-top:12px; }
+
 /* the colour swatches of the Count and unit settings */
-.cuswrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
 /* B86 v2.86: one tile, nine places, one margin (the tile-rules canvas). Column tiles only; the one-line layouts keep theirs.
    --tm the inner margin on all four sides inside the stripe, --tg the gap between the stacked parts, --tb a badge row. */
 .shop .zoomer.gridmode { --tm:8px; --tg:4px; --tb:calc(22px * var(--cu-pk)); }
-.shop .zoomer.grid5, .shop .zoomer.grid6 { --tm:6px; }
+
 /* v2.86: a place the rules rule out (Settings › Count and unit) */
 .seg button:disabled { opacity:.4; }
 /* v2.88: Square — every tile the same size: as tall as wide, or as tall as the tallest tile's content when that is more
    (syncTileH measures it into --tileh-sq). An aspect-ratio box takes its min-height when that is larger. */
-html[data-tilelines="sq"] body .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill:is([data-pill], [data-reg-rm], [data-reg-add]), html[data-tilelines="sq"] body .shop .zoomer:not(.linelist):not(.largevar) .pills.addgrid > .pill { min-height:var(--tileh-sq, 0px); }
-html[data-tilelines="sq"] body .checkedbar.shop .zoomer:not(.linelist):not(.largevar) .pills > .pill[data-pill] { min-height:var(--tileh-cart-sq, var(--tileh-sq, 0px)); }
+
 /* v2.88: Square has no line budget — a note gets two lines, as on the column tiles */
-html[data-tilelines="sq"] body .shop .zoomer:not(.linelist):not(.largevar) .pill.hasnote .pnote { -webkit-line-clamp:2; }
+
 /* the lines under the name: never taller than a line of the name (the fixed heights budget them as one each), and the
    amount wraps between "2×" and "1 bunch" rather than passing the margin on a narrow tile */
 html body .shop .zoomer.gridmode .pill.pill.pill > :is(.pnote, .pill-meta) { line-height:1.2; }
 /* v2.86: the Count and unit preview — the list's own 3-across tiles, a little smaller, no taps */
-.cuprev { margin:4px 0 2px; padding:14px 12px 16px; border-radius:16px; background:var(--chip); pointer-events:none; }
-.cuprev .pills { display:grid; gap:max(0px, var(--tilegapy,8px)) max(0px, var(--tilegapx,8px)); }
+
 /* v2.87 B: "Text below the note" — in column tiles the amount line looks like the note (the .qty spans carry an inline colour) */
-html body .shop .zoomer.gridmode .pill.pill.pill > .pill-meta .qty { color:inherit !important; font-weight:500; }
+html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { color:inherit !important; font-weight:500; }   /* v3.24: not the one tile — its amount is white on the category colour */
 /* v2.87 E: text and border colours of the disc, the unit pill and the one pill (after the background rules, so they win) */
-html[data-cu-dx="white"] .cudisc { color:#fff; }
-html[data-cu-dx="ink"] .cudisc { color:var(--ink); }
-html[data-cu-dx="accent"] .cudisc { color:var(--accent); }
-html[data-cu-dx="cat"] .cudisc { color:var(--cucat, var(--accent)); }
-html[data-cu-dx="grey"] .cudisc { color:var(--cu-grey); }
-html[data-cu-ux="white"] .cupill-u { --cupill-u-fg:#fff; }
-html[data-cu-ux="ink"] .cupill-u { --cupill-u-fg:var(--ink); }
-html[data-cu-ux="accent"] .cupill-u { --cupill-u-fg:var(--accent); }
-html[data-cu-ux="cat"] .cupill-u { --cupill-u-fg:var(--cucat, var(--accent)); }
-html[data-cu-ux="grey"] .cupill-u { --cupill-u-fg:var(--cu-grey); }
-html[data-cu-tx="white"] .cupill-t { --cupill-t-fg:#fff; }
-html[data-cu-tx="ink"] .cupill-t { --cupill-t-fg:var(--ink); }
-html[data-cu-tx="accent"] .cupill-t { --cupill-t-fg:var(--accent); }
-html[data-cu-tx="cat"] .cupill-t { --cupill-t-fg:var(--cucat, var(--accent)); }
-html[data-cu-tx="grey"] .cupill-t { --cupill-t-fg:var(--cu-grey); }
-html[data-cu-dk="white"] .cudisc { box-shadow:inset 0 0 0 1.5px #fff; }
-html[data-cu-dk="ink"] .cudisc { box-shadow:inset 0 0 0 1.5px var(--ink); }
-html[data-cu-dk="accent"] .cudisc { box-shadow:inset 0 0 0 1.5px var(--accent); }
-html[data-cu-dk="cat"] .cudisc { box-shadow:inset 0 0 0 1.5px var(--cucat, var(--accent)); }
-html[data-cu-dk="grey"] .cudisc { box-shadow:inset 0 0 0 1.5px var(--cu-grey); }
-html[data-cu-uk="white"] .cupill-u { box-shadow:inset 0 0 0 1.5px #fff; }
-html[data-cu-uk="ink"] .cupill-u { box-shadow:inset 0 0 0 1.5px var(--ink); }
-html[data-cu-uk="accent"] .cupill-u { box-shadow:inset 0 0 0 1.5px var(--accent); }
-html[data-cu-uk="cat"] .cupill-u { box-shadow:inset 0 0 0 1.5px var(--cucat, var(--accent)); }
-html[data-cu-uk="grey"] .cupill-u { box-shadow:inset 0 0 0 1.5px var(--cu-grey); }
-html[data-cu-tk="white"] .cupill-t { box-shadow:inset 0 0 0 1.5px #fff; }
-html[data-cu-tk="ink"] .cupill-t { box-shadow:inset 0 0 0 1.5px var(--ink); }
-html[data-cu-tk="accent"] .cupill-t { box-shadow:inset 0 0 0 1.5px var(--accent); }
-html[data-cu-tk="cat"] .cupill-t { box-shadow:inset 0 0 0 1.5px var(--cucat, var(--accent)); }
-html[data-cu-tk="grey"] .cupill-t { box-shadow:inset 0 0 0 1.5px var(--cu-grey); }
+
 /* v2.87b: the weight and size of the name, the note and the amount (Settings › Count and unit › Text). Column tiles only.
    --cu-nk the name's size, --cu-tk the note's (a text amount follows it), --cu-pk the disc and the pills' (their row too). */
 :root { --cu-nk:1; --cu-tk:1; --cu-pk:1; }
-html[data-cu-ns="s"] { --cu-nk:.85; } html[data-cu-ns="l"] { --cu-nk:1.15; } html[data-cu-ns="xl"] { --cu-nk:1.3; }
-html[data-cu-ts="s"] { --cu-tk:.85; } html[data-cu-ts="l"] { --cu-tk:1.15; } html[data-cu-ts="xl"] { --cu-tk:1.3; }
-html[data-cu-ps="s"] { --cu-pk:.85; } html[data-cu-ps="l"] { --cu-pk:1.15; } html[data-cu-ps="xl"] { --cu-pk:1.3; }
+
 /* the two segments of a Text row stack (two do not fit beside the label at 390px) */
-.custack { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+
 /* v2.87b: bigger pills only where they fit — at 4 to 6 across "2 × 1 bunch" at XL is 82px in a 64px row, so the pill size
    stays M there (the Settings hint says so) */
 .shop .zoomer:is(.grid4, .grid5, .grid6) { --cu-pk:1; }
@@ -2541,12 +2448,6 @@ html[data-cu-ps="s"] { --cu-pk:.85; } html[data-cu-ps="l"] { --cu-pk:1.15; } htm
 .shop .zoomer.grid3 .pblock.w-third .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
 .shop .zoomer.grid4 .pblock.w-half .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
 .shop .zoomer.grid4 .pblock.w-third .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-.shop .zoomer.grid5 .pblock.w-half .pills { grid-template-columns:repeat(3, minmax(0,1fr)); }
-.shop .zoomer.grid5 .pblock.w-third .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-.shop .zoomer.grid6 .pblock.w-half .pills { grid-template-columns:repeat(3, minmax(0,1fr)); }
-.shop .zoomer.grid6 .pblock.w-third .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-.shop .zoomer.smalltile.gridmode .pblock.w-half .pills { grid-template-columns:repeat(min(2, var(--sc,3)), minmax(0,1fr)); }
-.shop .zoomer.smalltile.gridmode .pblock.w-third .pills { grid-template-columns:1fr; }
 
 /* v2.96: the Others group says when it holds Regulars from the old categories, with a button to sort them */
 .regsort { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:6px 2px 2px; font-size:13px; font-weight:600; color:var(--muted2); }
@@ -2583,106 +2484,65 @@ html[data-cu-ps="s"] { --cu-pk:.85; } html[data-cu-ps="l"] { --cu-pk:1.15; } htm
 :where(.shop .zoomer.largevar .pill) { flex:none; max-width:100%; padding:6px 12px; }
 :where(.shop .zoomer.largevar .pill .pill-meta) { margin-left:0; }
 :where(.shop .zoomer.largevar .pill .pname) { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-:where(html:not([data-cu-ls]) .zoomer.linelist .pill .cu-alt, html:not([data-cu-ls]) .shop .zoomer.largevar .pill .cu-alt) {
-  display:inline-flex; align-items:center; gap:5px; flex:none; white-space:nowrap; margin-top:0; padding-left:0; justify-content:flex-start; font-size:max(10px, .65em); }
-:where(.zoomer.linelist .pill .cu-alt) { margin-left:auto; }
-:where(.zoomer.linelist .pill .cu-alt .qty, .shop .zoomer.largevar .pill .cu-alt .qty) { font-size:inherit; }
-:where(html:not([data-cu-ls]) .zoomer.linelist .pill > :is(.cudisc, .cupill, .cupair), html:not([data-cu-ls]) .shop .zoomer.largevar .pill > :is(.cudisc, .cupill, .cupair), html:not([data-cu-ls]) .zoomer.linelist .pill .cu-nu, html:not([data-cu-ls]) .shop .zoomer.largevar .pill .cu-nu, html:not([data-cu-ls]) .zoomer.linelist .pill .pnote.cu-only, html:not([data-cu-ls]) .shop .zoomer.largevar .pill .pnote.cu-only) { display:none; }
+
 /* v2.89 (the household): a chosen count-and-unit style (data-cu-ls, the STORED style) reaches the one-line layouts too — the
    disc / pills sit inline after the name, before the note; the corner and edge places do not apply in a row */
-:where(html[data-cu-ls] .zoomer.linelist .pill > :is(.cudisc, .cupill, .cupair), html[data-cu-ls] .shop .zoomer.largevar .pill > :is(.cudisc, .cupill, .cupair)) {
-  position:static; transform:none; margin:0 2px; flex:none; display:inline-flex; vertical-align:middle; }
-:where(html[data-cu-ls] .zoomer.linelist .pill > .cupair, html[data-cu-ls] .shop .zoomer.largevar .pill > .cupair) { align-items:center; gap:4px; }
-:where(html[data-cu-ls] .zoomer.linelist .pill > .cupair > :is(.cudisc, .cupill), html[data-cu-ls] .shop .zoomer.largevar .pill > .cupair > :is(.cudisc, .cupill)) { position:static; transform:none; margin:0; flex:none; }
-:where(html[data-cu-ls] .zoomer.linelist .pill .cudisc, html[data-cu-ls] .shop .zoomer.largevar .pill .cudisc) { min-width:calc(22px * var(--cu-pk)); height:calc(22px * var(--cu-pk)); padding:0 calc(6px * var(--cu-pk)); font-size:calc(12px * var(--cu-pk)); }
-:where(html[data-cu-ls] .zoomer.linelist .pill .cupill, html[data-cu-ls] .shop .zoomer.largevar .pill .cupill) { height:calc(20px * var(--cu-pk)); padding:0 calc(8px * var(--cu-pk)); font-size:calc(11px * var(--cu-pk)); }
+
 /* on the border must not be clipped (lesson 50): the fixed-height tiles (B78) drop overflow:hidden while a style is chosen —
    the line clamps already keep the text inside */
-:where(html[data-cu-style][data-tilelines] .shop .zoomer:not(.linelist):not(.largevar) .pills > .pill) { overflow:visible; }
-:where(html[data-cu-style][data-tilelines] .checkedbar.shop .zoomer:not(.linelist):not(.largevar) .pills > .pill) { overflow:visible; }
+
 /* the note above the name, in column tiles (the icon and the marks stay first); the one-line layouts keep it after the name */
-:where(html[data-cu-np="above"] .shop .zoomer:not(.linelist):not(.largevar) .pill > :is(.pemoji, .pmarks)) { order:-2; }
-:where(html[data-cu-np="above"] .shop .zoomer:not(.linelist):not(.largevar) .pill > .pnote) { order:-1; }
+
 :where(.shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill) { padding:var(--tm); gap:var(--tg); position:relative; }
 /* rule 3: a place used inside keeps its row free of the words */
-:where(.shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill:has(> .cu-t)) { padding-top:calc(var(--tm) + var(--tb) + var(--tg)); }
-:where(.shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill:has(> .cu-b)) { padding-bottom:calc(var(--tm) + var(--tb) + var(--tg)); }
+
 /* rule 6: at a fixed height or square every tile keeps a row any tile uses (syncTileH sets the flags before measuring) */
-:where(html[data-tilelines][data-cu-tb] .shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill) { padding-top:calc(var(--tm) + var(--tb) + var(--tg)); }
-:where(html[data-tilelines][data-cu-bb] .shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill) { padding-bottom:calc(var(--tm) + var(--tb) + var(--tg)); }
-:where(.shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill:has(> .cu-bd:is(.cu-p-bottom,.cu-p-bl,.cu-p-br)):not(:has(> .cu-b))) { padding-bottom:max(var(--tm), calc(var(--tb) / 2 + var(--tg))); }
+
 /* the places */
 :where(.shop .zoomer.gridmode .pill > [class*="cu-p-"]) { position:absolute; z-index:3; margin:0; top:auto; right:auto; bottom:auto; left:auto; transform:none; }
-:where(.shop .zoomer.gridmode .pill > .pmarks.cu-in) { height:var(--tb); }
-:where(.shop .zoomer.gridmode .pill > .cupill.cu-in) { margin-top:1px; }   /* a 20px pill centred in the 22px row */
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-tl) { top:var(--tm); left:var(--tm); }
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-tr) { top:var(--tm); right:var(--tm); }
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-bl) { bottom:var(--tm); left:var(--tm); }
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-br) { bottom:var(--tm); right:var(--tm); }
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-top) { top:var(--tm); left:50%; transform:translateX(-50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-in.cu-p-bottom) { bottom:var(--tm); left:50%; transform:translateX(-50%); }
-:where(.shop .zoomer.gridmode .pill > .cupill.cu-in.cu-b) { margin-top:0; margin-bottom:1px; }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-tl) { top:0; left:0; transform:translate(-50%,-50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-tr) { top:0; right:0; transform:translate(50%,-50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-bl) { bottom:0; left:0; transform:translate(-50%,50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-br) { bottom:0; right:0; transform:translate(50%,50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-top) { top:0; left:50%; transform:translate(-50%,-50%); }
-:where(.shop .zoomer.gridmode .pill > .cu-bd.cu-p-bottom) { bottom:0; left:50%; transform:translate(-50%,50%); }
+
+   /* a 20px pill centred in the 22px row */
+
 /* rule 8: the aisle badge owns the top-right border; a badge inside that corner sits just under it */
-:where(.shop .zoomer.gridmode .pill:has(> .paisle) > .cu-in.cu-p-tr) { top:calc(var(--tm) + 4px); }
-:where(.shop .zoomer.gridmode .pill:has(> .paisle):has(> .cu-in.cu-p-tr)) { padding-top:calc(var(--tm) + var(--tb) + var(--tg) + 4px); }
+
 /* rule 5: a badge on the top or bottom border (edge or corner) sticks in by half its height */
-:where(.shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill:has(> .cu-bd:is(.cu-p-top,.cu-p-tl,.cu-p-tr)):not(:has(> .cu-t))) { padding-top:max(var(--tm), calc(var(--tb) / 2 + var(--tg))); }
-:where(.shop .zoomer:is(.grid5,.grid6)) { --tb:calc(18px * var(--cu-pk)); }
+
 /* an edge pill never passes the margin: on a narrow tile a long "2 × 1 bunch" ends in "…" (Edit item shows it whole) */
-:where(.shop .zoomer.gridmode .pill > .cupill:is(.cu-p-top,.cu-p-bottom)) { max-width:calc(100% - 2 * var(--tm)); overflow:hidden; text-overflow:ellipsis; display:block; line-height:calc(20px * var(--cu-pk)); text-align:center; }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupill:is(.cu-p-top,.cu-p-bottom)) { line-height:calc(16px * var(--cu-pk)); }
+
 :where(.shop .zoomer.gridmode .pill > .pill-meta) { flex-wrap:wrap; max-width:100%; column-gap:3px; row-gap:0; }
 :where(.shop .zoomer.gridmode .pill > .pill-meta .qty) { line-height:inherit; }
-:where(html[data-tilelines] .shop .zoomer.gridmode .pill > .pill-meta) { flex-wrap:nowrap; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }   /* a fixed height budgets it one line */
-:where(.cuprev .zoomer) { transform:none; width:auto; padding:0; margin:0; min-height:0; }   /* not the list's clearance under the last row */
+   /* a fixed height budgets it one line */
+   /* not the list's clearance under the last row */
 /* v2.87 B: "Text below the note" — in column tiles the amount line looks like the note (the .qty spans carry an inline colour) */
 :where(.shop .zoomer.gridmode .pill > .pill-meta) { opacity:.78; }
 /* v2.87: the disc and the unit in one row sit side by side from the disc's corner */
-:where(.shop .zoomer.gridmode .pill > .cupair) { display:flex; align-items:center; gap:var(--tg); max-width:calc(100% - 2 * var(--tm)); height:var(--tb); }
-:where(.shop .zoomer.gridmode .pill > .cupair > :is(.cudisc, .cupill)) { position:static; transform:none; margin:0; flex:none; }
-:where(.shop .zoomer.gridmode .pill > .cupair > .cupill) { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; display:block; line-height:calc(20px * var(--cu-pk)); }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupair > .cupill) { line-height:calc(16px * var(--cu-pk)); }
+
 /* v2.87: Icon size "Fill" — in the column tiles the drawing is 40% of the tile's inner width (never under S, at most 80px),
    the same on every tile; elsewhere Fill is S. */
-:where(html[data-icosize="fill"] .shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill > .pemoji) { width:100%; display:flex; justify-content:center; }
-:where(html[data-icosize="fill"] .shop .zoomer.gridmode :is(.pills, .tileprobe) > .pill > .pemoji :is(.ill, .cmark, .pphoto-img)) { width:clamp(1.35em, 40%, 80px); height:auto; aspect-ratio:1/1; }   /* one size for every tile: a share of the tile's width (per-tile free room made a tiny coriander beside huge eggs) */
+
+   /* one size for every tile: a share of the tile's width (per-tile free room made a tiny coriander beside huge eggs) */
 /* v2.87: the marks fit their badge row (their 1.25em of an 18px tile was 22.5px a mark — three ran into the disc) and keep to
    their half of it */
-:where(.shop .zoomer.gridmode .pill > .pmarks.cu-in) { font-size:12px; max-width:calc(100% - 2 * var(--tm)); overflow:visible; }
+
 /* two corners of one row never meet: each badge keeps to its half of the row */
-:where(.shop .zoomer.gridmode .pill > .cudisc.cu-in:is(.cu-p-tl,.cu-p-tr,.cu-p-bl,.cu-p-br)) { max-width:calc(50% - var(--tm) - var(--tg) / 2); overflow:hidden; }
+
 /* v2.87 A: the one pill owns its whole row, so a long "10 × 0.5kg" is never cut at both ends */
-:where(.shop .zoomer.gridmode .pill > .cupill-t.cu-in:is(.cu-p-tl,.cu-p-tr,.cu-p-bl,.cu-p-br)) { max-width:calc(100% - 2 * var(--tm)); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:calc(20px * var(--cu-pk)); text-align:center; }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupill-t.cu-in:is(.cu-p-tl,.cu-p-tr,.cu-p-bl,.cu-p-br)) { line-height:calc(16px * var(--cu-pk)); }
+
 /* v2.89: the half-row cap only when another badge shares the marks' row (alone at 4 across, ★ + the tag was clipped) */
-:where(.shop .zoomer.gridmode .pill:is(:has(> .cu-t:not(.pmarks)), :has(> .cu-bd:is(.cu-p-tl,.cu-p-tr,.cu-p-top))) > .pmarks.cu-t, .shop .zoomer.gridmode .pill:is(:has(> .cu-b:not(.pmarks)), :has(> .cu-bd:is(.cu-p-bl,.cu-p-br,.cu-p-bottom))) > .pmarks.cu-b) { max-width:calc(50% - var(--tm) - var(--tg) / 2); overflow:hidden; }
-:where(.shop .zoomer:is(.grid4,.grid5,.grid6) .pill > .pmarks.cu-in) { font-size:10px; }
+
 :where(.shop .zoomer.gridmode .pill > .pname) { font-size:calc(1em * var(--cu-nk)); }   /* the note and amount are em of the TILE, so they do not follow */
 :where(.shop .zoomer.gridmode .pill > :is(.pnote, .pill-meta)) { font-size:max(10px, calc(.65em * var(--cu-tk))); font-weight:500; }   /* after v2.81's .65em, same specificity */
 /* the disc and the pills in column tiles; before the 5/6-across, grid4 and pair sizes (all × --cu-pk), which win by coming after */
-:where(.shop .zoomer.gridmode .pill .cudisc) { min-width:calc(22px * var(--cu-pk)); height:calc(22px * var(--cu-pk)); padding:0 calc(6px * var(--cu-pk)); font-size:calc(12px * var(--cu-pk)); }
+
 /* 5 and 6 across: smaller badges, so two still fit one row */
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cudisc) { min-width:calc(18px * var(--cu-pk)); height:calc(18px * var(--cu-pk)); padding:0 calc(4px * var(--cu-pk)); font-size:calc(10px * var(--cu-pk)); }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupair > .cudisc) { min-width:calc(18px * var(--cu-pk)); height:calc(18px * var(--cu-pk)); padding:0 calc(4px * var(--cu-pk)); font-size:calc(10px * var(--cu-pk)); }
-:where(.shop .zoomer.gridmode .pill .cupill) { height:calc(20px * var(--cu-pk)); padding:0 calc(8px * var(--cu-pk)); font-size:calc(11px * var(--cu-pk)); }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupill) { height:calc(16px * var(--cu-pk)); padding:0 calc(5px * var(--cu-pk)); font-size:calc(10px * var(--cu-pk)); }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill > .cupair > .cupill) { height:calc(16px * var(--cu-pk)); padding:0 calc(5px * var(--cu-pk)); font-size:calc(10px * var(--cu-pk)); }
-:where(.shop .zoomer.grid4 .pill .cupill) { padding:0 calc(5px * var(--cu-pk)); }   /* v2.87: "2 × 1 bunch" fits a 4-across tile */
+
+   /* v2.87: "2 × 1 bunch" fits a 4-across tile */
 /* weights: name bold (as before) or regular; note regular or bold (the text amount follows); disc and pills bold or regular */
-:where(html[data-cu-nw="regular"] .shop .zoomer.gridmode .pill > .pname) { font-weight:500; }
-:where(html[data-cu-tw="bold"] .shop .zoomer.gridmode .pill > :is(.pnote, .pill-meta), html[data-cu-tw="bold"] .shop .zoomer.gridmode .pill > :is(.pnote, .pill-meta) :is(.qty, .cu-nu)) { font-weight:750; }
-:where(html[data-cu-aw="regular"] .shop .zoomer.gridmode .pill :is(.cudisc, .cupill)) { font-weight:500; }
+
 /* v2.89: marks sharing their row with the disc or a pill keep to half of it and are never cut: smaller at 4–6 across, and if
    still too wide they wrap onto two small lines inside the 22px row (★ over the tag at 6 across) */
-:where(.shop .zoomer.gridmode .pill:is(:has(> .cu-t:not(.pmarks)), :has(> .cu-bd:is(.cu-p-tl,.cu-p-tr,.cu-p-top))) > .pmarks.cu-t, .shop .zoomer.gridmode .pill:is(:has(> .cu-b:not(.pmarks)), :has(> .cu-bd:is(.cu-p-bl,.cu-p-br,.cu-p-bottom))) > .pmarks.cu-b) { flex-wrap:wrap; align-content:center; row-gap:1px; height:var(--tb); }
-:where(.shop .zoomer:is(.grid4,.grid5,.grid6) .pill:is(:has(> .cu-t:not(.pmarks)), :has(> .cu-bd:is(.cu-p-tl,.cu-p-tr,.cu-p-top))) > .pmarks.cu-t, .shop .zoomer:is(.grid4,.grid5,.grid6) .pill:is(:has(> .cu-b:not(.pmarks)), :has(> .cu-bd:is(.cu-p-bl,.cu-p-br,.cu-p-bottom))) > .pmarks.cu-b) { font-size:8px; }
-:where(.shop .zoomer:is(.grid5,.grid6) .pill:is(:has(> .cu-t:not(.pmarks)), :has(> .cu-bd:is(.cu-p-tl,.cu-p-tr,.cu-p-top))) > .pmarks.cu-t, .shop .zoomer:is(.grid5,.grid6) .pill:is(:has(> .cu-b:not(.pmarks)), :has(> .cu-bd:is(.cu-p-bl,.cu-p-br,.cu-p-bottom))) > .pmarks.cu-b) { font-size:7px; row-gap:0; }   /* two lines of marks fit the 18px row at 5–6 across */
+
+   /* two lines of marks fit the 18px row at 5–6 across */
 /* v2.91 (the household): one item per row — the note sits on the name's line (same baseline), and the count and unit, whatever
    their style (the text, the pills, the disc), go to the right-hand end of the row. The row lines its items up on a baseline
    and is centred as one line (a wrapping flex line with align-content:center — baseline alone would pin the text to the top);
@@ -2694,6 +2554,110 @@ html[data-cu-ps="s"] { --cu-pk:.85; } html[data-cu-ps="l"] { --cu-pk:1.15; } htm
 :where(.zoomer.linelist .pill:not(:has(> .pnote)) > .pname) { margin-right:auto; }
 :where(.zoomer.linelist .pill > :is(.pill-meta, .cu-alt)) { margin-left:8px; }
 }   /* end @layer tiles */
+/* v3.24: THE TILE — one anatomy for every item tile on the Shop page (the list, the cart, Regulars) and in the + sheet,
+   built by tileHTML() in js/app.js; the rules, in order, in docs/tile-spec.md. Every selector is in :where() (weight
+   zero), so within this layer THE LATER RULE WINS — a new rule goes after what it must beat. As a later layer it beats
+   @layer app and @layer tiles whatever their selectors; their !important rules (the colour system) still win, so this
+   layer sets geometry, and colour only on parts those rules never touch (the amount's own .qty, its background). */
+@layer tile {
+  /* ── the values per layout ─────────────────────────────────────────────────────────────── */
+  :where(.zoomer.grid2) { --t-n:2; --t-name:19px; --t-note:13px; --t-amt:12px; --t-amth:22px; --t-m:9px; --t-flag:24px; --t-ic:64px; --t-hw:.942; }
+  :where(.zoomer.grid3) { --t-n:3; --t-name:17px; --t-note:11.5px; --t-amt:11px; --t-amth:19px; --t-m:7px; --t-flag:21px; --t-ic:44px; --t-hw:1; }
+  :where(.zoomer.grid4) { --t-n:4; --t-name:14px; --t-note:10px; --t-amt:10px; --t-amth:17px; --t-m:5px; --t-flag:16px; --t-ic:32px; --t-hw:1; }
+  :where(.zoomer.linelist) { --t-name:17px; --t-note:12px; --t-amt:11px; --t-amth:20px; --t-m:0px; --t-flag:18px; --t-ic:30px; --t-ic2:34px; --t-h:44px; --t-h2:56px; }
+  :where(.zoomer.largevar) { --t-name:16px; --t-note:12px; --t-amt:11px; --t-amth:20px; --t-m:0px; --t-flag:17px; --t-ic:26px; --t-ic2:30px; --t-h:40px; --t-h2:52px; }
+
+  /* ── every tile: the parts that look the same in every layout ─────────────────────────── */
+  :where(.pill.tile) { position:relative; box-sizing:border-box; margin:0; min-width:0; aspect-ratio:auto; max-height:none; }
+  /* the icon box: a size container, so the drawing, the photo and the emoji all fill whatever height it is given */
+  :where(.pill.tile > .pemoji) { position:static; flex:none; margin:0; padding:0; display:flex; align-items:center; justify-content:center;
+    container-type:size; overflow:hidden; line-height:1; font-size:inherit; }
+  :where(.pill.tile > .pemoji > svg, .pill.tile > .pemoji > img) { display:block; height:100cqh; width:auto; max-width:100cqw; aspect-ratio:1; margin:0; object-fit:cover; }
+  :where(.pill.tile > .pemoji > .pei) { display:block; font-size:80cqh; line-height:1; }
+  /* rule 3 (4 across): an icon squeezed under 16px is left out rather than shown as a speck */
+  @container (max-height: 15.5px) { :where(.pill.tile > .pemoji) > * { display:none; } }
+  /* the amount: one pill, the category's colour, white text (the .qty carries the colour: the theme rules recolour .pill-meta) */
+  :where(.pill.tile > .pill-meta) { box-sizing:border-box; margin:0; border:0; flex:none; display:flex; align-items:center; justify-content:center; gap:0;
+    height:var(--t-amth); min-width:var(--t-amth); padding:0 calc(var(--t-amth) * .3); border-radius:calc(var(--t-amth) / 2);
+    white-space:nowrap; font-size:var(--t-amt); font-weight:800; line-height:1; background:var(--tcat, var(--accent)); opacity:1; z-index:1; }
+  :where(.pill.tile > .pill-meta > .qty) { color:#fff; font:inherit; margin:0; padding:0; }
+  :where(.pill.tile.tfull > .pill-meta) { background:#fff; }
+  :where(.pill.tile.tfull > .pill-meta > .qty) { color:var(--tcat, var(--accent)); }
+  :where(.pill.tile.reg-out > .pill-meta) { background:transparent; box-shadow:inset 0 0 0 1.5px var(--tcat, var(--accent)); }
+  :where(.pill.tile.reg-out > .pill-meta > .qty) { color:var(--tcat, var(--accent)); }
+  :where(.pill.tile.done > .pill-meta) { background:var(--done-edge, var(--muted)); box-shadow:none; }
+  :where(.pill.tile.done > .pill-meta > .qty) { color:#fff; }
+  /* the corner marks: aisle, saving dot, Urgent star, If-on-sale tag, If-convenient clock — one group */
+  :where(.pill.tile > .pmarks) { box-sizing:border-box; margin:0; flex:none; display:flex; flex-direction:row; align-items:center; gap:2px;
+    font-size:var(--t-flag); line-height:1; z-index:1; }
+  :where(.pill.tile > .pmarks > .pmark) { display:inline-flex; align-items:center; font-size:1em; line-height:1; margin:0; flex:none; }
+  :where(.pill.tile > .pmarks > .pmark.ptag) { font-size:.72em; }
+  :where(.pill.tile > .pmarks > .pmark > svg) { display:block; }
+  :where(.pill.tile > .pmarks > .paisle) { position:static; top:auto; right:auto; box-sizing:border-box; height:1.67em; min-width:0; padding:0 .25em;
+    border-radius:.5em; display:inline-flex; align-items:center; gap:1px; font-size:.6em; }
+  /* name and note */
+  :where(.pill.tile > .pname) { margin:0; min-width:0; font-size:var(--t-name); font-weight:800; line-height:1.12; overflow-wrap:break-word; }
+  :where(.pill.tile > .pnote) { margin:0; min-width:0; font-size:var(--t-note); font-weight:500; line-height:1.2; overflow-wrap:break-word; }
+
+  /* ── 2, 3 and 4 across: a column tile ─────────────────────────────────────────────────── */
+  /* rule 1: a fixed size — square at 3 and 4 across, 172×162 at 2 — from the row's own width (.pills is the container) */
+  :where(.zoomer.gridmode .pills) { container-type:inline-size; }
+  /* the parts keep their source order: an older `order` (the note's 20) would put the note below the bottom spacer */
+  :where(.zoomer.gridmode .pills > .pill.tile > *) { order:0; }
+  :where(.zoomer.gridmode .pills > .pill.tile) {
+    --t-w: calc((100cqw - (var(--t-n) - 1) * max(0px, var(--tilegapx, 8px))) / var(--t-n));
+    width:100%; height:calc(var(--t-w) * var(--t-hw)); min-height:0;
+    display:flex; flex-direction:column; flex-wrap:nowrap; align-items:center; justify-content:flex-start; gap:0;
+    padding:8px calc(var(--t-m) - 1px); overflow:hidden; text-align:center; white-space:normal; }
+  /* rule 5: icon, name and note centred as one group, top to bottom — two equal spacers; the top one never shorter than
+     the corner band (--t-band, set by tileHTML only when the amount or the marks would reach the icon, or there is no icon) */
+  :where(.zoomer.gridmode .pills > .pill.tile)::before, :where(.zoomer.gridmode .pills > .pill.tile)::after { content:""; flex:1 1 0; min-height:0; }
+  :where(.zoomer.gridmode .pills > .pill.tile)::before { min-height:max(0px, calc(var(--t-band, 0px) - 8px)); }
+  /* rule 4: the biggest icon that fits — it gives way first when the name and note need the room */
+  :where(.zoomer.gridmode .pills > .pill.tile > .pemoji) { flex:0 1 var(--t-ic); width:100%; height:auto; min-height:0; max-height:var(--t-ic); margin-bottom:2px; }
+  /* rule 2: name up to 2 lines, note up to 2 lines */
+  :where(.zoomer.gridmode .pills > .pill.tile > .pname) { flex:none; width:100%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
+  :where(.zoomer.gridmode .pills > .pill.tile > .pnote) { flex:none; width:100%; margin-top:1px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
+  /* rule 6: the amount in the top right corner, the marks in the top left; two or more marks stack when side by side
+     they would reach the amount (.tstack, from tileFit) */
+  :where(.zoomer.gridmode .pills > .pill.tile > .pill-meta) { position:absolute; top:var(--t-m); right:var(--t-m); left:auto; bottom:auto; }
+  :where(.zoomer.gridmode .pills > .pill.tile > .pmarks) { position:absolute; top:var(--t-m); left:calc(var(--t-m) + 2px); right:auto; bottom:auto; }
+  :where(.zoomer.gridmode .pills > .pill.tile > .pmarks.tstack) { flex-direction:column; align-items:flex-start; }
+
+  /* ── 1 across and variable width: one line ─────────────────────────────────────────────── */
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile) {
+    display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:flex-start; gap:8px;
+    height:var(--t-h); min-height:0; padding:0 12px 0 10px; overflow:hidden; text-align:left; white-space:nowrap; }
+  :where(.zoomer.linelist .pills > .pill.tile) { width:100%; }
+  :where(.zoomer.largevar .pills > .pill.tile) { width:auto; max-width:100%; flex:none; }
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile > .pemoji) { order:1; width:var(--t-ic); height:var(--t-ic); }
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile > .pname) { order:2; flex:0 1 auto; width:auto; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; -webkit-line-clamp:unset; }
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile > .pnote) { order:3; flex:1 1 0; width:auto; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; -webkit-line-clamp:unset; }
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile > .pmarks) { order:4; position:static; }
+  :where(.zoomer:is(.linelist, .largevar) .pills > .pill.tile > .pill-meta) { order:5; position:static; }
+  /* 1 across: the name (or, with a note, the note) takes the free room, so the marks and the amount sit at the right edge */
+  :where(.zoomer.linelist .pills > .pill.tile.hasnote > .pname) { flex:0 1 auto; max-width:62%; }
+  :where(.zoomer.linelist .pills > .pill.tile:not(.hasnote) > .pname) { flex:1 1 auto; }
+  /* variable width: as wide as what it shows; the note waits for Show all info (the household's choice, v3.24) */
+  :where(.zoomer.largevar .pills > .pill.tile > .pnote) { display:none; }
+  :where(.zoomer.largevar .pills > .pill.tile > .pname) { flex:0 1 auto; }
+
+  /* ── Show all info (.tileall): every tile at full size ─────────────────────────────────── */
+  /* columns: the tile grows to its content and the row with it (grid rows stretch, so its neighbours match) */
+  :where(.zoomer.gridmode.tileall .pills > .pill.tile) { height:auto; min-height:calc(var(--t-w) * var(--t-hw)); overflow:visible; }
+  :where(.zoomer.gridmode.tileall .pills > .pill.tile > .pemoji) { flex:none; height:var(--t-ic); max-height:none; }
+  :where(.zoomer.gridmode.tileall .pills > .pill.tile > :is(.pname, .pnote)) { -webkit-line-clamp:unset; display:block; }
+  /* one line → two: the name, then the note in full under it; the marks and the amount stay at the right */
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile) {
+    display:grid; grid-template-columns:auto minmax(0, 1fr) auto auto; grid-template-rows:auto auto; column-gap:0; row-gap:1px; align-content:center;
+    height:auto; min-height:var(--t-h2); padding-block:6px; white-space:normal; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pemoji) { grid-area:1 / 1 / 3 / 2; align-self:center; width:var(--t-ic2); height:var(--t-ic2); margin-right:8px; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pname) { grid-area:1 / 2 / 2 / 3; align-self:end; max-width:none; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile:not(.hasnote) > .pname) { grid-area:1 / 2 / 3 / 3; align-self:center; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pnote) { grid-area:2 / 2 / 3 / 3; align-self:start; display:block; white-space:normal; overflow:visible; text-overflow:clip; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pmarks) { grid-area:1 / 3 / 3 / 4; align-self:center; margin-left:8px; }
+  :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pill-meta) { grid-area:1 / 4 / 3 / 5; align-self:center; margin-left:8px; }
+}   /* end @layer tile */
 @layer blocks {
   /* Edit this page › a block's text alignment and vertical place (v2.98), over the tiles' own layout rules */
   .zoomer.gridmode .pblock.pb-ta-left .pill { align-items:flex-start; text-align:left; }
@@ -2710,4 +2674,7 @@ html[data-cu-ps="s"] { --cu-pk:.85; } html[data-cu-ps="l"] { --cu-pk:1.15; } htm
   .zoomer.gridmode .pblock.pb-tv-top .pill { justify-content:flex-start; }
   .zoomer.gridmode .pblock.pb-tv-middle .pill { justify-content:center; }
   .zoomer.gridmode .pblock.pb-tv-bottom .pill { justify-content:flex-end; }
+  .zoomer.gridmode .pblock.pb-tv-top .pill.tile::before { flex-grow:0; }
+  .zoomer.gridmode .pblock.pb-tv-top .pill.tile::after { flex-grow:1; }
+  .zoomer.gridmode .pblock.pb-tv-bottom .pill.tile::after { flex-grow:0; }
 }

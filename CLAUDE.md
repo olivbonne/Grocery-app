@@ -6,7 +6,7 @@ shell — markup, the Firebase config and three small boot scripts — the style
 one ES module, `js/app.js` (several thousand lines), importing the reference data (`js/data/catalog.js`),
 the drawings (`js/data/drawings.js`) and the logic of the features built since as modules of their own — the 10%
 shop (`js/tenpct.js`, v2.20), which store is cheaper (`js/compare.js`, v2.21), what we spend (`js/spend.js`, v2.24) and the aisle types and maps
-(`js/aisles.js`, v2.27 — a name's type is its LONGEST word that STARTS a word in it, so short stems cannot hide in long words) and the till (`js/till.js`, v2.31 — a membership card's Code 128 barcode, checked bar for bar against python-barcode in v231.js, and pairing a receipt with the cart: by name, then in tick order between the named lines), the amounts (`js/amounts.js`, v2.43 — reading, rounding, scaling and adding recipe amounts; `showAmt`, which reads the units setting, stays in the app), the text parser (`js/parse.js`, v2.46 — a typed entry into count, weight and name, and a pasted list into entries; `parseInput`, which reads the category labels, stays in the app), the membership cards' logic (`js/cards.js`, v3.04 — which shop a card is for, the order, what Show my card opens), which Firebase project a page uses (`js/env.js`, v3.05 — a Vercel preview gets the empty preview project, never the household's) and the phone's features (`js/platform.js`, v2.43 — the one door to file pickers, location, wake lock, share, clipboard, vibration, barcode and speech — the only module that touches the device): pure functions (platform.js aside), no imports, the
+(`js/aisles.js`, v2.27 — a name's type is its LONGEST word that STARTS a word in it, so short stems cannot hide in long words) and the till (`js/till.js`, v2.31 — a membership card's Code 128 barcode, checked bar for bar against python-barcode in v231.js, and pairing a receipt with the cart: by name, then in tick order between the named lines), the amounts (`js/amounts.js`, v2.43 — reading, rounding, scaling and adding recipe amounts; `showAmt`, which reads the units setting, stays in the app), the text parser (`js/parse.js`, v2.46 — a typed entry into count, weight and name, and a pasted list into entries; `parseInput`, which reads the category labels, stays in the app), the membership cards' logic (`js/cards.js`, v3.04 — which shop a card is for, the order, what Show my card opens), which Firebase project a page uses (`js/env.js`, v3.05 — a Vercel preview gets the empty preview project, never the household's) and the phone's features (`js/platform.js`, v2.43 — the one door to file pickers, location, wake lock, share, clipboard, vibration, barcode and speech — the only module that touches the device) and the one tile (`js/tile.js`, v3.24 — the per-layout values and the corner decisions; docs/tile-spec.md): pure functions (platform.js aside), no imports, the
 app passes in what they need, so each is unit-tested in Node by its version's suite. Until v2.18 all of it lived inline in `index.html`; it moved byte
 for byte. Later phases move cohesive parts of `js/app.js` into modules of their own. Firebase Firestore for
 live household sync, Vercel serves `main` as static files. Used as an iPhone home-screen app, portrait-only,
@@ -36,7 +36,9 @@ or what it read), `aisle.js` (v2.28, a photo of an aisle sign → its number and
   it lists rules left in `app` that would start losing), and cssdiff plus a canary prove it.
   **v3.21:** the one-line rules moved to the START of `tiles` (`.claude/tools/tilesprepend.py` — first in the layer, so every
   tiles rule still beats them); 15 weighting rules stay in `app` (the v2.66 grid rules' closure is 764 rules, 15 `!important`),
-  and `v321.js` fails if that number grows.
+  and `v321.js` fails if that number grows. **v3.24: `@layer app, tiles, tile, blocks;`** — `tile` is the one tile
+  (docs/tile-spec.md): every item tile's geometry, every selector in `:where()`, the later rule wins; it beats `app` and
+  `tiles`, and `blocks` (the page editor) beats it.
 - **Brand (preserve):** forest ink `#21351F`, sage paper `#F2F6EE`, burnt-orange accent `#E2502C`,
   Outfit variable font (self-hosted `outfit-*.woff2` — no Google Fonts links; every asset lives in
   the repo so the PWA works offline). Since v2.15 that includes the Firebase SDK
@@ -95,6 +97,8 @@ or what it read), `aisle.js` (v2.28, a photo of an aisle sign → its number and
   measures each tile ONCE, as an unstretched copy in a hidden probe, remembered by what it shows until the layout
   signature changes (v2.16). v2.10–v2.11's per-tile measuring was over half of every redraw. A single stand-in
   probe tile was tried first and was wrong whenever most names wrap (three small columns) — CI caught it.
+  **v3.24: nothing is measured now** — the tile's size is CSS (the row's width via a container query), its corner decisions
+  come from `tileFit()` (js/tile.js) from the text alone, and `syncTileH` is gone.
 - **A tick is not a purchase (v2.29).** Ticking only moves an item to the cart. What a shop teaches — the AI walking
   order, purchase history, the "bought" history line — is recorded at the finish (`sweep`, which auto-finish also
   calls), from what is still ticked, in tick order. Never learn from a tick itself: a wrong tap, untapped, must leave no trace.
