@@ -1,6 +1,7 @@
 /* Market List — move a contiguous block of js/app.js into a module of its own, keeping its behaviour (v3.25, js/look.js).
 
-   node .claude/tools/lookmove.js <from-line> <to-line> <module-name> [--write]
+   node .claude/tools/lookmove.js <from-line> <to-line> <module-name> [--write] [--what "one line: what the module holds"]
+   (v3.26: any module name — look.js in v3.25, lookpage.js in v3.26; the app's object is <NAME>_APP, its start <name>Boot)
 
    Without --write it only reports. The block must start and end on whole top-level statements. What it does:
    - every top-level statement in the block moves, in order, into js/<module-name>.js;
@@ -19,12 +20,15 @@ const fs = require('fs'), path = require('path');
 const espree = require('/opt/node-tools/node_modules/espree'), escope = require('/opt/node-tools/node_modules/eslint-scope');
 const ROOT = path.resolve(__dirname, '..', '..'), APP = path.join(ROOT, 'js', 'app.js');
 const [lo, hi, modName, flag] = [+process.argv[2], +process.argv[3], process.argv[4], process.argv[5]];
+const whatI = process.argv.indexOf('--what'), WHAT = whatI > 0 ? process.argv[whatI + 1] : 'moved code';
+const OBJ = modName.toUpperCase() + '_APP', BOOT = modName + 'Boot';
 if(!lo || !hi || !modName){ console.log('usage: lookmove.js <from-line> <to-line> <module-name> [--write]'); process.exit(2); }
 const src = fs.readFileSync(APP, 'utf8');
 const ast = espree.parse(src, { ecmaVersion:'latest', sourceType:'module', range:true, loc:true });
 const sm = escope.analyze(ast, { ecmaVersion:2022, sourceType:'module' });
 const mod = sm.scopes.find(s => s.type === 'module');
 const die = m => { console.log('REFUSED: ' + m); process.exit(1); };
+if(fs.existsSync(path.join(ROOT, 'js', modName + '.js')) && flag === '--write') die(`js/${modName}.js exists — the tool writes a new module, it never overwrites one`);
 
 /* the block: whole lines lo..hi, which must hold only whole top-level statements */
 const lineStart = n => { let i = 0; for(let k = 1; k < n; k++) i = src.indexOf('\n', i) + 1; return i; };
@@ -102,12 +106,11 @@ topText += src.slice(cursor, B1);
 const extNames = [...ext.keys()].sort();
 const used = [...outUse].sort();
 const setters = [...new Set(outWrite.map(r => r.identifier.name))].sort();
-const header = `/* Market List — the look (v3.25): themes, colours, bars, tiles' colours and shape, sheets' looks, wallpaper, and the
-   functions that apply them. Moved from js/app.js (its lines ${lo}–${hi}) by .claude/tools/lookmove.js, statement for statement,
-   in the same order. Not pure: it keeps the look settings (read from localStorage) and applies them to the page.
-   What it needs from the app comes through A — one object the app hands to boot(A) at the very point of start-up where
-   this code used to run, so it runs then, as before. Its getters reach the app's own bindings: A.render, A.state, A.t…
-   Names the app assigns have a setter here (set_<name>), because an imported binding cannot be assigned. */
+const header = `/* Market List — ${WHAT}. Moved from js/app.js (its lines ${lo}–${hi}) by .claude/tools/lookmove.js, statement for
+   statement, in the same order. What it needs from the app comes through A — one object (${OBJ}) the app hands to
+   boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
+   A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
+   imported binding cannot be assigned. */
 let A = null;   // the app's side: set by boot() before anything here runs
 `;
 const out = header + topText.replace(/^\n+/, '') + `
@@ -119,10 +122,10 @@ ${setters.map(n => `export function set_${n}(v){ ${n} = v; }`).join('\n')}
 export { ${used.join(', ')} };
 `;
 /* the app: the block becomes the A object and the boot call; the import goes after the last import; app writes → setters */
-const AObj = `/* v3.25: the look lives in js/look.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through, and
-   the point of start-up where its code used to run */
-const LOOK_APP = { ${extNames.map(n => `get ${n}(){ return ${n}; }${ext.get(n).write ? `, set ${n}(v){ ${n} = v; }` : ''}`).join(', ')} };
-lookBoot(LOOK_APP);
+const AObj = `/* ${WHAT} lives in js/${modName}.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const ${OBJ} = { ${extNames.map(n => `get ${n}(){ return ${n}; }${ext.get(n).write ? `, set ${n}(v){ ${n} = v; }` : ''}`).join(', ')} };
+${BOOT}(${OBJ});
 `;
 let app = src.slice(0, B0) + AObj + src.slice(B1);
 /* app-side assignments to block names → setters (after the splice, offsets after B1 shift by delta) */
@@ -138,7 +141,7 @@ if(aEdits.length !== outWrite.length) die(`${outWrite.length} app-side writes to
 aEdits.sort((x, y) => y[0] - x[0]).forEach(([x, y, t]) => { const off = x >= B1 ? delta : 0; app = app.slice(0, x + off) + t + app.slice(y + off); });
 const lastImport = top.filter(s => s.type === 'ImportDeclaration').pop();
 const ver = (src.match(/\.\/tile\.js\?v=([0-9.]+)/) || [])[1];
-const imp = `\nimport { boot as lookBoot, ${[...used, ...setters.map(n => 'set_' + n)].join(', ')} } from "./${modName}.js?v=${ver}";   /* v3.25: the look — see LOOK_APP */`;
+const imp = `\nimport { boot as ${BOOT}, ${[...used, ...setters.map(n => 'set_' + n)].join(', ')} } from "./${modName}.js?v=${ver}";   /* ${WHAT} — see ${OBJ} */`;
 const li = app.indexOf('\n', lastImport.range[1]);
 app = app.slice(0, li) + imp + app.slice(li);
 
