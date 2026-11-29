@@ -123,7 +123,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     for(const tp of ['tl','tr','bl','br']){ await set(Object.assign({ ml_largecols:'3' }, cfgO({ style:'tog', tp })));
       corners[tp] = await page.evaluate(()=>{ const p=document.querySelector('#zoomer .pill[data-pill="6"] .pill-meta'), q=document.querySelector('#zoomer .pill[data-pill="4"]'), pr=q.getBoundingClientRect(),
         a=q.querySelector('.pill-meta').getBoundingClientRect(), mk=q.querySelector('.pmarks').getBoundingClientRect();
-        return { t:p.textContent, whole:p.scrollWidth<=p.clientWidth+1, otherRow:((a.left-pr.left) < pr.width/2) !== ((mk.left-pr.left) < pr.width/2) }; }); }
+        return { t:p.textContent, whole:p.scrollWidth<=p.clientWidth+1, otherRow:(pr.right-a.right<=12) && (mk.left-pr.left<=12) && mk.right<=a.left+1 }; }); }
     ok('"10 × 0.5kg" reads in full in all four corners; the urgent mark is in the other row', Object.values(corners).every(c=>c.t==='10 × 0.5kg' && c.whole && c.otherRow), JSON.stringify(corners));
 
     /* still protects: the count and the unit together, in one row, at the top right */
