@@ -2561,7 +2561,7 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
    layer sets geometry, and colour only on parts those rules never touch (the amount's own .qty, its background). */
 @layer tile {
   /* ── the values per layout ─────────────────────────────────────────────────────────────── */
-  :where(.zoomer.grid2) { --t-n:2; --t-name:19px; --t-note:13px; --t-amt:12px; --t-amth:22px; --t-m:9px; --t-flag:24px; --t-ic:64px; --t-hw:.942; }
+  :where(.zoomer.grid2) { --t-n:2; --t-name:19px; --t-note:13px; --t-amt:12px; --t-amth:22px; --t-m:9px; --t-flag:24px; --t-ic:64px; --t-hw:.78; }   /* v3.26: shorter when compact (the household); Show all info gives the full height */
   :where(.zoomer.grid3) { --t-n:3; --t-name:17px; --t-note:11.5px; --t-amt:11px; --t-amth:19px; --t-m:7px; --t-flag:21px; --t-ic:44px; --t-hw:1; }
   :where(.zoomer.grid4) { --t-n:4; --t-name:14px; --t-note:10px; --t-amt:10px; --t-amth:17px; --t-m:5px; --t-flag:16px; --t-ic:32px; --t-hw:1; }
   :where(.zoomer.linelist) { --t-name:17px; --t-note:12px; --t-amt:11px; --t-amth:20px; --t-m:0px; --t-flag:18px; --t-ic:30px; --t-ic2:34px; --t-h:44px; --t-h2:56px; }

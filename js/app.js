@@ -1016,23 +1016,24 @@ function catEmojiOn(){ return _emojiCat===null ? true : _emojiCat==="1"; }
 function itemEmojiOn(){ return _emojiItem===null ? true : _emojiItem==="1"; }
 function setCatEmoji(on){ _emojiCat = on?"1":"0"; localStorage.setItem("ml_emoji_cat", _emojiCat); render(); }
 function setItemEmoji(on){ _emojiItem = on?"1":"0"; localStorage.setItem("ml_emoji_item", _emojiItem); render(); }
-/* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone). */
+/* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone).
+   v3.26: a quick look is a name for 1–4 across; it no longer touches item icons (they differed from the number buttons). */
 const QUICK_LOOKS = [
-  { id:"list",    label:"List",        cols:1, icons:false },
-  { id:"simple",  label:"Simple",      cols:2, icons:false },
-  { id:"comfy",   label:"Comfortable", cols:3, icons:true },
-  { id:"compact", label:"Compact",     cols:4, icons:true } ];
-function quickLookNow(){ const c=largeCols(), on=itemEmojiOn();   // which one the settings match now, or ""
-  const q=QUICK_LOOKS.find(q=>q.cols===c && q.icons===on);
+  { id:"list",    label:"List",        cols:1 },
+  { id:"simple",  label:"Simple",      cols:2 },
+  { id:"comfy",   label:"Comfortable", cols:3 },
+  { id:"compact", label:"Compact",     cols:4 } ];
+function quickLookNow(){ const c=largeCols();   // which one the settings match now, or ""
+  const q=QUICK_LOOKS.find(q=>q.cols===c);
   return (q && dispBase()==="large") ? q.id : ""; }
 function applyQuickLook(id){ const q=QUICK_LOOKS.find(x=>x.id===id); if(!q || quickLookNow()===id) return;
-  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays), emo:localStorage.getItem("ml_emoji_item") };
+  const was={ cols:localStorage.getItem("ml_largecols"), disp:JSON.stringify(displays) };
   const put=(k,v)=>{ try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
-  const set=(cols,emo,disp)=>{ put("ml_largecols",cols); put("ml_emoji_item",emo);
-    displays=disp; put("ml_displays", JSON.stringify(displays)); _emojiItem=emo; };
+  const set=(cols,disp)=>{ put("ml_largecols",cols);
+    displays=disp; put("ml_displays", JSON.stringify(displays)); };
   const d=Object.assign({}, displays); d[optMode()]="large";
-  set(String(q.cols), q.icons?"1":"0", d);
-  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, was.emo, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
+  set(String(q.cols), d);
+  toast=tf("Look: {x}", { x:t(q.label) }); toastAction={ label:"Undo", fn:()=>{ set(was.cols, JSON.parse(was.disp)); toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
   render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; toastAction=null; softRender(); }, 5000); }
 // Smart add (AI ✨) on/off — global; ON keeps the ✨ button by the add box, OFF hides it.
 let _smart = localStorage.getItem("ml_smart");

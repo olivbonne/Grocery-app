@@ -6,7 +6,7 @@
    - 3 across: every tile is square; the amount is one white pill "3 × 500g" in the top right corner; two marks that would
      reach the amount stack and push the content down (--t-band), one mark and a short amount do neither; the note sits
      right under the name; the sale tag has no hole;
-   - 2 across: tiles are 172:162; 4 across: square, and a tile short of room leaves its icon out;
+   - 2 across: tiles are 172:162 (SUPERSEDED by v3.26: 172:134); 4 across: square, and a tile short of room leaves its icon out;
    - Show all info: the zoomer has tileall, tiles are at least square, a row's tiles share one height, a long note is whole;
    - 1 across: 44px rows with the note beside the name; with Show all info at least 56px, the note under the name;
    - Variable width: no note and tiles narrower than the row; with Show all info the note shows, under the name;
@@ -86,8 +86,9 @@ const seed = ls => `(() => { if(localStorage.getItem("t_seeded")) return; localS
 
     /* 2 across */
     s = await open({ ml_largecols: "2" }); p = await probe(s.pg);
-    const bad2 = all(p).filter(x => Math.abs(x.t.h / x.t.w - .94) > .01);
-    ok('2 across: tiles are 172:162', all(p).length === 15 && bad2.length === 0, JSON.stringify(all(p).slice(0, 2).map(x => [x.t.w, x.t.h])));
+    /* SUPERSEDED by v3.26: 2 across compact is shorter, 172:134 (h/w .78); still protects one fixed size for every tile */
+    const bad2 = all(p).filter(x => Math.abs(x.t.h / x.t.w - .78) > .01);
+    ok('2 across: tiles are 172:134', all(p).length === 15 && bad2.length === 0, JSON.stringify(all(p).slice(0, 2).map(x => [x.t.w, x.t.h])));
     await s.ctx.close();
 
     /* 4 across */

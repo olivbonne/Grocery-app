@@ -85,7 +85,8 @@ const seed = (o) => { o=o||{}; return `(() => {
       st.labels.join()==='List,Simple,Comfortable,Compact' && !st.cut && st.inside && st.on===0, JSON.stringify(st));
     ok('the look page\'s button reads "Advanced look"', /^Advanced look/.test(st.look.trim()), st.look.slice(0,60));
     await shot('settings');
-    const want = { list:[1,false,null], simple:[2,false,null], comfy:[3,true,'big'], compact:[4,true,null] }; const got = {};   // SUPERSEDED by v3.24: Icon size is gone, so Compact no longer makes the icons small
+    /* SUPERSEDED by v3.26: a quick look no longer touches item icons — they stay as they were (on, the default) in all four; still protects across, notes, theme and radius */
+    const want = { list:[1,true,null], simple:[2,true,null], comfy:[3,true,'big'], compact:[4,true,null] }; const got = {};   // SUPERSEDED by v3.24: Icon size is gone, so Compact no longer makes the icons small
     for(const id of Object.keys(want)){
       await page.locator(`[data-opt-qlook="${id}"]`).click(); await page.waitForTimeout(400);
       const on = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-qlook].on')].map(b=>b.dataset.optQlook));
@@ -93,7 +94,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       got[id] = Object.assign(await lay(), { on }); await shot(id);
       await page.locator('#setNav').click(); await page.waitForTimeout(500); }
     const good = id => { const g=got[id], w=want[id]; return g.across===w[0] && (w[1] ? g.icons===5 : g.icons===0) && g.notes===2 && g.on.join()===id
-      && (w[2]==='s' ? g.keys.ico==='s' : w[2]==='big' ? g.keys.ico!=='s' : true) && g.keys.theme==='dark' && g.keys.rad==='17'; };
+      && (w[2]==='s' ? g.keys.ico==='s' : w[2]==='big' ? g.keys.ico!=='s' : true) && g.keys.theme==='dark' && g.keys.rad==='17' && g.keys.emo===null; };
     ok('List: 1 across, no icons, notes show; nothing else changed', good('list'), JSON.stringify(got.list));
     ok('Simple: 2 across, no icons, notes show', good('simple'), JSON.stringify(got.simple));
     ok('Comfortable: 3 across, icons (the size already chosen, XL — not small), notes show', good('comfy') && got.comfy.keys.ico==='xl', JSON.stringify(got.comfy));
@@ -106,7 +107,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#toast button').click(); await page.waitForTimeout(400);
     const k3 = await page.evaluate(()=>({ cols:localStorage.getItem('ml_largecols'), ico:localStorage.getItem('ml_icosize'), emo:localStorage.getItem('ml_emoji_item'), on:[...document.querySelectorAll('[data-opt-qlook].on')].map(b=>b.dataset.optQlook) }));
     /* SUPERSEDED by v3.24: the icon size is untouched (XL) — still protects that Undo puts back Compact exactly */
-    ok('…Undo puts back exactly what was there (Compact)', k3.cols==='4' && k3.ico==='xl' && k3.emo==='1' && k3.on.join()==='compact', JSON.stringify(k3));
+    /* SUPERSEDED by v3.26: item icons are never written by a quick look (ml_emoji_item stays unset) */
+    ok('…Undo puts back exactly what was there (Compact)', k3.cols==='4' && k3.ico==='xl' && k3.emo===null && k3.on.join()==='compact', JSON.stringify(k3));
     /* the ⋯ menu */
     await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(600);
     await page.locator('#shopMenu').first().click(); await page.waitForTimeout(500);
@@ -116,7 +118,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     await shot('menu');
     await page.locator('#shopMenuEl [data-sm-look="simple"]').click(); await page.waitForTimeout(600);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), on:[...document.querySelectorAll('#shopMenuEl [data-sm-look].on')].map(b=>b.dataset.smLook), cols:localStorage.getItem('ml_largecols'), emo:localStorage.getItem('ml_emoji_item') }));
-    ok('…tapping Simple there applies it (2 across, no icons), marks it, and the menu stays open', m1.open && m1.on.join()==='simple' && m1.cols==='2' && m1.emo==='0', JSON.stringify(m1));
+    /* SUPERSEDED by v3.26: Simple is 2 across only — item icons untouched */
+    ok('…tapping Simple there applies it (2 across, icons untouched), marks it, and the menu stays open', m1.open && m1.on.join()==='simple' && m1.cols==='2' && m1.emo===null, JSON.stringify(m1));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['"Advanced look"','"Quick look"','"Look: {x}"','"Comfortable"','"Compact"','"Simple"'].every(k=>fr.includes(k+':')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }

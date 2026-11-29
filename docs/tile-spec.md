@@ -7,8 +7,8 @@ The household settled these rules on drawings between 20 and 29 November 2026; t
 
 ## The rules, in order of priority
 
-1. **A fixed size.** 3 and 4 across: square. 2 across: 172 × 162 on a 390px phone (it fits everything, so it never
-   hides anything). The width is the row's width shared by the columns, so a wider phone has bigger tiles.
+1. **A fixed size.** 3 and 4 across: square. 2 across: 172 × 134 on a 390px phone (v3.26: the icon shrinks
+   to fit, name and note up to 2 lines; Show all info grows it to fit everything). The width is the row's width shared by the columns, so a wider phone has bigger tiles.
 2. **Name and note up to 2 lines each, in full** at 2 and 3 across. At 4 across a longer note ends in "…" until
    Show all info.
 3. **The biggest icon that fits**, up to 64 / 44 / 32px (2 / 3 / 4 across). It gives way first when the text needs the
@@ -24,7 +24,7 @@ The household settled these rules on drawings between 20 and 29 November 2026; t
 | Across | Compact | Show all info |
 |---|---|---|
 | 1 | one 44px line: icon, name, note (cut with "…"), marks, amount | name, then the note in full under it; at least 56px |
-| 2 | 172 × 162, everything at full size | the same — nothing was hidden |
+| 2 | 172 × 134; the icon shrinks to fit, name and note up to 2 lines | the tile grows to fit everything (at least 172 × 134) |
 | 3 | square; the icon shrinks to fit | the tile grows to its full icon and text; its row grows with it |
 | 4 | square; the icon shrinks or is left out; the note may be cut | the same as 3 |
 | Variable | one 40px line, as wide as it needs: icon, name, marks, amount — **no note** | name, then the note under it; at least 52px |
