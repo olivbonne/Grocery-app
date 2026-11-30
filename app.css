@@ -2618,6 +2618,10 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   /* rule 2: name up to 2 lines, note up to 2 lines */
   :where(.zoomer.gridmode .pills > .pill.tile > .pname) { flex:none; width:100%; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
   :where(.zoomer.gridmode .pills > .pill.tile > .pnote) { flex:none; width:100%; margin-top:1px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; text-align:inherit; }
+  /* rule 2b (v3.29): when the note's two lines would not fit under the band and the name (Text size 120%, a tall band), it
+     shows one line, or none — from tileFit, never cut halfway through a line */
+  :where(.zoomer.gridmode .pills > .pill.tile.tnote1 > .pnote) { -webkit-line-clamp:1; }
+  :where(.zoomer.gridmode .pills > .pill.tile.tnote0 > .pnote) { display:none; }
   /* rule 6: the amount in the top right corner, the marks in the top left; two or more marks stack when side by side
      they would reach the amount (.tstack, from tileFit) */
   :where(.zoomer.gridmode .pills > .pill.tile > .pill-meta) { position:absolute; top:var(--t-m); right:var(--t-m); left:auto; bottom:auto; }

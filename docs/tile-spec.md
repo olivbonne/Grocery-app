@@ -11,6 +11,9 @@ The household settled these rules on drawings between 20 and 29 November 2026; t
    to fit, name and note up to 2 lines; Show all info grows it to fit everything). The width is the row's width shared by the columns, so a wider phone has bigger tiles.
 2. **Name and note up to 2 lines each, in full** at 2 and 3 across. At 4 across a longer note ends in "…" until
    Show all info.
+   *v3.29:* when the text cannot fit — a larger Text size, a tall corner band — the note shows one line ("…"), or none,
+   rather than being cut at the tile's edge, and a single word wider than the tile is set smaller (down to 75%) rather
+   than broken in the middle. Decided by `tileFit()` from the text alone (`textW` holds Outfit's measured letter widths).
 3. **The biggest icon that fits**, up to 64 / 44 / 32px (2 / 3 / 4 across). It gives way first when the text needs the
    room; under 16px it is left out.
 4. **The amount in the top right corner**: one pill, "3 × 500g", "3" or "500g", in the category's colour.
