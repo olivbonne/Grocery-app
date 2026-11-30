@@ -352,3 +352,8 @@ the household asked for is not a lesson.*
     padding, which counted the page's sides twice: every tile read 9px narrower than it was, and the marks were pushed down
     on tiles with room to spare (found by the v3.24 suite, fixed there). *Guard:* `tileWidthNow()` reads the `.pills` row
     itself — the element the stylesheet's `100cqw` is — and the v3.24 suite checks a tile with room has no band.
+77. **A test that leans on the calendar fails on some days.** v299 put an old backup in slot w1 and expected to see it; the
+    app writes this week's backup to slot (ISO week mod 4), so in every week ≡ 1 it replaced the test's backup and the check
+    failed — one week in four, on a pull request that changed no app code (found 30 Nov 2026, week 49). *Guard:* a test
+    that seeds something the app may also write picks a place the app cannot pick today (v299 now computes the week), or
+    freezes the clock (cssdiff.js does); the start-up and name checks of the same PR were unaffected.

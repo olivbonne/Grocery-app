@@ -1,0 +1,12 @@
+{
+  "measured": {
+    "bytes": 1476858,
+    "ms": 1006,
+    "on": "2026-11-30"
+  },
+  "budget": {
+    "bytes": 1550701,
+    "ms": 3018
+  },
+  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails)"
+}

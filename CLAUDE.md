@@ -187,6 +187,15 @@ or what it read), `aisle.js` (v2.28, a photo of an aisle sign → its number and
   `js/app.js` first so it cannot go vacuous silently again, links every relative import to an export of its
   target, refuses an inline module or `<style>` back in `index.html`, and checks `api/*.js` too. (Until v2.18
   it extracted the inline module to the LAST `</script>` — the module holds one inside a template literal.)
+- **Names: `node .claude/tests/names.js` (v3.27)** — what the syntax gate cannot see and the phone would only report when a
+  button is tapped: a name no module declares, imports or gets from the browser (`browser-globals.json`, recorded from
+  Chromium; a real global missing from it goes in its short list with the reason), a write to an imported name, and an `A.x`
+  in a boot(A) module (look.js, lookpage.js…) that its `<NAME>_APP` object in app.js does not offer. It plants a canary first.
+  Run it with the syntax gate; CI runs it in "quick".
+- **Start-up: `node .claude/tests/perf.js <port>` (v3.27)** — the bytes of our own scripts and styles loaded before the first
+  tile (exact; budget = measured +5%) and the time to the first tile on a 4× slowed CPU (budget 3× measured, ≥ 3 s), in
+  `perf-budget.json`. Adding code that loads at start-up means raising the bytes budget in the same PR, on purpose, with the
+  reason (`--record` re-measures). CI runs it on shard 0.
 - **Per-version suites live in `.claude/tests/`** — one browser suite per version, plus
   `api-recipe.js`, `api-recipe-search.js`, `api-receipt.js`, `api-aisle.js`, `api-card.js`, `api-fridge.js` and `api-feedback.js`, which test the serverless functions directly with no
   network. See `.claude/tests/README.md` for how to run them and what a check has to prove. Never
