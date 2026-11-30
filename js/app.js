@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.29";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.29";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.29";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.29";
-import { compareStores, worthIt } from "./compare.js?v=3.29";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.29";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.29";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.29";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.29";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.29";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.29";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.29";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.29";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.29";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.29";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.29";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.29";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.29";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.29";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.29";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.29";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.29";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.29";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.29";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.29";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.29";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.30";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.30";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.30";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.30";
+import { compareStores, worthIt } from "./compare.js?v=3.30";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.30";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.30";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.30";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.30";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.30";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.30";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.30";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.30";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.30";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.30";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.30";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.30";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.30";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.30";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.30";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.30";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.30";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.30";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.30";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.30";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.30";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.29";
+const APP_VERSION = "v3.30";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -627,11 +627,6 @@ function predictPeriod(d){ d=d||new Date();
   const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const days=Math.floor(t.getTime()/DAY_MS);
   return "W"+Math.floor((days+3)/7);                                 // Monday-aligned week bucket
 }
-function predictStarted(d){ d=d||new Date();
-  if(predictCfg.freq==="monthly") return true;                       // any day in the month
-  const idx=(d.getDay()+6)%7, chosen=((predictCfg.day+6)%7);         // Mon=0..Sun=6
-  return idx>=chosen;                                                // on/after the chosen weekday, same week
-}
 function predictDue(){
   const now=Date.now(), out=[], period=predictPeriod();
   const dz=(predictSeen[period]&&predictSeen[period].dismissed)||[];
@@ -646,12 +641,6 @@ function predictDue(){
   out.sort((a,b)=>b.over-a.over);
   return out.slice(0,6);
 }
-function predictActive(){
-  if(!predictCfg.on || !predictStarted()) return null;
-  const period=predictPeriod();
-  if(predictSeen[period] && predictSeen[period].hidden) return null; // whole batch dismissed this period
-  const due=predictDue(); return due.length ? due : null;
-}
 function predictAdd(key){ const rec=purch[key]; if(!rec) return;   // v3.00: through putItem; v3.01: the same name in any category (rec.cat is the nine-set id)
   { const r=putItem({name:rec.name, qty:rec.qty, cat:rec.cat, weight:rec.weight, sub:rec.sub}, {anyNote:true}); if(r && r.added) playPlan(true); }
   save(); predictDismiss(key);
@@ -659,22 +648,6 @@ function predictAdd(key){ const rec=purch[key]; if(!rec) return;   // v3.00: thr
 function predictDismiss(key){ const period=predictPeriod();
   const s=predictSeen[period]||(predictSeen[period]={dismissed:[],hidden:false});
   if(!s.dismissed.includes(key)) s.dismissed.push(key); savePredictSeen(); renderKeepingAdd();
-}
-function predictHideAll(){ const period=predictPeriod();
-  const s=predictSeen[period]||(predictSeen[period]={dismissed:[],hidden:false}); s.hidden=true; savePredictSeen(); render();
-}
-function predictCardHTML(){
-  const due=predictActive(); if(!due) return "";
-  const chips=due.map(d=>`<div class="predchip">
-      <button class="predchip-add" data-pred-add="${esc(d.key)}"><span class="predchip-plus">+</span>${esc(cap(d.name))}<span class="predchip-cad">~${d.cadenceDays}d</span></button>
-      <button class="predchip-x" data-pred-rm="${esc(d.key)}" aria-label="Dismiss">×</button>
-    </div>`).join("");
-  return `<div class="predict">
-    <div class="predict-top"><span class="predict-ttl">${RESTOCK_SVG(15)} Time to restock?</span><button class="predict-why" data-pred-why>${predictWhyOpen?'Hide':'Why?'}</button></div>
-    ${predictWhyOpen?`<div class="predict-whytxt">Based on how often you've bought these before — estimated on your device, nothing leaves your phone. Adds only when you tap. Change the schedule or turn this off in <b>Settings › Predictions</b>.</div>`:""}
-    <div class="predict-list">${chips}</div>
-    <button class="predict-hide" data-pred-hide>Not now</button>
-  </div>`;
 }
 
 /* B5 de-duplication & merge — on-device (no AI). Clusters look-alike items by a
@@ -761,8 +734,6 @@ function catLabel(c){ if(!c) return ""; const l=c.label||"";
 function dateLoc(){ return langOf(appLang).locale; }   // v2.55 from LANGS (English: undefined, the phone's own)
 applyTheme();
 let shopMode = localStorage.getItem("ml_shop")==="1";   // v1.09 restore the shopper's lens on relaunch
-function setShop(on){ if(shopMode===on) return; shopMode=on; if(shopMode) aiResetTrip(); localStorage.setItem("ml_shop", shopMode?"1":"0"); collapse.ba = !shopMode && collapse.ba; }
-function toggleShop(){ setShop(!shopMode); render(); }
 /* v1.87: the "lists" mode key is retired with the page — settings stored under it are simply unused. */
 function optMode(){ return shopMode ? "shop" : "plan"; }
 let _prevPlanned=null, _prevChecked=null;
@@ -795,19 +766,6 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 function cartNumHTML(n){ return n>99 ? '<tspan x="64.67" y="42">99<tspan class="cartplus" dy="-12">+</tspan></tspan>' : String(n); }
 function cartBadgeHTML(iconHTML){
   return `<span class="cartwrap" id="cartWrap">${iconHTML.replace('</svg>', `<text class="cartnum" id="cartNum" x="57.24" y="42" text-anchor="middle">${cartNumHTML(cartCount())}</text></svg>`)}</span>`;
-}
-// A23 bottom-nav stats flanking the cart: "N to buy" (left) and "N in cart" (right)
-function navStatHTML(){
-  const planned = state.items.filter(i=>!i.checked).length;
-  const changed = _prevPlanned!==null && _prevPlanned!==planned;
-  _prevPlanned = planned;
-  return `<div class="navstat"><span class="navstat-n${changed?' justpop':''}">${planned}</span><span class="navstat-l">${t("to buy")}</span></div>`;
-}
-function navCartStatHTML(){
-  const inCart = state.items.filter(i=>i.checked).length;
-  const changed = _prevChecked!==null && _prevChecked!==inCart;
-  _prevChecked = inCart;
-  return `<div class="navstat navstat-cart"><span class="navstat-n${changed?' justpop':''}">${inCart}</span><span class="navstat-l">${t("in cart")}</span></div>`;
 }
 // A22 shared glyphs + bottom-nav builder (Lists left · "N left" | divider | Cart, grouped right)
 const CART_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/><path d="M2.5 3h2l2.2 12.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21.5 7H6"/></svg>';
@@ -1171,7 +1129,6 @@ let view="detail", listActOpen=false, listActCode=null, newListOpen=false, newLi
    landing this avoids. An absent key lands on the shop, which is where a first launch belongs. */
 (()=>{ try{ const lv=localStorage.getItem("ml_lastview3");
   if(lv==="0") view="plan"; else if(lv==="2") optOpen=true; else view="detail"; }catch(e){} })();
-function listCount(code){ try{ const s = (code===listCode) ? state : JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); return (s&&s.items)? s.items.filter(i=>!i.checked).length : 0; }catch(e){ return 0; } }
 function listStats(code){ try{ const s=(code===listCode)?state:JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); const items=(s&&s.items)||[]; const total=items.length, done=items.filter(i=>i.checked).length; return {total, done, pct: total?Math.round(done/total*100):0}; }catch(e){ return {total:0,done:0,pct:0}; } }
 function listURL(code){ let k=""; try{ k=localStorage.getItem("ml_jk_"+code)||""; }catch(e){}   // v2.44: the join key rides along when this phone knows it
   return location.origin + location.pathname + "?list=" + code + (k ? "&k=" + encodeURIComponent(k) : ""); }
@@ -1182,8 +1139,6 @@ function shareListCode(code){ const url=listURL(code); listActOpen=false;
   if(hasShare()){ share({title:"Market List", text:"Join our shared grocery list", url}).catch(()=>{}); render(); }
   else if(hasClipboard()){ copyText(url); showToast("Link copied"); }
   else { showToast("Copy from the address bar"); } }
-function copyListCode(code){ const url=listURL(code); listActOpen=false;
-  if(hasClipboard()){ copyText(url); showToast("Link copied"); } else { showToast("Copy from the address bar"); } }
 function duplicateListCode(code){
   let src; try{ src = (code===listCode) ? state : JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); }catch(e){ src=null; }
   listActOpen=false;
@@ -1354,8 +1309,6 @@ function noteSgSet(name, rec){ const nm=String(name||"").trim().toLowerCase(); i
 /* v2.89: the × of an unchosen suggestion hides it for this name — no re-render, so the field keeps focus */
 function noteSgHide(b, name){ const v=noteChipVal(b).toLowerCase(); const r=noteSgGet(name);
   if(v && !r.h.includes(v)) r.h.push(v); noteSgSet(name, r); b.remove(); }
-function noteToggle(note, chip){ const ps=noteParts(note), i=ps.findIndex(x=>x.toLowerCase()===chip.toLowerCase());
-  if(i>=0) ps.splice(i,1); else ps.push(chip); return ps.join(", ").slice(0,140); }
 /* the Note section, shared by both editors: attr names the data attributes each one wires.
    v2.68 (the household): the parts of the note that are suggestions show as SELECTED chips, always visible, under the field;
    the field holds only the rest (free text). The stored note = the selected parts, in order, then the free text. */
@@ -1456,8 +1409,6 @@ var occSheet = null;   // null | { mode:"save", name:"" } | { mode:"add" }. var:
 let draftMain="", draftCatText="", pendingSubFocus=null, quickEdit=null;
 
 const ALL_PICS = ["milk.png","cross.png","ramen.png","hammer.png"];
-function pictureChoices(catId){ const def = DEFAULT_CAT_IMG[catId] || ALL_PICS[0];
-  return [def, ...ALL_PICS.filter(p=>p!==def)]; }
 function ensureCats(){
   if(!Array.isArray(state.categories) || !state.categories.length){
     state.categories = (_freshList && _freshList===listCode ? CATS13 : DEFAULT_CATS).map(c=>({id:c.id,label:c.label,color:c.color,emoji:c.emoji,   // v2.33: a new list starts with the thirteen
@@ -1490,25 +1441,6 @@ function catIcon(cat, s){ s=s||16;
 const ICON_PRESETS = [
   {img:"milk.png"},{img:"cross.png"},{img:"ramen.png"},{img:"hammer.png"},
 ];
-function presetHTML(cur){
-  const imgs = ICON_PRESETS.map(p=>`<button class="iconopt ${cur===p.img?'sel':''}" data-icon="${p.img}"><img src="${esc(dispImg(p.img))}" alt=""/></button>`).join("");
-  return imgs;
-}
-function emojiGridHTML(cur, filter){
-  const f=(filter||"").toLowerCase().trim();
-  const list = f ? EMOJI_LIB.filter(x=>x.k.includes(f)||x.e===f) : EMOJI_LIB;
-  return list.map(x=>`<button class="iconopt ${cur===x.e?'sel':''}" data-emoji="${x.e}">${x.e}</button>`).join("");
-}
-function iconPickerHTML(){
-  const curImg = editing.img||""; const curEmoji = editing.img?"":(editing.emoji||"");
-  return `<div style="margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Icon</div>
-    <div class="icongrid" id="presetRow">${presetHTML(curImg)}
-      <button class="iconopt" id="uploadOpt" title="Upload">⬆️</button>
-    </div>
-    <input id="iconSearch" placeholder="Search emoji (milk, tool, wine…)" style="width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px" />
-    <div class="icongrid" id="emojiGrid">${emojiGridHTML(curEmoji,"")}</div>
-    <input id="iconFile" type="file" accept="image/*" style="display:none" />`;
-}
 /* an item's subcategory within its category: explicit item.sub if valid, else keyword guess for meat, else null */
 function effectiveSub(item, cat){
   if(!cat || !cat.subs || !cat.subs.length) return null;
@@ -3940,9 +3872,6 @@ function startMic(){
   try { recog.start(); listening=true; setMicUI(true); showToast("Listening… tap 🎤 again to stop"); }
   catch(e){ listening=false; setMicUI(false); showToast("Couldn't start voice input"); }
 }
-function stopMic(){ listening=false; if(recog){ try{ recog.stop(); }catch(e){} }
-  setMicUI(false); const m=micField(); if(m) m.value=m.value.replace(/,\s*$/,""); }
-function toggleMic(){ if(listening) stopMic(); else startMic(); }
 
 /* v2.57 item 6: the voice sheet, opened by the empty list's microphone. Recognition must start INSIDE the tap on iOS, so
    openVoice() and the sheet's own mic call voiceListen() synchronously from their click. Results update only the
@@ -4455,7 +4384,6 @@ function sortList(list){ return list.slice().sort((a,b)=>{
 function catIndexOf(catId){ const i=catList().findIndex(c=>c.id===catId); return i<0?999:i; }
 function subIndexOf(it){ const c=CAT(it.cat); if(!c||!c.subs||!c.subs.length) return 0; const s=effectiveSub(it,c); const i=c.subs.findIndex(x=>x.id===s); return i<0?c.subs.length:i; }
 function bySortKey(a,b){ const ca=catIndexOf(a.cat), cb=catIndexOf(b.cat); if(ca!==cb) return ca-cb; const sa=subIndexOf(a), sb=subIndexOf(b); if(sa!==sb) return sa-sb; return (a.name||"").localeCompare(b.name||""); }
-function subKey(it){ return it.cat + "|" + subIndexOf(it); }
 /* v1.60: "Full" tiles wrote the category colour as an INLINE style, and an inline declaration beats
    the custom properties the six tile pickers set — so on Full, every one of Selected/Unselected
    background, border and text silently did nothing. Accent and Empty were fine, which is why this
@@ -4589,13 +4517,6 @@ function pillHTML(i, cat){
 }
 function pillRow(items, cat){ return `<div class="pills">${items.map(i=>pillHTML(i,cat)).join("")}</div>`; }
 function pillsMixed(items){ return `<div class="pills">${items.map(i=>pillHTML(i, CAT(i.cat))).join("")}</div>`; }
-function qpanelHTML(i, cat){ const cur=i.weight||"";
-  const W=["","100g","200g","300g","400g","500g","600g","700g","800g","900g","1kg","2kg","3kg","4kg","5kg","10kg"];
-  return `<div class="qpanel" style="border-left:4px solid ${cat.color}">
-    <div class="qstep2"><button data-qm-minus="${i.id}" aria-label="Less">−</button><span>${i.qty||1}</span><button data-qm-plus="${i.id}" aria-label="More">+</button></div>
-    <div class="wrowq">${W.map(w=>`<button class="wchipq ${cur===w?'on':''}" data-qm-weight="${i.id}|${w}">${w?(w==="500g"||w==="1kg"?'★'+w:w):t('Unit')}</button>`).join("")}</div>
-    <button class="qm-edit" data-qm-edit="${i.id}" aria-label="Full edit">⋯</button>
-  </div>`; }
 
 function wireQuickPanel(){
   app.querySelectorAll("[data-qm-minus]").forEach(b=>b.onclick=()=>{ const it=state.items.find(i=>i.id===b.dataset.qmMinus); if(it){ it.qty=Math.max(1,(it.qty||1)-1); markDirty(it.id); save(); render(); } });
@@ -4623,7 +4544,7 @@ function calmHead(cat, done, total, collapsed, attr, entryOpen){
 }
 /* v1.15 combined page — the "planning" section, shown below the shopping list. Your regulars
    (previously-bought items not currently on the list) as dotted pills, grouped by category and
-   COLLAPSED by default; tap one to add it, long-press to edit. Reuses planOutlineChip + the
+   COLLAPSED by default; tap one to add it, long-press to edit. Reuses the
    .ba-restore wiring. v1.22: one collapsed "Regulars" header (collapse.regAll) reveals all groups. */
 /* v1.17 one row per regular — selected (on the list) shows a solid pill; not-selected shows a
    dotted pill. Tap toggles; long-press edits. Sorted A-Z. */
@@ -4994,16 +4915,6 @@ function finishSheet(){ const n=state.items.filter(i=>i.checked).length;
     <button class="optaction" id="finishSave" style="background:var(--btn);color:var(--btn-text);border-color:var(--btn)">${tf("Save {n} to Regulars &amp; finish",{ n })}</button>
     <button class="optaction" id="finishKeep">${t("Keep on list &amp; finish")}</button>
   </div></div>`; }
-/* v1.11 location-triggered prompt: replaces the always-on "At the store?" banner. Shows only
-   when GPS says you're at a saved store, dismissable for 2h. Reuses the existing geofence. */
-function atStorePrompt(){
-  if(!useLoc || shopMode) return "";
-  ensureLocCheck();
-  const id=locState.nearId; if(!id || !isRealStore(id)) return "";
-  const st=storeById(id); if(!st) return "";
-  try{ if(Date.now()-(+localStorage.getItem("ml_atstore_x")||0) < 2*3600000) return ""; }catch(e){}
-  return `<div class="shopbar" style="margin-top:8px"><span>${PIN_SVG(14)} ${tf("At {x}?",{ x:esc(st.name) })}</span><span style="display:flex;gap:8px"><button id="atstoreGo">${t("Start shopping")}</button><button id="atstoreX" aria-label="${t("Not now")}" style="padding:7px 11px">✕</button></span></div>`;
-}
 function dayKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 /* v1.97: ids are minted from the clock, and applying a week writes seven entries in the same
    millisecond. Without a counter they would all share an id, and removing one chip would remove
@@ -6034,149 +5945,6 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   wireSmartSheet();
   wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet();
   wireUserTiles();
-}
-/* LEGACY / UNREACHABLE: the pre-v1.15 plan page. Nothing calls this pair — the Plan TAB added in v1.82
-   is renderPlanTab()/wirePlanTab(), just above this. Left in place rather than deleted so this version is
-   only the new feature; it is dead weight and a candidate for removal on its own. */
-function renderPlanPage(){
-  const psm = (displayFor()==="cat" && sortModeFor()==="location") ? "cat" : sortModeFor();
-  let planBody;
-  if(psm==="cat" && displayFor()==="flat"){
-    const all = state.items.map(i=>({it:i})).sort((A,B)=>bySortKey(A.it,B.it));
-    const html = all.map(({it})=> planFilledPill(it,CAT(it.cat)) ).join("");
-    planBody = all.length ? `<section class="cat"><div class="pills">${html}</div></section>` : "";
-  } else if(displayFor()==="cat"){
-    const alpha = sortModeFor()==="alpha";                                   // A–Z sorts ALL items in each category by name (ignoring subcategory)
-    const byName = (a,b)=>(a.name||"").localeCompare(b.name||"");
-    planBody = catList().map(cat=>{
-      let inList = state.items.filter(i=>catShown(i.cat)===cat.id);
-      const total = inList.length;
-      if(!total && !cat.custom) return "";
-      const collapsed = (collapse.planCats||[]).includes(cat.id);
-      const catAdd = catEntry===cat.id ? `<div class="catadd">
-          <div class="inwrap"><textarea id="catInput" rows="1" placeholder="${esc(tf("Add to {x}", { x:catLabel(cat) }))}" style="border:2px solid ${cat.color}"></textarea><button class="clearbtn" id="catClear" aria-label="${t("Clear")}">×</button></div>
-          <button id="catAddBtn" style="background:${cat.color}">+</button></div>${catSuggest(cat)}` : "";
-      const merged = inList.map(i=>({it:i})).sort((A,B)=> alpha ? byName(A.it,B.it) : bySortKey(A.it,B.it));
-      const pills = merged.map(({it})=> planFilledPill(it,cat)).join("");
-      const chead = CALM_THEMES.has(theme)
-        ? calmHead(cat, inList.filter(i=>i.checked).length, inList.length, collapsed, "data-planc", catEntry===cat.id)
-        : `<div class="chead"><button class="lbl catheadchip" data-planc="${cat.id}" style="background:${cat.color};border:1.5px solid ${cat.color};color:#fff;width:100%"><span class="cemoji">${catIcon(cat,16)}</span><span class="cname" style="color:#fff">${esc(catLabel(cat))}</span><span class="cnum" style="color:#fff;opacity:.85">${inList.length}/${total}${collapsed?' ▸':''}</span></button>
-        <button class="plus" data-add="${cat.id}" style="${catEntry===cat.id?`background:${cat.color};color:#fff`:''}">${catEntry===cat.id?'×':'+'}</button></div>`;
-      return `<section class="cat">${chead}${catAdd}
-        ${collapsed?"":`<div class="pills" style="margin-top:6px">${pills}</div>`}</section>`;
-    }).join("");
-  } else if(psm==="auto"){
-    planBody = catList().map(cat=>{
-      const inList = state.items.filter(i=>catShown(i.cat)===cat.id);
-      const total = inList.length;
-      if(!total && !cat.custom) return "";
-      const collapsed = (collapse.planCats||[]).includes(cat.id);
-      const catAdd = catEntry===cat.id ? `<div class="catadd">
-          <div class="inwrap"><textarea id="catInput" rows="1" placeholder="${esc(tf("Add to {x}", { x:catLabel(cat) }))}" style="border:2px solid ${cat.color}"></textarea><button class="clearbtn" id="catClear" aria-label="${t("Clear")}">×</button></div>
-          <button id="catAddBtn" style="background:${cat.color}">+</button></div>${catSuggest(cat)}` : "";
-      const combined = inList.map(i=>({it:i})).sort((A,B)=>bySortKey(A.it,B.it));
-      const html = combined.map(({it})=> planFilledPill(it,CAT(it.cat)) ).join("");
-      const chead = CALM_THEMES.has(theme)
-        ? calmHead(cat, inList.filter(i=>i.checked).length, inList.length, collapsed, "data-planc", catEntry===cat.id)
-        : `<div class="chead"><button class="lbl catheadchip" data-planc="${cat.id}" style="background:${cat.color};border:1.5px solid ${cat.color};color:#fff;width:100%"><span class="cemoji">${catIcon(cat,16)}</span><span class="cname" style="color:#fff">${esc(catLabel(cat))}</span><span class="cnum" style="color:#fff;opacity:.85">${inList.length}/${total}${collapsed?' ▸':''}</span></button>
-        <button class="plus" data-add="${cat.id}" style="${catEntry===cat.id?`background:${cat.color};color:#fff`:''}">${catEntry===cat.id?'×':'+'}</button></div>`;
-      return `<section class="cat">${chead}${catAdd}
-        ${collapsed?"":`<div class="pills" style="margin-top:6px">${html}</div>`}</section>`;
-    }).join("");
-  } else if(psm==="location"){
-    ensureLocCheck(); const cmp=locActive()?byAisle:bySortKey;
-    const all = state.items.map(i=>({it:i})).sort((A,B)=>cmp(A.it,B.it));
-    const html = all.map(({it})=> planFilledPill(it,CAT(it.cat)) ).join("");
-    planBody = all.length ? `<section class="cat"><div class="pills">${html}</div></section>` : "";
-  } else {
-    let inList = state.items.slice().sort((a,b)=>a.name.localeCompare(b.name));
-    const filled = inList.map(i=>planFilledPill(i, CAT(i.cat))).join("");
-    planBody = filled ? `<section class="cat"><div class="pills">${filled}</div></section>` : "";
-  }
-  const hasAny = catList().some(c=> state.items.some(i=>catShown(i.cat)===c.id) || c.custom);
-  app.innerHTML = `<div class="wrap" role="main">
-    <div class="topfix" id="topfix">
-      <header>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="backbtn" id="planBack" aria-label="${t("Back to lists")}">‹</button>
-          <span class="title disp">${esc(state.name || (getLists().find(l=>l.code===listCode)||{}).name || "Choose")}<span class="dot">.</span></span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">${syncChip()}<button id="optBtnTop" class="iconbtn" aria-label="${t("Settings")}" title="${t("Settings")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
-      </header>
-      ${locChip()}
-      ${atStorePrompt()}
-    </div>
-    <div class="zoomwrap"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}" id="zoomer" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">
-      ${mergeCardHTML()}
-      ${hasAny ? planBody : `<div class="empty"><div class="empty-emoji">🛒</div><p class="empty-title">${t("Nothing planned yet")}</p><p class="empty-sub">${t("Tap <b>Add</b> below — pick from your Regulars in one tap or type anything new.")}</p></div>`}
-      <button id="addCatPlan" style="margin:4px 0 2px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:4px 0">+ ${t("New category")}</button>
-    </div></div>
-  </div>
-  ${planQBannerHTML()}
-  ${(quickEdit==null && !addOpen)?`<div class="addpill-wrap" id="addPillWrap"><button class="addpill" id="addPill">${SEARCH_SVG}<span>${t("Add items…")}</span></button></div>`:""}
-  ${bottomNav({planId:"planNavX",planActive:false,cartId:"cartNav",cartActive:false,setId:"setNav"})}${userTilesHTML()}  ${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
-  ${editing?editSheet():(_editFoldKey="")}
-  ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
-}
-function wirePlanPage(){
-  wireAddSheet();
-  app.querySelectorAll(".ba-restore").forEach(b=>{ const _p=b.dataset.restore.split("|"), cat=_p.pop(), name=_p.join("|"), note=b.dataset.regNote||"";
-    b.oncontextmenu=e=>e.preventDefault();
-    b.onpointerdown=pressStart; b.onpointerleave=pressCancel; b.onpointercancel=pressCancel;
-    b.onpointerup=()=>{ pressCancel();
-      if(longFired){ const en=regFind(name,cat,note); editing={kind:"ba", name, cat, qty:(en?en.qty||1:1), weight:(en?en.weight||"":""), sub:(en?en.sub||"":""), note:(en?en.note||"":note), where:(en?en.where||"":""), tags:regTags(en), origName:name, origCat:cat, origNote:(en?en.note||"":note)}; render(); }
-      else { restore(name,cat,note); } }; });
-  app.querySelectorAll(".plan-in").forEach(b=>{ const id=b.dataset.planRm;
-    b.oncontextmenu=e=>e.preventDefault();
-    b.onpointerdown=pressStart; b.onpointerleave=pressCancel; b.onpointercancel=pressCancel;
-    b.onpointerup=(e)=>{ pressCancel(); const it=state.items.find(i=>i.id===id); if(!it) return;
-      if(longFired){ quickEdit=null; editing={kind:"item", ...it}; render(); return; }
-      quickEdit = (quickEdit===id ? null : id); render(); }; });   // v1.11 tap = select (qty banner); removal lives in the banner
-  wireQuickPanel();
-  app.querySelectorAll("[data-planc]").forEach(b=>{ const id=b.dataset.planc;
-    b.oncontextmenu=e=>e.preventDefault();
-    b.onpointerdown=pressStart; b.onpointerleave=pressCancel; b.onpointercancel=pressCancel;
-    b.onpointerup=()=>{ pressCancel();
-      if(longFired){ const c=CAT(id); editing={kind:"cat", id, label:c.label, emoji:c.img?"":(c.emoji||""), img:c.img||"", color:c.color, iconManual:!!c.img}; render(); }
-      else { if(!collapse.planCats) collapse.planCats=[]; collapse.planCats = collapse.planCats.includes(id) ? collapse.planCats.filter(x=>x!==id) : [...collapse.planCats, id]; localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); } }; });
-  app.querySelectorAll("[data-add]").forEach(b=>{ const id=b.dataset.add;
-    b.onclick=()=>{ if(catEntry===id){ catEntry=null; } else { catEntry=id; draftCatText=""; } render(); const ci=app.querySelector("#catInput"); if(ci) ci.focus(); }; });
-  const pci=app.querySelector("#catInput"), pcab=app.querySelector("#catAddBtn"), pcc=app.querySelector("#catClear");
-  const pToggle=()=>{ if(pcc) pcc.classList.toggle("show", !!(pci&&pci.value.trim())); };
-  if(pci){ pci.value=draftCatText; pci.focus(); grow(pci); pToggle();
-    pci.oninput=()=>{ draftCatText=pci.value; grow(pci); pToggle(); refreshCatSuggest(); };
-    pci.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); addEntries(pci.value,catEntry); pci.value=""; draftCatText=""; grow(pci); pToggle(); pci.focus(); } }; }
-  if(pcc){ pcc.onpointerdown=e=>e.preventDefault(); pcc.onclick=()=>{ if(pci){ pci.value=""; draftCatText=""; grow(pci); pToggle(); pci.focus(); } }; }
-  /* v1.74 item 1: a suggestion adds straight into the category and leaves the box focused, so several
-     can be tapped in a row. pointerdown is cancelled for the same reason it is on #catAddBtn — a tap
-     that moves focus takes the keyboard with it. */
-  wireCatSuggest();
-  if(pcab){ pcab.onpointerdown=e=>e.preventDefault(); pcab.onclick=()=>{ const v=app.querySelector("#catInput").value; addEntries(v,catEntry); draftCatText=""; render(); const x=app.querySelector("#catInput"); if(x){ x.focus(); grow(x); } }; }
-  const acp=app.querySelector("#addCatPlan"); if(acp) acp.onclick=addCategory;
-  // B4 restock suggestions
-  app.querySelectorAll("[data-pred-add]").forEach(b=>b.onclick=()=>predictAdd(b.dataset.predAdd));
-  app.querySelectorAll("[data-pred-rm]").forEach(b=>b.onclick=()=>predictDismiss(b.dataset.predRm));
-  const pHide=app.querySelector("[data-pred-hide]"); if(pHide) pHide.onclick=predictHideAll;
-  const pWhy=app.querySelector("[data-pred-why]"); if(pWhy) pWhy.onclick=()=>{ predictWhyOpen=!predictWhyOpen; render(); };
-  // B5 merge duplicates
-  app.querySelectorAll("[data-merge-go]").forEach(b=>b.onclick=()=>mergeCluster(b.dataset.mergeGo));
-  app.querySelectorAll("[data-merge-x]").forEach(b=>b.onclick=()=>mergeDismiss(b.dataset.mergeX));
-  const mHide=app.querySelector("[data-merge-hide]"); if(mHide) mHide.onclick=mergeHideAll;
-  const ag=app.querySelector("#atstoreGo"); if(ag) ag.onclick=()=>gotoPage(1);
-  const ax=app.querySelector("#atstoreX"); if(ax) ax.onclick=()=>{ try{ localStorage.setItem("ml_atstore_x", String(Date.now())); }catch(e){} render(); };
-  const an=app.querySelector("#addNav"); if(an) an.onclick=openAdd;   // Add tab → add sheet
-  const apl=app.querySelector("#addPill"); if(apl) apl.onclick=openAdd;
-  const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>gotoPage(2);
-  const qbc=app.querySelector("#qbannerClose"); if(qbc) qbc.onclick=()=>{ quickEdit=null; render(); };
-  const qbr=app.querySelector("#qbannerRemove"); if(qbr) qbr.onclick=()=>{ const it=state.items.find(i=>i.id===quickEdit); const nm=it?cap(it.name):""; const id=quickEdit; quickEdit=null; planRemove(id); if(nm) showToast(nm+" moved to Regulars"); };
-  wireSmartSheet();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet();
-  const pbk=app.querySelector("#planBack"); if(pbk) pbk.onclick=()=>gotoPage(0);
-  const ot=app.querySelector("#optBtnTop"); if(ot) ot.onclick=()=>{ optOpen=true; render(); };
-  wireUserTiles();
-  wireOptions();
-  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
-  wireEditSheet();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
   const bk=app.querySelector("#setBack"); if(bk) bk.onclick=()=>gotoPage(settingsFrom);   // ‹ back slides to where we came from
@@ -7628,7 +7396,6 @@ function gotoPage(idx){ transitionTo(idx); }
 // v1.20 swipe-between-pages is disabled — navigation is via the bottom nav only (the transition
 // still animates, sliding in the logical direction based on the pages' relative positions).
 let _swipe=null, _drag=null;
-function _swipeBlocked(){ return true; }
 
 window.addEventListener("resize", syncZoomHeight);
 /* v2.10: the web font arriving changes every tile's height and the page's — measure again once it has */

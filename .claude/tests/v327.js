@@ -26,7 +26,9 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     const def = (s, n) => (s.match(new RegExp(`^function ${n}\\(`, 'gm')) || []).length;
     const moved = ['planAddSheet', 'planPickSheet', 'planWeekSheet', 'writePlan', 'planIngNorm', 'recipeScale', 'takeSharedRecipe'];
     ok('the Plan functions are defined once, in js/plan.js, and not in js/app.js', moved.every(n => def(plan, n) === 1 && def(app, n) === 0), JSON.stringify(moved.map(n => [n, def(app, n), def(plan, n)])));
-    ok('the page-level drawing stays in js/app.js (renderPlanTab, wirePlanTab, renderPlanPage, wirePlanPage)', ['renderPlanTab', 'wirePlanTab', 'renderPlanPage', 'wirePlanPage'].every(n => def(app, n) === 1 && def(plan, n) === 0), '');
+    /* SUPERSEDED by v3.30: renderPlanPage and wirePlanPage were the old Plan page, which nothing opened any more — v3.30
+       deleted them with the other unused functions. What this still protects: the Plan TAB's drawing stays in js/app.js. */
+    ok('the page-level drawing stays in js/app.js (renderPlanTab, wirePlanTab)', ['renderPlanTab', 'wirePlanTab'].every(n => def(app, n) === 1 && def(plan, n) === 0), '');
     ok('plan.js imports nothing; the app imports it versioned and the worker precaches it', !/^import\s*[{*"']/m.test(plan) && app.includes(`from "./plan.js?v=${ver}"`) && sw.includes(`"/js/plan.js?v=${ver}"`), ver);
     const lastImp = app.lastIndexOf('\nimport '), boot = app.indexOf('planBoot(PLAN_APP)'), firstOther = app.indexOf('lookBoot(LOOK_APP)');
     ok('planBoot runs right after the imports, before the look and every other start-up statement', boot > lastImp && boot < firstOther && app.split('planBoot(PLAN_APP)').length === 2, JSON.stringify([lastImp, boot, firstOther]));
