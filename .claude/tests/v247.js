@@ -134,7 +134,9 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     await shot('compare');
 
     /* ── sharing your own, and the paperwork ──────────────────────── */
-    const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
+    /* SUPERSEDED by v3.28: the receipt sheet (rcSave) moved to js/receiptui.js — the source read is the app and that module.
+       Still protects: your own prices are shared after a receipt is saved, only from an email account, only your own entry. */
+    const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8') + fs.readFileSync(path.join(ROOT,'js','receiptui.js'),'utf8');
     const rc = src.slice(src.indexOf('function rcSave('), src.indexOf('function rcSave(')+4000);
     ok('your own prices are shared after a receipt is saved, only from an email account, only your own entry', /sharedContribute\(/.test(rc) && /function sharedContribute/.test(src)
        && /isAnonymous/.test(src.slice(src.indexOf('function shareEmailAcct'), src.indexOf('function shareEmailAcct')+300)) && /by:\s*\{\s*\[/.test(src.slice(src.indexOf('function sharedContribute'), src.indexOf('function sharedContribute')+1500)), '');

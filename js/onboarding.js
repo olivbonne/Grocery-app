@@ -1,0 +1,61 @@
+/* Market List — the first-time questions (v3.28). Moved from js/app.js (its lines 34–81) by .claude/tools/lookmove.js, statement for
+   statement, in the same order. What it needs from the app comes through A — one object (ONBOARDING_APP) the app hands to
+   boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
+   A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
+   imported binding cannot be assigned. */
+let A = null;   // the app's side: set by boot() before anything here runs
+/* ==== gathered by .claude/tools/gather.js: 5 functions (moved here unchanged; declarations are hoisted) ==== */
+function onbGet(){ try{ const o=JSON.parse(localStorage.getItem("ml_onb")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
+function onbSet(fn){ try{ const o=onbGet(); fn(o); localStorage.setItem("ml_onb", JSON.stringify(o)); }catch(e){} }
+function onbVisit(id){ const d=A.dayKey(new Date()); onbSet(o=>{ o.visits=o.visits||{}; const a=(o.visits[id]||[]).filter(x=>x!==d); a.push(d); o.visits[id]=a.slice(-3); }); }
+function onbCard(id, title, body, btns){ return `<div class="installcard" id="${id}" role="note"><div class="ic-t">${title}</div>${body}<div class="ic-btns">${btns}</div></div>`; }
+function onbCardHTML(){
+  const onb=onbGet(), items=A.state.items||[];
+  if(A.shopMode && onb.fresh && !onb.shops && !A._onbLater.shops && (A._onbShopsOpen || (!(A.state.stores||[]).length && !Object.keys(A.state.storeMeta||{}).length))){
+    A._onbShopsOpen=true;
+    const chips=[...A.STORES.filter(s=>!A.storeOverride(s.id).removed).map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)]
+      .map(id=>`<button data-onb-store="${A.esc(id)}" class="storechip ${A.storeOverride(id).hidden?'':'on'}">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("");
+    return onbCard("onbShops", A.t("Where do you usually shop?"),
+      `<div class="ic-b">${A.t("Untick the ones you never use, or add yours. The list then walks the shop you're in.")}</div><div class="storegrid">${chips}</div>`+
+      `<div class="onbadd"><input id="onbShopName" placeholder="${A.t("Add another shop")}" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px;font-weight:600" /><button class="optaction" id="onbShopAdd">${A.t("Add")}</button></div>`+
+      (A.useLoc ? `<div class="ic-b">${A.t("Location is asked next, so the list knows which shop you're in.")}</div>` : ""),
+      `<button class="newlist" id="onbShopsDone">${A.t("Done")}</button><button class="optaction" id="onbShopsSkip">${A.t("Skip")}</button>`);
+  }
+  if(A.shopMode && A.isRealStore(A.storeSel) && !A.storeCoord(A.storeById(A.storeSel)) && items.some(i=>i.checked && i.checkedStore===A.storeSel)
+     && (onb.pin||{})[A.storeSel]!=="never" && !A._onbLater["pin:"+A.storeSel]){
+    return onbCard("onbPin", A.tf("Are you at {x}?", { x:A.esc(A.storeName(A.storeById(A.storeSel))||"") }),
+      `<div class="ic-b">${A.t("Pin it here and the list finds this shop by itself next time.")}</div>`,
+      `<button class="newlist" id="onbPinGo">${A.t("Pin it")}</button><button class="optaction" id="onbPinLater">${A.t("Not now")}</button><button class="optaction" id="onbPinNever">${A.t("Never for this shop")}</button>`);
+  }
+  const fresh3h=i=>i.checked && !i.checkedStore && (Date.now()-(i.checkedAt||0))<3*3600000;
+  if(A.shopMode && A.storeSel==="auto" && A.useLoc && onb.which!=="never" && !A._onbLater.which && items.some(fresh3h)) A.ensureLocCheck();   // nothing else looks while no tick has a shop
+  if(A.shopMode && A.storeSel==="auto" && A.useLoc && A.locState.checked && !A.locState.busy && !A.locState.err && !A.locState.nearId
+     && items.some(fresh3h) && onb.which!=="never" && !A._onbLater.which){
+    const vis=[...A.STORES.map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)].filter(id=>A.isRealStore(id) && !A.storeOverride(id).hidden && !A.storeOverride(id).removed && A.storeById(id));
+    if(vis.length) return onbCard("onbWhich", A.t("Which shop are you in?"),
+      `<div class="ic-b">${A.t("Tap it and the list will know this shop next time.")}</div><div class="storegrid">${vis.map(id=>`<button data-onb-here="${A.esc(id)}" class="storechip">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("")}</div>`,
+      `<button class="optaction" id="onbWhichLater">${A.t("Not now")}</button><button class="optaction" id="onbWhichNever">${A.t("Don't ask again")}</button>`);
+  }
+  const st=A.shopMode ? A.activeStore() : null;
+  if(st && A.isRealStore(st.id) && !(A.state.aislemap&&A.state.aislemap[st.id]&&(A.state.aislemap[st.id].aisles||[]).length) && !A.amOpen
+     && (onb.map||{})[st.id]!=="never" && !A._onbLater["map:"+st.id]){
+    const days=new Set((onb.visits||{})[st.id]||[]);
+    if(days.size>=2 && days.has(A.dayKey(new Date()))) return onbCard("onbMap", A.tf("Want the list in {x}'s aisle order?", { x:A.esc(A.storeName(st)||"") }),
+      `<div class="ic-b">${A.t("Walk it once and photograph the aisle signs — next time the list follows the shop.")}</div>`,
+      `<button class="newlist" id="onbMapGo" data-onb-map="${A.esc(st.id)}">${A.t("Start")}</button><button class="optaction" id="onbMapLater">${A.t("Later")}</button><button class="optaction" id="onbMapNever">${A.t("Never for this shop")}</button>`);
+  }
+  if(onb.fresh && !onb.tip && items.length>0 && !(A.state.buyAgain||[]).length){
+    return onbCard("onbTip", A.t("How it works"),
+      `<div class="ic-b">${A.t("Tick things off in the shop. When you're done, Save to Regulars — next time they're one tap away.")}</div>`,
+      `<button class="newlist" id="onbTipOk">${A.t("Got it")}</button>`);
+  }
+  return "";
+}
+/* ==== end of the gathered functions ==== */
+
+
+/* start-up: the initial values that read the phone or the app, and the loose statements, in their original order */
+export function boot(app){ A = app;
+}
+
+export { onbCardHTML, onbGet, onbSet, onbVisit };

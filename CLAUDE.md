@@ -19,7 +19,12 @@ and never overwrites an existing module. **v3.27: Plan & recipes is `js/plan.js`
 recipe, the plan's data helpers) gathered by `.claude/tools/gather.js` (top-level function declarations only: they are hoisted, so
 where they sit changes nothing) and moved by lookmove.js; `PLAN_APP` (66 names), booted right after the imports. (`pinAddSheet`, the + sheet's keyboard pin, matched "pinAdd" but is the Shop's — it stays in app.js, v237 reads it there.) The Plan tab's
 and page's drawing and wiring (`renderPlanTab`, `wirePlanTab`, `renderPlanPage`, `wirePlanPage`) stay in app.js: they draw the whole
-page, every sheet included. Not loaded on demand: Plan is ~4% of start-up and is drawn with the page, so it would add a wait for little. Firebase Firestore for
+page, every sheet included. Not loaded on demand: Plan is ~4% of start-up and is drawn with the page, so it would add a wait for little. **v3.28: five more features, the same way** — `js/cardsui.js` (the cards' screens),
+`js/receiptui.js` (reading a receipt), `js/smart.js` (Smart add), `js/homesheets.js` (what we spend, the fridge, occasions),
+`js/onboarding.js` (the first-time questions); 11–44 app names each. The seed functions and the helpers only they use are found
+with eslint-scope; each block's start is the gather marker, never a fixed line (a fixed 29 swept an import into a module once). **Settings
+stays in app.js on purpose:** optionsBody, wireOptions and their helpers reach ~305 app names — a module like that is the same tangle
+in a second file; it needs a redesign (each feature owning its settings rows), not a move. Firebase Firestore for
 live household sync, Vercel serves `main` as static files. Used as an iPhone home-screen app, portrait-only,
 max-width 480px.
 

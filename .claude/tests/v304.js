@@ -102,7 +102,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     const after = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cards')||'[]').map(c=>c.id).join());
     ok('with twenty cards the grid shows twenty, and adding a 21st is refused with "Up to 20 cards" — the twenty are untouched',
       g===20 && /Up to 20 cards/.test(msg+said) && after===many.map(c=>c.id).join(), JSON.stringify({ g, msg, said, n:after.split(',').length }));
-    ok('the Save handler refuses a new card when there is no room (not a trim)', /if\(i<0 && !cardRoom\(a\)\)/.test(src));
+    /* SUPERSEDED by v3.28: the cards' screens moved to js/cardsui.js, where cards.js's cardRoom is reached as A.cardRoom — the
+       handler is looked for in both files. Still protects: Save refuses a new card when there is no room, rather than trimming. */
+    const cuiSrc = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'cardsui.js'), 'utf8');
+    ok('the Save handler refuses a new card when there is no room (not a trim)', /if\(i<0 && !(A\.)?cardRoom\(a\)\)/.test(src + cuiSrc));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();
