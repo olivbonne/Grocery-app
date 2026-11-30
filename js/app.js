@@ -6,27 +6,52 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.27";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.27";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.27";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.27";
-import { compareStores, worthIt } from "./compare.js?v=3.27";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.27";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.27";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.27";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.27";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.27";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.27";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.27";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.27";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.27";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.27";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.27";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.27";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.27";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.27";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.27";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.27";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.28";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=3.28";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.28";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.28";
+import { compareStores, worthIt } from "./compare.js?v=3.28";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.28";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.28";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.28";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.28";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.28";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.28";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText } from "./parse.js?v=3.28";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.28";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.28";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.28";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.28";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.28";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.28";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.28";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.28";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.28";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.28";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.28";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.28";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.28";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.28";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+/* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
+onboardingBoot(ONBOARDING_APP);
+/* three At home sheets (v3.28): what we spend, what's in the fridge, occasions lives in js/homesheets.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const HOMESHEETS_APP = { get BIN_SVG(){ return BIN_SVG; }, get CAT(){ return CAT; }, get FRIDGE_SVG(){ return FRIDGE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fridge(){ return fridge; }, set fridge(v){ fridge = v; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get occSheet(){ return occSheet; }, set occSheet(v){ occSheet = v; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get putItem(){ return putItem; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; } };
+homesheetsBoot(HOMESHEETS_APP);
+/* Smart add (v3.28): the sheet that turns a sentence or a recipe into items lives in js/smart.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const SMART_APP = { get CAT(){ return CAT; }, get WEIGHTS(){ return WEIGHTS; }, get app(){ return app; }, get cap(){ return cap; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get draftMain(){ return draftMain; }, set draftMain(v){ draftMain = v; }, get edShowEnd(){ return edShowEnd; }, get esc(){ return esc; }, get ingSort(){ return ingSort; }, get itemTwin(){ return itemTwin; }, get knownEntry(){ return knownEntry; }, get makeCategory(){ return makeCategory; }, get markDirty(){ return markDirty; }, get putItem(){ return putItem; }, get recipeScale(){ return recipeScale; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get setIngSort(){ return setIngSort; }, get showAmt(){ return showAmt; }, get showUndo(){ return showUndo; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartFromPhoto(){ return smartFromPhoto; }, set smartFromPhoto(v){ smartFromPhoto = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartStep(){ return smartStep; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get snapState(){ return snapState; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get wCounters(){ return wCounters; }, get wStep(){ return wStep; } };
+smartBoot(SMART_APP);
+/* reading a receipt (v3.28): the receipt sheet and its steps lives in js/receiptui.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const RECEIPTUI_APP = { get CAMERA_SVG(){ return CAMERA_SVG; }, get CHAINS(){ return CHAINS; }, get SPEND_MAX(){ return SPEND_MAX; }, get _auth(){ return _auth; }, get app(){ return app; }, get chainOfStore(){ return chainOfStore; }, get db(){ return db; }, get discountSeen(){ return discountSeen; }, get esc(){ return esc; }, get markDirty(){ return markDirty; }, get me(){ return me; }, get memb(){ return memb; }, get membMark(){ return membMark; }, get monthName(){ return monthName; }, get noteKey(){ return noteKey; }, get priceAmt(){ return priceAmt; }, get priceKey(){ return priceKey; }, get priceMoney(){ return priceMoney; }, get priceRecord(){ return priceRecord; }, get put(){ return put; }, get rcMatchItem(){ return rcMatchItem; }, get rcSavedStores(){ return rcSavedStores; }, get rcpt(){ return rcpt; }, set rcpt(v){ rcpt = v; }, get rcptNudgeClear(){ return rcptNudgeClear; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get shareChain(){ return shareChain; }, get shareEmailAcct(){ return shareEmailAcct; }, get sharePxOn(){ return sharePxOn; }, get sharedKey(){ return sharedKey; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get spendEntry(){ return spendEntry; }, get spendLog(){ return spendLog; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; } };
+receiptuiBoot(RECEIPTUI_APP);
+/* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one lives in js/cardsui.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
+   and the point of start-up where its code used to run */
+const CARDSUI_APP = { get CAMERA_SVG(){ return CAMERA_SVG; }, get CARD_MAX(){ return CARD_MAX; }, get NEXT_SVG(){ return NEXT_SVG; }, get PENCIL_SVG(){ return PENCIL_SVG; }, get PREV_SVG(){ return PREV_SVG; }, get _cardPh(){ return _cardPh; }, get _cardPhOk(){ return _cardPhOk; }, get _cardPhReady(){ return _cardPhReady; }, get activeStore(){ return activeStore; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get barcodeSupported(){ return barcodeSupported; }, get cardBrand(){ return cardBrand; }, get cardChain(){ return cardChain; }, get cardChainOf(){ return cardChainOf; }, get cardDbDo(){ return cardDbDo; }, get cardEdit(){ return cardEdit; }, set cardEdit(v){ cardEdit = v; }, get cardHere(){ return cardHere; }, get cardMove(){ return cardMove; }, get cardNumFmt(){ return cardNumFmt; }, get cardPhStore(){ return cardPhStore; }, get cardRead(){ return cardRead; }, set cardRead(v){ cardRead = v; }, get cardRoom(){ return cardRoom; }, get cardShow(){ return cardShow; }, set cardShow(v){ cardShow = v; }, get cardsParse(){ return cardsParse; }, get chainOfStore(){ return chainOfStore; }, get code128SVG(){ return code128SVG; }, get detectBarcodes(){ return detectBarcodes; }, get esc(){ return esc; }, get longFired(){ return longFired; }, get noCardGet(){ return noCardGet; }, get pickFile(){ return pickFile; }, get planShrinkImage(){ return planShrinkImage; }, get pressCancel(){ return pressCancel; }, get pressStart(){ return pressStart; }, get rcSavedStores(){ return rcSavedStores; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showToast(){ return showToast; }, get t(){ return t; }, get tf(){ return tf; }, get tileDragEnd(){ return tileDragEnd; }, get tileDragMove(){ return tileDragMove; }, get tileDragStart(){ return tileDragStart; } };
+cardsuiBoot(CARDSUI_APP);
 /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers lives in js/plan.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const PLAN_APP = { get BROOM_SVG(){ return BROOM_SVG; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planMenu(){ return planMenu; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
@@ -36,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.27";
+const APP_VERSION = "v3.28";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -355,52 +380,6 @@ function autoFinishAt(nearId){
    not a purchase, nothing else is learned from it. */
 var _onbLater = {};        // session-only "Not now": "shops", "which", "pin:"+id, "map:"+id
 var _onbShopsOpen = false; // the shops card stays up once shown, though touching a chip fills storeMeta
-function onbGet(){ try{ const o=JSON.parse(localStorage.getItem("ml_onb")||"{}"); return (o && typeof o==="object") ? o : {}; }catch(e){ return {}; } }
-function onbSet(fn){ try{ const o=onbGet(); fn(o); localStorage.setItem("ml_onb", JSON.stringify(o)); }catch(e){} }
-function onbVisit(id){ const d=dayKey(new Date()); onbSet(o=>{ o.visits=o.visits||{}; const a=(o.visits[id]||[]).filter(x=>x!==d); a.push(d); o.visits[id]=a.slice(-3); }); }
-function onbCard(id, title, body, btns){ return `<div class="installcard" id="${id}" role="note"><div class="ic-t">${title}</div>${body}<div class="ic-btns">${btns}</div></div>`; }
-function onbCardHTML(){
-  const onb=onbGet(), items=state.items||[];
-  if(shopMode && onb.fresh && !onb.shops && !_onbLater.shops && (_onbShopsOpen || (!(state.stores||[]).length && !Object.keys(state.storeMeta||{}).length))){
-    _onbShopsOpen=true;
-    const chips=[...STORES.filter(s=>!storeOverride(s.id).removed).map(s=>s.id), ...(state.stores||[]).map(s=>s.id)]
-      .map(id=>`<button data-onb-store="${esc(id)}" class="storechip ${storeOverride(id).hidden?'':'on'}">${esc(storeName(storeById(id))||"")}</button>`).join("");
-    return onbCard("onbShops", t("Where do you usually shop?"),
-      `<div class="ic-b">${t("Untick the ones you never use, or add yours. The list then walks the shop you're in.")}</div><div class="storegrid">${chips}</div>`+
-      `<div class="onbadd"><input id="onbShopName" placeholder="${t("Add another shop")}" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px;font-weight:600" /><button class="optaction" id="onbShopAdd">${t("Add")}</button></div>`+
-      (useLoc ? `<div class="ic-b">${t("Location is asked next, so the list knows which shop you're in.")}</div>` : ""),
-      `<button class="newlist" id="onbShopsDone">${t("Done")}</button><button class="optaction" id="onbShopsSkip">${t("Skip")}</button>`);
-  }
-  if(shopMode && isRealStore(storeSel) && !storeCoord(storeById(storeSel)) && items.some(i=>i.checked && i.checkedStore===storeSel)
-     && (onb.pin||{})[storeSel]!=="never" && !_onbLater["pin:"+storeSel]){
-    return onbCard("onbPin", tf("Are you at {x}?", { x:esc(storeName(storeById(storeSel))||"") }),
-      `<div class="ic-b">${t("Pin it here and the list finds this shop by itself next time.")}</div>`,
-      `<button class="newlist" id="onbPinGo">${t("Pin it")}</button><button class="optaction" id="onbPinLater">${t("Not now")}</button><button class="optaction" id="onbPinNever">${t("Never for this shop")}</button>`);
-  }
-  const fresh3h=i=>i.checked && !i.checkedStore && (Date.now()-(i.checkedAt||0))<3*3600000;
-  if(shopMode && storeSel==="auto" && useLoc && onb.which!=="never" && !_onbLater.which && items.some(fresh3h)) ensureLocCheck();   // nothing else looks while no tick has a shop
-  if(shopMode && storeSel==="auto" && useLoc && locState.checked && !locState.busy && !locState.err && !locState.nearId
-     && items.some(fresh3h) && onb.which!=="never" && !_onbLater.which){
-    const vis=[...STORES.map(s=>s.id), ...(state.stores||[]).map(s=>s.id)].filter(id=>isRealStore(id) && !storeOverride(id).hidden && !storeOverride(id).removed && storeById(id));
-    if(vis.length) return onbCard("onbWhich", t("Which shop are you in?"),
-      `<div class="ic-b">${t("Tap it and the list will know this shop next time.")}</div><div class="storegrid">${vis.map(id=>`<button data-onb-here="${esc(id)}" class="storechip">${esc(storeName(storeById(id))||"")}</button>`).join("")}</div>`,
-      `<button class="optaction" id="onbWhichLater">${t("Not now")}</button><button class="optaction" id="onbWhichNever">${t("Don't ask again")}</button>`);
-  }
-  const st=shopMode ? activeStore() : null;
-  if(st && isRealStore(st.id) && !(state.aislemap&&state.aislemap[st.id]&&(state.aislemap[st.id].aisles||[]).length) && !amOpen
-     && (onb.map||{})[st.id]!=="never" && !_onbLater["map:"+st.id]){
-    const days=new Set((onb.visits||{})[st.id]||[]);
-    if(days.size>=2 && days.has(dayKey(new Date()))) return onbCard("onbMap", tf("Want the list in {x}'s aisle order?", { x:esc(storeName(st)||"") }),
-      `<div class="ic-b">${t("Walk it once and photograph the aisle signs — next time the list follows the shop.")}</div>`,
-      `<button class="newlist" id="onbMapGo" data-onb-map="${esc(st.id)}">${t("Start")}</button><button class="optaction" id="onbMapLater">${t("Later")}</button><button class="optaction" id="onbMapNever">${t("Never for this shop")}</button>`);
-  }
-  if(onb.fresh && !onb.tip && items.length>0 && !(state.buyAgain||[]).length){
-    return onbCard("onbTip", t("How it works"),
-      `<div class="ic-b">${t("Tick things off in the shop. When you're done, Save to Regulars — next time they're one tap away.")}</div>`,
-      `<button class="newlist" id="onbTipOk">${t("Got it")}</button>`);
-  }
-  return "";
-}
 function onbWire(){
   const q=s=>app.querySelector(s), on=(s,f)=>{ const b=q(s); if(b) b.onclick=f; };
   app.querySelectorAll("[data-onb-store]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbStore; state.storeMeta=state.storeMeta||{};
@@ -1474,40 +1453,6 @@ function shoppingHTML(){ const s=state.shopping||{}, now=Date.now();
 /* v2.23 R21 lists for occasions. What is still to buy, saved under a name, dropped into the list another time — an item
    already on the list gets the larger quantity instead of a second tile. */
 var occSheet = null;   // null | { mode:"save", name:"" } | { mode:"add" }. var: render() reads it at boot
-function occSave(name){ const nm=String(name||"").trim().slice(0,40); if(!nm) return;
-  const items=state.items.filter(i=>!i.checked).slice(0,150).map(i=>({ name:i.name, cat:i.cat, qty:i.qty||1, weight:i.weight||"", note:i.note||"", where:i.where||"" }));
-  if(!items.length){ showToast("Nothing to save — the list is empty"); return; }
-  const t=(Array.isArray(state.templates)?state.templates:[]).filter(x=>String(x.name||"").toLowerCase()!==nm.toLowerCase());
-  t.unshift({ id:uid(), name:nm, at:Date.now(), items }); state.templates=t.slice(0,30);
-  occSheet=null; save(); render(); showToast(tf("Saved “{x}”", { x:nm }) + " · " + (items.length===1 ? tf("{n} item", { n:1 }) : tf("{n} items", { n:items.length }))); }
-function occAdd(id){ const t=(state.templates||[]).find(x=>x.id===id); if(!t) return; let n=0; const prev=snapState();   // a whole occasion at once, so it can be undone
-  for(const x of t.items){ const r=putItem({...x}, {qty:"max", quiet:true}); if(r && r.added) n++; }   // v3.00: the add flow, "max"
-  occSheet=null; save(); render(); showUndo(prev, tf("Added {n} from “{x}”", { n, x:t.name }) + (n<t.items.length ? " · " + tf("{n} already on the list", { n:t.items.length-n }) : "")); }
-function occDelete(id){ const prev=snapState(); const t=(state.templates||[]).find(x=>x.id===id); if(!t) return;
-  state.templates=(state.templates||[]).filter(x=>x.id!==id); save(); render(); showUndo(prev, tf("“{x}” deleted", { x:t.name })); }   // the toast is escaped where it is drawn
-function occSheetHTML(){ const o=occSheet; if(!o) return ""; const ts=Array.isArray(state.templates)?state.templates:[];
-  const body = o.mode==="save"
-    ? `<div class="hint" style="text-align:left;margin:0 0 10px">${(n=>n===1?tf("What is still to buy ({n} item), saved under a name — a BBQ, camping, Christmas — to drop into the list another time.",{ n }):tf("What is still to buy ({n} items), saved under a name — a BBQ, camping, Christmas — to drop into the list another time.",{ n }))(state.items.filter(i=>!i.checked).length)}</div>
-       <input id="occName" value="${esc(o.name||"")}" maxlength="40" placeholder="${t("Name it — “BBQ”")}" aria-label="${t("Occasion name")}" style="width:100%;box-sizing:border-box;height:46px;padding:0 12px;border-radius:12px;border:none;outline:none;background:var(--chip);color:var(--text);font-size:16px" />
-       <div class="ppedbtns"><button class="newlist" id="occSaveGo">${t("Save")}</button><button class="optaction" id="occClose" style="margin-top:0">${t("Cancel")}</button></div>`
-    : `<div class="hint" style="text-align:left;margin:0 0 10px">${t("An occasion is a set of things you buy together — a BBQ, camping, Christmas. Save one from the list once; next time, Add puts all of it back on the list in one tap.")}</div>` + (ts.length ? `<div class="occrows">${ts.map(o=>`<div class="occrow"><span class="occ-n">${esc(o.name)}<span class="occ-s">${o.items.length===1 ? t("1 item") : tf("{n} items", { n:o.items.length })}</span></span>
-         <button class="storechip" data-occadd="${esc(o.id)}">${t("Add")}</button><button class="storechip" data-occdel="${esc(o.id)}" aria-label="${esc(tf("Delete {name}", { name:o.name }))}">${BIN_SVG(14)}</button></div>`).join("")}</div>`
-       : `<div class="hint" style="text-align:left;margin:0">${t("None saved yet.")}</div>`)
-      + `<button class="optaction" id="occToSave">${SAVE_SVG(16)} ${t("Save what's on the list now as an occasion")}</button>
-         <div style="display:flex;gap:8px;margin-top:12px"><button class="optaction" id="occClose" style="margin-top:0">${t("Close")}</button></div>`;
-  return `<div class="sheet-bg kbpin" id="occBg"><div class="sheet" id="occSheet" role="dialog" aria-labelledby="occTitle">
-    <div class="disp" id="occTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${o.mode==="save"?t("Save as an occasion"):t("Add an occasion")}</div>${body}</div></div>`; }
-function wireOcc(){
-  const sv=app.querySelector("#optOccSave"); if(sv) sv.onclick=()=>{ occSheet={mode:"save", name:""}; render(); };
-  const ad=app.querySelector("#optOccAdd"); if(ad) ad.onclick=()=>{ occSheet={mode:"add"}; render(); };
-  const nm=app.querySelector("#occName"); if(nm){ nm.oninput=e=>{ if(occSheet) occSheet.name=e.target.value; }; nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); occSave(nm.value); } }; }
-  const go=app.querySelector("#occSaveGo"); if(go) go.onclick=()=>occSave((app.querySelector("#occName")||{}).value);
-  app.querySelectorAll("[data-occadd]").forEach(b=>b.onclick=()=>occAdd(b.dataset.occadd));
-  app.querySelectorAll("[data-occdel]").forEach(b=>b.onclick=()=>occDelete(b.dataset.occdel));
-  const ts2=app.querySelector("#occToSave"); if(ts2) ts2.onclick=()=>{ occSheet={mode:"save", name:""}; renderOnly("occSheet", occSheetHTML, wireOcc); };   // v3.15 (H4): the sheet changes mode in place   // v2.32
-  const c=app.querySelector("#occClose"); if(c) c.onclick=()=>{ occSheet=null; render(); };
-  const bg=app.querySelector("#occBg"); if(bg) bg.onclick=e=>{ if(e.target===bg){ occSheet=null; render(); } };
-}
 let draftMain="", draftCatText="", pendingSubFocus=null, quickEdit=null;
 
 const ALL_PICS = ["milk.png","cross.png","ramen.png","hammer.png"];
@@ -4437,10 +4382,7 @@ function renderOnly(id, draw, wire){ const el=document.getElementById(id); if(!e
   const still=sheetsBefore(); const box=document.createElement("div"); box.innerHTML=draw();
   const n=box.querySelector("#"+id); if(!n){ render(); return; }
   try{ patchKeepFocus(el, n); wire(); } finally { sheetsAfter(still); } }
-function renderSmart(){ renderOnly("smartSheetEl", smartSheet, wireSmartSheet); }
-function renderCardEdit(){ renderOnly("ceSheet", cardEditHTML, wireCards); }
 function renderTen(){ renderOnly("tenSheet", tenSheetHTML, wireTenSheet); }   // v3.15 (H4): the 10% shop
-function renderRcpt(){ renderOnly("rcSheet", rcptSheet, wireRcptSheet); }
 function sheetsBefore(){ const o = {};
   document.querySelectorAll(".sheet[id]").forEach(s => { o[s.id] = { top:s.scrollTop }; });
   return o; }
@@ -5290,73 +5232,6 @@ function fridgeRead(file){
         : (e && e.name==="AbortError") ? "That took too long. Try again, or with a closer photo."
         : "Couldn't read that photo." }; render(); } })
     .finally(()=>clearTimeout(timer)); }
-function fridgeSheet(){
-  const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${FRIDGE_SVG(18)} ${t("In the photo")}</div>`;
-  if(fridge.busy) return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">${head}
-    <div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(t(fridge.step||"Looking at the photo…"))}</div>
-    <div class="rcnote" style="text-align:center">${t("This usually takes 5–20 seconds.")}</div></div></div>`;
-  if(fridge.err || !fridge.rows) return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">${head}
-    <div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${esc(t(fridge.err||"Couldn't read that photo."))}</div>
-    ${fridge.why ? `<div class="hint" style="text-align:left;margin:-8px 2px 12px">${t("Reason:")} ${esc(fridge.why)}</div>` : ""}
-    <button class="optaction" id="frOk">${t("OK")}</button></div></div>`;
-  const n=fridge.rows.filter(R=>R.on).length;
-  const none=!fridge.rows.length && !fridge.also.length;
-  return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">
-  ${head}
-  ${none ? `<div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${t("Nothing recognised. Try a closer photo, in good light.")}</div>` : ""}
-  ${fridge.rows.length ? `<p class="palabel">${t("On your list — you have these")}</p>
-  <div class="rclines">${fridge.rows.map((R,i)=>`<div class="rcrow${R.on?"":" off"}">
-     <button class="smartcheck ${R.on?"on":""}" data-frkeep="${i}" role="checkbox" aria-checked="${R.on?"true":"false"}" aria-label="${esc(R.name)}">✓</button>
-     <div class="rcmid"><b>${esc(R.name)}</b>${R.note?` · ${esc(R.note)}`:""}<span class="rcraw">${esc(R.seen)}</span></div></div>`).join("")}</div>` : ""}
-  ${fridge.also.length ? `<p class="palabel">${t("Also seen")}</p>
-  <div class="frseen" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${fridge.also.map(a=>`<span class="basub" style="margin-left:0;font-size:12px">${esc(a)}</span>`).join("")}</div>` : ""}
-  <div class="ppedbtns"><button class="optaction" id="frClose">${t("Close")}</button><button class="newlist" id="frTake" ${n?"":"disabled"}>${tf("Take {n} off the list", { n })}</button></div>
-</div></div>`; }
-function fridgeTake(){ if(!fridge || !fridge.rows) return;
-  const ids=new Set(fridge.rows.filter(R=>R.on).map(R=>R.id)); let n=0;
-  /* a removal like an item's Delete: off the list only — no sweep, no Regular, no purchase recorded */
-  (state.items||[]).forEach(i=>{ if(ids.has(i.id) && !i.checked){ histLog("rm", i.name); n++; } });
-  state.items=(state.items||[]).filter(i=>!(ids.has(i.id) && !i.checked));
-  fridge=null; if(n) save(); render();
-  if(n) showToast(tf("Took {n} off the list — you have them", { n })); }
-function wireFridge(){
-  const close=()=>{ fridge=null; render(); };
-  const bg=app.querySelector("#frBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); };
-  ["#frOk","#frClose"].forEach(id=>{ const b=app.querySelector(id); if(b) b.onclick=close; });
-  const tk=app.querySelector("#frTake"); if(tk) tk.onclick=fridgeTake;
-  app.querySelectorAll("[data-frkeep]").forEach(b=>{ b.onclick=()=>{ const R=fridge && fridge.rows && fridge.rows[+b.dataset.frkeep]; if(R){ R.on=!R.on; render(); } }; }); }
-/* v2.72: a line's unit price — per kilo / litre from its weight (the printed one preferred when it agrees), else the
-   reader's printed one, else per item: price / qty. */
-function rcUnit(L){ const pr=+L.price||0, w=priceAmt(L.weight), rp=String(L.per||""), ru=+L.unit||0;
-  if(w){ if(ru>0 && rp===w.per) return { u:Math.round(ru*100)/100, per:rp }; return { u:Math.round(pr/w.amt*100)/100, per:w.per }; }
-  if(ru>0 && (rp==="kg"||rp==="l"||rp==="each")) return { u:Math.round(ru*100)/100, per:rp };
-  return { u:Math.round(pr/Math.max(1, +L.qty||1)*100)/100, per:"each" }; }
-function rcUnitTxt(L){ const x=rcUnit(L); return x.per==="each" ? tf("{x} each", { x:priceMoney(x.u) }) : priceMoney(x.u)+(x.per==="kg"?"/kg":"/L"); }
-function rcSave(){ if(!rcpt || !rcpt.lines) return;
-  const prev=snapState();   // v3.17: undoable
-  /* v2.72: a shop the receipt names that the list does not have joins the list's shops — unpinned (the receipt may be
-     read at home), and without changing which shop is selected */
-  if(rcpt.store && rcpt.store.id==="" && String(rcpt.store.name||"").trim()){ const nm=String(rcpt.store.name).trim();
-    const hit=rcSavedStores().find(s=>s.name.toLowerCase()===nm.toLowerCase());
-    if(hit) rcpt.store.id=hit.id;
-    else { const ns={ id:"c"+uid().slice(0,6), name:nm, aisles:[] }; state.stores=[...(state.stores||[]), ns]; rcpt.store.id=ns.id; } }
-  const used=new Set(); let n=0, m=0; const at=Date.now();   // v2.49 not "t": that name is the translation function
-  for(const L of rcpt.lines){ const nm=String(L.name||"").trim(); if(!L.keep || !nm || !isFinite(L.price)) continue;
-    const un=rcUnit(L), rec={ p:Math.round(L.price*100)/100, s:rcpt.store.id||"", sn:rcpt.store.name||"", l:rcpt.place||"", d:rcpt.date, q:L.qty||1, w:L.weight||"", t:at, u:un.u, per:un.per };
-    const nk=noteKey(L.note); if(nk) rec.n=nk;
-    priceRecord(nm, rec); n++;   // v2.32 l: the shop's suburb, from the receipt. v2.72: n++ was inside this comment, so the toast said 0
-    /* the name may have been corrected in the sheet, so match again on what was saved */
-    const it=rcMatchItem(nm, used); if(it){ used.add(it.id); it.checked=true; it.checkedBy=me; it.checkedAt=at; it.checkedStore=rcpt.store.id||""; markDirty(it.id); m++; } }
-  /* v2.20: a receipt from a member chain that shows the member discount uses up that period's 10% */
-  let tenMsg = ""; { const k = chainOfStore((rcpt.store && rcpt.store.name) || rcpt.detected), m = memb();
-    if(k && m[k].on && discountSeen(rcpt.discounts, k)){ const p = membMark(m, k, true, new Date(rcpt.date + "T12:00:00")); state.memb = m; tenMsg = " · " + tf("{chain} {pct}% used for {m}", { chain:CHAINS[k].short, pct:m[k].pct, m:monthName(p) }); } }
-  /* v2.24 R20: the receipt, for "What we spend" — under the same time its prices were saved with, so the rebuild from the
-     price memory never counts it twice */
-  { const se = spendEntry({ t:at, d:rcpt.date, s:(rcpt.store && rcpt.store.id) || "", sn:(rcpt.store && rcpt.store.name) || "", total:rcpt.total,
-      lines:rcpt.lines.filter(L => L.keep && String(L.name || "").trim() && isFinite(L.price)).map(L => ({ price:+L.price, cat:L.cat })), discounts:rcpt.discounts });
-    if(se.tot > 0) state.spend = spendLog(state.spend, se, SPEND_MAX); }
-  sharedContribute(rcpt);   // v2.47: after the prices are saved
-  rcptNudgeClear(); lastCartClear(); save(); rcpt=null; render(); showUndo(prev, (n===1 ? tf("Saved 1 price", {}) : tf("Saved {n} prices", { n })) + (m ? " · " + tf("ticked off {n}", { n:m }) : "") + tenMsg); }
 /* v2.20 the 10% shop (plan item 3). The logic is js/tenpct.js; this is the app's side: the household's memberships and
    "used" marks live in the list (state.memb, shared by every phone), the Shop card, the stock-up sheet, the receipt hook. */
 var tenSheet = null;   // { chain, rows, pct, cap, base } while the stock-up sheet is open. var: render() reads it at boot
@@ -5442,13 +5317,6 @@ var cmpOpen = false;   // the comparison sheet. var: render() reads it at boot
 function feedOn(){ try{ return localStorage.getItem("ml_feed")==="1"; }catch(e){ return false; } }
 function sharePxOn(){ try{ return localStorage.getItem("ml_sharepx")==="1"; }catch(e){ return false; } }
 function shareEmailAcct(){ const u=_auth && _auth.currentUser; return !!(u && !u.isAnonymous); }
-function sharedContribute(r){ if(!r || !r.lines || !sharePxOn() || !shareEmailAcct() || !db) return;
-  const chain=shareChain((r.store && r.store.name) || ""); if(!chain) return;
-  const uidN=_auth.currentUser.uid; let n=0;
-  for(const L of r.lines){ if(n>=40) break; const nm=String(L.name||"").trim(); if(!L.keep || !nm || !isFinite(L.price)) continue;
-    const key=sharedKey(chain, priceKey(nm)); if(!key) continue;
-    const p=Math.round((Math.round(L.price*100)/100) / Math.max(1, +L.qty || 1) * 100) / 100; if(!(p>0)) continue; n++;
-    try{ put(ref("shared", key), { by:{ [uidN]:{ p, d:Date.now() } } }, true).catch(()=>{}); }catch(e){} } }
 var sharedCache = {};   // key → { med, t }. var: cmpModel can run at boot
 var _sharedPending = 0, _sharedRenderT = null;
 function sharedFetch(keys){ if(!db) return; const now=Date.now(); let started=0;
@@ -5500,40 +5368,6 @@ function wireCmp(){
 /* v2.24 What we spend (R20) — the logic is js/spend.js. The log lives in the list (state.spend), shared only with the
    people on it, like the prices it comes from. */
 var spendOpen = false, spendM = "";   // the sheet, and the month it shows ("" = the latest). var: render() reads them at boot
-function spendAll(){ const log = Array.isArray(state.spend) ? state.spend : [];
-  /* v3.19: a shelf price from the feed (f:1) is not a purchase — never counted as spending */
-  const P = {}; for(const [k, recs] of Object.entries(state.prices || {})){ const a = Array.isArray(recs) ? recs.filter(r => !(r && r.f)) : []; if(a.length) P[k] = a; }
-  return log.concat(spendFromPrices(P, log, k => (knownEntry(k) || {}).cat || guessCat(k) || "others")); }
-function spendMonthName(m, year){ const [y, mo] = String(m).split("-").map(Number);
-  return new Date(y, mo - 1, 1).toLocaleDateString(dateLoc(), year ? { month:"long", year:"numeric" } : { month:"long" }); }
-function spendSheetHTML(){ const all = spendAll(), months = spendMonths(all).slice(0, 12);
-  const m = (spendM && months.includes(spendM)) ? spendM : (months[0] || monthKey(dayKey(new Date())));
-  const s = spendMonth(all, m), p = spendMonth(all, prevMonth(m)), about = s.est ? t("about") + " " : "";
-  const bar = (v, max, col) => `<span class="sp-bar" aria-hidden="true"><span style="width:${max > 0 ? Math.max(3, Math.round(v / max * 100)) : 0}%${col ? `;background:${col}` : ""}"></span></span>`;
-  const vs = (s.n && p.n) ? ` · ${tf(s.tot >= p.tot ? "{x} more than {m}" : "{x} less than {m}", { x:priceMoney(Math.abs(s.tot - p.tot)), m:spendMonthName(p.month) })}` : "";
-  /* categories as shown: one whose category is gone counts under Others (catShown), merged */
-  const cm = {}; for(const x of s.cats){ const id = catShown(x.cat); cm[id] = (cm[id] || 0) + x.tot; }
-  const cats = Object.entries(cm).map(([id, tot]) => ({ id, tot:Math.round(tot * 100) / 100 })).sort((a, b) => b.tot - a.tot);
-  const body = s.n ? `
-    <div class="sptot" role="status"><b>${about}${priceMoney(s.tot)}</b> ${tf("in {m}", { m:esc(spendMonthName(m, true)) })} · ${s.n === 1 ? t("1 receipt") : tf("{n} receipts", { n:s.n })}${vs}</div>
-    <div class="elsehd">${t("By store")}</div>
-    <div class="sprows">${s.stores.map(x => `<div class="sprow"><span class="sp-n">${esc(x.sn)}<span class="sp-s">${x.n === 1 ? t("1 receipt") : tf("{n} receipts", { n:x.n })}</span></span>${bar(x.tot, s.stores[0].tot)}<span class="sp-p">${priceMoney(x.tot)}</span></div>`).join("")}</div>
-    ${cats.length ? `<div class="elsehd">${t("By category")}</div>
-    <div class="sprows">${cats.map(x => { const c = CAT(x.id); return `<div class="sprow" data-spcat="${esc(x.id)}"><span class="sp-n"><span class="sp-c">${catIcon(c, 16)}<span>${esc(catLabel(c))}</span></span></span>${bar(x.tot, cats[0].tot, autoShade("cat", c.color))}<span class="sp-p">${priceMoney(x.tot)}</span></div>`; }).join("")}</div>` : ""}
-    <div class="hint" style="text-align:left;margin:10px 0 0">${t("What was paid is each receipt's total; the categories add up its lines.")}${s.est ? " " + t("Receipts read before v2.24 are estimated from the price memory.") : ""}</div>`
-    : `<div class="hint" style="text-align:left">${months.length ? t("No receipts this month.") : t("Nothing yet. Read a receipt after a shop and what you spend adds up here — by month, by store and by category.")}</div>`;
-  return `<div class="sheet-bg" id="spendBg"><div class="sheet" id="spendSheet" role="dialog" aria-labelledby="spendTitle">
-    <div class="disp" id="spendTitle" style="font-weight:800;font-size:17px;margin-bottom:8px">${t("What we spend")}</div>
-    ${months.length > 1 ? `<div class="spmonths">${months.map(x => `<button class="storechip ${x === m ? "on" : ""}" data-spend-m="${x}" aria-pressed="${x === m}">${esc(spendMonthName(x))}</button>`).join("")}</div>` : ""}
-    ${body}
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="optaction" id="spendClose" style="margin-top:0">${t("Close")}</button></div>
-  </div></div>`; }
-function wireSpend(){
-  const o = app.querySelector("#optSpend"); if(o) o.onclick = () => { spendOpen = true; spendM = ""; render(); };
-  app.querySelectorAll("[data-spend-m]").forEach(b => b.onclick = () => { spendM = b.dataset.spendM; renderOnly("spendSheet", spendSheetHTML, wireSpend); });   // v3.15 (H4)
-  const c = app.querySelector("#spendClose"); if(c) c.onclick = () => { spendOpen = false; render(); };
-  const bg = app.querySelector("#spendBg"); if(bg) bg.onclick = e => { if(e.target === bg){ spendOpen = false; render(); } };
-}
 /* v2.26 your look on your other phones (plan item 7). Explicit, not automatic, so two phones never fight over it: "Send
    this look to my other phones" keeps it in the list under your name (state.looks), and a phone where you are that name
    offers it once on the Shop page. Only the look travels — what an appearance slot holds, never data — and no value over
@@ -5849,7 +5683,6 @@ function rcptNudgeClear(){ try{ localStorage.removeItem("ml_rcptnudge"); }catch(
 const LASTCART_MS = 2*24*60*60*1000;
 function lastCartSet(checked){ try{ localStorage.setItem("ml_lastcart", JSON.stringify({ code:listCode, t:Date.now(),
   items:checked.slice().sort((a,b)=>(a.checkedAt||0)-(b.checkedAt||0)).map(i=>({ name:i.name, cat:i.cat, qty:i.qty||1, weight:i.weight||"", note:i.note||"" })) })); }catch(e){} }
-function lastCartClear(){ try{ localStorage.removeItem("ml_lastcart"); }catch(e){} }
 /* the cart a receipt is matched against: what is ticked now, if anything is (a receipt read before finishing), else this
    list's last finished shop from the last two days */
 function rcCart(){ const now=state.items.filter(i=>i.checked);
@@ -5863,10 +5696,6 @@ function rcPair(){ if(!rcpt || !rcpt.lines) return; const cart=rcCart(); rcpt.ca
   const r=reconcile(rcpt.lines, cart, (a, b, L, x)=>{ const base=Math.max(nameScore(a, b), nameScore(L && L.raw, b));
     return (base>0 && x && x.note) ? base + Math.max(nameScore(L && L.raw, x.note), nameScore(L && L.note, x.note)) : base; });
   rcpt.lines.forEach((L,i)=>{ L.read=L.name; L.readNote=L.note||""; L.cart=r.pair[i]; L.how=r.how[i]; if(L.cart!==null){ L.name=cart[L.cart].name; L.note=cart[L.cart].note||""; } }); }
-function rcCartSummary(){ const cart=rcpt.cart, took=new Set(rcpt.lines.filter(L=>L.keep && L.cart!==null && L.cart!==undefined).map(L=>L.cart));
-  const miss=cart.filter((c,k)=>!took.has(k)), guess=rcpt.lines.filter(L=>L.keep && L.how==="order").length;
-  return `<div class="rccartsum" role="status"><b>${tf(cart.length===1?"{a} of {b} ticked item found on the receipt":"{a} of {b} ticked items found on the receipt", { a:cart.length-miss.length, b:cart.length })}</b>${guess?` · ${tf("{n} matched by the order you ticked them — check those", { n:guess })}`:""}
-    ${miss.length?`<div class="rcmiss">${t("Ticked but not on the receipt:")} ${miss.map(c=>esc(c.name)).join(", ")}</div>`:""}</div>`; }
 /* v2.31 (the household's item 5): membership cards for the till — a name, the shop it is for, its number (drawn as a
    Code 128 barcode, js/till.js) and, if added, a photo of the card. On this phone only (ml_cards): never synced, never sent. */
 var cardEdit = null, cardShow = null;   // the add/edit sheet / the card on screen { id, view }. var: render() reads them at boot
@@ -5890,21 +5719,6 @@ function cardDbDo(mode, fn){ return cardDb().then(db => new Promise((res, rej) =
 function cardPhMark(id, photo){ try{ const a = JSON.parse(localStorage.getItem("ml_cards") || "[]"); if(!Array.isArray(a)) return;   // only that card, only if its inline photo is still this one
     const c = a.find(x => x && x.id === id); if(!c || c.photo !== photo) return; c.photo = "idb"; localStorage.setItem("ml_cards", JSON.stringify(a)); }catch(e){} }
 function cardPhStore(id, photo){ return cardDbDo("readwrite", st => st.put(photo, id)).then(() => cardPhMark(id, photo)).catch(() => { console.log("[cards] photo store unavailable"); }); }
-function cardsGet(){ try{ return cardsParse(localStorage.getItem("ml_cards")).map(c => c.photo === "idb" ? Object.assign({}, c, { photo:(_cardPh && _cardPh.get(c.id)) || "" }) : c); }catch(e){ return []; } }
-function cardsPut(a){ a = a.slice(0, CARD_MAX);
-  const was = new Map(); try{ cardsParse(localStorage.getItem("ml_cards")).forEach(c => was.set(c.id, c.photo)); }catch(e){}
-  const pend = [];
-  const out = a.map(c => { const p = c.photo || "";
-    if(!p && !_cardPhReady && was.get(c.id) === "idb") return Object.assign({}, c, { photo:"idb" });   // not read yet: an empty photo is "not loaded", never a delete
-    if(_cardPhOk && /^data:/.test(p)){
-      if(was.get(c.id) === "idb" && _cardPh.get(c.id) === p) return Object.assign({}, c, { photo:"idb" });   // unchanged, already in the store
-      _cardPh.set(c.id, p); pend.push([c.id, p]); }   // inline until the store has it (cardPhMark)
-    return c; });
-  try{ localStorage.setItem("ml_cards", JSON.stringify(out)); }catch(e){ return false; }
-  if(_cardPhOk && _cardPhReady){ const keep = new Set(out.filter(c => c.photo).map(c => c.id));
-    for(const id of [..._cardPh.keys()]) if(!keep.has(id)){ _cardPh.delete(id); cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }
-  pend.forEach(([id, p]) => cardPhStore(id, p));
-  return true; }
 function cardPhotosLoad(){
   if(!_cardPhOk){ _cardPhReady = true; return Promise.resolve(); }
   return cardDbDo("readonly", st => { const k = st.getAllKeys(), v = st.getAll(); return () => ({ keys:k.result || [], vals:v.result || [] }); }).then(r => {
@@ -5916,113 +5730,7 @@ function cardPhotosLoad(){
     if(cards.some(c => c.photo === "idb") && (cardShow || cardEdit)) render();
   }).catch(() => { _cardPhOk = false; _cardPhReady = true; console.log("[cards] photo store unavailable"); }); }
 function cardFor(store){ return cardForStore(cardsGet(), store, chainOfStore); }   // v2.56 item 8 / v3.04: the logic is js/cards.js
-/* v2.34 (the household's items 1–3): the card comes down from the TOP of the screen — a phone is scanned by its top end —
-   with the barcode first. It opens on the card for the shop you are at (or the one asked for), and a swipe left or right
-   moves to the others, for when the location is missing or wrong. Since v2.37 it is marked by a band in the
-   programme's colour with its name (cardBrand): the programmes' own logos are trademarks and are not shipped with the app. */
-/* v2.35 (the household's items 1, 7): Barcode or Photo is remembered (ml_cardview) — a swipe to the next card keeps it.
-   Swiping reaches "Add a card" (v2.37: it is before the first card, the + dot on the left): scan it with the camera (or pick a photo) and the app reads the
-   name and number (on the phone when it can read the barcode itself, else the AI reader, api/card.js) for you to check;
-   or type it in. */
-function cardViewPref(){ try{ return localStorage.getItem("ml_cardview")==="photo" ? "photo" : "code"; }catch(e){ return "code"; } }
-function cardShowHTML(){ const all=cardsGet();
-  if(cardShow.grid && !all.length) cardShow={ add:true };   // v3.03: a grid with no cards left → the add panel
-  if(cardShow.grid){   // v3.03: My cards — two columns of tiles; in Edit, move earlier / later and edit
-    return `<div class="sheet-bg sheettop" id="cardBg"><div class="sheet" id="cardSheet" data-look="card" role="dialog" aria-labelledby="cardTitle">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="disp" id="cardTitle">${t("My cards")}</div>${all.length>1 ? `<button class="optaction" id="cardGridEdit" aria-pressed="${!!cardShow.edit}" style="margin-top:0;width:auto">${cardShow.edit ? t("Done") : t("Edit")}</button>` : ""}</div>
-      <div class="cardgrid" role="list">${all.map((c,k)=>{ const br=cardBrand(c.name, cardChain(c));
-        return `<div class="cardtile" role="listitem" data-card-id="${esc(c.id)}" style="background:${br.bg};color:${br.fg}"><button class="cardtile-open" data-card-pick="${esc(c.id)}" ${cardShow.edit?'tabindex="-1" aria-hidden="true" disabled':''}><span class="cardtile-n">${esc(c.name)}</span></button>${cardShow.edit ? `<span class="cardtile-tools">${k>0?`<button data-card-mv="${esc(c.id)}|-1" aria-label="${tf("Move {x} earlier", { x:esc(c.name) })}">${PREV_SVG}</button>`:""}${k<all.length-1?`<button data-card-mv="${esc(c.id)}|1" aria-label="${tf("Move {x} later", { x:esc(c.name) })}">${NEXT_SVG}</button>`:""}<button data-card-edit="${esc(c.id)}" aria-label="${tf("Edit {x}", { x:esc(c.name) })}">${PENCIL_SVG(16)}</button></span>` : ""}</div>`; }).join("")}${all.length<CARD_MAX ? `<button class="cardtile cardtile-add" data-card-addpanel="1">+ ${t("Add card")}</button>` : ""}</div>
-      <div class="hint" style="margin-top:2px">${t("Kept on this phone only — never shared with the list or sent anywhere.")}</div>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="optaction" id="cardClose" style="margin-top:0">${t("Done")}</button></div>
-    </div></div>`; }
-  let ix=cardShow.add ? all.length : all.findIndex(x=>x.id===cardShow.id); if(ix<0) ix=0;
-  const dots = `<div class="carddots" role="tablist" aria-label="${ix<all.length ? tf("Card {a} of {b}", { a:ix+1, b:all.length }) : t("Add a card")}"><button class="carddot carddot-add${ix===all.length?" on":""}" role="tab" aria-selected="${ix===all.length}" data-card-addpanel="1" aria-label="${t("Add a card")}">+</button>${all.map((x,k)=>`<button class="carddot${k===ix?" on":""}" role="tab" aria-selected="${k===ix}" data-card-pick="${esc(x.id)}" aria-label="${esc(x.name)}"></button>`).join("")}</div>`;   /* v2.37 (the household's item 2): the + dot on the left of the first */
-  if(ix>=all.length){ const rd=cardRead;
-    /* v2.37 (the household's item 1): Type it in shows the name and number in the same drop-down.
-       v2.38 (the household's items 2, 3): shorter words — Add card, Choose photo, Type it — no explanations under them, and
-       the form opens right below the buttons, without a photo row (the Add card tile above is the camera) */
-    const typing = !!(cardEdit && cardEdit.inline);
-    return `<div class="sheet-bg sheettop" id="cardBg"><div class="sheet" id="cardSheet" data-look="card" role="dialog" aria-labelledby="cardTitle">
-      <div class="cardface cardadd" id="cardSwipe" role="button" tabindex="0" aria-label="${t("Take a photo of the card")}" ${rd&&rd.busy?'aria-disabled="true"':""}><span class="cardadd-plus" aria-hidden="true">+</span><div class="disp" id="cardTitle">${t("Add card")}</div></div>
-      ${rd && rd.busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(t(rd.step||"Reading the card…"))}</div>` : ""}
-      ${rd && rd.err ? `<div class="rpterr" role="alert">${esc(t(rd.err))}</div>` : ""}
-      <div class="cardaddbtns"><div class="ppedbtns" style="margin-top:0"><button class="optaction" id="cardPhotoGo" ${rd&&rd.busy?"disabled":""}>${t("Choose photo")}</button><button class="optaction${typing?" on":""}" id="cardTypeGo" aria-expanded="${typing}">${t("Type it")}</button></div></div>
-      ${typing ? `<div id="ceSheet" class="cardtype" role="group" aria-label="${t("The card's name and number")}">${cardEditBody()}</div>` : ""}
-      ${all.length ? dots : ""}
-      ${typing ? "" : `<div style="display:flex;gap:8px;margin-top:10px"><button class="optaction" id="cardClose" style="margin-top:0">${t("Done")}</button></div>`}
-    </div></div>`; }
-  const c=all[ix];
-  const bc=c.num ? code128SVG(c.num, 70) : "", want=cardShow.view || cardViewPref(), view=((want==="photo" && c.photo) || !bc) ? "photo" : "code";
-  const br=cardBrand(c.name, cardChain(c));   // v2.37 (the household's item 3): the programme's colour and name above the barcode
-  return `<div class="sheet-bg sheettop" id="cardBg"><div class="sheet" id="cardSheet" data-look="card" role="dialog" aria-labelledby="cardTitle">
-    <div class="cardface" id="cardSwipe"><div class="cardband" style="background:${br.bg};color:${br.fg}"><span class="cardband-n" id="cardTitle">${esc(c.name)}</span></div>${view==="photo" && c.photo ? `<img src="${esc(c.photo)}" alt="${esc(tf("Photo of the {name} card", { name:c.name }))}" />` : `${bc}<div class="cardnum">${esc(cardNumFmt(c.num))}</div>`}</div>
-    ${(bc && c.photo) ? `<div class="cardhead"><div class="seg"><button data-card-view="code" class="${view==="code"?'on':''}">${t("Barcode")}</button><button data-card-view="photo" class="${view==="photo"?'on':''}">${t("Photo")}</button></div></div>` : ""}
-    ${dots}
-    <div class="hint" style="margin-top:2px">${all.length>1 ? t("Swipe the card for your other cards, or to add one") : t("Swipe the card to add one")}</div>
-    <div class="hint" style="margin-top:8px">${t("Turn the brightness up if the scanner struggles.")}${bc && !c.photo ? t(" If it won't scan, add a photo of the card.") : ""}</div>
-    <div style="display:flex;gap:8px;margin-top:10px">${all.length>1 ? `<button class="optaction" id="cardAll" style="margin-top:0;flex:1">${t("All cards")}</button>` : ""}<button class="optaction" id="cardEditThis" data-card-edit="${esc(c.id)}" style="margin-top:0;flex:1">${t("Edit")}</button><button class="optaction" id="cardClose" style="margin-top:0;flex:1">${t("Done")}</button></div>
-  </div></div>`; }
 var cardRead = null;   // v2.35 { busy, step } | { err } while a card's photo is read. var: render() reads it at boot
-function cardScan(capture){ pickFile({ accept:"image/*", capture:capture?"environment":"" }).then(file=>{ if(file) cardReadPhoto(file); }); }   // attached to the page, for iOS (js/platform.js)
-/* the barcode read on the phone itself, where the browser can (BarcodeDetector) — then the photo need not leave the phone */
-async function cardBarcodeHere(img){ try{ if(!barcodeSupported()) return "";
-  const im=new Image(); im.src=img; await im.decode(); const r=await detectBarcodes(im);
-  return ((r||[]).map(x=>String(x.rawValue||"").replace(/[\s-]+/g,"")).find(x=>/^[0-9]{6,24}$/.test(x))) || ""; }catch(e){ return ""; } }
-function cardReadPhoto(file){
-  cardRead={ busy:true, step:"Preparing the photo…" }; render();
-  const ctl=(typeof AbortController!=="undefined") ? new AbortController() : null;
-  const timer=setTimeout(()=>{ if(ctl) ctl.abort(); }, 45000);   // every wait ends
-  let photo="";
-  const done=(name, num)=>{ cardRead=null; cardShow={ add:true };   // v2.37 (item 1): checked in the same drop-down
-    cardEdit={ id:"", name:String(name||"") || (/^6008/.test(num) ? "Flybuys" : ""), chain:"", num:String(num||""), photo, fromScan:true, inline:true }; render(); };
-  planShrinkImage(file, 1000, 0.85)
-    .then(img=>{ photo=img; return cardBarcodeHere(img); })
-    .then(here=>{ if(!cardRead) return null;
-      if(here){ done("", here); return null; }
-      cardRead.step="Reading the card…"; render();
-      return apiFetch("/api/card", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ image:photo }), signal: ctl ? ctl.signal : undefined })
-        .then(r=>r.json().catch(()=>({})).then(j=>({ ok:r.ok, j }))); })
-    .then(res=>{ if(!res || !cardRead) return; const { ok, j }=res;
-      if(!ok){ const c=j && j.code;
-        cardRead={ err: c==="signin" ? "This phone isn't signed in yet. Check your connection and try again."
-          : c==="appcheck" ? "The app couldn't prove it's the real app. Close it completely and open it again."
-          : c==="not_configured" ? "Reading cards isn't set up on the server yet — type it in instead."
-          : c==="quota" ? "The free reading allowance is used up for today. Type it in, or try tomorrow."
-          : c==="busy" ? "The reader is busy. Try again in a minute, or type it in."
-          : (c==="bad_image" || c==="too_large") ? "Couldn't use that photo. Try again, closer to the card."
-          : c==="vision_model" ? "Photo reading isn't set up on this account — type it in."
-          : "Couldn't read that card. Try again, or type it in." }; render(); return; }
-      if(!j.number && !j.name){ cardRead={ err:"No card number in that photo. Try again with the barcode and its number filling more of it, or type it in." }; render(); return; }
-      done(j.name, j.number); })
-    .catch(e=>{ if(cardRead){ cardRead={ err: navigator.onLine===false ? "No connection. Type the number in, or try again when you're online."
-        : (e && e.name==="AbortError") ? "That took too long. Try again, or type it in."
-        : "Couldn't use that photo. Try another, or type it in." }; render(); } })
-    .finally(()=>clearTimeout(timer)); }
-/* v2.37 (the household's item 1): the form's body, shown in the card drop-down itself (inline) or in its own sheet */
-function cardEditHTML(){ if(cardEdit.inline) return "";
-  return `<div class="sheet-bg kbpin" id="ceBg"><div class="sheet" id="ceSheet" role="dialog" aria-labelledby="ceTitle">${cardEditBody()}</div></div>`; }
-function cardEditBody(){ const e=cardEdit;
-  return `
-    ${(e.inline && !e.fromScan) ? "" : `<div class="disp" id="ceTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${e.id ? t("Edit card") : e.fromScan ? t("Check the card") : t("Add a card")}</div>`}
-    ${e.fromScan ? `<div class="hint" style="text-align:left;margin:0 0 6px">${t("Read from the photo — check the name and number, then save.")}</div>` : ""}
-    <p class="palabel">${t("Name")}</p>
-    <input id="ceName" class="cefield" value="${esc(e.name)}" placeholder="Flybuys" autocomplete="off" />
-    <p class="palabel">${t("Card number")}</p>
-    <input id="ceNum" class="cefield" value="${esc(e.num)}" inputmode="numeric" placeholder="${t("The number under the barcode")}" autocomplete="off" />
-    ${(()=>{ const ws=rcSavedStores(), on=Array.isArray(e.stores)?e.stores:[]; if(!ws.length) return "";   // v2.56 item 8: the shops this card is for
-      return `<p class="palabel">${t("Shops")}</p><div style="display:flex;flex-wrap:wrap;gap:6px">${ws.map(s=>`<button class="catchip" data-ce-store="${esc(s.id)}" aria-pressed="${on.includes(s.id)}" style="${on.includes(s.id)?'background:var(--btn);border-color:var(--btn);color:#fff':''}">${esc(s.name)}</button>`).join("")}</div>`; })()}
-    ${e.inline ? "" : `<p class="palabel">${t("Photo of the card (if the barcode won't scan)")}</p>
-    <div style="display:flex;gap:8px;align-items:center">${e.photo ? `<img class="cethumb" src="${esc(e.photo)}" alt="" />` : ""}<button class="optaction" id="cePhoto" style="margin-top:0">${CAMERA_SVG(16)} ${e.photo ? t("New photo") : t("Add a photo")}</button>${e.photo ? `<button class="optaction" id="ceNoPhoto" style="margin-top:0">${t("Remove")}</button>` : ""}</div>`}
-    ${e.busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${t("Preparing the photo…")}</div>` : ""}
-    ${e.err ? `<div class="rpterr" role="alert">${esc(t(e.err))}</div>` : ""}
-    ${e.inline ? "" : `<div class="hint" style="text-align:left">${t("Kept on this phone only — never shared with the list or sent anywhere.")}</div>`}
-    <div class="ppedbtns">${(e.id && !e.inline) ? `<button class="optaction" id="ceDel">${t("Delete")}</button>` : `<button class="optaction" id="ceCancel">${t("Cancel")}</button>`}<button class="newlist" id="ceSave">${t("Save")}</button></div>`; }
-function cardPick(){ pickFile({ accept:"image/*" }).then(file=>{ if(!file || !cardEdit) return;   // attached to the page, for iOS (js/platform.js)
-    cardEdit.busy=true; cardEdit.err=""; render();
-    const slow=new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")), 20000));   // every wait ends
-    Promise.race([planShrinkImage(file, 1000, 0.85), slow])
-      .then(img=>{ if(!cardEdit) return; cardEdit.busy=false; cardEdit.photo=img; render(); })
-      .catch(()=>{ if(!cardEdit) return; cardEdit.busy=false; cardEdit.err="Couldn't use that photo. Try another."; render(); }); }); }
 var stuckOpen = false;   // v2.32 the screen log sheet. var: render() reads it at boot
 function stuckText(){ return "The + got stuck halfway up the page (" + APP_VERSION + ").\n" + stuckLog().slice(0,4).map(e=>JSON.stringify(e)).join("\n").slice(0,1700); }
 function stuckHTML(){ const a=stuckLog();
@@ -6046,13 +5754,10 @@ function wireStuck(){
    offers to add one (photo and number), or can be told not to ask again. Times and the "don't ask" are on this phone. */
 var CARD_NUDGE_MS = 30*60*1000;   // var: the Shop page reads it, and the first render can come before this line runs
 function cardNudgeSet(){ try{ localStorage.setItem("ml_cardnudge", String(Date.now())); }catch(e){} }
-function cardNudgeClear(){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} }
 function cardAskOn(){ try{ return localStorage.getItem("ml_cardask")!=="0"; }catch(e){ return true; } }
 /* v2.72: "No card at this shop" — the shops this phone has said have no card (ml_nocard, a JSON array of store ids, at
    most 200). Cards are on this phone, so this is too; it is in BOTH exclusion lists. Linking a card to a shop removes it. */
 function noCardGet(){ try{ const a=JSON.parse(localStorage.getItem("ml_nocard")||"[]"); return Array.isArray(a) ? a.filter(x=>typeof x==="string") : []; }catch(e){ return []; } }
-function noCardAdd(id){ if(!id) return; const a=noCardGet().filter(x=>x!==id); a.push(id); try{ localStorage.setItem("ml_nocard", JSON.stringify(a.slice(-200))); }catch(e){} }
-function noCardDrop(ids){ const a=noCardGet(), b=a.filter(x=>!(ids||[]).includes(x)); if(b.length!==a.length){ try{ localStorage.setItem("ml_nocard", JSON.stringify(b)); }catch(e){} } }
 function cardHere(){ const st=activeStore(), real=!!(st && isRealStore(st.id));
   return { st, real, c:real ? cardFor(st) : null }; }   // v2.35 (item 6): only at a real shop, only that shop's card — never at home
 function cardNudgeHTML(){ let at=0; try{ at=+localStorage.getItem("ml_cardnudge")||0; }catch(e){}
@@ -6110,96 +5815,6 @@ function wireLocDiag(){
   const close=()=>{ locDiagOpen=false; render(); };
   const c=app.querySelector("#ldClose"); if(c) c.onclick=close;
   const bg=app.querySelector("#ldBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); }; }
-function wireCards(){
-  { const nd=app.querySelector("#cardNudgeDone"), nn=app.querySelector("#cardNudgeNo"), nv=app.querySelector("#cardNudgeNever"), na=app.querySelector("#cardNudgeAdd"), nb=app.querySelector("#cardNudgeBig");
-    if(nd) nd.onclick=()=>{ cardNudgeClear(); render(); };
-    if(nn) nn.onclick=()=>{ cardNudgeClear(); render(); };
-    if(nv) nv.onclick=()=>{ try{ localStorage.setItem("ml_cardask","0"); }catch(e){} cardNudgeClear(); render(); };
-    const nz=app.querySelector("#cardNudgeNone"); if(nz) nz.onclick=()=>{ const st=activeStore(); if(st) noCardAdd(st.id); cardNudgeClear(); render(); };   // v2.72
-    if(nb) nb.onclick=()=>{ const c=cardHere().c; if(c){ cardShow={ id:c.id }; render(); } };
-    if(na) na.onclick=()=>{ const st=activeStore(), k=chainOfStore(st && st.name);
-      cardEdit={ id:"", name:k==="coles" ? "Flybuys" : k==="woolworths" ? "Everyday Rewards" : "", chain:k||"", num:"", photo:"" }; render(); };
-    app.querySelectorAll("[data-card-use]").forEach(b=>b.onclick=()=>{ const st=activeStore(); if(!st) return;   // v2.56 item 8: this card is for this shop
-      const a=cardsGet(), c=a.find(x=>x.id===b.dataset.cardUse); if(!c) return;
-      c.stores=[...new Set([...(Array.isArray(c.stores)?c.stores:[]), st.id])];
-      if(!cardsPut(a)){ showToast("This phone's storage is full"); return; } noCardDrop([st.id]); render(); });
-    app.querySelectorAll("[data-opt-cardask]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_cardask", b.dataset.optCardask); }catch(e){} render(); }); }
-  const keep=()=>{ const n=app.querySelector("#ceName"), u=app.querySelector("#ceNum"); if(cardEdit){ if(n) cardEdit.name=n.value; if(u) cardEdit.num=u.value; } };
-  app.querySelectorAll("[data-card-add]").forEach(b=>b.onclick=()=>{ if(cardsGet().length>=CARD_MAX){ showToast(tf("Up to {n} cards", { n:CARD_MAX })); return; } cardShow={ add:true }; render(); });   // v2.35: the same add panel as the card sheet's
-  app.querySelectorAll("[data-card-edit]").forEach(b=>b.onclick=()=>{ const c=cardsGet().find(x=>x.id===b.dataset.cardEdit); if(c){ cardEdit=Object.assign({ photo:"" }, c); if(cardShow){ cardEdit._back=cardShow; cardShow=null; } render(); } });   // v3.03: from the card sheet, it comes back there after
-  app.querySelectorAll("[data-card-open]").forEach(b=>b.onclick=()=>{ cardShow={ id:b.dataset.cardOpen }; render(); });
-  { const og=app.querySelector("#optCardsGrid"); if(og) og.onclick=()=>{ cardShow={ grid:true }; render(); }; }   // v3.03: Settings › Show all cards
-  if(cardEdit){
-    ["#ceName","#ceNum"].forEach(s=>{ const f=app.querySelector(s); if(f) f.oninput=keep; });   // no re-render while typing
-    const ph=app.querySelector("#cePhoto"); if(ph) ph.onclick=()=>{ keep(); cardPick(); };
-    app.querySelectorAll("[data-ce-store]").forEach(b=>b.onclick=()=>{ keep(); const id=b.dataset.ceStore, cur=Array.isArray(cardEdit.stores)?cardEdit.stores:[];   // v2.56 item 8
-      cardEdit.stores = cur.includes(id) ? cur.filter(x=>x!==id) : [...cur, id]; renderCardEdit(); });
-    const np=app.querySelector("#ceNoPhoto"); if(np) np.onclick=()=>{ keep(); cardEdit.photo=""; renderCardEdit(); };
-    const close=()=>{ const back=cardEdit && cardEdit._back; cardEdit=null; if(back) cardShow=back; render(); };   // v2.37: cardShow is untouched, so an inline Cancel stays on the add panel; v3.03: an edit opened from the card sheet goes back there
-    const cc=app.querySelector("#ceCancel"); if(cc) cc.onclick=close;
-    const bg=app.querySelector("#ceBg"); if(bg) bg.onclick=e=>{ if(e.target===bg && !cardEdit.busy) close(); };
-    const dl=app.querySelector("#ceDel"); if(dl) dl.onclick=()=>{ const back=cardEdit._back; cardsPut(cardsGet().filter(x=>x.id!==cardEdit.id)); cardEdit=null;
-      if(back) cardShow = cardsGet().length ? { grid:true } : null; render(); };   // v3.03: after a Delete from the card sheet, My cards
-    const sv=app.querySelector("#ceSave"); if(sv) sv.onclick=()=>{ keep(); const e=cardEdit, num=String(e.num||"").replace(/\s+/g,"");
-      if(!e.name.trim()){ e.err="Give the card a name."; render(); return; }
-      if(!num && !e.photo){ e.err="Add the card's number, or a photo of it."; render(); return; }
-      if(num && !code128SVG(num)){ e.err="That number has characters a barcode can't carry. Check it, or add a photo instead."; render(); return; }
-      const c={ id:e.id || ("c"+Date.now().toString(36)), name:e.name.trim().slice(0,40), chain:cardChainOf(e.name, num) || e.chain || "", num, photo:e.photo||"" };   // v2.35: worked out, not asked
-      if(Array.isArray(e.stores) && e.stores.length) c.stores=e.stores.slice();   // v2.56 item 8: the shops it is for
-      const a=cardsGet(), i=a.findIndex(x=>x.id===c.id);
-      if(i<0 && !cardRoom(a)){ e.err=tf("Up to {n} cards", { n:CARD_MAX }); render(); return; }   // v3.04: refused with a word, never trimmed away by cardsPut
-      if(i>=0) a[i]=c; else a.push(c);
-      if(!cardsPut(a)){ e.err="This phone's storage is full — try without the photo."; render(); return; }
-      if(c.stores) noCardDrop(c.stores);   // v2.72: a card for a shop undoes its "No card at this shop"
-      if(e.inline){ cardEdit=null; cardShow={ id:c.id }; render(); return; }   // v2.37 (item 1): show the new card with its band
-      close(); }; }
-  if(cardShow && !app.querySelector("#cardSheet")) cardShow=null;   // its card was deleted: nothing to show, nothing to come back later
-  if(cardShow){
-    const close=()=>{ cardShow=null; cardRead=null; if(cardEdit && cardEdit.inline) cardEdit=null; render(); };   // v2.37: an inline form goes with it
-    const d=app.querySelector("#cardClose"); if(d) d.onclick=close;
-    const bg=app.querySelector("#cardBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); };
-    app.querySelectorAll("[data-card-pick]").forEach(b=>b.onclick=()=>{ const tl=b.closest(".cardtile"); if(tl && tl._noClick){ tl._noClick=false; return; }   // v3.13: not after a drag
-      if(cardEdit && cardEdit.inline) cardEdit=null; cardShow={ id:b.dataset.cardPick }; render(); });
-    /* v3.13: hold a card in the grid, then move, to drag it to a new place (v2.57's tile drag, as for Regulars); release stores
-       the new order — the order everywhere (the dots, the swipe, "first match" for a shop). A quick tap still shows the card;
-       in edit mode the earlier / later buttons still work. */
-    app.querySelectorAll(".cardgrid .cardtile[data-card-id]").forEach(tile=>{ if(tile._w) return; tile._w=1; let down=null, drag=null;   // v3.14: wired once (renderCardEdit re-runs wireCards)
-      tile.oncontextmenu=e=>e.preventDefault();
-      tile.addEventListener("pointerdown", e=>{ tile._noClick=false; if(e.target.closest(".cardtile-tools")) return; pressStart(); down={ x:e.clientX, y:e.clientY }; });
-      tile.addEventListener("pointermove", e=>{ if(!down) return; const dx=e.clientX-down.x, dy=e.clientY-down.y;
-        if(!drag){ if(!longFired || Math.hypot(dx,dy)<=8) return;
-          drag=tileDragStart(tile, e, tile.parentElement, ".cardtile[data-card-id]", els=>{ const all=cardsGet(), byId=new Map(all.map(c=>[c.id, c]));
-            const a=els.map(el=>byId.get(el.dataset.cardId)).filter(Boolean);
-            if(a.length!==all.length || a.every((x,k)=>x===all[k])) return;
-            if(!cardsPut(a)){ showToast("This phone's storage is full"); return; } render(); });
-          if(!drag){ down=null; return; } }
-        tileDragMove(drag, e, dx, dy); });
-      tile.addEventListener("touchmove", e=>{ if(down && longFired) e.preventDefault(); }, { passive:false });
-      const end=commit=>{ pressCancel(); const was=down; down=null;
-        if(drag){ const d=drag; drag=null; tileDragEnd(d, commit); tile._noClick=true; return; }
-        if(was && longFired) tile._noClick=true; };
-      tile.addEventListener("pointerup", ()=>end(true)); tile.addEventListener("pointercancel", ()=>end(false)); });
-    const ca=app.querySelector("#cardAll"); if(ca) ca.onclick=()=>{ cardShow={ grid:true }; render(); };   // v3.03: My cards
-    const ge=app.querySelector("#cardGridEdit"); if(ge) ge.onclick=()=>{ cardShow.edit=!cardShow.edit; render(); };
-    app.querySelectorAll("[data-card-mv]").forEach(b=>b.onclick=()=>{ const [id, d]=b.dataset.cardMv.split("|"), all=cardsGet(), a=cardMove(all, id, +d);
-      if(a.every((x,k)=>x===all[k])) return;
-      if(!cardsPut(a)){ showToast("This phone's storage is full"); return; } render(); });   // v3.03: the stored order is the order everywhere
-    /* v2.34 a swipe left or right moves between the cards */
-    const sw=app.querySelector("#cardSwipe"); if(sw && !sw._w){ sw._w=1; let x0=null;   // v3.14: wired once
-      /* v2.35: the add panel is one more place along; v2.37 (item 2): the add panel is first, before the first card. Barcode/Photo is kept from card to card */
-      const go=d=>{ const all=cardsGet(), n=all.length+1; let p=cardShow.add ? 0 : all.findIndex(x=>x.id===cardShow.id)+1; if(p<=0 && !cardShow.add) p=1;
-        p=(p+d+n)%n; cardShow = p===0 ? { add:true, view:cardShow.view } : { id:all[p-1].id, view:cardShow.view }; cardRead=null; render(); };
-      sw.addEventListener("touchstart", e=>{ x0=e.touches[0].clientX; }, { passive:true });
-      sw.addEventListener("touchend", e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>=50) go(dx<0 ? 1 : -1); }, { passive:true }); }
-    app.querySelectorAll("[data-card-view]").forEach(b=>b.onclick=()=>{ cardShow.view=b.dataset.cardView; try{ localStorage.setItem("ml_cardview", b.dataset.cardView); }catch(e){} render(); });
-    app.querySelectorAll("[data-card-addpanel]").forEach(b=>b.onclick=()=>{ if(cardEdit && cardEdit.inline) cardEdit=null; cardShow={ add:true, view:cardShow.view }; render(); });
-    /* v2.36 (the household's item 2): the "+ Add a card" tile itself takes the photo (the camera); Choose a photo picks one */
-    const sg=app.querySelector("#cardSwipe.cardadd"); if(sg){ const go=()=>{ if(!(cardRead && cardRead.busy)) cardScan(true); };
-      sg.onclick=go; sg.onkeydown=e=>{ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); go(); } }; }
-    const pg=app.querySelector("#cardPhotoGo"); if(pg) pg.onclick=()=>cardScan(false);
-    const tg=app.querySelector("#cardTypeGo"); if(tg) tg.onclick=()=>{ if(cardsGet().length>=CARD_MAX){ showToast(tf("Up to {n} cards", { n:CARD_MAX })); return; } cardRead=null;
-      cardShow={ add:true, view:cardShow.view }; cardEdit={ id:"", name:"", chain:"", num:"", photo:"", inline:true }; render();   // v2.37 (item 1): in the same drop-down
-      const f=app.querySelector("#ceName"); if(f) f.focus(); }; } }   // inside the tap, so iOS raises the keyboard
 function rcptNudgeOn(){ if(!rcptAskOn() || rcpt) return false;
   let at=0; try{ at=+localStorage.getItem("ml_rcptnudge")||0; }catch(e){}
   return at>0 && Date.now()-at < RCPT_NUDGE_MS; }   // v2.29: at the day's limit it still shows, and says so
@@ -6212,56 +5827,6 @@ function rcptNudgeHTML(){ if(!rcptNudgeOn()) return "";
       : `<div class="ic-b">${t("Snap it and the app remembers what you paid at each store.")}</div>
     <div class="ic-btns"><button class="newlist" id="rcNudgeGo">${t("Read receipt")}</button><button class="optaction" id="rcNudgeNo">${t("Not now")}</button></div>`}
   </div>`; }
-function rcptSheet(){
-  const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${CAMERA_SVG(18)} ${t("Receipt")}</div>`;
-  if(rcpt.busy) return `<div class="sheet-bg kbpin" id="rcBg"><div class="sheet" id="rcSheet">${head}
-    <div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(t(rcpt.step||"Reading the receipt…"))}</div>
-    <div class="rcnote" style="text-align:center">${t("This usually takes 5–20 seconds.")}</div></div></div>`;
-  if(rcpt.err || !rcpt.lines) return `<div class="sheet-bg kbpin" id="rcBg"><div class="sheet" id="rcSheet">${head}
-    <div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${esc(t(rcpt.err||"Couldn't read that receipt."))}</div>
-    ${rcpt.why ? `<div class="hint" style="text-align:left;margin:-8px 2px 12px">${t("Reason:")} ${esc(rcpt.why)}</div>` : ""}
-    <button class="optaction" id="rcOk">${t("OK")}</button></div></div>`;
-  const keptL=rcpt.lines.filter(L=>L.keep), kept=keptL.length, sumKept=Math.round(keptL.reduce((a,L)=>a+(+L.price||0),0)*100)/100;
-  const stores=rcSavedStores();
-  const chips=stores.map(s=>`<button data-rcstore="${esc(s.id)}" class="${rcpt.store.id===s.id?'on':''}">${esc(s.name)}</button>`).join("")
-    + ((rcpt.detected && rcpt.store.id==="") ? `<button data-rcstore="" class="on">${esc(rcpt.detected)}</button>` : "");
-  return `<div class="sheet-bg kbpin" id="rcBg"><div class="sheet" id="rcSheet">
-  ${head}
-  <div class="rcnote">${t("Check the names. The app remembers each price for this store and ticks off what's on your list.")}</div>
-  <p class="palabel">${t("Store")}</p>
-  <div class="slotseg rcstores">${chips}</div>
-  <div class="rcmeta"><label for="rcDate">${t("Date")}</label><input id="rcDate" type="date" value="${esc(rcpt.date)}" /></div>
-  <div class="rcsum"><b>${tf("Total on the receipt: {x}", { x:rcpt.total ? priceMoney(rcpt.total) : t("not read") })}</b><br>${kept===1?tf("{n} item kept",{ n:kept }):tf("{n} items kept",{ n:kept })} · ${priceMoney(sumKept)}${(()=>{ const d=(rcpt.discounts||[]).reduce((a,x)=>a+((+x.amount>0)?+x.amount:0),0); return d>0 ? ` · ${t("discounts")} −${priceMoney(d)}` : ""; })()}${rcpt.total && Math.abs(rcpt.total-sumKept)>0.05 ? ` · ${priceMoney(Math.abs(rcpt.total-sumKept))} ${rcpt.total>sumKept?t("not in the lines read"):t("more than the total")}` : ""}</div>
-  ${(rcpt.cart && rcpt.cart.length) ? rcCartSummary() : ""}<div class="rclines">${rcpt.lines.map((L,i)=>`<div class="rcrow${L.keep?"":" off"}">
-     <button class="smartcheck ${L.keep?"on":""}" data-rckeep="${i}" role="checkbox" aria-checked="${L.keep?"true":"false"}" aria-label="${esc(tf(L.keep?"Leave out {name}":"Keep {name}", { name:L.name }))}">✓</button>
-     <div class="rcmid"><input class="rcname" data-rcname="${i}" value="${esc(L.name)}" aria-label="${tf("Item {n}", { n:i+1 })}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
-       <span class="rcraw">${esc(L.raw)}${L.note?` · ${esc(L.note)}`:""}${L.qty>1?` · ${L.qty}×`:""}${L.weight?` · ${esc(L.weight)}`:""} · ${esc(rcUnitTxt(L))}${L.match?` · <b>${t("on your list")}</b>`:""}</span>${(rcpt.cart && rcpt.cart.length && L.keep) ? `<select class="rccart${L.how==="order"?" guess":""}" data-rccart="${i}" aria-label="${tf("Which ticked item is line {n}", { n:i+1 })}"><option value="">${t("Not from the cart")}</option>${rcpt.cart.map((c,k)=>`<option value="${k}"${L.cart===k?" selected":""}>${k+1}. ${esc(c.name)}${c.weight?` · ${esc((+c.qty||1)>1?c.qty+"× "+c.weight:c.weight)}`:((+c.qty||1)>1?` · ${+c.qty}×`:"")}${c.note?` · ${esc(c.note)}`:""}</option>`).join("")}</select>${L.how==="order"?`<span class="rcguess">${t("Matched by the order you ticked — check")}</span>`:""}` : ""}</div>
-     <span class="rcprice">${priceMoney(L.price)}</span></div>`).join("")}</div>
-  <div class="ppedbtns"><button class="optaction" id="rcCancel">${t("Cancel")}</button><button class="newlist" id="rcSaveBtn">${kept===1?tf("Save {n} price",{ n:kept }):tf("Save {n} prices",{ n:kept })}</button></div>
-</div></div>`; }
-function wireRcptSheet(){
-  const close=()=>{ rcpt=null; render(); };
-  const bg=app.querySelector("#rcBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); };
-  const ok=app.querySelector("#rcOk"); if(ok) ok.onclick=close;
-  const cc=app.querySelector("#rcCancel"); if(cc) cc.onclick=close;
-  if(!rcpt || !rcpt.lines) return;
-  app.querySelectorAll("[data-rcstore]").forEach(b=>{ b.onclick=()=>{ const id=b.dataset.rcstore;
-    if(!id){ rcpt.store={ id:"", name:rcpt.detected }; renderRcpt(); return; }
-    const s=rcSavedStores().find(x=>x.id===id); if(s){ rcpt.store={ id:s.id, name:s.name }; renderRcpt(); } }; });
-  const dt=app.querySelector("#rcDate"); if(dt) dt.onchange=()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(dt.value)) rcpt.date=dt.value; };   // no re-render
-  app.querySelectorAll("[data-rckeep]").forEach(b=>{ b.onclick=()=>{ const L=rcpt.lines[+b.dataset.rckeep]; if(L){ L.keep=!L.keep; renderRcpt(); } }; });
-  app.querySelectorAll("[data-rcname]").forEach(inp=>{ inp.oninput=()=>{ const L=rcpt.lines[+inp.dataset.rcname]; if(L) L.name=inp.value; }; });   // no re-render: keep focus while typing (v1.45)
-  /* v2.31: choosing which ticked item a line is — one item per line, so a line that had it gives it up */
-  app.querySelectorAll("[data-rccart]").forEach(s=>{ s.onchange=()=>{ const L=rcpt.lines[+s.dataset.rccart]; if(!L) return;
-    const k=s.value==="" ? null : +s.value;
-    /* v2.72: the note follows the pairing too, and the reader's comes back on unpair */
-    /* v2.73: an item takes up to its quantity of lines; past that, the line that had it longest gives it up */
-    if(k!==null){ const others=rcpt.lines.filter(M=>M!==L && M.cart===k), capK=Math.max(1, Math.floor(+rcpt.cart[k].qty||1));
-      others.slice(0, Math.max(0, others.length-capK+1)).forEach(M=>{ M.cart=null; M.how=""; M.name=M.read||M.name; if(M.readNote!==undefined) M.note=M.readNote; }); }
-    if(L.readNote===undefined) L.readNote=L.note||"";
-    L.cart=k; L.how=k===null ? "" : "you"; L.name=k===null ? (L.read||L.name) : rcpt.cart[k].name; L.note=k===null ? L.readNote : (rcpt.cart[k].note||""); renderRcpt(); }; });
-  const sv=app.querySelector("#rcSaveBtn"); if(sv) sv.onclick=rcSave;
-}
 /* v1.89: the same setting Settings has, offered where the button is. */
 function fabMoveSheet(){
   return `<div class="sheet-bg" id="fabMoveBg"><div class="sheet" id="fabMoveSheet">
@@ -6973,123 +6538,6 @@ async function smartRequest(path, payload, recipe){
   if(!smartItems.length && smartFromPhoto){ smartError=t("Nothing to buy found in that photo — try a closer photo of the list or the products."); }
   else if(!smartItems.length){ smartError=recipe?"No ingredients found — try pasting the full recipe.":"Nothing to add from that — try adding more detail, or type your items."; }
   render();
-}
-function wireSmartSheet(){
-  const sBg=app.querySelector("#smartBg"); if(sBg) sBg.onclick=e=>{ if(e.target===sBg){ smartOpen=false; smartWOpen=null; smartCOpen=null; smartTitle=""; smartFromPhoto=false; render(); } };
-  const sOk=app.querySelector("#smartOk"); if(sOk) sOk.onclick=()=>{ smartOpen=false; smartError=""; render(); };
-  const sCancel=app.querySelector("#smartCancel"); if(sCancel) sCancel.onclick=()=>{ smartOpen=false; smartItems=[]; smartEdit=null; smartWOpen=null; smartCOpen=null; smartServings=null; smartTitle=""; smartFromPhoto=false; render(); };
-  const sConfirm=app.querySelector("#smartConfirm"); if(sConfirm) sConfirm.onclick=commitSmartItems;
-  app.querySelectorAll("[data-recipe-serv]").forEach(b=>{ b.onclick=()=>recipeScale(+b.dataset.recipeServ); });
-  /* v1.85: selection, not removal — unchecking a row is the same intent and can be changed back. */
-  app.querySelectorAll("[data-smart-sel]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartSel;
-    if(!smartItems[i]) return; smartItems[i].sel = (smartItems[i].sel===false); renderSmart(); }; });
-  const sAll=app.querySelector("#smartToggleAll"); if(sAll) sAll.onclick=()=>{
-    const any=smartItems.some(it=>it.sel!==false);
-    smartItems.forEach(it=>{ it.sel = !any; }); renderSmart(); };
-  app.querySelectorAll("[data-smart-edit]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartEdit; smartEdit = (smartEdit===i ? null : i); smartWOpen=null; smartCOpen=null; renderSmart(); }; });
-  app.querySelectorAll("[data-smart-wopen]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartWopen; smartWOpen = (smartWOpen===i ? null : i); if(smartWOpen!==null) smartCOpen=null; renderSmart(); edShowEnd(app.querySelector(".smartedit"), "unit"); }; });
-  app.querySelectorAll("[data-smart-copen]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartCopen; smartCOpen = (smartCOpen===i ? null : i); if(smartCOpen!==null) smartWOpen=null; renderSmart(); edShowEnd(app.querySelector(".smartedit"), "cat"); }; });
-  app.querySelectorAll("[data-smart-q]").forEach(b=>{ b.onclick=()=>{ const [i,d]=b.dataset.smartQ.split("|"); const it=smartItems[+i]; if(it){ it.qty=Math.max(1,Math.min(999,(it.qty||1)+(+d))); renderSmart(); } }; });
-  app.querySelectorAll("[data-smart-cat]").forEach(b=>{ b.onclick=()=>{ const [i,cid]=b.dataset.smartCat.split("|"); const it=smartItems[+i]; if(it){ if(it.category!==cid) it.sub=""; it.category=cid; it.catPicked=true; renderSmart(); } }; });   // v2.77: the list stays open
-  app.querySelectorAll("[data-smart-name]").forEach(inp=>{ inp.oninput=()=>{ const it=smartItems[+inp.dataset.smartName]; if(!it) return; it.name=inp.value;
-    const nm=inp.closest(".smartchip")&&inp.closest(".smartchip").querySelector(".smartchip-name");   // the head follows the name, still without a render
-    if(nm) nm.innerHTML=`${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${esc(showAmt(it.weight))} </b>`:""}${esc(cap(it.name))}`; }; });   // no re-render: keep focus while typing
-  app.querySelectorAll("[data-smart-addcat]").forEach(b=>{ b.onclick=()=>{ const it=smartItems[+b.dataset.smartAddcat]; if(!it) return; const nm=prompt(t("New category name:"),""); if(nm&&nm.trim()){ const id=makeCategory(nm); if(id){ it.category=id; it.sub=""; it.catPicked=true; smartCOpen=null; render(); } } }; });
-  app.querySelectorAll("[data-smart-wstep]").forEach(b=>{ b.onclick=()=>{ const p=b.dataset.smartWstep.split("|"); const it=smartItems[+p[0]]; if(it){ it.weight=wStep(it.weight,p[1],+p[2]); renderSmart(); } }; });   // v2.76: smartWOpen stays
-  app.querySelectorAll("[data-smart-wt]").forEach(b=>{ b.onclick=()=>{ const p=b.dataset.smartWt.split("|"); const i=+p[0], w=p[1]||""; const it=smartItems[i]; if(it){ it.weight = (it.weight===w ? "" : w); renderSmart(); } }; });   // v2.77: the list stays open
-  app.querySelectorAll("[data-smartsort]").forEach(b=>b.onclick=()=>{ setIngSort(b.dataset.smartsort); render(); });   // v2.08
-}
-function smartSheet(){
-  let inner;
-  if(smartLoading){
-    inner=`<div role="status" style="padding:22px 4px;text-align:center;color:var(--muted);font-weight:700">✨ ${t(smartStep||"Reading your list…")}</div>`;
-  } else if(smartError){
-    inner=`<div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${esc(t(smartError))}</div>
-      <button class="optaction" id="smartOk">${t("OK")}</button>`;
-  } else {
-    const n=smartItems.length;
-    const chipOf=(it,idx)=>{ const c=CAT(it.category); const open=smartEdit===idx;
-      const have=state.items.some(i=>!i.checked && (i.name||"").toLowerCase()===it.name.toLowerCase());
-      const editor = open ? `<div class="smartedit">
-          <input class="edtitle" data-smart-name="${idx}" value="${esc(cap(it.name))}" autocomplete="off" autocapitalize="words" aria-label="${t("Item name")}" />
-          <div class="edrows">${/* v2.74: the rows in cells, as in Edit item */""}
-          <div class="edcell" data-row="qty"><div class="editsec edrow"><span class="editsec-l">${t("Quantity")}</span><span class="eqty"><button data-smart-q="${idx}|-1" aria-label="${t("Less")}">−</button><span>${it.qty||1}</span><button data-smart-q="${idx}|1" aria-label="${t("More")}">+</button></span></div></div>
-          <div class="edcell" data-row="unit"${smartWOpen===idx?' data-open="1"':''}><button class="editsec" data-smart-wopen="${idx}" aria-expanded="${smartWOpen===idx}" aria-label="${t("Unit")}"><span class="editsec-l">${t("Unit")}</span><span class="editsec-v"><span class="edval">${it.weight ? esc(it.weight) : t("Unit")} <span class="editsec-ch">${smartWOpen===idx?'▾':'▸'}</span></span></span></button>
-          ${smartWOpen===idx ? (()=>{ const chip=w=>`<button class="catchip${((it.weight||"")===w)?' on':''}" data-smart-wt="${idx}|${esc(w)}">${w?esc(w):t("Unit")}</button>`;
-            return `<div class="wgrid">${chip("")}${wCounters("data-smart-wstep", idx, it.weight)}${WEIGHTS.filter(Boolean).map(chip).join("")}</div>`; })() : ""}</div>
-          <div class="edcell" data-row="cat"${smartCOpen===idx?' data-open="1"':''}><button class="editsec" data-smart-copen="${idx}" aria-expanded="${smartCOpen===idx}" aria-label="${t("Category")}"><span class="editsec-l">${t("Category")}</span><span class="editsec-v"><span class="edval">${catIcon(c,14)} ${esc(catLabel(c))} <span class="editsec-ch">${smartCOpen===idx?'▾':'▸'}</span></span></span></button>
-          ${smartCOpen===idx ? `<div class="edchips">${catList().map(cc=>`<button class="catchip" data-smart-cat="${idx}|${cc.id}" style="${cc.id===it.category?`background:${cc.color};border-color:${cc.color};color:#fff`:''}">${catIcon(cc,13)} ${esc(catLabel(cc))}</button>`).join("")}<button class="catchip" data-smart-addcat="${idx}" style="border-style:dashed;font-weight:800">${t("＋ New")}</button></div>` : ""}</div>
-          </div>
-        </div>` : "";
-      return `<div class="smartchip ${open?'open':''}${it.sel===false?' off':''}" style="border-left:4px solid ${c.color}">
-        <div class="smartchip-top">
-          <button class="smartchip-head" data-smart-edit="${idx}">
-            ${/* v1.94: the collapsed row is a SUMMARY, so it converts like every other summary does.
-                   The weight chips below it are the editor and deliberately stay literal — same split
-                   as a shop pill and its quick-edit. Leaving this one alone would have shown "8 oz"
-                   here and "225 g" on the pill it creates, one tap apart. */""}
-            <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${esc(showAmt(it.weight))} </b>`:""}${esc(cap(it.name))}${it.note?` <span class="smartchip-note">· ${esc(it.note)}</span>`:""}</span>
-            ${have?`<span class="smartchip-have" title="${t("Already on your list")}">${t("in list")}</span>`:""}
-            ${it.have?`<span class="smartchip-have" title="${it.haveDays===1?t("Bought 1 day ago — probably still in the cupboard"):tf("Bought {n} days ago — probably still in the cupboard", { n:it.haveDays })}">${t("probably have")}</span>`:""}
-            <span class="smartchip-cat">${catIcon(c,13)} ${esc(catLabel(c))}</span>
-            <span class="smartchip-caret" aria-hidden="true">▾</span>
-          </button>
-          <button class="smartcheck ${it.sel===false?'':'on'}" data-smart-sel="${idx}" role="checkbox" aria-checked="${it.sel===false?'false':'true'}" aria-label="${it.sel===false?tf('Add {x}', { x:esc(cap(it.name)) }):tf('Do not add {x}', { x:esc(cap(it.name)) })}">✓</button>
-        </div>${editor}
-      </div>`; };
-    /* v2.08: a review that came from a recipe (or the week) can be read in recipe order or grouped by
-       category — the same ml_ingsort choice as the recipe sheet. Only the DISPLAY order changes: every
-       row keeps its own index, so select/edit still act on the right item. */
-    const fromRecipe = !!smartServings || !!smartTitle;
-    const byCat = fromRecipe && n>1 && ingSort()==="cat";
-    let chips;
-    if(byCat){ const ids=catList().map(c=>c.id);
-      const groups=ids.concat([...new Set(smartItems.map(it=>it.category))].filter(id=>!ids.includes(id)));
-      chips=groups.map(id=>{ const g=smartItems.map((it,idx)=>[it,idx]).filter(([it])=>it.category===id); if(!g.length) return "";
-        const c=CAT(id); return `<p class="palabel recgroup">${esc(c ? catLabel(c) : t("Others"))} · ${g.length}</p>` + g.map(([it,idx])=>chipOf(it,idx)).join(""); }).join("");
-    } else chips=smartItems.map(chipOf).join("");
-    const sortRow = (fromRecipe && n>1) ? `<div class="recsort" role="group" aria-label="${t("Order ingredients")}"><button data-smartsort="recipe" class="${ingSort()==='recipe'?'on':''}" aria-pressed="${ingSort()==='recipe'?'true':'false'}">${t("Recipe order")}</button><button data-smartsort="cat" class="${ingSort()==='cat'?'on':''}" aria-pressed="${ingSort()==='cat'?'true':'false'}">${t("Category")}</button></div>` : "";
-    const scaler = smartServings ? `<div class="servrow">
-        <span class="servlbl">${t("Serves")}</span>
-        <div class="qstep2"><button data-recipe-serv="-1" aria-label="${t("Fewer servings")}">−</button><span>${smartServings.target}</span><button data-recipe-serv="1" aria-label="${t("More servings")}">+</button></div>
-        <span class="servnote">${tf("recipe makes {n} · quantities scale", { n:smartServings.src })}</span>
-      </div>` : "";
-    const nSel=smartItems.filter(it=>it.sel!==false).length;
-    const head=`<div class="smarthd" style="justify-content:flex-end">
-      <button id="smartToggleAll">${nSel?t("Deselect all"):t("Select all")}</button></div>`;
-    inner=`${scaler}${head}${sortRow}<div class="smartchips">${chips}</div>
-      <div style="display:flex;gap:8px;margin-top:14px">
-        <button class="optaction" id="smartCancel" style="flex:1">${t("Cancel")}</button>
-        <button class="optaction" id="smartConfirm" style="flex:1;background:var(--accent);color:var(--on-accent);border-color:var(--accent)${nSel?'':';opacity:.4'}"${nSel?'':' disabled'}>${nSel===1?t('Add 1 item'):tf('Add {n} items', { n:nSel })}</button>
-      </div>`;
-  }
-  const rec=!!smartServings || !!smartTitle;
-  const ttl=(smartFromPhoto && !smartTitle) ? "📖 " + t("From your photo") : rec ? (smartTitle ? `📖 ${esc(smartTitle)}` : "📖 " + t("From recipe")) : "✨ " + t("Smart add");
-  /* v1.85: only the Smart-add recipe path carries a servings scaler.
-     v2.01: a planned recipe has servings now too, so it gets the scaler; the whole-week review does
-     not (it mixes recipes), so the line must not promise a control that is not there. */
-  return `<div class="sheet-bg" id="smartBg"><div class="sheet" id="smartSheetEl" data-look="smart">
-    <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${ttl}</div>
-    ${inner}
-  </div></div>`;
-}
-function commitSmartItems(){
-  const prev=snapState(); let nAdd=0;   // v3.17: undoable
-  for(const it of smartItems){
-    if(it.sel===false) continue;
-    nAdd++;
-    /* v2.70: the same item with a different note is a separate item — merge only when name AND note match */
-    const ex=itemTwin(it.name, it.category, it.note);
-    if(ex){ if(it.qty>1) ex.qty=(ex.qty||1)+it.qty; if(it.weight) ex.weight=it.weight; if(it.sub) ex.sub=it.sub; markDirty(ex.id); continue; }   // the AI's own sub only, not the dictionary's
-    const known=knownEntry(it.name);
-    const sub=it.sub || ((known&&known.cat===it.category&&known.sub)||"");
-    putItem({name:it.name, qty:it.qty, cat:it.category, sub, weight:it.weight, note:it.note}, {fresh:true, catFixed:!!it.catPicked});   // v3.00: the add flow (now logged)
-  }
-  const mi=document.getElementById("mainInput"); if(mi) mi.value="";
-  draftMain="";
-  smartOpen=false; smartItems=[]; smartError=""; smartEdit=null; smartWOpen=null; smartCOpen=null; smartServings=null; smartTitle=""; smartFromPhoto=false;
-  save(); render();
-  if(nAdd) showUndo(prev, tf("Added {n} with Smart add", { n:nAdd }));
 }
 /* B8 hidden AI diagnostics — long-press the version number to inspect the
    on-device learning (read-only): categorisation/sort tester, learned shop

@@ -11,6 +11,7 @@ Convention: bump the number by `0.01` for each batch of changes, add a dated row
 
 | Version | Date | Changes |
 |--------|------------|---------|
+| v3.28 | 2026-11-30 | **Behind the scenes only.** The membership cards, receipts, Smart add, the spending, fridge and occasions sheets, and the first-time questions each have a file of their own now, which makes the app safer to change. Nothing looks or works differently. |
 | v3.27 | 2026-11-30 | **Behind the scenes only.** The code for Plan and recipes now lives in a file of its own, and two new automatic checks guard every change (names that would only fail when a button is tapped, and how fast the app opens). Nothing looks or works differently. |
 | v3.26 | 2026-11-30 | **Display options closer at hand.** In the ⋯ menu, More display options now sits right under Look, so it no longer hides inside At home. List, Simple, Comfortable and Compact are now exactly 1, 2, 3 and 4 tiles across — they no longer switch item icons on or off. At 2 across the tiles are shorter (the picture shrinks to fit); Show all info still shows everything. |
 | v3.25 | 2026-11-30 | **Behind the scenes only.** The code for the app's look (themes, colours, bars, tile colours, wallpaper) now lives in a file of its own, which makes the app simpler to change. Nothing looks or works differently. |
