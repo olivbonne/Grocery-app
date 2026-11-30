@@ -357,3 +357,17 @@ the household asked for is not a lesson.*
     failed — one week in four, on a pull request that changed no app code (found 30 Nov 2026, week 49). *Guard:* a test
     that seeds something the app may also write picks a place the app cannot pick today (v299 now computes the week), or
     freezes the clock (cssdiff.js does); the start-up and name checks of the same PR were unaffected.
+78. **Never position from a fixed element's rect right after the page shrank.** On an iPhone, a tap that shortened the page
+    while it was scrolled down (folding "Add from your regulars", Save to Regulars) makes iOS clamp the scroll, and for that
+    moment a `position:fixed` element's `getBoundingClientRect()` answers hundreds of px too low. `syncZoomHeight` read the
+    header's rect there for the list's top margin, so the tiles started halfway down the screen and stayed (the household's
+    screenshots, v3.26; Chromium never does this, so no suite saw it). *Guard:* the header's bottom comes from layout
+    (`fixedBottom`: CSS top + height + the transform's shift), and v329 plants the iPhone's wrong reading and checks the list
+    still starts under the header after both taps — on the old code it reproduces the screenshot (481px down).
+79. **A rule that decides from the text has to know every size the text can take.** v3.24's tile is a fixed size and
+    `tileFit()` decides its corners from the text alone — but nothing checked the height, so Text size at 120% cut the
+    Wombok note off at the tile's edge and broke "Strawberr / y" (the household's screenshot, v3.26). And the first draw's
+    width, taken before the list exists, ignored Text size altogether (the row is the screen ÷ the size, its sides inside
+    it), so even a correct rule would have been fed a tile 20% too wide. *Guard:* `tileFit` now also fits the text (note to
+    one line or none, a too-wide word set smaller, from Outfit's measured letter widths and the tile's borders), the
+    fallback width divides by Text size, and v329 checks 100/120/130% — at 100% nothing changes where it fitted.

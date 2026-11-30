@@ -5,7 +5,7 @@
 
 /* one set of values per column layout (px at a 390px-wide phone; the tile's own width W comes from the app) */
 export const TILE_V = {
-  2: { name:19, note:13,   amt:12, amth:22, m:9, flag:24, ic:64 },
+  2: { name:19, note:13,   amt:12, amth:22, m:9, flag:24, ic:64, hw:.78 },
   3: { name:17, note:11.5, amt:11, amth:19, m:7, flag:21, ic:44 },
   4: { name:14, note:10,   amt:10, amth:17, m:5, flag:16, ic:32 } };
 
@@ -37,6 +37,9 @@ export function flagsW(kinds, v){ let w = 0;
      is a corner mark or an amount. */
 export function tileFit(o){ const v = TILE_V[o && o.cols]; const W = +(o && o.W) || 0;
   if(!v || !W) return { stack:false, below:false, band:0 };
+  const c = cornerFit(o, v, W);
+  return Object.assign(c, textFit(o, v, W, c.band)); }
+function cornerFit(o, v, W){
   const kinds = (o.kinds || []).filter(Boolean), n = kinds.length, pw = amtW(o.amt, v), fw = flagsW(kinds, v);
   const room = W - v.m - pw - 3 - (v.m + 2);                      // between the marks' left edge and the amount
   const one = Math.max(0, ...kinds.map(k => flagsW([k], v)));
@@ -51,3 +54,31 @@ export function tileFit(o){ const v = TILE_V[o && o.cols]; const W = +(o && o.W)
   const half = W / 2, ic = v.ic, fW = stack ? one : fw;
   const hit = below || (pw > 0 && half + ic / 2 + 2 > W - v.m - pw) || (n > 0 && v.m + 2 + fW + 2 > half - ic / 2);
   return { stack, below, band: hit ? Math.ceil(v.m + tall + 2) : 0 }; }
+
+/* v3.29: the text, from the text alone (Text size at 120% on the household's phone cut the note off, and broke a long word in
+   two). Outfit's advance widths, measured once in Chromium: one character per glyph from space to "~", its width in 50ths
+   of an em as (char code − 48); weight 800 for the name, 500 for the note; anything else counts as an "n". */
+const ADV = { b:"9?HROSS=@@HM>G?CRCMLOLMJLM?>MMMIVUPSVONXU?KTL[UYPYQNPSTcTSOBCBHJANNINLGMM>>L>\\MMNNGHDKKXKKIA?AM",
+  n:":=EPMQQ<??IK>G>DQBKKNKLJKL>=KKKIUSORUMLWT=IRKZTXNYOLORSaSRMADAGH?MMHMKDML<<J<[LLMMEECJIVIJG@>@K" };
+export function textW(str, px, w){ const t = ADV[w] || ADV.b; let em = 0;
+  for(const ch of String(str || "")){ const k = ch.charCodeAt(0) - 32; em += ((k >= 0 && k < t.length) ? t.charCodeAt(k) : t.charCodeAt(78)) - 48; }
+  return em / 50 * px * 1.01; }   // +1%: a little to spare (canvas and layout round differently); more shrank names that fitted
+/* how many lines a text takes in a box `box` px wide, wrapping at spaces (a word wider than the box counts as one line) */
+export function textLines(str, px, w, box){ const words = String(str || "").trim().split(/\s+/).filter(Boolean); if(!words.length) return 0;
+  const sp = textW(" ", px, w); let lines = 1, cur = 0;
+  for(const wd of words){ const ww = textW(wd, px, w); if(cur && cur + sp + ww > box){ lines++; cur = ww; } else cur = cur ? cur + sp + ww : ww; }
+  return lines; }
+/* → { nameFs, noteLines }:
+   - nameFs — the name's size in px when its longest word is wider than the tile (smaller, down to 75%, rather than broken
+     in the middle of the word); 0 when it fits as it is;
+   - noteLines — 1 or 0 when the note's lines (up to 2) do not fit under the corner band and the name in the tile's height
+     (the icon gives way first, so it is not counted); null when they fit. With Show all info (o.all) the tile grows, so null. */
+function textFit(o, v, W, band){ const box = W - 2 * (v.m - 1) - 5;   // − the borders: the category edge (4px, left) and 1px on the right
+  const longest = Math.max(0, ...String(o.name || "").split(/\s+/).map(wd => textW(wd, v.name, "b")));
+  const nameFs = longest > box ? Math.max(Math.floor(v.name * .75 * 2) / 2, Math.floor(v.name * box / longest * 2) / 2) : 0;
+  if(o.all || !o.note) return { nameFs, noteLines:null };
+  const fs = nameFs || v.name, nameH = Math.min(2, textLines(o.name, fs, "b", box)) * fs * 1.12;
+  const need = Math.min(2, textLines(o.note, v.note, "n", box));
+  const H = W * (v.hw || 1), room = H - 8 - Math.max(0, band - 8) - 2 - nameH - 1 - 2;
+  const fit = Math.max(0, Math.floor(room / (v.note * 1.2)));
+  return { nameFs, noteLines: fit >= need ? null : fit }; }
