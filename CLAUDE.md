@@ -15,7 +15,11 @@ the code used to run. A look name the app assigns needs a setter there (`set_loo
 the syntax gate does not catch that. A new look function goes in look.js; if it needs an app name, add a getter to LOOK_APP. **v3.26: the Advanced
 look page is `js/lookpage.js`** (`lookPageHTML(L)` — L carries optionsBody's row helpers — and `wireLookPage()`), moved by the same tool;
 it imports the look's own names from look.js and reaches the app through `LOOKPAGE_APP`. `lookmove.js` takes any module name
-and never overwrites an existing module. Firebase Firestore for
+and never overwrites an existing module. **v3.27: Plan & recipes is `js/plan.js`** — 62 functions (the recipe, week and pick sheets, importing a
+recipe, the plan's data helpers) gathered by `.claude/tools/gather.js` (top-level function declarations only: they are hoisted, so
+where they sit changes nothing) and moved by lookmove.js; `PLAN_APP` (66 names), booted right after the imports. (`pinAddSheet`, the + sheet's keyboard pin, matched "pinAdd" but is the Shop's — it stays in app.js, v237 reads it there.) The Plan tab's
+and page's drawing and wiring (`renderPlanTab`, `wirePlanTab`, `renderPlanPage`, `wirePlanPage`) stay in app.js: they draw the whole
+page, every sheet included. Not loaded on demand: Plan is ~4% of start-up and is drawn with the page, so it would add a wait for little. Firebase Firestore for
 live household sync, Vercel serves `main` as static files. Used as an iPhone home-screen app, portrait-only,
 max-width 480px.
 

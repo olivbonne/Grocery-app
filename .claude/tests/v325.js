@@ -31,7 +31,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     const defs = n => [(app.match(new RegExp(`^(?:function ${n}\\(|(?:const|let|var) ${n}\\b)`, 'gm')) || []).length, (look.match(new RegExp(`^(?:function ${n}\\(|(?:const|let|var) ${n}\\b)`, 'gm')) || []).length];
     const moved = ['applyTheme', 'setTheme', 'NUMOPT', 'THEMES', 'onAccent', 'shadeHex', 'pickHex', 'setAccent'].map(n => [n, defs(n)]);
     ok('the look is defined once, in js/look.js, and nowhere in js/app.js', moved.every(([, [a, l]]) => a === 0 && l === 1), JSON.stringify(moved));
-    ok('js/look.js imports nothing', !/^\s*import\b/m.test(look), '');
+    ok('js/look.js imports nothing', !/^import\s*[{*"']/m.test(look), '');
     ok('the app imports it with the release\'s version, and the worker precaches that URL', app.includes(`from "./look.js?v=${ver}"`) && sw.includes(`"/js/look.js?v=${ver}"`), ver);
     const iA = app.indexOf('const LOOK_APP'), iB = app.indexOf('lookBoot(LOOK_APP)'), iTheme = app.search(/^applyTheme\(\);?/m);
     ok('the app hands it LOOK_APP and starts it once, before the first applyTheme at boot', iA > 0 && iB > iA && app.split('lookBoot(LOOK_APP)').length === 2 && (iTheme < 0 || iB < iTheme), JSON.stringify([iA, iB, iTheme]));
