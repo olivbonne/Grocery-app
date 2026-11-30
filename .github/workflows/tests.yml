@@ -28,6 +28,10 @@ jobs:
           node-version: 22
       - name: Syntax gate
         run: node .claude/tests/syntax.js
+      - name: Name check (v3.27 — undefined names, writes to imports, the app objects modules read)
+        run: |
+          npm install --no-save --no-package-lock espree@11.2.0 eslint-scope@9.1.2
+          node .claude/tests/names.js
       - name: Server-function suites
         run: |
           fail=0
@@ -77,3 +81,6 @@ jobs:
             i=$((i+1))
           done
           exit $fail
+      - name: Start-up check (v3.27 — bytes before the first tile, and time on a slowed CPU)
+        if: matrix.shard == 0
+        run: timeout 300 node .claude/tests/perf.js 8971
