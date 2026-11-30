@@ -26,10 +26,10 @@ import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.27";   /* v3.05 (
 import { tileCols, amtText, tileFit } from "./tile.js?v=3.27";   /* v3.24: the one tile — docs/tile-spec.md */
 import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.27";   /* v3.25: the look — see LOOK_APP */
 import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.27";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, pinAddSheet, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.27";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.27";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
 /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers lives in js/plan.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const PLAN_APP = { get BROOM_SVG(){ return BROOM_SVG; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _addClosing(){ return _addClosing; }, get _botFloor(){ return _botFloor; }, set _botFloor(v){ _botFloor = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get _pinInstant(){ return _pinInstant; }, set _pinInstant(v){ _pinInstant = v; }, get _pinLast(){ return _pinLast; }, set _pinLast(v){ _pinLast = v; }, get addMatches(){ return addMatches; }, get addOpen(){ return addOpen; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planMenu(){ return planMenu; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
+const PLAN_APP = { get BROOM_SVG(){ return BROOM_SVG; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planMenu(){ return planMenu; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
@@ -4308,6 +4308,80 @@ let _addFocused=false;
    landing in the middle of it (the accessory-bar blur handler fires one), pinAddSheet() re-pinning
    a sheet that is deliberately travelling off-screen, and a reopen racing the teardown. */
 let _addClosing=false;
+function pinAddSheet(){
+  if(_addClosing) return;   // v1.54 item 3: the sheet is on its way out; leave its geometry alone
+  const as=document.getElementById("addSheet"); if(!as){ _pinLast=""; return; }
+  const bg=document.getElementById("addBg");
+  const vv=(typeof window!=="undefined") ? window.visualViewport : null;
+  if(!vv){ as.classList.remove("vvpin"); return; }             // no support → CSS fallback above
+  /* v1.46: position:fixed on <body> stops the layout scroll, but iOS still scrolls the VISUAL
+     viewport to reveal the focused input — that is the background visibly sliding up behind the
+     scrim. Snap it back; the sheet is already sized to sit above the keyboard, so nothing is hidden.
+     Only fires while offsetTop is non-zero, so it settles in one pass rather than looping. */
+  /* v1.50: scrollTo does not update visualViewport.offsetTop synchronously, so everything measured
+     below it in the same call was a frame stale — that stale value went onto the scrim's `top` and
+     left an undimmed band of bare paper above it. That band IS the reported white flash. Snap back,
+     then invalidate the cache and re-pin on the next frame with values that are actually current. */
+  if(addOpen && vv.offsetTop > 0){ window.scrollTo(0,0); _pinLast=""; requestAnimationFrame(()=>{ if(addOpen) pinAddSheet(); }); }
+  /* v1.50: `_botFloor` is the predicted keyboard strip, held from the moment we focus until a real
+     keyboard is measured. Without it the first pins report bot=0 and the sheet deploys to the wrong
+     resting place, then jumps when the keyboard lands. */
+  const botRaw= Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)));
+  const kbUp  = (window.innerHeight - vv.height) > 120;          // keyboard actually occupying space
+  /* v1.50: learn this device's keyboard height so the NEXT open can reserve exactly the right strip.
+     The floor is dropped BEFORE `bot` is computed — clearing it afterwards left this very call still
+     using the prediction, and since nothing else fires a viewport event the estimate stuck for good. */
+  if(kbUp && botRaw>180 && botRaw<520){ try{ localStorage.setItem("ml_kbh", String(botRaw)); }catch(e){} _botFloor=0; }
+  const bot   = Math.max(botRaw, _botFloor);
+  const gap   = Math.max(20, Math.round(vv.height*0.06));        // sliver of page left visible at the top
+  const maxH  = Math.max(180, Math.round(vv.height - gap));
+  /* v1.63 item 1: no minimum. v1.47 floored the sheet at 470px so that picking an item would not make
+     it grow — the cost was a sheet that is mostly empty paper whenever the content is short, which
+     covers the list you are adding to. The sheet is sized by its content now and `#addSheetBody`
+     already scrolls once that content passes `maxH`, so expanding Category inside the panel scrolls
+     rather than inflating the box. The jump v1.47 was avoiding is the honest consequence of a
+     content-sized sheet. */
+  const minH = 0;
+  /* v1.40 item 1: the visualViewport resize/scroll handlers fire in bursts while scrolling. Re-writing
+     identical geometry forces a layout every time, and that churn is what read as jerky scrolling
+     and the sheet sliding about. Write only when something actually changed. */
+  const key=bot+"|"+maxH+"|"+minH+"|"+kbUp+"|"+Math.round(vv.offsetTop)+"|"+Math.round(vv.height);
+  if(key===_pinLast) return;
+  _pinLast=key;
+  const instant=_pinInstant; _pinInstant=false;
+  const prevTrans=as.style.transition;
+  if(instant) as.style.transition="none";
+  as.classList.add("vvpin");
+  /* v1.46: anchor the sheet's BOTTOM to the visual viewport's bottom and let it grow upward to fit
+     its content, instead of forcing a near-full-screen height. The fixed height is what produced the
+     large empty grey area above the search bar, and the "full height focus area" whenever the
+     keyboard went away (blur) while the sheet stayed open. */
+  /* v1.49: the box is CONTENT-sized again and sits directly above the keyboard. v1.47 stretched it to
+     the screen bottom and padded it back up, which inflated it to nearly the full screen height — a
+     paper rectangle that the deploy animation then swept across the display. The strip below is
+     covered by #addUnder instead, which does not move. */
+  as.style.top       = "auto";
+  as.style.bottom    = bot + "px";
+  as.style.height    = "auto";
+  as.style.maxHeight = maxH + "px";
+  as.style.minHeight = "";
+  as.style.maxWidth  = "480px";
+  const und=document.getElementById("addUnder");
+  if(und){ und.style.height = bot + "px"; und.style.display = bot>0 ? "block" : "none"; }
+  as.style.setProperty("--parkoff", bot + "px");   // v1.52: how far below the screen edge "parked" has to reach
+  /* the content still has to sit above the keyboard — `bot` is exactly the keyboard+accessory height,
+     so pad by it instead of moving the box up. With the keyboard down `bot` is 0 and the empty string
+     hands the padding back to the CSS `calc(10px + env(safe-area-inset-bottom))`. This inline write is
+     the authoritative one — `.addsheet.kbup` (driven by kbActive, which focusout clears) could go
+     stale and is left in place only because applyKb still toggles it. */
+  as.style.paddingBottom = bot > 0 ? "12px" : "";   // v1.49: the keyboard strip is #addUnder's job now; v2.37 (item 5): 12px of the sheet above the keyboard's bar
+  /* v1.50: the scrim is no longer positioned from vv.offsetTop at all. It is a plain fixed layer that
+     OVERDRAWS the viewport by 500px in each direction (see `.sheet-bg#addBg` in the CSS), so however
+     far iOS scrolls the visual viewport there is never an uncovered strip of bare paper on screen.
+     Writing an exact top was the thing that could be — and was — wrong by a stale frame. */
+  if(bg){ bg.style.top=""; bg.style.height=""; }
+  if(instant){ void as.offsetHeight; as.style.transition = prevTrans; }   // reflow before the transition comes back
+}
 function render(){
   _tileW = tileWidthNow();   // v3.24: once per render
   queueMicrotask(syncWakeLock);   // v2.16 keep-screen-on follows every change of page and cart
