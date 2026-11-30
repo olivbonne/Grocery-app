@@ -23,30 +23,6 @@ function playPlan(add){ if(!A.soundOn) return;
     g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
     o.connect(g); g.connect(A.__ac.destination); o.start(); o.stop(t+0.17);
   } catch(e){} }
-function planFilledPill(i, cat){ const checked=i.checked; const full=A.fillMode()==="full"&&!checked;
-  const edge=checked?'var(--done-edge)':cat.color; const qcol = checked ? 'var(--muted2)' : A.metaCol(cat.color, true, full); const qtxt = (checked||full) ? qcol : A.readableOn(qcol, A.tileGroundHex(true));
-  /* v1.61 item 2: this tile was missed by v1.60 — it is drawn by its own function and still wrote
-     the Full colours inline, so the six pickers had no effect here either. */
-  const style=full?A.fullStyle(cat.color,true):(A.fillMode()==="empty"?`border-left:1.5px solid var(--line)`:`border-left:4px solid ${A.catEdge(edge, true)}`);
-  const em=A.itemIcon(i.name,i.cat);
-  return `<button class="pill plan-in ${checked?'done':''}" data-plan-rm="${i.id}" style="${style}">${em?`<span class="pemoji" aria-hidden="true" style="color:${qcol}">${em}</span>`:""}${(i.qty||1)>1?`<span class="qty" style="color:${qtxt}">${i.qty}×</span>`:""}${i.weight?`<span class="qty" style="color:${qtxt}">${A.esc(A.showAmt(i.weight))} </span>`:""}${A.esc(A.cap(i.name))}${checked?' <span style="color:var(--muted2)">✓</span>':''}<span class="qmore ${A.quickEdit===i.id?'open':''}" data-qmore="${i.id}" aria-label="Quick edit"${full?' style="color:rgba(255,255,255,.92)"':''}>▾</span></button>`; }
-/* A18/v1.08 — the quantity + weight editor for the selected plan item, shown as a banner
-   fixed above the bottom nav (rather than inline in the list). */
-function planQBannerHTML(){
-  if(A.quickEdit==null) return "";
-  const it=A.state.items.find(i=>i.id===A.quickEdit); if(!it) return "";
-  const cat=A.CAT(it.cat); const cur=it.weight||"";
-  const W=["","100g","200g","300g","400g","500g","600g","700g","800g","900g","1kg","2kg","3kg","4kg","5kg","10kg"];
-  return `<div class="qbanner" id="qbanner" style="border-top:3px solid ${cat.color}">
-    <div class="qbanner-top"><span class="qbanner-name">${(it.qty||1)>1?it.qty+'× ':''}${cur?A.esc(cur)+' ':''}${A.esc(A.cap(it.name))}</span><span style="display:flex;gap:8px;flex:none"><button class="qbanner-rm" id="qbannerRemove">${A.t("Remove")}</button><button class="qbanner-close" id="qbannerClose">${A.t("Done")}</button></span></div>
-    <div class="qbanner-row">
-      <div class="qstep2"><button data-qm-minus="${it.id}" aria-label="${A.t("Less")}">−</button><span>${it.qty||1}</span><button data-qm-plus="${it.id}" aria-label="${A.t("More")}">+</button></div>
-      <div class="wrowq">${W.map(w=>`<button class="wchipq ${cur===w?'on':''}" data-qm-weight="${it.id}|${w}">${w?(w==="500g"||w==="1kg"?'★'+w:w):A.t('Unit')}</button>`).join("")}</div>
-      <button class="qm-edit" data-qm-edit="${it.id}" aria-label="${A.t("Full edit")}">⋯</button>
-    </div>
-  </div>`;
-}
-function planOutlineChip(e, cat){ return `<button class="pill plan-out ba-restore" data-restore="${A.esc(e.name)}|${e.cat}" data-reg-note="${A.esc(e.note||"")}" style="background:transparent;border:1.5px dashed ${cat.color}">${(e.qty||1)>1?`<span class="qty" style="color:${cat.color}">${e.qty}×</span>`:""}${e.weight?`<span class="qty" style="color:${cat.color}">${A.esc(e.weight)} </span>`:""}${A.esc(A.cap(e.name))}<span class="qmore" style="visibility:hidden" aria-hidden="true">▾</span></button>`; }
 /* ── v1.82 the Plan tab ─────────────────────────────────────────────────────────────
    A week of days, each holding what you mean to eat. It is per-list and it syncs, because
    a meal plan is a household thing in exactly the way the list is — one additive field on
@@ -148,8 +124,6 @@ function planIngNorm(x){
   return { name:(x&&x.name)||"", cat:(x&&x.cat)||"",
            qty:q, weight:String((x&&x.weight)||"").trim().slice(0,24) };
 }
-function planIngName(x){ return planIngNorm(x).name; }
-function planIngCat(x){ const c=planIngNorm(x).cat; return c || null; }
 function planIngAmt(x){ const n=planIngNorm(x); return n.weight || (n.qty>1 ? n.qty+"\u00d7" : ""); }
 /* v1.94: "2 lb beef" is how a person writes an ingredient, so read the amount off the front of it
    rather than making them type the name and then hunt for a picker. A leading count with no unit is
@@ -661,4 +635,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export { applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planFilledPill, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planQBannerHTML, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
