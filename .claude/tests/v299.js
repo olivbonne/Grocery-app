@@ -133,7 +133,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     const b2 = await page.evaluate(()=>window.__srv.writes.filter(w=>/\/backups\//.test(w.path)).length);
     ok('…the same week it is not written again', b2===0, String(b2));
     const OLD = DOC({ items:[ it("9","Cheese","dairy") ] });
-    await mk({ srv:{ "lists/v101": LEG, "access/v101": MEM, "lists/v101/backups/w1": { at:Date.now()-8*864e5, v:"v2.98", by:"Sam", json:JSON.stringify(OLD), left:[] } }, cache:LEG, authNow:true, extra:BASE+'localStorage.setItem("ml_srvbak_v101","2099-W1");' });
+    /* SUPERSEDED (30 Nov 2026, lesson 77): Sam's backup sat in slot w1 — and in an ISO week ≡ 1 (mod 4) this week's own backup
+       goes to w1 and replaces it, so the check failed one week in four. It goes in a slot that is never this week's.
+       Still protects: the database backup is listed (date, who) with a Restore that asks first. */
+    const isoN = (d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd);
+      const y = t.getUTCFullYear(); return Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); })(new Date());
+    const samSlot = "w" + ((isoN + 2) % 4);
+    await mk({ srv:{ "lists/v101": LEG, "access/v101": MEM, ["lists/v101/backups/" + samSlot]: { at:Date.now()-8*864e5, v:"v2.98", by:"Sam", json:JSON.stringify(OLD), left:[] } }, cache:LEG, authNow:true, extra:BASE+'localStorage.setItem("ml_srvbak_v101","2099-W1");' });
     await page.waitForTimeout(1200);
     await page.locator('#bottomnav .navbtn').nth(2).click(); await page.waitForTimeout(2000);
     const sb = await page.evaluate(()=>{ const t=document.body.textContent; const b=document.querySelector('[data-srvrestore]'); if(b) b.scrollIntoView({ block:'center' });
