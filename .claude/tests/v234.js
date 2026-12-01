@@ -117,7 +117,9 @@ const seed = (o) => { o=o||{}; return `(() => {
     const rc = await page.evaluate(()=>[...document.querySelectorAll('.regcat .regcatlbl')].map(b=>b.dataset.regc));
     ok('(5) "Add from your regulars" lists every category, even those with no Regulars yet', rc.length===9 && rc.includes('bulk') && rc.includes('fresh'), JSON.stringify(rc));
     await tap('[data-regc="fresh"]');
-    ok('(5) …an opened category ends with a "+" tile after its Regulars', await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-regc="fresh"]')); const t=r && [...r.querySelectorAll('.pills > *')]; return !!(t && t.length===2 && t[1].matches('[data-ba-new="fresh"]')); }), '');
+    /* SUPERSEDED by v3.31: an Ideas tile now sits between the Regulars and the "+" (the tile before last). Still protected: the
+       category's Regulars come first and the "+" that adds one straight into it is the last tile. */
+    ok('(5) …an opened category ends with a "+" tile after its Regulars', await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-regc="fresh"]')); const t=r && [...r.querySelectorAll('.pills > *')]; return !!(t && t.length>=2 && t[0].matches('[data-regk]') && t[t.length-1].matches('[data-ba-new="fresh"]')); }), await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-regc="fresh"]')); return JSON.stringify(r && [...r.querySelectorAll('.pills > *')].map(e=>e.className+' '+Object.keys(e.dataset).join(','))); }));
     await tap('[data-regc="bulk"]');
     await shot('regulars');
     /* SUPERSEDED by v2.37: the tile opens the same add sheet as "+ Add items" (the household's item 4), not a sheet asking for a

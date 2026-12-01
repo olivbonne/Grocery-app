@@ -67,6 +67,7 @@ const C13 = [["fruit","Fruit","#C98A06"],["vegetable","Vegetables","#3E7C3A"],["
     const f3 = await row(pg, 'fruit');
     ok('More ideas shows them all and the Ideas tile goes', f3.filter(x => x.startsWith('idea:')).length === IDEAS.fruit.length - 1 && !f3.some(x => x.startsWith('IDEAS')) && f3[f3.length - 1] === '+', JSON.stringify(f3));
     /* long press hides, Undo brings back */
+    await pg.evaluate(() => document.querySelector('[data-ideas="vegetable"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300);
     const ib = await pg.$('[data-ideas="vegetable"]'); const bx = await ib.boundingBox();
     await pg.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await pg.mouse.down(); await pg.waitForTimeout(650); await pg.mouse.up(); await pg.waitForTimeout(500);
     const v1 = await row(pg, 'vegetable'), toast = await pg.evaluate(() => { const t = document.getElementById('toast'); return t ? t.textContent : ''; });
