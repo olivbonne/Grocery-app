@@ -190,3 +190,23 @@ export const NOTE_HINTS = {
   flour:["plain","self raising","wholemeal"], sugar:["white","brown","caster","raw"],
   oil:["olive","extra virgin","vegetable","canola"], tea:["bags","green","black"], apple:["red","green","pink lady"],
   onion:["brown","red","spring"] };
+
+/* v3.31 — Ideas: typical items for each of the thirteen categories, most bought first, as [English, French]. Shown at the end of
+   each Regulars category (the tile before the "+") until the household has made it their own; an idea is stored only when
+   tapped, in the app's language. IDEAS_CAT9: where each of the thirteen falls on a list that still has the nine. */
+export const IDEAS = {
+  fruit:     [["Bananas","Bananes"],["Apples","Pommes"],["Strawberries","Fraises"],["Blueberries","Myrtilles"],["Oranges","Oranges"],["Grapes","Raisin"],["Lemons","Citrons"],["Avocados","Avocats"],["Mandarins","Mandarines"],["Pears","Poires"],["Kiwi fruit","Kiwis"],["Watermelon","Pastèque"],["Mango","Mangue"],["Limes","Citrons verts"]],
+  vegetable: [["Potatoes","Pommes de terre"],["Onions","Oignons"],["Carrots","Carottes"],["Tomatoes","Tomates"],["Broccoli","Brocoli"],["Garlic","Ail"],["Lettuce","Salade"],["Cucumber","Concombre"],["Capsicum","Poivron"],["Spinach","Épinards"],["Mushrooms","Champignons"],["Zucchini","Courgettes"]],
+  bakery:    [["Bread","Pain"],["Wraps","Wraps"],["Bread rolls","Petits pains"],["Croissants","Croissants"],["Crumpets","Crumpets"]],
+  meat:      [["Chicken breast","Blanc de poulet"],["Beef mince","Bœuf haché"],["Chicken thighs","Cuisses de poulet"],["Sausages","Saucisses"],["Salmon","Saumon"],["Bacon","Lardons"],["Steak","Steak"],["Prawns","Crevettes"]],
+  deli:      [["Ham","Jambon"],["Olives","Olives"],["Hummus","Houmous"],["Salami","Salami"]],
+  dairy:     [["Milk","Lait"],["Eggs","Œufs"],["Butter","Beurre"],["Cheese","Fromage"],["Yoghurt","Yaourts"],["Cream","Crème"]],
+  pantry:    [["Rice","Riz"],["Pasta","Pâtes"],["Olive oil","Huile d'olive"],["Cereal","Céréales"],["Coffee","Café"],["Tea","Thé"],["Flour","Farine"],["Sugar","Sucre"]],
+  snacks:    [["Chips","Chips"],["Biscuits","Biscuits"],["Chocolate","Chocolat"],["Juice","Jus de fruits"],["Sparkling water","Eau gazeuse"]],
+  frozen:    [["Frozen peas","Petits pois surgelés"],["Ice cream","Glace"],["Frozen berries","Fruits rouges surgelés"]],
+  asian:     [["Soy sauce","Sauce soja"],["Noodles","Nouilles"],["Coconut milk","Lait de coco"]],
+  health:    [["Toothpaste","Dentifrice"],["Shampoo","Shampooing"],["Soap","Savon"]],
+  household: [["Toilet paper","Papier toilette"],["Paper towel","Essuie-tout"],["Dishwashing liquid","Liquide vaisselle"],["Laundry liquid","Lessive"]],
+  liquor:    [["Wine","Vin"],["Beer","Bière"]] };
+export const IDEAS_CAT9 = { fruit:"fruit", vegetable:"vegetable", bakery:"fresh", meat:"meat", deli:"fresh", dairy:"fresh", pantry:"bulk",
+  snacks:"bulk", frozen:"others", asian:"asian", health:"health", household:"bulk", liquor:"alcohol" };

@@ -2663,6 +2663,15 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pnote) { grid-area:2 / 2 / 3 / 3; align-self:start; display:block; white-space:normal; overflow:visible; text-overflow:clip; }
   :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pmarks) { grid-area:1 / 3 / 3 / 4; align-self:center; margin-left:8px; }
   :where(.zoomer:is(.linelist, .largevar).tileall .pills > .pill.tile > .pill-meta) { grid-area:1 / 4 / 3 / 5; align-self:center; margin-left:8px; }
+  /* v3.31 Ideas: a suggestion is a dashed outline with a "+" badge; the Ideas tile is the category's colour, lightly filled */
+  :where(.pill.tile.idea) { background:transparent; border:1.5px dashed var(--gc); box-shadow:none; opacity:.82; }
+  :where(.pill.tile.idea > .ideaplus) { position:absolute; top:6px; right:8px; width:22px; height:22px; border-radius:50%; background:var(--gc); color:#fff;
+    font-weight:800; font-size:17px; line-height:22px; text-align:center; }
+  :where(.zoomer:not(.gridmode) .pill.tile.idea > .ideaplus) { position:static; order:9; flex:none; width:18px; height:18px; font-size:14px; line-height:18px; margin-left:6px; }
+  :where(.pill.tile.ideas) { background:color-mix(in srgb, var(--gc) 12%, transparent); border:1.5px solid var(--gc); color:var(--gc); box-shadow:none; }
+  :where(.pill.tile.ideas > .pname) { color:var(--gc); }
+  :where(.pill.tile.ideas > .pnote) { color:var(--ink); opacity:.7; }
+  :where(.pill.tile.ideas > .pemoji > svg) { width:100%; height:100%; }
 }   /* end @layer tile */
 @layer blocks {
   /* Edit this page › a block's text alignment and vertical place (v2.98), over the tiles' own layout rules */

@@ -533,6 +533,13 @@ export const FR = {
   "Regular": "Normal",
   "Bold": "Épais",
   "Undo": "Annuler",
+  "Ideas": "Idées",
+  "More ideas": "Plus d'idées",
+  "{n} typical": "{n} courants",
+  "{n} ideas for {x}": "{n} idées pour {x}",
+  "Ideas hidden for {x}": "Idées masquées pour {x}",
+  "Ideas for each category": "Idées pour chaque catégorie",
+  "Suggests typical items at the end of each Regulars category, until it has 8 of its own. Turning it on again brings back the ones you hid.": "Propose des articles courants à la fin de chaque catégorie des Habituels, jusqu'à ce qu'elle en compte 8 à vous. La réactiver fait revenir celles que vous avez masquées.",
   // v3.17 the undo log
   "Undone: {x}": "Annulé : {x}",
   "{n} changed since, left as they are": "{n} modifié(s) depuis, laissé(s) tels quels",

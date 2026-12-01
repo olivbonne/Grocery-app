@@ -110,7 +110,9 @@ const seed = (store, extra) => `(() => {
     const reg = ((await cache()).buyAgain||[]).find(e=>e.name==='Tofu');
     ok('a ticked item saved to Regulars keeps its note and shop', reg && reg.note==='firm' && reg.where==='asri', JSON.stringify(reg));
     await page.waitForTimeout(400);
-    const rc = page.locator('[data-regc="asian"]'); if(await rc.count()) { await rc.first().click(); await page.waitForTimeout(400); }
+    /* SUPERSEDED by v3.31: a list that began with no Regulars opens its categories (so its Ideas show), and a tap on the
+       label then CLOSES Asian. Still protected: the Regular is tapped from its opened category — it is opened only if shut. */
+    const rc = page.locator('[data-regc="asian"]'); if(await rc.count() && !(await page.locator('[data-reg-add^="Tofu|"]').count())) { await rc.first().click(); await page.waitForTimeout(400); }
     await page.locator('[data-reg-add^="Tofu|"]').first().click(); await page.waitForTimeout(600);
     const back = ((await cache()).items||[]).find(i=>i.name==='Tofu' && !i.checked);
     ok('…and brings them back when it is added again', back && back.note==='firm' && back.where==='asri', JSON.stringify(back));
@@ -127,7 +129,9 @@ const seed = (store, extra) => `(() => {
        Found in screenshots while building: in icon-on-top tiles the wrap started a second column beside the icon; in small
        tiles in two columns an older nowrap left the name no width at all (the note stood where "Rice" should be); and a long
        note grew a tile sized to its words past the edge of the screen. */
-    const geo = ()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill.hasnote')].filter(p=>p.offsetParent!==null).map(t=>{
+    /* SUPERSEDED by v3.31: the Ideas tiles carry a note too ("12 typical"); they are not item tiles, so they are not counted.
+       Still protected: every item tile with a note, in every layout. */
+    const geo = ()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill.hasnote:not(.ideas)')].filter(p=>p.offsetParent!==null).map(t=>{
       const r=t.getBoundingClientRect(), row=t.closest('.pills').getBoundingClientRect(), n=t.querySelector('.pname').getBoundingClientRect(), o=t.querySelector('.pnote').getBoundingClientRect();
       return { n:t.querySelector('.pname').textContent, nameW:Math.round(n.width), below:o.top>=n.bottom-1, inTile:o.left>=r.left-1 && o.right<=r.right+1, inRow:r.right<=row.right+1 }; }));
     const D = (d, more)=>`localStorage.setItem("ml_displays", JSON.stringify({shop:"${d}"})); ${more||''}`;
