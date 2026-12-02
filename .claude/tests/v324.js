@@ -154,7 +154,8 @@ const seed = ls => `(() => { if(localStorage.getItem("t_seeded")) return; localS
     if (!(await pg.$('#smMore'))) { await pg.click('#smHome'); await pg.waitForTimeout(300); }
     if ((await pg.getAttribute('#smMore', 'aria-expanded')) !== 'true') { await pg.click('#smMore'); await pg.waitForTimeout(300); }
     const sm = await pg.evaluate(() => ({ all: [...document.querySelectorAll('[data-sm-tileall]')].map(b => b.dataset.smTileall), lines: document.querySelectorAll('[data-sm-lines]').length,
-      cols: [...document.querySelectorAll('[data-sm-cols]')].map(b => b.dataset.smCols) }));
+      cols: [...document.querySelectorAll('[data-sm-look]')].map(b => ({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.smLook]) }));
+    /* SUPERSEDED by v3.32: the menu's Tiles row is gone; the columns are the five quick looks. Still protected: Show all info pair, no Height row, 1–4 + Variable offered. */
     ok('⋯ menu: a Show all info pair, no Height row, columns 1–4 + Variable', sm.all.join(',') === '1,0' && sm.lines === 0 && sm.cols.join(',') === '1,2,3,4,0', JSON.stringify(sm));
     await pg.click('[data-sm-tileall="0"]'); await pg.waitForTimeout(400);
     const off = await pg.evaluate(() => ({ ls: localStorage.getItem('ml_tileall'), z: document.querySelector('#zoomer').className }));

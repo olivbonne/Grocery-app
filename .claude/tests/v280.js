@@ -76,7 +76,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v2.82: the arrow is a drawn mark (iOS drew the characters as emoji), turned upright for height. */
     /* SUPERSEDED by v3.24: there is no variable height any more (Tile height is gone). Still protects: the menu's arrow is the
        drawn mark, on the variable-WIDTH button only, not turned, and no height button is left. */
-    const vb = await page.evaluate(()=>({ w:!!document.querySelector('[data-sm-cols="0"] svg.arrowmk:not(.up)'), up:document.querySelectorAll('svg.arrowmk.up').length, lines:document.querySelectorAll('[data-sm-lines]').length }));
+    /* SUPERSEDED by v3.32: the menu's Tiles row (and its arrow button) is gone; variable width is the Variable quick look.
+       Still protects: the menu offers Variable, no arrow character and no turned arrow in it, no height button. */
+    const vb = await page.evaluate(()=>({ w:!!document.querySelector('[data-sm-look="variable"]') && !/[↔↕⬍⇕]/.test(document.querySelector('#shopMenuEl').textContent), up:document.querySelectorAll('svg.arrowmk.up').length, lines:document.querySelectorAll('[data-sm-lines]').length }));
     ok('the ⋯ menu\'s variable-height button is the arrow turned upright', vb.w && vb.up===0 && vb.lines===0, JSON.stringify(vb));
     await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(300);
 

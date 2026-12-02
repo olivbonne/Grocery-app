@@ -65,7 +65,8 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
       icons: document.querySelectorAll('#zoomer .pill.tile .pemoji').length }));
     ok('Simple is 2 across and leaves item icons as they were (on)', q.cols === '2' && q.grid && q.emo === null && q.icons > 0, JSON.stringify(q));
     if (!(await pg.$('#smMoreBox'))) { const mb = await pg.$('#smMore'); if (mb) { await mb.click(); await pg.waitForTimeout(300); } }
-    const q2 = await pg.evaluate(() => ({ simple: !!document.querySelector('[data-sm-look="simple"].on'), two: !!document.querySelector('[data-sm-cols="2"].on') }));
+    const q2 = await pg.evaluate(() => ({ simple: !!document.querySelector('[data-sm-look="simple"].on'), two: localStorage.getItem('ml_largecols') === '2' }));
+    /* SUPERSEDED by v3.32: the "2" button left the menu with the Tiles row. Still protected: Simple is marked and the setting is 2 across. */
     ok('…and then Simple and the "2" button are both the current choice', q2.simple && q2.two, JSON.stringify(q2));
     await ctx.close();
 

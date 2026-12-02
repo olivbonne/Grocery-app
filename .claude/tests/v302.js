@@ -79,10 +79,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#setNav').click(); await page.waitForTimeout(600);
     const st = await page.evaluate(()=>{ const bs=[...document.querySelectorAll('[data-opt-qlook]')]; const row=bs[0] && bs[0].closest('.optrow, .optrownl, div'); const seg=bs[0]&&bs[0].parentElement;
       const first=[...document.querySelectorAll('.optsect, [data-sect]')].find(e=>/Look/.test(e.textContent)||e.dataset.sect==='Look' /* SUPERSEDED by v3.23: Appearance is Look */);
-      return { labels:bs.map(b=>b.textContent.trim()), cut:bs.some(b=>b.scrollWidth>b.clientWidth+1), inside:seg ? seg.getBoundingClientRect().right<=391 && seg.getBoundingClientRect().left>=0 : false, on:bs.filter(b=>b.classList.contains('on')).length,
+      return { labels:bs.map(b=>b.textContent.trim()), cut:bs.some(b=>b.scrollWidth>b.clientWidth+1), inside:seg ? seg.getBoundingClientRect().right<=391 && seg.getBoundingClientRect().left>=0 : false, on:bs.filter(b=>b.classList.contains('on')).length, onId:(bs.find(b=>b.classList.contains('on'))||{dataset:{}}).dataset.optQlook,
         look:(document.getElementById('optLook')||{}).textContent||'' }; });
+    /* SUPERSEDED by v3.32: five quick looks, Variable added — and variable width (the start here) IS Variable. No state is none of
+       the five any more (a stored "list" folds into List at boot, any column count maps to 1–4 or 0), so "none marked" cannot be
+       set up. Still protected: all five offered, none cut, inside the screen, and only the look in use (Variable) marked. */
     ok('Settings › Appearance offers Quick look: List, Simple, Comfortable, Compact — none cut, inside the screen, none marked for a look that is none of them',
-      st.labels.join()==='List,Simple,Comfortable,Compact' && !st.cut && st.inside && st.on===0, JSON.stringify(st));
+      st.labels.join()==='List,Simple,Comfortable,Compact,Variable' && !st.cut && st.inside && st.on===1 && st.onId==='variable', JSON.stringify(st));
     ok('the look page\'s button reads "Advanced look"', /^Advanced look/.test(st.look.trim()), st.look.slice(0,60));
     await shot('settings');
     /* SUPERSEDED by v3.26: a quick look no longer touches item icons — they stay as they were (on, the default) in all four; still protects across, notes, theme and radius */
@@ -114,7 +117,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#shopMenu').first().click(); await page.waitForTimeout(500);
     const m0 = await page.evaluate(()=>{ const bs=[...document.querySelectorAll('#shopMenuEl [data-sm-look]')]; const m=document.getElementById('shopMenuEl').getBoundingClientRect();
       return { labels:bs.map(b=>b.textContent.trim()), on:bs.filter(b=>b.classList.contains('on')).map(b=>b.dataset.smLook), inside:bs.every(b=>{ const r=b.getBoundingClientRect(); return r.left>=m.left-1 && r.right<=m.right+1; }) }; });
-    ok('the ⋯ menu offers the same four, inside the menu, with Compact marked', m0.labels.join()==='List,Simple,Comfortable,Compact' && m0.on.join()==='compact' && m0.inside, JSON.stringify(m0));
+    /* SUPERSEDED by v3.32: the same five (Variable added). Still protected: same as Settings, inside the menu, Compact marked. */
+    ok('the ⋯ menu offers the same four, inside the menu, with Compact marked', m0.labels.join()==='List,Simple,Comfortable,Compact,Variable' && m0.on.join()==='compact' && m0.inside, JSON.stringify(m0));
     await shot('menu');
     await page.locator('#shopMenuEl [data-sm-look="simple"]').click(); await page.waitForTimeout(600);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), on:[...document.querySelectorAll('#shopMenuEl [data-sm-look].on')].map(b=>b.dataset.smLook), cols:localStorage.getItem('ml_largecols'), emo:localStorage.getItem('ml_emoji_item') }));

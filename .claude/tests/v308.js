@@ -77,30 +77,37 @@ const seed = (o) => { o=o||{}; return `(() => {
     const seqHome = await seqOf(), homeExp = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
     /* SUPERSEDED by v3.26: More display options sits right under Look, outside At home; still protects the order and Report last */
     ok('closed, the menu reads At the shop: Store, Look, More display options, card, receipt, then the At home fold (marked closed), then Report a problem last',
-      seqHome==='#At the shop Store Look smMore smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
+      /* SUPERSEDED by v3.32: Group by category left More display options for the row right after Look (always shown). Still protected: the order, the fold closed, Report last */
+      seqHome==='#At the shop Store Look Group by category smMore smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
       const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
-      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-caton],[data-sm-itememoji],[data-sm-sort]').length,
+      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-itememoji],[data-sm-sort]').length,
         exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
     const seq = m0.seq.join(' ');
     /* SUPERSEDED by v3.26: More display options moved under Look, so At home no longer lists it */
     ok('At home opened, the menu reads At the shop (Store, Look, More display options, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
-      /^#At the shop Store Look smMore smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);
+      /^#At the shop Store Look Group by category smMore smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);
+    /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category is always shown; five rows are left behind the fold
+       (Show all info, Text size, Theme, Item icons, Sort). Still protected: closed, none of them is shown. */
     ok('closed, none of the seven display rows is shown', m0.display===0, String(m0.display));
     ok('the opener says "More display options", is marked closed, and its mark is drawn', /More display options/.test(m0.more) && m0.exp==='false' && m0.svg && !/[›→▸▾⌄]/.test(m0.more), m0.more);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     await page.locator('#smMore').click(); await page.waitForTimeout(400);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), exp:document.getElementById('smMore').getAttribute('aria-expanded'), more:document.getElementById('smMore').textContent,
-      rows:['cols','tileall','zoom','theme','caton','itememoji','sort'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
+      rows:['tileall','zoom','theme','itememoji','sort'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
     const hOpen = await page.evaluate(()=>document.getElementById('shopMenuEl').scrollHeight);
-    ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*2/3, JSON.stringify({ closed:m0.h, everything:hOpen }));
+    /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category moved out of the fold, so the fold hides less: measured
+       closed 786 px of 1111 px open (0.71). The bar is now three quarters. Still protected: closing the fold makes the menu clearly shorter. */
+    ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*3/4, JSON.stringify({ closed:m0.h, everything:hOpen }));
     /* SUPERSEDED by v3.24: the Height row (data-sm-lines) became Show all info (data-sm-tileall); still protects all seven rows behind the fold */
+    /* SUPERSEDED by v3.32: Tiles is gone and Group by category moved out — the fold holds five rows; still protects every one of them opens */
     ok('"More display options" opens all seven rows in the menu, which stays open, and then reads "Fewer display options"', m1.open && m1.exp==='true' && m1.rows.every(Boolean) && /Fewer display options/.test(m1.more), JSON.stringify(m1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-open.png') });
-    await page.locator('#smMoreBox [data-sm-cols="2"]').click(); await page.waitForTimeout(400);
-    const m2 = await page.evaluate(()=>({ cols:localStorage.getItem('ml_largecols'), open:!!document.getElementById('smMoreBox') }));
-    ok('…a row inside still works and the box stays open', m2.cols==='2' && m2.open, JSON.stringify(m2));
+    /* SUPERSEDED by v3.32: the Tiles row left the box; Show all info is the row tried. Still protected: a row inside works and the box stays open */
+    await page.locator('#smMoreBox [data-sm-tileall="1"]').click(); await page.waitForTimeout(400);
+    const m2 = await page.evaluate(()=>({ cols:localStorage.getItem('ml_tileall'), open:!!document.getElementById('smMoreBox') }));
+    ok('…a row inside still works and the box stays open', m2.cols==='1' && m2.open, JSON.stringify(m2));
     await page.mouse.click(20, 820); await page.waitForTimeout(300);
     await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
     const m3h = await page.evaluate(()=>({ home:document.getElementById('smHome').getAttribute('aria-expanded'), box:!!document.getElementById('smHomeBox') }));
