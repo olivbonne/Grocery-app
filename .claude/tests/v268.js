@@ -101,7 +101,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* D. the Shop menu */
     await page.locator('#shopMenu').click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
     const m0 = await page.evaluate(()=>({ theme:document.querySelectorAll('[data-sm-theme]').length, cat:document.querySelectorAll('[data-sm-caton]').length, sort:[...document.querySelectorAll('[data-sm-sort]')].map(b=>b.dataset.smSort) }));
-    ok('the ⋯ menu has Theme, Group by category and Sort', m0.theme===2 && m0.cat===2 && m0.sort.includes('cat') && m0.sort.includes('alpha'), JSON.stringify(m0));
+    /* SUPERSEDED by v3.34: Group by category is one switch, not an On/Off pair (data-sm-caton carries the state it turns to). Still protected: all three are in the menu */
+    ok('the ⋯ menu has Theme, Group by category and Sort', m0.theme===2 && m0.cat===1 && m0.sort.includes('cat') && m0.sort.includes('alpha'), JSON.stringify(m0));
     await page.locator('[data-sm-theme="dark"]').click(); await page.waitForTimeout(300);
     await page.locator('[data-sm-caton="1"]').click(); await page.waitForTimeout(300);
     const m1 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), caton:localStorage.getItem('ml_caton'), open:!!document.querySelector('#shopMenuEl') }));
