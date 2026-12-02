@@ -57,3 +57,10 @@ export function pickListFromText(text, lists){
       const out = clean(toks.slice(0,cut)); if(norm(out)) return { code:c.code, text:out }; }
   }
   return null; }
+
+/* v3.32: does this read like a message rather than a list? ("Can you get baguette, feta, our fav cheese on your way back") —
+   a request phrase, a question mark, or a piece of more than five words. Such text goes to Smart add, never split as a list. */
+export function looksLikeSentence(text){ const s = String(text || "").trim(); if(!s) return false;
+  if(/\?/.test(s)) return true;
+  if(/\b(can you|could you|would you|please|pick up|grab|on your way|on the way|we need|we're out of|were out of|don'?t forget|remember to|get some|buy some)\b/i.test(s)) return true;
+  return s.split(/[,\n;]/).some(p => p.trim().split(/\s+/).filter(Boolean).length > 5); }

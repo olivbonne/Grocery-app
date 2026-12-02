@@ -371,3 +371,16 @@ the household asked for is not a lesson.*
     it), so even a correct rule would have been fed a tile 20% too wide. *Guard:* `tileFit` now also fits the text (note to
     one line or none, a too-wide word set smaller, from Outfit's measured letter widths and the tile's borders), the
     fallback width divides by Text size, and v329 checks 100/120/130% — at 100% nothing changes where it fitted.
+80. **A fix for iOS scrolling has to cover every page that redraws, not the one that was reported.** v2.84 kept a tapped
+    Settings control in place because iOS Safari has no scroll anchoring; the Shop page's Regulars redraw the whole page the
+    same way and were left out, so on the iPhone a tap there dropped the page to the top (the household, v3.31). And a
+    Regular acts on the finger lifting, before any click, so remembering the click alone was too late. *Guard:* the
+    Regulars anchor on their category label (placeSelector), the press is remembered as well as the click, the correction
+    runs again on the next frame, and v332 turns Chromium's anchoring off and drops the page to the top during the redraw —
+    on the old code that reproduces the jump.
+81. **A shortcut on paste has to know what it is pasting.** Since v1.x a paste with two commas was taken as a ready-made
+    list and added at once, unseen; the household pasted a message ("Can you get baguette  , feta cheeese, our fav cheese on
+    your way back") and got three odd items and no chance to use Smart add. *Guard:* `looksLikeSentence` (js/parse.js —
+    a request phrase, a question, a piece of more than five words) sends such text to Smart add on paste and on the blue
+    tick, or leaves it in the box when Smart add is off; v332 pastes the household's own text, and a plain list still goes
+    straight on.
