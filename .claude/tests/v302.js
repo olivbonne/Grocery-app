@@ -85,7 +85,8 @@ const seed = (o) => { o=o||{}; return `(() => {
        the five any more (a stored "list" folds into List at boot, any column count maps to 1–4 or 0), so "none marked" cannot be
        set up. Still protected: all five offered, none cut, inside the screen, and only the look in use (Variable) marked. */
     ok('Settings › Appearance offers Quick look: List, Simple, Comfortable, Compact — none cut, inside the screen, none marked for a look that is none of them',
-      st.labels.join()==='List,Simple,Comfortable,Compact,Variable' && !st.cut && st.inside && st.on===1 && st.onId==='variable', JSON.stringify(st));
+      /* SUPERSEDED by v3.34: the buttons show a picture and the short label (Comfy; Comfortable stays the aria-label and the toast). Still protected: five, none cut, inside, one marked */
+      st.labels.join()==='List,Simple,Comfy,Compact,Variable' && !st.cut && st.inside && st.on===1 && st.onId==='variable', JSON.stringify(st));
     ok('the look page\'s button reads "Advanced look"', /^Advanced look/.test(st.look.trim()), st.look.slice(0,60));
     await shot('settings');
     /* SUPERSEDED by v3.26: a quick look no longer touches item icons — they stay as they were (on, the default) in all four; still protects across, notes, theme and radius */
@@ -118,7 +119,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const m0 = await page.evaluate(()=>{ const bs=[...document.querySelectorAll('#shopMenuEl [data-sm-look]')]; const m=document.getElementById('shopMenuEl').getBoundingClientRect();
       return { labels:bs.map(b=>b.textContent.trim()), on:bs.filter(b=>b.classList.contains('on')).map(b=>b.dataset.smLook), inside:bs.every(b=>{ const r=b.getBoundingClientRect(); return r.left>=m.left-1 && r.right<=m.right+1; }) }; });
     /* SUPERSEDED by v3.32: the same five (Variable added). Still protected: same as Settings, inside the menu, Compact marked. */
-    ok('the ⋯ menu offers the same four, inside the menu, with Compact marked', m0.labels.join()==='List,Simple,Comfortable,Compact,Variable' && m0.on.join()==='compact' && m0.inside, JSON.stringify(m0));
+    ok('the ⋯ menu offers the same four, inside the menu, with Compact marked', m0.labels.join()==='List,Simple,Comfy,Compact,Variable' /* SUPERSEDED by v3.34: the short label */ && m0.on.join()==='compact' && m0.inside, JSON.stringify(m0));
     await shot('menu');
     await page.locator('#shopMenuEl [data-sm-look="simple"]').click(); await page.waitForTimeout(600);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), on:[...document.querySelectorAll('#shopMenuEl [data-sm-look].on')].map(b=>b.dataset.smLook), cols:localStorage.getItem('ml_largecols'), emo:localStorage.getItem('ml_emoji_item') }));
