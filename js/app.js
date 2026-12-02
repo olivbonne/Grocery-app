@@ -5581,8 +5581,8 @@ function wireShopMenu(){
   const mo = app.querySelector("#smMore"); if(mo) mo.onclick = () => { smMoreOpen = !smMoreOpen; render();   // v3.08: the menu stays open
     if(smMoreOpen){ const m = app.querySelector("#shopMenuEl"), bx = app.querySelector("#smMoreBox");
       if(m && bx){ const mr = m.getBoundingClientRect(), br = bx.getBoundingClientRect(); if(br.bottom > mr.bottom) m.scrollTop += Math.min(br.bottom - mr.bottom, br.top - mr.top); } } };
-  app.querySelectorAll("[data-sm-look]").forEach(c => c.onclick = () => applyQuickLook(c.dataset.smLook));   // v3.02: the menu stays open, like Tiles
-  app.querySelectorAll("[data-sm-tileall]").forEach(c => c.onclick = () => setTileAll(c.dataset.smTileall==="1"));   // v3.24: the menu stays open, like Tiles
+  app.querySelectorAll("[data-sm-look]").forEach(c => c.onclick = () => applyQuickLook(c.dataset.smLook));   // v3.02: the menu stays open (v3.32: five looks, Variable included)
+  app.querySelectorAll("[data-sm-tileall]").forEach(c => c.onclick = () => setTileAll(c.dataset.smTileall==="1"));   // v3.24: the menu stays open
   app.querySelectorAll("[data-sm-zoom]").forEach(c => c.onclick = () => setDensity(dens() + 0.1 * (+c.dataset.smZoom)));   // v2.63: as #optZoomMinus/#optZoomPlus; setDensity re-renders, the menu stays open
   /* v2.68: each re-renders with the menu still open (shopMenuOpen is left true) */
   app.querySelectorAll("[data-sm-theme]").forEach(c => c.onclick = () => { if(theme !== c.dataset.smTheme) setTheme(c.dataset.smTheme); });

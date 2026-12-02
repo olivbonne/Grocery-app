@@ -152,12 +152,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('variable: every tile is one line (drawing, name, note or amount side by side)', o1.length===3 && o1.every(x=>x.sameLine && x.h<64), JSON.stringify(o1));
     /* the ⋯ menu */
     await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-cols]')].map(b=>b.dataset.smCols+(b.classList.contains('on')?'*':'')));
+    /* SUPERSEDED by v3.32: the menu's Tiles row is gone; tiles across are the five quick looks (List 1, Simple 2, Comfortable 3, Compact 4, Variable 0). Still protected: every column choice and variable offered in the menu, the current one (variable) marked; tapping List gives one per row with the menu open. */
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-look]')].map(b=>({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.smLook]+(b.classList.contains('on')?'*':'')));
     /* SUPERSEDED by v3.24: columns stop at 4; still protects every column choice and variable, the current one marked */
     ok('the Shop ⋯ menu offers 1–6 and variable, with the current one marked', mb.join()==='1,2,3,4,0*', JSON.stringify(mb));
-    await page.locator('[data-sm-cols="1"]').click(); await page.waitForTimeout(500);
-    const after = await page.evaluate(()=>({ lc:localStorage.getItem('ml_largecols'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-cols].on')||{}).dataset }));
-    ok('…tapping 1 shows one tile per row at once, and the menu stays open to compare', after.lc==='1' && /linelist/.test(after.z) && after.open && after.on && after.on.smCols==='1', JSON.stringify(after));
+    await page.locator('[data-sm-look="list"]').click(); await page.waitForTimeout(500);
+    const after = await page.evaluate(()=>({ lc:localStorage.getItem('ml_largecols'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-look].on')||{}).dataset }));
+    ok('…tapping 1 shows one tile per row at once, and the menu stays open to compare', after.lc==='1' && /linelist/.test(after.z) && after.open && after.on && after.on.smLook==='list', JSON.stringify(after));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-tilemenu.png') });
     await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     o1 = await one();
