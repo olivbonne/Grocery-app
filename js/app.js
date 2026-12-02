@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.32";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.32";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.32";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.32";
-import { compareStores, worthIt } from "./compare.js?v=3.32";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.32";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.32";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.32";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.32";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.32";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.32";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.32";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.32";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.32";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.32";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.32";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.32";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.32";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.32";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.32";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.32";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.32";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.32";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.32";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.32";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.32";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.33";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.33";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.33";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.33";
+import { compareStores, worthIt } from "./compare.js?v=3.33";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.33";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.33";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.33";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.33";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.33";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.33";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.33";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.33";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.33";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.33";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.33";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.33";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.33";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tilePrevHTML, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.33";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.33";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.33";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.33";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.33";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.33";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.33";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.33";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.32";
+const APP_VERSION = "v3.33";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -404,6 +404,11 @@ function onbWire(){
   on("#onbMapLater", ()=>{ _onbLater["map:"+mid]=1; render(); });
   on("#onbMapNever", ()=>{ onbSet(o=>{ o.map=o.map||{}; o.map[mid]="never"; }); render(); });
   on("#onbTipOk", ()=>{ onbSet(o=>{ o.tip=1; }); render(); });
+  on("#onbGuideHide", ()=>{ onbSet(o=>{ o.guide=1; }); render(); });   // v3.33
+  on("#onbGuideDone", ()=>{ onbSet(o=>{ o.guide=1; }); render(); });
+  on("#onbGuideIdeas", ()=>{ if(collapse.regAll===false){ collapse.regAll=true; localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); }
+    const s=document.querySelector(".plansec"); if(s) s.scrollIntoView({ behavior:"smooth", block:"start" }); });
+  on("#onbGuideSmart", ()=>openAdd());
 }
 function setStoreHere(){
   if(storeSel==="auto"){ showToast("Pick a store first, then Set store here"); return; }
@@ -4600,7 +4605,8 @@ function regSortCmp(a,b){ const pa=typeof a.pos==="number", pb=typeof b.pos==="n
 /* v3.31 — Ideas: at the end of each Regulars category (the tile before its "+"), typical items the household does not have yet
    (js/data/catalog.js IDEAS). Nothing is stored until one is tapped: it then goes on the list and is kept as a Regular, as a
    Regular's tap does. A category stops offering ideas at 8 Regulars, when a long press hides them (Undo), or with
-   Settings › Shopping › Ideas off. Which ideas are open is this screen only (ideasOpen). */
+   Settings › Shopping › Ideas off. Which ideas are open is this screen only (ideasOpen).
+   v3.33: nor what the household removed from its Regulars (state.baTomb). */
 var ideasOpen = {};   // cat id → 1: the first 7 shown, 2: all
 const IDEAS_FIRST = 7, IDEAS_MAX_REGS = 8;
 const IDEAS_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7v8M24 33v8M7 24h8M33 24h8M13 13l5 5M30 30l5 5M35 13l-5 5M18 30l-5 5"/><circle cx="24" cy="24" r="4"/></svg>`;
@@ -4611,7 +4617,8 @@ function ideaKeys(s){ const w=String(s||"").toLowerCase().trim(); return [w, w.r
 function ideasFor(cat, regs){
   if(!ideasOn() || ideasHidden().includes(cat.id) || regs.length >= IDEAS_MAX_REGS) return [];
   const thirteen = catList().some(c=>c.id==="pantry");
-  const have = new Set(state.buyAgain.map(e=>e.name).concat(state.items.map(i=>i.name)).flatMap(ideaKeys));
+  const gone = Object.keys(state.baTomb||{}).map(k=>k.split("|")[0]);   // v3.33: what the household removed from Regulars is not offered back
+  const have = new Set(state.buyAgain.map(e=>e.name).concat(state.items.map(i=>i.name), gone).flatMap(ideaKeys));
   const fr = appLang==="fr";
   const out = [];
   for(const [c13, list] of Object.entries(IDEAS)){ if((thirteen ? c13 : IDEAS_CAT9[c13]) !== cat.id) continue;
@@ -6293,6 +6300,7 @@ async function smartAdd(){
 async function smartAddText(text){
   text=String(text||"").trim();
   if(!text) return;
+  onbSet(o=>{ o.smart=1; });   // v3.33: the first-week guide's step 2
   const recipe=looksLikeRecipe(text);
   /* v2.58 (the household): the keyboard goes down when Smart add starts, so its suggestions can be seen */
   try{ const ae=document.activeElement; if(ae && ae.blur) ae.blur(); }catch(e){}
