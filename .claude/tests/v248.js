@@ -82,18 +82,21 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…a chip unticks a shop (hidden on the list), and the card stays up', ((await doc()).storeMeta||{})[first] && (await doc()).storeMeta[first].hidden === true && await has('#onbShops'), JSON.stringify((await doc()).storeMeta));
     await page.fill('#onbShopName', 'Corner Grocer'); await tap('#onbShopAdd');
     ok('…"Add another shop" adds it to the list\'s shops', ((await doc()).stores||[]).some(s=>s.name==='Corner Grocer') && /Corner Grocer/.test(await page.locator('#onbShops').textContent()), '');
-    ok('…only one first-time card at a time (no tip yet)', !(await has('#onbTip')), '');
+    /* SUPERSEDED by v3.33: the how-it-works tip became the first-week guide (#onbGuide, three steps; Hide sets onb.guide).
+       Still protected: one first-time card at a time, the guide after the shops card, once, gone for good when hidden, never on
+       a phone already in use, and under the receipt card. */
+    ok('…only one first-time card at a time (no guide yet)', !(await has('#onbGuide')), '');
     await tap('#onbShopsDone');
     ok('Done saves the answer and the card goes', (await onb()).shops === 'done' && !(await has('#onbShops')), JSON.stringify(await onb()));
-    ok('then the how-it-works tip shows, once', await has('#onbTip'), '');
+    ok('then the first-week guide shows, once', await has('#onbGuide'), '');
     await shot('tip');
-    await tap('#onbTipOk');
+    await tap('#onbGuideHide');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1300);
-    ok('…Got it, and after a reload neither comes back', !(await has('#onbTip')) && !(await has('#onbShops')) && (await onb()).tip === 1, '');
+    ok('…Hide, and after a reload neither comes back', !(await has('#onbGuide')) && !(await has('#onbShops')) && (await onb()).guide === 1, '');
 
     /* ── a phone already in use ──────────────────────────────────── */
     await mk({});
-    ok('a phone already in use (the household\'s) gets neither the shops card nor the tip', !(await has('#onbShops')) && !(await has('#onbTip')), '');
+    ok('a phone already in use (the household\'s) gets neither the shops card nor the guide', !(await has('#onbShops')) && !(await has('#onbGuide')), '');
 
     /* ── pin a picked shop with no location ──────────────────────── */
     const PIN = { store:'c1', geo:{ latitude:-37.9, longitude:145.1 }, doc:{ stores:[{id:'c1',name:'Corner Grocer',aisles:[]}] },
@@ -142,7 +145,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── one at a time, and the setting ──────────────────────────── */
     await mk({ onb:{ fresh:1, shops:'done' }, extra:`localStorage.setItem("ml_rcptnudge", String(Date.now()));` });
-    ok('the receipt card wins: no first-time card under it', await has('#rcNudge') && !(await has('#onbTip')), '');
+    ok('the receipt card wins: no first-time card under it', await has('#rcNudge') && !(await has('#onbGuide')), '');
     ok('ml_onb is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_onb\$/.test(x)).length===2, '');
     await mk({ onb:{ fresh:1, shops:'skip', tip:1, visits:{ c1:[DAY(0)] } } });
     await tap('#setNav'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics

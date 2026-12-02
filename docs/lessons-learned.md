@@ -384,3 +384,7 @@ the household asked for is not a lesson.*
     a request phrase, a question, a piece of more than five words) sends such text to Smart add on paste and on the blue
     tick, or leaves it in the box when Smart add is off; v332 pastes the household's own text, and a plain list still goes
     straight on.
+82. **A suggestion list has to remember "no".** v3.31's Ideas left out what was already a Regular or on the list, but not
+    what the household had removed from its Regulars — a removed Banana came straight back as an idea (found while planning
+    v3.33). *Guard:* `ideasFor` also leaves out every name in `state.baTomb` (the removed Regulars' tombstones), and v333
+    seeds a tombstone and checks the idea is gone.

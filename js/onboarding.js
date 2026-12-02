@@ -44,10 +44,18 @@ function onbCardHTML(){
       `<div class="ic-b">${A.t("Walk it once and photograph the aisle signs — next time the list follows the shop.")}</div>`,
       `<button class="newlist" id="onbMapGo" data-onb-map="${A.esc(st.id)}">${A.t("Start")}</button><button class="optaction" id="onbMapLater">${A.t("Later")}</button><button class="optaction" id="onbMapNever">${A.t("Never for this shop")}</button>`);
   }
-  if(onb.fresh && !onb.tip && items.length>0 && !(A.state.buyAgain||[]).length){
-    return onbCard("onbTip", A.t("How it works"),
-      `<div class="ic-b">${A.t("Tick things off in the shop. When you're done, Save to Regulars — next time they're one tap away.")}</div>`,
-      `<button class="newlist" id="onbTipOk">${A.t("Got it")}</button>`);
+  /* v3.33 (the household: a new list should not start blank) — three first steps for a new phone, each ticked when it has
+     happened: a few Ideas tapped (they become Regulars), Smart add tried once, a first shop saved to Regulars. Hidden for good
+     by Hide, or by Done once all three are ticked. Replaces v2.48's "How it works" tip (its message is step 3). */
+  if(A.shopMode && onb.fresh && !onb.guide){
+    const steps = [
+      { done:(A.state.buyAgain||[]).length>=3, text:A.t("Tap a few Ideas under your Regulars — they go on the list and stay one tap away."), btn:`<button class="colbtn2" id="onbGuideIdeas">${A.t("Show me")}</button>` },
+      { done:!!onb.smart, text:A.t("Paste a message or a list into + — Smart add sorts it into items."), btn:`<button class="colbtn2" id="onbGuideSmart">${A.t("Try it")}</button>` },
+      { done:Object.keys(A.state.purch||{}).length>0, text:A.t("In the shop, tick things off, then Save to Regulars."), btn:"" } ];
+    const all = steps.every(s=>s.done);
+    return onbCard("onbGuide", all ? A.t("You're all set") : A.t("Getting started"),
+      `<ol class="onbsteps">${steps.map(s=>`<li class="${s.done?'done':''}"><span class="onbtick" aria-hidden="true">${s.done?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span><span class="onbstep">${s.text}</span>${s.done?'':s.btn}</li>`).join("")}</ol>`,
+      all ? `<button class="newlist" id="onbGuideDone">${A.t("Done")}</button>` : `<button class="optaction" id="onbGuideHide">${A.t("Hide")}</button>`);
   }
   return "";
 }
