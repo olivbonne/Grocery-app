@@ -58,7 +58,7 @@ const MSG = "Can you get baguette  , feta cheeese, our fav cheese on your way ba
     ok('⋯ menu: Look offers List, Simple, Comfortable, Compact, Variable; Group by category is the row right after it, outside More',
       /* SUPERSEDED by v3.34: the short label Comfy, and Group by category is a switch right ABOVE Look (the pictures follow it). Still
          protected: the five looks in order, Group by category beside Look, outside More */
-      JSON.stringify(m.look) === '["List","Simple","Comfy","Compact","Variable"]' && m.prevIsGroup && !m.groupInMore, JSON.stringify(m));
+      JSON.stringify(m.look) === '["List","Simple","Comfy","Compact","Variable"]' && m.nextIsGroup /* SUPERSEDED by v3.35: below Look again */ && !m.groupInMore, JSON.stringify(m));
     ok('⋯ menu: no Tiles row (the looks set the tiles), even with More display options open', !tilesRow, '');
     await pg.click('[data-sm-look="variable"]'); await pg.waitForTimeout(600);
     const v = await pg.evaluate(() => ({ var: !!document.querySelector('#zoomer.largevar'), grid: !!document.querySelector('#zoomer.gridmode'), on: !!document.querySelector('[data-sm-look="variable"].on'), cols: localStorage.getItem('ml_largecols') }));

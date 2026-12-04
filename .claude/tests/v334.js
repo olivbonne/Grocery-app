@@ -39,7 +39,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); return { ctx, pg }; };
     const menu = pg => pg.evaluate(() => { const sw = document.querySelector('.smsw[data-sm-caton]'), look = document.querySelector('[data-sm-look]').closest('.smtiles');
       const btns = [...document.querySelectorAll('[data-sm-look]')];
-      return { swAbove: !!sw && look.previousElementSibling === sw.closest('.smtiles'), role: sw && sw.getAttribute('role'), checked: sw && sw.getAttribute('aria-checked'),
+      return { swAbove: !!sw && look.nextElementSibling === sw.closest('.smtiles'),   /* SUPERSEDED by v3.35: the switch moved BELOW Look (the household); the name swAbove is kept, it now means the row next to Look */ role: sw && sw.getAttribute('role'), checked: sw && sw.getAttribute('aria-checked'),
         line: (sw && sw.closest('.smtiles').querySelector('small') || {}).textContent, labels: btns.map(b => b.querySelector('span').textContent), aria: btns.map(b => b.getAttribute('aria-label')),
         pics: btns.map(b => { const s = b.querySelector('svg.lookpic'); return s ? { tiles: s.querySelectorAll('[fill="var(--lkt)"]').length, heads: s.querySelectorAll('[fill="var(--lkh)"]').length } : null; }),
         on: btns.filter(b => b.classList.contains('on')).map(b => ({ id: b.dataset.smLook, border: getComputedStyle(b).borderTopWidth })) }; });
@@ -47,7 +47,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     let { ctx, pg } = await open('localStorage.setItem("ml_caton","1");');
     await pg.click('#shopMenu'); await pg.waitForTimeout(500);
     const m1 = await menu(pg);
-    ok('⋯ menu: a Group by category switch right above Look, with what it does (on: each category under its name)', m1.swAbove && m1.role === 'switch' && m1.checked === 'true' && m1.line === 'Each category under its name', JSON.stringify(m1));
+    ok('⋯ menu: a Group by category switch right below Look (v3.35), with what it does (on: each category under its name)', m1.swAbove && m1.role === 'switch' && m1.checked === 'true' && m1.line === 'Each category under its name', JSON.stringify(m1));
     ok('the five looks show a picture and the short label; the full name is the aria-label; the chosen one is outlined',
       m1.labels.join() === 'List,Simple,Comfy,Compact,Variable' && m1.aria[2] === 'Comfortable' && m1.pics.every(p => p && p.tiles >= 4) && m1.on.length === 1 && m1.on[0].id === 'comfy' && parseFloat(m1.on[0].border) >= 2, JSON.stringify({ labels: m1.labels, aria: m1.aria, on: m1.on }));
     ok('switch on: every picture has grey headings above the tiles', m1.pics.every(p => p.heads === 2), JSON.stringify(m1.pics));
