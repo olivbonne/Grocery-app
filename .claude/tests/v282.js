@@ -57,15 +57,20 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       await mk({ doc:TD, extra:TX+`localStorage.setItem("ml_largecols","${cols}"); localStorage.setItem("ml_tilelines","sq");` });
       await page.locator('#setNav').click(); await page.waitForTimeout(600);
       await page.addStyleTag({ content:'.tlprev .tlptile { justify-self:start; }' }); await page.waitForTimeout(200);   // play Safari (lesson 48)
-      const pv = await page.evaluate((n)=>{ const g=document.querySelector('.tlprev .tlpgrid, .tlprev [role="img"]') || document.querySelector('.tlprev'); const ts=[...document.querySelectorAll('.tlprev .tlptile')];
+      /* SUPERSEDED by v3.35: the Preview row left Settings (tilePrevHTML deleted); Quick look's pictures replace it. Still
+         protected: Settings draws the looks as pictures, each at its full size (none squashed or cut). */
+      const pv = await page.evaluate(()=>{ const ps=[...document.querySelectorAll('[data-opt-qlook] svg.lookpic')];
+        return { gone:!document.querySelector('.tlprev'), t:ps.map(p=>{ const r=p.getBoundingClientRect(); return [+r.width.toFixed(1), +r.height.toFixed(1)]; }) }; });
+      const pvOld = async()=>page.evaluate((n)=>{ const g=document.querySelector('.tlprev .tlpgrid, .tlprev [role="img"]') || document.querySelector('.tlprev'); const ts=[...document.querySelectorAll('.tlprev .tlptile')];
         const par=ts[0].parentElement, cs=getComputedStyle(par), gap=parseFloat(cs.columnGap)||0, col=(par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*(n-1))/n;
         return { col:+col.toFixed(1), t:ts.map(t=>{ const r=t.getBoundingClientRect(); return [+r.width.toFixed(1), +r.height.toFixed(1)]; }) }; }, Math.min(4, +cols));   // SUPERSEDED by v3.24: 5 across shows as 4 — the column is a quarter; still protects a column wide and square
-      ok(`Settings preview, square × ${cols} (Safari played): every mini tile a column wide and square`, pv.t.length && pv.t.every(([w,h])=>Math.abs(w-pv.col)<=1 && Math.abs(w-h)<=1), JSON.stringify(pv));
-      if(out && cols==='3'){ await page.evaluate(()=>document.querySelector('.tlprev').scrollIntoView({block:'center'})); await page.screenshot({ path: out.replace(/\.png$/,'-preview.png') }); }
+      ok(`Settings, ${cols} across: no Preview, five Quick look pictures, each drawn at 44×40`, pv.gone && pv.t.length===5 && pv.t.every(([w,h])=>Math.abs(w-44)<=1 && Math.abs(h-40)<=1), JSON.stringify(pv));
+      if(out && cols==='3'){ await page.evaluate(()=>document.querySelector('.seglook').scrollIntoView({block:'center'})); await page.screenshot({ path: out.replace(/\.png$/,'-preview.png') }); }
     }
-    const btn = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-cols], [data-opt-lines]')].map(b=>({ t:b.textContent.trim(), svg:!!b.querySelector('svg.arrowmk'), up:!!b.querySelector('svg.arrowmk.up') })));
+    const btn = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-cols], [data-opt-qlook], [data-opt-lines]')].map(b=>({ t:b.textContent.trim(), svg:!!b.querySelector('svg.arrowmk'), up:!!b.querySelector('svg.arrowmk.up') })));
     /* SUPERSEDED by v3.24: Tile height is gone, so only the width's arrow is left. Still protects: no arrow characters, the arrow a drawn mark. */
-    ok('Settings: no arrow characters; width ↔ and height are drawn marks, height turned', btn.every(b=>!/[↔↕⬍⇕]/.test(b.t)) && btn.filter(b=>b.svg).length===1 && btn.filter(b=>b.up).length===0, JSON.stringify(btn.filter(b=>b.svg||!/^\d$/.test(b.t))));
+    /* SUPERSEDED by v3.35: the width buttons left Settings; Quick look's five buttons carry pictures, no arrow. Still protected: no arrow characters, no turned arrow, no height buttons. */
+    ok('Settings: no arrow characters; width ↔ and height are drawn marks, height turned', btn.every(b=>!/[↔↕⬍⇕]/.test(b.t)) && btn.length===5 && btn.filter(b=>b.svg).length===0 && btn.filter(b=>b.up).length===0, JSON.stringify(btn.filter(b=>b.svg||!/^\d$/.test(b.t))));
     await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","3");' });
     await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
     const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-look], [data-sm-lines]')].map(b=>({ t:b.textContent.trim(), svg:!!b.querySelector('svg.arrowmk') })));

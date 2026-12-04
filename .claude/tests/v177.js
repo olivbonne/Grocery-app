@@ -82,7 +82,9 @@ const SEED = (extra)=>`(() => {
   /* drive the real Tile display control rather than seeding ml_displays (v1.60). */
   const setLarge = async(cols)=>{ await settings();
     /* SUPERSEDED by v2.80: the "Tile display" box is gone; a column button sets the large display by itself (setLargeCols). */
-    await page.locator(`[data-opt-cols="${cols}"]`).click(); await page.waitForTimeout(500);
+    /* SUPERSEDED by v3.35: the "Tiles across" buttons left Settings; Quick look sets the columns (and the large display).
+       Still protected: the real Settings control drives the column count. */
+    await page.locator(`[data-opt-qlook="${({1:"list",2:"simple",3:"comfy",4:"compact",0:"variable"})[cols]}"]`).click(); await page.waitForTimeout(500);
     await shop(); };
   /* the flags of the tile whose item carries two of them, and the rows they occupy.
      SUPERSEDED by v3.24: a row is counted by each mark's vertical CENTRE, not its top — the sale tag is drawn at .72 of the

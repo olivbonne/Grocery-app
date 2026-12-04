@@ -139,7 +139,10 @@ const seed = ls => `(() => { if(localStorage.getItem("t_seeded")) return; localS
     const st = await pg.evaluate(() => { const shown = e => e.offsetParent !== null; const labels = [...document.querySelectorAll('.optpage .optlabel')].filter(shown).map(e => e.textContent.trim());
       return { labels, cols: [...document.querySelectorAll('[data-opt-cols]')].map(b => b.dataset.optCols), all: document.querySelectorAll('[data-opt-tileall]').length }; });
     ok('Settings › Look: no Tile height or Icon size row', !st.labels.some(l => /^(Tile height|Icon size)/.test(l)), JSON.stringify(st.labels.slice(0, 20)));
-    ok('…the columns are 1, 2, 3, 4 and Variable', st.cols.join(',') === '1,2,3,4,0', st.cols.join(','));
+    /* SUPERSEDED by v3.35: the "Tiles across" buttons left Settings; Quick look's five looks are 1, 2, 3, 4 across and Variable.
+       Still protected: the column choices Settings offers are exactly those five. */
+    const qlk = await pg.evaluate(() => [...document.querySelectorAll('[data-opt-qlook]')].map(b => b.dataset.optQlook));
+    ok('…the columns are 1, 2, 3, 4 and Variable', st.cols.length === 0 && qlk.join(',') === 'list,simple,comfy,compact,variable', qlk.join(','));
     ok('…a Show all info row', st.labels.some(l => /^Show all info/.test(l)) && st.all === 2, JSON.stringify(st.all));
     await pg.click('[data-opt-tileall="1"]'); await pg.waitForTimeout(400);
     const on1 = await pg.evaluate(() => localStorage.getItem('ml_tileall'));
