@@ -80,7 +80,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
       return s.getBoundingClientRect().bottom <= h.getBoundingClientRect().top; }), '');
     const tiles = v.secs.find(x=>x.name==='Look')||{rows:[]};   // SUPERSEDED by v3.23: everyday Tiles is part of Look
     /* SUPERSEDED by v2.80: the display row is called "Tiles across". Still protected: everyday Tiles holds what a tile shows. */
-    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', ['Tiles across','Group by category','Item icons','Category icons','Icon style'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
+    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ ['Quick look','Group by category','Item icons','Category icons','Icon style'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
     ok('…and none of the tiles\' colours or shape', !tiles.rows.some(r=>/^(Tile appearance|Selected tiles|Unselected tiles|Tile roundness|Tile gap)/.test(r)), JSON.stringify(tiles.rows));
     /* SUPERSEDED by v3.02: the page behind this button is renamed "Advanced look" (the household's wording). Every check below
        still protects what it did: the button closes Appearance, opens its own page with a back button, and the search reaches it. */

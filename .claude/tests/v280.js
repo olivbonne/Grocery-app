@@ -109,12 +109,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* Settings › Tiles */
     await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","3");' });
     await page.locator('#setNav').click(); await page.waitForTimeout(600);
-    const st = await page.evaluate(()=>({ across:/Tiles across/.test(document.body.textContent), old:/Tile display/.test(document.body.textContent), box:document.querySelectorAll('[data-tiledisp], .tdopt').length,
-      varh:!document.querySelector('[data-opt-lines], svg.arrowmk.up') && !!document.querySelector('[data-opt-cols="0"] svg.arrowmk') }));   // SUPERSEDED by v3.24: no height buttons; the width's arrow stays
-    ok('Settings: "Tiles across", no "Tile display" box', st.across && !st.old && st.box===0, JSON.stringify(st));
-    ok('…the variable-height button is the turned arrow too', st.varh===true, JSON.stringify(st));   // SUPERSEDED by v2.81 (was ↕), v2.82 (drawn)
-    await page.locator('[data-opt-cols="2"]').click(); await page.waitForTimeout(500);
-    ok('…and its 2 sets two columns', await page.evaluate(()=>localStorage.getItem('ml_largecols'))==='2', '');
+    /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look (five pictured buttons) sets the columns, and its
+       Variable button is a picture, not an arrow. Still protected: no "Tile display" box, no height buttons, one columns row. */
+    const st = await page.evaluate(()=>({ across:document.querySelectorAll('[data-opt-qlook]').length===5 && !document.querySelector('[data-opt-cols]'), old:/Tile display/.test(document.body.textContent), box:document.querySelectorAll('[data-tiledisp], .tdopt').length,
+      varh:!document.querySelector('[data-opt-lines], svg.arrowmk.up') && !!document.querySelector('[data-opt-qlook="variable"] svg.lookpic') }));   // SUPERSEDED by v3.24: no height buttons; the width's arrow stays
+    ok('Settings: Quick look sets the columns, no "Tile display" box', st.across && !st.old && st.box===0, JSON.stringify(st));
+    ok('…no height buttons, and Variable is drawn as its picture', st.varh===true, JSON.stringify(st));   // SUPERSEDED by v2.81 (was ↕), v2.82 (drawn)
+    await page.locator('[data-opt-qlook="simple"]').click(); await page.waitForTimeout(500);   // SUPERSEDED by v3.35: Simple is 2 across
+    ok('…and its Simple sets two columns', await page.evaluate(()=>localStorage.getItem('ml_largecols'))==='2', '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-settings.png') });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

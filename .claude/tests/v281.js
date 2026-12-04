@@ -75,7 +75,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v2.82: both arrows are the same drawn mark (iOS drew ↕ as an emoji box); height turns it 90°. */
     /* SUPERSEDED by v3.24: Tile height is gone, so there is no variable-height button. Still protects: the width's button is the
        drawn arrow, and no turned copy is left behind. */
-    const vb = await page.evaluate(()=>{ const s=document.querySelector('svg.arrowmk.up'), w=document.querySelector('[data-opt-cols="0"] svg.arrowmk:not(.up)');
+    const vb = await page.evaluate(()=>{ const s=document.querySelector('svg.arrowmk.up'), w=document.querySelector('[data-opt-qlook="variable"] svg.lookpic');   /* SUPERSEDED by v3.35: the width buttons left Settings; Variable is Quick look's drawn picture. Still protected: the Variable button is drawn, no turned arrow, no height buttons. */
       return { up:!!s, w:!!w, lines:document.querySelectorAll('[data-opt-lines]').length }; });
     ok('Settings: the variable-height button is the width\'s arrow turned 90°', vb.w && !vb.up && vb.lines===0, JSON.stringify(vb));
     if(out){ await page.evaluate(()=>document.querySelector('[data-opt-cols="0"]').scrollIntoView({block:'center'})); await page.screenshot({ path: out.replace(/\.png$/,'-btn.png') }); }

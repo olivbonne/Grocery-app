@@ -946,7 +946,6 @@ let _so=localStorage.getItem("ml_subon"); let subOn = _so===null ? false : _so==
 function setCatOn(v){ catOn=!!v; localStorage.setItem("ml_caton", catOn?"1":"0"); render(); }
 function setSubOn(v){ subOn=!!v; localStorage.setItem("ml_subon", subOn?"1":"0"); render(); }
 function setDispBase(b){ displays[optMode()]=b; localStorage.setItem("ml_displays", JSON.stringify(displays)); render(); }
-function setLargeCols(n){ localStorage.setItem("ml_largecols", String(n)); displays[optMode()]="large"; localStorage.setItem("ml_displays", JSON.stringify(displays)); render(); }
 // v1.16 two independent icon switches — category icons (emoji AND images) and item emojis.
 let _emojiCat = localStorage.getItem("ml_emoji_cat");
 let _emojiItem = localStorage.getItem("ml_emoji_item");
@@ -6219,7 +6218,6 @@ function wireOptions(){
   app.querySelectorAll("[data-pred-day]").forEach(b=>b.onclick=()=>{ predictCfg.day=+b.dataset.predDay; savePredictCfg(); render(); });
   app.querySelectorAll("[data-opt-sort]").forEach(b=>b.onclick=()=>setSort(b.dataset.optSort));
   app.querySelectorAll("[data-tiledisp]").forEach(b=>b.onclick=()=>setDispBase(b.dataset.tiledisp));   // v1.29 sets the display base only; grouping is separate
-  app.querySelectorAll("[data-opt-cols]").forEach(b=>b.onclick=()=>setLargeCols(+b.dataset.optCols));
   app.querySelectorAll("[data-opt-tileall]").forEach(b=>b.onclick=()=>{ const on=b.dataset.optTileall==="1"; if(tileAll()!==on) setTileAll(on); });   // v3.24
   wireUserTiles();
   app.querySelectorAll("[data-opt-wall]").forEach(b=>b.onclick=()=>{ if(wall!==b.dataset.optWall) setWall(b.dataset.optWall); });

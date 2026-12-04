@@ -122,6 +122,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('the ⋯ menu offers 1–6, variable and square', mb.join()==='1,0', JSON.stringify(mb));
     /* the preview in Settings: as many mini tiles per row as columns, as many bars as lines */
     const prev = async(extra)=>{ await mk({ doc:TD, extra:TX+extra }); await page.locator('#bottomnav').getByText(/Settings/).click(); await page.waitForTimeout(700);
+      /* SUPERSEDED by v3.35: the Preview row left Settings; Quick look's pictures show the looks, the chosen one marked. Still
+         protected: Settings shows the tile choice in pictures, and follows the stored columns. */
+      return page.evaluate(()=>({ gone:!document.querySelector('.tlprev'), pics:document.querySelectorAll('[data-opt-qlook] svg.lookpic').length,
+        on:(document.querySelector('[data-opt-qlook].on')||{dataset:{}}).dataset.optQlook||'' }));
       return page.evaluate(()=>{ const b=document.querySelector('.tlprev'); if(!b) return null; const ts=[...b.querySelectorAll('.tlptile')];
         const r0=ts.length?Math.round(ts[0].getBoundingClientRect().top):0;
         return { n:ts.length, perRow:ts.filter(t=>Math.round(t.getBoundingClientRect().top)===r0).length, bars:ts.map(t=>t.querySelectorAll('i').length),
@@ -129,14 +133,17 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const p4 = await prev('localStorage.setItem("ml_tilelines","4");');
     /* SUPERSEDED by v3.24: the preview draws columns × the fixed tile (square from 3 across, name and note bars); a stored
        height is not read. Still protects: rows of 3 mini tiles, the same bars in each, all one height. */
-    ok('Settings preview, 3 columns × 4 lines: rows of 3 mini tiles, 4 bars each, all one height', p4 && p4.perRow===3 && p4.bars.every(b=>b===p4.bars[0]) && p4.hs.every(h=>h===p4.hs[0]) && /square/.test(p4.label), JSON.stringify(p4));
+    /* SUPERSEDED by v3.35: no Preview; 3 columns marks Comfy among the five Quick look pictures. */
+    ok('Settings preview, 3 columns × 4 lines: no Preview any more, five Quick look pictures, Comfy marked', p4 && p4.gone && p4.pics===5 && p4.on==='comfy', JSON.stringify(p4));
     const pq = await prev('localStorage.setItem("ml_tilelines","sq"); localStorage.setItem("ml_largecols","5");');
     /* SUPERSEDED by v3.24: 5 across shows as 4 (columns stop at 4); still protects: square mini tiles, the row as many as the columns shown */
-    ok('…5 columns × square: rows of 5, each as tall as wide', pq && pq.perRow===4 && pq.hs.every((h,i)=>Math.abs(h-pq.ws[i])<=1), JSON.stringify(pq));
+    /* SUPERSEDED by v3.35: no Preview; 5 across shows as 4, so Compact is marked. */
+    ok('…5 columns × square: shown as 4 across — Compact marked, no Preview', pq && pq.gone && pq.pics===5 && pq.on==='compact', JSON.stringify(pq));
     /* SUPERSEDED by v3.24: there is no variable height any more; the variable kind of preview is variable WIDTH. Still
        protects: the preview follows the choice — at variable width it draws word-sized pieces, no fixed tiles. */
     const pv = await prev('localStorage.setItem("ml_largecols","0");');
-    ok('…variable: tiles with different numbers of bars', pv && pv.n===0 && pv.label==='Variable width', JSON.stringify(pv));
+    /* SUPERSEDED by v3.35: no Preview; variable width marks Variable. */
+    ok('…variable: Variable marked, no Preview', pv && pv.gone && pv.pics===5 && pv.on==='variable', JSON.stringify(pv));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-preview.png') });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
