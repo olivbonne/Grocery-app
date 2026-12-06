@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.35";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.35";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.35";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.35";
-import { compareStores, worthIt } from "./compare.js?v=3.35";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.35";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.35";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.35";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.35";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.35";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.35";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.35";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.35";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.35";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.35";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.35";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.35";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.35";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.35";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.35";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.35";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.35";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.35";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.35";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.35";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.35";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.36";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.36";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.36";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.36";
+import { compareStores, worthIt } from "./compare.js?v=3.36";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.36";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.36";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.36";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.36";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.36";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.36";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.36";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.36";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.36";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.36";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.36";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.36";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.36";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.36";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.36";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.36";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.36";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.36";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.36";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.36";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.36";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.35";
+const APP_VERSION = "v3.36";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -97,7 +97,7 @@ function photoDims(d){ return new Promise(res=>{ const im = new Image(); im.onlo
 function photoErrWords(e){ const c = String((e && (e.code || e.message)) || ""); return /permission/i.test(c) ? "denied" : c.slice(0, 80); }
 async function photoTake(item, fromCamera){ if(!PHOTOS_ON || !item) return;
   const file = await pickFile({ accept:"image/*", capture: fromCamera ? "environment" : undefined }); if(!file) return;
-  const id = item.id; photoBusy = { id, err:"", why:"" }; render();
+  const id = item.id; photoBusy = { id, err:"", why:"" }; render(); if(addOpen) refreshAddBody();   // v3.36: the + sheet shows it too
   try{
     let d = await planShrinkImage(file, PHOTO_MAX_PX, PHOTO_QUALITY);
     if(!photoOk(d)) d = await planShrinkImage(file, 360, PHOTO_QUALITY);   // once, smaller
@@ -110,16 +110,16 @@ async function photoTake(item, fromCamera){ if(!PHOTOS_ON || !item) return;
     const it = state.items.find(i=>i.id===id);
     if(it){ const old = it.ph; it.ph = pid; markDirty(id); if(old && old !== pid) put(ref("lists", listCode, "photos", old), photoGone(Date.now())).catch(()=>{}); }
     if(editing && editing.id === id) editing.ph = pid;
-    photoBusy = null; save(); render();
+    photoBusy = null; save(); render(); if(addOpen) refreshAddBody();
   }catch(e){ const w = photoErrWords(e);
     photoBusy = { id, err: w === "denied" ? t("Photos need the updated database rules — see Settings › Help.") : (w === "too-big" ? t("That photo is too big, even made smaller.") : t("Couldn't save the photo.")), why: (w === "denied" || w === "too-big") ? "" : w };
-    render(); } }
+    render(); if(addOpen) refreshAddBody(); } }
 function photoRemove(item){ if(!PHOTOS_ON || !item || !item.ph) return; const pid = item.ph;
   try{ const r = ref("lists", listCode, "photos", pid); if(r) put(r, photoGone(Date.now())).catch(()=>{}); }catch(e){}
   photoCache.set(pid, "gone");
   const it = state.items.find(i=>i.id===item.id); if(it){ delete it.ph; markDirty(it.id); }
   if(editing && editing.id === item.id) delete editing.ph;
-  photoBusy = null; save(); render(); }
+  photoBusy = null; save(); render(); if(addOpen) refreshAddBody(); }
 function photoView(pid){ const c = photoGet(pid); if(!c || typeof c !== "object") return;
   const old = document.getElementById("photoView"); if(old) old.remove();
   const v = document.createElement("div"); v.id = "photoView"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", t("Photo"));
@@ -1296,7 +1296,8 @@ var editMoreOpen = false;   // v3.10 (U5): Edit item's "More" (photo, where to b
 var editNoteOpen=false, _editFoldKey="", _aeFoldKey="";   // v2.57 item 9: the Note section; which edit was last shown folded. var: boot-order rule
 /* v2.57 item 9a: an edit always opens folded — when the edit shown is not the one shown last, every section closes */
 function editFold(key){ if(key!==_editFoldKey){ _editFoldKey=key; editCatOpen=editSubOpen=editWhereOpen=editNoteOpen=false; editMoreOpen=false; } }
-function aeFold(key){ if(key!==_aeFoldKey){ _aeFoldKey=key; editCatOpen=editSubOpen=editWhereOpen=editNoteOpen=false; } }
+var aeMoreOpen = false;   // v3.36: the + sheet panel's arrow (the photo) — open for this item only
+function aeFold(key){ if(key!==_aeFoldKey){ _aeFoldKey=key; editCatOpen=editSubOpen=editWhereOpen=editNoteOpen=false; aeMoreOpen=false; } }
 /* v2.57 item 9d: note suggestions — notes used before for this name (items and Regulars), then NOTE_HINTS for its stem */
 function noteParts(n){ return String(n||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean); }
 function noteSuggest(name){ const nm=String(name||"").trim().toLowerCase(); if(!nm) return [];
@@ -3356,6 +3357,7 @@ function refreshAddBody(){ const sb=document.getElementById("addSheetBody"); if(
       const s0 = sel ? Math.min(sel[0], end) : end, s1 = sel ? Math.min(sel[1], end) : end;
       try{ el.setSelectionRange(s0,s1); }catch(e){} }
   }
+  aeShowTile();   // v3.36
   } finally { _refreshingAddBody=false; } }
 /* v1.45: THE reason picking an item closed the keyboard. A full render() rebuilds app.innerHTML,
    which removes the focused #mainInput from the document — and iOS dismisses the keyboard the
@@ -3402,7 +3404,33 @@ function openAddEdit(id){
   syncAddEditInput(it);
   refreshAddBody();
   const sb=document.getElementById("addSheetBody"); if(sb) sb.scrollTop=0;   // v1.35 item 1: always open on the top of the panel
-  const mi=document.getElementById("mainInput"); if(mi) mi.focus(); }
+  const mi=document.getElementById("mainInput"); if(mi) mi.focus();
+  aePagePaint(); }
+/* v3.36 (the household's design): the item being set in the + sheet shows on the list just above the sheet, glowing, and every
+   change made in the panel shows on it. The page behind is redrawn (render() leaves the sheet alone: it lives in <body>, and
+   the search bar keeps the keyboard), then scrolled — the page is locked, so by moving the lock — until the tile sits just
+   above the sheet and below the top bar. A tile that is not drawn (a folded category) is left alone. */
+let _aePaint=0;
+function aePagePaint(){ cancelAnimationFrame(_aePaint); _aePaint=requestAnimationFrame(()=>{ if(!addOpen || !addEditId) return; render(); aeShowTile(); setTimeout(aeShowTile, 260); }); }
+function aeShowTile(){
+  document.querySelectorAll("#app .aeglow").forEach(e=>e.classList.remove("aeglow"));
+  if(!addOpen || !addEditId) return;
+  const tl=document.querySelector(`#app [data-pill="${CSS.escape(addEditId)}"]`), as=document.getElementById("addSheet"); if(!tl || !as) return;
+  tl.classList.add("aeglow");
+  if(!_locked) return;
+  const top=as.getBoundingClientRect().top, r=tl.getBoundingClientRect(), hd=document.getElementById("topfix"), hb=hd ? hd.getBoundingClientRect().bottom : 0;
+  let d=0; if(r.bottom > top-12) d=r.bottom-(top-12); else if(r.top < hb+8) d=r.top-(hb+8);
+  if(Math.abs(d) < 1) return;
+  _lockY=Math.max(0, _lockY+d); document.body.style.top=(-_lockY)+"px"; }
+/* v3.36: "Add note" hugs its words — in Variable rows the note field is as wide as what is typed in it (or its placeholder) */
+let _nfCtx=null;
+function noteFit(inp){ if(!inp || document.documentElement.getAttribute("data-lk-edit-rows")!=="v" || !inp.closest('[data-look="edit"]')) { if(inp) inp.style.width=""; return; }
+  try{ _nfCtx = _nfCtx || document.createElement("canvas").getContext("2d"); const cs=getComputedStyle(inp);
+    _nfCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    inp.style.width = Math.ceil(_nfCtx.measureText(inp.value || inp.placeholder || "").width + 3) + "px"; }catch(e){} }
+function noteFitAll(root){ (root || document).querySelectorAll(".ednotefree .ednotein").forEach(noteFit); }
+if(typeof document !== "undefined"){ document.addEventListener("input", e=>{ const tg=e.target; if(tg && tg.matches && tg.matches(".ednotefree .ednotein")) noteFit(tg); }, true);
+  try{ document.fonts && document.fonts.ready.then(()=>noteFitAll()); }catch(e){} }
 // v1.35 item 6: mirror the item's current name/qty/weight in the search bar as it's edited live.
 /* v2.92b (the household: "adding Hooks ×2 also added 'Hooks 2×'; a blue Door also added a plain Door"): the search bar mirrors
    the open item ("Hooks 2×, ") — text that is ALREADY on the list. Leaving the panel (Save, Remove, the item gone, typing on)
@@ -3537,6 +3565,8 @@ function addEditPanel(){
   aeFold("ae|" + it.id);   // v2.57 item 9a
   const cat=CAT(it.cat)||null;
   const flags=[{k:"urgent",label:t("Urgent")},{k:"discount",label:t("If on sale")}];   // v2.63: no "If convenient" button (the tag itself stays)
+  const vLay = lkLay("edit","rows")==="v";   // v3.36
+  const moreBox = vLay ? photoSecHTML({ kind:"item", ...it }) : "";   // v3.36: the arrow opens the photo here too
   const catChips = catList().map(c=>`<button class="catchip" data-ae-cat="${it.id}|${c.id}" style="${it.cat===c.id?`background:${c.color};border-color:${c.color};color:#fff`:''}">${catIcon(c,15)} ${esc(catLabel(c))}</button>`).join("");
   return `<div class="addedit" data-look="edit">
     ${/* v1.46 item 2: tighter heading + 40px controls — the panel has to share the screen with the
@@ -3555,9 +3585,13 @@ function addEditPanel(){
           with the keyboard. */""}
     <div class="edcell" data-row="cat"${editCatOpen?' data-open="1"':''}><button class="editsec" data-ae-sechead="cat" aria-label="${t("Category")}"><span class="editsec-l">${t("Category")}</span><span class="editsec-v"><span class="edval">${cat?`${catIcon(cat,14)} ${esc(catLabel(cat))}`:'—'} <span class="editsec-ch">${editCatOpen?'▾':'▸'}</span></span></span></button>
     ${editCatOpen ? `<div class="edchips">${catChips}<button class="catchip" data-ae-addcat="${it.id}" style="border-style:dashed;font-weight:800">${t("＋ New")}</button></div>` : ""}</div>
+    ${vLay ? (()=>{ const ws=rcSavedStores(), w=it.where||"", wl=whereIds({ where:w }), cur=whereNames(wl).join(", ");   /* v3.36: Where to buy on the line, as in Edit item */
+      return `<div class="edcell" data-row="where"${editWhereOpen?' data-open="1"':''}><button class="editsec" data-ae-sechead="where" aria-expanded="${editWhereOpen}" aria-label="${t("Where to buy")}"><span class="editsec-l">${t("Where to buy")}</span><span class="editsec-v"><span class="edval">${esc(cur||t("Anywhere"))} <span class="editsec-ch">${editWhereOpen?'▾':'▸'}</span></span></span></button>
+      ${editWhereOpen ? `<div class="edchips"><button class="catchip" data-ae-ew="${it.id}|" style="${!w?'background:var(--btn);border-color:var(--btn);color:#fff':''}">${t("Anywhere")}</button>${ws.map(s=>`<button class="catchip" data-ae-ew="${it.id}|${esc(s.id)}" style="${wl.includes(s.id)?'background:var(--btn);border-color:var(--btn);color:#fff':''}" aria-pressed="${wl.includes(s.id)}">${esc(s.name)}</button>`).join("")}</div>` : ""}</div>`; })() : ""}
     </div>
     ${/* v2.70: the flags sit just above the buttons, as in Edit item */""}
-    <div class="addedit-flags edchips edflags">${flags.map(f=>{ const on=(it.tags||[]).includes(f.k); return `<button class="flagchip${on?' on':''}" data-ae-flag="${it.id}|${f.k}"><span aria-hidden="true">${FLAG_ICON[f.k]}</span>${f.label}</button>`; }).join("")}</div>
+    <div class="addedit-flags edchips edflags${vLay?' edflagrow':''}">${flags.map(f=>{ const on=(it.tags||[]).includes(f.k); return `<button class="flagchip${on?' on':''}" data-ae-flag="${it.id}|${f.k}"><span aria-hidden="true">${FLAG_ICON[f.k]}</span>${f.label}</button>`; }).join("")}${vLay && moreBox ? edArrowHTML(aeMoreOpen, "data-ae-more") : ""}</div>
+    ${vLay && moreBox && aeMoreOpen ? `<div class="edmorebox">${moreBox}</div>` : ""}
     <div class="addedit-actions">
       <button class="addedit-remove" data-ae-remove="${it.id}">${TRASH_SVG(16)}${t("Delete")}</button>
       <button class="addedit-done" id="addEditDone">${t("Save")}</button>
@@ -3566,14 +3600,14 @@ function addEditPanel(){
 }
 function wireAddEdit(){
   const cur=()=>state.items.find(i=>i.id===addEditId);
-  const touch=it=>{ markDirty(it.id); save(); if(addEditId===it.id) syncAddEditInput(it); };   /* v2.92b: not after the panel was left (a note field blurring on Save re-wrote the mirror) */   // v1.35 item 5/6: persist + re-sync the search bar, keyboard/bar untouched
+  const touch=it=>{ markDirty(it.id); save(); if(addEditId===it.id){ syncAddEditInput(it); aePagePaint(); } };   /* v3.36: the tile above shows the change · v2.92b: not after the panel was left (a note field blurring on Save re-wrote the mirror) */   // v1.35 item 5/6: persist + re-sync the search bar, keyboard/bar untouched
   document.querySelectorAll("[data-ae-minus]").forEach(b=>b.onpointerdown=e=>e.preventDefault());
   document.querySelectorAll("[data-ae-minus]").forEach(b=>b.onclick=()=>{ const it=cur(); if(it){ it.qty=Math.max(1,(it.qty||1)-1); touch(it); refreshAddBody(); } });
   document.querySelectorAll("[data-ae-plus]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const it=cur(); if(it){ it.qty=(it.qty||1)+1; touch(it); refreshAddBody(); } }; });
   /* v1.62 item 5: preventDefault on pointerdown everywhere in this control — that is the whole point.
      A tap that never moves focus never dismisses the keyboard. */
   document.querySelectorAll("#addSheetBody [data-w-open]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault();
-    b.onclick=()=>{ const id=b.dataset.wOpen; wOpen = (wOpen===id) ? null : id; if(wOpen) editCatOpen=false; refreshAddBody();   // v2.83: one list open at a time
+    b.onclick=()=>{ const id=b.dataset.wOpen; wOpen = (wOpen===id) ? null : id; if(wOpen) editCatOpen=editWhereOpen=false; refreshAddBody();   // v2.83: one list open at a time
       /* v1.64 item 1: the grid is taller than the row it replaced, so bring it into view rather than
          leaving it under the fold of a sheet that is sized to its content. scrollIntoView on a plain
          div moves no focus, so the keyboard is unaffected. */
@@ -3610,7 +3644,21 @@ function wireAddEdit(){
   /* v1.44 item 5: without the preventDefault the section header steals focus from #mainInput and the
      keyboard drops mid-edit — every sibling control already guards against this. */
   document.querySelectorAll("[data-ae-sechead]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault();
-    b.onclick=()=>{ if(b.dataset.aeSechead==='cat'){ editCatOpen=!editCatOpen; if(editCatOpen) wOpen=null; } refreshAddBody(); edShowEnd(document.querySelector("#addSheetBody"), "cat"); }; });
+    b.onclick=()=>{ const k=b.dataset.aeSechead;
+      if(k==='cat'){ editCatOpen=!editCatOpen; if(editCatOpen){ wOpen=null; editWhereOpen=false; } }
+      else if(k==='where'){ editWhereOpen=!editWhereOpen; if(editWhereOpen){ wOpen=null; editCatOpen=false; } }   // v3.36
+      refreshAddBody(); edShowEnd(document.querySelector("#addSheetBody"), k); }; });
+  /* v3.36: Where to buy in the panel — shops toggle on and off, Anywhere clears them (as in Edit item) */
+  document.querySelectorAll("[data-ae-ew]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const [id,sid]=b.dataset.aeEw.split("|"); const it=state.items.find(i=>i.id===id); if(!it) return;
+    if(!sid) it.where=""; else { const ws=new Set(whereIds(it)); if(ws.has(sid)) ws.delete(sid); else ws.add(sid); it.where=[...ws].join(","); }
+    touch(it); refreshAddBody(); }; });
+  /* v3.36: the arrow opens the photo under the flags */
+  document.querySelectorAll("[data-ae-more]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ aeMoreOpen=!aeMoreOpen; refreshAddBody(); const mb=document.querySelector("#addSheetBody .edmorebox"); if(mb) mb.scrollIntoView({ block:"nearest" }); }; });
+  const sbw=document.getElementById("addSheetBody");
+  if(sbw){ sbw.querySelectorAll("[data-ph-take]").forEach(b=>b.onclick=()=>{ const it=cur(); if(it) photoTake(it, b.dataset.phTake==="1"); });
+    sbw.querySelectorAll("[data-ph-rm]").forEach(b=>b.onclick=()=>{ const it=cur(); if(it) photoRemove(it); });
+    sbw.querySelectorAll("[data-ph-view]").forEach(b=>b.onclick=()=>{ const it=cur(); if(it && it.ph) photoView(it.ph); });
+    noteFitAll(sbw); }
   /* v2.57 item 9d: the Note section — its header, the field (saved as typed, like the name) and the suggestion chips */
   document.querySelectorAll("[data-ae-note]").forEach(inp=>{
     /* v2.70: typed text becomes tiles at a comma, Enter or leaving the field — in place, no re-render while typing */
@@ -7023,6 +7071,10 @@ function editSheet(){
   const btnSaveStyle = "flex:1;height:44px;box-sizing:border-box;padding:0 14px;border-radius:var(--epillrad, 999px);border:1.5px solid var(--btn);background:var(--btn);color:#fff;font-weight:800;font-size:var(--edfs, 15px)";
   const selCat = CAT(editing.cat);
   const moreSum = [ whereNames(whereIds({ where:editing.where||"" })).join(", "), (editing.tags||[]).includes("urgent") ? t("Urgent") : "", (editing.tags||[]).includes("discount") ? t("If on sale") : "", (isItem && editing.ph) ? t("Photo") : "" ].filter(Boolean).join(" · ");   // v3.10 (U5): what is set under More
+  /* v3.36 (the household's design): in Variable rows, Where to buy sits on the line with quantity, unit and category; Urgent and
+     If on sale are always shown, and an arrow at the end of their line opens the photo (and shelf prices) under it */
+  const vLay = lkLay("edit","rows")==="v", hasMore = isItem || editing.kind==="ba";
+  const moreBox = vLay && hasMore ? photoSecHTML(editing) + feedSecHTML() : "";
   return `<div class="sheet-bg kbpin" id="sheetBg"><div class="sheet" id="sheet" data-look="edit">
     ${/* v2.63 item D: the title IS the name field; then flags, Quantity, Measure, price, Note, Category, Where to buy (no Subcategory) */""}
     ${/* v2.70: the last price sits in the title row; the flags move down to just above the buttons */""}
@@ -7035,14 +7087,15 @@ function editSheet(){
     ${weightChips("edit", editing.weight)}</div>
     <div class="edcell" data-row="cat"${editCatOpen?' data-open="1"':''}><button class="editsec" id="ecHead" aria-label="${t("Category")}"><span class="editsec-l">${t("Category")}</span><span class="editsec-v"><span class="edval">${selCat?`${catIcon(selCat,14)} ${esc(catLabel(selCat))}`:'—'} <span class="editsec-ch">${editCatOpen?'▾':'▸'}</span></span></span></button>
     ${editCatOpen ? `<div class="edchips">${chipsHTML(editing.cat)}<button class="catchip" id="ecAddCat" style="border-style:dashed;font-weight:800">${t("＋ New")}</button></div>` : ""}</div>
-    ${(isItem || editing.kind==="ba") ? `<div class="edcell" data-row="more"><button class="editsec edmore" id="edMore" aria-expanded="${editMoreOpen}" aria-label="${t("More")}"><span class="editsec-l">${t("More")}</span><span class="editsec-v"><span class="edval">${esc(moreSum)} <span class="editsec-ch">${editMoreOpen?'▾':'▸'}</span></span></span></button></div>` : ""}
-    ${(isItem || editing.kind==="ba") && editMoreOpen ? `${photoSecHTML(editing)}${/* v2.96 PHOTOS hook */""}` : ""}
-    ${(isItem || editing.kind==="ba") && editMoreOpen ? (()=>{ const ws=rcSavedStores(), w=editing.where||"", wl=whereIds({ where:w }), cur=whereNames(wl).join(", ");
-      return `<div class="edcell" data-row="where"${editWhereOpen?' data-open="1"':''}><button class="editsec" id="ewHead" aria-label="${t("Where to buy")}"><span class="editsec-l">${t("Where to buy")}</span><span class="editsec-v"><span class="edval">${esc(cur||t("Anywhere"))} <span class="editsec-ch">${editWhereOpen?'▾':'▸'}</span></span></span></button>
+    ${hasMore && !vLay ? `<div class="edcell" data-row="more"><button class="editsec edmore" id="edMore" aria-expanded="${editMoreOpen}" aria-label="${t("More")}"><span class="editsec-l">${t("More")}</span><span class="editsec-v"><span class="edval">${esc(moreSum)} <span class="editsec-ch">${editMoreOpen?'▾':'▸'}</span></span></span></button></div>` : ""}
+    ${hasMore && !vLay && editMoreOpen ? `${photoSecHTML(editing)}${/* v2.96 PHOTOS hook */""}` : ""}
+    ${hasMore && (vLay || editMoreOpen) ? (()=>{ const ws=rcSavedStores(), w=editing.where||"", wl=whereIds({ where:w }), cur=whereNames(wl).join(", ");
+      return `<div class="edcell" data-row="where"${editWhereOpen?' data-open="1"':''}><button class="editsec" id="ewHead" aria-expanded="${editWhereOpen}" aria-label="${t("Where to buy")}"><span class="editsec-l">${t("Where to buy")}</span><span class="editsec-v"><span class="edval">${esc(cur||t("Anywhere"))} <span class="editsec-ch">${editWhereOpen?'▾':'▸'}</span></span></span></button>
       ${editWhereOpen ? `<div class="edchips"><button class="catchip" data-ew="" style="${!w?'background:var(--btn);border-color:var(--btn);color:#fff':''}">${t("Anywhere")}</button>${ws.map(s=>`<button class="catchip" data-ew="${esc(s.id)}" style="${wl.includes(s.id)?'background:var(--btn);border-color:var(--btn);color:#fff':''}" aria-pressed="${wl.includes(s.id)}">${esc(s.name)}</button>`).join("")}</div>` : ""}</div>`; })() : ""}
-    ${(isItem || editing.kind==="ba") && editMoreOpen ? feedSecHTML() : ""}${/* v3.19 shelf prices */""}
+    ${hasMore && !vLay && editMoreOpen ? feedSecHTML() : ""}${/* v3.19 shelf prices */""}
     </div>
-    ${(isItem || editing.kind==="ba") && editMoreOpen ? `<div class="edchips edflags" style="flex-wrap:nowrap">${[{k:"urgent",label:t("Urgent")},{k:"discount",label:t("If on sale")}].map(f=>{ const on=(editing.tags||[]).includes(f.k); return `<button class="flagchip${on?' on':''}" data-flag="${f.k}"><span aria-hidden="true">${FLAG_ICON[f.k]}</span>${f.label}</button>`; }).join("")}</div>` : ""}
+    ${hasMore && (vLay || editMoreOpen) ? `<div class="edchips edflags${vLay?' edflagrow':''}" style="flex-wrap:nowrap">${[{k:"urgent",label:t("Urgent")},{k:"discount",label:t("If on sale")}].map(f=>{ const on=(editing.tags||[]).includes(f.k); return `<button class="flagchip${on?' on':''}" data-flag="${f.k}"><span aria-hidden="true">${FLAG_ICON[f.k]}</span>${f.label}</button>`; }).join("")}${vLay && moreBox ? edArrowHTML(editMoreOpen, 'id="edMore"') : ""}</div>` : ""}
+    ${vLay && moreBox && editMoreOpen ? `<div class="edmorebox">${moreBox}</div>` : ""}
     <div style="display:flex;gap:8px;margin-top:16px">
       <button id="delBtn" style="${btnDelStyle}">${TRASH_SVG(17)}${t("Delete")}</button>
       ${isItem ? `<button class="ed-another" id="edAnother" style="${btnDelStyle.replace(/#C24A33/g,"var(--line)").replace("color:var(--line)","color:var(--ink)")}" aria-label="${esc(tf("Add another {name}", { name:cap(editing.name||"") }))}">+ ${t("Another")}</button>` : ""}
@@ -7051,6 +7104,8 @@ function editSheet(){
   </div></div>`;
 }
 
+/* v3.36: the arrow at the end of the Urgent / If on sale line — it opens what is under it (the photo, shelf prices) */
+function edArrowHTML(open, attr){ return `<button class="flagchip edarrow" ${attr} aria-expanded="${open}" aria-label="${t("More")}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${open?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`; }
 function wireAddBar(){
   const mi=document.querySelector("#mainInput");   // v1.49: the sheet lives in <body>, not under #app
   const mc=document.querySelector("#mainClear");
@@ -7317,7 +7372,7 @@ function wireEditSheet(){
       { const efh=app.querySelector("#efHead"); if(efh) efh.onclick=()=>{ const f=feedDraft(); f.open=!f.open; renderSheet(); };   // v3.19
         app.querySelectorAll("[data-feed-search]").forEach(b=>b.onclick=()=>feedSearch(b.dataset.feedSearch));
         app.querySelectorAll("[data-feed-pick]").forEach(b=>b.onclick=()=>{ const [c,k]=b.dataset.feedPick.split("|"); feedPick(c, k); }); }
-      const emo=app.querySelector("#edMore"); if(emo) emo.onclick=()=>{ editMoreOpen=!editMoreOpen; if(!editMoreOpen){ editWhereOpen=false; } renderSheet(); };   // v3.10 (U5)
+      const emo=app.querySelector("#edMore"); if(emo) emo.onclick=()=>{ editMoreOpen=!editMoreOpen; if(!editMoreOpen && lkLay("edit","rows")!=="v"){ editWhereOpen=false; } renderSheet(); };   // v3.10 (U5) · v3.36: in Variable rows Where to buy is not under More
       const ech=app.querySelector("#ecHead"); if(ech) ech.onclick=()=>{ editCatOpen=!editCatOpen; if(editCatOpen){ wOpen=null; editWhereOpen=false; } renderSheet(); edShowEnd(document.querySelector("#sheet"), "cat"); };
       const ewh=app.querySelector("#ewHead"); if(ewh) ewh.onclick=()=>{ editWhereOpen=!editWhereOpen; if(editWhereOpen){ wOpen=null; editCatOpen=false; } renderSheet(); edShowEnd(document.querySelector("#sheet"), "where"); };   // v2.22 R17
       /* v2.35: shops toggle on and off — several can be ticked; Anywhere clears them */
@@ -7338,6 +7393,7 @@ function wireEditSheet(){
       const sv=app.querySelector("#saveBtn"); if(sv) sv.onclick=()=> saveEverywhere();   // v2.65: one Save — the list and the Regulars
       const ean=app.querySelector("#edAnother"); if(ean) ean.onclick=()=> editAnother();   // v2.90: Save, then a new item of the same name
       photoWire(app);   // v2.96 PHOTOS hook
+      noteFitAll(app);   // v3.36
     }
   }
 }

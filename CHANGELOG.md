@@ -11,6 +11,7 @@ Convention: bump the number by `0.01` for each batch of changes, add a dated row
 
 | Version | Date | Changes |
 |--------|------------|---------|
+| v3.36 | 2026-12-06 | Edit item is tidier when your look uses Variable rows: quantity, unit, category and shop sit on one line, "Add note" sits beside your notes, and Urgent and If on sale are always there with an arrow that opens the photo. Adding with + now shows the new item on your list just above the sheet, glowing, and it changes as you set it; the shop and the photo can be set there too. |
 | v3.35 | 2026-12-04 | Settings › Look is shorter: Tiles across and its Preview are gone — the five Quick look pictures show and set the same thing — and Group by category now sits right under Quick look. In the ⋯ menu, the Group by category switch moved below the looks. |
 | v3.34 | 2026-12-02 | In the ⋯ menu, Group by category is now one switch, just above the looks, with a line saying what it does. Each of the five looks shows a small picture of the list it gives — and with the switch on, the pictures show the category headings above the tiles. Settings › Quick look shows the same pictures. |
 | v3.33 | 2026-12-02 | A new phone now gets a short **Getting started** card on the Shop page: tap a few Ideas, try Smart add once, and save a first shop to Regulars — each step ticks itself as it happens, and the card can be hidden at any time. Ideas also no longer offer back something you removed from your Regulars. |
