@@ -10,7 +10,7 @@
    - the open row's ring is the accent and inset (nothing can clip it);
    - a counter with a value has the chosen chip's dark fill; the empty ones do not;
    - at 390px, Tbsp shares its line with other choices;
-   - with "Around choices" 24, the list is 24px below Unit and 24px above Category (unset: the row gap);
+   - with "Around choices" 24, the list is 24px below Unit (unset: the row gap) — SUPERSEDED by v3.36: Category is on the same line as Unit, above the list;
    - opening Category closes Unit, opening Where closes Category, and Unit closes Where;
    - "Around choices" has its French.
 
@@ -70,12 +70,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       const g=q('#sheet .wgrid'), u=q('#sheet [data-w-open]'), cat=q('#ecHead');
       const btn=getComputedStyle(document.querySelector('.btn-dark, #sheet .catchip.on, #sheet .wgrid > .catchip.on') || document.body).backgroundColor;
       const line=Math.max(r(u).bottom, r(q('#sheet .edcell[data-row="qty"] .eqty')).bottom);   // the first line's bottom (the stepper is 2px taller than Unit)
-      return { ring:[ring.borderTopColor, ring.boxShadow], cs, sameLine, above:Math.round(r(g).top-line), below:Math.round(r(cat).top-r(g).bottom) }; });
+      return { ring:[ring.borderTopColor, ring.boxShadow], cs, sameLine, above:Math.round(r(g).top-line), below:Math.round(r(cat).top-r(g).bottom), catLine:Math.abs(r(cat).top-r(u).top)<4 }; });
     ok('the open row\'s ring is the accent, inset (nothing can clip it)', s.ring[0]===acc && /inset/.test(s.ring[1]) && s.ring[1].includes(acc), JSON.stringify({ acc, ring:s.ring }));
     const dark = s.cs.filter(c=>c.on).map(c=>c.bg), light = s.cs.filter(c=>!c.on).map(c=>c.bg);
     ok('the g counter holding 100g is filled dark like a chosen chip; empty counters are not', dark.length===1 && light.length===3 && light.every(b=>b!==dark[0]) && /^rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)$/.test(dark[0]), JSON.stringify(s.cs));
     ok('Tbsp is not alone on its line at 390px', s.sameLine>=1, JSON.stringify(s));
-    ok('"Around choices" 24: the list is 24px below the Quantity/Unit line and 24px above Category', Math.abs(s.above-24)<=1 && Math.abs(s.below-24)<=1, JSON.stringify(s));
+    /* SUPERSEDED by v3.36: Category shares the Quantity/Unit line, so it sits above the list and there is nothing below
+       to measure. Still protected: the 24px gap above the list. */
+    ok('"Around choices" 24: the list is 24px below the Quantity/Unit/Category line', Math.abs(s.above-24)<=1 && s.catLine && s.below<0, JSON.stringify(s));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-unit.png') });
     const open = ()=>page.evaluate(()=>({ unit:!!document.querySelector('#sheet .edcell[data-row="unit"][data-open="1"]'), cat:!!document.querySelector('#sheet .edcell[data-row="cat"][data-open="1"]'), where:!!document.querySelector('#sheet .edcell[data-row="where"][data-open="1"]') }));
     await page.locator('#ecHead').click(); await page.waitForTimeout(400); const o1 = await open();
@@ -86,8 +88,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({ doc:D(), extra:LAY });
     await hold(page.locator('.pill[data-pill="1"]').first()); await OPEN_MORE(page);
     await page.locator('#sheet [data-w-open]').click(); await page.waitForTimeout(500);
-    const d0 = await page.evaluate(()=>{ const r=e=>e.getBoundingClientRect(), g=document.querySelector('#sheet .wgrid'); const line=Math.max(r(document.querySelector('#sheet [data-w-open]')).bottom, r(document.querySelector('#sheet .edcell[data-row="qty"] .eqty')).bottom); return { above:Math.round(r(g).top-line), below:Math.round(r(document.querySelector('#ecHead')).top-r(g).bottom), attr:document.documentElement.getAttribute('data-lk-edit-l2gap') }; });
-    ok('unset: no attribute, and the spacing is exactly v2.82\'s (12px above the list, 10px below)', d0.attr===null && d0.above===12 && d0.below===10, JSON.stringify(d0));
+    const d0 = await page.evaluate(()=>{ const r=e=>e.getBoundingClientRect(), g=document.querySelector('#sheet .wgrid'); const line=Math.max(r(document.querySelector('#sheet [data-w-open]')).bottom, r(document.querySelector('#sheet .edcell[data-row="qty"] .eqty')).bottom); return { above:Math.round(r(g).top-line), below:Math.round(r(document.querySelector('#ecHead')).top-r(g).bottom), catLine:Math.abs(r(document.querySelector('#ecHead')).top-r(document.querySelector('#sheet [data-w-open]')).top)<4, attr:document.documentElement.getAttribute('data-lk-edit-l2gap') }; });
+    /* SUPERSEDED by v3.36: Category is on the Quantity/Unit line (above the list), so there is no gap below to measure.
+       Still protected: no attribute and v2.82's 12px above the list. */
+    ok('unset: no attribute, 12px above the list (v2.82), and Category on the Quantity/Unit line', d0.attr===null && d0.above===12 && d0.catLine && d0.below<0, JSON.stringify(d0));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('"Around choices" has its French', /"Around choices":\s*"/.test(fr), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }

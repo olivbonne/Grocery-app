@@ -66,11 +66,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const sheetH = ()=>page.evaluate(()=>Math.round(document.querySelector('#sheet').getBoundingClientRect().height));
     const c0 = { q:await box(Q), u:await box(U), c:await box(C), w:await box(W) }; const h0 = await sheetH();
     ok('closed: Unit on Quantity\'s line, Where to buy on Category\'s line', Math.abs(c0.q.t-c0.u.t)<4 && Math.abs(c0.c.t-c0.w.t)<4, JSON.stringify(c0));
-    const gap = c0.c.t - Math.max(c0.q.b, c0.u.b);
-    ok('…Category\'s line is under the first, one row gap below (the break adds no gap)', gap>=8 && gap<=12, 'gap '+gap);
+    /* SUPERSEDED by v3.36: the break after Unit is gone; Category shares the first line. Still protected: no stray break
+       pushes Category off Quantity's line. */
+    ok('…Category is on the same line as Quantity and Unit (no break after Unit)', Math.abs(c0.c.t-c0.q.t)<4 && Math.abs(c0.c.t-c0.u.t)<4, JSON.stringify(c0));
     await page.locator(U).click(); await page.waitForTimeout(500);
     const u1 = { q:await box(Q), u:await box(U), c:await box(C), l:await box('#sheet .wgrid') };
-    ok('Unit open: its list sits between the first line and Category', u1.l && u1.l.t>=u1.u.b && u1.l.b<=u1.c.t, JSON.stringify(u1));
+    /* SUPERSEDED by v3.36: the list opens under the whole line (Quantity, Unit, Category), not between Unit and Category.
+       Still protected: the list never sits inside the line. */
+    ok('Unit open: its list sits under the whole line of Quantity, Unit and Category', u1.l && u1.l.t>=u1.u.b && u1.l.t>=u1.c.b && Math.abs(u1.c.t-u1.q.t)<4, JSON.stringify(u1));
     ok('…and Quantity and Unit do not move', u1.q.t===c0.q.t && u1.u.t===c0.u.t, JSON.stringify({ c0, u1 }));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-unit.png') });
     const t0 = await top('#sheet');

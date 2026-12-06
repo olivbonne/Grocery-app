@@ -9,6 +9,9 @@
    - the default layout is unchanged: More is a row, and Where to buy is under it;
    - the + sheet: the item picked shows on the list just above the sheet, glowing, and the search bar keeps the keyboard;
      a change in the panel shows on that tile; Where to buy and the arrow are in the panel too;
+   - Full tiles (the household: "white text with Auto for all categories as long as it fits the style"; "the grey outline the
+     default for the Regulars"): on Auto, a Full tile's text is white on every category colour, the fruit yellow included,
+     while a pale (Calm) fill keeps dark text; a Regular's Auto outline is the palette grey (#7B838C);
    - no console error. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -18,20 +21,21 @@ export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export defaul
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight: "", checked: false, tags: [] }, x || {});
 const C13 = [["fruit", "Fruit", "#C98A06"], ["vegetable", "Vegetables", "#3E7C3A"], ["dairy", "Dairy, eggs & fridge", "#2E5FA3"], ["others", "Others", "#8A8178"]].map(([id, label, color]) => ({ id, label, color, emoji: "", subs: [] }));
-const ITEMS = [it('1', 'Apple', 'fruit'), it('2', 'Banana', 'fruit'), it('3', 'Berries', 'fruit')];
+const ITEMS = [it('1', 'Apple', 'fruit'), it('d1', 'Yogurt', 'dairy'), it('o1', 'Beef', 'others'), it('2', 'Banana', 'fruit'), it('3', 'Berries', 'fruit')];
 for (let k = 0; k < 9; k++) ITEMS.push(it('x' + k, 'Item ' + k, 'fruit'));
 ITEMS.push(it('4', 'wombok', 'vegetable', { qty: 6, weight: '900g', note: 'Organic, white, Cabbage' }));
-async function page(browser, port, rows, errors) {
+async function page(browser, port, rows, errors, extra) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });   // a context each: the layout is stored
   await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB }));
   const pg = await ctx.newPage(); pg.setDefaultTimeout(9000);
   pg.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (/Failed to load resource/i.test(t)) return; errors.push(t.slice(0, 160)); });
   pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
   await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
-    localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(ITEMS)}, buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", categories:${JSON.stringify(C13)}, v:2, mv:2 }));
+    localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(ITEMS)}, buyAgain:[{name:"lemon",cat:"fruit",qty:1,ts:1},{name:"lime",cat:"fruit",qty:1,ts:1}], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", categories:${JSON.stringify(C13)}, v:2, mv:2 }));
     localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
     localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
     localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","0");
+    ${Object.entries(extra || {}).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('')}
     ${rows ? `localStorage.setItem("ml_lk_edit_rows","${rows}"); localStorage.setItem("ml_lk_edit_names","0");` : ''} })()`);
   await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
   return pg; }
@@ -97,6 +101,20 @@ async function openEdit(pg) {
     await pg.click('#addSheetBody [data-ae-more]'); await pg.waitForTimeout(400);
     const p3 = await st(); const ph = await pg.evaluate(() => [...document.querySelectorAll('#addSheetBody .edmorebox .catchip')].map(b => b.textContent.trim()).join('|'));
     ok('the arrow in the panel opens the photo; the tile is still above the sheet', ph === 'Take a photo|Choose a photo' && p3.glow && p3.above, ph + ' ' + JSON.stringify(p3));
+    await pg.close();
+    /* 4. Full tiles: Auto text and the Regulars' Auto outline */
+    pg = await page(browser, port, '', errors, { ml_fill: 'full', ml_tilebgshade: '2', ml_tilebrdshade: '2' });
+    const f = await pg.evaluate(() => [...document.querySelectorAll('#zoomer .pill.tile:not(.reg-out)')].map(t => [t.querySelector('.pname').textContent.trim(), getComputedStyle(t.querySelector('.pname')).color]));
+    ok('Full, Auto: every category tile has white text, the fruit yellow included', f.length > 3 && f.every(x => x[1] === 'rgb(255, 255, 255)'), JSON.stringify(f.slice(0, 5)));
+    await pg.close();
+    pg = await page(browser, port, '', errors, { ml_fill: 'full', ml_tilebgshade: '4' });
+    const f2 = await pg.evaluate(() => { const t = document.querySelector('#zoomer .pill.tile[data-pill="1"]'); return [getComputedStyle(t).backgroundColor, getComputedStyle(t.querySelector('.pname')).color]; });
+    ok('…a pale fill (four steps lighter) keeps dark text', f2[1] === 'rgb(0, 0, 0)', JSON.stringify(f2));
+    await pg.close();
+    pg = await page(browser, port, '', errors, { ml_fill: 'full', ml_caton: '1' });
+    await pg.click('[data-regc="fruit"]'); await pg.waitForTimeout(500);
+    const g = await pg.evaluate(() => [...document.querySelectorAll('.plansec .pill.reg-out')].map(t => getComputedStyle(t).borderTopColor));
+    ok("Full, Auto: a Regular is outlined in the palette grey", g.length > 0 && g.every(c => c === 'rgb(123, 131, 140)'), JSON.stringify(g));
     await pg.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

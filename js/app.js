@@ -4480,6 +4480,10 @@ function bySortKey(a,b){ const ca=catIndexOf(a.cat), cb=catIndexOf(b.cat); if(ca
    callers pass through here are safe. */
 function catFill(catColor, sel){ return autoShade(sel ? "tilebg"  : "utilebg",  catColor); }
 function catEdge(catColor, sel){ return autoShade(sel ? "tilebrd" : "utilebrd", catColor); }
+/* v3.36 (the household: "with Auto, white text for every category as long as it fits the style"): a Full tile's Auto text is
+   white on every category colour; only a fill so pale that white would vanish (a Calm pastel) keeps dark text. It used to switch
+   to black at middle luminance, which put black on the fruit yellow and white on the rest. */
+function onFill(hex){ const l=hexLum(hex); return (l!==null && l>0.62) ? "#000000" : "#FFFFFF"; }
 function fullStyle(catColor, sel){
   if(sel){
     /* v1.65 item 2: the default text follows the fill instead of always being white. It always was
@@ -4487,10 +4491,11 @@ function fullStyle(catColor, sel){
        genuine pastel (L≈0.8), white on it is unreadable. onAccent picks by luminance, so a dark fill
        still gets white and nothing changes for anyone not using Calm. */
     const fill = tileBgHex()||catFill(catColor,true);
-    return `background:${fill};border:1.5px solid ${tileBrdHex()||catEdge(catColor,true)};color:${tileTxtHex()||onAccent(fill)};--illbg:${fill};`;
+    return `background:${fill};border:1.5px solid ${tileBrdHex()||catEdge(catColor,true)};color:${tileTxtHex()||onFill(fill)};--illbg:${fill};`;
   }
   /* an unselected tile is an OUTLINE in Full — transparent unless a background was picked. */
-  return `background:${uTileBgHex()||"transparent"};border:1.5px solid ${uTileBrdHex()||catEdge(catColor,false)};color:${uTileTxtHex()||"var(--muted)"};--illbg:${uTileBgHex()||((typeof wall!=="undefined" && wall) ? "transparent" : "var(--paper)")};`;   // v2.63 item B: see-through over a wallpaper, as app.css body.haswall .pill.reg-out
+  /* v3.36 (the household): Auto outlines a Regular in grey — the palette's grey — not in its category's colour */
+  return `background:${uTileBgHex()||"transparent"};border:1.5px solid ${uTileBrdHex()||ACCENTS.grey};color:${uTileTxtHex()||"var(--muted)"};--illbg:${uTileBgHex()||((typeof wall!=="undefined" && wall) ? "transparent" : "var(--paper)")};`;   // v2.63 item B: see-through over a wallpaper, as app.css body.haswall .pill.reg-out
 }
 /* v1.67 item 1: one rule for every scrap of text on a tile. A chosen tile-text colour owns the WHOLE
    tile — name, quantity and weight — because a "text colour" that leaves two of the three in the
@@ -4523,7 +4528,7 @@ function metaCol(catColor, sel, full){
   if(!full) return autoShade(sel ? "tiletext" : "utiletext", catColor);
   /* an unselected tile in Full is an OUTLINE, not a fill — its text is muted, so its meta is too */
   if(!sel) return "var(--muted)";
-  return onAccent(tileBgHex()||catFill(catColor,true));
+  return onFill(tileBgHex()||catFill(catColor,true));   // v3.36
 }
 /* v2.34 (the household's item 8): sorting by Location at a shop, each tile shows its aisle number, top right — from the
    shop's own aisle map (the sign's number) or its built-in layout (r = aisle + 10). Counters (meat, produce…) and shops

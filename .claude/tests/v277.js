@@ -67,7 +67,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v2.79: Unit's list now opens between the Quantity/Unit line and the Category/Where line (the household's
        order), so Category and Where move down by the list. Still protected: Unit stays beside Quantity, and Category and
        Where stay on one line together. */
-    ok('opening Unit keeps it beside Quantity; Category and Where stay together', r1.unit===0 && r1.cat===r1.where && r1.cat>cRel.cat, JSON.stringify({ cRel, r1 }));
+    /* SUPERSEDED by v3.36: Quantity, Unit, Category and Where share one line and Unit's list opens under the whole line.
+       Still protected: opening Unit moves nothing on that line, and the list sits below it. */
+    const uList = await page.evaluate(()=>{ const g=document.querySelector('#sheet .wgrid'), u=document.querySelector('#sheet [data-w-open]'); return g && g.getBoundingClientRect().top >= u.getBoundingClientRect().bottom-1; });
+    ok('opening Unit keeps Quantity, Unit, Category and Where on one line; Unit\'s list is below that line', r1.unit===0 && r1.cat===0 && r1.where===0 && uList, JSON.stringify({ cRel, r1, uList }));
     const rOpen = r1;
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-unit.png') });
     const t0 = await top('#sheet');
