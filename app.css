@@ -2275,13 +2275,33 @@ html[data-lk-edit-rows] [data-look="edit"] .edrows > .edcell[data-row="where"][d
 html[data-lk-edit-rows] [data-look="edit"] .edrows > .edcell[data-row="more"] { order:9; grid-column:1/-1; flex-basis:100%; }
 html[data-lk-edit-rows] [data-look="edit"] .edrows > .edcell[data-row="photo"] { order:10; }
 html[data-lk-edit-rows] [data-look="edit"] .edrows .editsec.edmore { flex-direction:row; align-items:center; justify-content:space-between; }
-html[data-lk-edit-rows="v"] [data-look="edit"] .edrows::before { content:""; order:4; flex-basis:100%; height:0; }
+/* v3.36: no break line after Unit any more — quantity, unit, category and where to buy share one line (and wrap if they must) */
 /* the break line is empty, so in "variable" the space between lines is each tile's bottom margin, not row-gap (which would
    count the empty line too); the last line's margin is taken back */
 html[data-lk-edit-rows="v"] [data-look="edit"] .edrows { row-gap:0; margin-bottom:calc(-1 * var(--lk-edit-rgapy, 10px)); }
 html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell:not([data-open="1"]), html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell[data-open="1"] > * { margin-bottom:var(--lk-edit-rgapy, 10px); }
 html[data-lk-edit-names="0"] [data-look="edit"] .edrows .editsec-l { display:none; }
 html[data-lk-edit-names="0"] [data-look="edit"] .edrows .editsec { justify-content:flex-start; }
+/* v3.36 (the household's design), Variable rows: one line of pills, each open list in a light panel under the whole line, "Add note"
+   as wide as its words, and the Urgent / If on sale line ending in an arrow that opens the photo under it */
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell[data-row="unit"][data-open="1"] > :is(.wgrid, .edchips) { order:7; }
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell[data-open="1"]:not([data-row="note"]) > :is(.wgrid, .edchips) {
+  background:color-mix(in srgb, var(--card) 45%, transparent); border-radius:16px; padding:10px; box-sizing:border-box; }
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows { column-gap:6px; }
+html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .edrows > .edcell:is([data-row="qty"], [data-row="unit"], [data-row="cat"], [data-row="where"]) :is(.edval, .eqty span) { font-size:calc(var(--edfs) - 2px); }
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell:is([data-row="unit"], [data-row="cat"], [data-row="where"]) .edval { padding:6px 8px; gap:3px; white-space:nowrap; }
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell[data-row="qty"] .eqty button { width:24px; }
+html[data-lk-edit-rows="v"] [data-look="edit"] .edrows .editsec-ch { font-size:10px; opacity:.6; }
+html[data-lk-edit-rows="v"] [data-look="edit"] .ednotefree { flex:0 0 auto; min-width:0; max-width:100%; padding-left:9px; padding-right:9px; gap:4px; }
+html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .ednotefree .edval.ednotein { flex:none; max-width:100%; font-size:calc(var(--edfs) - 2px); }
+html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .ednotesel { gap:6px; }
+html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .ednotesel .catchip { padding:0 7px 0 10px; gap:2px; font-size:calc(var(--edfs) - 2px); }
+html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .ednotesel .ednotex { font-size:11px; }
+[data-look="edit"] .edflagrow { flex-wrap:nowrap; align-items:center; }
+:is(#sheet, .addedit) .edflagrow .edarrow { margin-left:auto; width:44px; min-width:44px; padding:0; justify-content:center; flex:none; }
+[data-look="edit"] .edmorebox { margin-top:var(--epillgapy, 6px); }
+[data-look="edit"] .edmorebox .edcell[data-row="photo"] .edphoto { justify-content:flex-start; }
+html[data-lk-edit-names="0"] [data-look="edit"] .edmorebox .editsec-l { display:none; }
 html[data-lk-edit-rgap]:not([data-lk-edit-rows]) [data-look="edit"] .edrows > .edcell + .edcell { margin-top:var(--lk-edit-rgapy, 10px); }
 html[data-lk-edit-rgap]:not([data-lk-edit-rows]) [data-look="edit"] .edrows > .edcell + .edcell .editsec { margin-top:0 !important; }
 html[data-lk-smart-rows="1"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(1, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
@@ -2714,4 +2734,6 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
   .zoomer.gridmode .pblock.pb-tv-top .pill.tile::before { flex-grow:0; }
   .zoomer.gridmode .pblock.pb-tv-top .pill.tile::after { flex-grow:1; }
   .zoomer.gridmode .pblock.pb-tv-bottom .pill.tile::after { flex-grow:0; }
+  /* v3.36: the item being set in the + sheet, on the list just above it */
+  .pill.aeglow { box-shadow:0 0 0 3px var(--accent), 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); position:relative; z-index:2; }
 }

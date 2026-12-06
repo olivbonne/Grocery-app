@@ -7,7 +7,7 @@
      sets the amount and the choices stay open; "500g" already on an item shows in the g counter;
    - the flag reads "If on sale";
    - with Rows 2, opening Unit leaves its row where it was (Quantity and Unit stay side by side), the choices below;
-   - with Rows "variable", Urgent and If on sale are as wide as their text;
+   - with Rows "variable", Urgent and If on sale are as wide as their text (SUPERSEDED by v3.36: and the arrow after them is 44px);
    - the labels, values and buttons share one size; the name is bigger;
    - a Regular not on the list: its Edit item has Where to buy, Urgent and If on sale; Urgent saved there comes onto the list
      with it;
@@ -97,9 +97,12 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-rows2.png') });
     await mk({ doc:D(), extra:'localStorage.setItem("ml_lk_edit_rows","v");' });
     await hold(page.locator('.pill[data-pill="1"]').first()); await OPEN_MORE(page);
-    const fl = await page.evaluate(()=>[...document.querySelectorAll('#sheet .flagchip')].map(b=>({ w:b.getBoundingClientRect().width, sw:b.scrollWidth })));
+    const fl = await page.evaluate(()=>[...document.querySelectorAll('#sheet .flagchip:not(.edarrow)')].map(b=>({ w:b.getBoundingClientRect().width, sw:b.scrollWidth })));
+    const arW = await page.evaluate(()=>{ const a=document.querySelector('#sheet .flagchip.edarrow'); return a ? Math.round(a.getBoundingClientRect().width) : null; });
     const rowW = await page.evaluate(()=>document.querySelector('#sheet .edflags').getBoundingClientRect().width);
-    ok('Rows variable: Urgent and If on sale are as wide as their text', fl.length===2 && fl.every(f=>f.w < rowW*0.45), JSON.stringify({ fl, rowW }));
+    /* SUPERSEDED by v3.36: the flags row now ends with the 44px arrow (#edMore.edarrow) that opens the photo row. Still
+       protected: Urgent and If on sale are as wide as their text, not stretched across the row. */
+    ok('Rows variable: Urgent and If on sale are as wide as their text; the arrow after them is 44px', fl.length===2 && fl.every(f=>f.w < rowW*0.45) && arW===44, JSON.stringify({ fl, arW, rowW }));
 
     /* 4. a Regular not on the list */
     await mk({ doc:D({ buyAgain:[{ name:"Rice", cat:"bulk", qty:1, weight:"", ts:1 }], stores:[{ id:"cdan", name:"Dandenong market", aisles:[] }] }) });
