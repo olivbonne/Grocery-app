@@ -449,7 +449,7 @@
   .addbtn { width:46px; height:44px; flex:none; border-radius:14px; border:none; background:var(--accent); color:var(--on-accent);
     display:flex; align-items:center; justify-content:center; padding:0; }
   section.cat { margin-bottom:7px; }
-  .chead { display:flex; align-items:center; gap:6px; margin-bottom:0; position:relative; }
+  .chead { display:flex; align-items:center; gap:6px; margin-bottom:0; position:relative; margin-top:var(--cathdgap, 0px); }   /* v3.37: the space above a heading, added */
   .chead .lbl { display:flex; align-items:center; gap:5px; border:none; background:transparent; padding:0; }
   /* v1.62 item 2: the Urgent section is a second view of items that are also in their own category
      below. Hiding the duplicate here rather than filtering it out of five different sort branches
@@ -474,6 +474,8 @@
   .catsug { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
   .catsugchip { border:1.5px dashed var(--line); background:var(--card); color:var(--text);
     font-weight:700; font-size:13px; padding:6px 11px; border-radius:999px; white-space:nowrap; }
+  /* v3.37: a Regular's note (and amount) on its chip, so two Yogurts can be told apart */
+  .catsugnote { display:inline-block; vertical-align:bottom; max-width:150px; overflow:hidden; text-overflow:ellipsis; margin-left:5px; font-weight:500; color:var(--muted); }
   .catadd textarea { flex:1; min-width:0; height:38px; min-height:38px; padding:8px 36px 8px 12px; border-radius:12px; outline:none;
     background:var(--card); color:var(--text); resize:none; overflow:hidden; line-height:1.2;
     white-space:pre-wrap; word-break:break-word; }
@@ -503,7 +505,8 @@
     background:var(--chip); color:var(--muted); font-size:15px; font-weight:700; line-height:1; padding:0;
     display:none; align-items:center; justify-content:center; }
   .clearbtn.show { display:flex; }
-  .catheadchip { padding:9px 44px 9px 13px !important; border-radius:13px; gap:7px; width:100%; box-sizing:border-box; }
+  .catheadchip { padding:9px 44px 9px 13px !important; border-radius:var(--cathdrad, 13px);   /* v3.37: Advanced look › Category headings › Shape */
+    gap:7px; width:100%; box-sizing:border-box; }
   /* v1.63 item 2: a fixed icon box, so every section label starts at the same x. An emoji's advance
      width is whatever the platform's emoji font says it is (measured 18.7px against the Urgent mark's
      15px, which put Urgent's label 4px left of every category's), and it differs between emoji and
@@ -515,7 +518,7 @@
   /* v1.76 item 2: the heading already has a tile's padding, radius and 1.5px border — it just painted
      them transparent. Two tokens with transparent fallbacks is the whole feature. */
   .catheadchip.catcalm { width:100%; background:var(--cathdbg, transparent) !important; border:1.5px solid var(--cathdbrd, transparent) !important;
-    color:var(--text) !important; padding:7px 44px 7px 4px !important; }
+    color:var(--text) !important; padding:calc(7px + var(--cathdpy, 0px)) calc(44px + var(--cathdpx, 0px)) calc(7px + var(--cathdpy, 0px)) calc(4px + var(--cathdpx, 0px)) !important; }
   .catheadchip.catcalm .cname { color:var(--text); font-weight:800; }
   .catheadchip.catcalm .cnum { color:var(--muted2); opacity:1; font-weight:700; }
   .catheadchip.catcalm .cdot { width:9px; height:9px; border-radius:50%; flex:none; }
@@ -1539,7 +1542,7 @@
   /* v1.76 item 2: the Regulars heading is bare text, so it takes the tile shape only once a colour is
      set — the width and padding come from applyTheme and are 0px until then, so an untouched install
      does not move by a pixel. */
-  .regcatlbl { display:flex; align-items:center; justify-content:space-between; width:100%; border:var(--reghdbw, 0px) solid var(--reghdbrd, transparent); background:var(--reghdbg, transparent); cursor:pointer; font-size:18px; font-weight:600; color:var(--reghdtext, var(--text)); letter-spacing:normal; text-transform:none; margin:10px 2px 0; padding:var(--reghdpad, 0px); border-radius:13px; box-sizing:border-box; }
+  .regcatlbl { display:flex; align-items:center; justify-content:space-between; width:100%; border:var(--reghdbw, 0px) solid var(--reghdbrd, transparent); background:var(--reghdbg, transparent); cursor:pointer; font-size:18px; font-weight:600; color:var(--reghdtext, var(--text)); letter-spacing:normal; text-transform:none; margin:calc(10px + var(--reghdgap, 0px)) 2px 0; padding:calc(var(--reghdpy0, 0px) + var(--reghdpy, 0px)) calc(var(--reghdpx0, 0px) + var(--reghdpx, 0px)); border-radius:var(--reghdrad, 13px); box-sizing:border-box; }   /* v3.37: corner, inside Across / Height and the gap above are settable */
   .regcnum { color:var(--muted); font-weight:700; font-size:15px; }
   /* A15 bigger effective touch targets on small controls, no visual change (~44px hit areas) */
   .qmore, .iconbtn, .iconmini { position:relative; }

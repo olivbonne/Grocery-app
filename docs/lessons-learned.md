@@ -388,3 +388,9 @@ the household asked for is not a lesson.*
     what the household had removed from its Regulars — a removed Banana came straight back as an idea (found while planning
     v3.33). *Guard:* `ideasFor` also leaves out every name in `state.baTomb` (the removed Regulars' tombstones), and v333
     seeds a tombstone and checks the idea is gone.
+83. **A suggestion that stands for a Regular has to carry the Regular's key, not just its name.** Since v2.68 a Regular's note
+    is part of what it is (Yogurt "Greek" and Yogurt "Mango, pouch" are two Regulars), but the category "+" chips (v1.74)
+    still showed only the name and added by name: the household saw five "Yogurt" chips they could not tell apart, and any
+    of them added a bare Yogurt without its note, amount or shop. *Guard:* `catSuggest` shows a Regular's note and amount on
+    its chip and marks it `data-catsug-reg`, and the tap goes through `addFromRegular(name, cat, note)`; v337 seeds two
+    Yogurts, checks each chip's text, taps one and checks the item added carries its note.
