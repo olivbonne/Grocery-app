@@ -406,7 +406,17 @@ const NUMOPT = {
   /* v2.68: the gap is two numbers, like the tiles' — Across (column-gap, the same key and var as before) and Down
      (row-gap of the chip rows and the space between the editor's rows). Both are a LOOK, so an appearance slot carries them. */
   egap:  { ls:"ml_epgap", vr:"--epillgap", def:6,  min:0,  max:16,  step:1, label:"Across" },
-  egapy: { ls:"ml_epgapy", vr:"--epillgapy", def:6, min:0,  max:24,  step:1, label:"Down" }
+  egapy: { ls:"ml_epgapy", vr:"--epillgapy", def:6, min:0,  max:24,  step:1, label:"Down" },
+  /* v3.37 (the household): the category headings' shape — on the list and in Regulars. Corner is the radius itself (13px, the
+     stylesheet's); Across, Height and Gap ADD to what the stylesheet gives, so 0 is today's look. */
+  chdr:  { ls:"ml_chdrad", vr:"--cathdrad", def:13, min:0,  max:30,  step:1, label:"Corner" },
+  chdx:  { ls:"ml_chdpx",  vr:"--cathdpx",  def:0,  min:-4, max:30,  step:1, label:"Across" },
+  chdy:  { ls:"ml_chdpy",  vr:"--cathdpy",  def:0,  min:-6, max:20,  step:1, label:"Height" },
+  chdg:  { ls:"ml_chdgap", vr:"--cathdgap", def:0,  min:0,  max:30,  step:1, label:"Gap" },
+  rhdr:  { ls:"ml_rhdrad", vr:"--reghdrad", def:13, min:0,  max:30,  step:1, label:"Corner" },
+  rhdx:  { ls:"ml_rhdpx",  vr:"--reghdpx",  def:0,  min:0,  max:30,  step:1, label:"Across" },
+  rhdy:  { ls:"ml_rhdpy",  vr:"--reghdpy",  def:0,  min:0,  max:20,  step:1, label:"Height" },
+  rhdg:  { ls:"ml_rhdgap", vr:"--reghdgap", def:0,  min:-10,max:30,  step:1, label:"Gap" }
 };
 
 
@@ -526,7 +536,8 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
        still take 3px of height on a heading that has never had one, which is exactly the kind of
        silent shift an untouched install must not get. Same for the padding. */
     rs.setProperty("--reghdbw", T["--reghdbrd"] ? "1.5px" : "0px");
-    rs.setProperty("--reghdpad", (T["--reghdbg"] || T["--reghdbrd"]) ? "7px 11px" : "0px");
+    { const boxed = !!(T["--reghdbg"] || T["--reghdbrd"]);   /* v3.37: the box's own inset, which the Shape numbers add to */
+      rs.setProperty("--reghdpy0", boxed ? "7px" : "0px"); rs.setProperty("--reghdpx0", boxed ? "11px" : "0px"); }
     /* v1.76 item 1: written only when the bar has been touched, so an untouched install falls through
        to the glass recipe exactly as before. A chosen bar also publishes the text colour that reads
        on it — a dark bar on a light theme would otherwise keep the theme's dark labels and go blank
