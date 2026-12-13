@@ -11,6 +11,7 @@ Convention: bump the number by `0.01` for each batch of changes, add a dated row
 
 | Version | Date | Changes |
 |--------|------------|---------|
+| v3.38 | 2026-12-13 | The ⋯ menu no longer lists Undo — the Undo button on the message after an action is still there for a few seconds. The Regulars heading now says "Regular items". Items in the cart are greyed out without a line through their name. |
 | v3.37 | 2026-12-09 | Advanced look › Category headings has a Shape row for the list and for Regulars: corner roundness, space inside (across and height) and the gap above each heading. In a category's + box, each Regular now shows its note and amount (so the five Yogurts can be told apart), and tapping one adds that exact Regular with its note. |
 | v3.36 | 2026-12-06 | Edit item is tidier when your look uses Variable rows: quantity, unit, category and shop sit on one line, "Add note" sits beside your notes, and Urgent and If on sale are always there with an arrow that opens the photo. Adding with + now shows the new item on your list just above the sheet, glowing, and it changes as you set it; the shop and the photo can be set there too. With Full tiles, Auto text is now white on every category (only very pale fills keep dark text), and Regulars get a grey outline by default. |
 | v3.35 | 2026-12-04 | Settings › Look is shorter: Tiles across and its Preview are gone — the five Quick look pictures show and set the same thing — and Group by category now sits right under Quick look. In the ⋯ menu, the Group by category switch moved below the looks. |
