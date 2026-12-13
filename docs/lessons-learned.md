@@ -394,3 +394,11 @@ the household asked for is not a lesson.*
     of them added a bare Yogurt without its note, amount or shop. *Guard:* `catSuggest` shows a Regular's note and amount on
     its chip and marks it `data-catsug-reg`, and the tap goes through `addFromRegular(name, cat, note)`; v337 seeds two
     Yogurts, checks each chip's text, taps one and checks the item added carries its note.
+84. **A word that names a kind of shop cannot tie a card to one shop.** `cardForStore` falls back to a word the card's and the
+    shop's names share; "Market Place Fresh" and "Dandenong market" share "market", so that card showed at the market (the
+    household's screenshot). *Guard:* `CARD_NAME_STOP` (js/cards.js) holds the words that name a kind of shop or place
+    (market, fresh, plaza, supermarket, grocer, central…); v339 checks Market Place Fresh is not shown at Dandenong market.
+85. **"Not here" has to be obeyed by the thing that shows, not only by the thing that asks.** v2.72's "No card at this shop"
+    stored the shop in `ml_nocard`, and the asking panel honoured it — but `cardFor` did not, so a card matched by name
+    still showed there. *Guard:* `cardFor` returns no card for a shop in `ml_nocard` (linking a card to the shop removes it
+    from the list, as before); v339 picks "No card at this shop" and checks the Card button is gone.
