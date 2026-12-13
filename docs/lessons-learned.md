@@ -408,3 +408,10 @@ the household asked for is not a lesson.*
     again. *Guard:* the app asks for the page when it comes back after a minute in the background (and every 6 hours while
     open); a newer version reloads it at once when nothing is in hand, or shows "Update ready"; and a save that takes more
     than 15 s says "Not saved yet" instead of "Saving…". v339 serves a newer page and checks both the reload and the wait.
+87. **Two shops can be closer together than a phone can tell — the app has to say so, not guess.** Since v1.28 saving a shop's
+    spot wiped the saved spot of every other shop within 120 m (to stop auto-detect flip-flopping), and detection took one
+    quick, rough reading; two stalls a few metres apart in one market could never both be found (the household). *Guard:*
+    `bestFix` takes the phone's precise reading (best of a few, 8 s at most); a saved spot no longer wipes a neighbour's; when
+    the two nearest shops differ by less than the reading's accuracy the app asks "Which shop are you at?" (remembered for
+    3 h, and it teaches that shop's spot) and never finishes a cart on that guess. v340 covers the question, the memory,
+    the learning, the kept neighbour and the unfinished cart.

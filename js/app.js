@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.39";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.39";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.39";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.39";
-import { compareStores, worthIt } from "./compare.js?v=3.39";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.39";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.39";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.39";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.39";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.39";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.39";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.39";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.39";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.39";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.39";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.39";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.39";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.39";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.39";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.39";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.39";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.39";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.39";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.39";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.39";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.39";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.40";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.40";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.40";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.40";
+import { compareStores, worthIt } from "./compare.js?v=3.40";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.40";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.40";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.40";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.40";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.40";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.40";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.40";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.40";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.40";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.40";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.40";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.40";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.40";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.40";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.40";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.40";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, wireCards } from "./cardsui.js?v=3.40";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.40";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.40";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.40";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.40";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.39";
+const APP_VERSION = "v3.40";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -191,7 +191,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_jk_|ml_srvbak_)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_jk_|ml_srvbak_)/;
 (function applyStartSlot(){
   try{
     /* v1.63 item 3: "when the user starts", not "on every load". Applying a look reloads the page to
@@ -344,16 +344,47 @@ function ensureLocCheck(){
   if(locState.checked && now-locState.ts < 120000) return;   // cache 2 min
   if(!hasGeolocation()){ locState={checked:true,nearId:null,busy:false,ts:now,err:0}; return; }
   locState.busy=true;
-  getPosition({ enableHighAccuracy:false, maximumAge:60000, timeout:8000 }).then(
-    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude};
-      let best=null,bd=Infinity; for(const s of [HOME_STORE,...STORES,...(state.stores||[])].filter(x=>!storeOverride(x.id).hidden)){ const c=storeCoord(s); if(!c) continue; const d=distM(here,c); if(d<bd){ bd=d; best=s; } }
-      locState={checked:true, nearId:(best&&bd<=LOC_RADIUS_M)?best.id:null, busy:false, ts:Date.now(), err:0, dist:bd};
+  /* v3.40 (the household: two shops a few metres apart in one market): the phone's precise location (GPS), best of a few readings,
+     instead of one quick rough fix. When the reading cannot separate the two nearest shops (their distances differ by less than
+     its accuracy), the app asks which one — the answer holds for this visit (3 h) — instead of guessing. */
+  bestFix().then(
+    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.max(5, +pos.coords.accuracy||50);
+      const ranked=[HOME_STORE,...STORES,...(state.stores||[])].filter(x=>!storeOverride(x.id).hidden).map(s=>{ const c=storeCoord(s); return c ? { s, d:distM(here,c) } : null; }).filter(Boolean).sort((a,b)=>a.d-b.d);
+      const best=ranked[0]||null, bd=best?best.d:Infinity, next=ranked[1]||null;
+      let nearId=(best&&bd<=LOC_RADIUS_M)?best.s.id:null, choose=null;
+      if(nearId && next && next.d<=LOC_RADIUS_M && (next.d-bd) < Math.max(acc, 15) && best.s.id!=="home" && next.s.id!=="home"){
+        choose=[best.s.id, next.s.id]; const pk=locPickGet(choose); if(pk) { nearId=pk; choose=null; } }
+      locState={checked:true, nearId, busy:false, ts:Date.now(), err:0, dist:bd, here, acc, choose};
       /* a fix that lands during start-up waits for the first render, or that render wipes the Undo toast */
-      if(!_booted){ _pendingFinish=locState.nearId; render(); return; }
-      if(autoFinishAt(locState.nearId)) return;
+      if(!_booted){ _pendingFinish=choose ? null : locState.nearId; render(); return; }
+      if(!choose && autoFinishAt(locState.nearId)) return;   // v3.40: never finish a cart on a guess between two shops
       render(); },
     err=>{ locState={checked:true, nearId:null, busy:false, ts:Date.now(), err:(err&&err.code)||1}; render(); });
 }
+/* v3.40: up to three precise readings within ~8 s; stops early at 15 m or better; the most accurate wins */
+function bestFix(){ let best=null, n=0;
+  const one=()=>getPosition({ enableHighAccuracy:true, maximumAge:0, timeout:6000 }).then(p=>{ if(!best || (+p.coords.accuracy||999) < (+best.coords.accuracy||999)) best=p; },()=>{});
+  const good=p=>{ const a=+p.coords.accuracy; return !(a>0) || a<=15; };   // no accuracy reported (0): another reading will not say more
+  const loop=()=>one().then(()=>{ n++; if(best && good(best)) return best; if(n<3) return loop(); return best; });
+  const capped=Promise.race([loop(), new Promise(res=>setTimeout(()=>res(best), 8000))]);   // every wait ends: 8 s at most, the best reading so far
+  return capped.then(b=>b || getPosition({ enableHighAccuracy:false, maximumAge:60000, timeout:8000 })); }
+/* v3.40: "Which shop are you at?" — the pick for this pair of shops, for 3 hours (ml_locpick, on this phone) */
+function locPickKey(ids){ return ids.slice().sort().join("|"); }
+function locPickGet(ids){ try{ const o=JSON.parse(localStorage.getItem("ml_locpick")||"null"); return (o && o.k===locPickKey(ids) && Date.now()-o.at < 3*3600*1000 && ids.includes(o.id)) ? o.id : null; }catch(e){ return null; } }
+function locPickSet(ids, id){ try{ localStorage.setItem("ml_locpick", JSON.stringify({ k:locPickKey(ids), id, at:Date.now() })); }catch(e){} }
+/* v3.40: each shop's spot is learned — a precise reading taken there (the shop picked, or a shop finished there) moves the saved
+   spot toward it, weighted by how many readings it already rests on (at most 10) and by the reading's accuracy */
+function learnSpot(id, here, acc){ if(!id || id==="home" || !here || !(acc<=35)) return;
+  const s=storeById(id), cur=storeCoord(s); if(!cur){ storeLocs[id]={ lat:here.lat, lng:here.lng, n:1 }; }
+  else { if(distM(cur, here) > 150) return;   // far from where it was saved: not this shop's spot
+    const n=Math.min(10, (storeLocs[id] && storeLocs[id].n) || 1), w=1/(n+1);
+    storeLocs[id]={ lat:cur.lat+(here.lat-cur.lat)*w, lng:cur.lng+(here.lng-cur.lng)*w, n:n+1 }; }
+  try{ localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs)); }catch(e){} }
+function locChooseHTML(){ const ch=locState && locState.choose; if(!ch || storeSel!=="auto") return "";
+  return `<div class="installcard" id="locChoose" role="region" aria-label="${t("Which shop are you at?")}">
+    <div class="ic-t">${PIN_SVG(16)} ${t("Which shop are you at?")}</div>
+    <div class="ic-b">${tf("Two of your shops are closer together than your phone can tell here (±{n} m).", { n:Math.round(locState.acc||0) })}</div>
+    <div class="ic-btns" style="flex-wrap:wrap">${ch.map(id=>`<button class="catchip${locState.nearId===id?' on':''}" data-locpick="${esc(id)}">${esc(storeName(storeById(id))||id)}</button>`).join("")}</div></div>`; }
 /* v2.10: the cart finishes itself. When location confirms you are at a saved store that is NOT the one
    the cart was filled at, that trip is over: the ticked items are saved to Regulars exactly as Finish
    does, with the same Undo. Only a positive match counts. No fix, home, or an unknown store never finish
@@ -417,15 +448,13 @@ function setStoreHere(){
 }
 function pinStoreHere(id, onDone){   // v2.48 setStoreHere's body for any store (the onboarding pin cards use it too)
   showToast("Getting location…");
-  getPosition({ enableHighAccuracy:true, maximumAge:0, timeout:10000 }).then(
-    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude};
-      // v1.28 a confirmed location takes over its spot: clear the saved GPS of any OTHER place within
-      // ~120 m so auto-detect stops flip-flopping. Labels stay (only the stored coordinate is removed),
-      // so those places can be re-pinned to their own real location later.
-      let cleared=0; for(const k in storeLocs){ if(k===id) continue; const c=storeLocs[k]; if(c && distM(here,c)<=120){ delete storeLocs[k]; cleared++; } }
-      storeLocs[id]=here; localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs));
-      locState={ checked:false, busy:false, ts:0, err:0, nearId:null, dist:Infinity };   // force a fresh detection against the deduped set
-      showToast(cleared ? tf("Saved {x} ✓", { x:storeName(storeById(id))||t("store") }) + " · " + (cleared>1 ? tf("cleared {n} duplicates", { n:cleared }) : tf("cleared {n} duplicate", { n:cleared })) : tf("Saved {x} ✓", { x:storeName(storeById(id))||t("store") }));
+  /* v3.40 (the household): the precise reading, best of a few; and a shop saved here no longer wipes the saved spot of any other shop
+     within 120 m (v1.28) — two stalls a few metres apart both keep theirs, and the app asks between them when it cannot tell */
+  bestFix().then(
+    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.round(+pos.coords.accuracy||0);
+      storeLocs[id]={ lat:here.lat, lng:here.lng, n:1 }; localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs));
+      locState={ checked:false, busy:false, ts:0, err:0, nearId:null, dist:Infinity };   // force a fresh detection
+      showToast(tf("Saved {x} ✓", { x:storeName(storeById(id))||t("store") }) + (acc ? " · " + tf("±{n} m", { n:acc }) : ""));
       onDone && onDone(); render(); },
     err=>{ showToast("Couldn’t get location — check permissions"); });
 }
@@ -2600,6 +2629,7 @@ function moveToBuyAgain(entries){
   state.buyAgain = state.buyAgain.slice(0,BA_CAP);
 }
 function sweep(msg){ const checked=state.items.filter(i=>i.checked); if(!checked.length) return;
+  if(locState && locState.nearId && locState.here && Date.now()-locState.ts < 3600*1000) learnSpot(locState.nearId, locState.here, locState.acc);   // v3.40
   const prev=snapState();
   /* v2.29: a tick is not a purchase until the shop is finished — a wrong tap, untapped or not, no longer teaches the
      shop order. The order is learned here, from what is still ticked, in the order it was ticked. */
@@ -4912,7 +4942,7 @@ function renderMain(){
   const cartDrop = done>0 && !_cartWasShown; _cartWasShown = done>0; if(cartDrop) _cartDropping = true;   // v2.12 slides down only when the first item goes in
   /* v2.93 (the household, parked at v2.72 item 5): the card and the receipt prompts drop down from under the top bar in one
      fixed panel, instead of sitting at the top of the list where they scrolled away. Not modal; gone when both are. */
-  const tillInner = cardNudgeHTML();   // v3.39: the receipt prompt is the Receipt button beside the shop's name now; the card still drops from the top
+  const tillInner = locChooseHTML() + cardNudgeHTML();   // v3.39: the receipt prompt is the Receipt button beside the shop's name now; the card still drops from the top
   const tillTop = tillInner ? `<div class="tilltop${_tillTopShown?'':' drop'}" id="tillTop" role="region" aria-label="${t("At the till")}">${tillInner}</div>` : "";
   _tillTopShown = !!tillInner;
   const checkedBar = done>0 ? `<div class="checkedbar shop${cartDrop?' drop':''}" id="checkedbar">
@@ -6634,7 +6664,7 @@ const APP_SLOTS = 9;
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_jk_|ml_srvbak_)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_jk_|ml_srvbak_)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7287,6 +7317,8 @@ function wire(){
   /* v3.39 (the household: "the read receipt and card is very disturbing when shopping"): Card and Receipt beside the shop's name.
      Card drops the card from the top (tap again to put it away); Receipt reads one */
   const tcc=app.querySelector("#tcCard"); if(tcc) tcc.onclick=()=>{ if(cardNudgeShown()){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} } else cardNudgeSet(); render(); };
+  app.querySelectorAll("[data-locpick]").forEach(b=>b.onclick=()=>{ const ch=locState.choose||[], id=b.dataset.locpick; locPickSet(ch, id);   // v3.40
+    learnSpot(id, locState.here, locState.acc); locState.nearId=id; locState.choose=null; render(); });
   const cwo=app.querySelector("#cardWrong"); if(cwo) cwo.onclick=()=>{ cardWrongOpen=true; render(); };   // v3.39
   const cwb=app.querySelector("#cardWrongBack"); if(cwb) cwb.onclick=()=>{ cardWrongOpen=false; render(); };
   const cws=app.querySelector("#cardWrongShop"); if(cws) cws.onclick=()=>{ cardWrongOpen=false; shopMenuOpen=true; smStoreOpen=true; render(); };
