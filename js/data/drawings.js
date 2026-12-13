@@ -491,11 +491,11 @@ function r2(n){ return Math.round(n * 100) / 100; }
   };
   for (var _m in MORE) ILL[_m] = MORE[_m];
   /* v3.40 (the household: "closer to the real thing"): steak with its fat on one side, a roast chicken with its legs tied, real
-     garlic cloves, two slices of mozzarella under a tied ball, wrinkled dates, a real duck on two legs (not a rubber duck), and the
+     garlic cloves, a mozzarella ball with two slices cut from it, wrinkled dates, a real duck on two legs (not a rubber duck), and the
      audit's other redraws (chicken breast, vermicelli, fennel, shell, pretzel, oats, tray) */
   var REDRAWN = {
     steak: { back: "", front: "M6 25c0-8 6-14 15-15 6 0 9 2 13 2 5 0 9 3 9 9 0 10-8 16-20 16C12 37 6 32 6 25z", detail: "M8.5 20c3-5 8-7 13-7 5 0 8 2 12 2 4 0 7 1.5 8.5 4.5M16 24l4 2M26 22l3.5 1.5M14 30l5-1M26 29l5 1.5M21 33l3-1.5" },
-    mozzarella: { back: "M22 34a11 5 0 0 1 22 0v5a11 5 0 0 1-22 0z", front: "M4 35a11 5 0 0 1 22 0v5a11 5 0 0 1-22 0zM14.5 20a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0", detail: "M4 35a11 5 0 1 0 22 0a11 5 0 1 0 -22 0M22 34a11 5 0 1 0 22 0a11 5 0 1 0 -22 0M20.5 11c1.4-1.8 5.6-1.8 7 0M22.5 10.5l1.5-4.5 1.5 4.5M18.5 17c1.2-2.4 3.5-3.6 6-3.6" },
+    mozzarella: { back: "M14 11.5c1.2-1.8 4.8-1.8 6 0M15.6 11.2l1.4-4 1.4 4M3 39h42", front: "M26 11.2c-2.4-1.3-5-2-7.8-2C10.9 9.2 5 15 5 22.3s5.9 13 13.2 13c2.8 0 5.4-.7 7.8-2zM28.5 24.5a4 10 0 1 0 8 0a4 10 0 1 0 -8 0M36.5 26.5a4 10 0 1 0 8 0a4 10 0 1 0 -8 0", detail: "M23.4 22.3a2.6 11.1 0 1 0 5.2 0a2.6 11.1 0 1 0 -5.2 0M10 18c1.4-2.6 3.8-4.2 6.4-4.6M31 18c1-1 2-1.4 3-1.4M39 20c1-1 2-1.4 3-1.4" },
     duck: { back: "M37.5 10.5l5.5 1.2-5.5 2.3M21 36.5v5.5M28 36.5v5.5M17 42.5l4-.6 3.5.6M24 42.5l4-.6 3.5.6", front: "M6 19c3 1 7 3 10 5 3-2 8-3 13-3 0-3-1-6-1-9 0-3.5 2.5-6 6-6s5.5 2.5 5.5 5.5c0 2-1 3.5-2.5 4.5 0 3 2.5 6.5 2.5 10.5 0 7-6.5 11.5-15 11.5S9.5 34 8 27.5c-.5-2.5-1-5.5-2-8.5z", detail: "M34.7 10.5a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0 -1.6 0M13 27c4 4 12 5 18 2M15 24.5c3 0 6 1 8 2.5" },
     wholechicken: { back: "M4 41h40", front: "M7 30c0-8 7-13 16-13 7 0 11 2 14 5l3-3c1.5-1.5 4-.5 3.5 1.5l-3.5 4.5c1 1.5 1.5 3 1.5 5 0 6-7 10-17 10S7 37 7 30z", detail: "M37 22l2.5-6.5M39.1 14.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M40 25l4.5-3.5M43.6 20.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M12 33c5 3 15 3 20 0M16 24c3-2 7-2.5 10-2" },
     garlicclove: { back: "M30 40c4 0 7-3 7-8 0-6-5-12-10-19 0 7-1 13-1 19 0 5 2 8 4 8z", front: "M18 41c-5 0-8-4-8-9 0-7 6-13 12-21 0 8 1 14 1 21 0 5-2 9-5 9z", detail: "M22 11l.6-4M27 13l-.6-3.5M15 38c-1-5 0-11 4-18M12 41h12" },
