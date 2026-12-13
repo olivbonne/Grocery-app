@@ -81,25 +81,27 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* an action, then another change, then the undo from the menu after the toast is gone */
     await hold('#zoomer .pill[data-pill="1"]'); await page.locator('#delBtn').click(); await page.waitForTimeout(400);
     await page.locator('#zoomer .pill[data-pill="2"]').click(); await page.waitForTimeout(600);   // tick Bread (a change after the delete)
+    /* SUPERSEDED by v3.38: the Undo rows left the ⋯ menu (the household); still protects: an undo after a later change keeps that change (now through the toast's Undo) */
+    await page.locator('#undoBtn').click(); await page.waitForTimeout(600);
+    const n2 = await names();
     await page.waitForTimeout(5600);
     await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
     const rows = await page.evaluate(() => [...document.querySelectorAll('[data-undo]')].map(b => b.textContent.replace(/\s+/g,' ').trim()));
-    ok('after the toast is gone the ⋯ menu offers the recent undos, newest first', rows.length >= 1 && /Milk deleted/.test(rows[0]), JSON.stringify(rows));
-    await page.locator('[data-undo]').first().click(); await page.waitForTimeout(600);
-    const n2 = await names();
-    ok('…the menu\'s Undo puts Milk back, and Bread keeps the tick it got since', /Milk(,|$)/.test(n2) && /Bread✓/.test(n2), n2);
+    ok('after the toast is gone the ⋯ menu has no Undo rows', rows.length === 0, JSON.stringify(rows));
+    ok('…the toast\'s Undo puts Milk back, and Bread keeps the tick it got since', /Milk(,|$)/.test(n2) && /Bread✓/.test(n2), n2);
+    await page.keyboard.press('Escape'); await page.evaluate(() => { const b = document.querySelector('#smBg'); if (b) b.click(); }); await page.waitForTimeout(300);
     /* Smart add batch, one of its items changed since */
     await page.locator('#shopAddFab').click(); await page.waitForTimeout(600);
     await page.locator('#mainInput').fill('apples, leeks'); await page.locator('#mainInput').dispatchEvent('input'); await page.waitForTimeout(400);
     await page.locator('[data-add-smart]').first().click(); await page.waitForTimeout(1200);
     await page.locator('#smartConfirm').click(); await page.waitForTimeout(900);
-    const n3 = await names();
-    await hold('#zoomer .pill:has-text("Apples")'); await page.evaluate(() => document.getElementById('qPlus').click()); await page.waitForTimeout(200); await page.locator('#saveBtn').click(); await page.waitForTimeout(600);
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    const rows2 = await page.evaluate(() => [...document.querySelectorAll('[data-undo]')].map(b => b.textContent.replace(/\s+/g,' ').trim()));
-    const smartRow = page.locator('[data-undo]', { hasText:/Smart add/ }).first(); await smartRow.click(); await page.waitForTimeout(600);
+    const n3 = await names(), rows2 = await toastT();
+    /* SUPERSEDED by v3.38: no menu row — the Smart add is undone through its toast's Undo, so the change since is a tick
+       (the Edit item save that was used here replaces the toast with "Saved"); still protects: a changed item is left and counted */
+    await page.locator('#zoomer .pill:has-text("Apples")').first().click(); await page.waitForTimeout(400);
+    await page.locator('#undoBtn').click(); await page.waitForTimeout(600);
     const n4 = await names(), t4 = await toastT();
-    ok('a Smart add batch can be undone: Leeks goes, Apples (changed since) stays, and the toast says one was left', /Apples×2/.test(n3 + n4) && !/Leeks/.test(n4) && /Apples×2/.test(n4) && /1 changed since/.test(t4), JSON.stringify({ n3, rows2, n4, t4 }));
+    ok('a Smart add batch can be undone: Leeks goes, Apples (ticked since) stays, and the toast says one was left', /Smart add/.test(rows2) && /Apples/.test(n3) && !/Leeks/.test(n4) && /Apples✓/.test(n4) && /1 changed since/.test(t4), JSON.stringify({ n3, rows2, n4, t4 }));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

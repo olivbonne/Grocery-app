@@ -36,13 +36,13 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     /* finish the shop (Bread is ticked) → an Undo row */
     await pg.keyboard.press('Escape'); await pg.evaluate(() => { const b = document.querySelector('#smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     const sw = pg.locator('#sweepBtn, .sweepbtn').first(); await sw.click(); await pg.waitForTimeout(800);
+    /* SUPERSEDED by v3.38: the Undo rows left the ⋯ menu (the household); still protects: finishing a shop can be undone (now through the toast) */
+    await pg.click('#undoBtn'); await pg.waitForTimeout(700);
     await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const u = await pg.evaluate(() => { const m = document.querySelector('#shopMenuEl'), r = m.querySelector('[data-undo]'), h = m.querySelector('#smHome');
-      return { has: !!r, before: !!(r && h && (r.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)), afterRc: !!(r && (m.querySelector('#smRcpt').compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
-    ok('after finishing a shop, Undo sits in "At the shop": after Read a receipt, before At home', u.has && u.before && u.afterRc, JSON.stringify(u));
-    await pg.click('[data-undo]'); await pg.waitForTimeout(700);
+    const u = await pg.evaluate(() => ({ rows: document.querySelectorAll('#shopMenuEl [data-undo]').length }));
+    ok('after finishing a shop, the ⋯ menu has no Undo row', u.rows === 0, JSON.stringify(u));
     const back = await pg.evaluate(() => (JSON.parse(localStorage.getItem('ml_cache_v101')).items || []).map(i => i.name).sort().join(','));
-    ok('…and it still undoes (Bread is back on the list)', back === 'Bread,Milk', back);
+    ok('…and the toast\'s Undo still undoes (Bread is back on the list)', back === 'Bread,Milk', back);
     await pg.context().close();
 
     pg = await mk('localStorage.setItem("ml_tilelines","8");');
