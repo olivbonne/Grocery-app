@@ -178,9 +178,11 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ store:'dand' });
     await pill('1').click(); await page.waitForTimeout(250);
     await tap('#sweepBtn');
-    const n1 = await page.evaluate(()=>{ const c=document.querySelector('#cardNudge'), r=document.querySelector('#rcNudge');
-      return { c:c&&c.textContent.replace(/\s+/g,' ').trim().slice(0,60), above: !!(c && r && (c.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) && c.getBoundingClientRect().bottom <= r.getBoundingClientRect().top), sheet:!!document.querySelector('#cardSheet') }; });
-    ok('(13) at a Coles with no card saved, the top of the page offers to add one, above "Got the receipt?"', /Got a Flybuys card\?/.test(n1.c||'') && n1.above && !n1.sheet, JSON.stringify(n1));
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at a
+       Coles with no card the top panel offers Flybuys (no sheet forced open), with the receipt waiting in the header. */
+    const n1 = await page.evaluate(()=>{ const c=document.querySelector('#tillTop #cardNudge');
+      return { c:c&&c.textContent.replace(/\s+/g,' ').trim().slice(0,60), rc:!!document.querySelector('.hloc #tcRcpt.on'), sheet:!!document.querySelector('#cardSheet') }; });
+    ok('(13) at a Coles with no card saved, the top panel offers to add one, and the Receipt button is in the header', /Got a Flybuys card\?/.test(n1.c||'') && n1.rc && !n1.sheet, JSON.stringify(n1));
     await shot('offer');
     await tap('#cardNudgeAdd');
     /* SUPERSEDED by v2.35: the form has no shop to pick — it is worked out from the name. Still protects: "Add the card" at a Coles opens the form named Flybuys. */

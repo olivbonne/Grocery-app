@@ -120,18 +120,21 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 3. the till prompts from the top ── */
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE+'localStorage.setItem("ml_store","dand"); localStorage.setItem("ml_cardnudge", String(Date.now())); localStorage.setItem("ml_rcptnudge", String(Date.now()));' });
     const tt = ()=>page.evaluate(()=>{ const p=document.getElementById('tillTop'); if(!p) return null; const r=p.getBoundingClientRect(), hb=(document.querySelector('.topbar, header, #topbar')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect();
-      return { top:Math.round(r.top), h:Math.round(r.height), pos:getComputedStyle(p).position, card:!!p.querySelector('#cardNudge'), rc:!!p.querySelector('#rcNudge'), inList:!!document.querySelector('#zoomer #cardNudge, #zoomer #rcNudge') }; });
+      return { top:Math.round(r.top), h:Math.round(r.height), pos:getComputedStyle(p).position, card:!!p.querySelector('#cardNudge'), rc:!!document.querySelector('.hloc #tcRcpt.on'), inList:!!document.querySelector('#zoomer #cardNudge') }; });
     const t0 = await tt();
     await page.evaluate(()=>window.scrollTo(0, 400)); await page.waitForTimeout(400);
     const t1 = await tt();
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-till.png') });
-    ok('after a shop, the card and receipt prompts come down together in one panel under the top bar — not in the list — and it stays put when the page scrolls',
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: the card
+       comes down in the fixed panel under the top bar, not in the list, and stays put on scroll; the receipt is offered in the header. */
+    ok('after a shop, the card comes down in the panel under the top bar — not in the list — and stays put when the page scrolls; the receipt is the header button',
       t0 && t0.pos==='fixed' && t0.card && t0.rc && !t0.inList && t0.top>=40 && t0.top<200 && t1 && t1.top===t0.top, JSON.stringify({ t0, t1 }));
     await page.locator('#tillTop #cardNudgeNo').click(); await page.waitForTimeout(400);
     const t2 = await tt();
-    await page.locator('#tillTop #rcNudgeNo').click(); await page.waitForTimeout(400);
-    const t3 = await tt();
-    ok('…its buttons work: "Not now" on the card leaves the receipt prompt; "Not now" on that closes the panel', t2 && !t2.card && t2.rc && t3===null, JSON.stringify({ t2, t3 }));
+    /* SUPERSEDED by v3.39: no receipt "Not now" (the household); still protects: "Not now" on the card closes the panel and the
+       Receipt button stays waiting in the header. */
+    const rcLeft = await page.evaluate(()=>!!document.querySelector('.hloc #tcRcpt.on'));
+    ok('…its buttons work: "Not now" on the card closes the panel and leaves the Receipt button waiting', t2===null && rcLeft, JSON.stringify({ t2, rcLeft }));
     if(out) await page.screenshot({ path:out });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

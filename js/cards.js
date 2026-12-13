@@ -12,7 +12,11 @@ export function cardChainOf(name, num){ const n=String(name||"").toLowerCase(), 
 export function cardChain(c){ return (c && (c.chain || cardChainOf(c.name, c.num))) || ""; }
 /* v2.56 item 8: a card can be for any shop. First a card the household tied to this shop (`stores`, its ids), then the chain
    as before, then a shared word between the card's name and the shop's ("My Dan's" / "Dan Murphy's Box Hill" → "dan"). */
-export const CARD_NAME_STOP = new Set(["my","the","card","club","member","members","rewards","plus","australia","store","shop"]);
+/* v3.39 (the household: "Market Place Fresh" showed at "Dandenong market" — both names say "market"): words that name a KIND of
+   shop or place, not one shop, never tie a card to a shop */
+export const CARD_NAME_STOP = new Set(["my","the","card","club","member","members","rewards","plus","australia","store","shop",
+  "market","markets","marketplace","fresh","plaza","supermarket","supermarkets","grocer","grocers","grocery","groceries","mart","food","foods",
+  "central","centre","center","shopping","square","village","city","local","street","place","asian"]);
 export function cardWords(x){ return String(x||"").toLowerCase().replace(/['’]s\b/g,"").replace(/['’]/g,"").split(/[^a-z0-9]+/)
   .filter(w=>w.length>=3 && !CARD_NAME_STOP.has(w)); }
 export function cardNumFmt(n){ return String(n||"").replace(/\s+/g,"").replace(/(.{4})(?=.)/g,"$1 "); }

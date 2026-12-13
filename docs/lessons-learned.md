@@ -394,3 +394,17 @@ the household asked for is not a lesson.*
     of them added a bare Yogurt without its note, amount or shop. *Guard:* `catSuggest` shows a Regular's note and amount on
     its chip and marks it `data-catsug-reg`, and the tap goes through `addFromRegular(name, cat, note)`; v337 seeds two
     Yogurts, checks each chip's text, taps one and checks the item added carries its note.
+84. **A word that names a kind of shop cannot tie a card to one shop.** `cardForStore` falls back to a word the card's and the
+    shop's names share; "Market Place Fresh" and "Dandenong market" share "market", so that card showed at the market (the
+    household's screenshot). *Guard:* `CARD_NAME_STOP` (js/cards.js) holds the words that name a kind of shop or place
+    (market, fresh, plaza, supermarket, grocer, central…); v339 checks Market Place Fresh is not shown at Dandenong market.
+85. **"Not here" has to be obeyed by the thing that shows, not only by the thing that asks.** v2.72's "No card at this shop"
+    stored the shop in `ml_nocard`, and the asking panel honoured it — but `cardFor` did not, so a card matched by name
+    still showed there. *Guard:* `cardFor` returns no card for a shop in `ml_nocard` (linking a card to the shop removes it
+    from the list, as before); v339 picks "No card at this shop" and checks the Card button is gone.
+86. **An app that is never closed never updates.** A home-screen app on an iPhone can stay alive in the background for months;
+    the service worker can only change what the NEXT open loads, so the household's phone kept showing a months-old copy
+    that could no longer read or save the list ("Your list is empty", "Saving…" for ever) until it was closed and opened
+    again. *Guard:* the app asks for the page when it comes back after a minute in the background (and every 6 hours while
+    open); a newer version reloads it at once when nothing is in hand, or shows "Update ready"; and a save that takes more
+    than 15 s says "Not saved yet" instead of "Saving…". v339 serves a newer page and checks both the reload and the wait.

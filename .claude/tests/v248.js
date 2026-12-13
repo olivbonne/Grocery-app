@@ -145,7 +145,10 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── one at a time, and the setting ──────────────────────────── */
     await mk({ onb:{ fresh:1, shops:'done' }, extra:`localStorage.setItem("ml_rcptnudge", String(Date.now()));` });
-    ok('the receipt card wins: no first-time card under it', await has('#rcNudge') && !(await has('#onbGuide')), '');
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: a
+       waiting receipt is offered (now #tcRcpt.on in the header), and since it is no longer a card in the list the first-time card
+       is not held back by it (one card at a time still holds for the card panel: tillInner). */
+    ok('a waiting receipt is the header Receipt button, and the first-time card is no longer held back by it', await has('#tcRcpt.on') && await has('#onbGuide') && !(await has('#rcNudge')), '');
     ok('ml_onb is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_onb\$/.test(x)).length===2, '');
     await mk({ onb:{ fresh:1, shops:'skip', tip:1, visits:{ c1:[DAY(0)] } } });
     await tap('#setNav'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics

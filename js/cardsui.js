@@ -141,6 +141,7 @@ function wireCards(){
       A.cardEdit={ id:"", name:k==="coles" ? "Flybuys" : k==="woolworths" ? "Everyday Rewards" : "", chain:k||"", num:"", photo:"" }; A.render(); };
     A.app.querySelectorAll("[data-card-use]").forEach(b=>b.onclick=()=>{ const st=A.activeStore(); if(!st) return;   // v2.56 item 8: this card is for this shop
       const a=cardsGet(), c=a.find(x=>x.id===b.dataset.cardUse); if(!c) return;
+      a.forEach(x=>{ if(x!==c && Array.isArray(x.stores)) x.stores=x.stores.filter(id=>id!==st.id); });   // v3.39: one card per shop — choosing it here unties the one that was wrong
       c.stores=[...new Set([...(Array.isArray(c.stores)?c.stores:[]), st.id])];
       if(!cardsPut(a)){ A.showToast("This phone's storage is full"); return; } noCardDrop([st.id]); A.render(); });
     A.app.querySelectorAll("[data-opt-cardask]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_cardask", b.dataset.optCardask); }catch(e){} A.render(); }); }

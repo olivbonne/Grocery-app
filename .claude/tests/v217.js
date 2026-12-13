@@ -64,7 +64,9 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await page.waitForTimeout(1500); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(500); };
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
-  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#rcNudge'); return c ? c.textContent.replace(/\s+/g,' ').trim() : null; });
+  /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: a
+     waiting receipt is shown (now as #tcRcpt.on in the header) and only when one is waiting. */
+  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tcRcpt.on'); return c ? c.textContent.replace(/\s+/g,' ').trim() : null; });
   const checked = L17.map((x,i)=>Object.assign({},x,{checked:i<4}));
 
   try{
@@ -73,19 +75,22 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     ok('no receipt card before a shop is finished', (await card())===null, '');
     await tap('#sweepBtn');
     const c1 = await card();
-    ok('finishing a shop (Save to Regulars) asks for the receipt', c1 && /Got the receipt\?/.test(c1) && /Read receipt/.test(c1) && /Not now/.test(c1), c1);
+    ok('finishing a shop (Save to Regulars) asks for the receipt (the Receipt button lights up)', c1!==null && /Receipt/.test(c1), c1);
     await shot('nudge');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
     ok('…and still asks after the app is closed and opened again', (await card())!==null, '');
-    await tap('#rcNudgeNo');
-    ok('"Not now" puts it away', (await card())===null, '');
+    /* SUPERSEDED by v3.39: there is no "Not now" — tapping the Receipt button clears the waiting flag (the picker is left unanswered).
+       Still protects: once dealt with, the prompt goes away for good. */
+    await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]); await page.waitForTimeout(400);
+    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);   // the tap clears the flag without a redraw
+    ok('tapping Receipt puts the waiting prompt away', (await card())===null, '');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
     ok('…for good', (await card())===null, '');
 
     let release=null;
     await mk(checked, '', async r=>{ r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ store:'', date:today(), total:4.5, items:[{raw:'MILK 2L',name:'milk',qty:1,weight:'',price:4.5,category:'fresh'}] }) }); });
     await tap('#sweepBtn');
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#rcNudgeGo').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   // SUPERSEDED by v3.39: the Receipt button in the header (the household); still protects: it opens the picker straight away
     ok('"Read receipt" opens the photo picker straight away', !!fc, '');
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') });
     await page.waitForTimeout(1500);
@@ -101,8 +106,13 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
        and the limit is 30. Still protects: no "Read receipt" button is offered past the limit. */
     await mk(checked, `localStorage.setItem("ml_rcptday", "${today()}|30");`);
     await tap('#sweepBtn');
-    const capTxt = await page.evaluate(()=>(document.querySelector('#rcNudge')||{}).textContent||'');
-    ok('at today\'s receipt limit the card says so, with no Read button', /30 receipts read on this phone today/.test(capTxt) && !(await page.evaluate(()=>!!document.querySelector('#rcNudgeGo'))), capTxt.replace(/\s+/g,' ').slice(0,160));
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at the
+       limit the prompt still shows, and reading one says so (30) instead of reading. */
+    const capOn = (await card())!==null;
+    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForTimeout(800);
+    const capTxt = await page.evaluate(()=>document.body.innerText||'');
+    ok('at today\'s receipt limit the Receipt button still shows, and reading one says so', capOn && /30 receipts read on this phone today/.test(capTxt), capTxt.replace(/\s+/g,' ').slice(0,160));
     await mk(L17, `localStorage.setItem("ml_rcptnudge", String(Date.now()-4*3600*1000));`);
     ok('no card more than three hours after the shop', (await card())===null, '');
 
