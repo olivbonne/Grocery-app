@@ -1575,6 +1575,23 @@ function setSyncing(){ const pend = docPend || itemsPend || Object.values(_partP
   else if(!pend && syncing && _pendSince){ const w = Date.now() - _pendSince - _hiddenMs(_pendSince);   // v2.59: time locked or in the background does not count
     saveDiag.last = Math.max(0, w); saveDiag.max = Math.max(saveDiag.max, saveDiag.last); }
   syncing = pend; }
+/* v3.39 (the household: a phone showed a months-old app until it was closed and opened again — an iPhone can keep a home-screen app
+   alive that long): when the app comes back after a minute or more in the background, and every 6 hours while open, it asks for
+   the page (through the service worker, so a phone holding a staged release keeps holding it). A newer one reloads the app at once
+   when nothing is in hand (no sheet, no typing, nothing waiting to be saved); otherwise "Update ready" waits in the header. */
+var _updReady = "", _updBusy = false, _updHidAt = 0;
+function updChip(){ return _updReady ? `<button class="syncchip upd" id="updReady">${t("Update ready")}</button>` : ""; }
+function updSafe(){ return !addOpen && !editing && !typingNow() && !syncing && !shopMenuOpen && !listsOpen; }
+function updCheck(){
+  if(_updBusy || (typeof navigator !== "undefined" && navigator.onLine === false)) return; _updBusy = true;
+  fetch("/index.html", { cache:"no-store" }).then(r => r.ok ? r.text() : "").then(txt => {
+    const v = (String(txt).match(/js\/app\.js\?v=([0-9.]+)/) || [])[1] || "";
+    if(v && "v"+v !== APP_VERSION){ _updReady = "v"+v; if(updSafe()) location.reload(); else softRender(); } })
+  .catch(()=>{}).then(()=>{ _updBusy = false; }); }
+if(typeof document !== "undefined"){
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ _updHidAt = Date.now(); return; }
+    if(_updHidAt && Date.now() - _updHidAt >= 60000) updCheck(); _updHidAt = 0; });
+  setInterval(()=>{ if(!document.hidden) updCheck(); }, 6*3600*1000); }
 /* v2.59: how long the app was hidden (phone locked, another app) since a moment — the save timer leaves it out */
 var _hidSince = 0, _hidSpans = [];
 function _hiddenMs(from){ let ms = 0; for(const [a,b] of _hidSpans){ if(b > from) ms += b - Math.max(a, from); }
@@ -2218,11 +2235,11 @@ async function save(){
         const sig = JSON.stringify(Object.assign({}, doc, { items:0, itemTomb:0 }, partOn("regulars") ? { buyAgain:0, baTomb:0 } : {}, partOn("prices") ? { prices:0 } : {}, partOn("spend") ? { spend:0 } : {}));
         if(sig !== _lastDocSig){ await put(listRef, doc); _lastDocSig = sig; } } }
     catch(e){ console.error(e);
-      if(Date.now()-__saveWarned > 5000){ __saveWarned = Date.now(); showToast("⚠︎ Not syncing — check Firestore rules"); } }
+      if(Date.now()-__saveWarned > 5000){ __saveWarned = Date.now(); showToast("Not saved to the shared list yet — your changes are kept on this phone"); } }
     return; }
   try { await put(listRef, Object.assign(listDoc(state), { shopping: state.shopping||{}, itemTomb: state.itemTomb||{}, v: 2 })); }   // v2.49: only the fields the app knows (the rules refuse others)
   catch(e){ console.error(e);
-    if(Date.now()-__saveWarned > 5000){ __saveWarned = Date.now(); showToast("⚠︎ Not syncing — check Firestore rules"); } }
+    if(Date.now()-__saveWarned > 5000){ __saveWarned = Date.now(); showToast("Not saved to the shared list yet — your changes are kept on this phone"); } }
 }
 /* v2.97 (the household: "+ Another — the keyboard opens, then disappears and the note is lost"): a redraw that nobody asked for
    (a message going away, a photo or a shared price arriving) never replaces a field someone is typing in — it waits until the
@@ -2262,13 +2279,19 @@ function showToast(msg){
   render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; if(typingNow()){ const x=document.getElementById("toast"); if(x) x.remove(); } else render(); },1700);
 }
 function snapState(){ return JSON.parse(JSON.stringify(state)); }
+var SYNC_WARN_MS = 15000, _syncWarnT = 0;   // v3.39. var: the first render can come before this line runs
 function syncChip(){
   if(!configured) return "";
   /* v1.43 item 3: a permanent "Synced" badge is noise — it says nothing 99% of the time, and the
      header's left slot now carries the store instead. Only render when there is news to give. */
   let cls="", label="";
   if(!netOnline){ cls="off"; label="Offline · saved"; }
-  else if(syncing){ cls="sav"; label="Saving…"; }
+  else if(syncing){
+    /* v3.39 (the household: "Saving…" that never ends is not a good experience): after 15 s it says what is true — not saved to the
+       shared list yet, kept on this phone — and a tap explains. Time in the background does not count. */
+    const w = _pendSince ? Date.now() - _pendSince - _hiddenMs(_pendSince) : 0;
+    if(w > SYNC_WARN_MS) return `<button class="syncchip warn" id="syncWarn"><span class="dotind"></span>${t("Not saved yet")}</button>`;
+    cls="sav"; label="Saving…"; clearTimeout(_syncWarnT); _syncWarnT = setTimeout(()=>{ if(syncing) softRender(); }, SYNC_WARN_MS + 500); }
   else return "";
   return `<span class="syncchip ${cls}"><span class="dotind"></span>${label}</span>`;
 }
@@ -4181,7 +4204,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
     /* v2.29: a card at the top of the list ("Got the receipt?", the 10% shop…) was covered by the Undo message after Save to
        Regulars. The message drops to just below any card that sits where it would. */
     let tt = Math.ceil(cb ? Math.floor(tb) + cb.offsetHeight : tb) + 10;
-    document.querySelectorAll(".installcard, .shopnow").forEach(c=>{ const r=c.getBoundingClientRect(); if(r.height && r.top < tt + 70 && r.bottom > tt - 4) tt = Math.max(tt, Math.ceil(r.bottom) + 8); });
+    document.querySelectorAll(".installcard, .shopnow, #tillTop").forEach(c=>{   /* v3.39: and the till panel's own box (its padding sat 3px under the message) */ const r=c.getBoundingClientRect(); if(r.height && r.top < tt + 70 && r.bottom > tt - 4) tt = Math.max(tt, Math.ceil(r.bottom) + 8); });
     document.documentElement.style.setProperty("--toasttop", tt + "px"); }
   const navH = bb ? Math.max(0, Math.ceil(window.innerHeight - bb.getBoundingClientRect().top)) : 0;   // v1.12 floating nav: stack everything above its top edge
   const qb=document.getElementById("qbanner"); if(qb) qb.style.bottom = Math.ceil(navH) + "px";   // quantity banner sits on top of the nav
@@ -4916,7 +4939,7 @@ function renderMain(){
           </div>
           ${open>0?`<span class="hcount hcount-mid">${tf("{n} to buy", { n:open })}</span>`:""}
           <div style="display:flex;align-items:center;gap:8px">
-            ${syncChip()}<span class="smwrap"><button class="iconbtn hshare" id="shopMenu" aria-label="${t("More")}" aria-haspopup="true" aria-expanded="${shopMenuOpen?"true":"false"}" title="${t("More")}">${MENU_SVG(19)}</button><span class="appver${IS_PREVIEW?" appver-pv":""}" id="appVer">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</span></span>${/* v2.72 (the household): the version under the ⋯ */""}
+            ${updChip()}${syncChip()}<span class="smwrap"><button class="iconbtn hshare" id="shopMenu" aria-label="${t("More")}" aria-haspopup="true" aria-expanded="${shopMenuOpen?"true":"false"}" title="${t("More")}">${MENU_SVG(19)}</button><span class="appver${IS_PREVIEW?" appver-pv":""}" id="appVer">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</span></span>${/* v2.72 (the household): the version under the ⋯ */""}
           </div>
         </div>
         ${(locChip()||tillChips())?`<div class="hloc">${locChip()}${tillChips()}</div>`:""}
@@ -5106,7 +5129,7 @@ function renderPlanTab(){
     <div class="topfix" id="topfix">
       <header>
         <div style="display:flex;align-items:center;gap:8px" role="heading" aria-level="1"><button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}">${esc(state.name || (getLists().find(l=>l.code===listCode)||{}).name || "Market List")}<span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span></button></div>
-        <div style="display:flex;align-items:center;gap:8px">${syncChip()}</div>
+        <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}</div>
       </header>
     </div>
     <div class="wrap" role="main">
@@ -6967,7 +6990,7 @@ function renderSettingsPage(){
           ${setLook ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">‹</button><span class="title disp" role="heading" aria-level="1">${t("Advanced look")}</span>`
                     : `<span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
         </div>
-        <div style="display:flex;align-items:center;gap:8px">${syncChip()}</div>
+        <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}</div>
       </header>
     </div>
     <div class="wrap" role="main">
@@ -7268,7 +7291,9 @@ function wire(){
   const cwb=app.querySelector("#cardWrongBack"); if(cwb) cwb.onclick=()=>{ cardWrongOpen=false; render(); };
   const cws=app.querySelector("#cardWrongShop"); if(cws) cws.onclick=()=>{ cardWrongOpen=false; shopMenuOpen=true; smStoreOpen=true; render(); };
   if(cardWrongOpen) app.querySelectorAll("#cardNudge [data-card-use], #cardNudge #cardNudgeNone, #cardNudge #cardNudgeAdd").forEach(b=>{ if(b._w) return; b._w=1; b.addEventListener("click", ()=>{ cardWrongOpen=false; }, { capture:true }); });
-  const tcr=app.querySelector("#tcRcpt"); if(tcr) tcr.onclick=()=>{ rcptNudgeClear(); rcPick(); };
+  const sw=app.querySelector("#syncWarn"); if(sw) sw.onclick=()=>showToast("Your changes are kept on this phone and are sent as soon as the app can reach your list. If this stays, close the app and open it again.");   // v3.39
+  const upr=app.querySelector("#updReady"); if(upr) upr.onclick=()=>location.reload();   // v3.39
+  const tcr=app.querySelector("#tcRcpt"); if(tcr) tcr.onclick=()=>{ rcptNudgeClear(); render(); rcPick(); };   // render: the button stops glowing at once
   onbWire();   // v2.48 first-time cards
 
   const icg=app.querySelector("#installGo"); if(icg) icg.onclick=()=>{ const p=_bip; _bip=null; if(!p){ installDismiss(); return; }

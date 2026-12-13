@@ -402,3 +402,9 @@ the household asked for is not a lesson.*
     stored the shop in `ml_nocard`, and the asking panel honoured it — but `cardFor` did not, so a card matched by name
     still showed there. *Guard:* `cardFor` returns no card for a shop in `ml_nocard` (linking a card to the shop removes it
     from the list, as before); v339 picks "No card at this shop" and checks the Card button is gone.
+86. **An app that is never closed never updates.** A home-screen app on an iPhone can stay alive in the background for months;
+    the service worker can only change what the NEXT open loads, so the household's phone kept showing a months-old copy
+    that could no longer read or save the list ("Your list is empty", "Saving…" for ever) until it was closed and opened
+    again. *Guard:* the app asks for the page when it comes back after a minute in the background (and every 6 hours while
+    open); a newer version reloads it at once when nothing is in hand, or shows "Update ready"; and a save that takes more
+    than 15 s says "Not saved yet" instead of "Saving…". v339 serves a newer page and checks both the reload and the wait.

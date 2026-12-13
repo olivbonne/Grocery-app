@@ -10,6 +10,8 @@
    - "Wrong card?" lists the cards; picking one ties it, and only it, to this shop; "No card at this shop" removes the Card button;
    - the + sheet: while an item is set, the top bar is hidden, a spotlight frames its tile, the tile is above the sheet, the
      search bar keeps the keyboard; typing on puts everything back;
+   - an app left open for long (the household: an iPhone showed a months-old copy until it was closed): coming back after a
+     minute in the background with a newer version live, it reloads itself; with a sheet open it shows "Update ready" instead;
    - no console error. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -80,6 +82,28 @@ async function page(browser, port, errors, ls, items) {
     await pg.keyboard.type('x'); await pg.waitForTimeout(500);
     const s2 = await pg.evaluate(() => ({ lift: document.documentElement.classList.contains('aelift'), spot: !!document.getElementById('aeSpot') }));
     ok('…typing on puts everything back', !s2.lift && !s2.spot, JSON.stringify(s2));
+    await pg.close();
+    /* 6. an app left open: back after a minute with a newer version live */
+    pg = await page(browser, port, errors, {}, [it('1', 'Bananas', 'fruit')]);
+    let navs = 0; pg.on('framenavigated', f => { if (f === pg.mainFrame()) navs++; });
+    await pg.route('**/index.html', r => r.request().resourceType() === 'fetch' ? r.fulfill({ status: 200, contentType: 'text/html', body: '<script type="module" src="/js/app.js?v=9.99"></script>' }) : r.fallback());
+    const back = () => pg.evaluate(() => { const real = Date.now.bind(Date); let hid = true;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid }); document.dispatchEvent(new Event('visibilitychange'));
+      const t0 = real(); Date.now = () => real() + 61000; hid = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await pg.click('#shopAddFab'); await pg.waitForTimeout(1200);
+    const n0 = navs; await back(); await pg.waitForTimeout(1200);
+    const n1 = navs; await pg.click('#addDone'); await pg.waitForTimeout(1500);   // the sheet closed: the header can show it
+    const u = await pg.evaluate(() => !!document.getElementById('updReady'));
+    ok('…with the + sheet open it does not reload; "Update ready" waits in the header for a tap', n1 === n0 && navs === n0 && u, JSON.stringify({ navs: navs - n0, u }));
+    await pg.close();
+    pg = await page(browser, port, errors, {}, [it('1', 'Bananas', 'fruit')]);
+    navs = 0; pg.on('framenavigated', f => { if (f === pg.mainFrame()) navs++; });
+    await pg.route('**/index.html', r => r.request().resourceType() === 'fetch' ? r.fulfill({ status: 200, contentType: 'text/html', body: '<script type="module" src="/js/app.js?v=9.99"></script>' }) : r.fallback());
+    await pg.evaluate(() => { const real = Date.now.bind(Date); let hid = true;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid }); document.dispatchEvent(new Event('visibilitychange'));
+      Date.now = () => real() + 61000; hid = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await pg.waitForTimeout(1500);
+    ok('an app back after a minute in the background with a newer version live reloads itself', navs >= 1, JSON.stringify({ navs }));
     await pg.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

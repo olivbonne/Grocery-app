@@ -441,6 +441,10 @@
   /* v3.39: Card and Receipt beside the shop's name — the chip's look, as buttons; the accent when something is waiting */
   .topfix header .locchip.tchip { border:none; cursor:pointer; font-family:inherit; }
   .topfix header .locchip.tchip.on { background:var(--accent); color:var(--on-accent); }
+  /* v3.39: "Not saved yet" (a save that is taking too long) and "Update ready" in the header, as buttons */
+  .syncchip.warn, .syncchip.upd { border:none; cursor:pointer; font-family:inherit; }
+  .syncchip.warn { background:var(--accent); color:var(--on-accent); }
+  .syncchip.upd { background:var(--btn); color:var(--btn-text); }
   #cardNudge .catchip.on { background:var(--btn); border-color:var(--btn); color:var(--btn-text); }   /* v3.39: the card in use, in the Wrong card? chooser */
   .avatars { display:flex; }
   .av { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
