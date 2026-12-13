@@ -575,7 +575,7 @@
   .pill:active { transform:scale(.96); filter:brightness(.9); }
   .penddot { width:7px; height:7px; border-radius:50%; background:#E0A800; flex:none; margin-right:1px; }
   .pill.done { background:var(--done-bg); border-color:var(--done-line); border-left-color:var(--done-edge) !important;
-    color:var(--done-text); text-decoration:line-through; }
+    color:var(--done-text); }   /* v3.38 (the household): no line through the name — the greyed tile already says it is in the cart */
   /* v1.57 items 1+2: the two tile STATES, each with its own fill, line and text. "Selected" is a tile
      that is on the list; "unselected" is a regular that is not. Defaults reproduce exactly what the
      inline styles used to write, so nothing moves until a colour is picked. */

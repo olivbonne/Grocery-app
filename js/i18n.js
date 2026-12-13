@@ -267,6 +267,7 @@ export const FR = {
   "Couldn't start voice input": "Impossible de lancer la dictée",
   "Add a Regular to {x}": "Ajouter un habituel à {x}",
   "＋ Add from your regulars": "＋ Ajouter depuis vos habituels",
+  "Regular items": "Articles habituels",
   "Add to {x}": "Ajouter à {x}",
   "For other shops": "Pour d’autres magasins",
   "{n} in cart": "{n} au panier",
