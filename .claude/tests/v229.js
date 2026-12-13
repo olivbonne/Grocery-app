@@ -97,17 +97,25 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* (4) Undo below the receipt card, and (11) the card at the limit */
     await mk({ store:'dand' });
     await pill('1').click(); await page.waitForTimeout(300);
-    await tap('#sweepBtn'); await page.waitForTimeout(300);
-    const geo = await page.evaluate(()=>{ const t=document.querySelector('#toast'), c=document.querySelector('#rcNudge'); if(!t||!c) return { t:!!t, c:!!c };
-      const a=t.getBoundingClientRect(), b=c.getBoundingClientRect(); return { overlap: !(a.bottom<=b.top || a.top>=b.bottom), tTop:Math.round(a.top), cBot:Math.round(b.bottom) }; });
-    ok('(4) after Save to Regulars the Undo message does not sit on the "Got the receipt?" card', geo.overlap===false, JSON.stringify(geo));
+    await tap('#sweepBtn'); await page.waitForTimeout(900);
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: the
+       Undo message covers neither the Receipt button nor the buttons of the card panel under the top bar (#tillTop). */
+    const geo = await page.evaluate(()=>{ const t=document.querySelector('#toast'), r=document.querySelector('#tcRcpt.on'), p=document.querySelector('#tillTop'); if(!t||!r) return { t:!!t, r:!!r };
+      const a=t.getBoundingClientRect(), ov=(c)=>{ const b=c.getBoundingClientRect(); return !(a.bottom<=b.top || a.top>=b.bottom); };
+      const btns=p?[...p.querySelectorAll('button')]:[]; return { overlap: ov(r) || btns.some(ov), panelBtns:btns.length, panel:p?[Math.round(p.getBoundingClientRect().top),Math.round(p.getBoundingClientRect().bottom),p.textContent.trim().slice(0,40)]:0, tTop:Math.round(a.top), rBot:Math.round(r.getBoundingClientRect().bottom) }; });
+    ok('(4) after Save to Regulars the Undo message covers neither the card panel\'s buttons under the top bar nor the Receipt button', geo.overlap===false, JSON.stringify(geo));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-undo.png') });
     const today = new Date(), dk = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
     await mk({ store:'dand', extra:`localStorage.setItem("ml_rcptday","${dk}|30");` });
     await pill('1').click(); await page.waitForTimeout(300);
     await tap('#sweepBtn'); await page.waitForTimeout(300);
-    const capCard = await page.evaluate(()=>(document.querySelector('#rcNudge')||{}).textContent||'');
-    ok('(11) at the day\'s limit the receipt prompt still shows, and says so (the limit is 30)', /30 receipts read on this phone today/.test(capCard) && !/Read receipt/.test(capCard), capCard.replace(/\s+/g,' ').slice(0,200));
+    /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at the
+       day's limit the prompt still shows, and reading one says so (the limit is 30). */
+    const capOn = await page.evaluate(()=>!!document.querySelector('#tcRcpt.on'));
+    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForTimeout(800);
+    const capCard = await page.evaluate(()=>document.body.innerText||'');
+    ok('(11) at the day\'s limit the Receipt button still shows, and tapping it says so (the limit is 30)', capOn && /30 receipts read on this phone today/.test(capCard), capCard.replace(/\s+/g,' ').slice(0,200));
 
     /* (8) the receipt's total */
     await mk({ store:'dand' });
