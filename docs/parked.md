@@ -2,6 +2,15 @@
 
 Not scheduled. Each keeps the household's own words, so it can be picked up without asking again.
 
+## Wording and icons, with the next batch of fixes (December 2026)
+"Do it later when we have more issues to resolve: the icon on the page for read receipt and the 3 dots menu shall be the same
+for read receipt; show my card > show cards; read a receipt > read receipt."
+- The ⋯ menu's "Read a receipt" row uses CAMERA_SVG; the Receipt button beside the shop's name uses RECEIPT_SVG (v3.39).
+  Use RECEIPT_SVG in both.
+- Rename the ⋯ menu rows: "Show my card" → "Show cards", "Read a receipt" → "Read receipt" (and their French; check the
+  suites that look for the old words, e.g. by `t("Show my card")` / `t("Read a receipt")`).
+- No version of its own: ship it inside the next batch.
+
 ## A real error service (December 2026)
 "Do later: switch to a real error service if the app ever has users beyond the household."
 - Today crash reports (index.html, since v2.15), Report a problem and server failures become GitHub issues, once the owner
