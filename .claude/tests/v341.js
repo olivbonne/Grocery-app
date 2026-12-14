@@ -66,9 +66,13 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     ok('the ⋯ menu says "Read receipt" with the receipt mark (and "Show cards" when there is a card)', m.rc === 'Read receipt' && m.icon.includes(receiptMark), JSON.stringify(m).slice(0, 200));
     await pg.keyboard.press('Escape').catch(() => {}); await pg.evaluate(() => { const b = document.getElementById('smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     /* this phone gives its look to everyone */
-    pg.on('dialog', d => d.accept());
+    /* SUPERSEDED by v3.44: the single "Use this look on every phone in the list" button became the list's styles — the owner saves
+       the look as a style and makes it the default. Still protects the same thing: the look is kept in the list as looks["*"]
+       (by O) for every phone, this phone marks it taken, and another phone takes it by itself (below). */
+    pg.on('dialog', d => d.type() === 'prompt' ? d.accept('Mine') : d.accept());
     await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700);
-    await pg.evaluate(() => document.getElementById('optLookAll').click()); await pg.waitForTimeout(600);
+    await pg.evaluate(() => document.getElementById('styleSave').click()); await pg.waitForTimeout(600);
+    await pg.evaluate(() => document.querySelector('[data-style-def]').click()); await pg.waitForTimeout(1500);
     const L = await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); const a = c.looks && c.looks['*']; return a ? { by: a.by, n: Object.keys(a.keys || {}).length, seen: +localStorage.getItem('ml_lookall') === a.at } : null; });
     ok('"Use this look on every phone in the list" keeps the look in the list for everyone (by O), this phone marks it taken', L && L.by === 'O' && L.n > 0 && L.seen, JSON.stringify(L));
     /* another phone takes it by itself */

@@ -27,6 +27,9 @@ Kept here so they are not lost between sessions (the household: "add the previou
   about a day.
 - **Why the cards vanished is not known** (v3.43): nothing in the code deletes them without a tap; if it happens again with the
   copy in place, the copy brings them back and the start-up says so.
+- **The list's styles travel inside the list itself** (v3.44): up to 8 styles, refused past 120,000 characters, so the list
+  stays small; a household that wants dozens of styles, or photo wallpapers in them, would need them in their own documents
+  (about half a day).
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
 
 ## A real error service (December 2026)

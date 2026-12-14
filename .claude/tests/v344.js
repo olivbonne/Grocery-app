@@ -28,7 +28,9 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
       const pg = await ctx.newPage(); pg.setDefaultTimeout(9000);
       pg.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (/Failed to load resource|Content Security Policy/i.test(t)) return; errors.push(me + ': ' + t.slice(0, 160)); });
       pg.on('pageerror', e => errors.push(me + ' PAGEERR ' + e.message));
-      await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
+      await pg.addInitScript(`(() => { const tl = sessionStorage.getItem("t_looks");   // the owner's later changes, as the list would bring them (put in before the app starts: it saves its own copy on the way out)
+        if(tl){ const c = JSON.parse(localStorage.getItem("ml_cache_v101")); c.looks = JSON.parse(tl); localStorage.setItem("ml_cache_v101", JSON.stringify(c)); sessionStorage.removeItem("t_looks"); }
+        if(localStorage.getItem("ml_me")) return;
         localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"i1",name:"Milk",cat:"fresh",qty:1,weight:"",checked:false,tags:[]}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","P"], name:"Groceries", v:2, mv:2, looks:${JSON.stringify(looks || {})} }));
         localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me",${JSON.stringify(me)});
         localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); ${extra || ''} })()`);
@@ -59,14 +61,15 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const p1 = await P.pg.evaluate(() => ({ fill: localStorage.getItem('ml_fill'), seen: +localStorage.getItem('ml_lookall') }));
     ok('another phone takes the default style by itself', p1.fill === 'empty' && p1.seen === T, JSON.stringify(p1));
     await P.pg.evaluate(() => document.getElementById('setNav').click()); await P.pg.waitForTimeout(800);
-    const chips = await P.pg.evaluate(() => [...document.querySelectorAll('[data-style-use]')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
+    const chips = await P.pg.evaluate(() => [...document.querySelectorAll('[data-style-use]')].filter(b => b.offsetParent !== null).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('Settings › Look shows the list\'s styles, ★ on the default, which this phone uses', JSON.stringify(chips) === JSON.stringify(['★ Market*', 'Bold']), JSON.stringify(chips));
     await P.pg.evaluate(() => document.querySelector('[data-style-use="b"]').click()); await P.pg.waitForTimeout(2500);
     const p2 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));
     ok('…and can pick another style for this phone', p2.lw === 'bold' && p2.mine === 'b', JSON.stringify(p2));
     /* the owner's later changes, as they would arrive in the list */
-    const setLooks = async (looks) => { await P.pg.evaluate(l => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); c.looks = l; localStorage.setItem('ml_cache_v101', JSON.stringify(c)); }, looks);
-      await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(2800); };
+    const setLooks = async (looks) => { await P.pg.evaluate(l => sessionStorage.setItem('t_looks', JSON.stringify(l)), looks);
+      await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(1200);
+      await P.pg.evaluate(() => { const c = document.getElementById('cartNav'); if (c) c.click(); }); await P.pg.waitForTimeout(2800); };   // a look changes only when Settings is not open
     const T2 = T + 1000, NEWMKT = { ml_fill_v141: '1', ml_fill: 'full' };
     await setLooks(styles({ '#styles': { at: T2, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: NEWMKT, at: T2 }, { id: 'b', name: 'Bold', keys: BOLD, at: T }] }, '*': { at: T2, by: 'O', keys: NEWMKT } }));
     const p3 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), fill: localStorage.getItem('ml_fill') }));
