@@ -71,7 +71,9 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     ok('the hold ends 2 s after the sheet closes (the page scrolls freely again)', Math.abs((await label()) - (y4 - 120)) <= 2, '');
     /* 2 — only the owner gives a look to every phone */
     const look = async (p) => { await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700);
-      return p.evaluate(() => ({ btn: !!document.getElementById('optLookAll'), hint: ((document.getElementById('lookAllWho') || {}).textContent || '').trim() })); };
+      /* SUPERSEDED by v3.44: the owner's "Use this look on every phone" button became the list's styles; "the button" is now
+         "Save my look as a style" (#styleSave). Still protects who the owner is and that others are told who can. */
+      return p.evaluate(() => ({ btn: !!document.getElementById('styleSave'), hint: ((document.getElementById('lookAllWho') || {}).textContent || '').trim() })); };
     const a = await look(pg);
     ok('the list\'s first member (nobody has sent a look to every phone yet) sees the button', a.btn && !a.hint, JSON.stringify(a));
     await ctx.close();

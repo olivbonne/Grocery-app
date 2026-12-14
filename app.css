@@ -293,6 +293,10 @@
   .storegrid { display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
   .storechip { border:1.5px solid var(--line); background:var(--card); color:var(--text); font-weight:700; font-size:13px; padding:8px 12px; border-radius:11px; white-space:nowrap; flex:0 0 auto; }
   .storechip.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  /* v3.44 the list's styles */
+  .stylechips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
+  .stylerow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px; }
+  .stylerow .stylename { flex:1 1 auto; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
   /* v2.10: the cart sits under the header, in the page, folded by default — at the household's request.
