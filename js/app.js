@@ -7086,7 +7086,7 @@ function optionsBody(){
     <a class="optaction" id="optPrivacy" href="/privacy.html" style="margin-top:2px">${t("Privacy — what the app keeps, and where")}</a>
     ${cardsGet().length ? `<button class="optaction" id="optCardsCopy" style="margin-top:10px">${CARD_SVG(16)} ${t("Save a copy of my cards")}</button>` : ""}
     <button class="optaction" id="optCardsBack" style="margin-top:10px">${CARD_SVG(16)} ${t("Bring back cards from a copy")}</button>
-    <div class="opthint">${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")}</div>
+    <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${/* under buttons, not a row: not an .opthint (v232) */""}${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")}</div>
     ${acctHTML()}
     ${(me && (state.members||[]).includes(me)) ? `<button class="optaction" id="optLeave" style="margin-top:10px">${t("Leave this list")}</button>` : ""}
     <button class="optaction" id="optEmpty" style="margin-top:10px">${t("Empty this list for everyone")}</button>
