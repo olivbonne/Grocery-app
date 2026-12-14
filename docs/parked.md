@@ -2,11 +2,6 @@
 
 Not scheduled. Each keeps the household's own words, so it can be picked up without asking again.
 
-## Remove the urgent-release mark (December 2026)
-v3.41 carries `<meta name="ml-release" content="now">` in index.html (the household: "push this to all users now"); v3.42 kept it
-(the owner-only look button has to reach every phone at once). Take it out in the next release, or every later release also
-skips the 24 h hold — and supersede the urgent checks in v341.js and v342.js.
-
 ## The "Do later" items said out loud in the reports (December 2026)
 Kept here so they are not lost between sessions (the household: "add the previous parked items too").
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
@@ -26,6 +21,12 @@ Kept here so they are not lost between sessions (the household: "add the previou
   another phone could pick the owner's name in Settings › Lists & people and send a look as them. Fine for one household; for
   strangers the owner would be the signed-in account (its id kept in the list, checked by the database rules the owner
   publishes) with a way to hand ownership on — about a day's work.
+- **The cards' copy is on the same phone** (v3.43): it brings them back when the cards alone go missing, not when the whole
+  phone is reset or the Home Screen icon is removed — only a saved file does that, and only if the household keeps one. An
+  automatic copy off the phone would mean the cards' numbers leaving it (the account's own store, the rules, the privacy page):
+  about a day.
+- **Why the cards vanished is not known** (v3.43): nothing in the code deletes them without a tap; if it happens again with the
+  copy in place, the copy brings them back and the start-up says so.
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
 
 ## A real error service (December 2026)
