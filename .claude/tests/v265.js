@@ -6,7 +6,7 @@
      the field WITHOUT a re-render (so the keyboard stays up);
    - there is no "Add to Regulars" / "Add to list" button: only Delete and Save;
    - Save on an item on the list saves it there AND as a Regular (renaming moves the Regular, it does not duplicate it);
-   - Save on a Regular that is on the list updates that list item too; on a Regular not on the list, only the Regular.
+   - Save on a Regular that is on the list updates that list item too; on a Regular not on the list, the Regular and (v3.41) the list.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
@@ -107,7 +107,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await hold(page.locator('.pill.reg-in, .pill.reg-out', { hasText:'Oats' }).first()); await OPEN_MORE(page);
     if(await page.locator('#sheet #editName').count()){ await page.locator('#qPlus').click(); await page.waitForTimeout(200); await page.locator('#saveBtn').click(); await page.waitForTimeout(500); }
     c = await cache();
-    ok('…and on a Regular not on the list, only the Regular', c.buyAgain.find(r=>r.name==='Oats').qty===2 && !c.items.some(i=>i.name==='Oats'), JSON.stringify({ regs:c.buyAgain, items:c.items.map(i=>i.name) }));
+    /* SUPERSEDED by v3.41: the household asked that Save on a Regular not on the list also puts it on the list; still protects: the
+       Regular keeps what was set (qty 2), and it is on the list once, with that amount */
+    ok('…and on a Regular not on the list: the Regular is saved AND it goes on the list (v3.41)', c.buyAgain.find(r=>r.name==='Oats').qty===2 && c.items.filter(i=>i.name==='Oats').length===1 && c.items.find(i=>i.name==='Oats').qty===2, JSON.stringify({ regs:c.buyAgain, items:c.items.map(i=>i.name) }));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-regs.png') });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
