@@ -364,6 +364,7 @@ export const FR = {
   "Receipt": "Ticket",
   "Card": "Carte",
   "Use this look on every phone in the list": "Utiliser ce style sur tous les téléphones de la liste",
+  "Only {x} can give a look to every phone in the list.": "Seul·e {x} peut donner un style à tous les téléphones de la liste.",
   "Every phone on this list will take your look — colours, tiles, icons and bars. Send it?": "Tous les téléphones de cette liste prendront votre style — couleurs, tuiles, icônes et barres. L’envoyer ?",
   "Sent — every phone on this list takes this look": "Envoyé — tous les téléphones de cette liste prennent ce style",
   "“{x}” saved and added to the list": "« {x} » enregistré et ajouté à la liste",

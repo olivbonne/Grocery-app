@@ -421,3 +421,9 @@ the household asked for is not a lesson.*
     still jumped up (the household). *Guard:* a press in Regulars holds that category's place on screen (`_regHold`): every
     render for 2 s after it, and for as long as Edit item is open, puts it back (now, next frame, 300 ms later); scrolling by
     hand ends the hold. v341 turns Chromium's anchoring off and throws the page to the top after a tap and during an edit.
+89. **A hold that only redraws keep alive dies during a quiet wait.** v3.41's Regulars hold was extended under Edit item only
+    when something redrew the page; typing a name or a note redraws nothing, so an edit longer than 2 s closed onto an expired
+    hold and the page stayed at the top where the phone had thrown it (the household). *Guard:* the hold remembers the sheet
+    was open and starts its 2 s when the sheet closes, whatever closed it; the keyboard going away (the visible area growing)
+    puts the page back too. v342 stays in Edit item for 3 s, throws the page up during and after, and checks Save and a tap
+    outside both come back to the same place.

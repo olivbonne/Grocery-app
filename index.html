@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Market List" />
 <meta name="theme-color" id="themeColor" content="#F2F6EE" />
-  <!-- v3.41 (the household: "push this to all users now"): an urgent release — every phone takes it at once, no 24 h hold (sw.js). Remove in the next release. -->
+  <!-- v3.41 (the household: "push this to all users now"), kept for v3.42 (only the owner gives a look to every phone — every phone has to stop offering it): an urgent release — every phone takes it at once, no 24 h hold (sw.js). Remove in the next release. -->
   <meta name="ml-release" content="now">
 <meta name="description" content="A shared household grocery list you and up to three others edit together in real time — plan, shop, and reuse your regulars." />
 <meta property="og:title" content="Market List" />
@@ -95,11 +95,11 @@ setTimeout(function(){ if(!window.__mlRendered){ var el=document.getElementById(
 })();
 </script>
 <link rel="preload" as="font" type="font/woff2" href="outfit-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/app.css?v=3.41">
+<link rel="stylesheet" href="/app.css?v=3.42">
 </head>
 <body>
 <div id="app"><div class="center">Opening the list…</div></div>
 <div id="rotate-lock"><div class="rl-emoji">📱</div><div class="rl-title">Rotate to portrait</div><div class="rl-sub">Market List works best upright — turn your phone back to portrait to continue.</div></div>
-<script type="module" src="/js/app.js?v=3.41"></script>
+<script type="module" src="/js/app.js?v=3.42"></script>
 </body>
 </html>
