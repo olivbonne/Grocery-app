@@ -23,7 +23,10 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
   const [port] = process.argv.slice(2); const errors = []; let browser;
   try {
     const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
-    ok('this release is urgent: <meta name="ml-release" content="now">', html.includes('<meta name="ml-release" content="now">'), '');
+    /* SUPERSEDED by v3.43: the urgent mark was for v3.41 / v3.42 only and is gone from index.html. Still protects the way an
+       urgent fix reaches every phone at once: the service worker honours <meta name="ml-release" content="now">. */
+    const swTxt = fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8');
+    ok('an urgent release can still skip the 24 h hold (sw.js honours <meta name="ml-release" content="now">)', /function urgent\(txt\)[^\n]*ml-release" content="now"/.test(swTxt), '');
     browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const phone = async (me, members, looks) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

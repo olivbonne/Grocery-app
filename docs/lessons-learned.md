@@ -427,3 +427,15 @@ the household asked for is not a lesson.*
     was open and starts its 2 s when the sheet closes, whatever closed it; the keyboard going away (the visible area growing)
     puts the page back too. v342 stays in Edit item for 3 s, throws the page up during and after, and checks Save and a tap
     outside both come back to the same place.
+90. **A message drawn by the page is drawn again with every redraw — and so is its entrance.** The toast lives in the page's
+    markup, so every render rebuilt it and replayed its slide-in animation; taking Regulars off one after another made the
+    "taken off the list — Undo" message bob up and down (the household). *Guard:* `toastSteady()` (after every render) turns
+    the animation off for a message already on screen, and its position (`--toasttop`) is set once per message. v343 redraws
+    the page under a message and checks it neither slides nor moves. (The household also found that Undo not useful, and it
+    jumped the page — taking a Regular off the list has no message now.)
+91. **Data kept in one place, on one phone, has no way back.** The household's membership cards vanished while the rest of the
+    phone's settings stayed; no code path that deletes them was found, and since v2.34 the cards were deliberately kept only
+    in `ml_cards` — no copy anywhere, so nothing could bring them back. *Guard:* every change to the cards also writes a copy
+    to the phone's IndexedDB (`ml-cards` › `copy`), and a start-up that finds `ml_cards` empty while the copy has cards puts
+    them back and says so; Settings › Your data saves a copy as a file and brings cards back from one. v343 empties
+    `ml_cards`, reloads and checks they come back — and that cards deleted on purpose stay deleted.

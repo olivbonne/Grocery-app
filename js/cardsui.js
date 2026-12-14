@@ -17,6 +17,7 @@ function cardsPut(a){ a = a.slice(0, A.CARD_MAX);
       A._cardPh.set(c.id, p); pend.push([c.id, p]); }   // inline until the store has it (cardPhMark)
     return c; });
   try{ localStorage.setItem("ml_cards", JSON.stringify(out)); }catch(e){ return false; }
+  if(A.cardCopyPut) A.cardCopyPut(JSON.stringify(out));   // v3.43: the second copy on this phone
   if(A._cardPhOk && A._cardPhReady){ const keep = new Set(out.filter(c => c.photo).map(c => c.id));
     for(const id of [...A._cardPh.keys()]) if(!keep.has(id)){ A._cardPh.delete(id); A.cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }
   pend.forEach(([id, p]) => A.cardPhStore(id, p));
@@ -228,4 +229,4 @@ function wireCards(){
 export function boot(app){ A = app;
 }
 
-export { cardEditHTML, cardShowHTML, cardsGet, wireCards };
+export { cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards };
