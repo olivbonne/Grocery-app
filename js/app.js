@@ -4443,17 +4443,18 @@ try{ document.addEventListener("click", e => { _placeSel = placeSelector(e.targe
    Edit item only by redraws, so an edit longer than 2 s with nothing redrawn (typing a name or a note) came back expired and the
    page stayed where the phone had thrown it. Now the hold remembers the sheet was open (h.sheet) and its 2 s start when the sheet
    closes, however long it was open; and the keyboard going away (the visible area growing) puts the page back again. */
-var _regHold = null;   // { sel, y, until, sheet }. var: render() reads it at boot
+var _regHold = null;   // { sel, y, until, sheet, closed }. var: render() reads it at boot
 function regHoldStart(sel){ const el = document.querySelector(sel); if(el) _regHold = { sel, y:el.getBoundingClientRect().top, until:Date.now() + 2000 }; }
 function regHoldFix(h){ if(!h || _regHold !== h || editing) return; const el = document.querySelector(h.sel); if(!el) return;
   const d = el.getBoundingClientRect().top - h.y; if(Math.abs(d) > 0.5) window.scrollBy(0, d); }
 function regHoldApply(){ const h = _regHold; if(!h) return;
   if(editing){ h.sheet = true; h.until = Date.now() + 2000; return; }   // under the sheet the page does not matter; it is put back when the sheet goes
-  if(h.sheet){ h.sheet = false; h.until = Date.now() + 2000; }   // v3.42: the sheet has just closed
+  let closed = false; if(h.sheet){ h.sheet = false; h.closed = true; closed = true; h.until = Date.now() + 2000; }   // v3.42: the sheet has just closed
   if(Date.now() > h.until){ _regHold = null; return; }
   const fix = () => regHoldFix(h);
-  fix(); requestAnimationFrame(fix); setTimeout(fix, 300); setTimeout(fix, 700); }
-try{ if(window.visualViewport) window.visualViewport.addEventListener("resize", () => { const h = _regHold; if(h && !h.sheet && Date.now() <= h.until) regHoldFix(h); }); }catch(e){}   // v3.42: the keyboard going away
+  fix(); requestAnimationFrame(fix); setTimeout(fix, 300);
+  if(closed) setTimeout(fix, 700); }   // v3.42: once more after a sheet — only then (after a plain tap it would undo a scroll the app made, v331)
+try{ if(window.visualViewport) window.visualViewport.addEventListener("resize", () => { const h = _regHold; if(h && h.closed && Date.now() <= h.until) regHoldFix(h); }); }catch(e){}   // v3.42: the keyboard going away, after Edit item
 function placeBefore(){ if(!_placeSel) return null; const el = document.querySelector(_placeSel); return el ? { sel:_placeSel, top:el.getBoundingClientRect().top } : null; }
 function placeAfter(k, again){ if(!k) return; const el = document.querySelector(k.sel); if(!el) return;
   const d = el.getBoundingClientRect().top - k.top; if(Math.abs(d) > 0.5) window.scrollBy(0, d);
