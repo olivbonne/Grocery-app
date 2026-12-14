@@ -2,14 +2,9 @@
 
 Not scheduled. Each keeps the household's own words, so it can be picked up without asking again.
 
-## Wording and icons, with the next batch of fixes (December 2026)
-"Do it later when we have more issues to resolve: the icon on the page for read receipt and the 3 dots menu shall be the same
-for read receipt; show my card > show cards; read a receipt > read receipt."
-- The ⋯ menu's "Read a receipt" row uses CAMERA_SVG; the Receipt button beside the shop's name uses RECEIPT_SVG (v3.39).
-  Use RECEIPT_SVG in both.
-- Rename the ⋯ menu rows: "Show my card" → "Show cards", "Read a receipt" → "Read receipt" (and their French; check the
-  suites that look for the old words, e.g. by `t("Show my card")` / `t("Read a receipt")`).
-- No version of its own: ship it inside the next batch.
+## Remove the urgent-release mark (December 2026)
+v3.41 carries `<meta name="ml-release" content="now">` in index.html (the household: "push this to all users now"). Take it
+out in the next release, or every later release also skips the 24 h hold.
 
 ## A real error service (December 2026)
 "Do later: switch to a real error service if the app ever has users beyond the household."

@@ -117,7 +117,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     let c = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')));
     const rice = (c.buyAgain||[]).find(b=>b.name==='Rice');
     ok('…saved on the Regular: Urgent and the shop', rice && (rice.tags||[]).includes('urgent') && rice.where==='cdan', JSON.stringify(rice));
-    await page.locator('.pill[data-reg-add^="Rice|"]').first().click(); await page.waitForTimeout(500);
+    /* SUPERSEDED by v3.41: Save on a Regular's own editor now also puts it on the list (the household: "when I long-press an item
+       and Save, add it to the shopping list directly") — no tap needed; still protects: on the list it comes Urgent, for that shop */
     c = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')));
     const ri = (c.items||[]).find(i=>i.name==='Rice');
     ok('…and added to the list, it comes Urgent, for that shop', ri && (ri.tags||[]).includes('urgent') && ri.where==='cdan', JSON.stringify(ri));
