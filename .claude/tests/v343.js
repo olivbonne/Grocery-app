@@ -56,14 +56,16 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     const t2 = pg.locator('.pill.reg-out').first(); const b2 = await t2.boundingBox();
     await t2.dispatchEvent('pointerdown', { pointerId: 1, clientX: b2.x + 5, clientY: b2.y + 5 }); await pg.waitForTimeout(700); await t2.dispatchEvent('pointerup', { pointerId: 1 }); await pg.waitForTimeout(700);
     await pg.click('#saveBtn'); await pg.waitForTimeout(400);   // "“X” saved and added to the list"
-    const s1 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animation } : null; });
+    const s1 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animationName } : null; });
     await pg.locator('.pill.reg-out').nth(1).click(); await pg.waitForTimeout(150);   // a redraw under the message
-    const s2 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animation } : null; });
+    const s2 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animationName } : null; });
     ok('a message already on screen does not slide in again, nor move, when the page is redrawn', s1 && s2 && s2.anim === 'none' && s2.top === s1.top, JSON.stringify({ s1, s2 }));
     /* 3 — the cards come back by themselves when they go missing */
     await pg.evaluate(() => localStorage.setItem('ml_cards', '[]'));
-    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2000);
-    const r3 = await pg.evaluate(() => ({ n: JSON.parse(localStorage.getItem('ml_cards') || '[]').length, toast: (document.getElementById('toast') || {}).textContent || '' }));
+    await pg.reload({ waitUntil: 'domcontentloaded' });
+    let r3 = null; for (let k = 0; k < 20; k++) { await pg.waitForTimeout(100);   // the message shows for 1.7 s once the copy is read
+      r3 = await pg.evaluate(() => ({ n: JSON.parse(localStorage.getItem('ml_cards') || '[]').length, toast: (document.getElementById('toast') || {}).textContent || '' }));
+      if (/brought back/.test(r3.toast)) break; }
     ok('cards gone from the phone\'s storage come back from the copy by themselves, with a word', r3.n === 2 && /2 cards brought back/.test(r3.toast), JSON.stringify(r3));
     /* 4 — a copy as a file */
     const openData = async () => { await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(800); };
@@ -74,7 +76,7 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     const tmp = path.join(path.dirname(await dl.path()), 'cards-copy.json'); fs.writeFileSync(tmp, fileTxt);
     /* 5 — deleted on purpose stays deleted */
     const delAll = async () => { for (let k = 0; k < 2; k++) {
-      await pg.evaluate(() => document.getElementById('shopNav') && document.getElementById('shopNav').click()); await pg.waitForTimeout(600);
+      await pg.evaluate(() => document.getElementById('cartNav') && document.getElementById('cartNav').click()); await pg.waitForTimeout(600);
       await pg.click('#shopMenu'); await pg.waitForTimeout(400); await pg.click('#smCard'); await pg.waitForTimeout(600);
       const pick = await pg.$('[data-card-pick]'); if (pick) { await pick.click(); await pg.waitForTimeout(500); }
       await pg.click('[data-card-edit]'); await pg.waitForTimeout(500); await pg.click('#ceDel'); await pg.waitForTimeout(500);
