@@ -135,7 +135,8 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('…and the whole bar is one row tall', drawer && drawer.h < 110, JSON.stringify({h:drawer.h}));
     /* SUPERSEDED by v2.12: the household asked for one button that says what it does, open or shut —
        "Save to Regulars" (v212.js checks both states). Still protects that the closed bar's action is labelled. */
-    ok('…labelled with what it does', drawer && drawer.label==='Save to Regulars', JSON.stringify(drawer.label));
+    /* SUPERSEDED by v3.41: the household asked for "Done" instead of "Save to Regulars"; still protects: the closed bar's action is labelled */
+    ok('…labelled with what it does', drawer && drawer.label==='Done', JSON.stringify(drawer.label));
 
     /* ── D. one filled action per sheet ────────────────────────────────── */
     await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#pmRecipe');

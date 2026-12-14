@@ -191,7 +191,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_jk_|ml_srvbak_)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_jk_|ml_srvbak_)/;
 (function applyStartSlot(){
   try{
     /* v1.63 item 3: "when the user starts", not "on every load". Applying a look reloads the page to
@@ -4406,7 +4406,8 @@ function render(){
   if(_colorPicking) return;
   const _still = sheetsBefore();   // v2.77: a sheet already open does not slide in again, keeps its scroll and does not shrink
   const _keep = placeBefore();     // v2.84: a Settings control that was tapped stays where it was on screen
-  try{ renderInner(); } finally { sheetsAfter(_still); placeAfter(_keep); regHoldApply(); } }
+  try{ renderInner(); } finally { sheetsAfter(_still); placeAfter(_keep); regHoldApply(); }
+  queueMicrotask(()=>{ try{ if(_booted) lookAllCheck(); }catch(e){} }); }   // v3.41: a look given to every phone (in a microtask: _booted is a let declared further down)
 /* v2.84 (the household: "the page keeps scrolling back after changing a value"). Settings redraws its whole page on every
    tap; Chromium's scroll anchoring hid the jump, but iOS Safari has none, so the page moved under the finger. The control
    tapped in Settings is remembered (by its data-* attributes, a capture-phase listener) for the render that tap causes,
@@ -4976,7 +4977,7 @@ function renderMain(){
            open there is room, and the longer wording explains what the tap is about to do. */""}
       <div class="checkedfoot">
         <button class="checkedbarhead" id="checkedHead"><span class="chk-in"><span class="chk-tick">✓</span><span class="chk-txt"><span class="chk-n">${tf("{n} in cart", { n:done })}</span>${(()=>{ const e=cartEstimate(); return e.priced ? `<span class="cartest">${tf("about {x}", { x:priceMoney(e.total) })}${e.priced<e.n?tf(" for {a} of {b}", { a:e.priced, b:e.n }):""}</span>` : ""; })()}</span></span><svg class="cbtri${checkedOpen?' open':''}" width="8" height="9.5" viewBox="0 0 8 9.5" aria-hidden="true"><path d="M1 .6 L7.4 4.75 L1 8.9 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>
-        <button id="sweepBtn" class="sweepbtn sweepbanner">${t("Save to Regulars")}</button>
+        <button id="sweepBtn" class="sweepbtn sweepbanner">${t("Done")}</button>${/* v3.41 (the household): "Done", not "Save to Regulars" — it still saves the cart to Regulars */""}
       </div>
       ${checkedOpen?`<div class="checkedscroll"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${tileAll()?' tileall':''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">${pillsMixed(checkedItems.slice().sort((a,b)=>(b.checkedAt||0)-(a.checkedAt||0)))}</div></div>`:""}
     </div>` : "";
@@ -5513,6 +5514,23 @@ function lookSeenSet(at){ try{ localStorage.setItem("ml_lookseen", String(at)); 
 function lookSend(){ if(!me) return; const at = Date.now();
   state.looks = Object.assign({}, state.looks, { [me]:{ at, keys:lookKeys() } }); lookSeenSet(at);
   save(); render(); showToast(t("Sent — your other phones will offer it")); }
+/* v3.41 (the household: "push my current style and colour to all users"): the look can also be given to EVERY phone on the list —
+   kept in the list as state.looks["*"] (by whom, when, the look's keys). Each phone that has not taken that version yet takes it
+   by itself, once, when nothing is in hand (no sheet, no typing): its look is replaced and the app reloads. Only the look
+   travels (what an appearance slot holds), never data or preferences. ml_lookall: the version this phone took or sent. */
+function lookAllSeen(){ try{ return +localStorage.getItem("ml_lookall") || 0; }catch(e){ return 0; } }
+function lookAllSeenSet(at){ try{ localStorage.setItem("ml_lookall", String(at)); }catch(e){} }
+function lookSendAll(){ if(!me) return;
+  if(!confirm(t("Every phone on this list will take your look — colours, tiles, icons and bars. Send it?"))) return;
+  const at = Date.now(); state.looks = Object.assign({}, state.looks, { "*":{ at, keys:lookKeys(), by:me } }); lookAllSeenSet(at);
+  save(); render(); showToast(t("Sent — every phone on this list takes this look")); }
+function lookAllCheck(){ const L = state.looks && state.looks["*"]; if(!L || !L.keys || typeof L.keys !== "object") return;
+  if((+L.at || 0) <= lookAllSeen()) return;
+  if(addOpen || editing || typingNow() || optOpen) return;   // later: when nothing is in hand
+  lookAllSeenSet(+L.at);
+  const cur = lookKeys(), a = Object.keys(L.keys), b = Object.keys(cur);
+  if(a.length === b.length && a.every(k => cur[k] === L.keys[k])) return;   // this phone already looks like that
+  applyStoredAppearance(L.keys); }
 function lookOffer(){ const L = me && state.looks && state.looks[me]; if(!L || !L.keys || typeof L.keys !== "object") return null;
   if((+L.at || 0) <= lookSeen()) return null;
   const cur = lookKeys(), a = Object.keys(L.keys), b = Object.keys(cur);
@@ -5527,6 +5545,7 @@ function lookCardHTML(){ const L = lookOffer(); if(!L) return "";
   </div>`; }
 function wireLook(){
   const s = app.querySelector("#optLookSend"); if(s) s.onclick = lookSend;
+  const sa = app.querySelector("#optLookAll"); if(sa) sa.onclick = lookSendAll;   // v3.41
   const u = app.querySelector("#lookUse"); if(u) u.onclick = () => { const L = lookOffer(); if(!L) return; lookSeenSet(L.at); applyStoredAppearance(L.keys); };   // reloads
   const pu = app.querySelector("#prefsUse"); if(pu) pu.onclick = () => { const P = _prefsOffer; if(!P) return; prefsSeenSet(P.at); _prefsOffer = null; prefsApply(P.keys); };   // v2.71, reloads
   const pn = app.querySelector("#prefsNo"); if(pn) pn.onclick = () => { const P = _prefsOffer; prefsSeenSet((P && P.at) || Date.now()); _prefsOffer = null; render(); };
@@ -6689,7 +6708,7 @@ const APP_SLOTS = 9;
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_jk_|ml_srvbak_)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_jk_|ml_srvbak_)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }

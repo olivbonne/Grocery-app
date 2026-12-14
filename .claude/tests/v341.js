@@ -7,6 +7,8 @@
    - a tap on a Regular: even if the page is thrown to the top right after, its category is put back where it was;
    - a long-press, Save: the page is put back where it was, and the Regular is on the shopping list, with a message;
    - the ⋯ menu says "Show cards" and "Read receipt", and Read receipt carries the receipt mark of the Receipt button;
+   - the in-cart bar's button says "Done" (it still saves the cart to Regulars);
+   - "Use this look on every phone in the list" keeps the look in the list for everyone, and another phone takes it by itself;
    - this release is urgent (index.html carries <meta name="ml-release" content="now">) — every phone takes it at once;
    - no console error. */
 const fs = require('fs'), path = require('path');
@@ -59,6 +61,28 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       return { card: c ? c.textContent.trim() : '', rc: r ? r.textContent.trim() : '', icon: r ? (r.querySelector('svg') || {}).innerHTML || '' : '' }; });
     const receiptMark = '<path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"></path>';
     ok('the ⋯ menu says "Read receipt" with the receipt mark (and "Show cards" when there is a card)', m.rc === 'Read receipt' && m.icon.includes(receiptMark), JSON.stringify(m).slice(0, 200));
+    await pg.keyboard.press('Escape').catch(() => {}); await pg.evaluate(() => { const b = document.getElementById('smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
+    /* this phone gives its look to everyone */
+    pg.on('dialog', d => d.accept());
+    await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700);
+    await pg.evaluate(() => document.getElementById('optLookAll').click()); await pg.waitForTimeout(600);
+    const L = await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); const a = c.looks && c.looks['*']; return a ? { by: a.by, n: Object.keys(a.keys || {}).length, seen: +localStorage.getItem('ml_lookall') === a.at } : null; });
+    ok('"Use this look on every phone in the list" keeps the look in the list for everyone (by O), this phone marks it taken', L && L.by === 'O' && L.n > 0 && L.seen, JSON.stringify(L));
+    /* another phone takes it by itself */
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx2.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB }));
+    const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push('PAGEERR2 ' + e.message));
+    const at = Date.now();
+    await p2.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
+      localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"c1",name:"Milk",cat:"fresh",qty:1,weight:"",checked:true,checkedAt:1,tags:[]}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","P"], name:"Groceries", v:2, mv:2, looks:{ "*":{ at:${at}, by:"O", keys:{ ml_fill:"empty", ml_fill_v141:"1", ml_linew:"bold" } } } }));
+      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","P");
+      localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill","full"); })()`);
+    await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await p2.waitForTimeout(3500);
+    const L2 = await p2.evaluate(() => ({ fill: localStorage.getItem('ml_fill'), linew: localStorage.getItem('ml_linew'), seen: localStorage.getItem('ml_lookall') }));
+    ok('another phone on the list takes that look by itself, once', L2.fill === 'empty' && L2.linew === 'bold' && +L2.seen === at, JSON.stringify(L2));
+    const dn = await p2.evaluate(() => (document.getElementById('sweepBtn') || {}).textContent || '');
+    ok('the in-cart bar\'s button says "Done" (it still saves the cart to Regulars)', dn.trim() === 'Done', dn);
+    await ctx2.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

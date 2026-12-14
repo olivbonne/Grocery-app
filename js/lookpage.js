@@ -9,6 +9,7 @@ let A = null;   // the app's side: set by boot() before anything here runs
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
 function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhead, sectHR } = L;
   return `    ${sectHR("Layout & motion")}
+    ${A.me ? `<button class="optaction" id="optLookAll" style="margin:2px 0 6px">${/* v3.41 */""}${A.t("Use this look on every phone in the list")}</button>` : ""}
     ${A.me ? `<button class="optaction" id="optLookSend" style="margin:2px 0 6px">${/* v2.26 */""}${A.t("Send this look to my other phones")}</button>
     <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.tf("Open the list on your other phone as {me} and it offers this look, once. Only the look travels — not your list or settings.", { me:A.esc(A.me) })}</div>` : ""}
     ${/* v1.57 item 2: four slots. One saved look was not enough to compare two ideas — which is what

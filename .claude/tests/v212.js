@@ -87,7 +87,8 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
     ok('the cart is fixed to the header\'s bottom edge, with no gap', cb.pos==='fixed' && Math.abs(cb.gap)<=1, JSON.stringify(cb));
     ok('…its bottom corners are rounded', parseFloat(cb.bl)>=12 && parseFloat(cb.br)>=12, JSON.stringify(cb));
     ok('…and the list starts below it', cb.listBelow>=0 && cb.listBelow<=2, JSON.stringify(cb));
-    ok('one button, "Save to Regulars" (was Finish)', cb.btn==='Save to Regulars', cb.btn);
+    /* SUPERSEDED by v3.41: "Done" (the household), still one button that saves the cart to Regulars */
+    ok('one button, "Done" (was Save to Regulars, before that Finish)', cb.btn==='Done', cb.btn);
     ok('the triangle is drawn, as tall as the "t" in "cart", in the same ink as the words', cb.tri && !cb.arrows && cb.tri.h>=8.5 && cb.tri.h<=10.5 && cb.tri.col===cb.ink, JSON.stringify(cb));
     await shot('cart-shut');
     await tap('#checkedHead');
@@ -95,7 +96,7 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
       return { ox:cs.overflowX, ta:cs.touchAction, fits:s.scrollWidth<=s.clientWidth, btn:document.querySelector('#sweepBtn').textContent.trim(),
         gap:Math.round(document.querySelector('#checkedbar').getBoundingClientRect().top - document.querySelector('#topfix').getBoundingClientRect().bottom) }; });
     ok('open, the cart\'s tiles move up and down only', cbo.ox==='hidden' && cbo.ta==='pan-y' && cbo.fits, JSON.stringify(cbo));
-    ok('…the button still says "Save to Regulars", and the cart is still glued to the header', cbo.btn==='Save to Regulars' && Math.abs(cbo.gap)<=1, JSON.stringify(cbo));
+    ok('…the button still says "Done", and the cart is still glued to the header', cbo.btn==='Done' && Math.abs(cbo.gap)<=1, JSON.stringify(cbo));
     await shot('cart-open');
     await page.evaluate(()=>window.scrollTo(0,400)); await page.waitForTimeout(300);
     const scrolled = await page.evaluate(()=>Math.round(document.querySelector('#checkedbar').getBoundingClientRect().top - document.querySelector('#topfix').getBoundingClientRect().bottom));
