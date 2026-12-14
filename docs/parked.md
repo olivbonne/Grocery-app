@@ -2,6 +2,27 @@
 
 Not scheduled. Each keeps the household's own words, so it can be picked up without asking again.
 
+## Remove the urgent-release mark (December 2026)
+v3.41 carries `<meta name="ml-release" content="now">` in index.html (the household: "push this to all users now"). Take it
+out in the next release, or every later release also skips the 24 h hold.
+
+## The "Do later" items said out loud in the reports (December 2026)
+Kept here so they are not lost between sessions (the household: "add the previous parked items too").
+- **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
+  NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the
+  developer account, a few weeks to wrap the app, App Store review for each update.
+- **The + sheet redraws the whole list on every change** (v3.36's tile above the sheet) — fine for one household's list, slow for
+  hundreds of items; the fix is to redraw only that one tile.
+- **The new Edit item layout is for Variable rows only** (v3.36) — a phone on the default layout keeps the old one; making it the
+  default is a small follow-up.
+- **White on the fruit yellow** (v3.36, Full tiles' Auto text) is about 1.8:1, under the 4.5:1 guideline — chosen by the
+  household; a picked text colour still overrides it.
+- **App Check enforcement on the database** (owner, Firebase console) — then no old or unknown copy of the app can reach the
+  data at all.
+- **A look given to every phone travels without values over 2,000 characters** (v3.41, e.g. a photo wallpaper): those stay as
+  each phone has them.
+- **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
+
 ## A real error service (December 2026)
 "Do later: switch to a real error service if the app ever has users beyond the household."
 - Today crash reports (index.html, since v2.15), Report a problem and server failures become GitHub issues, once the owner

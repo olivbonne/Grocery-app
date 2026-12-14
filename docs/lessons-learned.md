@@ -415,3 +415,9 @@ the household asked for is not a lesson.*
     the two nearest shops differ by less than the reading's accuracy the app asks "Which shop are you at?" (remembered for
     3 h, and it teaches that shop's spot) and never finishes a cart on that guess. v340 covers the question, the memory,
     the learning, the kept neighbour and the unfinished cart.
+88. **On an iPhone, one anchored redraw is not enough.** v3.32 kept a tapped Regular's category in place for the render the tap
+    caused, but more redraws follow it — the save coming back, Edit item opening and closing (a field in the sheet can scroll
+    the page under it), the keyboard going away — and an iPhone has no scroll anchoring to absorb any of them, so the page
+    still jumped up (the household). *Guard:* a press in Regulars holds that category's place on screen (`_regHold`): every
+    render for 2 s after it, and for as long as Edit item is open, puts it back (now, next frame, 300 ms later); scrolling by
+    hand ends the hold. v341 turns Chromium's anchoring off and throws the page to the top after a tap and during an edit.

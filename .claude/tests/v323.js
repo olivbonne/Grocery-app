@@ -39,7 +39,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
       const secs = [...document.querySelectorAll('.optpage .optsect')].filter(shown).map(h => h.dataset.sect);
       const txt = [...document.querySelectorAll('.optpage button')].filter(shown).map(b => b.textContent.trim());
       const look = document.querySelector('.optsect[data-sect="Look"]').nextElementSibling, kids = [...look.children].filter(shown);
-      return { secs, acts: txt.filter(x => /^(Read a receipt|Which store is cheaper|What we spend|Send what's to buy|Save what's to buy as an occasion|Add an occasion|Show all cards|Add a membership card|Aisle map)/.test(x)),
+      return { secs, acts: txt.filter(x => /^(Read a receipt|Read receipt|Which store is cheaper|What we spend|Send what's to buy|Save what's to buy as an occasion|Add an occasion|Show all cards|Add a membership card|Aisle map)/.test(x)),
         lookLast: kids.length ? (kids[kids.length - 1].id || (kids[kids.length - 1].querySelector('#optLook') ? 'optLook' : kids[kids.length - 1].className)) : '', lineW: txt.some(x => x === 'Fine') }; });
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-top.png') });
     ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Smart features|Lists & people|Your data|Help', s0.secs.join('|'));
@@ -61,7 +61,8 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     await pg.fill('#optSearch', ''); await pg.click('#optSearch'); await pg.keyboard.type('receipt', { delay: 20 }); await pg.waitForTimeout(400);
     const a1 = await pg.evaluate(() => ({ shown: [...document.querySelectorAll('[data-optact]')].filter(b => !b.hidden).map(b => b.textContent.trim()), focus: document.activeElement && document.activeElement.id }));
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-search.png') });
-    ok('typing "receipt" shows "→ Read a receipt", the field still focused (no redraw)', a1.shown.length === 1 && /Read a receipt/.test(a1.shown[0]) && a1.focus === 'optSearch', JSON.stringify(a1));
+    /* SUPERSEDED by v3.41: the action is called "Read receipt" now (the household); still protects: the search finds it, focus kept */
+    ok('typing "receipt" shows "→ Read receipt", the field still focused (no redraw)', a1.shown.length === 1 && /Read receipt/.test(a1.shown[0]) && a1.focus === 'optSearch', JSON.stringify(a1));
     await pg.fill('#optSearch', ''); await pg.click('#optSearch'); await pg.keyboard.type('spend', { delay: 20 }); await pg.waitForTimeout(400);
     await pg.locator('[data-optact]:not([hidden])').first().click(); await pg.waitForTimeout(600);
     ok('…and "spend" → What we spend opens its sheet from there', !!(await pg.$('#spendSheet')), '');
