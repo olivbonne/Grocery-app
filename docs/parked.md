@@ -17,28 +17,33 @@ Kept here so they are not lost between sessions (the household: "add the previou
   data at all.
 - **A look given to every phone travels without values over 2,000 characters** (v3.41, e.g. a photo wallpaper): those stay as
   each phone has them.
-- **The list's owner is a name, not an account** (v3.42): only the owner sees "Use this look on every phone in the list", but
-  another phone could pick the owner's name in Settings › Lists & people and send a look as them. Fine for one household; for
-  strangers the owner would be the signed-in account (its id kept in the list, checked by the database rules the owner
-  publishes) with a way to hand ownership on — about a day's work.
+- **The list's owner is an account since v3.47 — once the rules are published** (v3.42; v3.47): `styles/_list.owner` is the
+  account of the owner's phone, checked by the database. Still open: (1) until the owner publishes the v3.47 rules, the owner is
+  still a name (as before); (2) the account is per phone unless signed in with the same email, so the owner's second phone is
+  not the owner — sign it in with the same email account first; (3) the first phone to claim `_list` becomes the owner: the app
+  lets only the phone of the person named owner claim it, but the rules cannot tell who that is, so a member's tampered phone
+  could claim first; (4) no way to hand ownership on, except leaving the list (another member can then claim it). For
+  strangers: ownership set when the list is made, and a "Hand over" button — about half a day.
 - **The cards' copy is on the same phone** (v3.43): it brings them back when the cards alone go missing, not when the whole
   phone is reset or the Home Screen icon is removed — only a saved file does that, and only if the household keeps one. An
   automatic copy off the phone would mean the cards' numbers leaving it (the account's own store, the rules, the privacy page):
   about a day.
 - **Why the cards vanished is not known** (v3.43): nothing in the code deletes them without a tap; if it happens again with the
   copy in place, the copy brings them back and the start-up says so.
-- **The list's styles travel inside the list itself** (v3.44; v3.46: 16): up to 16 styles, refused past 120,000 characters, so
-  the list stays small; a household that wants dozens of styles, or photo wallpapers in them, would need them in their own
-  documents (about half a day).
-- **Who made a style is a name, not an account** (v3.46): "only the one who made it changes or deletes it" holds in the app, not
-  in the database, like the owner (above). Two people saving styles at the same moment: the list keeps the last write, so one
-  save can be lost (the whole styles field is written at once); per-style documents would fix both (about a day, with the rules).
+- **Styles are their own records since v3.47 — once the rules are published** (v3.44; v3.46; v3.47): who made a style is the
+  account of their phone, and two people saving at once no longer overwrite each other. Still capped at 16 shown. Until the
+  owner publishes the v3.47 rules, styles stay in the list record (v3.46's limits: last write wins, the maker is a name). A
+  style saved in the list record by a phone still on v3.46 during the 24-hour hold, after the move, is not moved again (save it
+  again from a v3.47 phone). Styles made before v3.47 by someone other than the moving phone's person belong to nobody: only
+  the owner can change them.
 - **"Your own look" is a fingerprint of the look's settings** (v3.46): any look setting changed on the phone — tiles, colours,
   theme, text size — counts as the person's own and the default stops arriving until they pick a style again. A setting the
   app might change by itself would count too; none is known, and the preferences that are not looks (sound, smart features,
   location, sorting) are left out of it.
-- **The appearance slots stay** (v3.46): "Saved on this phone" (Advanced look) still keeps nine looks on the phone only, beside
-  the list's styles. Folding them into styles (private styles) was left for the household to ask.
+- **The appearance slots became styles on this phone** (v3.47): up to nine, never sent, and lost with the phone (they are not
+  in a backup or the account's settings). "Start in this slot" is gone (it put slot 1 back on at every cold start). Slots that
+  held a copy of another slot, or a curated look, were not moved. The unused slot CSS (`.slotbtn.empty`, `.slotbtn.start`,
+  `.slotask`) is left in app.css until a stylesheet tidy proves its removal with cssdiff.
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
 
 ## A real error service (December 2026)

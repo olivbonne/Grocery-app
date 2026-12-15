@@ -13,7 +13,9 @@ rules_version = '2';
 //  - nothing outside lists/, access/, users/ and shared/ can be read or written.
 // The app only ever does: get/listen to lists/{code}, and set it whole (create or update); since v2.58 it also
 // listens to lists/{code}/items and sets each lists/{code}/items/{id} whole (one record per item, never deleted); since v2.75
-// also lists/{code}/regulars/{rid}, prices/{pid} and spend/{sid} (Regulars, prices and spending, one record each, never deleted). Publish from the Firebase
+// also lists/{code}/regulars/{rid}, prices/{pid} and spend/{sid} (Regulars, prices and spending, one record each, never deleted); since
+// v3.47 also lists/{code}/styles/{sid} (the list's styles, one record each, changed only by the account that made one or the
+// list's owner, never deleted). Publish from the Firebase
 // console (Firestore Database › Rules) and try it in the Rules Playground first — see docs/firestore-rules.md.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -132,6 +134,42 @@ service cloud.firestore {
         }
         allow get, list: if memberOf(code);
         allow create, update: if memberOf(code) && backupOk(request.resource.data);
+        allow delete: if false;
+      }
+      // v3.47: the list's styles, one record each (styles/{sid} = { id, name, keys, at, by, uid, gone? }), never deleted (a
+      // removal is `gone`). `uid` is the account that made the style ('' for a style made before v3.47 by someone else's phone).
+      // styles/_list = { id, owner, ownerName, def, at }: the list's owner (an account) and its default style.
+      //  - a style is created only as the writer's own (uid = their account) or as nobody's (''); it is changed only by the
+      //    account that made it or by the owner, and its uid never changes;
+      //  - _list is created by a member naming themselves as owner; it is changed only by the owner (who stays the owner), or
+      //    claimed by a member when the owner has left the list (is no longer in access/{code}).
+      match /styles/{sid} {
+        function metaPath() { return /databases/$(database)/documents/lists/$(code)/styles/_list; }
+        function ownerUid() { return exists(metaPath()) ? get(metaPath()).data.get('owner', '') : ''; }
+        function isOwner() { return ownerUid() != '' && ownerUid() == request.auth.uid; }
+        function ownerLeft() { return get(accessPath(code)).data.acl.get(resource.data.get('owner', ''), false) != true; }
+        function styleOk(d) {
+          return d.keys().hasOnly(['id', 'name', 'keys', 'at', 'by', 'uid', 'gone']) && d.id == sid && sid.size() <= 64
+            && d.name is string && d.name.size() <= 40 && d.keys is map && d.keys.size() <= 200
+            && d.at is number && d.get('by', '') is string && d.get('by', '').size() <= 60
+            && d.uid is string && d.uid.size() <= 128 && d.get('gone', 0) is number;
+        }
+        function metaOk(d) {
+          return d.keys().hasOnly(['id', 'owner', 'ownerName', 'def', 'at']) && d.id == '_list'
+            && d.owner is string && d.owner == request.auth.uid
+            && d.get('ownerName', '') is string && d.get('ownerName', '').size() <= 60
+            && d.get('def', '') is string && d.get('def', '').size() <= 64 && d.at is number;
+        }
+        allow get, list: if memberOf(code);
+        allow create: if memberOf(code) && (
+             (sid == '_list' && metaOk(request.resource.data))
+          || (sid != '_list' && styleOk(request.resource.data)
+              && (request.resource.data.uid == request.auth.uid || request.resource.data.uid == '')));
+        allow update: if memberOf(code) && (
+             (sid == '_list' && metaOk(request.resource.data)
+              && (resource.data.get('owner', '') == request.auth.uid || ownerLeft()))
+          || (sid != '_list' && styleOk(request.resource.data) && request.resource.data.uid == resource.data.get('uid', '')
+              && ((resource.data.get('uid', '') != '' && resource.data.get('uid', '') == request.auth.uid) || isOwner())));
         allow delete: if false;
       }
     }

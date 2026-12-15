@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.46";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.47";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -19,28 +19,14 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
       ${A.lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${A.tf("Only {x} chooses the default style.", { x:A.esc(A.lookOwner()) })}</div>`}
       <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Anyone can save a style; the one who made it can change or delete it.")}</div>
     </div>` : ""}
-    ${/* v1.57 item 2: four slots. One saved look was not enough to compare two ideas — which is what
-          anyone actually does with this. Applying is one tap; saving is a deliberate second row, so a
-          mis-tap costs you a preview rather than the look you had. */""}
-    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${A.t("Saved on this phone")}</span><div class="optwide">
-      <div class="slotrow"><span class="slotcap">${A.t("Use")}</span><div class="slotgrid">${
-        A.appSlots().map((s,i)=>`<button data-app-use="${i}" class="colbtn2 slotbtn ${s?'':'empty'} ${String(A.appSel())===String(i)?'on':''} ${String(A.appStart())===String(i)?'start':''}" ${s?'':'disabled'} title="${s&&s.__preset?A.esc(s.__preset):A.tf('Slot {n}', { n:i+1 })}">${s&&s.__preset?A.esc(s.__preset):(i+1)}</button>`).join("")}</div></div>
-      <div class="slotrow"><span class="slotcap">${A.t("Save to")}</span><div class="slotgrid">${
-        [...Array(A.APP_SLOTS)].map((_,i)=>`<button data-app-save="${i}" class="colbtn2 slotbtn ${A.appSaveAsk===i?'on':''}">${i+1}</button>`).join("")}</div></div>
-      ${A.appSaveAsk===null ? "" : `<div class="slotrow"><span class="slotcap"></span><div class="slotgrid slotask">
-        <span class="slotasktxt">${A.tf("Replace slot {n}?", { n:A.appSaveAsk+1 })}</span>
-        <button data-app-saveyes="${A.appSaveAsk}" class="colbtn2 slotbtn on">${A.t("Save")}</button>
-        <button data-app-saveno="1" class="colbtn2 slotbtn">${A.t("Cancel")}</button></div></div>`}
-      ${/* v1.63 item 3: which slot the app opens in. A third row of nine buttons would have made this
-            one block half the Appearance section, and it never needed nine: the slot you want to start
-            in is the one you are using, so this marks THAT one. Off (the default) is how the app has
-            always behaved — it opens with whatever you last left it as. With a start slot set, anything
-            you change afterwards is a try-out that lasts until the next launch, which is the point.
-            Which slot it is stays visible as a ring on the Use row above. */""}
-      <div class="numbtns"><button data-app-starthere="1" class="colbtn2 ${A.appStart()!==null&&A.appStart()===String(A.appSel())?'on':''}">${
-        A.appStart()===null ? A.t("Start in this slot")
-        : A.appStart()===String(A.appSel()) ? A.t("Starts in this slot")
-        : A.tf("Start in this slot (now {n})", { n:+A.appStart()+1 })}</button><button id="optAppFactory" class="colbtn2">${A.t("Factory default")}</button></div></div></div>
+    ${/* v3.47: the nine slots became styles kept on this phone only (they show in the style row too), and the five curated
+          looks became starting points: tapping one wears it as this phone's own look. "Start in this slot" is gone. */""}
+    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${A.t("On this phone only")}</span><div class="optwide">
+      ${A.stylesGet().local.map(s=>`<div class="stylerow"><span class="stylename">${A.esc(s.name)}</span><button class="storechip" data-style-upd="${A.esc(s.id)}">${A.t("Update")}</button><button class="storechip" data-style-del="${A.esc(s.id)}">${A.t("Delete")}</button></div>`).join("")}
+      <button class="optaction" id="styleSaveLocal" style="margin:2px 0 6px">${A.t("Save my look on this phone only")}</button>
+      <div class="slotrow"><span class="slotcap">${A.t("Start from")}</span><div class="presetchips">${A.APP_PRESETS.map((p,i)=>`<button class="colbtn2 slotbtn" data-preset="${i}">${A.esc(A.t(p.name))}</button>`).join("")}</div></div>
+      <div class="numbtns"><button id="optAppFactory" class="colbtn2">${A.t("Factory default")}</button></div>
+      <div class="opthint" style="margin:6px 2px 0">${A.t("Styles here stay on this phone and are never sent. Tap one in the style row to wear it. A starting point becomes your own look, to change as you like.")}</div></div></div>
     ${/* v1.79 item 3: Page margins moved out of Tiles and in with the other settings that resize
           everything at once — it measures the whole page, not a tile.
           v2.00: no longer beside Text size; the appearance machinery moved one section down, under
@@ -270,13 +256,6 @@ function wireLookPage(){
   A.app.querySelectorAll("[data-opt-transdir]").forEach(b=>b.onclick=()=>A.setTransDir(b.dataset.optTransdir));
   A.app.querySelectorAll("[data-opt-transspd]").forEach(b=>b.onclick=()=>A.setTransSpd(b.dataset.optTransspd));
   A.app.querySelectorAll("[data-opt-srchalign]").forEach(b=>b.onclick=()=>setSrchAlign(b.dataset.optSrchalign));
-  A.app.querySelectorAll("[data-app-use]").forEach(b=>b.onclick=()=>A.useAppSlot(+b.dataset.appUse));
-  A.app.querySelectorAll("[data-app-save]").forEach(b=>b.onclick=()=>{ A.appSaveAsk=+b.dataset.appSave; A.render(); });
-  A.app.querySelectorAll("[data-app-saveyes]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.appSaveyes; A.appSaveAsk=null; A.saveAppSlot(i); });
-  A.app.querySelectorAll("[data-app-saveno]").forEach(b=>b.onclick=()=>{ A.appSaveAsk=null; A.render(); });
-  A.app.querySelectorAll("[data-app-starthere]").forEach(b=>b.onclick=()=>{
-    const cur=A.appSel()===null ? "0" : String(A.appSel());
-    A.setAppStart(A.appStart()===cur ? "" : cur); });
   const oaf=A.app.querySelector("#optAppFactory"); if(oaf) oaf.onclick=()=>A.factoryAppearance();
   A.app.querySelectorAll("[data-opt-num]").forEach(b=>b.onclick=()=>bumpNum(b.dataset.optNum, +b.dataset.optDelta));
   /* v1.80: the user tiles' controls. Same attribute shape as the bars above — the id, the key and the

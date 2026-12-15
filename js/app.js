@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.46";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.46";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.46";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.46";
-import { compareStores, worthIt } from "./compare.js?v=3.46";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.46";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.46";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.46";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.46";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.46";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.46";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.46";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.46";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.46";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.46";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.46";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.46";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.46";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.46";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.46";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.46";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.46";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.46";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.46";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.46";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.46";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.47";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.47";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.47";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.47";
+import { compareStores, worthIt } from "./compare.js?v=3.47";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.47";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.47";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.47";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.47";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.47";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.47";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.47";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.47";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.47";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.47";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.47";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.47";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.47";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.47";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.47";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.47";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.47";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.47";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.47";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.47";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.47";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.46";
+const APP_VERSION = "v3.47";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -175,12 +175,9 @@ function showAmt(w){
   return roundAmt(ml/29.5735)+" fl oz";
 }
 
-/* v1.63 item 3: a slot can be marked as the look the app STARTS in. It is applied here, at the very
-   top of the module, because every appearance global below is read once from localStorage on the way
-   down — writing the keys first means the boot path builds the saved look with no reload and no
-   flash. `ml_appstart` unset (the default) leaves everything exactly as it was.
-   The regex is duplicated deliberately: APP_EXCLUDE is declared far below with the rest of the slot
-   machinery and would be in its temporal dead zone up here. Keep the two in step. */
+/* v3.47: nothing applies a look at boot any more — the v1.63 start slot overrode a style picked on this phone at every cold
+   start. APP_EXCLUDE_BOOT is kept in step with APP_EXCLUDE (declared far below) so the two lists stay one rule; the suites
+   check both. */
 /* v2.00: ml_optcoll joins the list. Which Settings sections you have folded is not a LOOK — and
    since v2.00 gives five of them a folded default, a slot that wiped the key would silently re-fold
    them under someone who had opened them, with no way to tell why. Found by a suite that applies a
@@ -191,26 +188,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_jk_|ml_srvbak_)/;
-(function applyStartSlot(){
-  try{
-    /* v1.63 item 3: "when the user starts", not "on every load". Applying a look reloads the page to
-       rebuild the globals from storage (see applyStoredAppearance), so without this guard tapping
-       Use — or the one-time migration — was undone by the start slot on the way back in, and the
-       slot buttons appeared to do nothing at all. sessionStorage is per launch: a reload inside the
-       session skips this, a fresh launch of the app does not. */
-    if(sessionStorage.getItem("ml_started")==="1") return;
-    sessionStorage.setItem("ml_started","1");
-    const si=localStorage.getItem("ml_appstart"); if(si===null) return;
-    const a=JSON.parse(localStorage.getItem("ml_appslots")||"null");
-    const o=Array.isArray(a) ? a[+si] : null; if(!o || typeof o!=="object") return;
-    const kill=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
-      if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE_BOOT.test(k)) kill.push(k); }
-    kill.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
-    Object.keys(o).forEach(k=>{ if(k!=="__preset" && !APP_EXCLUDE_BOOT.test(k)){ try{ localStorage.setItem(k, o[k]); }catch(e){} } });
-    localStorage.setItem("ml_appsel", String(+si));
-  }catch(e){}
-})();
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_jk_|ml_srvbak_)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -1113,9 +1091,6 @@ function stageAdds(fn){
 let addEditId=null, addEditPrefix="", addLastQuery="";
 var _aeOrig=null;   // v2.65: {id,name,cat} of the item the add-sheet panel opened on
 let wOpen=null;   // item id whose weight choices are expanded
-/* v1.66 item 2: which slot a save is waiting on. "Save to" sits one row under "Use" and overwrites a
-   saved look outright, so it asks first rather than acting on the tap. */
-let appSaveAsk=null;
 /* v1.68: a native colour overlay is anchored to its <input>, so ANY re-render dismisses it — not just
    the picker's own. While one is open, a render from somewhere else (a Firestore echo, a toast
    expiring) is skipped. Both the picker's `change` and its `blur` clear the flag and render once, so
@@ -1545,6 +1520,7 @@ function subscribe(){
   if(unsub){ try{ unsub(); }catch(e){} unsub=null; }
   if(unsubItems){ try{ unsubItems(); }catch(e){} unsubItems=null; }
   Object.values(unsubParts).forEach(f => { try{ f(); }catch(e){} }); unsubParts = {};   // v2.75
+  stylesStop();   // v3.47: the list's style records
   _remoteItems=new Map(); _frozenItems=null; _frozenTomb=null; _lastDocSig=""; docPend=false; itemsPend=false; _itemsSeen=false;
   _remoteParts = {}; _partsSeen = {}; _frozenParts = {}; _partPend = {}; _srvSeen = {};
   if(!db) return;
@@ -1583,7 +1559,8 @@ function subscribe(){
       if((state.predictReset||0) > _predReset) applyPredictReset(state.predictReset);   // household-wide predictions reset propagated via the synced epoch
       // converge: if our merged view holds Buy-again / restock history the server was missing, write it back once
       if((!moved("regulars") && baSig(mg.list, mg.tomb) !== baSig(d.buyAgain||[], d.baTomb||{})) || purchSig(state.purch||{}) !== purchSig(d.purch||{}) || (!split && itemsSig(mi.items, mi.tomb) !== itemsSig(d.items||[], d.itemTomb||{}))) save();
-      if(split){ startItems(); MOVED_PARTS.forEach(n => { if(moved(n)) startPart(n); }); maybeMigrateParts(d, snap); maybeClearFrozen(); } else maybeMigrate(d, snap); }
+      if(split){ startItems(); MOVED_PARTS.forEach(n => { if(moved(n)) startPart(n); }); maybeMigrateParts(d, snap); maybeClearFrozen(); } else maybeMigrate(d, snap);
+      stylesStart(); }   // v3.47: the styles as records, where the rules allow it
       if(snap.exists() && !snap.metadata.hasPendingWrites && !fromCache) feedRefreshSoon();   // v3.19: once per launch, after the list loaded from the server
     else if(snap.exists() && snap.metadata.hasPendingWrites){ /* keep local optimistic state */ }
     if(!syncing && !fromCache) dirtyIds.clear();   // v2.51: after the merge, which reads it
@@ -4551,10 +4528,6 @@ function renderInner(){
   if(!configured){ renderSetupNotice(); window.__mlRendered=true; return; }
   if(!me){ renderOnboarding(); window.__mlRendered=true; return; }
   try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); }catch(e){}   // v1.21 remember the page across restarts (item 5)
-  /* v1.66 item 2: a pending "Replace slot N?" belongs to the Settings page and nothing else. Clearing
-     it here rather than at each exit covers every way out — the nav, the back button, the scrim tap,
-     switching user — because they all end in a render with optOpen false. */
-  if(!optOpen) appSaveAsk=null;
   if(optOpen){ renderSettingsPage(); wireSettingsPage(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(view==="plan"){ renderPlanTab(); wirePlanTab(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(!shopMode) shopMode=true;   // v1.15 Plan and Shop are one page now — the detail page is always the combined, shoppable list
@@ -5567,107 +5540,185 @@ function lookKeys(){ const o = appearanceSnapshot(), out = {}; let n = 0;
 function lookAllSeen(){ try{ return +localStorage.getItem("ml_lookall") || 0; }catch(e){ return 0; } }
 function lookAllSeenSet(at){ try{ localStorage.setItem("ml_lookall", String(at)); }catch(e){} }
 /* v3.42 (the household: "only allow the owner (me) to push a new look to every phone"): the owner is whoever first gave a look to
-   every phone (looks["*"].by), or, until someone has, the list's first member. A name, not an account: see docs/parked.md. */
-function lookOwner(){ const L = state.looks && state.looks["*"]; if(L && L.by) return String(L.by); return (state.members || [])[0] || null; }
-function lookAllMine(){ const o = lookOwner(); return !!me && (!o || o === me); }
+   every phone (looks["*"].by), or, until someone has, the list's first member.
+   v3.47 (the household: "do the do later — who made a style"): where the list keeps its styles as records (styles/{id}), the owner
+   is an account: styles/_list.owner, claimed once by the phone of the person named above and checked by the database rules. */
+function myUid(){ try{ return (_auth && _auth.currentUser && _auth.currentUser.uid) || ""; }catch(e){ return ""; } }
+function styMeta(){ const r = _styRecs && _styRecs.get("_list"); return (r && typeof r === "object" && r.owner) ? r : null; }
+function lookOwner(){ const M = styMeta(); if(M) return String(M.ownerName || "") || null;
+  const L = state.looks && state.looks["*"]; if(L && L.by) return String(L.by); return (state.members || [])[0] || null; }
+function lookAllMine(){ const M = styMeta(); if(M) return !!myUid() && M.owner === myUid();
+  const o = (() => { const L = state.looks && state.looks["*"]; if(L && L.by) return String(L.by); return (state.members || [])[0] || null; })();
+  return !!me && (!o || o === me); }
 function lookAllCheck(){ if(addOpen || editing || typingNow() || optOpen) return;   // later: when nothing is in hand
-  styleAdoptSent();
+  slotsToStyles(); styleAdoptSent();
   /* v3.44 (the household: "I want to be able to define different styles and push them to all phones. And make a default style."):
      a phone that picked a style follows that style instead of the default.
      v3.46 (the household: "I still want each user's look to be kept for each user"): a phone whose look was changed by hand since
      it last put a style on (its signature, ml_mystyle.h, no longer matches) keeps that look — the default and its style's
-     changes are marked seen, never put on. Picking a style (Settings › Look, the ⋯ menu) follows again. */
+     changes are marked seen, never put on. Picking a style (Settings › Look, the ⋯ menu) follows again.
+     v3.47: a style kept only on this phone (an id "l:…") never changes from elsewhere. */
   const S = stylesGet(), m = myStyleGet();
   if(m.pend || !m.h){ m.pend = 0; m.h = lookSig(); myStyleSet(m); }   // just put a style on (this is the start after the reload), or the first start of v3.46
-  const own = lookSig() !== m.h;
-  if(m.id){ const s = S.list.find(x => x.id === m.id);
-    if(s && s.id !== S.def){ const L = state.looks && state.looks["*"]; if(L && +L.at > lookAllSeen()) lookAllSeenSet(+L.at);   // the default's changes are not for this phone
-      if(+s.at > m.at){ m.at = +s.at; myStyleSet(m); if(!own && !sameLook(s.keys)) styleWear(s.keys); }   // its style was changed
+  const own = lookSig() !== m.h, D = styleDefault();
+  if(m.id){ const s = styleFind(m.id);
+    if(s && s.id !== S.def){ if(D && +D.at > lookAllSeen()) lookAllSeenSet(+D.at);   // the default's changes are not for this phone
+      if(!s.local && +s.at > m.at){ m.at = +s.at; myStyleSet(m); if(!own && !sameLook(s.keys)) styleWear(s.keys); }   // its style was changed
       return; }
     m.id = ""; m.at = 0; myStyleSet(m);   // its style was deleted, or became the default: it follows the default again
-    { const D = state.looks && state.looks["*"]; if(!own && D && D.keys && typeof D.keys === "object" && !sameLook(D.keys)){ lookAllSeenSet(+D.at || Date.now()); styleWear(D.keys); return; } }   // and wears it now (the default's version was marked seen while it wore its own)
+    if(!own && D && !sameLook(D.keys)){ lookAllSeenSet(+D.at || Date.now()); styleWear(D.keys); return; }   // and wears it now (the default's version was marked seen while it wore its own)
   }
-  const L = state.looks && state.looks["*"]; if(!L || !L.keys || typeof L.keys !== "object") return;
-  if((+L.at || 0) <= lookAllSeen()) return;
-  lookAllSeenSet(+L.at);
-  if(own || sameLook(L.keys)) return;   // its own look is kept (v3.46); or it already looks like that
-  styleWear(L.keys); }
+  if(!D || (+D.at || 0) <= lookAllSeen()) return;
+  lookAllSeenSet(+D.at);
+  if(own || sameLook(D.keys)) return;   // its own look is kept (v3.46); or it already looks like that
+  styleWear(D.keys); }
 /* v3.46: what a look is, for "changed by hand": every look key but the few that are preferences rather than looks */
 const LOOK_NOT = /^(ml_sound|ml_smart|ml_siri|ml_useloc|ml_histgroup|ml_sorts)$/;
 function lookSig(){ const o = lookKeys(), ks = Object.keys(o).filter(k => !LOOK_NOT.test(k)).sort(); let h = 5381; const str = JSON.stringify(ks.map(k => [k, o[k]]));
   for(let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h >>> 0); }
 function lookOwn(){ const m = myStyleGet(); return !!m.h && !m.pend && lookSig() !== m.h; }   // v3.46: this phone wears its own look
 function styleWear(keys){ const m = myStyleGet(); m.pend = 1; myStyleSet(m); applyStoredAppearance(keys); }   // reloads; the signature is taken at the next start
+/* v3.47: put a look on as this phone's own (a starting point): no style followed, and the fingerprint never matches */
+function lookWearOwn(keys){ myStyleSet({ id:"", at:0, h:"own", pend:0 }); applyStoredAppearance(keys); }
 /* v3.46 (the household: "rethink how to store looks vs styles — remove looks and call it styles"): v2.26's "Send this look to my
    other phones" (state.looks[name]) is gone — a style does it. A look someone sent before becomes their style, named after them,
    once (if the list has room), and the sent copy is taken out. */
 function styleAdoptSent(){ if(!me || !state.looks) return; const L = state.looks[me]; if(!L || typeof L !== "object") return;
+  if(_styMode === "wait") return;   // v3.47: not before the list's styles have been read
   const S = stylesGet(), keys = (L.keys && typeof L.keys === "object") ? L.keys : null;
-  const same = keys && S.list.some(s => JSON.stringify(Object.entries(s.keys).sort()) === JSON.stringify(Object.entries(keys).sort()));
+  const same = keys && S.list.some(s => keysEq(s.keys, keys));
   if(keys && !same){ if(S.list.length >= STYLE_MAX) return;   // no room: kept as it is until there is
     let name = String(me).slice(0, 24), n = 2; while(S.list.some(s => s.name.toLowerCase() === name.toLowerCase())) name = String(me).slice(0, 20) + " " + (n++);
-    S.list.push({ id:uid(), name, keys, at:+L.at || Date.now(), by:me }); }
-  const looks = Object.assign({}, state.looks); delete looks[me]; state.looks = looks;
-  if(keys && !same){ if(!stylesWrite(S)) return; } save(); }
+    if(!styleWrite({ id:uid(), name, keys, at:+L.at || Date.now(), by:me })) return; }
+  const looks = Object.assign({}, state.looks); delete looks[me]; state.looks = looks; save(); }
+function keysEq(a, b){ return JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort()); }
 /* v3.44 (the household: "I want to be able to define different styles and push them to all phones. And make a default style."):
    the list's styles live in state.looks["#styles"] = { at, by, def, list:[{ id, name, keys, at, by }] }; this phone's pick in ml_mystyle.
    v3.46: anyone saves styles (by: who made it); the one who made a style, or the owner, changes or deletes it; only the owner
-   picks the default. The field keeps its name, "looks", in the database: phones on older versions read it. */
+   picks the default.
+   v3.47 (the household: "do the do later"): where the database allows it (the rules the owner publishes), each style is its own
+   record, lists/{code}/styles/{id} = { id, name, keys, at, by, uid } (a removal: { …, gone }), made by an account (uid) — only
+   that account or the owner's can change it, and two people saving at once no longer overwrite each other; styles/_list =
+   { owner (an account), ownerName, def, at }, changed by the owner only. Until the rules are published the styles stay in the
+   list record as in v3.46 (_styMode "doc"). looks["*"] is still written for phones on v3.41–v3.46. */
 const STYLE_MAX = 16;
-function stylesGet(){ const S = state.looks && state.looks["#styles"]; const list = (S && Array.isArray(S.list)) ? S.list.filter(s => s && s.id && s.name && s.keys && typeof s.keys === "object") : [];
-  return { def: (S && list.some(s => s.id === S.def)) ? S.def : "", list }; }
+var _styRecs = null, _styOff = null, _styFor = "", _styMode = "doc", _stySrv = false, _styNo = "", _stySig = "";   // var: boot-order rule. _styMode: "doc" | "wait" (listening, no answer yet) | "recs"
+function stylesStop(){ if(_styOff){ try{ _styOff(); }catch(e){} } _styOff = null; _styFor = ""; _styRecs = null; _styMode = "doc"; _stySrv = false; _stySig = ""; }
+function stylesStart(){ if(!canSplit() || !listCode || !configured || _styNo === listCode) return; if(_styOff && _styFor === listCode) return;   // _styNo: refused for this list (rules not published) — not asked again on every list change this session
+  stylesStop(); const code = listCode, c = col("lists", code, "styles"); if(!c) return;
+  _styFor = code; _styMode = "wait";
+  _styOff = listenAll(c, snap => { if(listCode !== code) return;
+    const m = new Map(); snap.docs.forEach(d => { const x = d.data(); if(x && typeof x === "object") m.set(d.id, x); });
+    const sig = JSON.stringify([...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1)), was = _styMode === "recs" && _stySig === sig;
+    _styRecs = m; _styMode = "recs"; _stySig = sig; if(!snap.metadata.fromCache && !_stySrv && myUid()){ _stySrv = true; stylesMigrate(code); }
+    if(was) return;   // a snapshot that changes nothing (metadata, an echo) redraws nothing
+    if(typingNow()) softRender(); else renderKeepingAdd(); },   // never under a field being typed in (lesson 95)
+    err => { if(listCode !== code) return; console.warn("[styles] records refused — kept in the list record", err && (err.code || err.message)); _styOff = null; _styRecs = null; _styMode = "doc"; _styNo = code; renderKeepingAdd(); }, { includeMetadataChanges:true }); }
+/* v3.47: the first time the records are readable, the list record's styles (v3.44–v3.46) become records — each made by the
+   account of the phone that saved it when that is this phone, else by nobody (then the owner alone changes it) — and the phone of
+   the person who was the owner claims styles/_list, with the default as it was. */
+function stylesMigrate(code){ const u = myUid(); if(!u || listCode !== code) return;
+  const has = [..._styRecs.keys()].some(k => k !== "_list"), D = state.looks && state.looks["#styles"], L = state.looks && state.looks["*"];
+  const legacy = (D && Array.isArray(D.list)) ? D.list.filter(s => s && s.id && s.name && s.keys && typeof s.keys === "object") : [];
+  if(!has) legacy.slice(0, STYLE_MAX).forEach(s => styleRecPut({ id:String(s.id), name:String(s.name).slice(0, 40), keys:s.keys, at:+s.at || Date.now(), by:String(s.by || (L && L.by) || ""), uid:(s.by && s.by === me) ? u : "" }, true));
+  if(!styMeta() && lookAllMine()) styleRecPut({ id:"_list", owner:u, ownerName:String(me || "").slice(0, 60), def:(D && legacy.some(s => s.id === D.def)) ? String(D.def) : "", at:+(L && L.at) || Date.now() }, true); }
+/* quiet: the move (another phone may have moved that style first) */
+function styleRecPut(r, quiet){ const rec = Object.assign({}, r); if(_styRecs) _styRecs.set(rec.id, rec);   // shown at once; the listener brings the server's word
+  const code = listCode; put(ref("lists", code, "styles", rec.id), rec).catch(e => { console.warn("[styles] not saved", e && (e.code || e.message));
+    if(listCode === code && !quiet) showToast(/permission/i.test(String(e && (e.code || e.message))) ? t("Not saved: only the one who made that style, or the list's owner, can change it") : t("The style was not saved — try again")); }); }
+function stylesGet(){ const loc = localStyles();
+  if(_styMode === "recs" && _styRecs){ const M = styMeta();
+    const list = [..._styRecs.values()].filter(s => s && s.id && s.id !== "_list" && !s.gone && s.name && s.keys && typeof s.keys === "object").sort((a, b) => (+a.at || 0) - (+b.at || 0)).slice(0, STYLE_MAX);
+    return { def: (M && list.some(s => s.id === M.def)) ? M.def : "", list, local:loc }; }
+  const S = state.looks && state.looks["#styles"]; const list = (S && Array.isArray(S.list)) ? S.list.filter(s => s && s.id && s.name && s.keys && typeof s.keys === "object") : [];
+  return { def: (S && list.some(s => s.id === S.def)) ? S.def : "", list, local:loc }; }
+function styleFind(id){ const S = stylesGet(); return S.list.find(s => s.id === id) || S.local.find(s => s.id === id) || null; }
+/* the default: its look and its version (when it, or the choice of it, last changed) */
+function styleDefault(){ if(_styMode === "recs"){ const S = stylesGet(), M = styMeta(), s = S.def ? S.list.find(x => x.id === S.def) : null;
+    return s ? { keys:s.keys, at:Math.max(+s.at || 0, +(M && M.at) || 0) } : null; }
+  if(_styMode === "wait") return null;   // not before the list's styles have been read
+  const L = state.looks && state.looks["*"]; return (L && L.keys && typeof L.keys === "object") ? { keys:L.keys, at:+L.at || 0 } : null; }
+/* v3.47 (the household: "Saved on this phone overlaps with your own style"): the appearance slots became styles kept only on
+   this phone (ml_mystyles: [{ id:"l:…", name, keys, at }]) — saved, used, changed and deleted like the list's, never sent */
+const LOCAL_MAX = 9;
+function localStyles(){ try{ const a = JSON.parse(localStorage.getItem("ml_mystyles") || "[]"); return Array.isArray(a) ? a.filter(s => s && /^l:/.test(String(s.id)) && s.name && s.keys && typeof s.keys === "object").map(s => Object.assign({}, s, { local:true })) : []; }catch(e){ return []; } }
+function localStylesSet(a){ try{ localStorage.setItem("ml_mystyles", JSON.stringify(a.slice(0, LOCAL_MAX).map(s => ({ id:s.id, name:s.name, keys:s.keys, at:+s.at || 0 })))); return true; }catch(e){ showToast("Too big to keep on this phone — delete a style first"); return false; } }
+/* once per phone: each look saved in a slot (not a curated look, not a copy of another) becomes a style on this phone, named after its slot */
+function slotsToStyles(){ try{ if(localStorage.getItem("ml_appmig347") === "1") return; localStorage.setItem("ml_appmig347", "1"); localStorage.removeItem("ml_appstart"); }catch(e){ return; }
+  let a = null; try{ a = JSON.parse(localStorage.getItem("ml_appslots") || "null"); }catch(e){} if(!Array.isArray(a)) return;
+  const out = localStyles(), seen = out.map(s => s.keys).concat(stylesGet().list.map(s => s.keys));
+  a.slice(0, 9).forEach((s, i) => { if(!s || typeof s !== "object" || s.__preset || out.length >= LOCAL_MAX) return;
+    const keys = {}; Object.keys(s).forEach(k => { if(k.indexOf("ml_") === 0 && !APP_EXCLUDE.test(k) && typeof s[k] === "string") keys[k] = s[k]; });
+    if(!Object.keys(keys).length || seen.some(k => keysEq(k, keys))) return;
+    seen.push(keys); out.push({ id:"l:" + uid(), name:tf("Slot {n}", { n:i + 1 }), keys, at:Date.now() }); });
+  if(out.length) localStylesSet(out); }
 function myStyleGet(){ try{ const o = JSON.parse(localStorage.getItem("ml_mystyle") || "null"); return (o && typeof o === "object") ? { id:String(o.id || ""), at:+o.at || 0, h:String(o.h || ""), pend:o.pend ? 1 : 0 } : { id:"", at:0, h:"", pend:0 }; }catch(e){ return { id:"", at:0, h:"", pend:0 }; } }
 function myStyleSet(o){ try{ localStorage.setItem("ml_mystyle", JSON.stringify({ id:o.id || "", at:+o.at || 0, h:o.h || "", pend:o.pend ? 1 : 0 })); }catch(e){} }
 function myStyleFollow(id, at){ myStyleSet({ id:id || "", at:+at || 0, h:lookSig(), pend:0 }); }   // this phone wears that style now, as it is
 function sameLook(keys){ const cur = lookKeys(), a = Object.keys(keys || {}), b = Object.keys(cur); return a.length === b.length && a.every(k => cur[k] === keys[k]); }
 function styleBy(s){ return String((s && s.by) || lookOwner() || ""); }   // v3.46: styles from v3.44–v3.45 are the owner's
-function styleCanEdit(s){ return !!me && (lookAllMine() || styleBy(s) === me); }
+function styleCanEdit(s){ if(!s) return false; if(s.local) return true; if(!me) return false;
+  if(_styMode === "recs") return lookAllMine() || (!!s.uid && s.uid === myUid());   // v3.47: the account that made it, or the owner's
+  return lookAllMine() || styleBy(s) === me; }
+/* one style written where the list keeps them (a record, or the list record's list) — false when it could not be */
+function styleWrite(s){ if(s.local){ const a = localStyles().filter(x => x.id !== s.id); if(!s.gone) a.push(s); return localStylesSet(a); }
+  if(_styMode === "recs"){ const old = _styRecs.get(s.id), rec = { id:s.id, name:String(s.name).slice(0, 40), keys:s.keys, at:+s.at || Date.now(), by:String(s.by || me || "").slice(0, 60), uid:old ? String(old.uid || "") : myUid() };
+    if(s.gone) rec.gone = Date.now(); styleRecPut(rec); return true; }
+  const S = stylesGet(), list = S.list.filter(x => x.id !== s.id); if(!s.gone) list.push({ id:s.id, name:s.name, keys:s.keys, at:s.at, by:s.by || me });
+  const keep = S.list.map(x => x.id).filter(id => list.some(x => x.id === id)).concat(list.filter(x => !S.list.some(y => y.id === x.id)).map(x => x.id));   // the order kept
+  return stylesWrite({ def:(s.gone && S.def === s.id) ? "" : S.def, list:keep.map(id => list.find(x => x.id === id)) }); }
 function stylesWrite(S){ const list = S.list.slice(0, STYLE_MAX); if(JSON.stringify(list).length > 120000){ showToast("Too many styles to keep — delete one first"); return false; }
   state.looks = Object.assign({}, state.looks, { "#styles":{ at:Date.now(), by:me, def:S.def || "", list } }); return true; }
-function styleSaveMine(){ if(!me) return; const S = stylesGet();
-  const name = String(prompt(t("Name this style:"), "") || "").trim().slice(0, 24); if(!name) return;
-  const at = Date.now(), ex = S.list.find(s => s.name.toLowerCase() === name.toLowerCase());
+function styleSaveMine(onPhone){ if(!me && !onPhone) return; const S = stylesGet(), pool = onPhone ? S.local : S.list;
+  const name = String(prompt(t(onPhone ? "Name this style (kept on this phone only):" : "Name this style:"), "") || "").trim().slice(0, 24); if(!name) return;
+  const at = Date.now(), ex = pool.find(s => s.name.toLowerCase() === name.toLowerCase());
   if(ex && !styleCanEdit(ex)){ showToast(tf("“{x}” is {p}'s style — pick another name", { x:ex.name, p:styleBy(ex) })); return; }
-  let id;
-  if(ex){ if(!confirm(tf("Replace the style “{x}” with your look now?", { x:ex.name }))) return; ex.keys = lookKeys(); ex.at = at; id = ex.id; }
-  else { if(S.list.length >= STYLE_MAX){ showToast(tf("Up to {n} styles — delete one first", { n:STYLE_MAX })); return; } id = uid(); S.list.push({ id, name, keys:lookKeys(), at, by:me }); }
-  if(!stylesWrite(S)) return;
-  if(ex && S.def === ex.id) lookDefaultPush(ex);   // the default changed: every phone that follows it takes it again
-  myStyleFollow(S.def === id ? "" : id, at);   // this phone now follows the style it just saved
-  save(); render(); showToast(tf("Saved the style “{x}”", { x:name })); }
-function lookDefaultPush(s){ const at = Date.now(); state.looks = Object.assign({}, state.looks, { "*":{ at, keys:s.keys, by:me } }); lookAllSeenSet(at); }   // "*" is what every phone (and v3.41–v3.43 apps) takes
+  if(ex && !confirm(tf("Replace the style “{x}” with your look now?", { x:ex.name }))) return;
+  const max = onPhone ? LOCAL_MAX : STYLE_MAX; if(!ex && pool.length >= max){ showToast(tf("Up to {n} styles — delete one first", { n:max })); return; }
+  const s = ex ? Object.assign({}, ex, { keys:lookKeys(), at }) : { id:(onPhone ? "l:" : "") + uid(), name, keys:lookKeys(), at, by:me, local:!!onPhone };
+  if(!styleWrite(s)) return;
+  if(!s.local && S.def === s.id) lookDefaultPush(s);   // the default changed: every phone that follows it takes it again
+  myStyleFollow(S.def === s.id ? "" : s.id, at);   // this phone now follows the style it just saved
+  save(); render(); showToast(tf(onPhone ? "Saved “{x}” on this phone" : "Saved the style “{x}”", { x:name })); }
+function lookDefaultPush(s){ const at = Date.now(); state.looks = Object.assign({}, state.looks, { "*":{ at, keys:s.keys, by:lookOwner() || me } }); lookAllSeenSet(at); }   // "*" is what phones on v3.41–v3.46 (and the list record's styles) take
 function styleMakeDefault(id){ if(!lookAllMine()) return; const S = stylesGet(), s = S.list.find(x => x.id === id); if(!s) return;
   if(!confirm(tf("Every phone on this list that has not picked another style or made its own takes “{x}”. Make it the default?", { x:s.name }))) return;
-  S.def = id; if(!stylesWrite(S)) return; lookDefaultPush(s); save();
+  if(_styMode === "recs"){ const M = styMeta(); styleRecPut({ id:"_list", owner:(M && M.owner) || myUid(), ownerName:String((M && M.ownerName) || me || "").slice(0, 60), def:id, at:Date.now() }); }
+  else { S.def = id; if(!stylesWrite(S)) return; }
+  lookDefaultPush(s); save();
   showToast(tf("“{x}” is the default style", { x:s.name }));
   if(!sameLook(s.keys)){ myStyleSet({ id:"", at:0, h:"", pend:1 }); applyStoredAppearance(s.keys); } else { myStyleFollow("", 0); render(); } }
-function styleUpdate(id){ const S = stylesGet(), s = S.list.find(x => x.id === id); if(!s || !styleCanEdit(s)) return;
+function styleUpdate(id){ const S = stylesGet(), s = styleFind(id); if(!s || !styleCanEdit(s)) return;
   if(!confirm(tf("Replace the style “{x}” with your look now?", { x:s.name }))) return;
-  s.keys = lookKeys(); s.at = Date.now(); if(!stylesWrite(S)) return; if(S.def === id) lookDefaultPush(s);
-  myStyleFollow(S.def === id ? "" : id, s.at);
+  const n = Object.assign({}, s, { keys:lookKeys(), at:Date.now() }); if(!styleWrite(n)) return; if(!n.local && S.def === id) lookDefaultPush(n);
+  myStyleFollow(S.def === id ? "" : id, n.at);
   save(); render(); showToast(tf("Saved the style “{x}”", { x:s.name })); }
-function styleDelete(id){ const S = stylesGet(), s = S.list.find(x => x.id === id); if(!s || !styleCanEdit(s)) return;
-  if(!confirm(tf("Delete the style “{x}”? Phones using it go back to the default.", { x:s.name }))) return;
-  S.list = S.list.filter(x => x.id !== id); if(S.def === id) S.def = ""; if(!stylesWrite(S)) return; save(); render(); }
-function styleUse(id){ const S = stylesGet(), L = state.looks && state.looks["*"];
-  if(L && +L.at > lookAllSeen()) lookAllSeenSet(+L.at);   // what the default is now has been seen here
-  const s = id ? S.list.find(x => x.id === id) : null;
+function styleDelete(id){ const s = styleFind(id); if(!s || !styleCanEdit(s)) return;
+  if(!confirm(tf(s.local ? "Delete the style “{x}” from this phone?" : "Delete the style “{x}”? Phones using it go back to the default.", { x:s.name }))) return;
+  if(!styleWrite(Object.assign({}, s, { gone:true }))) return;
+  if(!s.local && _styMode === "recs" && stylesGet().def === id){ const M = styMeta(); if(M && lookAllMine()) styleRecPut(Object.assign({}, M, { def:"", at:Date.now() })); }
+  save(); render(); }
+function styleUse(id){ const S = stylesGet(), D = styleDefault();
+  if(D && +D.at > lookAllSeen()) lookAllSeenSet(+D.at);   // what the default is now has been seen here
+  const s = id ? styleFind(id) : null;
   if(id && s && id !== S.def){ if(!sameLook(s.keys)){ myStyleSet({ id, at:+s.at, h:"", pend:1 }); applyStoredAppearance(s.keys); } else { myStyleFollow(id, +s.at); render(); } return; }
-  const keys = (S.def && S.list.find(x => x.id === S.def) || {}).keys || (L && L.keys);
+  const keys = D && D.keys;
   if(keys && !sameLook(keys)){ myStyleSet({ id:"", at:0, h:"", pend:1 }); applyStoredAppearance(keys); } else { myStyleFollow("", 0); render(); } }
 /* v3.46: the style chips — every style on the list (★ the default), the one this phone follows lit; "Your own" lit instead when
    the look here was changed by hand; and, with save, a "+ Save mine" chip. cls: the chip class (storechip in Settings, colbtn in
-   the ⋯ menu). */
-function styleChipsHTML(save, cls){ const S = stylesGet(), c = cls || "storechip"; if(!S.list.length && !save) return "";
-  const mine = myStyleGet(), own = lookOwn(), cur = own ? "" : ((mine.id && S.list.some(s => s.id === mine.id)) ? mine.id : S.def);
-  return `<div class="stylechips" role="group" aria-label="${t("Styles")}">${S.list.map(s => `<button class="${c} ${s.id === cur ? "on" : ""}" data-style-use="${esc(s.id)}" aria-pressed="${s.id === cur}">${s.id === S.def ? "★ " : ""}${esc(s.name)}</button>`).join("")}${own ? `<span class="${c} on styleown" aria-current="true">${t("Your own")}</span>` : ""}${save && me ? `<button class="${c} styleadd" data-style-save="1">${t("＋ Save mine")}</button>` : ""}</div>`; }
+   the ⋯ menu). v3.47: the styles kept on this phone follow the list's, marked (stylelocal). */
+function styleChipsHTML(save, cls){ const S = stylesGet(), c = cls || "storechip", all = S.list.concat(S.local); if(!all.length && !save) return "";
+  const mine = myStyleGet(), own = lookOwn(), cur = own ? "" : ((mine.id && all.some(s => s.id === mine.id)) ? mine.id : S.def);
+  return `<div class="stylechips" role="group" aria-label="${t("Styles")}">${all.map(s => `<button class="${c} ${s.local ? "stylelocal" : ""} ${s.id === cur ? "on" : ""}" data-style-use="${esc(s.id)}" aria-pressed="${s.id === cur}"${s.local ? ` aria-label="${esc(tf("{x}, on this phone only", { x:s.name }))}"` : ""}>${s.id === S.def ? "★ " : ""}${esc(s.name)}</button>`).join("")}${own ? `<span class="${c} on styleown" aria-current="true">${t("Your own")}</span>` : ""}${save && me ? `<button class="${c} styleadd" data-style-save="1">${t("＋ Save mine")}</button>` : ""}</div>`; }
 function wireLook(){
   app.querySelectorAll("[data-style-use]").forEach(b => b.onclick = () => styleUse(b.dataset.styleUse));   // v3.44
   app.querySelectorAll("[data-style-def]").forEach(b => b.onclick = () => styleMakeDefault(b.dataset.styleDef));
   app.querySelectorAll("[data-style-upd]").forEach(b => b.onclick = () => styleUpdate(b.dataset.styleUpd));
   app.querySelectorAll("[data-style-del]").forEach(b => b.onclick = () => styleDelete(b.dataset.styleDel));
-  const ss = app.querySelector("#styleSave"); if(ss) ss.onclick = styleSaveMine;
-  app.querySelectorAll("[data-style-save]").forEach(b => b.onclick = styleSaveMine);   // v3.46
+  const ss = app.querySelector("#styleSave"); if(ss) ss.onclick = () => styleSaveMine(false);
+  app.querySelectorAll("[data-style-save]").forEach(b => b.onclick = () => styleSaveMine(false));   // v3.46
+  const sl = app.querySelector("#styleSaveLocal"); if(sl) sl.onclick = () => styleSaveMine(true);   // v3.47: kept on this phone only
+  app.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { const p = APP_PRESETS[+b.dataset.preset]; if(p) lookWearOwn(p.keys); });   // v3.47: a starting point, worn as this phone's own
   const pu = app.querySelector("#prefsUse"); if(pu) pu.onclick = () => { const P = _prefsOffer; if(!P) return; prefsSeenSet(P.at); _prefsOffer = null; prefsApply(P.keys); };   // v2.71, reloads
   const pn = app.querySelector("#prefsNo"); if(pn) pn.onclick = () => { const P = _prefsOffer; prefsSeenSet((P && P.at) || Date.now()); _prefsOffer = null; render(); };
 }
@@ -6806,10 +6857,8 @@ function histPeriod(ts){
   return { k:d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),
     label:d.toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"}) };
 }
-/* v1.62 item 4: five looks that between them cover the range — a soft default, a flat monochrome, a
-   dark one, a dense one for a long list, and a big-and-airy one. They live in the last five slots and
-   are overwritten the moment the user saves over them, so they are a starting point rather than
-   furniture. Keys only: each is exactly what "Save to" would have captured. */
+/* v3.47: the five curated looks are "Starting points" on the Advanced look page: tapping one wears it as this phone's own look,
+   to change as you like. Keys only. */
 const APP_PRESETS = [
   { name:"Market", keys:{ ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v141:"1", ml_accent:"orange",
       ml_tilerad:"12", ml_gapx:"8", ml_gapy:"8", ml_caton:"1", ml_catemoji:"1", ml_itememoji:"1" } },
@@ -6826,8 +6875,6 @@ const APP_PRESETS = [
       ml_largecols:"1", ml_displays:JSON.stringify({cat:"large",flat:"large"}),
       ml_densities:JSON.stringify({cat:1.1,flat:1.1}), ml_caton:"1", ml_catemoji:"1", ml_itememoji:"1" } }
 ];
-/* v1.62 item 4: nine slots, and the last five ship filled with curated looks (see APP_PRESETS). */
-const APP_SLOTS = 9;
 /* v1.62 item 4: "record all settings" — an explicit include list kept missing whatever was added
    last, which is exactly what the user hit. The definition is inverted: a slot captures every ml_*
    key EXCEPT the ones that are data, identity or per-session state. Anything new is therefore
@@ -6842,57 +6889,11 @@ const APP_SLOTS = 9;
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_jk_|ml_srvbak_)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_jk_|ml_srvbak_)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
   return o; }
-function appSlots(){ let a=null;
-  try{ a=JSON.parse(localStorage.getItem("ml_appslots")||"null"); }catch(e){}
-  if(!Array.isArray(a)){
-    a=[];
-    try{ const old=JSON.parse(localStorage.getItem("ml_appdef")||"null"); if(old&&typeof old==="object") a[0]=old; }catch(e){}
-  }
-  const out=[]; for(let i=0;i<APP_SLOTS;i++) out[i]=a[i]||null;
-  /* the five curated looks fill any of the last five slots the user has not written to themselves */
-  APP_PRESETS.forEach((p,n)=>{ const idx=APP_SLOTS-APP_PRESETS.length+n; if(!out[idx]) out[idx]={ __preset:p.name, ...p.keys }; });
-  return out; }
-function appSel(){ return localStorage.getItem("ml_appsel"); }
-function appStart(){ const v=localStorage.getItem("ml_appstart"); return v===null ? null : v; }
-function setAppStart(v){ try{ if(v==="" || v===null) localStorage.removeItem("ml_appstart");
-    else { materialiseAppSlots(); localStorage.setItem("ml_appstart", String(v)); } }catch(e){}
-  showToast(v===""||v===null ? "Opens where you left off" : "Opens in slot "+(+v+1)); render(); }
-/* v1.63 item 3: "record all the current use, slots 1 to 9". Until now the five curated looks were
-   COMPUTED at read time and only existed in storage once you saved over them, and an untouched user
-   slot was a null. Both are written out as real records here, so all nine are things that exist and
-   can be swapped, started from, or overwritten. A slot with nothing in it records the look that is
-   in use right now rather than staying empty — recording all nine means all nine. */
-function materialiseAppSlots(){
-  const cur=appearanceSnapshot();
-  const out=appSlots().map(s=> s ? s : {...cur});
-  try{ localStorage.setItem("ml_appslots", JSON.stringify(out)); }catch(e){}
-  return out;
-}
-/* v1.63 item 3: a one-time move, run once per device. Slot 4 and slot 1 exchange contents and the new
-   slot 1 becomes the look the app starts in. Guarded by its own key (matched by the ml_app exclusion,
-   so restoring a look can never re-arm it). */
-function migrateAppSlots163(){
-  if(localStorage.getItem("ml_appmig163")==="1") return false;
-  try{ localStorage.setItem("ml_appmig163","1"); }catch(e){}
-  const a=materialiseAppSlots();
-  const t=a[0]; a[0]=a[3]; a[3]=t;
-  try{ localStorage.setItem("ml_appslots", JSON.stringify(a));
-       localStorage.setItem("ml_appstart","0"); localStorage.setItem("ml_appsel","0"); }catch(e){}
-  return true;
-}
-function saveAppSlot(i){ const a=materialiseAppSlots(); a[i]=appearanceSnapshot();
-  try{ localStorage.setItem("ml_appslots", JSON.stringify(a)); localStorage.setItem("ml_appsel", String(i)); }catch(e){}
-  try{ localStorage.removeItem("ml_appdef"); }catch(e){}
-  showToast(tf("Saved to slot {n}", { n:i+1 }));
-  render(); }
-function useAppSlot(i){ const a=appSlots(); if(!a[i]) return;
-  try{ localStorage.setItem("ml_appsel", String(i)); }catch(e){}
-  applyStoredAppearance(a[i]); }
 /* Restoring reloads rather than reassigning. Roughly twenty module-level `let`s are read once at boot
    from these keys (theme, wall, accent, fill, catOn, densities, displays …); writing the storage and
    hand-patching each global is the kind of list that silently falls out of step the next time a
@@ -6907,12 +6908,12 @@ function applyStoredAppearance(o){
   if(o) Object.keys(o).forEach(k=>{ if(k!=="__preset" && !APP_EXCLUDE.test(k)){ try{ localStorage.setItem(k, o[k]); }catch(e){} } });
   try{ location.reload(); }catch(e){ render(); }
 }
-/* v1.57 item 2: a factory reset resets the LOOK and nothing else — `ml_appslots` is deliberately
-   excluded from the sweep, so the saved looks survive it. */
+/* v1.57 item 2: a factory reset resets the LOOK and nothing else. Since v3.47 there are no slots; the styles kept on this
+   phone (ml_mystyles) survive it, since APP_EXCLUDE excludes them. */
 function factoryAppearance(){ try{ localStorage.removeItem("ml_appsel"); }catch(e){} applyStoredAppearance(null); }
 /* the Advanced look page (v3.26): its sections' markup and its handlers lives in js/lookpage.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const LOOKPAGE_APP = { get APP_SLOTS(){ return APP_SLOTS; }, get TRANS_DIRS(){ return TRANS_DIRS; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get appSaveAsk(){ return appSaveAsk; }, set appSaveAsk(v){ appSaveAsk = v; }, get appSel(){ return appSel; }, get appSlots(){ return appSlots; }, get appStart(){ return appStart; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get factoryAppearance(){ return factoryAppearance; }, get iconStyle(){ return iconStyle; }, get lookAllMine(){ return lookAllMine; }, get lookOwner(){ return lookOwner; }, get stylesGet(){ return stylesGet; }, get styleChipsHTML(){ return styleChipsHTML; }, get styleBy(){ return styleBy; }, get styleCanEdit(){ return styleCanEdit; }, get me(){ return me; }, get render(){ return render; }, get saveAppSlot(){ return saveAppSlot; }, get setAppStart(){ return setAppStart; }, get setTransDir(){ return setTransDir; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transDir(){ return transDir; }, get transSpd(){ return transSpd; }, get useAppSlot(){ return useAppSlot; } };
+const LOOKPAGE_APP = { get APP_PRESETS(){ return APP_PRESETS; }, get TRANS_DIRS(){ return TRANS_DIRS; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get factoryAppearance(){ return factoryAppearance; }, get iconStyle(){ return iconStyle; }, get lookAllMine(){ return lookAllMine; }, get lookOwner(){ return lookOwner; }, get stylesGet(){ return stylesGet; }, get styleChipsHTML(){ return styleChipsHTML; }, get styleBy(){ return styleBy; }, get styleCanEdit(){ return styleCanEdit; }, get me(){ return me; }, get render(){ return render; }, get setTransDir(){ return setTransDir; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transDir(){ return transDir; }, get transSpd(){ return transSpd; } };
 lookpageBoot(LOOKPAGE_APP);
 function optionsBody(){
   const row=(label,control)=>`<div class="optrow"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
@@ -7805,10 +7806,6 @@ let _swipe=null, _drag=null;
 window.addEventListener("resize", syncZoomHeight);
 /* v2.10: the web font arriving changes every tile's height and the page's — measure again once it has */
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ try{ syncZoomHeight(); }catch(e){} });
-/* v1.63 item 3: the swap has to be in place before the first paint of THIS launch, and the appearance
-   globals were read on the way down — so the one launch it runs on applies the new slot 1 and reloads
-   into it. Every launch after that picks the start slot up at the top of the module, no reload. */
-if(migrateAppSlots163()){ applyStoredAppearance(appSlots()[0]); }
 render();
 cardPhotosLoad();   // v3.16: the card photos, from IndexedDB (and the inline ones moved there)
 _booted=true; if(_pendingFinish){ const n=_pendingFinish; _pendingFinish=null; autoFinishAt(n); }   // v2.10
