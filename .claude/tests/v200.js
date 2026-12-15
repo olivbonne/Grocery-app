@@ -82,7 +82,10 @@ const IDEAS = { source:"model", provider:"", results:[
     await mk();
     await tap('#setNav, #setNavP');
     const s = await sections();
-    const folded = s.filter(x=>x.folded).map(x=>x.name).sort();
+    /* SUPERSEDED by v3.49: the look page's sections no longer fold (an area is picked at its top), so "folded" is now "kept off
+       everyday Settings": the heavy sections are not on screen when Settings opens. Still protects the same six, by name. */
+    const offScreen = await page.evaluate(()=>[...document.querySelectorAll('.optsect')].filter(h=>h.getClientRects().length===0).map(h=>h.dataset.sect));
+    const folded = s.filter(x=>x.folded || offScreen.includes(x.name)).filter(x=>x.name!=='Styles').map(x=>x.name).sort();
     /* SUPERSEDED by v2.18: the five heavy sections are the "Customise the look" page's — the tiles' colours and shape
        are "Tile colours and shape" there, and everyday Tiles (display, grouping, icons) starts open. Still protects:
        the heavy sections start folded, by name. */
