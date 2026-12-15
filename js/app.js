@@ -4479,6 +4479,15 @@ function regHoldStart(sel, alt){ const el = document.querySelector(sel); if(!el)
 function regHoldFix(h){ if(!h || _regHold !== h || editing) return; let el = document.querySelector(h.sel), y = h.y;
   if(!el && h.alt){ el = document.querySelector(h.alt); y = h.ay; } if(!el) return;
   const d = el.getBoundingClientRect().top - y; if(Math.abs(d) > 0.5) window.scrollBy(0, d); }
+/* v3.45 (the household: "when pressing + on the same line as the category name, scroll so the category name is at the top of
+   the screen"): the category's name goes just under the top bar, so its box and suggestions sit above the keyboard — and it
+   is held there (the same hold) while the keyboard comes up and the suggestions redraw. A category near the end of a short
+   page goes as high as the page lets it. */
+function catAddTop(id){ const sel = `[data-add="${CSS.escape(id)}"]`, b = document.querySelector(sel), sec = b && b.closest("section.cat"); if(!sec) return;
+  const bar = document.querySelector(".topfix"), top = (bar ? bar.getBoundingClientRect().bottom : 0) + 4;
+  window.scrollBy(0, sec.getBoundingClientRect().top - top);
+  regHoldStart(sel); const h = _regHold; if(!h || h.sel !== sel) return; h.closed = true;   // closed: the visible area changing (the keyboard) puts it back too
+  const fix = () => regHoldFix(h); requestAnimationFrame(fix); setTimeout(fix, 300); setTimeout(fix, 700); }
 function regHoldApply(){ const h = _regHold; if(!h) return;
   if(editing){ h.sheet = true; h.until = Date.now() + 2000; return; }   // under the sheet the page does not matter; it is put back when the sheet goes
   let closed = false; if(h.sheet){ h.sheet = false; h.closed = true; closed = true; h.until = Date.now() + 2000; }   // v3.42: the sheet has just closed
@@ -7429,7 +7438,7 @@ function wire(){
   app.querySelectorAll("[data-urgentc]").forEach(b=>b.onclick=()=>toggleCat("__urgent"));
 
   app.querySelectorAll("[data-add]").forEach(b=>{ const id=b.dataset.add;
-    b.onclick=()=>{ if(catEntry===id){ catEntry=null; } else { catEntry=id; draftCatText=""; } render(); const ci=app.querySelector("#catInput"); if(ci) ci.focus(); }; });
+    b.onclick=()=>{ const opening = catEntry!==id; if(catEntry===id){ catEntry=null; } else { catEntry=id; draftCatText=""; } render(); if(opening) catAddTop(id); const ci=app.querySelector("#catInput"); if(ci) ci.focus(); }; });
   const ci=app.querySelector("#catInput"), cab=app.querySelector("#catAddBtn"), cc=app.querySelector("#catClear");
   const toggleCC=()=>{ if(cc) cc.classList.toggle("show", !!(ci&&ci.value.trim())); };
   if(ci){ ci.value=draftCatText; ci.focus(); grow(ci); toggleCC();

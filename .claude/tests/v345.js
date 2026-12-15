@@ -8,6 +8,8 @@
    - the same when the item is deleted from Edit item (its neighbour holds the place);
    - a "+" tile sits at the end of the list, after the last item, in a row of its own, and opens the + sheet;
    - an empty list has no such tile (it has its own "+");
+   - the "+" beside a category name (the household: "scroll so the category name is on top of the screen") puts that
+     category just under the top bar, with its box open and focused;
    - no console error. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -74,6 +76,17 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     await pg.click('#listAdd'); await pg.waitForTimeout(900);
     ok('…and opens the + sheet', await pg.evaluate(() => !!document.getElementById('addSheet')), '');
     await ctx.close();
+    /* 5 — the "+" beside a category name puts that name at the top of the screen, and keeps it there */
+    const C = await phone(items);
+    const c5 = await C.pg.evaluate(async () => { const bs = [...document.querySelectorAll('section.cat [data-add]')].filter(b => !b.closest('.plansec'));
+      const b = bs[Math.min(3, bs.length - 1)]; const id = b.dataset.add; window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 200));
+      const before = Math.round(b.closest('section.cat').getBoundingClientRect().top);
+      b.click(); await new Promise(r => setTimeout(r, 900));
+      const sec = document.querySelector(`[data-add="${id}"]`).closest('section.cat'), bar = document.querySelector('.topfix').getBoundingClientRect().bottom;
+      return { id, before, top: Math.round(sec.getBoundingClientRect().top), bar: Math.round(bar), input: !!sec.querySelector('#catInput'), focused: document.activeElement && document.activeElement.id };
+    });
+    ok('the "+" beside a category name puts that category at the top of the screen, under the top bar, with its box open', c5.input && c5.focused === 'catInput' && c5.before > c5.bar + 100 && Math.abs(c5.top - (c5.bar + 4)) <= 3, JSON.stringify(c5));
+    await C.ctx.close();
     /* 4 — an empty list has its own "+" */
     const E = await phone([]);
     const e4 = await E.pg.evaluate(() => ({ list: !!document.getElementById('listAdd'), empty: !!document.getElementById('emptyAdd') }));
