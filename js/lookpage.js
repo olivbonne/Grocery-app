@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.45";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.46";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -12,20 +12,17 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${A.me ? `<div class="stylebox" id="styleBox">${/* v3.44: the list's styles (replaces v3.41's one look for every phone) */""}
       <div class="optlabel" style="margin:2px 2px 4px">${A.t("List styles")}</div>
       ${A.styleChipsHTML() || `<div class="hint" style="text-align:left;margin:0 2px 6px">${A.t("No styles yet.")}</div>`}
-      ${A.lookAllMine() ? `<button class="optaction" id="styleSave" style="margin:2px 0 6px">${A.t("Save my look as a style")}</button>
-        ${A.stylesGet().list.map(s => `<div class="stylerow"><span class="stylename">${s.id === A.stylesGet().def ? "★ " : ""}${A.esc(s.name)}</span>
-          ${s.id === A.stylesGet().def ? "" : `<button class="storechip" data-style-def="${A.esc(s.id)}">${A.t("Make default")}</button>`}
-          <button class="storechip" data-style-upd="${A.esc(s.id)}">${A.t("Update")}</button>
-          <button class="storechip" data-style-del="${A.esc(s.id)}">${A.t("Delete")}</button></div>`).join("")}`
-      : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${A.tf("Only {x} can add or change the list's styles.", { x:A.esc(A.lookOwner()) })}</div>`}
-      <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style uses it, and takes it again when it changes.")}</div>
+      <button class="optaction" id="styleSave" style="margin:2px 0 6px">${A.t("Save my look as a style")}</button>
+      ${A.stylesGet().list.map(s => { const isDef = s.id === A.stylesGet().def, ed = A.styleCanEdit(s);
+        const btns = `${A.lookAllMine() && !isDef ? `<button class="storechip" data-style-def="${A.esc(s.id)}">${A.t("Make default")}</button>` : ""}${ed ? `<button class="storechip" data-style-upd="${A.esc(s.id)}">${A.t("Update")}</button><button class="storechip" data-style-del="${A.esc(s.id)}">${A.t("Delete")}</button>` : ""}`;
+        return `<div class="stylerow"><span class="stylename">${isDef ? "★ " : ""}${A.esc(s.name)}<span class="styleby">${A.tf("by {x}", { x:A.esc(A.styleBy(s)) })}</span></span>${btns}</div>`; }).join("")}
+      ${A.lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${A.tf("Only {x} chooses the default style.", { x:A.esc(A.lookOwner()) })}</div>`}
+      <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Anyone can save a style; the one who made it can change or delete it.")}</div>
     </div>` : ""}
-    ${A.me ? `<button class="optaction" id="optLookSend" style="margin:2px 0 6px">${/* v2.26 */""}${A.t("Send this look to my other phones")}</button>
-    <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.tf("Open the list on your other phone as {me} and it offers this look, once. Only the look travels — not your list or settings.", { me:A.esc(A.me) })}</div>` : ""}
     ${/* v1.57 item 2: four slots. One saved look was not enough to compare two ideas — which is what
           anyone actually does with this. Applying is one tap; saving is a deliberate second row, so a
           mis-tap costs you a preview rather than the look you had. */""}
-    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${A.t("My appearance")}</span><div class="optwide">
+    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${A.t("Saved on this phone")}</span><div class="optwide">
       <div class="slotrow"><span class="slotcap">${A.t("Use")}</span><div class="slotgrid">${
         A.appSlots().map((s,i)=>`<button data-app-use="${i}" class="colbtn2 slotbtn ${s?'':'empty'} ${String(A.appSel())===String(i)?'on':''} ${String(A.appStart())===String(i)?'start':''}" ${s?'':'disabled'} title="${s&&s.__preset?A.esc(s.__preset):A.tf('Slot {n}', { n:i+1 })}">${s&&s.__preset?A.esc(s.__preset):(i+1)}</button>`).join("")}</div></div>
       <div class="slotrow"><span class="slotcap">${A.t("Save to")}</span><div class="slotgrid">${

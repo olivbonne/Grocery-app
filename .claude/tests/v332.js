@@ -54,7 +54,9 @@ const MSG = "Can you get baguette  , feta cheeese, our fav cheese on your way ba
       const lookRow = document.querySelector('[data-sm-look]').closest('.smtiles'), next = lookRow.nextElementSibling;
       const prev = lookRow.previousElementSibling; return { rows, look, nextIsGroup: !!(next && next.querySelector('[data-sm-caton]')), prevIsGroup: !!(prev && prev.querySelector('[data-sm-caton]')), groupInMore: !!document.querySelector('#smMoreBox [data-sm-caton]') }; });
     await pg.click('#smMore'); await pg.waitForTimeout(400);
-    const tilesRow = await pg.evaluate(() => [...document.querySelectorAll('.smtiles .smtlabel')].some(l => l.textContent === 'Tiles') || !!document.querySelector('[data-sm-cols]'));
+    /* SUPERSEDED by v3.46: the looks row itself is labelled "Tiles" now ("Style" is a saved whole look). Still protects: no
+       separate tiles-across row (data-sm-cols), and only one row says Tiles — the looks' own. */
+    const tilesRow = await pg.evaluate(() => [...document.querySelectorAll('.smtiles .smtlabel')].filter(l => l.textContent === 'Tiles' && !l.closest('.smlookrow')).length > 0 || !!document.querySelector('[data-sm-cols]'));
     ok('⋯ menu: Look offers List, Simple, Comfortable, Compact, Variable; Group by category is the row right after it, outside More',
       /* SUPERSEDED by v3.34: the short label Comfy, and Group by category is a switch right ABOVE Look (the pictures follow it). Still
          protected: the five looks in order, Group by category beside Look, outside More */

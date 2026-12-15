@@ -83,7 +83,10 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     ok('…and goes back to the default when its style is deleted', p5.lw !== 'bold' && p5.fill === 'full' && p5.mine === '', JSON.stringify(p5));
     await advanced(P.pg);
     const p6 = await P.pg.evaluate(() => ({ save: !!document.getElementById('styleSave'), def: !!document.querySelector('[data-style-def]'), who: ((document.getElementById('lookAllWho') || {}).textContent || '').trim() }));
-    ok('only the owner can add or change styles; others are told who can', !p6.save && !p6.def && /Only O can/.test(p6.who), JSON.stringify(p6));
+    /* SUPERSEDED by v3.46 (the household: anyone can make styles; only the owner picks the default): another member now has
+       "Save my look as a style", still no "Make default", and is told who chooses the default. Still protects: the default is
+       the owner's alone, and the page names the owner. v346.js covers who may change or delete a style. */
+    ok('others can save styles but not make one the default; they are told who chooses it', p6.save && !p6.def && /Only O chooses/.test(p6.who), JSON.stringify(p6));
     await P.ctx.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
