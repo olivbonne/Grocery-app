@@ -85,7 +85,11 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
     /* the Advanced look page still draws and works */
     ({ ctx, pg } = await open({}));
     await pg.click('#setNav'); await pg.waitForTimeout(600); await pg.click('#optLook'); await pg.waitForTimeout(600);
-    const secs = await pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.offsetParent !== null).map(e => e.dataset.sect));
+    /* SUPERSEDED by v3.49: one area at a time — the six sections are gathered across the five areas. Still protects: the page draws them all, and a control works. */
+    const secs = [];
+    for (const ar of ['page', 'bars', 'heads', 'tiles', 'sheets']) { await pg.click(`[data-lk-area="${ar}"]`); await pg.waitForTimeout(300);
+      secs.push(...await pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.offsetParent !== null).map(e => e.dataset.sect))); }
+    await pg.click('[data-lk-area="tiles"]'); await pg.waitForTimeout(300);
     ok('the Advanced look page shows its six sections', ['Layout & motion', 'Colour', 'Bars and overlays', 'Category headings', 'Tile colours and shape', 'Sheets'].every(s => secs.includes(s)), JSON.stringify(secs));
     await pg.evaluate(() => { const h = document.querySelector('.optsect[data-sect="Tile colours and shape"]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await pg.waitForTimeout(400);
     await pg.evaluate(() => { const b = document.querySelector('[data-opt-fill="empty"]'); b.scrollIntoView({ block: 'center' }); b.click(); }); await pg.waitForTimeout(500);

@@ -55,7 +55,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     await mk({ doc:D(), extra:LAY });
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
-    await page.locator('#optLook').click(); await page.waitForTimeout(600);
+    await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     await page.addStyleTag({ content:'* { overflow-anchor:none !important; }' });   // play iOS Safari: no scroll anchoring
     const vtop = (sel)=>page.evaluate(s=>Math.round(document.querySelector(s).getBoundingClientRect().top), sel);
     const tapStays = async(sel, n)=>{ await page.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}), sel); await page.waitForTimeout(250);

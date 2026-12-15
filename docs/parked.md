@@ -10,6 +10,11 @@ Kept here so they are not lost between sessions (the household: "add the previou
   work, and the native app above first for the App Store route.
 - **Styles once kept "on this phone only" became the list's styles** (v3.48) — everyone on the list now sees them. Fine for one
   household; for strangers, private styles would need a per-account collection (`users/{uid}/styles`) instead.
+- **Advanced look's rows are not yet worded the same in every area** (v3.49): the bars still say "Colour" where sheets and
+  headings say "Background". Renaming is cheap, but older suites find rows by label, so it waits for the next look batch.
+- **The page-change direction is automatic for everyone** (v3.49): an old Left/Right/Up/Down choice (`ml_transdir`) is ignored.
+- **One colour setting for every sheet** (v3.49): the other sheets' old colours stay stored, unused. Bringing back per-sheet
+  colours would read them again.
 - **The `.optrow-slots` rules in app.css** are still used by the Styles page's "Start from" row; the name is from the slots era.
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
   NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the

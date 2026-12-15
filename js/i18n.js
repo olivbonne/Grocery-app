@@ -8,6 +8,12 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.49 the Advanced look by area */
+  "Bars": "Barres",
+  "Headings": "Titres",
+  "Page change": "Changement de page",
+  "Every sheet": "Toutes les feuilles",
+  "Shape and layout": "Forme et disposition",
   /* v3.48 the settings reorganised; Manage styles; Advanced look as an extra */
   "Manage styles": "Gérer les styles",
   "Save your look as a style, choose the default, start from a ready look": "Garder votre apparence comme style, choisir le style par défaut, partir d'une apparence prête",
@@ -670,8 +676,6 @@ export const FR = {
   "The space around every page — Plan, Shop and Settings.": "L'espace autour de chaque page — Menus, Courses et Réglages.",
   "Set as my default": "Définir par défaut",
   "Reset to mine": "Revenir aux miens",
-  "Page slides in from": "La page arrive par",
-  "Page change speed": "Vitesse de changement de page",
   "Instant": "Instantané",
   "Fast": "Rapide",
   "Normal": "Normale",

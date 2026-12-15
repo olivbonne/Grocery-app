@@ -70,7 +70,9 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v2.18: the bars' controls live on the "Customise the look" page now, so opening Settings for
      this suite means Settings and then that page — unless Settings reopens on it (it remembers, in memory).
      Still protects everything below unchanged: the controls are the same, one tap further in. */
-  const settings = async()=>{ await tap('#setNav, #setNavL'); if(!(await page.locator('#lookBack').count())) await tap('#optLook'); };
+  const settings = async()=>{ await tap('#setNav, #setNavL'); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
+    /* SUPERSEDED by v3.49: the Advanced look page shows one area at a time — the bars are under Bars. Still protects the same checks. */
+    await page.evaluate(()=>{ const b=document.querySelector('[data-lk-area="bars"]'); if(b && !b.classList.contains('on')) b.click(); }); await page.waitForTimeout(400); };
   const shop = ()=>tap('#cartNav, #cartNavL');
   /* every stepper is driven by its real button, N times */
   const bump = async(key, n)=>{ const d=n<0?-1:1;
@@ -272,7 +274,9 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v2.18: the section folded here is Colour — this suite is on the look page, where everyday
      Tiles is not shown. Still protects: the sections fold. */
   ok('the sections still fold (v1.77)', await (async()=>{
-    await page.locator('.optsect[data-sect="Colour"]').click(); await page.waitForTimeout(400);
+    /* SUPERSEDED by v3.49: the look page does not fold — its area picker shows one area. Still protects: a section not
+       being worked on is out of the way (on Bars, Colour is not shown). */
+    await page.locator('[data-lk-area="bars"]').click(); await page.waitForTimeout(400);
     return page.evaluate(()=>{ const h=[...document.querySelectorAll('.optsect')].find(s=>s.dataset.sect==='Colour');
       return getComputedStyle(h.nextElementSibling).display==='none'; }); })(), '');
   await mk();

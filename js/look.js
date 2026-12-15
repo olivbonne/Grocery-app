@@ -510,7 +510,8 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
     if(T["--epillbg"] && !T["--epilltext"]) rs.setProperty("--epilltext", onAccent(T["--epillbg"]));   // v2.63 item D
     /* v2.69: every sheet's look, --lk-<sheet>-<prop>; written only when chosen. A chosen background with no chosen text
        gets the text that reads on it — for the sheet and for its pills. (Shape: the NUMOPT loop above.) */
-    SHEET_LOOKS.forEach(sh=>{ const L={}; SHEET_PROPS.forEach(p=>L[p]=lkHex(sh,p));
+    /* v3.49: one colour setting for every sheet — Edit item's (the household); the other sheets' old choices stay stored, unused */
+    SHEET_LOOKS.forEach(sh=>{ const L={}; SHEET_PROPS.forEach(p=>L[p]=lkHex("edit",p));
       if(L.pbg && !L.ptext) L.ptext=onAccent(L.pbg);
       if(L.bg && !L.text) L.text=onAccent(L.bg);
       SHEET_PROPS.forEach(p=>{ const v="--lk-"+sh+"-"+p; if(L[p]) rs.setProperty(v, L[p]); else rs.removeProperty(v); });
@@ -519,7 +520,9 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
       if(sh==="edit") Object.keys(LK_NUMALIAS).forEach(g=>{ const k=LK_NUMALIAS[g], o=NUMOPT[k], v="--lk-edit-"+g;
         if(o.off!==undefined && numVal(k)===o.off) rs.removeProperty(v); else rs.setProperty(v, numVal(k)+"px"); }); });
     /* v2.70: the attribute that switches a sheet's Transparency on — only when it is not 100 */
-    SHEET_LOOKS.forEach(sh=>{ const k="lk_"+sh+"_alpha"; document.documentElement.toggleAttribute("data-lka-"+sh, numVal(k)!==NUMOPT[k].off); });
+    /* v3.49: the Transparency is shared too — every sheet takes Edit item's */
+    SHEET_LOOKS.forEach(sh=>{ const k="lk_edit_alpha"; document.documentElement.toggleAttribute("data-lka-"+sh, numVal(k)!==NUMOPT[k].off); });
+    { const ea = rs.getPropertyValue("--lk-edit-alpha"); SHEET_LOOKS.forEach(sh=>{ if(sh==="edit") return; if(ea) rs.setProperty("--lk-"+sh+"-alpha", ea); else rs.removeProperty("--lk-"+sh+"-alpha"); }); }
     /* v2.74: each sheet's layout — written only when set, so an untouched install matches no new rule */
     SHEET_LOOKS.forEach(sh=>LK_LAYOUT.forEach(k=>{ const v=lkLay(sh,k), a="data-lk-"+sh+"-"+k;
       if(v) document.documentElement.setAttribute(a, v); else document.documentElement.removeAttribute(a); }));
