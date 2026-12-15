@@ -19,6 +19,7 @@ What they do:
 | Shared shelf prices (v2.47): `shared/{key}` (one per chain and item) is read by any signed-in phone, never listed; an email account (not the quiet anonymous one) writes only its own entry `by.<uid>` = a unit price (`p`, 0.05–1000) and a recent time in ms (`d`); never deleted | Households who opt in pool their Coles, Woolworths and ALDI prices. Only email accounts write, so one person cannot pose as many households. |
 | What a list holds (v2.49): a list document has only the fields the app writes (items, Buy again, stores, categories, plan, prices and the rest, plus `v`, the data's version, and since v2.51 `itemTomb`, the items removed in the last 30 days — at most 5,000), with lists where lists belong, at most 3,000 items and 3,000 Buy-again entries, 200 stores and a name of 200 characters | A phone, or anyone with a list's code, cannot fill the list with fields the app does not know or with something of the wrong kind that would break it on every phone. |
 | The AI features' daily count (v2.53): `quota/{uid}/days/{day}` is read only by that phone, and written by the server *as that phone* (its own sign-in) — only one counter at a time, only up by exactly one, never deleted | So nobody can use Smart add or receipts without limit, with no admin key on the server; a phone cannot lower its own count. |
+| The list's styles (v3.47): `lists/{code}/styles/{sid}`, one record per style, made in the name of the writer's own account (or nobody's); changed only by that account or the list's owner (`styles/_list.owner`), never deleted; `_list` (owner and default) changed only by its owner, or claimed when the owner has left the list | Who made a style is an account, not a name another phone could use, and two people saving at once do not overwrite each other. |
 | Nothing outside `lists/`, `access/`, `users/`, `shared/` and `quota/` | The app uses no other collection. |
 
 The app only ever reads or listens to `lists/{code}` and writes it whole with `setDoc` (a create, or an update).
@@ -31,6 +32,28 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
 list to a strong code, make a new list and use Settings › Restore from a backup file, or copy items across.
+
+## v3.47 — styles as records, made by an account
+
+The v3.47 rules add `lists/{code}/styles/{sid}`: each style the household saves (Settings › Look, the ⋯ menu's Style row) is
+its own record `{ id, name, keys, at, by, uid }`, never deleted (a removal adds `gone`). `uid` is the **account** of the phone
+that made it, so "who made this style" is no longer a name anyone can take; only that account, or the list's owner, can change
+or delete it, and two people saving styles at once no longer overwrite each other. The record `styles/_list` holds the list's
+owner (an account, `owner`) and the default style (`def`); only the owner changes it. If the owner leaves the list (removed
+from Lists & people), another member can claim it.
+
+**Publish them to BOTH projects (the live one first, then `market-list-preview-fcccf`) once v3.47 is on the phones.** Nothing
+breaks before that: until they are published, reading the styles records is refused and every phone keeps the styles in the
+list record exactly as v3.46 did. After publishing, the next time the owner's phone opens the list it moves the styles into
+records and claims `_list` (the default stays the same); the other phones follow on their own.
+
+Three Rules Playground tests before publishing (location `/lists/<a list you are on>/styles/…`, Authenticated as a member):
+1. **create** `/styles/abc` with `{ id:"abc", name:"Test", keys:{}, at:1, by:"Me", uid:<your UID> }` → **allowed**.
+2. **create** the same with `uid:"someone-else"` → **denied** (a phone cannot make a style in another account's name).
+3. **update** `/styles/_list` with `{ id:"_list", owner:<your UID>, ownerName:"Me", def:"", at:2 }` when `_list` already names
+   another member as owner → **denied**.
+
+To check, in the console look at Firestore › `lists` › `<code>` › `styles`: one record per style, and `_list` with your account.
 
 ## v3.19 — shelf prices (the price feed)
 

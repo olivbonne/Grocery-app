@@ -450,3 +450,14 @@ the household asked for is not a lesson.*
     a fingerprint of the look it last took from a style (`ml_mystyle.h`); a look changed since is the person's own, shown as
     "Your own", and a new default or style version is marked seen, never put on, until they pick a style again. v346 changes
     the theme by hand, sends a new default and checks the phone keeps its look.
+94. **Two mechanisms that both put a look on must not both run.** v1.63's start slot put slot 1 back on at every cold start of
+    every phone (the one-time slot migration had set it on all of them), so a style picked since v3.44 lasted only until the app
+    was next opened from cold — and, since v3.46, the start slot's look then counted as "your own", so the default stopped
+    arriving too. Nobody saw it because the suites seed past the migration. *Guard:* v3.47 removes the start slot (nothing puts a
+    look on at boot; the slots became styles kept on this phone) and v347 seeds a phone with a start slot set and checks a cold
+    start leaves its look as it was.
+95. **A new listener redraws only when what it brings changed, and never under a field being typed in.** v3.47's styles listener
+    (records, `includeMetadataChanges`) called a redraw on every snapshot — metadata-only ones and echoes included — so in Edit
+    item the note field was replaced while being typed in and "+ Another" lost its focus (caught by v290 before release, which
+    runs on the split fake database). *Guard:* the listener compares the records with the last ones it drew and returns when
+    they are the same, and uses `softRender()` while `typingNow()`; v347 types in Edit item while a style arrives.
