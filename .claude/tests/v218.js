@@ -38,7 +38,8 @@ const seed = (coll, extra) => `(() => {
    This still protects the order of the everyday sections and that no look section appears among them. */
 /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). */
 /* SUPERSEDED by v3.23: six everyday sections (Appearance + Tiles → Look; Plan & recipes a subhead of Smart features; People, Lists & sharing and History → Lists & people). Still protects the order and that no look section is among them. */
-const EVERYDAY = ["Look","Shopping","Smart features","Lists & people","Your data","Help"];
+/* SUPERSEDED by v3.48: seven everyday sections (Smart features split into "Adding & planning" and "Prices & cards"). Still protects the order and that no look section is among them. */
+const EVERYDAY = ["Look","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
 /* SUPERSEDED by v2.63: the look page has a sixth section, "Edit item" (the editor's pill colours and shape). Still protected:
    exactly the look sections, in order, folded as an index. */
 /* SUPERSEDED by v2.69: v2.63's "Edit item" look section became "Sheets" (every sliding sheet, chosen at its top). */
@@ -80,7 +81,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
       return s.getBoundingClientRect().bottom <= h.getBoundingClientRect().top; }), '');
     const tiles = v.secs.find(x=>x.name==='Look')||{rows:[]};   // SUPERSEDED by v3.23: everyday Tiles is part of Look
     /* SUPERSEDED by v2.80: the display row is called "Tiles across". Still protected: everyday Tiles holds what a tile shows. */
-    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ ['Quick look','Group by category','Item icons','Category icons','Icon style'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
+    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ /* SUPERSEDED by v3.48: Quick look is called Tiles */ ['Tiles','Group by category','Item icons','Category icons','Icon style'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
     ok('…and none of the tiles\' colours or shape', !tiles.rows.some(r=>/^(Tile appearance|Selected tiles|Unselected tiles|Tile roundness|Tile gap)/.test(r)), JSON.stringify(tiles.rows));
     /* SUPERSEDED by v3.02: the page behind this button is renamed "Advanced look" (the household's wording). Every check below
        still protects what it did: the button closes Appearance, opens its own page with a back button, and the search reaches it. */
@@ -130,7 +131,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
           look subheads show with exactly their rows, and the one other match is that single Shopping row.
           SUPERSEDED by v3.37: the Regulars heading now has a Shape row after its three colours; still protects: each subhead shows
           exactly its own rows */
-       JSON.stringify(v.names.filter(n=>n!=='Shopping'))==='["Category headings","Tile colours and shape"]' && v.secs.filter(s=>s.name!=='Shopping').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Shopping').every(s=>s.rows.length===1 && /^New items in Regulars/.test(s.rows[0])), JSON.stringify(v.secs));
+       /* SUPERSEDED by v3.48: New items in Regulars is under "Adding & planning"; still protects the same */ JSON.stringify(v.names.filter(n=>n!=='Adding & planning'))==='["Category headings","Tile colours and shape"]' && v.secs.filter(s=>s.name!=='Adding & planning').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Adding & planning').every(s=>s.rows.length===1 && /^New items in Regulars/.test(s.rows[0])), JSON.stringify(v.secs));
     const cu = (await search('colour')).secs.reduce((n,s)=>n+s.rows.length,0), co = (await search('color')).secs.reduce((n,s)=>n+s.rows.length,0);
     ok('"color" and "colour" find the same rows', cu>0 && cu===co, JSON.stringify({cu,co}));
     v = await search('xyzzy');
@@ -148,18 +149,19 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     const dark = await page.evaluate(()=>document.documentElement.classList.contains('dark') || document.body.classList.contains('dark'));
     v = await view();
     ok('a setting changed from the results takes effect and keeps the results (Theme › Dark)', dark && v.q==='theme' && JSON.stringify(v.names)==='["Look"]' /* SUPERSEDED by v3.23 */, JSON.stringify({dark,q:v.q,n:v.names}));
-    await search('location');
+    /* SUPERSEDED by v3.48: the Location row joined Store's Auto-detect; "sound" (a Shopping row) stands in. Still protects: a header tap while searching folds nothing. */
+    await search('sound');
     await page.locator('.optsect[data-sect="Shopping"]').click(); await page.waitForTimeout(300);
     const coll = await page.evaluate(()=>localStorage.getItem('ml_optcoll'));
     v = await view();
-    ok('a header tap while searching folds nothing', coll==='[]' && (v.secs.find(s=>s.name==='Shopping')||{rows:[]}).rows.some(r=>/^Location/.test(r)), JSON.stringify({coll, sort:v.secs.find(s=>s.name==='Shopping')}));
+    ok('a header tap while searching folds nothing', coll==='[]' && (v.secs.find(s=>s.name==='Shopping')||{rows:[]}).rows.some(r=>/^Sound/.test(r)), JSON.stringify({coll, sort:v.secs.find(s=>s.name==='Shopping')}));
     await tap('#cartNav'); await tap('#setNav');
     v = await view();
     ok('leaving Settings clears the search', v.q==='' && JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify({q:v.q,n:v.names}));
 
     await mk(["Shopping"]);
-    v = await search('location');
-    ok('a folded section opens for a match ("location" in a folded Shopping)', (v.secs.find(s=>s.name==='Shopping')||{rows:[]}).rows.some(r=>/^Location/.test(r)), JSON.stringify(v.secs));
+    v = await search('sound');   // SUPERSEDED by v3.48: "location" → "sound" (Location joined Auto-detect)
+    ok('a folded section opens for a match ("sound" in a folded Shopping)', (v.secs.find(s=>s.name==='Shopping')||{rows:[]}).rows.some(r=>/^Sound/.test(r)), JSON.stringify(v.secs));
     await shot('search');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

@@ -93,7 +93,8 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
 
   const signIn = async()=>{ await toAcct(); await page.locator('#acctEmail').fill('olive@example.com'); await page.locator('#acctPw').fill('123456'); await tap('#acctGo'); await page.waitForTimeout(800); await toAcct(); };
   const cache = ()=>page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return { n:(c.items||[]).length, members:c.members }; });
-  const errMsg = ()=>page.evaluate(()=>{ const b=document.querySelector('#acctDel'); const a=b && b.parentElement && b.parentElement.querySelector('[role=alert]'); return a ? a.textContent : ''; });
+  /* SUPERSEDED by v3.48: the alert AFTER Delete my account (Your data now also holds the server backups, whose own alert comes first); still protects the account's error in words */
+  const errMsg = ()=>page.evaluate(()=>{ const b=document.querySelector('#acctDel'); const a=b && b.parentElement && [...b.parentElement.querySelectorAll('[role=alert]')].find(x=>b.compareDocumentPosition(x) & 4); return a ? a.textContent : ''; });
   const delNow = async()=>{ await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_writes','[]'); }); await page.locator('#acctDel').click(); await page.waitForTimeout(1500); };
   try{
     await mk({ delFail:'auth/network-request-failed' });

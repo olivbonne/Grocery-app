@@ -298,7 +298,6 @@
   .stylerow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px; }
   .styleown { cursor:default; }   /* v3.46 */
   .styleby { font-size:11.5px; color:var(--muted2); font-weight:600; margin-left:4px; }
-  .stylechips .storechip.stylelocal { border-style:dotted; }   /* v3.47 a style kept on this phone only */
   .stylerow .stylename { flex:1 1 auto; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
@@ -1419,6 +1418,9 @@
      everyday Settings shows "main", the look page shows "look", a search shows both. */
   .optpage:not(.look):not(.searching) [data-layer="look"] { display:none; }
   .optpage.look [data-layer="main"], .optpage.look .optsearch, .optpage.look .optnone { display:none; }
+  /* v3.48: a third layer, the Styles page (Settings › Look › Manage styles) */
+  .optpage:not(.styles):not(.searching) [data-layer="styles"] { display:none; }
+  .optpage.styles [data-layer="main"], .optpage.styles .optsearch, .optpage.styles .optnone, .optpage.styles .optacts { display:none; }
   .optpage:not(.searching) .optsect.layerfirst { border-top:none; padding-top:0; }
   .optpage.searching .optgrpbody.coll { display:block; }
   .optpage.searching .optsect .optcaret { visibility:hidden; }
@@ -1442,6 +1444,8 @@
   .optlookbtn .olb-t { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .optlookbtn .olb-s { font-size:11.5px; font-weight:600; color:var(--muted2); }
   .optlookbtn .olb-c { flex:none; font-size:24px; font-weight:700; color:var(--muted2); line-height:1; }
+  .optlookbtn.optlocked .olb-t > span:first-child { color:var(--muted); }   /* v3.48: an extra this phone does not have */
+  .optlookbtn.optlocked .olb-c { display:inline-flex; }
   /* v1.57 item 2: Roundness, Tile gap and Page margins are one family and should read as a block —
      a shared label column stops their controls stepping in and out by a few pixels per row.
      v1.59 item 2: the label moves ABOVE the steppers rather than beside them. A stepper cell needs
@@ -2194,7 +2198,6 @@
   .smstylerow .stylechips .colbtn { width:auto; flex:0 0 auto; white-space:nowrap; height:34px; padding:0 10px; font-size:13px; border-radius:10px; border:1.5px solid var(--line); }
   .smstylerow .stylechips .colbtn.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
   .smstylerow .stylechips .colbtn.styleadd { border-style:dashed; }
-  .smstylerow .stylechips .colbtn.stylelocal { border-style:dotted; }   /* v3.47 kept on this phone only */
   /* v2.76: .smstores lists every shop — the menu itself scrolls (v2.72's max-height:132px removed) */
   .smtext .smcols .colbtn.smadd { border-style:dashed; }
   .smaddrow { display:flex; gap:6px; }

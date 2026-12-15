@@ -3,30 +3,13 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.47";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.48";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
 function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhead, sectHR } = L;
   return `    ${sectHR("Layout & motion")}
-    ${A.me ? `<div class="stylebox" id="styleBox">${/* v3.44: the list's styles (replaces v3.41's one look for every phone) */""}
-      <div class="optlabel" style="margin:2px 2px 4px">${A.t("List styles")}</div>
-      ${A.styleChipsHTML() || `<div class="hint" style="text-align:left;margin:0 2px 6px">${A.t("No styles yet.")}</div>`}
-      <button class="optaction" id="styleSave" style="margin:2px 0 6px">${A.t("Save my look as a style")}</button>
-      ${A.stylesGet().list.map(s => { const isDef = s.id === A.stylesGet().def, ed = A.styleCanEdit(s);
-        const btns = `${A.lookAllMine() && !isDef ? `<button class="storechip" data-style-def="${A.esc(s.id)}">${A.t("Make default")}</button>` : ""}${ed ? `<button class="storechip" data-style-upd="${A.esc(s.id)}">${A.t("Update")}</button><button class="storechip" data-style-del="${A.esc(s.id)}">${A.t("Delete")}</button>` : ""}`;
-        return `<div class="stylerow"><span class="stylename">${isDef ? "★ " : ""}${A.esc(s.name)}<span class="styleby">${A.tf("by {x}", { x:A.esc(A.styleBy(s)) })}</span></span>${btns}</div>`; }).join("")}
-      ${A.lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${A.tf("Only {x} chooses the default style.", { x:A.esc(A.lookOwner()) })}</div>`}
-      <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${A.t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Anyone can save a style; the one who made it can change or delete it.")}</div>
-    </div>` : ""}
-    ${/* v3.47: the nine slots became styles kept on this phone only (they show in the style row too), and the five curated
-          looks became starting points: tapping one wears it as this phone's own look. "Start in this slot" is gone. */""}
-    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${A.t("On this phone only")}</span><div class="optwide">
-      ${A.stylesGet().local.map(s=>`<div class="stylerow"><span class="stylename">${A.esc(s.name)}</span><button class="storechip" data-style-upd="${A.esc(s.id)}">${A.t("Update")}</button><button class="storechip" data-style-del="${A.esc(s.id)}">${A.t("Delete")}</button></div>`).join("")}
-      <button class="optaction" id="styleSaveLocal" style="margin:2px 0 6px">${A.t("Save my look on this phone only")}</button>
-      <div class="slotrow"><span class="slotcap">${A.t("Start from")}</span><div class="presetchips">${A.APP_PRESETS.map((p,i)=>`<button class="colbtn2 slotbtn" data-preset="${i}">${A.esc(A.t(p.name))}</button>`).join("")}</div></div>
-      <div class="numbtns"><button id="optAppFactory" class="colbtn2">${A.t("Factory default")}</button></div>
-      <div class="opthint" style="margin:6px 2px 0">${A.t("Styles here stay on this phone and are never sent. Tap one in the style row to wear it. A starting point becomes your own look, to change as you like.")}</div></div></div>
+    ${/* v3.48: the styles and the ready looks moved to their own page (Settings › Look › Manage styles) */""}
     ${/* v1.79 item 3: Page margins moved out of Tiles and in with the other settings that resize
           everything at once — it measures the whole page, not a tile.
           v2.00: no longer beside Text size; the appearance machinery moved one section down, under
@@ -256,7 +239,6 @@ function wireLookPage(){
   A.app.querySelectorAll("[data-opt-transdir]").forEach(b=>b.onclick=()=>A.setTransDir(b.dataset.optTransdir));
   A.app.querySelectorAll("[data-opt-transspd]").forEach(b=>b.onclick=()=>A.setTransSpd(b.dataset.optTransspd));
   A.app.querySelectorAll("[data-opt-srchalign]").forEach(b=>b.onclick=()=>setSrchAlign(b.dataset.optSrchalign));
-  const oaf=A.app.querySelector("#optAppFactory"); if(oaf) oaf.onclick=()=>A.factoryAppearance();
   A.app.querySelectorAll("[data-opt-num]").forEach(b=>b.onclick=()=>bumpNum(b.dataset.optNum, +b.dataset.optDelta));
   /* v1.80: the user tiles' controls. Same attribute shape as the bars above — the id, the key and the
      direction travel in the attribute, so a tile added later needs no new handler. */

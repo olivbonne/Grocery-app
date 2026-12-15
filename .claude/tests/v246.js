@@ -127,7 +127,8 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     await mk({ acct:{ lists:{} }, delFail:'auth/requires-recent-login' });
     await signIn(); await page.evaluate(()=>{ window.confirm=()=>true; });
     await page.locator('#acctDel').click(); await page.waitForTimeout(900);
-    const msg = await page.evaluate(()=>{ const b=document.querySelector('#acctDel'); const a=b && b.parentElement && b.parentElement.querySelector('[role=alert]'); return a ? a.textContent : ''; });
+    /* SUPERSEDED by v3.48: the alert AFTER Delete my account (Your data now also holds the server backups, whose own alert comes first); still protects the account's error in words */
+    const msg = await page.evaluate(()=>{ const b=document.querySelector('#acctDel'); const a=b && b.parentElement && [...b.parentElement.querySelectorAll('[role=alert]')].find(x=>b.compareDocumentPosition(x) & 4); return a ? a.textContent : ''; });
     ok('(A) Firebase asking for a fresh sign-in is explained, the wait ends, and nothing is forgotten', /fresh sign-in/.test(msg) && (await lists()).includes('v101') && await page.evaluate(()=>{ const b=document.querySelector('#acctDel'); return !!b && !b.disabled; }), msg);
 
     /* ── B ──────────────────────────────────────────────────────────── */
