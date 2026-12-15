@@ -296,6 +296,8 @@
   /* v3.44 the list's styles */
   .stylechips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .stylerow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px; }
+  .styleown { cursor:default; }   /* v3.46 */
+  .styleby { font-size:11.5px; color:var(--muted2); font-weight:600; margin-left:4px; }
   .stylerow .stylename { flex:1 1 auto; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
@@ -2185,6 +2187,10 @@
   .smtext .smcols { flex-wrap:wrap; }   /* v2.68: Theme, Group by category and Sort — text buttons, wrapping if they must */
   .smtiles .smcols { flex-wrap:wrap; row-gap:4px; }   /* v2.82: Height has 10 buttons since v2.79 — the last (square) ran off the menu's edge */
   .smtext .smcols .colbtn { width:auto; padding:0 10px; font-size:13px; }
+  .smstylerow .stylechips { display:flex; flex-wrap:wrap; gap:4px; row-gap:4px; margin:0; }   /* v3.46 the styles in the ⋯ menu */
+  .smstylerow .stylechips .colbtn { width:auto; flex:0 0 auto; white-space:nowrap; height:34px; padding:0 10px; font-size:13px; border-radius:10px; border:1.5px solid var(--line); }
+  .smstylerow .stylechips .colbtn.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
+  .smstylerow .stylechips .colbtn.styleadd { border-style:dashed; }
   /* v2.76: .smstores lists every shop — the menu itself scrolls (v2.72's max-height:132px removed) */
   .smtext .smcols .colbtn.smadd { border-style:dashed; }
   .smaddrow { display:flex; gap:6px; }

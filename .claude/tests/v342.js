@@ -78,11 +78,13 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     ok('the list\'s first member (nobody has sent a look to every phone yet) sees the button', a.btn && !a.hint, JSON.stringify(a));
     await ctx.close();
     const P = await phone('P', ['O', 'P']); const b = await look(P.pg);
-    ok('another member does not, and is told who can', !b.btn && /O/.test(b.hint), JSON.stringify(b)); await P.ctx.close();
+    /* SUPERSEDED by v3.46 (anyone can save a style; the owner alone picks the default): another member has the button too and
+       is told who chooses the default. Still protects: the owner is named to the others. */
+    ok('another member has it too (v3.46), and is told who chooses the default', b.btn && /Only O /.test(b.hint), JSON.stringify(b)); await P.ctx.close();
     const P2 = await phone('P', ['O', 'P'], { '*': { at: 5, by: 'P', keys: { ml_fill_v141: '1' } } }); const c = await look(P2.pg);
     ok('the person who already sent a look to every phone is the owner, even when not the first member', c.btn && !c.hint, JSON.stringify(c)); await P2.ctx.close();
     const O2 = await phone('O', ['O', 'P'], { '*': { at: 5, by: 'P', keys: { ml_fill_v141: '1' } } }); const d = await look(O2.pg);
-    ok('…and then the first member does not see it', !d.btn && /P/.test(d.hint), JSON.stringify(d));
+    ok('…and then the first member is told P chooses the default (SUPERSEDED by v3.46: they keep the button)', d.btn && /Only P /.test(d.hint), JSON.stringify(d));
     const sent = await O2.pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); return c.looks['*'].by; });
     ok('nothing is sent from a phone that is not the owner\'s', sent === 'P', sent); await O2.ctx.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

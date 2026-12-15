@@ -27,9 +27,18 @@ Kept here so they are not lost between sessions (the household: "add the previou
   about a day.
 - **Why the cards vanished is not known** (v3.43): nothing in the code deletes them without a tap; if it happens again with the
   copy in place, the copy brings them back and the start-up says so.
-- **The list's styles travel inside the list itself** (v3.44): up to 8 styles, refused past 120,000 characters, so the list
-  stays small; a household that wants dozens of styles, or photo wallpapers in them, would need them in their own documents
-  (about half a day).
+- **The list's styles travel inside the list itself** (v3.44; v3.46: 16): up to 16 styles, refused past 120,000 characters, so
+  the list stays small; a household that wants dozens of styles, or photo wallpapers in them, would need them in their own
+  documents (about half a day).
+- **Who made a style is a name, not an account** (v3.46): "only the one who made it changes or deletes it" holds in the app, not
+  in the database, like the owner (above). Two people saving styles at the same moment: the list keeps the last write, so one
+  save can be lost (the whole styles field is written at once); per-style documents would fix both (about a day, with the rules).
+- **"Your own look" is a fingerprint of the look's settings** (v3.46): any look setting changed on the phone — tiles, colours,
+  theme, text size — counts as the person's own and the default stops arriving until they pick a style again. A setting the
+  app might change by itself would count too; none is known, and the preferences that are not looks (sound, smart features,
+  location, sorting) are left out of it.
+- **The appearance slots stay** (v3.46): "Saved on this phone" (Advanced look) still keeps nine looks on the phone only, beside
+  the list's styles. Folding them into styles (private styles) was left for the household to ask.
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
 
 ## A real error service (December 2026)

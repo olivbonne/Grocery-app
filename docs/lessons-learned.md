@@ -444,3 +444,9 @@ the household asked for is not a lesson.*
     phone had thrown it — usually the top (the household). *Guard:* a long press on a shopping-list tile starts the same hold
     (`regHoldStart(sel, alt)`) on that tile, with its neighbour as a fallback when the item is deleted, so the page comes back
     to where it was. v345 edits for 3 s with the page thrown up during and after, then checks Save and Delete.
+93. **A shared default must not overwrite a personal choice.** v3.44's default style was put on every phone that had not
+    picked a style — including phones whose person had set their own colours by hand, so the owner's next change of the
+    default wiped them (the household: "I still want each user's look to be kept for each user"). *Guard:* a phone remembers
+    a fingerprint of the look it last took from a style (`ml_mystyle.h`); a look changed since is the person's own, shown as
+    "Your own", and a new default or style version is marked seen, never put on, until they pick a style again. v346 changes
+    the theme by hand, sends a new default and checks the phone keeps its look.

@@ -50,51 +50,32 @@ const seed = (looks, extra) => `(() => {
   const T = Date.now();
 
   try{
-    /* sending */
-    await mk('{}', 'localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_icosize","l");');
+    /* SUPERSEDED by v3.46 (the household: "remove looks and call it styles"): "Send this look to my other phones" and the Shop
+       page's offer are gone — a style does it (save it, pick it on the other phone). What these checks still protect: a look
+       someone sent before is not lost (it becomes their style, named after them, once, and the sent copy goes); someone else's
+       sent look is never put on you; no card is offered any more; the looks travel in backups; the exclude lists still name
+       ml_lookseen; the sync names the field. */
+    await mk('{}');
     await tap('#setNav'); await tap('#optLook');
-    ok('the look page offers "Send this look to my other phones"', await page.locator('#optLookSend').count()===1, '');
-    await tap('#optLookSend');
-    const L = ((await cache()).looks||{}).O;
-    ok('…which keeps this phone\'s look in the list under your name', L && L.at>0 && L.keys && L.keys.ml_theme==='dark' && L.keys.ml_icosize==='l', JSON.stringify(L));
-    ok('…the look only: no list, name, history or preference keys', L && !Object.keys(L.keys).some(k=>/^ml_(cache_|hist_|lists|lastlist|me$|shop$|store|purch|sayshop|lookseen|optcoll|appmig)/.test(k)), JSON.stringify(Object.keys((L||{}).keys||{})));
-    await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
-    ok('…and the phone that sent it is not offered it back', (await toShop()) && !(await card()), '');
-
-    /* another phone of yours */
+    ok('the look page no longer has "Send this look to my other phones"', await page.locator('#optLookSend').count()===0, '');
     const LOOK = `{ O:{ at:${T}, keys:{ ml_theme:"dark", ml_icosize:"xl" } } }`;
-    await mk(LOOK);
-    ok('a phone where you are that name offers your look on the Shop page', await card(), '');
-    if(out) await page.screenshot({ path: out });
-    await Promise.all([page.waitForNavigation({ timeout:9000 }).catch(()=>{}), page.locator('#lookUse').click()]);
-    await page.waitForTimeout(1500);
-    /* SUPERSEDED by v3.24: Icon size is gone, so <html> no longer carries data-icosize. Still protects: every key of the look
-       lands on the phone (the stored icon size with it) and the page comes back with that theme. */
-    ok('"Use it" applies it — the page comes back with that look', await ls('ml_theme')==='dark' && await ls('ml_icosize')==='xl' && await page.evaluate(()=>document.body.classList.contains('dark')||document.documentElement.classList.contains('dark')), JSON.stringify({ t:await ls('ml_theme'), i:await ls('ml_icosize') }));
-    ok('…and the offer is gone, remembered on the phone', (await toShop()) && !(await card()) && +(await ls('ml_lookseen'))===T, await ls('ml_lookseen'));
-
-    await mk(LOOK);
-    await tap('#lookNo');
-    ok('"Not now" puts it away', (await toShop()) && !(await card()) && +(await ls('ml_lookseen'))===T, '');
-    await page.evaluate((t)=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')); c.looks.O.at=t+1000; localStorage.setItem('ml_cache_v101', JSON.stringify(c)); }, T);
+    await mk(LOOK); await toShop(); await page.waitForTimeout(400);
+    let c = await cache(), S = (c.looks||{})['#styles']||{}, st = (S.list||[]).find(x=>x.name==='O');
+    ok('a look you sent before becomes your style, named after you, and the sent copy goes', st && st.by==='O' && st.keys.ml_icosize==='xl' && !(c.looks||{}).O, JSON.stringify(c.looks));
+    ok('…and no card offers it any more', (await toShop()) && !(await card()), '');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    ok('…until a newer one is sent', (await toShop()) && await card(), '');
-
-    await mk(`{ Sam:{ at:${T}, keys:{ ml_theme:"dark" } } }`);
-    ok('someone else\'s look is never offered to you', (await toShop()) && !(await card()), '');
-    /* a look identical to this phone's: send it, forget that it was sent here, and come back */
-    await mk('{}', 'localStorage.setItem("ml_theme","dark");');
-    await tap('#setNav'); await tap('#optLook'); await tap('#optLookSend');
-    await page.evaluate(()=>localStorage.removeItem('ml_lookseen'));
-    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    ok('…nor a look this phone already has', (await toShop()) && !(await card()), '');
-
+    c = await cache(); S = (c.looks||{})['#styles']||{};
+    ok('…once: no second copy on the next start', (S.list||[]).filter(x=>x.name.indexOf('O')===0).length===1, JSON.stringify((S.list||[]).map(x=>x.name)));
+    await mk(`{ Sam:{ at:${T}, keys:{ ml_theme:"dark" } } }`); await toShop(); await page.waitForTimeout(400);
+    c = await cache();
+    ok('someone else\'s sent look is left alone, never put on you', c.looks && c.looks.Sam && !(c.looks['#styles']) && await ls('ml_theme')!=='dark', JSON.stringify(c.looks));
     /* it travels, and its record survives */
     await mk(LOOK);
     await tap('#setNav');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
-    ok('a backup carries the looks', bk.list && bk.list.looks && bk.list.looks.O && bk.list.looks.O.keys.ml_icosize==='xl', JSON.stringify(bk.list && bk.list.looks));
+    /* SUPERSEDED by v3.46: the sent look is a style now (looks["#styles"]). Still protects: a backup carries the looks field. */
+    ok('a backup carries the looks', bk.list && bk.list.looks && bk.list.looks['#styles'] && bk.list.looks['#styles'].list.some(x=>x.keys.ml_icosize==='xl'), JSON.stringify(bk.list && bk.list.looks));
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
     const ex = (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]);
     ok('the offer record survives applying an appearance slot (in both exclude lists)', ex.length===2 && ex.every(x=>/ml_lookseen\$/.test(x)), '');
