@@ -48,7 +48,8 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     ok('the cards get a second copy on the phone as soon as the app starts', typeof c0 === 'string' && JSON.parse(c0).length === 2, String(c0).slice(0, 80));
     /* 1 — taking a Regular off the list: no message */
     await pg.evaluate(() => { const s = document.querySelector('[data-regc="meat"]'); if (s) s.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(300);
-    const lab = await pg.$('[data-regc="meat"]'); if (lab) { await lab.click(); await pg.waitForTimeout(500); }
+    /* v3.46 (test bug, CI): an element handle goes stale when a render rebuilds the markup between finding and clicking it — a locator finds it again */
+    const lab = pg.locator('[data-regc="meat"]').first(); if (await lab.count()) { await lab.click(); await pg.waitForTimeout(500); }
     const rm = pg.locator('[data-reg-rm]').first(); await rm.scrollIntoViewIfNeeded(); await rm.click(); await pg.waitForTimeout(400);
     const t1 = await pg.evaluate(() => ({ toast: !!document.getElementById('toast'), undo: !!document.getElementById('undoBtn'), n: JSON.parse(localStorage.getItem('ml_cache_v101')).items.length }));
     ok('a tap on a Regular on the list takes it off with no message and no Undo', !t1.toast && !t1.undo && t1.n === 2, JSON.stringify(t1));
@@ -78,7 +79,7 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     const delAll = async () => { for (let k = 0; k < 2; k++) {
       await pg.evaluate(() => document.getElementById('cartNav') && document.getElementById('cartNav').click()); await pg.waitForTimeout(600);
       await pg.click('#shopMenu'); await pg.waitForTimeout(400); await pg.click('#smCard'); await pg.waitForTimeout(600);
-      const pick = await pg.$('[data-card-pick]'); if (pick) { await pick.click(); await pg.waitForTimeout(500); }
+      const pick = pg.locator('[data-card-pick]').first(); if (await pick.count()) { await pick.click(); await pg.waitForTimeout(500); }   // a locator (v3.46): see above
       await pg.click('[data-card-edit]'); await pg.waitForTimeout(500); await pg.click('#ceDel'); await pg.waitForTimeout(500);
       await pg.evaluate(() => { const c = document.getElementById('cardClose'); if (c) c.click(); }); await pg.waitForTimeout(300); } };
     await delAll(); await pg.waitForTimeout(500);
