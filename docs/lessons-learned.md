@@ -439,3 +439,8 @@ the household asked for is not a lesson.*
     to the phone's IndexedDB (`ml-cards` › `copy`), and a start-up that finds `ml_cards` empty while the copy has cards puts
     them back and says so; Settings › Your data saves a copy as a file and brings cards back from one. v343 empties
     `ml_cards`, reloads and checks they come back — and that cards deleted on purpose stay deleted.
+92. **A fix for one list is not a fix for the other.** v3.41–3.42 held the page in place after an edit in Regulars, but the
+    shopping list's own tiles had no hold: long-pressing an item, editing it and saving still left the page wherever the
+    phone had thrown it — usually the top (the household). *Guard:* a long press on a shopping-list tile starts the same hold
+    (`regHoldStart(sel, alt)`) on that tile, with its neighbour as a fallback when the item is deleted, so the page comes back
+    to where it was. v345 edits for 3 s with the page thrown up during and after, then checks Save and Delete.
