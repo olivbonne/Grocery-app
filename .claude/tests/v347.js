@@ -93,45 +93,52 @@ const seed = (o) => `(() => {
       await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700); };
     const srv = () => pg.evaluate(() => ({ docs:window.__srv.docs, writes:window.__srv.writes, refused:window.__srv.listensRefused || 0 }));
 
+    /* SUPERSEDED by v3.48: "On this phone only" styles are gone — the household found them doing what styles do. Sections 1–4
+       now protect: a slot still becomes a style, once, without the start slot (now a style of the LIST, named after its maker);
+       the starting points and Factory default are offered (now on Settings › Look › Manage styles); a saved style is followed;
+       the ⋯ menu wears a style; a starting point is the phone's own look; Delete takes a style away. */
+    const listStyles = async () => { const c = JSON.parse(await ls('ml_cache_v101') || '{}'); return (((c.looks || {})['#styles'] || {}).list || []); };
+    const stylesPage = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
+      await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
+      await pg.evaluate(() => { const b = document.getElementById('lookBack'); if(b) b.click(); }); await pg.waitForTimeout(400); /* Settings reopens on the page it was left on */ await pg.click('#optStyles'); await pg.waitForTimeout(700); };
     /* 1. the slots move over; the start slot is gone */
     const SLOTS = [{ ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, null, null, { ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, { __preset:'Market', ml_theme:'light' }];
     await mk({ extra:`localStorage.setItem("ml_appslots", ${JSON.stringify(JSON.stringify(SLOTS))}); localStorage.setItem("ml_appstart","0"); localStorage.setItem("ml_theme","light");` });
-    let m = await mine();
-    ok('a look saved in a slot became a style on this phone, named after its slot (a copy and a curated look are not moved)', m.length === 1 && m[0].name === 'Slot 1' && /^l:/.test(m[0].id) && m[0].keys.ml_linew === 'bold', JSON.stringify(m));
+    let m = (await listStyles()).filter(x => !['Market', 'Bold'].includes(x.name));
+    ok('a look saved in a slot became a style (v3.48: of the list, named after who saved it), once (a copy and a curated look are not moved)', m.length === 1 && m[0].name === 'O 1' && m[0].by === 'O' && m[0].keys.ml_linew === 'bold' && m[0].keys.ml_theme === 'dark' && await ls('ml_appslots') === null, JSON.stringify(m));
     ok('…once (ml_appmig347), and the start slot is gone: the cold start did not put slot 1 back on', await ls('ml_appmig347') === '1' && await ls('ml_appstart') === null && await ls('ml_theme') === 'light', JSON.stringify({ t:await ls('ml_theme'), s:await ls('ml_appstart') }));
 
-    /* 2. the Advanced look page */
-    await advanced();
-    const lp = await pg.evaluate(() => { const r = document.querySelector('.optrow-slots'); return r ? { label:r.querySelector('.optlabel').textContent.trim(), rows:[...r.querySelectorAll('.stylerow')].map(x => x.textContent.trim()), save:!!r.querySelector('#styleSaveLocal'),
+    /* 2. the Styles page */
+    await stylesPage();
+    const lp = await pg.evaluate(() => { const r = document.querySelector('.optrow-slots'); return r ? { label:r.querySelector('.optlabel').textContent.trim(), rows:[...document.querySelectorAll('.stylerow')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'),
       presets:[...r.querySelectorAll('[data-preset]')].map(b => b.textContent.trim()), slots:document.querySelectorAll('[data-app-use],[data-app-save],[data-app-starthere]').length, factory:!!r.querySelector('#optAppFactory') } : null; });
-    ok('the Advanced look page: "On this phone only" lists its styles (Update, Delete), a save button, the starting points, Factory default; no slot grid', lp && lp.label === 'On this phone only' && lp.rows.length === 1 && /Slot 1.*Update.*Delete/.test(lp.rows[0]) && lp.save && lp.presets.join() === 'Market,Paper,Night,Compact,Airy' && lp.slots === 0 && lp.factory, JSON.stringify(lp));
+    ok('the Styles page: "Start from" offers the starting points and Factory default; the slot style is listed; nothing "on this phone only"; no slot grid', lp && /^Start from/.test(lp.label) && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.presets.join() === 'Market,Paper,Night,Compact,Airy' && lp.slots === 0 && lp.factory, JSON.stringify(lp));
     answer = 'Phone look';
-    await pg.evaluate(() => document.getElementById('styleSaveLocal').click()); await pg.waitForTimeout(800);   // in a folded section
-    m = await mine();
-    const cache = await pg.evaluate(() => localStorage.getItem('ml_cache_v101'));
-    ok('"Save my look on this phone only" keeps it on this phone, and it is never sent (not in the list record)', m.length === 2 && m.some(s => s.name === 'Phone look') && !cache.includes('Phone look') && /^l:/.test(JSON.parse(await ls('ml_mystyle')).id), JSON.stringify(m.map(s => s.name)));
+    await pg.evaluate(() => document.getElementById('styleSave').click()); await pg.waitForTimeout(800);
+    const pl = (await listStyles()).find(x => x.name === 'Phone look');
+    ok('"Save my look as a style" makes a style of the list, and the phone follows it', !!pl && JSON.parse(await ls('ml_mystyle')).id === pl.id && await ls('ml_mystyles') === null, JSON.stringify((await listStyles()).map(s => s.name)));
 
     /* 3. the ⋯ menu */
     await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
     await menu();
-    const chips = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow [data-style-use]')].map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal'), al:b.getAttribute('aria-label') || '' })));
-    ok('the ⋯ menu shows the list\'s styles and this phone\'s, marked "on this phone only"', chips.length === 4 && chips.filter(c => c.local).map(c => c.t).join() === 'Slot 1,Phone look' && chips.find(c => c.t === 'Slot 1').al === 'Slot 1, on this phone only' && !chips.find(c => c.t === 'Bold').local, JSON.stringify(chips));
-    const slotId = (await mine()).find(s => s.name === 'Slot 1').id;
+    const chips = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow [data-style-use]')].map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal') })));
+    ok('the ⋯ menu shows the list\'s styles, none marked "on this phone only"', chips.length === 4 && chips.map(c => c.t.replace(/^★ /, '')).join() === 'Market,Bold,O 1,Phone look' && !chips.some(c => c.local), JSON.stringify(chips));
+    const slotId = (await listStyles()).find(s => s.name === 'O 1').id;
     await pg.evaluate(id => document.querySelector(`#shopMenuEl [data-style-use="${id}"]`).click(), slotId); await pg.waitForTimeout(2800);
     ok('tapping it wears it (and the phone follows it)', await ls('ml_theme') === 'dark' && await ls('ml_linew') === 'bold' && JSON.parse(await ls('ml_mystyle')).id === slotId, JSON.stringify({ th:await ls('ml_theme'), my:await ls('ml_mystyle') }));
 
     /* 4. a starting point, then a delete */
-    await advanced();
+    await stylesPage();
     await pg.evaluate(() => [...document.querySelectorAll('[data-preset]')].find(b => b.textContent.trim() === 'Paper').click()); await pg.waitForTimeout(2800);
     const my = JSON.parse(await ls('ml_mystyle'));
     ok('a starting point is worn as this phone\'s own look: no style followed', await ls('ml_accent') === 'black' && await ls('ml_linew') === null && my.id === '' && my.h === 'own', JSON.stringify({ acc:await ls('ml_accent'), my }));
     await menu();
     const own = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow .colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('…and the menu lights "Your own"', own.includes('Your own*'), JSON.stringify(own));
-    await advanced();
-    await pg.evaluate(id => document.querySelector(`.optrow-slots [data-style-del="${id}"]`).click(), slotId); await pg.waitForTimeout(700);
-    m = await mine();
-    ok('Delete takes a style off this phone', m.length === 1 && m[0].name === 'Phone look', JSON.stringify(m.map(s => s.name)));
+    await stylesPage();
+    await pg.evaluate(id => document.querySelector(`[data-style-del="${id}"]`).click(), slotId); await pg.waitForTimeout(700);
+    m = await listStyles();
+    ok('Delete takes a style away', !m.some(x => x.id === slotId) && m.some(x => x.name === 'Phone look'), JSON.stringify(m.map(s => s.name)));
 
     /* 5. records: the owner's phone moves the styles and claims _list */
     await mk({ uid:'uO', me:'O', srv:{ 'lists/v101':DOC() }, cache:DOC() });

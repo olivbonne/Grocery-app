@@ -4,6 +4,13 @@ Not scheduled. Each keeps the household's own words, so it can be picked up with
 
 ## The "Do later" items said out loud in the reports (December 2026)
 Kept here so they are not lost between sessions (the household: "add the previous parked items too").
+- **Advanced look as a paid extra** (v3.48): `hasExtra("look")` reads a switch on the phone (`ml_noextras`), so anyone can turn it
+  back on — a seam, not a paywall. A real one needs the App Store (in-app purchase, Apple's 15–30%) or a web payment (Stripe) plus
+  a server-checked entitlement on the account, and the Firestore rules refusing the look fields to accounts without it. Days of
+  work, and the native app above first for the App Store route.
+- **Styles once kept "on this phone only" became the list's styles** (v3.48) — everyone on the list now sees them. Fine for one
+  household; for strangers, private styles would need a per-account collection (`users/{uid}/styles`) instead.
+- **The `.optrow-slots` rules in app.css** are still used by the Styles page's "Start from" row; the name is from the slots era.
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
   NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the
   developer account, a few weeks to wrap the app, App Store review for each update.

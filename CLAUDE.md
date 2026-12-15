@@ -66,8 +66,10 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying an appearance slot wipes them.
-- **Settings:** two layers — sections in `LOOK_SECTS` show only on the Advanced look page. Everyday Settings is six sections
-  (Look, Shopping, Smart features, Lists & people, Your data, Help): a new row joins one of them. Actions are not settings:
+- **Settings:** three layers — sections in `LOOK_SECTS` show only on the Advanced look page, `STYLE_SECTS` only on the Styles
+  page (Look › Manage styles). Everyday Settings is seven sections (Look, Shopping, Adding & planning, Prices & cards,
+  Lists & people, Your data, Help): a new row joins one of them. Advanced look is an extra: it is drawn only when
+  `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet). Actions are not settings:
   they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a
   look control opens the Advanced look page first.

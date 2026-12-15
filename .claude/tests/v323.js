@@ -42,7 +42,8 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
       return { secs, acts: txt.filter(x => /^(Read a receipt|Read receipt|Which store is cheaper|What we spend|Send what's to buy|Save what's to buy as an occasion|Add an occasion|Show all cards|Add a membership card|Aisle map)/.test(x)),
         lookLast: kids.length ? (kids[kids.length - 1].id || (kids[kids.length - 1].querySelector('#optLook') ? 'optLook' : kids[kids.length - 1].className)) : '', lineW: txt.some(x => x === 'Fine') }; });
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-top.png') });
-    ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Smart features|Lists & people|Your data|Help', s0.secs.join('|'));
+    /* SUPERSEDED by v3.48: seven sections — Smart features split into Adding & planning and Prices & cards. Still protects: exactly the everyday sections, in order */
+    ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Adding & planning|Prices & cards|Lists & people|Your data|Help', s0.secs.join('|'));
     ok('no action is a button in Settings any more', s0.acts.length === 0, JSON.stringify(s0.acts));
     ok('Look ends with the Advanced look button, and Line weight is not on the everyday page', s0.lookLast === 'optLook' && !s0.lineW, JSON.stringify([s0.lookLast, s0.lineW]));
     /* Diagnostics */

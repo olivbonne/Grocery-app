@@ -126,7 +126,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.26: Simple is 2 across only — item icons untouched */
     ok('…tapping Simple there applies it (2 across, icons untouched), marks it, and the menu stays open', m1.open && m1.on.join()==='simple' && m1.cols==='2' && m1.emo===null, JSON.stringify(m1));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-    ok('the new words have their French', ['"Advanced look"','"Quick look"','"Look: {x}"','"Comfortable"','"Compact"','"Simple"'].every(k=>fr.includes(k+':')), '');
+    ok('the new words have their French', ['"Advanced look"','"Tiles"'/* SUPERSEDED by v3.48: Quick look became Tiles */,'"Look: {x}"','"Comfortable"','"Compact"','"Simple"'].every(k=>fr.includes(k+':')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();
