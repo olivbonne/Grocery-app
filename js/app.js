@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.44";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.44";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.44";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.44";
-import { compareStores, worthIt } from "./compare.js?v=3.44";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.44";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.44";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.44";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.44";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.44";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.44";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.44";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.44";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.44";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.44";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.44";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.44";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.44";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.44";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.44";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.44";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.44";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.44";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.44";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.44";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.44";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.45";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.45";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.45";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.45";
+import { compareStores, worthIt } from "./compare.js?v=3.45";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.45";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.45";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.45";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.45";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.45";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.45";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.45";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.45";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.45";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.45";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.45";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.45";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.45";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.45";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.45";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.45";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.45";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.45";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.45";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.45";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.45";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.44";
+const APP_VERSION = "v3.45";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -4470,9 +4470,24 @@ try{ document.addEventListener("click", e => { _placeSel = placeSelector(e.targe
    page stayed where the phone had thrown it. Now the hold remembers the sheet was open (h.sheet) and its 2 s start when the sheet
    closes, however long it was open; and the keyboard going away (the visible area growing) puts the page back again. */
 var _regHold = null;   // { sel, y, until, sheet, closed }. var: render() reads it at boot
-function regHoldStart(sel){ const el = document.querySelector(sel); if(el) _regHold = { sel, y:el.getBoundingClientRect().top, until:Date.now() + 2000 }; }
-function regHoldFix(h){ if(!h || _regHold !== h || editing) return; const el = document.querySelector(h.sel); if(!el) return;
-  const d = el.getBoundingClientRect().top - h.y; if(Math.abs(d) > 0.5) window.scrollBy(0, d); }
+/* v3.45 (the household: "when editing an item in the shopping list it shall also not scroll up after the edit"): the same hold
+   for a list item opened in Edit item (a long press), anchored on its tile — and on a neighbour (alt), for when Delete
+   takes the tile away. */
+function regHoldStart(sel, alt){ const el = document.querySelector(sel); if(!el) return;
+  const a = alt ? document.querySelector(alt) : null;
+  _regHold = { sel, y:el.getBoundingClientRect().top, alt:a ? alt : null, ay:a ? a.getBoundingClientRect().top : 0, until:Date.now() + 2000 }; }
+function regHoldFix(h){ if(!h || _regHold !== h || editing) return; let el = document.querySelector(h.sel), y = h.y;
+  if(!el && h.alt){ el = document.querySelector(h.alt); y = h.ay; } if(!el) return;
+  const d = el.getBoundingClientRect().top - y; if(Math.abs(d) > 0.5) window.scrollBy(0, d); }
+/* v3.45 (the household: "when pressing + on the same line as the category name, scroll so the category name is at the top of
+   the screen"): the category's name goes just under the top bar, so its box and suggestions sit above the keyboard — and it
+   is held there (the same hold) while the keyboard comes up and the suggestions redraw. A category near the end of a short
+   page goes as high as the page lets it. */
+function catAddTop(id){ const sel = `[data-add="${CSS.escape(id)}"]`, b = document.querySelector(sel), sec = b && b.closest("section.cat"); if(!sec) return;
+  const bar = document.querySelector(".topfix"), top = (bar ? bar.getBoundingClientRect().bottom : 0) + 4;
+  window.scrollBy(0, sec.getBoundingClientRect().top - top);
+  regHoldStart(sel); const h = _regHold; if(!h || h.sel !== sel) return; h.closed = true;   // closed: the visible area changing (the keyboard) puts it back too
+  const fix = () => regHoldFix(h); requestAnimationFrame(fix); setTimeout(fix, 300); setTimeout(fix, 700); }
 function regHoldApply(){ const h = _regHold; if(!h) return;
   if(editing){ h.sheet = true; h.until = Date.now() + 2000; return; }   // under the sheet the page does not matter; it is put back when the sheet goes
   let closed = false; if(h.sheet){ h.sheet = false; h.closed = true; closed = true; h.until = Date.now() + 2000; }   // v3.42: the sheet has just closed
@@ -4721,6 +4736,10 @@ function pillHTML(i, cat){
   return tileHTML({ cls:[checked?'done':'', urgent?'urgent-dup':'', i.id===lastPop?'justpop':''].filter(Boolean).join(" "), attrs:`data-pill="${i.id}"`, style, color:cat.color, full:full && !checked, icon: ph ? ph : tileIcon(em, qcol, ""), name:cap(tileName(i.name)), note:nl, amt:amtText(i.qty, i.weight?showAmt(i.weight):""), marks });
 }
 function pillRow(items, cat){ return `<div class="pills">${items.map(i=>pillHTML(i,cat)).join("")}</div>`; }
+/* v3.45 (the household: "add a + tile for the user to add directly from the shopping list, show it at the end of the list"): one
+   "+" tile in a row of its own after the last item (the empty list has its own), opening the + sheet as "Add items" does */
+function listAddHTML(){ if(!state.items.some(i => !i.checked)) return "";
+  return `<section class="cat listadd"><div class="pills"><button class="pill baadd" id="listAdd" aria-label="${t("Add items")}"><span class="baplus" aria-hidden="true">+</span></button></div></section>`; }
 function pillsMixed(items){ return `<div class="pills">${items.map(i=>pillHTML(i, CAT(i.cat))).join("")}</div>`; }
 
 function wireQuickPanel(){
@@ -5046,7 +5065,7 @@ function renderMain(){
             <button class="pill baadd" id="emptyMic" aria-label="${t("Say what you need")}">${MIC_SVG(26)}</button>
             <button class="pill baadd" id="emptyAdd" aria-label="${t("Add items")}"><span class="baplus" aria-hidden="true">+</span></button>
           </div>
-        </div>`:""}`.trim(), "shop.urgent":pbUrgent, "shop.list":listBody.trim(), "shop.else":pbElse, "shop.regulars":planningSection().trim() })}
+        </div>`:""}`.trim(), "shop.urgent":pbUrgent, "shop.list":(listBody + listAddHTML()).trim(), "shop.else":pbElse, "shop.regulars":planningSection().trim() })}
     </div></div>${pageEditBarHTML("shop")}
   </div>
   ${!addOpen?`<div class="addpill-wrap" id="shopAddFabWrap"><button class="addpill" id="shopAddFab" aria-label="${t("Add items")}"><span class="addpill-in"><span class="addpill-plus" aria-hidden="true">+</span><span class="addpill-lbl">${t("Add items")}</span></span></button></div>`:""}${/* v1.36 item 4: search bar shows even on an empty list */""}
@@ -7390,7 +7409,10 @@ function wire(){
     b.onpointerup=(e)=>{ pressCancel(); down=null;
       if(drag){ const d=drag; drag=null; tileDragEnd(d,true); return; }
       const it=state.items.find(i=>i.id===id); if(!it) return;
-      if(longFired){ quickEdit=null; editing={kind:"item", ...it}; render(); return; }
+      if(longFired){ quickEdit=null;
+        if(!it.checked){ const nb = b.previousElementSibling && b.previousElementSibling.dataset && b.previousElementSibling.dataset.pill ? b.previousElementSibling : (b.nextElementSibling && b.nextElementSibling.dataset && b.nextElementSibling.dataset.pill ? b.nextElementSibling : null);
+          regHoldStart(`[data-pill="${CSS.escape(id)}"]`, nb ? `[data-pill="${CSS.escape(nb.dataset.pill)}"]` : null); }   // v3.45: the page stays put after the edit
+        editing={kind:"item", ...it}; render(); return; }
       if(e.target.closest("[data-qmore]")){ quickEdit = (quickEdit===id ? null : id); render(); return; }
       quickEdit=null;
       if(shopMode && !it.checked){                        // A23 show the tick first, pause, then fly into the cart
@@ -7416,7 +7438,7 @@ function wire(){
   app.querySelectorAll("[data-urgentc]").forEach(b=>b.onclick=()=>toggleCat("__urgent"));
 
   app.querySelectorAll("[data-add]").forEach(b=>{ const id=b.dataset.add;
-    b.onclick=()=>{ if(catEntry===id){ catEntry=null; } else { catEntry=id; draftCatText=""; } render(); const ci=app.querySelector("#catInput"); if(ci) ci.focus(); }; });
+    b.onclick=()=>{ const opening = catEntry!==id; if(catEntry===id){ catEntry=null; } else { catEntry=id; draftCatText=""; } render(); if(opening) catAddTop(id); const ci=app.querySelector("#catInput"); if(ci) ci.focus(); }; });
   const ci=app.querySelector("#catInput"), cab=app.querySelector("#catAddBtn"), cc=app.querySelector("#catClear");
   const toggleCC=()=>{ if(cc) cc.classList.toggle("show", !!(ci&&ci.value.trim())); };
   if(ci){ ci.value=draftCatText; ci.focus(); grow(ci); toggleCC();
@@ -7531,6 +7553,7 @@ function wire(){
      and both stay inside the tap (iOS keyboard and microphone permission need the gesture). */
   { const em=app.querySelector("#emptyMic"); if(em) em.onclick=()=>openVoice();   // v2.57 item 6: the voice sheet, started inside the tap
     const ea=app.querySelector("#emptyAdd"); if(ea) ea.onclick=()=>openAdd(); }
+  { const la=app.querySelector("#listAdd"); if(la) la.onclick=()=>openAdd(); }   // v3.45: the "+" tile at the end of the list
   wireQuickPanel();
   const ac=app.querySelector("#addCat"); if(ac) ac.onclick=addCategory;
 

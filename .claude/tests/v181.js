@@ -114,8 +114,10 @@ const SEED = (solo,nm)=>`(() => {
                 exactly what silently moves it, so measure the offset rather than trusting it. */
              offCentre: Math.round(((r.top+r.height/2) - (t.top+t.height/2))*100)/100 };
   });
+  /* SUPERSEDED by v3.45: the list now ends with a "+" tile (#listAdd, a .pill that is not an item), so the body's items are
+     the .pill tiles other than it. Still protects: the body shows the picked list's items and only those. */
   const bodyNames = ()=>page.evaluate(()=>
-    [...document.querySelectorAll('#zoomer .pill')].map(p=>p.textContent.replace(/[✓▾×]/g,'').trim()).filter(Boolean));
+    [...document.querySelectorAll('#zoomer .pill:not(#listAdd)')].map(p=>p.textContent.replace(/[✓▾×]/g,'').trim()).filter(Boolean));
 
   try{
     /* ── 1. the switcher itself ─────────────────────────────────────────── */
