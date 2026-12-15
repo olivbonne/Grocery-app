@@ -1421,6 +1421,11 @@
   /* v3.48: a third layer, the Styles page (Settings › Look › Manage styles) */
   .optpage:not(.styles):not(.searching) [data-layer="styles"] { display:none; }
   .optpage.styles [data-layer="main"], .optpage.styles .optsearch, .optpage.styles .optnone, .optpage.styles .optacts { display:none; }
+  /* v3.49: the Advanced look page shows one area at a time, chosen at its top; a search still reaches every area */
+  .optpage.look:not(.searching) .areaoff { display:none; }
+  .optpage.look:not(.searching) .optsect[data-layer="look"] .optcaret { visibility:hidden; }
+  .optpage.searching .lkarea { display:none; }
+  .lkarea { margin:4px 0 10px; border-top:none; }
   .optpage:not(.searching) .optsect.layerfirst { border-top:none; padding-top:0; }
   .optpage.searching .optgrpbody.coll { display:block; }
   .optpage.searching .optsect .optcaret { visibility:hidden; }

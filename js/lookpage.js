@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.48";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.49";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -24,10 +24,8 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     <div class="opthint">${A.t("Move, hide and resize the parts of the Shop and Plan pages. Also in each page's ⋯ menu.")}</div>
     ${/* v1.75 item 3: the two page-change controls sit with Text size and the wallpaper — the settings
           that change how the whole app looks and moves rather than one part of it. */""}
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${A.t("Page slides in from")}</span><div class="optwide">
-      <div class="seg segfull seg5">${Object.keys(A.TRANS_DIRS).map(k=>
-        `<button data-opt-transdir="${k}" class="${A.transDir===k?'on':''}">${A.t(A.TRANS_DIRS[k])}</button>`).join("")}</div></div></div>
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${A.t("Page change speed")}</span><div class="optwide">
+    ${/* v3.49: one row — the direction is automatic */""}
+    <div class="optrow optrow-wide optnl"><span class="optlabel">${A.t("Page change")}</span><div class="optwide">
       <div class="seg segfull seg5">${["instant","fast","normal","slow","slower"].map(k=>
         `<button data-opt-transspd="${k}" class="${A.transSpd===k?'on':''}">${A.t(k.charAt(0).toUpperCase()+k.slice(1))}</button>`).join("")}</div></div></div>
 
@@ -145,16 +143,18 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${/* v2.63 item D: the Edit item pills — the same three colours as a tile state, and their shape */""}
     ${/* v2.69: one section for every sliding sheet — pick the sheet, then its surface, its pills and their shape */""}
     ${sectHR("Sheets")}
-    ${rowNL(A.t("Sheet"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sheets"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`)}
-    ${colRow(A.t("Background"), lkAttr(lookSheet,"bg"), lkGet(lookSheet,"bg"), lkId(lookSheet,"bg"), {page:true})}
+    ${/* v3.49: one colour setting for every sheet (Edit item's); shape and layout stay per sheet, picked below */""}
+    ${subhead("Every sheet")}
+    ${colRow(A.t("Background"), lkAttr("edit","bg"), lkGet("edit","bg"), lkId("edit","bg"), {page:true})}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">
-      <div class="numgrid">${numCell("lk_"+lookSheet+"_alpha")}</div></div></div>${/* v2.70: how opaque the sheet is, % */""}
-    ${colRow(A.t("Text"), lkAttr(lookSheet,"text"), lkGet(lookSheet,"text"), lkId(lookSheet,"text"), {pal:TEXTCOLS, page:true})}
+      <div class="numgrid">${numCell("lk_edit_alpha")}</div></div></div>${/* v2.70: how opaque the sheet is, % */""}
+    ${colRow(A.t("Text"), lkAttr("edit","text"), lkGet("edit","text"), lkId("edit","text"), {pal:TEXTCOLS, page:true})}
     ${subhead("Buttons and tiles")}
-    ${colRow(A.t("Text"), lkAttr(lookSheet,"ptext"), lkGet(lookSheet,"ptext"), lkId(lookSheet,"ptext"), {pal:TEXTCOLS, page:true})}
-    ${colRow(A.t("Background"), lkAttr(lookSheet,"pbg"), lkGet(lookSheet,"pbg"), lkId(lookSheet,"pbg"), {page:true})}
-    ${colRow(A.t("Border"), lkAttr(lookSheet,"pbrd"), lkGet(lookSheet,"pbrd"), lkId(lookSheet,"pbrd"), {page:true})}
-    ${subhead("Shape")}
+    ${colRow(A.t("Text"), lkAttr("edit","ptext"), lkGet("edit","ptext"), lkId("edit","ptext"), {pal:TEXTCOLS, page:true})}
+    ${colRow(A.t("Background"), lkAttr("edit","pbg"), lkGet("edit","pbg"), lkId("edit","pbg"), {page:true})}
+    ${colRow(A.t("Border"), lkAttr("edit","pbrd"), lkGet("edit","pbrd"), lkId("edit","pbrd"), {page:true})}
+    ${subhead("Shape and layout")}
+    ${rowNL(A.t("Sheet"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sheets"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`)}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Roundness")}</span><div class="optwide">
       <div class="numgrid">${numCell(lkNumKey(lookSheet,"rad"))}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Gap")}</span><div class="optwide">
@@ -236,7 +236,6 @@ function wireLookPage(){
      direction travel in the attribute, the same shape the Calm switch used. */
   A.app.querySelectorAll("[data-opt-shade]").forEach(b=>b.onclick=()=>{
     const [k,d]=b.dataset.optShade.split("|"); setShade(k, parseInt(d,10)); });
-  A.app.querySelectorAll("[data-opt-transdir]").forEach(b=>b.onclick=()=>A.setTransDir(b.dataset.optTransdir));
   A.app.querySelectorAll("[data-opt-transspd]").forEach(b=>b.onclick=()=>A.setTransSpd(b.dataset.optTransspd));
   A.app.querySelectorAll("[data-opt-srchalign]").forEach(b=>b.onclick=()=>setSrchAlign(b.dataset.optSrchalign));
   A.app.querySelectorAll("[data-opt-num]").forEach(b=>b.onclick=()=>bumpNum(b.dataset.optNum, +b.dataset.optDelta));

@@ -39,7 +39,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     ok('untouched, both headings look as before', a.reg && a.cat && a.reg.rad === '13px' && a.reg.pl === '11px' && a.reg.pt === '7px' && a.reg.mt === '10px'
       && a.cat.rad === '13px' && a.cat.pl === '4px' && a.cat.pt === '7px' && a.chead === '0px', JSON.stringify(a));
     await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700);
-    await pg.click('#optLook'); await pg.waitForTimeout(700); await pg.click('[data-sect="Category headings"]'); await pg.waitForTimeout(500);
+    await pg.click('#optLook'); await pg.waitForTimeout(700); /* SUPERSEDED by v3.49: the Headings area, not a folded header */ await pg.click('[data-lk-area="heads"]'); await pg.waitForTimeout(500);
     const rows = await pg.evaluate(() => ['chdr', 'chdx', 'chdy', 'chdg', 'rhdr', 'rhdx', 'rhdy', 'rhdg'].map(k => { const b = document.querySelector(`[data-opt-num="${k}"]`); return b ? b.closest('.numcell').querySelector('span').textContent.trim() : null; }));
     ok('Advanced look › Category headings: a Shape row for the list and for Regulars — Corner, Across, Height, Gap', rows.join('|') === 'Corner|Across|Height|Gap|Corner|Across|Height|Gap', rows.join('|'));
     if (out) { await pg.evaluate(() => document.querySelector('[data-opt-num="rhdr"]').scrollIntoView({ block: 'center' })); await pg.screenshot({ path: out }); }

@@ -72,7 +72,9 @@ const SEED = `(() => {
   /* SUPERSEDED by v2.18: the search bar's controls (Bars and overlays) live on the "Customise the look" page now, so
      opening Settings for this suite means Settings and then that page — unless Settings reopens on it (it remembers,
      in memory). Still protects everything below unchanged: the same controls, one tap further in. */
-  const settings = async()=>{ await tap('#setNav, #setNavP, #setNavS'); if(!(await page.locator('#lookBack').count())) await tap('#optLook'); };
+  const settings = async()=>{ await tap('#setNav, #setNavP, #setNavS'); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
+    /* SUPERSEDED by v3.49: the Advanced look page shows one area at a time — the search bar is under Bars. Still protects the same alignment checks. */
+    await page.evaluate(()=>{ const b=document.querySelector('[data-lk-area="bars"]'); if(b && !b.classList.contains('on')) b.click(); }); await page.waitForTimeout(400); };
   const shop = ()=>tap('#cartNav, #cartNavP, #cartNavS');
   const align = async(k)=>{ await settings(); await tap(`[data-opt-srchalign="${k}"]`); await shop(); };
   const bumpN = async(k,n)=>{ await settings();

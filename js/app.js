@@ -6,32 +6,32 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.48";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.48";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.48";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.48";
-import { compareStores, worthIt } from "./compare.js?v=3.48";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.48";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.48";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.48";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.48";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.48";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.48";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.48";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.48";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.48";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.48";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.48";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.48";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.48";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.48";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.48";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.48";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.48";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.48";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.48";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.48";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.48";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.49";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.49";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.49";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.49";
+import { compareStores, worthIt } from "./compare.js?v=3.49";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.49";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.49";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.49";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.49";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.49";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.49";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.49";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.49";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.49";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.49";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.49";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.49";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.49";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.49";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.49";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn } from "./plan.js?v=3.49";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.49";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.49";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartSheet, wireSmartSheet } from "./smart.js?v=3.49";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.49";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.49";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -61,7 +61,7 @@ planBoot(PLAN_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.48";
+const APP_VERSION = "v3.49";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -6385,6 +6385,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
   const stn=app.querySelector("#setNav"); if(stn) stn.onclick=()=>{ if(setLook || setStyles){ setLook=false; setStyles=false; render(); window.scrollTo(0,0); } };   // already on Settings; v2.18: from the look page, back to everyday Settings
   const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
   const ost=app.querySelector("#optStyles"); if(ost) ost.onclick=()=>{ _lookY=window.scrollY||0; setStyles=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.48
+  app.querySelectorAll("[data-lk-area]").forEach(b=>b.onclick=()=>{ if(lookArea!==b.dataset.lkArea){ lookArea=b.dataset.lkArea; render(); window.scrollTo(0,0); } });   // v3.49
   const oll=app.querySelector("#optLookLocked"); if(oll) oll.onclick=()=>showToast("Advanced look will be an extra. Your styles, and everything on this page, keep working.");   // v3.48
   const lb=app.querySelector("#lookBack"); if(lb) lb.onclick=()=>{ setLook=false; setStyles=false; render(); const y=_lookY; window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); };
   const os=app.querySelector("#optSearch"); if(os){
@@ -6415,6 +6416,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
    make Settings look broken the next time. var, not let: boot-order rule. */
 var setLook = false, optQuery = "", _lookY = 0;
 var setStyles = false;   // v3.48: Settings › Look › Manage styles, its own page like Advanced look. var: boot-order rule
+var lookArea = "page";   // v3.49: which area the Advanced look page shows — memory only. var: boot-order rule
 /* a ready look and Factory default reload the page (applyStoredAppearance): come back to the Styles page they were tapped on */
 try{ if(sessionStorage.getItem("ml_backto") === "styles"){ sessionStorage.removeItem("ml_backto"); setStyles = true; } }catch(e){}
 const STYLE_SECTS = new Set(["Styles"]);
@@ -6425,6 +6427,7 @@ const EXTRAS = { look:"Advanced look" };
 function hasExtra(k){ if(!EXTRAS[k]) return false; try{ return localStorage.getItem("ml_noextras") !== "1"; }catch(e){ return true; } }
 var optDiagOpen = false;   // v3.23: Settings › Help › Diagnostics folded; memory only, closed each launch. var: boot-order rule
 const LOOK_SECTS = new Set(["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sheets"]);   // v2.85: Count and unit (v3.24: gone)
+const LOOK_AREA = { "Layout & motion":"page", "Colour":"page", "Bars and overlays":"bars", "Category headings":"heads", "Tile colours and shape":"tiles", "Sheets":"sheets" };   // v3.49
 const OPT_COLL_DEFAULT = ["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sheets"];   // v2.69: "Edit item" became "Sheets"   // v2.63: Edit item joins the look page, folded like the rest
 function optColl(){ try{ const raw=localStorage.getItem("ml_optcoll"); if(raw===null) return new Set(OPT_COLL_DEFAULT);
     const a=JSON.parse(raw||"[]"); return new Set(Array.isArray(a)?a:[]); }catch(e){ return new Set(); } }
@@ -6473,16 +6476,17 @@ function groupOptions(){
     h.insertAdjacentElement("afterend", body);
     const layer = LOOK_SECTS.has(name) ? "look" : STYLE_SECTS.has(name) ? "styles" : "main";
     h.dataset.layer = layer; body.dataset.layer = layer;
-    h.classList.toggle("layerfirst", layer==="look" ? firstLook : firstMain);
-    if(layer==="look") firstLook=false; else firstMain=false;
+    const off = layer==="look" && LOOK_AREA[name] && LOOK_AREA[name]!==lookArea; h.classList.toggle("areaoff", !!off); body.classList.toggle("areaoff", !!off);
+    h.classList.toggle("layerfirst", layer==="look" ? (firstLook && !off) : firstMain);   // v3.49: the first VISIBLE look section
+    if(layer==="look"){ if(!off) firstLook=false; } else firstMain=false;
     if(layer==="look" && !h.querySelector(".optlayertag")){ const c=h.querySelector(".optcaret");
       const tag=document.createElement("span"); tag.className="optlayertag"; tag.textContent=t("Advanced look");
       if(c) h.insertBefore(tag, c); else h.appendChild(tag); }
-    const shut=coll.has(name);
+    const shut=layer!=="look" && coll.has(name);   // v3.49: the look page is not folded — an area is chosen at its top
     body.classList.toggle("coll", shut);
     h.classList.toggle("coll", shut);
     h.setAttribute("aria-expanded", shut?"false":"true");
-    h.onclick=()=>{ if(optQuery.trim()) return; toggleOptColl(name); };
+    h.onclick=()=>{ if(optQuery.trim() || layer==="look") return; toggleOptColl(name); };   // v3.49: the look page's sections are chosen by the area picker, not folded
   });
   filterOptions();
 }
@@ -6934,7 +6938,7 @@ function applyStoredAppearance(o){
 function factoryAppearance(){ try{ localStorage.removeItem("ml_appsel"); }catch(e){} applyStoredAppearance(null); }
 /* the Advanced look page (v3.26): its sections' markup and its handlers lives in js/lookpage.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const LOOKPAGE_APP = { get TRANS_DIRS(){ return TRANS_DIRS; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get iconStyle(){ return iconStyle; }, get render(){ return render; }, get setTransDir(){ return setTransDir; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transDir(){ return transDir; }, get transSpd(){ return transSpd; } };
+const LOOKPAGE_APP = { get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get iconStyle(){ return iconStyle; }, get render(){ return render; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transSpd(){ return transSpd; } };
 lookpageBoot(LOOKPAGE_APP);
 function optionsBody(){
   const row=(label,control)=>`<div class="optrow"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
@@ -7028,6 +7032,7 @@ function optionsBody(){
     ${/* v2.56 item 1: Language sits above every section, where the household looks first (it was folded
           inside Appearance and nobody found it). Outside any section, so filterOptions matches it on its own
           — by "Language" and "Langue" whichever language is showing. */""}
+    ${/* v3.49: the Advanced look page's area picker — one area at a time */""}${(setLook && hasExtra("look")) ? `<div class="optrow optnl lkarea" data-layer="look"><div class="seg segfull lkareaseg">${[["page","Page"],["bars","Bars"],["heads","Headings"],["tiles","Tiles"],["sheets","Sheets"]].map(([k,l])=>`<button data-lk-area="${k}" class="${lookArea===k?'on':''}">${t(l)}</button>`).join("")}</div></div>` : ""}
     <div class="optrow optnl optlangtop" data-layer="main" data-find="Language Langue"><span class="optlabel">${t("Language")}</span><span class="optctrl"><div class="seg">${LANGS.map(l=>`<button data-opt-lang="${l.code}" lang="${l.code}" class="${appLang===l.code?'on':''}">${l.name}</button>`).join("")}</div></span></div>
     ${sect("Look")}${/* v3.23: Appearance and Tiles in one section; the Advanced look button last */""}
     ${me ? `${rowNL(t("Style"), styleChipsHTML(true))}<div class="opthint">${t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Change anything here and your phone keeps your own look; “＋ Save mine” keeps it as a style everyone on the list can use.")}</div>` : ""}${/* v3.44; v3.46: for everyone, with Save mine */""}
@@ -7730,11 +7735,9 @@ let _pageAnim=false;
    the movement says where you went. A fixed direction is the same motion every time regardless, which
    is what someone who just wants one consistent animation is asking for. Instant is a real answer to
    "speed" and the honest way to turn the movement off. */
-const TRANS_DIRS = { auto:"Auto", left:"Left", right:"Right", up:"Up", down:"Down" };
 const TRANS_SPD  = { instant:0, fast:220, normal:378, slow:560, slower:800 };
-let transDir = TRANS_DIRS[localStorage.getItem("ml_transdir")] ? localStorage.getItem("ml_transdir") : "auto";
+const transDir = "auto";   // v3.49: the direction is automatic (the household's choice); an old ml_transdir is ignored
 let transSpd = (localStorage.getItem("ml_transspd") in TRANS_SPD) ? localStorage.getItem("ml_transspd") : "normal";
-function setTransDir(v){ transDir=v; setLS("ml_transdir",v); render(); }
 function setTransSpd(v){ transSpd=v; setLS("ml_transspd",v); render(); }
 /* v1.75 item 2: where you were on each page, so leaving one and coming back does not throw the
    position away. Settings is the page it matters on — it is long, and the thing you were adjusting is

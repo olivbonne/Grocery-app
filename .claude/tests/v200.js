@@ -82,7 +82,10 @@ const IDEAS = { source:"model", provider:"", results:[
     await mk();
     await tap('#setNav, #setNavP');
     const s = await sections();
-    const folded = s.filter(x=>x.folded).map(x=>x.name).sort();
+    /* SUPERSEDED by v3.49: the look page's sections no longer fold (an area is picked at its top), so "folded" is now "kept off
+       everyday Settings": the heavy sections are not on screen when Settings opens. Still protects the same six, by name. */
+    const offScreen = await page.evaluate(()=>[...document.querySelectorAll('.optsect')].filter(h=>h.getClientRects().length===0).map(h=>h.dataset.sect));
+    const folded = s.filter(x=>x.folded || offScreen.includes(x.name)).filter(x=>x.name!=='Styles').map(x=>x.name).sort();
     /* SUPERSEDED by v2.18: the five heavy sections are the "Customise the look" page's — the tiles' colours and shape
        are "Tile colours and shape" there, and everyday Tiles (display, grouping, icons) starts open. Still protects:
        the heavy sections start folded, by name. */
@@ -107,8 +110,9 @@ const IDEAS = { source:"model", provider:"", results:[
     /* SUPERSEDED by v2.18: the tile colours sit in "Tile colours and shape" on the look page — open that page, then
        tap the section's header. Still protects: one tap on a folded header shows what it holds. */
     await tap('#optLook');
-    await page.evaluate(()=>{ const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Tile colours and shape');
-      if(h) h.click(); });
+    /* SUPERSEDED by v3.49: the look page has no folds — its sections are chosen by the area picker at the top. Still protects:
+       one tap brings the folded tile colours on screen (now the "Tiles" area). */
+    await page.evaluate(()=>{ const b=document.querySelector('[data-lk-area="tiles"]'); if(b) b.click(); });
     await page.waitForTimeout(500);
     const shown = await page.evaluate(()=>{ const b=document.querySelector('[data-opt-tilebg]');
       return !!b && b.getBoundingClientRect().height>0; });
@@ -117,7 +121,8 @@ const IDEAS = { source:"model", provider:"", results:[
     /* A default that overrode a choice would be worse than no default at all. */
     const remembered = await page.evaluate(()=>{ try{ return localStorage.getItem("ml_optcoll"); }catch(e){ return null; } });
     ok('…and the choice is written down, so the default never applies again',
-       remembered!==null && !/Tile colours and shape/.test(remembered), JSON.stringify(remembered));   // SUPERSEDED by v2.18: the section opened is "Tile colours and shape"
+       /* SUPERSEDED by v3.49: an area is chosen, not unfolded, so nothing needs writing down; still protects that the
+          look section is never recorded as folded */ !/Tile colours and shape/.test(remembered||''), JSON.stringify(remembered));   // SUPERSEDED by v2.18: the section opened is "Tile colours and shape"
 
     /* ── C. the Shop page gets its screen back ─────────────────────────── */
     await mk();

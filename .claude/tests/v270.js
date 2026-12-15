@@ -59,10 +59,12 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({ docs:{ v101:DOC({ items:[it("1","Yogurt","fresh")] }) } }, '');
     await page.locator('#listSwitch').click(); await page.waitForTimeout(500);
     const plain = await page.evaluate(()=>({ attr:document.documentElement.hasAttribute('data-lka-other'), bg:getComputedStyle([...document.querySelectorAll('.sheet')].find(x=>!x.dataset.look)).backgroundColor }));
-    await mk({ docs:{ v101:DOC({ items:[it("1","Yogurt","fresh")] }) }, extra:'localStorage.setItem("ml_lk_other_bg","#2A6041"); localStorage.setItem("ml_lk_other_alpha","60");' }, '');
+    await mk({ docs:{ v101:DOC({ items:[it("1","Yogurt","fresh")] }) }, extra:'localStorage.setItem("ml_lk_edit_bg","#2A6041"); localStorage.setItem("ml_lk_edit_alpha","60");' }, '');   /* SUPERSEDED by v3.49: every sheet takes Edit item's colour and Transparency */
     await page.locator('#listSwitch').click(); await page.waitForTimeout(500);
     const see = await page.evaluate(()=>getComputedStyle([...document.querySelectorAll('.sheet')].find(x=>!x.dataset.look)).backgroundColor);
-    ok('an Opacity of 60% for Other sheets makes such a sheet see-through', /rgba?\([^)]*,\s*0\.6\d*\)|color\(srgb[^)]*\/\s*0\.6/.test(see), see);
+    /* SUPERSEDED by v3.49: Edit item's Transparency is every sheet's; and the colour is now checked too (the plain sheet's own
+       glass is 0.62, which the old pattern also matched). Still protects: a sheet with no look of its own becomes see-through. */
+    ok('an Opacity of 60% (every sheet\'s, set on Edit item) makes such a sheet see-through', /rgba\(42, 96, 65, 0\.6\)|color\(srgb 0\.16\d* 0\.37\d* 0\.25\d* \/ 0\.6\)/.test(see), see);
     ok('…and an untouched sheet is unchanged (no opacity attribute)', !plain.attr, JSON.stringify(plain));
 
     /* 2. Edit item */

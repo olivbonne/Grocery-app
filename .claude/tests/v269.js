@@ -56,12 +56,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* the look page */
     await mk('localStorage.setItem("ml_optcoll","[]");');
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
-    await page.locator('#optLook').click(); await page.waitForTimeout(600);
+    await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     const ch = await page.evaluate(()=>[...document.querySelectorAll('[data-lk-sheet]')].map(b=>b.dataset.lkSheet));
     ok('Customise the look › Sheets: the chooser offers Edit item, Smart add, Add items, My card, Other sheets', JSON.stringify(ch)==='["edit","smart","add","card","other"]', JSON.stringify(ch));
     await page.locator('[data-lk-sheet="smart"]').click(); await page.waitForTimeout(500);
-    const rows = await page.evaluate(()=>['bg','text','ptext','pbg','pbrd'].every(p=>!!document.querySelector(`[data-opt-lk-smart-${p}]`)) && !!document.querySelector('[data-opt-num="lk_smart_rad"]') && !!document.querySelector('[data-opt-num="lk_smart_gapy"]'));
-    ok('…choosing Smart add shows its own Background, Text, buttons\' colours, Roundness and Gap', rows, '');
+    /* SUPERSEDED by v3.49: one colour setting for every sheet (Edit item's, under "Every sheet"); the chooser now picks a
+       sheet's shape and layout. Still protects: choosing Smart add shows its own Roundness and Gap, and the colours are there. */
+    const rows = await page.evaluate(()=>['bg','text'].every(p=>!!document.querySelector(`[data-opt-lk-edit-${p}]`)) && ['epilltext','epillbg','epillbrd'].every(p=>!!document.querySelector(`[data-opt-${p}]`)) && !document.querySelector('[data-opt-lk-smart-bg]') && !!document.querySelector('[data-opt-num="lk_smart_rad"]') && !!document.querySelector('[data-opt-num="lk_smart_gapy"]'));
+    ok('…choosing Smart add shows its own Roundness and Gap; the colours are every sheet\'s', rows, '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-look.png') });
 
     /* untouched: the same as before */
@@ -77,12 +79,15 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('a colour set for other sheets does not touch the Edit item sheet', (await bgOf('#sheet'))===base.edit && (await bgOf('#sheet .flagchip'))===baseChip, JSON.stringify({ base, now:await bgOf('#sheet') }));
     await page.evaluate(()=>{ const b=document.querySelector('#sheetBg'); if(b) b.click(); }); await page.waitForTimeout(300);
     /* Other sheets: the lists sheet */
+    /* SUPERSEDED by v3.49: one colour setting for every sheet — Edit item's. Still protects: a sheet with no look of its own
+       (the lists sheet) takes the sheets' background, and Smart add's item rows take the buttons' background. */
+    await mk('localStorage.setItem("ml_lk_edit_bg","#2A6041");');
     await page.locator('#listSwitch').click(); await page.waitForTimeout(500);
     const otherBg = await page.evaluate(()=>{ const s=[...document.querySelectorAll('.sheet')].find(x=>!x.dataset.look); return s ? getComputedStyle(s).backgroundColor : null; });
-    ok('Other sheets\' background reaches a sheet with no look of its own (the lists sheet)', otherBg==='rgb(42, 96, 65)', String(otherBg));
+    ok('Every sheet\'s background (Edit item\'s) reaches a sheet with no look of its own (the lists sheet)', otherBg==='rgb(42, 96, 65)', String(otherBg));
 
     /* Smart add's tile background on its rows */
-    await mk('localStorage.setItem("ml_lk_smart_pbg","#FFE08A");');
+    await mk('localStorage.setItem("ml_epillbg","#FFE08A");');   // v3.49: Edit item's buttons' background, for every sheet
     await page.evaluate(()=>{ window.__go = true; });
     await page.locator('#shopAddFab, #emptyAdd').first().click(); await page.waitForTimeout(500);
     await page.locator('#mainInput').fill('two milk'); await page.waitForTimeout(200);
@@ -90,7 +95,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     if(await sm.count()){ await sm.click(); await page.waitForTimeout(900); }
     if(await page.locator('[data-smart-edit="0"]').count()){ await page.locator('[data-smart-edit="0"]').click(); await page.waitForTimeout(400); }
     const smChip = await bgOf('#smartSheetEl .smartedit .eqty');
-    ok('Smart add\'s own button background reaches its item rows', smChip==='rgb(255, 224, 138)', String(smChip));
+    ok('the buttons\' background (Edit item\'s) reaches Smart add\'s item rows', smChip==='rgb(255, 224, 138)', String(smChip));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-smart.png') });
 
     /* Edit item's v2.63 keys still apply */

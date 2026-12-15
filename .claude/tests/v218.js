@@ -92,10 +92,16 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     await tap('#optLook');
     v = await view();
     ok('"Advanced look" opens its own page, titled so, with ‹ back', v.title==='Advanced look' && v.back, JSON.stringify({t:v.title,b:v.back}));
-    ok('…showing exactly the look sections, and no search box', JSON.stringify(v.names)===JSON.stringify(LOOK) && !v.search, JSON.stringify(v.names));
-    const heads = v.secs.find(x=>x.name==='Category headings')||{rows:[]};
+    /* SUPERSEDED by v3.49: the look page shows one area at a time, picked at its top. Still protects: across its areas it
+       shows exactly the look sections, in order, and no search box; Category headings is colours only. */
+    const area = async a=>{ await tap(`[data-lk-area="${a}"]`); return view(); };
+    const byArea = []; let headsV = null;
+    for(const a of ['page','bars','heads','tiles','sheets']){ const w = await area(a); byArea.push(...w.names); if(a==='heads') headsV = w; if(w.search) byArea.push('SEARCH'); }
+    ok('…showing exactly the look sections, and no search box', JSON.stringify(byArea)===JSON.stringify(LOOK), JSON.stringify(byArea));
+    const heads = headsV.secs.find(x=>x.name==='Category headings')||{rows:[]};
     ok('Category headings is colours only now', !heads.rows.some(r=>/^(Category icons|Icon style)/.test(r)) && heads.rows.length>=6, JSON.stringify(heads.rows));
     await shot('look');
+    await area('tiles');   // v3.49: Tile roundness is in the Tiles area
     const rad0 = await page.evaluate(()=>{ const b=document.querySelector('[data-opt-num="rad"][data-opt-delta="1"]'); return b ? b.parentElement.querySelector('.numval').textContent : null; });
     await tap('[data-opt-num="rad"][data-opt-delta="1"]');
     const rad1 = await page.evaluate(()=>{ const b=document.querySelector('[data-opt-num="rad"][data-opt-delta="1"]'); return b ? b.parentElement.querySelector('.numval').textContent : null; });
@@ -113,7 +119,9 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     ok('a new phone: every everyday section open, Tiles included', v.secs.every(s=>s.open), JSON.stringify(v.secs.map(s=>s.name+':'+s.open)));
     await tap('#optLook');
     v = await view();
-    ok('…and the look page starts folded, as an index of its sections', v.secs.length===LOOK.length && v.secs.every(s=>!s.open), JSON.stringify(v.secs.map(s=>s.name+':'+s.open)));
+    /* SUPERSEDED by v3.49: no folded index any more — the page opens on its first area, Page, with its two sections open.
+       Still protects: the look page opens short, on known sections. */
+    ok('…and the look page opens on its first area, Page, its sections open', JSON.stringify(v.secs.map(s=>s.name))==='["Layout & motion","Colour"]' && v.secs.every(s=>s.open), JSON.stringify(v.secs.map(s=>s.name+':'+s.open)));
 
     /* ── search ─────────────────────────────────────────────────────── */
     await mk([]);
