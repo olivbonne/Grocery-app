@@ -52,8 +52,8 @@ Kept here so they are not lost between sessions (the household: "add the previou
   theme, text size — counts as the person's own and the default stops arriving until they pick a style again. A setting the
   app might change by itself would count too; none is known, and the preferences that are not looks (sound, smart features,
   location, sorting) are left out of it.
-- **The appearance slots became styles on this phone** (v3.47): up to nine, never sent, and lost with the phone (they are not
-  in a backup or the account's settings). "Start in this slot" is gone (it put slot 1 back on at every cold start). Slots that
+- **The appearance slots became styles on this phone** (v3.47; since v3.48 those became the list's styles, so this note is
+  history): up to nine, never sent, and lost with the phone (they are not in a backup or the account's settings). "Start in this slot" is gone (it put slot 1 back on at every cold start). Slots that
   held a copy of another slot, or a curated look, were not moved. The unused slot CSS (`.slotbtn.empty`, `.slotbtn.start`,
   `.slotask`) is left in app.css until a stylesheet tidy proves its removal with cssdiff.
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).

@@ -12,7 +12,7 @@ export const FR = {
   "Bars": "Barres",
   "Headings": "Titres",
   "Page change": "Changement de page",
-  "Every sheet": "Toutes les feuilles",
+  "Every slider": "Tous les volets",
   "Shape and layout": "Forme et disposition",
   /* v3.48 the settings reorganised; Manage styles; Advanced look as an extra */
   "Manage styles": "Gérer les styles",
@@ -713,10 +713,10 @@ export const FR = {
   "Tile gap": "Espacement des tuiles",
   /* v2.63: the Edit item redesign, its look section and the Shop menu's Text size */
   "Edit item": "Modifier l’article",
-  "Sheets": "Volets",
-  "Sheet": "Volet",
+  "Sliders": "Volets",   /* v3.50: "Sheets" became "Sliders" */
+  "Slider": "Volet",
   "My card": "Ma carte",
-  "Other sheets": "Autres volets",
+  "Other sliders": "Autres volets",
   "Buttons and tiles": "Boutons et tuiles",
   "Item name": "Nom de l’article",
   "Unit": "Unité",

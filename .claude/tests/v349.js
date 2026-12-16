@@ -29,7 +29,7 @@ const seed = (extra) => `(() => {
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1");
   ${extra || ''}
 })()`;
-const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], heads:['Category headings'], tiles:['Tile colours and shape'], sheets:['Sheets'] };
+const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], heads:['Category headings'], tiles:['Tile colours and shape'], sheets:['Sliders'] };   // SUPERSEDED by v3.50: Sheets → Sliders (still protects the same area)
 
 (async () => {
   const [port] = process.argv.slice(2); const errors = []; let browser;
@@ -53,13 +53,13 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     await mk(`localStorage.setItem("ml_lk_card_bg","#123456"); localStorage.setItem("ml_transdir","left");`);
     await look();
     const pick = await pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].map(b => ({ k:b.dataset.lkArea, t:b.textContent.trim(), on:b.classList.contains('on') })));
-    ok('the Advanced look page opens with an area picker: Page, Bars, Headings, Tiles, Sheets — Page chosen', pick.map(p => p.t).join() === 'Page,Bars,Headings,Tiles,Sheets' && pick[0].on && pick.filter(p => p.on).length === 1, JSON.stringify(pick));
+    ok('the Advanced look page opens with an area picker: Page, Bars, Headings, Tiles, Sheets — Page chosen', pick.map(p => p.t).join() === 'Page,Bars,Headings,Tiles,Sliders' /* v3.50 */ && pick[0].on && pick.filter(p => p.on).length === 1, JSON.stringify(pick));
     const per = {}, tall = {};
     for(const a of Object.keys(AREAS)){ await area(a); per[a] = await shown(); tall[a] = await pg.evaluate(() => document.documentElement.scrollHeight); }
     ok('each area shows exactly its own sections, open', Object.keys(AREAS).every(a => JSON.stringify(per[a].map(s => s.n)) === JSON.stringify(AREAS[a]) && per[a].every(s => s.open && s.body)), JSON.stringify(per));
     ok('…and every area is short (under 1,700px; all the sections open were about 4,500px)', Object.values(tall).every(h => h < 1700), JSON.stringify(tall));
     const coll0 = await ls('ml_optcoll');
-    await pg.click('.optsect[data-sect="Sheets"]'); await pg.waitForTimeout(400);
+    await pg.click('.optsect[data-sect="Sliders"]'); await pg.waitForTimeout(400);
     const after = await shown();
     ok('a header tap folds nothing and writes nothing', await ls('ml_optcoll') === coll0 && after.every(s => s.open && s.body), JSON.stringify({ coll0, now:await ls('ml_optcoll') }));
 
@@ -70,7 +70,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     await pg.click('#lookBack'); await pg.waitForTimeout(500);
     await pg.fill('#optSearch', 'roundness'); await pg.waitForTimeout(500);
     const found = await pg.evaluate(() => ({ names:[...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length > 0).map(e => e.dataset.sect), picker:(() => { const e = document.querySelector('.lkarea'); return !!e && e.getClientRects().length > 0; })() }));
-    ok('a search reaches the areas not chosen ("roundness" finds Tiles and Sheets), with no picker in the results', found.names.includes('Tile colours and shape') && found.names.includes('Sheets') && !found.picker, JSON.stringify(found));
+    ok('a search reaches the areas not chosen ("roundness" finds Tiles and Sheets), with no picker in the results', found.names.includes('Tile colours and shape') && found.names.includes('Sliders') /* v3.50 */ && !found.picker, JSON.stringify(found));
     await pg.click('#optSearchClear'); await pg.waitForTimeout(400);
 
     /* 3. one Page change row */
@@ -87,7 +87,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     const sh = await pg.evaluate(() => { const subs = [...document.querySelectorAll('.optgrpbody:not(.areaoff) .optsub')].map(s => s.textContent.trim());
       return { subs, edit:['bg', 'text'].every(p => !!document.querySelector(`[data-opt-lk-edit-${p}]`)), pills:['epilltext', 'epillbg', 'epillbrd'].every(p => !!document.querySelector(`[data-opt-${p}]`)),
         others:document.querySelectorAll('[data-opt-lk-smart-bg],[data-opt-lk-add-bg],[data-opt-lk-card-bg],[data-opt-lk-other-bg]').length }; });
-    ok('the Sheets area: "Every sheet" and "Buttons and tiles" colours are Edit item\'s, no other sheet\'s colour rows; then "Shape and layout"', sh.subs.slice(0, 3).join('|') === 'Every sheet|Buttons and tiles|Shape and layout' && sh.edit && sh.pills && sh.others === 0, JSON.stringify(sh));
+    ok('the Sheets area: "Every sheet" and "Buttons and tiles" colours are Edit item\'s, no other sheet\'s colour rows; then "Shape and layout"', sh.subs.slice(0, 3).join('|') === 'Every slider|Buttons and tiles|Shape and layout' /* v3.50 */ && sh.edit && sh.pills && sh.others === 0, JSON.stringify(sh));
     await pg.click('[data-opt-lk-edit-bg="green"]'); await pg.waitForTimeout(500);
     await pg.click('[data-opt-epillbg="yellow"]'); await pg.waitForTimeout(500);
     for(let i = 0; i < 4; i++){ await pg.click('[data-opt-num="lk_edit_alpha"][data-opt-delta="-1"]'); await pg.waitForTimeout(200); }
@@ -102,7 +102,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     /* 5. the source */
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), fr = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
     ok('an old page direction is ignored: the direction is automatic', /const transDir = "auto";/.test(src) && !/function setTransDir|data-opt-transdir/.test(src + fs.readFileSync(path.join(ROOT, 'js/lookpage.js'), 'utf8')), '');
-    const words = ['Page', 'Bars', 'Headings', 'Tiles', 'Sheets', 'Page change', 'Every sheet', 'Shape and layout'];
+    const words = ['Page', 'Bars', 'Headings', 'Tiles', 'Sliders', 'Page change', 'Every slider', /* v3.50 */ 'Shape and layout'];
     ok('the new words have their French', words.every(w => fr.includes(JSON.stringify(w) + ':')), words.filter(w => !fr.includes(JSON.stringify(w) + ':')).join());
   } catch (e) { errors.push('SUITE ' + (e && e.stack || e)); }
   finally { if(browser) await browser.close(); }
