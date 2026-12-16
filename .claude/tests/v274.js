@@ -63,7 +63,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     const ctl = await page.evaluate(()=>({ rows:[...document.querySelectorAll('[data-lk-rows^="edit|"]')].map(b=>b.dataset.lkRows.split('|')[1]), ch:document.querySelectorAll('[data-lk-chcols^="edit|"]').length, names:document.querySelectorAll('[data-lk-names^="edit|"]').length,
       gap:!!document.querySelector('[data-num="lk_edit_rgapx"], [data-numkey="lk_edit_rgapx"], #num_lk_edit_rgapx') || /Row gap/.test(document.body.innerText) }));
-    ok('the look page has Rows (Default, 1–6, variable), Choices, Row names and Row gap for Edit item', JSON.stringify(ctl.rows)==='["","1","2","3","4","5","6","v"]' && ctl.ch===8 && ctl.names===2 && ctl.gap, JSON.stringify(ctl));
+    ok('the look page has Rows (Default, 1–6, variable), Choices, Row names and Row gap for Edit item', /* SUPERSEDED by v3.50: no 6 any more (so the buttons sit on one line); still protects Default, the numbers, variable */ JSON.stringify(ctl.rows)==='["","1","2","3","4","5","v"]' && ctl.ch===7 && ctl.names===2 && ctl.gap, JSON.stringify(ctl));
     await page.locator('[data-lk-rows="edit|2"]').click(); await page.waitForTimeout(400);
     ok('…and a tap stores the choice', await page.evaluate(()=>localStorage.getItem('ml_lk_edit_rows'))==='2', '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-look.png') });

@@ -43,7 +43,8 @@ const EVERYDAY = ["Look","Shopping","Adding & planning","Prices & cards","Lists 
 /* SUPERSEDED by v2.63: the look page has a sixth section, "Edit item" (the editor's pill colours and shape). Still protected:
    exactly the look sections, in order, folded as an index. */
 /* SUPERSEDED by v2.69: v2.63's "Edit item" look section became "Sheets" (every sliding sheet, chosen at its top). */
-const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings","Tile colours and shape","Sheets"];   // SUPERSEDED by v2.85: "Count and unit" is a look section (still protects: exactly the look sections, folded, in order). SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects the same
+/* SUPERSEDED by v3.50: "Sheets" is called "Sliders" (the household). Still protects the same sections, in order. */
+const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings","Tile colours and shape","Sliders"];   // SUPERSEDED by v2.85: "Count and unit" is a look section (still protects: exactly the look sections, folded, in order). SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects the same
 
 (async () => {
   const [port,out]=process.argv.slice(2);
@@ -130,7 +131,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     v = await search('roundness');
     ok('the search reaches the look page: "roundness" finds Tile roundness, its section marked "Advanced look"',
        /* SUPERSEDED by v2.63: "roundness" also finds Edit item's Roundness. Still protected: Tile roundness is found, tagged. */
-       v.names[0]==='Tile colours and shape' && v.secs[0].tag && JSON.stringify(v.secs[0].rows)==='["Shape","Tile roundness"]' && v.names.every(n=>["Tile colours and shape","Sheets"].includes(n))   /* v2.69: Edit item → Sheets */, JSON.stringify(v.secs));
+       v.names[0]==='Tile colours and shape' && v.secs[0].tag && JSON.stringify(v.secs[0].rows)==='["Shape","Tile roundness"]' && v.names.every(n=>["Tile colours and shape","Sliders"].includes(n)) /* v3.50: Sheets → Sliders */   /* v2.69: Edit item → Sheets */, JSON.stringify(v.secs));
     v = await search('shopping');   // v2.30: Sort is Shopping
     ok('a section\'s name shows the whole section ("shopping")', v.names.includes('Shopping') && ((v.secs.find(s=>s.name==='Shopping')||{}).rows||[]).length>=3, JSON.stringify(v.secs.map(s=>s.name+':'+s.rows.length)));
     v = await search('in regulars');

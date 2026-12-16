@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.49";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.50";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -142,9 +142,9 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
       <div class="numgrid">${numCell("gapx")}${numCell("gapy")}</div></div></div>
     ${/* v2.63 item D: the Edit item pills — the same three colours as a tile state, and their shape */""}
     ${/* v2.69: one section for every sliding sheet — pick the sheet, then its surface, its pills and their shape */""}
-    ${sectHR("Sheets")}
+    ${sectHR("Sliders")}${/* v3.50: the household calls the sliding sheets "sliders" */""}
     ${/* v3.49: one colour setting for every sheet (Edit item's); shape and layout stay per sheet, picked below */""}
-    ${subhead("Every sheet")}
+    ${subhead("Every slider")}
     ${colRow(A.t("Background"), lkAttr("edit","bg"), lkGet("edit","bg"), lkId("edit","bg"), {page:true})}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">
       <div class="numgrid">${numCell("lk_edit_alpha")}</div></div></div>${/* v2.70: how opaque the sheet is, % */""}
@@ -154,7 +154,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${colRow(A.t("Background"), lkAttr("edit","pbg"), lkGet("edit","pbg"), lkId("edit","pbg"), {page:true})}
     ${colRow(A.t("Border"), lkAttr("edit","pbrd"), lkGet("edit","pbrd"), lkId("edit","pbrd"), {page:true})}
     ${subhead("Shape and layout")}
-    ${rowNL(A.t("Sheet"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sheets"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`)}
+    ${rowNL(A.t("Slider"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sliders"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`)}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Roundness")}</span><div class="optwide">
       <div class="numgrid">${numCell(lkNumKey(lookSheet,"rad"))}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Gap")}</span><div class="optwide">
@@ -162,8 +162,8 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${/* v2.74: the layout — Rows and Choices in two levels, the row names, the gap between rows (Choices only for sheets without rows) */""}
     ${subhead("Layout")}
     ${(()=>{ const hasRows = lookSheet==="edit" || lookSheet==="smart";
-      const seg=k=>`<div class="smcols lklay">${[["","Default"],["1"],["2"],["3"],["4"],["5"],["6"],["v"]].map(([v,l])=>`<button class="colbtn ${lkLay(lookSheet,k)===v?'on':''}" data-lk-${k}="${lookSheet}|${v}"${v==="v"?` aria-label="${A.t("Variable width")}"`:""}${v===""?' style="width:auto;padding:0 10px"':""}>${v===""?A.t(l):v==="v"?arrowSVG():v}</button>`).join("")}</div>`;
-      const wide=(l,c)=>`<div class="optrow optrow-wide optnl"><span class="optlabel">${l}</span><div class="optwide">${c}</div></div>`;   // the label above: eight buttons do not fit beside it
+      const seg=k=>`<div class="smcols lklay">${[["","Default"],["1"],["2"],["3"],["4"],["5"],["v"]].map(([v,l])=>`<button class="colbtn ${lkLay(lookSheet,k)===v?'on':''}" data-lk-${k}="${lookSheet}|${v}"${v==="v"?` aria-label="${A.t("Variable width")}"`:""}${v===""?' style="width:auto;padding:0 10px"':""}>${v===""?A.t(l):v==="v"?arrowSVG():v}</button>`).join("")}</div>`;
+      const wide=(l,c)=>`<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${l}</span><div class="optwide">${c}</div></div>`;   // the label above (v3.50: optrow-num puts it there), so the buttons sit on one line
       return `${hasRows ? wide(A.t("Rows"), seg("rows")) : ""}
     ${wide(A.t("Choices"), seg("chcols"))}
     ${hasRows ? rowNL(A.t("Row names"), `<div class="seg"><button data-lk-names="${lookSheet}|" class="${lkLay(lookSheet,"names")!=="0"?'on':''}">${A.t("On")}</button><button data-lk-names="${lookSheet}|0" class="${lkLay(lookSheet,"names")==="0"?'on':''}">${A.t("Off")}</button></div>`) : ""}

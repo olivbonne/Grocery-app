@@ -70,7 +70,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   page (Look › Manage styles). Everyday Settings is seven sections (Look, Shopping, Adding & planning, Prices & cards,
   Lists & people, Your data, Help): a new row joins one of them. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
-  The Advanced look page shows one area at a time (Page, Bars, Headings, Tiles, Sheets — `LOOK_AREA`): a new look section
+  The Advanced look page shows one area at a time (Page, Bars, Headings, Tiles, Sliders — `LOOK_AREA`; the sliding sheets are "Sliders" to the household): a new look section
   names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
   they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a

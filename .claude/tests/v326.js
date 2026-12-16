@@ -90,7 +90,7 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
     for (const ar of ['page', 'bars', 'heads', 'tiles', 'sheets']) { await pg.click(`[data-lk-area="${ar}"]`); await pg.waitForTimeout(300);
       secs.push(...await pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.offsetParent !== null).map(e => e.dataset.sect))); }
     await pg.click('[data-lk-area="tiles"]'); await pg.waitForTimeout(300);
-    ok('the Advanced look page shows its six sections', ['Layout & motion', 'Colour', 'Bars and overlays', 'Category headings', 'Tile colours and shape', 'Sheets'].every(s => secs.includes(s)), JSON.stringify(secs));
+    ok('the Advanced look page shows its six sections', ['Layout & motion', 'Colour', 'Bars and overlays', 'Category headings', 'Tile colours and shape', 'Sliders' /* SUPERSEDED by v3.50: Sheets → Sliders */].every(s => secs.includes(s)), JSON.stringify(secs));
     await pg.evaluate(() => { const h = document.querySelector('.optsect[data-sect="Tile colours and shape"]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await pg.waitForTimeout(400);
     await pg.evaluate(() => { const b = document.querySelector('[data-opt-fill="empty"]'); b.scrollIntoView({ block: 'center' }); b.click(); }); await pg.waitForTimeout(500);
     const f = await pg.evaluate(() => ({ stored: localStorage.getItem('ml_fill'), on: !!document.querySelector('[data-opt-fill="empty"].on') }));

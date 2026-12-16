@@ -91,7 +91,7 @@ const IDEAS = { source:"model", provider:"", results:[
        the heavy sections start folded, by name. */
     /* SUPERSEDED by v2.63: the look page has a sixth section, Edit item, folded like the rest. Still protects the same. */
     ok('the heavy sections start folded',
-       JSON.stringify(folded)===JSON.stringify(['Bars and overlays','Category headings','Colour','Layout & motion','Sheets','Tile colours and shape']   /* SUPERSEDED by v2.69: Edit item → Sheets; v2.85: "Count and unit" joins, folded like the rest. SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects that every look section starts folded, by name */),
+       JSON.stringify(folded)===JSON.stringify(['Bars and overlays','Category headings','Colour','Layout & motion','Sliders','Tile colours and shape'] /* SUPERSEDED by v3.50: Sheets → Sliders */   /* SUPERSEDED by v2.69: Edit item → Sheets; v2.85: "Count and unit" joins, folded like the rest. SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects that every look section starts folded, by name */),
        JSON.stringify(folded));
     ok('…and Appearance is not among them, since Theme and Text size are why people come',
        s.some(x=>x.name==='Look' && !x.folded) /* SUPERSEDED by v3.23: Appearance is Look */, JSON.stringify(s.map(x=>x.name+(x.folded?'*':''))));

@@ -695,6 +695,8 @@ export function boot(app){ A = app;
   ePillTxt = localStorage.getItem("ml_epilltext") || "auto";
   ePillBg = localStorage.getItem("ml_epillbg")   || "auto";
   ePillBrd = localStorage.getItem("ml_epillbrd")  || "auto";
+  /* v3.50: the Layout buttons stop at 5 (the household: "remove 6 so layout is on one row") — a 6 chosen before becomes 5, so a button is lit */
+  SHEET_LOOKS.forEach(sh=>["rows","chcols"].forEach(k=>{ try{ if(localStorage.getItem("ml_lk_"+sh+"_"+k)==="6") localStorage.setItem("ml_lk_"+sh+"_"+k, "5"); }catch(e){} }));
   catTxt = localStorage.getItem("ml_cattext")   || "auto";
   SHEET_LOOKS.forEach(sh=>SHEET_PROPS.forEach(p=>{ if(!(sh==="edit" && LK_ALIAS[p])) lkVals[lkId(sh,p)] = localStorage.getItem("ml_"+lkId(sh,p)) || "auto"; }));
   topBar = localStorage.getItem("ml_topbar") || "auto";
