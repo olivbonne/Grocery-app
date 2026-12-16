@@ -133,7 +133,8 @@ function setEPillBrd(v, quiet){ ePillBrd=v; setLS("ml_epillbrd",v); applyTheme()
 /* v2.74: a sheet's layout — rows (first level), chcols (its choices, second level), names ("0" = off). "" = today's look.
    A LOOK, so not in APP_EXCLUDE. var: applyTheme() reads it at boot. */
 var LK_LAYOUT = ["rows","chcols","names"];
-function lkLay(sh,k){ return localStorage.getItem("ml_lk_"+sh+"_"+k)||""; }
+/* v3.51: Variable rows are Edit item's default (the household's v3.36 design); "d" keeps the classic layout. A "6" (gone in v3.50) reads as 5. */
+function lkLay(sh,k){ const v=localStorage.getItem("ml_lk_"+sh+"_"+k)||""; if(v==="6") return "5"; return (!v && sh==="edit" && k==="rows") ? "v" : v; }
 function setLkLay(sh,k,v){ if(v) localStorage.setItem("ml_lk_"+sh+"_"+k, v); else localStorage.removeItem("ml_lk_"+sh+"_"+k); applyTheme(); A.render(); }
 var lookSheet = "edit";   // which sheet the look page is showing — memory only, not stored
 const lkVals = {};
@@ -525,7 +526,7 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
     { const ea = rs.getPropertyValue("--lk-edit-alpha"); SHEET_LOOKS.forEach(sh=>{ if(sh==="edit") return; if(ea) rs.setProperty("--lk-"+sh+"-alpha", ea); else rs.removeProperty("--lk-"+sh+"-alpha"); }); }
     /* v2.74: each sheet's layout — written only when set, so an untouched install matches no new rule */
     SHEET_LOOKS.forEach(sh=>LK_LAYOUT.forEach(k=>{ const v=lkLay(sh,k), a="data-lk-"+sh+"-"+k;
-      if(v) document.documentElement.setAttribute(a, v); else document.documentElement.removeAttribute(a); }));
+      if(v && v!=="d") document.documentElement.setAttribute(a, v); else   /* v3.51: "d" (classic) sets no attribute */ document.documentElement.removeAttribute(a); }));
     /* v2.74: the row gap is set (either number) — so the Default layout takes it only then */
     ["edit","smart"].forEach(sh=>document.documentElement.toggleAttribute("data-lk-"+sh+"-rgap",
       ["rgapx","rgapy"].some(g=>{ const k="lk_"+sh+"_"+g; return numVal(k)!==NUMOPT[k].off; })));

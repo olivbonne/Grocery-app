@@ -1283,8 +1283,8 @@
   .optrow-wide.optrow-top { align-items:flex-start; }
   .optrow-wide.optrow-top > .optlabel { padding-top:9px; }
   /* v1.66 item 2: "My appearance" is the label for the whole block, but centred against it, it sat
-     beside the Save-to row. Line it up with the "Use" caption on the first row instead. The offset is
-     the first `.slotrow`'s own margin-top plus the caption's padding-top. */
+     beside the Save-to row. Line it up with the "Use" caption on the first row instead. (v3.51: now the
+     "Start from" row — the label sits level with its first line of chips.) */
   .optrow-wide.optrow-slots { align-items:flex-start; }
   .optrow-wide.optrow-slots > .optlabel { padding-top:7px; }
   /* v1.59 item 2: a settings row is never allowed to push the page sideways. */
@@ -1329,30 +1329,10 @@
      full-width rows would have pushed everything below Appearance off the first screen. */
   /* v1.55 item 2: three short buttons — they wrap rather than shrink to unreadable stubs. */
   .numbtns { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; margin-top:9px; }
-  /* v1.57 item 2: the slot rows. A fixed caption column keeps "Use" and "Save to" aligned so the two
-     rows read as one control with two verbs. */
-  /* v1.62 item 4: nine slots wrap to two lines, and a vertically centred caption then sits beside the
-     SECOND line — reading as a label for the wrong row. Align it to the first, like the stepper
-     captions. */
-  .slotrow { display:flex; align-items:flex-start; gap:6px; margin-top:7px; }
-  .slotcap { flex:0 0 62px; padding-top:7px; font-size:12px; font-weight:700; color:var(--muted); }
+  /* v3.51: the slots (v1.57–v1.66) are gone; their buttons' shape lives on in the "Start from" chips */
   .slotbtn { min-width:38px; text-align:center; }
-  .slotbtn.empty { opacity:.4; }
-  /* v1.62 item 4: nine slots wrap rather than shrink to unreadable stubs; the five named ones are
-     wider than the numbered five because a name is the useful label. */
-  .slotgrid { display:flex; flex-wrap:wrap; gap:6px; flex:1; min-width:0; }
-  .slotbtn.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
-  /* v1.63 item 3: the slot the app starts in is ringed, so it reads even when another slot is the one
-     currently applied. */
-  .slotbtn.start { box-shadow:inset 0 0 0 2px var(--accent); }
-  /* …and when that slot is also the one applied, the ring has to be the colour that shows ON the
-     accent fill, not the accent itself, which would be invisible against it. */
-  .slotbtn.start.on { box-shadow:inset 0 0 0 2px var(--on-accent); }
-  /* v1.66 item 2: the confirm row for a slot save. */
-  .slotask { align-items:center; }
   .presetchips { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }   /* v3.47 the starting points */
   .presetchips .slotbtn { width:auto; padding:0 10px; }
-  .slotasktxt { font-size:12px; font-weight:700; color:var(--text); margin-right:2px; }
   /* v1.59 item 2: two columns only while two columns fit. The Settings page is rendered at
      transform:scale(dens()) with width:calc(100%/dens()), so a bigger Text size gives the layout LESS
      css width, not more — at 130% these rows had ~278px for something that needs ~320px, which is why
@@ -1371,6 +1351,9 @@
     font-size:12px; font-weight:700; color:var(--muted); }
   .numcell .seg { flex:0 0 auto; }
   .numcell .seg button { min-width:30px; }
+  /* v3.51: the Icons row (Items, Categories, Style) — each caption above its two buttons, two groups a line */
+  .icongrid { grid-template-columns:repeat(2, max-content); gap:8px 18px; }
+  .icongrid .numcell { flex-direction:column; align-items:flex-start; gap:4px; }
   .numval { min-width:34px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
   /* v1.58 item 2: the grid starts at a fixed column rather than after each label, so the swatches all
      begin at the same x and the block reads as one panel. Ten 22px columns instead of six 26px ones:
@@ -2281,7 +2264,6 @@ html[data-lk-edit-rows="2"] [data-look="edit"] .edrows { display:grid; grid-temp
 html[data-lk-edit-rows="3"] [data-look="edit"] .edrows { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--lk-edit-rgapx, 8px); row-gap:var(--lk-edit-rgapy, 10px); align-items:start; }
 html[data-lk-edit-rows="4"] [data-look="edit"] .edrows { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--lk-edit-rgapx, 8px); row-gap:var(--lk-edit-rgapy, 10px); align-items:start; }
 html[data-lk-edit-rows="5"] [data-look="edit"] .edrows { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--lk-edit-rgapx, 8px); row-gap:var(--lk-edit-rgapy, 10px); align-items:start; }
-html[data-lk-edit-rows="6"] [data-look="edit"] .edrows { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--lk-edit-rgapx, 8px); row-gap:var(--lk-edit-rgapy, 10px); align-items:start; }
 html[data-lk-edit-rows="v"] [data-look="edit"] .edrows { display:flex; flex-wrap:wrap; gap:var(--lk-edit-rgapy, 10px) var(--lk-edit-rgapx, 8px); align-items:flex-start; }
 html[data-lk-edit-rows="v"] [data-look="edit"] .edrows > .edcell { flex:0 1 auto; min-width:0; max-width:100%; }
 html[data-lk-edit-rows] [data-look="edit"] .edrows > .edcell { min-width:0; }
@@ -2346,7 +2328,6 @@ html[data-lk-smart-rows="2"] [data-look="smart"] .edrows { display:grid; grid-te
 html[data-lk-smart-rows="3"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
 html[data-lk-smart-rows="4"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
 html[data-lk-smart-rows="5"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
-html[data-lk-smart-rows="6"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
 html[data-lk-smart-rows="v"] [data-look="smart"] .edrows { display:flex; flex-wrap:wrap; gap:var(--lk-smart-rgapy, 10px) var(--lk-smart-rgapx, 8px); align-items:flex-start; }
 html[data-lk-smart-rows="v"] [data-look="smart"] .edrows > .edcell { flex:0 1 auto; min-width:0; max-width:100%; }
 html[data-lk-smart-rows] [data-look="smart"] .edrows > .edcell { min-width:0; }
@@ -2381,7 +2362,6 @@ html[data-lk-edit-chcols="2"] [data-look="edit"] .wgrid, html[data-lk-edit-chcol
 html[data-lk-edit-chcols="3"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="3"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="3"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols="4"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="4"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="4"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols="5"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="5"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="5"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
-html[data-lk-edit-chcols="6"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="6"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="6"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols]:not([data-lk-edit-chcols="v"]) [data-look="edit"] .wgrid > *, html[data-lk-edit-chcols]:not([data-lk-edit-chcols="v"]) [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-edit-chcols]:not([data-lk-edit-chcols="v"]) [data-look="edit"] .storegrid > * { width:100%; min-width:0; box-sizing:border-box; display:block !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; line-height:18px; }
 html[data-lk-edit-chcols="v"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="v"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="v"] [data-look="edit"] .storegrid { display:flex; flex-wrap:wrap; column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols="v"] [data-look="edit"] .wgrid > *, html[data-lk-edit-chcols="v"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-edit-chcols="v"] [data-look="edit"] .storegrid > * { width:auto; flex:0 0 auto; }
@@ -2390,7 +2370,6 @@ html[data-lk-smart-chcols="2"] [data-look="smart"] .wgrid, html[data-lk-smart-ch
 html[data-lk-smart-chcols="3"] [data-look="smart"] .wgrid, html[data-lk-smart-chcols="3"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-smart-chcols="3"] [data-look="smart"] .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-smart-chcols="4"] [data-look="smart"] .wgrid, html[data-lk-smart-chcols="4"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-smart-chcols="4"] [data-look="smart"] .storegrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-smart-chcols="5"] [data-look="smart"] .wgrid, html[data-lk-smart-chcols="5"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-smart-chcols="5"] [data-look="smart"] .storegrid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
-html[data-lk-smart-chcols="6"] [data-look="smart"] .wgrid, html[data-lk-smart-chcols="6"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-smart-chcols="6"] [data-look="smart"] .storegrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-smart-chcols]:not([data-lk-smart-chcols="v"]) [data-look="smart"] .wgrid > *, html[data-lk-smart-chcols]:not([data-lk-smart-chcols="v"]) [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-smart-chcols]:not([data-lk-smart-chcols="v"]) [data-look="smart"] .storegrid > * { width:100%; min-width:0; box-sizing:border-box; display:block !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; line-height:18px; }
 html[data-lk-smart-chcols="v"] [data-look="smart"] .wgrid, html[data-lk-smart-chcols="v"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-smart-chcols="v"] [data-look="smart"] .storegrid { display:flex; flex-wrap:wrap; column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-smart-chcols="v"] [data-look="smart"] .wgrid > *, html[data-lk-smart-chcols="v"] [data-look="smart"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-smart-chcols="v"] [data-look="smart"] .storegrid > * { width:auto; flex:0 0 auto; }
@@ -2399,7 +2378,6 @@ html[data-lk-add-chcols="2"] .sheet[data-look="add"] .wgrid, html[data-lk-add-ch
 html[data-lk-add-chcols="3"] .sheet[data-look="add"] .wgrid, html[data-lk-add-chcols="3"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-add-chcols="3"] .sheet[data-look="add"] .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-add-chcols="4"] .sheet[data-look="add"] .wgrid, html[data-lk-add-chcols="4"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-add-chcols="4"] .sheet[data-look="add"] .storegrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-add-chcols="5"] .sheet[data-look="add"] .wgrid, html[data-lk-add-chcols="5"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-add-chcols="5"] .sheet[data-look="add"] .storegrid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
-html[data-lk-add-chcols="6"] .sheet[data-look="add"] .wgrid, html[data-lk-add-chcols="6"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-add-chcols="6"] .sheet[data-look="add"] .storegrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-add-chcols]:not([data-lk-add-chcols="v"]) .sheet[data-look="add"] .wgrid > *, html[data-lk-add-chcols]:not([data-lk-add-chcols="v"]) .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-add-chcols]:not([data-lk-add-chcols="v"]) .sheet[data-look="add"] .storegrid > * { width:100%; min-width:0; box-sizing:border-box; display:block !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; line-height:18px; }
 html[data-lk-add-chcols="v"] .sheet[data-look="add"] .wgrid, html[data-lk-add-chcols="v"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-add-chcols="v"] .sheet[data-look="add"] .storegrid { display:flex; flex-wrap:wrap; column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-add-chcols="v"] .sheet[data-look="add"] .wgrid > *, html[data-lk-add-chcols="v"] .sheet[data-look="add"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-add-chcols="v"] .sheet[data-look="add"] .storegrid > * { width:auto; flex:0 0 auto; }
@@ -2408,7 +2386,6 @@ html[data-lk-card-chcols="2"] .sheet[data-look="card"] .wgrid, html[data-lk-card
 html[data-lk-card-chcols="3"] .sheet[data-look="card"] .wgrid, html[data-lk-card-chcols="3"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-card-chcols="3"] .sheet[data-look="card"] .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-card-chcols="4"] .sheet[data-look="card"] .wgrid, html[data-lk-card-chcols="4"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-card-chcols="4"] .sheet[data-look="card"] .storegrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-card-chcols="5"] .sheet[data-look="card"] .wgrid, html[data-lk-card-chcols="5"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-card-chcols="5"] .sheet[data-look="card"] .storegrid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
-html[data-lk-card-chcols="6"] .sheet[data-look="card"] .wgrid, html[data-lk-card-chcols="6"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-card-chcols="6"] .sheet[data-look="card"] .storegrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-card-chcols]:not([data-lk-card-chcols="v"]) .sheet[data-look="card"] .wgrid > *, html[data-lk-card-chcols]:not([data-lk-card-chcols="v"]) .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-card-chcols]:not([data-lk-card-chcols="v"]) .sheet[data-look="card"] .storegrid > * { width:100%; min-width:0; box-sizing:border-box; display:block !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; line-height:18px; }
 html[data-lk-card-chcols="v"] .sheet[data-look="card"] .wgrid, html[data-lk-card-chcols="v"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-card-chcols="v"] .sheet[data-look="card"] .storegrid { display:flex; flex-wrap:wrap; column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-card-chcols="v"] .sheet[data-look="card"] .wgrid > *, html[data-lk-card-chcols="v"] .sheet[data-look="card"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-card-chcols="v"] .sheet[data-look="card"] .storegrid > * { width:auto; flex:0 0 auto; }
@@ -2417,7 +2394,6 @@ html[data-lk-other-chcols="2"] .sheet:not([data-look]) .wgrid, html[data-lk-othe
 html[data-lk-other-chcols="3"] .sheet:not([data-look]) .wgrid, html[data-lk-other-chcols="3"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-other-chcols="3"] .sheet:not([data-look]) .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-other-chcols="4"] .sheet:not([data-look]) .wgrid, html[data-lk-other-chcols="4"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-other-chcols="4"] .sheet:not([data-look]) .storegrid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-other-chcols="5"] .sheet:not([data-look]) .wgrid, html[data-lk-other-chcols="5"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-other-chcols="5"] .sheet:not([data-look]) .storegrid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
-html[data-lk-other-chcols="6"] .sheet:not([data-look]) .wgrid, html[data-lk-other-chcols="6"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-other-chcols="6"] .sheet:not([data-look]) .storegrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-other-chcols]:not([data-lk-other-chcols="v"]) .sheet:not([data-look]) .wgrid > *, html[data-lk-other-chcols]:not([data-lk-other-chcols="v"]) .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-other-chcols]:not([data-lk-other-chcols="v"]) .sheet:not([data-look]) .storegrid > * { width:100%; min-width:0; box-sizing:border-box; display:block !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; line-height:18px; }
 html[data-lk-other-chcols="v"] .sheet:not([data-look]) .wgrid, html[data-lk-other-chcols="v"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-other-chcols="v"] .sheet:not([data-look]) .storegrid { display:flex; flex-wrap:wrap; column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-other-chcols="v"] .sheet:not([data-look]) .wgrid > *, html[data-lk-other-chcols="v"] .sheet:not([data-look]) .edchips:not(.edflags):not(.ednotesel):not(.ednotechips) > *, html[data-lk-other-chcols="v"] .sheet:not([data-look]) .storegrid > * { width:auto; flex:0 0 auto; }
@@ -2437,7 +2413,7 @@ html[data-lk-smart-names="0"] [data-look="smart"] .edrows .ednote .ednotesel { j
    default); in a 1–6 column Choices layout each takes a cell (two when the columns are narrow) */
 html .wgrid > .wcount.wcount { grid-column:auto; flex:0 0 auto !important; width:auto !important; display:inline-flex !important; align-items:center; gap:0; text-align:center !important; overflow:visible !important; white-space:nowrap !important; padding:0 !important; border:none !important; background:none !important; min-width:0; }
 :is(html[data-lk-edit-chcols="1"],html[data-lk-edit-chcols="2"],html[data-lk-edit-chcols="3"],html[data-lk-smart-chcols="1"],html[data-lk-smart-chcols="2"],html[data-lk-smart-chcols="3"]) .wgrid > .wcount.wcount { width:100% !important; }
-:is(html[data-lk-edit-chcols="4"],html[data-lk-edit-chcols="5"],html[data-lk-edit-chcols="6"],html[data-lk-smart-chcols="4"],html[data-lk-smart-chcols="5"],html[data-lk-smart-chcols="6"]) .wgrid > .wcount.wcount { width:100% !important; grid-column:span 2; }
+:is(html[data-lk-edit-chcols="4"],html[data-lk-edit-chcols="5"],html[data-lk-smart-chcols="4"],html[data-lk-smart-chcols="5"]) .wgrid > .wcount.wcount { width:100% !important; grid-column:span 2; }
 .wgrid > .wcount .eqty { width:100%; justify-content:space-between; }
 .wgrid > .wcount.on .wcount-v { font-weight:800; }
 .wgrid > .wcount:not(.on) .wcount-v { color:var(--muted); }
