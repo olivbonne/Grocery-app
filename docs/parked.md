@@ -10,8 +10,6 @@ Kept here so they are not lost between sessions (the household: "add the previou
   work, and the native app above first for the App Store route.
 - **Styles once kept "on this phone only" became the list's styles** (v3.48) — everyone on the list now sees them. Fine for one
   household; for strangers, private styles would need a per-account collection (`users/{uid}/styles`) instead.
-- **Advanced look's rows are not yet worded the same in every area** (v3.49): the bars still say "Colour" where sheets and
-  headings say "Background". Renaming is cheap, but older suites find rows by label, so it waits for the next look batch.
 - **The page-change direction is automatic for everyone** (v3.49): an old Left/Right/Up/Down choice (`ml_transdir`) is ignored.
 - **One colour setting for every sheet** (v3.49): the other sheets' old colours stay stored, unused. Bringing back per-sheet
   colours would read them again.
@@ -19,10 +17,11 @@ Kept here so they are not lost between sessions (the household: "add the previou
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
   NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the
   developer account, a few weeks to wrap the app, App Store review for each update.
-- **The + sheet redraws the whole list on every change** (v3.36's tile above the sheet) — fine for one household's list, slow for
-  hundreds of items; the fix is to redraw only that one tile.
-- **The new Edit item layout is for Variable rows only** (v3.36) — a phone on the default layout keeps the old one; making it the
-  default is a small follow-up.
+- **The + sheet's one-tile redraw** (v3.51) leaves the rest of the page as it was until the sheet closes: a count or a total that
+  depends on the amount (the in-cart bar, an estimate) catches up at the close, and the swapped tile is not wired (the sheet's
+  backdrop covers it). A change that can move the tile (category, name, shop, flags) still redraws the whole list.
+- **Variable rows are Edit item's default** (v3.51): "Classic" (stored `d`) is the old layout. A phone that had picked Default
+  before now gets Variable too — there was no stored value to tell "picked Default" from "never touched".
 - **White on the fruit yellow** (v3.36, Full tiles' Auto text) is about 1.8:1, under the 4.5:1 guideline — chosen by the
   household; a picked text colour still overrides it.
 - **App Check enforcement on the database** (owner, Firebase console) — then no old or unknown copy of the app can reach the
@@ -54,8 +53,7 @@ Kept here so they are not lost between sessions (the household: "add the previou
   location, sorting) are left out of it.
 - **The appearance slots became styles on this phone** (v3.47; since v3.48 those became the list's styles, so this note is
   history): up to nine, never sent, and lost with the phone (they are not in a backup or the account's settings). "Start in this slot" is gone (it put slot 1 back on at every cold start). Slots that
-  held a copy of another slot, or a curated look, were not moved. The unused slot CSS (`.slotbtn.empty`, `.slotbtn.start`,
-  `.slotask`) is left in app.css until a stylesheet tidy proves its removal with cssdiff.
+  held a copy of another slot, or a curated look, were not moved. The unused slot CSS went in v3.51 (cssdiff: 0 differences).
 - **"Saving…" → "Not saved yet"** (v3.39) is not covered by a test (the test stub cannot hold a write pending).
 
 ## A real error service (December 2026)

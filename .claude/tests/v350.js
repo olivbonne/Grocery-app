@@ -52,7 +52,7 @@ const seed = (extra) => `(() => {
     ok('…and no "sheet" word is left in that area', !w.sheetWord, '');
     const lay = await pg.evaluate(() => [...document.querySelectorAll('.lklay')].map(g => ({ v:[...g.children].map(b => (b.getAttribute('data-lk-rows') || b.getAttribute('data-lk-chcols') || '').split('|')[1]),
       lines:new Set([...g.children].map(c => Math.round(c.getBoundingClientRect().top))).size, lit:[...g.children].filter(b => b.classList.contains('on')).map(b => b.textContent.trim()) })));
-    ok('Rows and Choices offer Default, 1–5 and variable — no 6', lay.length === 2 && lay.every(l => JSON.stringify(l.v) === '["","1","2","3","4","5","v"]'), JSON.stringify(lay));
+    ok('Rows and Choices offer Default, 1–5 and variable — no 6', lay.length === 2 && /* SUPERSEDED by v3.51: Edit item's Rows start with Classic ("d"), Variable being the default; still protects 1–5 and variable, no 6 */ lay.every((l, k) => JSON.stringify(l.v) === (k === 0 ? '["d","1","2","3","4","5","v"]' : '["","1","2","3","4","5","v"]')), JSON.stringify(lay));
     ok('…each on one line', lay.every(l => l.lines === 1), JSON.stringify(lay.map(l => l.lines)));
     ok('…and the 6 that became 5 is lit', lay.every(l => l.lit.join() === '5'), JSON.stringify(lay.map(l => l.lit)));
 

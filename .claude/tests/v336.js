@@ -71,7 +71,7 @@ async function openEdit(pg) {
     ok('the arrow opens Take a photo / Choose a photo under the flags; Where to buy stays on the line', m.box && m.photo.join('|') === 'Take a photo|Choose a photo' && m.exp === 'true' && m.where, JSON.stringify(m));
     await pg.close();
     /* 2. the default layout is unchanged */
-    pg = await page(browser, port, '', errors);
+    pg = await page(browser, port, 'd', errors);   /* SUPERSEDED by v3.51: Variable rows are the default now; "d" (Classic) is the old untouched layout, which this still protects */ 
     await openEdit(pg);
     const d = await pg.evaluate(() => ({ more: !!document.querySelector('#sheet .edcell[data-row="more"] #edMore'), where: !!document.querySelector('#sheet .edcell[data-row="where"]'), arrow: !!document.querySelector('#sheet .edarrow') }));
     await pg.click('#edMore'); await pg.waitForTimeout(400);
