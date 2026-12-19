@@ -11,6 +11,7 @@ Convention: bump the number by `0.01` for each batch of changes, add a dated row
 
 | Version | Date | Changes |
 |--------|------------|---------|
+| v3.52 | 2026-12-19 | Your styles now apply to every list: a style saved on one list shows on all your lists, with the same default, and deleting one removes it everywhere. Your styles had not gone: they had been saved on the Sandbox list, and each list used to keep its own. Opening Groceries now brings them over. |
 | v3.51 | 2026-12-16 | Edit item now uses the Variable layout for everyone (quantity, unit, category and shop on one line, with the arrow that opens the photo); Classic in Advanced look › Sliders › Rows brings the old one back. In Settings, Item icons, Category icons and Icon style are one Icons row, and in Advanced look the bars' colour rows say "Background" like everywhere else. Changing the amount in the + sheet no longer redraws the whole list, only that item. |
 | v3.50 | 2026-12-16 | In Advanced look, "Sheets" are now called "Sliders". The Layout buttons stop at 5, so Rows and Choices each fit on one line; if you had picked 6, it is now 5. |
 | v3.49 | 2026-12-15 | Advanced look is much shorter: pick an area at the top (Page, Bars, Headings, Tiles or Sheets) and only its settings show. Page change is one row, a speed; the direction is now always automatic. Sheets have one set of colours for all of them, taken from what you had set for Edit item; the shape and layout of each sheet can still differ. |
