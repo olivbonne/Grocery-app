@@ -22,6 +22,14 @@ Kept here so they are not lost between sessions (the household: "add the previou
   backdrop covers it). A change that can move the tile (category, name, shop, flags) still redraws the whole list.
 - **Variable rows are Edit item's default** (v3.51): "Classic" (stored `d`) is the old layout. A phone that had picked Default
   before now gets Variable too — there was no stored value to tell "picked Default" from "never touched".
+- **Styles reach a list through the phones** (v3.52): each phone keeps a library of every style it has seen (`ml_stylelib`) and
+  copies it into each list it opens. A list gets a new style when a phone that has it opens that list; every list the phone is
+  on gets them — for strangers that would include a list shared with a friend (fine for one household; a person's styles kept on
+  their account instead would need a rule and about a day). At most 16 styles in all (the newest kept); a deletion is remembered
+  as a tombstone (up to 300). A phone still on v3.51 during the 24-hour hold can save the styles without their tombstones, so a
+  style deleted in that window may come back once. Sharing a style with other people is a separate feature, not built.
+- **Once the v3.47 rules are published, only the owner's phone copies styles into a list's records** (v3.52); a member's phone
+  still shows the list's records and adds what it saves.
 - **White on the fruit yellow** (v3.36, Full tiles' Auto text) is about 1.8:1, under the 4.5:1 guideline — chosen by the
   household; a picked text colour still overrides it.
 - **App Check enforcement on the database** (owner, Firebase console) — then no old or unknown copy of the app can reach the

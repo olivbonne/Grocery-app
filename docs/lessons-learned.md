@@ -461,3 +461,9 @@ the household asked for is not a lesson.*
     item the note field was replaced while being typed in and "+ Another" lost its focus (caught by v290 before release, which
     runs on the split fake database). *Guard:* the listener compares the records with the last ones it drew and returns when
     they are the same, and uses `softRender()` while `typingNow()`; v347 types in Edit item while a style arrives.
+96. **What the household thinks of as theirs must not belong to one list.** Styles (v3.44–v3.51) lived in each list's record, so
+    the household's styles, saved while on the Sandbox list, were simply not there on Groceries — "all my styles have
+    disappeared" in v3.51, though nothing was deleted. *Rule:* before keeping a new kind of thing in a list, ask whose it is: the
+    list's people (items, Regulars) or the person and their app (looks, styles). *Guard:* v3.52 keeps one library of styles per
+    phone (`ml_stylelib`, js/stylesync.js) and copies it into every list it opens, deletions as tombstones; v352 opens a list with
+    no styles of its own and finds another list's, then deletes and changes the default on one list and checks the other.
