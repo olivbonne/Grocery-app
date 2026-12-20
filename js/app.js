@@ -6249,6 +6249,7 @@ function fabMoveSheet(){
   </div></div>`;
 }
 function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list sheets render here too
+  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };   // v3.53: the Plan page draws the Undo message too, and its button was never wired
 
   const lsw=app.querySelector("#listSwitch"); if(lsw) lsw.onclick=()=>{ listsOpen=true; render(); };
   const pwh=app.querySelector("#pwHint"); if(pwh) pwh.onclick=()=>{ const b=app.querySelector('.pdmore[data-pd="'+pwh.dataset.pd+'"]'); if(b) b.click(); };   // v2.16

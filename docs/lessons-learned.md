@@ -471,4 +471,5 @@ the household asked for is not a lesson.*
     review every time, and Smart add's Add puts a count onto the line already on the list, so a second tap turned 2 onions into
     4 (found reading the code for the tab proposals, Dec 2026). *Rule:* an action that can be repeated remembers what it did,
     and a repeat offers only the difference. *Guard:* v3.53 keeps `plan.sent` per week (planNoteSent, inside Smart add's undo
-    step); v353 taps the button twice, then raises the servings, and reads the amounts on the list.
+    step); v353 taps the button twice, then raises the servings, and reads the amounts on the list. v353 also found that the
+    Plan page drew the Undo message but never wired its button (`wirePlanTab`), so Undo there did nothing; it is wired now.
