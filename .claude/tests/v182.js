@@ -167,19 +167,22 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await tap('#pwNow');
 
     /* ── 3. the ⋯ offers exactly the two things asked for ───────────────── */
+    /* SUPERSEDED by v3.54: a day's + no longer opens a two-button menu — it opens the add sheet itself, with Recipe and
+       Just a food as a choice at its top (the same two ids, #pmRecipe and #pmFood). Still protected: the + offers exactly
+       those two things, and the sheet names the day it will add to. */
     await page.locator('.planday').nth(2).locator('[data-pd]').click();
     await page.waitForTimeout(700);
     const menu = await page.evaluate(()=>{
-      const s=document.querySelector('#pmSheet'); if(!s) return null;
-      return { open:true, actions:[...s.querySelectorAll('.optaction')].map(b=>b.textContent.trim()),
+      const s=document.querySelector('#paSheet'); if(!s) return null;
+      return { open:true, actions:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()),
                head:(s.querySelector('.disp')||{}).textContent };
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
-    ok('…offering exactly "Add recipe" and "Add food"',
-       menu && menu.actions.join('|')==='Add recipe|Add food', JSON.stringify(menu&&menu.actions));
+    ok('…offering exactly "Recipe" and "Just a food"',
+       menu && menu.actions.join('|')==='Recipe|Just a food', JSON.stringify(menu&&menu.actions));
     ok('…and naming the day it will add to',
        menu && new RegExp(fmtDay(new Date(mon.getTime()+2*DAY_MS)),'i').test(menu.head||''), menu&&menu.head);
-    await page.evaluate(()=>{ const b=document.querySelector('#pmBg'); if(b) b.click(); });
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); });
     await page.waitForTimeout(600);
 
     /* ── 4. adding food ─────────────────────────────────────────────────── */

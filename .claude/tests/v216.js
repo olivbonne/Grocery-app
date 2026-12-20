@@ -175,7 +175,9 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     ok('an empty week says what Plan is for, with a button to start', hint && /add every ingredient/.test(hint) && /Plan today/.test(hint), hint);
     await shot('planhint');
     await tap('#pwHint');
-    ok('…which opens today\'s "Add recipe / Add food" menu', /Add recipe/.test(await page.evaluate(()=>document.body.innerText)) && /Add food/.test(await page.evaluate(()=>document.body.innerText)), '');
+    /* SUPERSEDED by v3.54: a day's + (and this button) opens the add sheet itself, with Recipe and Just a food at its top — the
+       "Add recipe / Add food" menu is gone. Still protected: the button starts planning today, offering both kinds. */
+    ok('…which opens today\'s "Add recipe / Add food" menu', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return !!s && /Add recipe/.test((s.querySelector('.disp')||{}).textContent||'') && !!s.querySelector('#pmFood') && !!s.querySelector('#pmRecipe'); }), '');
 
     /* ── R15. the learned shop order travels with the list ─────────────── */
     const now=Date.now();

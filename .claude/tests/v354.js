@@ -1,0 +1,191 @@
+/* v3.54 — Plan: move or copy a meal, a week sheet with no pop-ups, one tap fewer to plan, copy last week, your recipes.
+
+   WHAT THESE CHECKS HAVE TO PROVE:
+   - a day's + opens the add sheet itself (no two-button menu first), on the recipe step, naming the day; Just a food
+     switches to the food form and Recipe switches back;
+   - a recipe planned twice or more is a one-tap chip there: one tap plans it on that day (as dinner) and closes the sheet,
+     and Undo takes it off again; a recipe planned once is not offered;
+   - Move to puts the meal on the other day and takes it off this one; Copy to leaves it on both, as two separate meals
+     (removing the copy leaves the original); the day it is on cannot be picked; Undo puts a move back;
+   - the week sheet raises no browser dialog at all: Save asks for the name inside the sheet, Clear / Apply / Delete act at
+     once, and each of those three can be undone;
+   - on an empty week, "Copy last week here" copies last week's meals onto the same weekdays; it is not offered on a week
+     that already has meals;
+   - "Your recipes" in the week sheet lists every recipe ready to edit or delete, and a tap opens the recipe's editor.
+
+   TEST-BUG NOTES CARRIED FORWARD:
+   - v1.60: drive the real control; the seed is only a precondition.
+   - v1.86: dismiss whatever is open before opening the next thing.
+   - v1.91: assert WHICH value appeared, never merely that something appeared.
+   - v1.94: read the one surface being tested, never the page's text.
+   - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
+export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
+export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
+export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
+const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
+
+/* This week: Bolognese on Monday, Tacos (a food) on Wednesday. Last week: Pasta bake on Monday and on Thursday, so it is
+   the one recipe planned twice. */
+const seed = `(() => {
+  if(localStorage.getItem("ml_me")) return;
+  const mon=new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const key=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  const at=n=>key(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+n));
+  const recipes=[{id:"r1",name:"Bolognese",emoji:"",servings:4,src:"",steps:[],ing:[{name:"mince",cat:"",qty:1,weight:"500 g"}]},
+                 {id:"r2",name:"Pasta bake",emoji:"",servings:4,src:"",steps:[],ing:[{name:"pasta",cat:"",qty:1,weight:""}]}];
+  const days={};
+  days[at(0)]=[{id:"e1",kind:"recipe",name:"Bolognese",emoji:"",cat:"",rid:"r1",slot:"dinner",serves:0}];
+  days[at(2)]=[{id:"e2",kind:"food",name:"Tacos",emoji:"",cat:"",slot:"dinner"}];
+  days[at(-7)]=[{id:"e3",kind:"recipe",name:"Pasta bake",emoji:"",cat:"",rid:"r2",slot:"dinner",serves:0}];
+  days[at(-4)]=[{id:"e4",kind:"recipe",name:"Pasta bake",emoji:"",cat:"",rid:"r2",slot:"dinner",serves:0}];
+  localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"],
+    name:"Groceries", plan:{ days, recipes, saved:[{id:"pl1",name:"Old week",days:{"4":[{kind:"food",name:"Soup",emoji:"",cat:"",rid:"",slot:"dinner",serves:0}]}}] } }));
+  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
+  localStorage.setItem("ml_onb", JSON.stringify({done:1}));
+})()`;
+
+(async () => {
+  const [port,out]=process.argv.slice(2);
+  const errors=[], dialogs=[];
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
+  await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
+  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text();
+    if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
+  page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
+  page.on('dialog', d=>{ dialogs.push(d.message().slice(0,80)); d.dismiss().catch(()=>{}); });
+  await page.addInitScript(seed);
+  await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
+  await page.waitForTimeout(1600);
+
+  const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(600); };
+  const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
+  const dismiss = async()=>{ await page.evaluate(()=>{ for(const id of ['#ppBg','#paBg','#pwBg']){
+      const b=document.querySelector(id); if(b){ b.click(); return; } } }); await page.waitForTimeout(500); };
+  /* the week on screen: each day's key and the names on its chips */
+  const week = ()=>page.evaluate(()=>[...document.querySelectorAll('.planday')].map(d=>({
+    key:(d.querySelector('[data-pd]')||{dataset:{}}).dataset.pd,
+    meals:[...d.querySelectorAll('.pchip')].map(c=>(c.querySelector('.pcname')||c).textContent.trim()) })));
+  const meals = async()=>(await week()).flatMap(d=>d.meals);
+  const plan = ()=>page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_v101')||'{}').plan)||{});
+
+  try{
+    await tap('#planNav, #planNavP');
+    let w = await week();
+    ok('the seed is on screen: Bolognese on Monday, Tacos on Wednesday',
+       w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos', JSON.stringify(w.map(d=>d.meals)));
+
+    /* ── A. one tap fewer ──────────────────────────────────────────────── */
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(700);
+    const sheet = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
+      return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(), kinds:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')),
+        imports:s.querySelectorAll('[data-pimp]').length, quick:[...s.querySelectorAll('[data-paquick]')].map(b=>b.textContent.trim()) } : null; });
+    const friday = await page.evaluate(k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'}), w[4].key);
+    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===4 && !(await has('#pmSheet')), JSON.stringify(sheet));
+    ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
+    ok('…with Recipe (chosen) and Just a food at the top', sheet && sheet.kinds.join('|')==='Recipe*|Just a food', JSON.stringify(sheet && sheet.kinds));
+    ok('the recipe planned twice is a one-tap chip; the one planned once is not', sheet && JSON.stringify(sheet.quick)==='["Pasta bake"]', JSON.stringify(sheet && sheet.quick));
+    await tap('#pmFood');
+    ok('Just a food switches to the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
+    await tap('#pmRecipe');
+    ok('…and Recipe switches back', (await page.locator('#paSheet [data-pimp]').count())===4 && !(await has('#paName')), '');
+    await tap('[data-paquick="r2"]');
+    w = await week();
+    ok('one tap on the chip plans Pasta bake on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));
+    const pf = (await plan()).days[w[4].key] || [];
+    ok('…as dinner', pf.length===1 && pf[0].rid==='r2' && pf[0].slot==='dinner', JSON.stringify(pf));
+    await tap('#undoBtn');
+    w = await week();
+    ok('Undo takes it off again', w[4].meals.length===0, JSON.stringify(w[4].meals));
+
+    /* ── B. move and copy ──────────────────────────────────────────────── */
+    await tap('[data-pchip$="|e1"]');
+    const monOff = await page.evaluate(k=>{ const b=document.querySelector(`[data-ppmove="${k}"]`); return b ? b.disabled : null; }, w[0].key);
+    const nDays = await page.locator('[data-ppmove]').count();
+    ok('the pick sheet offers Move to the seven days, with the day it is on not pickable', nDays===7 && monOff===true, JSON.stringify({ nDays, monOff }));
+    await tap(`[data-ppmove="${w[1].key}"]`);
+    w = await week();
+    ok('Move to Tuesday puts Bolognese on Tuesday and takes it off Monday', w[0].meals.length===0 && w[1].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));
+    await tap('#undoBtn');
+    w = await week();
+    ok('…and Undo puts it back on Monday', w[0].meals.join()==='Bolognese' && w[1].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
+    await tap('[data-pchip$="|e1"]');
+    await tap(`[data-ppcopy="${w[5].key}"]`);
+    w = await week();
+    ok('Copy to Saturday leaves Bolognese on Monday and adds it to Saturday', w[0].meals.join()==='Bolognese' && w[5].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));
+    await page.locator('.planday').nth(5).locator('.pchip').first().click(); await page.waitForTimeout(600);
+    await tap('#ppDel');
+    w = await week();
+    ok('…as a separate meal: removing the copy leaves the original', w[0].meals.join()==='Bolognese' && w[5].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
+
+    /* ── C. the week sheet, with no pop-ups ────────────────────────────── */
+    await tap('#pwMore');
+    ok('a week with meals is not offered "Copy last week here"', !(await has('#pwCopyLast')), '');
+    await tap('#pwSave');
+    const nameVal = await page.evaluate(()=>{ const f=document.querySelector('#pwName'); return f ? f.value : null; });
+    ok('Save asks for the name inside the sheet, filled with the week\'s label', nameVal==='This week', String(nameVal));
+    await page.fill('#pwName', 'Pasta week');
+    await tap('#pwNameGo');
+    await tap('#pwMore');
+    let saved = await page.evaluate(()=>[...document.querySelectorAll('[data-pwapply]')].map(b=>b.textContent.trim()));
+    ok('…and the week is saved under that name', saved.includes('Pasta week') && saved.includes('Old week'), JSON.stringify(saved));
+    await tap('#pwClear');
+    ok('Clear empties the week at once', (await meals()).length===0, JSON.stringify(await meals()));
+    await tap('#undoBtn');
+    ok('…and Undo brings both meals back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
+    await tap('#pwMore');
+    await page.locator('[data-pwapply]', { hasText:'Old week' }).first().click(); await page.waitForTimeout(700);
+    w = await week();
+    ok('Apply replaces the week at once: Soup on Friday, nothing else', JSON.stringify(w.map(d=>d.meals))==='[[],[],[],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
+    await tap('#undoBtn');
+    ok('…and Undo puts the week back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
+    await tap('#pwMore');
+    await page.locator('.precwrap', { hasText:'Old week' }).locator('[data-pwdel]').click(); await page.waitForTimeout(700);
+    saved = ((await plan()).saved||[]).map(x=>x.name);
+    ok('Delete removes the saved plan at once', JSON.stringify(saved)==='["Pasta week"]', JSON.stringify(saved));
+    await tap('#undoBtn');
+    saved = ((await plan()).saved||[]).map(x=>x.name);
+    ok('…and Undo brings it back', saved.includes('Old week') && saved.includes('Pasta week'), JSON.stringify(saved));
+    ok('the week sheet raised no browser dialog at all', dialogs.length===0, JSON.stringify(dialogs));
+
+    /* ── D. copy last week ─────────────────────────────────────────────── */
+    await tap('#pwNext');
+    ok('next week starts empty', (await meals()).length===0, JSON.stringify(await meals()));
+    await tap('#pwMore');
+    const cl = await page.evaluate(()=>{ const b=document.querySelector('#pwCopyLast'); return b ? b.textContent.trim() : null; });
+    ok('an empty week offers "Copy last week here", counting its meals', cl==='Copy last week here (2 meals)', String(cl));
+    await tap('#pwCopyLast');
+    w = await week();
+    ok('…which copies them onto the same weekdays', w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos' && (await meals()).length===2, JSON.stringify(w.map(d=>d.meals)));
+    const ids = Object.values((await plan()).days).flat().map(e=>e.id);
+    ok('…as new meals with their own ids', new Set(ids).size===ids.length, JSON.stringify(ids));
+    await tap('#pwNow');
+
+    /* ── E. your recipes ───────────────────────────────────────────────── */
+    await tap('#pwMore');
+    const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
+    ok('the week sheet offers Your recipes, with their count', rb==='Your recipes · 2', String(rb));
+    await tap('#pwRecipes');
+    const rs = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(),
+      rows:[...s.querySelectorAll('.precrow')].map(b=>(b.querySelector('.precname')||b).textContent.trim()), dels:s.querySelectorAll('[data-precdel]').length,
+      kinds:s.querySelectorAll('.pakind').length, imports:s.querySelectorAll('[data-pimp]').length } : null; });
+    ok('…a sheet titled Your recipes listing both, each with a delete', rs && rs.head==='Your recipes' && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]' && rs.dels===2, JSON.stringify(rs));
+    ok('…and nothing for adding to a day', rs && rs.kinds===0 && rs.imports===0, JSON.stringify(rs));
+    await tap('[data-precipe="r2"]');
+    const ed = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), name:(document.querySelector('#paName')||{}).value }));
+    ok('a tap opens the recipe\'s editor', /^Edit recipe/.test(ed.head) && ed.name==='Pasta bake', JSON.stringify(ed));
+    if(out) await page.screenshot({ path: out });
+    await dismiss();
+  }catch(e){ ok('the suite ran to the end', false, e.message); }
+
+  ok('no console errors anywhere in the run', errors.length===0, errors.join(' | '));
+  await browser.close();
+  let pass=0; results.forEach(([n,c,x])=>{ if(c)pass++; console.log((c?'PASS':'FAIL')+'  '+n+(x?'   '+x:'')); });
+  console.log(`\n${pass}/${results.length} passed`);
+  process.exit(pass===results.length?0:1);
+})();
