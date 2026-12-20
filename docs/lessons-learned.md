@@ -473,3 +473,12 @@ the household asked for is not a lesson.*
     and a repeat offers only the difference. *Guard:* v3.53 keeps `plan.sent` per week (planNoteSent, inside Smart add's undo
     step); v353 taps the button twice, then raises the servings, and reads the amounts on the list. v353 also found that the
     Plan page drew the Undo message but never wired its button (`wirePlanTab`), so Undo there did nothing; it is wired now.
+98. **A tick must keep the page where it was.** Every tick redraws the Shop page, and an iPhone keeps no scroll place across
+    a redraw; Regulars and Edit item had been given a hold (v3.41, v3.45) but a plain tick on a list tile never was, so the list
+    jumped to the top mid-shop. *Rule:* anything that redraws the page under the person's finger anchors something on screen
+    (the neighbour of what left). *Guard:* v3.58 `tickHold()` holds the next tile (or the first list tile under the bars when
+    ticking out of the cart); v358 ticks mid-list after scrolling and measures the neighbour.
+99. **A positioning class can lose to a later state rule.** `.tilefly` (position:fixed) lost to `.pill:has(.paisle)`
+    (position:relative, v2.34), so a tile with an aisle number flew from the end of the page, out of sight, and fly-to-cart
+    looked gone. *Rule:* an element moved by script sets the position it depends on itself. *Guard:* v3.58 sets
+    `clone.style.position = "fixed"`; v358 reads the flying copy's position.

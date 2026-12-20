@@ -8,6 +8,11 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.58 Shop: the trip bar, the finished trip, Fly to cart */
+  "Everything's in the cart": "Tout est dans le panier",
+  "Read the receipt": "Lire le ticket",
+  "Fly to cart": "Vol vers le panier",
+  "A ticked item flies into the cart. Until you pick a speed here, it follows your phone's Reduce Motion setting.": "Un article coché s’envole vers le panier. Tant que vous ne choisissez pas de vitesse ici, il suit le réglage Réduire les animations du téléphone.",
   /* v3.56 Settings: the leave-or-erase block, and the pop-ups that were English only */
   "Leave or erase": "Quitter ou effacer",
   "Takes your name off this list, and this phone forgets it. The others keep it.": "Retire votre nom de cette liste, et ce téléphone l’oublie. Les autres la gardent.",
