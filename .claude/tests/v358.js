@@ -15,7 +15,8 @@
    - v1.60: drive the real control; the seed is only a precondition.
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
-   - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+   - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded.
+   - v3.58: one MutationObserver per page — watching twice counted each flight twice. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -114,7 +115,7 @@ const seedOf = (items, extra) => `(() => {
     } else ok('ticking a tile mid-list leaves the tile next to it where it was', false, 'no tile found to tick');
 
     /* ── E. Fly to cart ────────────────────────────────────────────────── */
-    const watchFly = () => page.evaluate(()=>{ window.__fly=[]; new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.classList && n.classList.contains('tilefly')) window.__fly.push(n.style.position); }).observe(document.body, { childList:true }); });
+    const watchFly = () => page.evaluate(()=>{ window.__fly=[]; if(window.__flyObs) return; window.__flyObs=1; new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.classList && n.classList.contains('tilefly')) window.__fly.push(n.style.position); }).observe(document.body, { childList:true }); });
     await mk([it("1","milk","dairy"), it("2","bread","bakery")], '');
     await watchFly(); await tap('#zoomer [data-pill="1"]', 1200);
     const e1 = await page.evaluate(()=>window.__fly);
@@ -132,7 +133,7 @@ const seedOf = (items, extra) => `(() => {
     ok('with Reduce Motion on and no speed picked, nothing flies (as before)', (await page.evaluate(()=>window.__fly.length))===0, '');
     await page.evaluate(()=>localStorage.setItem('ml_fly','slow'));
     await watchFly(); await tap('#zoomer [data-pill="2"]', 1600);
-    ok('…a speed picked by hand flies anyway', (await page.evaluate(()=>window.__fly.length))===1, '');
+    { const f=await page.evaluate(()=>window.__fly); ok('…a speed picked by hand flies anyway', f.length===1 && f[0]==='fixed', JSON.stringify(f)); }
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 
   ok('no console errors anywhere in the run', errors.length===0, errors.join(' | '));
