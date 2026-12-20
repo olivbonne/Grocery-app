@@ -2518,6 +2518,30 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
 /* v2.96: the Others group says when it holds Regulars from the old categories, with a button to sort them */
 .regsort { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:6px 2px 2px; font-size:13px; font-weight:600; color:var(--muted2); }
 .regsort .colbtn2 { flex:none; }
+/* v3.58 one trip bar: at a shop with something in the cart, the shop and its Card and Receipt (as icons) start the cart's row;
+   a thin line under the row fills as the trip's items go in. The row wraps rather than squeezing a long shop name or price. */
+.checkedfoot.trip { flex-wrap:wrap; row-gap:6px; gap:8px; }
+.checkedfoot.trip .chk-tick { display:none; }
+.triploc { flex:0 1 auto; display:flex; align-items:center; gap:6px; min-width:0; }
+.triploc .locchip { margin:0; font-size:11px; font-weight:800; color:var(--text); background:var(--chip); max-width:30vw; }
+.triploc .tchip { border:none; cursor:pointer; font-family:inherit; position:relative; }
+.triploc .tchip.on { background:var(--accent); color:var(--on-accent); }
+.triploc .tico { padding:4px 8px; }
+.triploc .tico::after { content:""; position:absolute; inset:-10px -3px; }   /* a 44px target around a small chip */
+.checkedfoot.trip .sweepbanner { padding:9px 14px; }
+.tripprog { flex:none; height:3px; border-radius:3px; background:var(--line); overflow:hidden; margin:7px var(--padr,14px) 0 var(--padl,14px); }
+.tripprog i { display:block; height:100%; background:#2F9E44; transition:width .25s ease; }
+@media (prefers-reduced-motion: reduce) { .tripprog i { transition:none; } }
+html[data-theme="ink"] .tripprog i, html[data-theme="noir"] .tripprog i { background:var(--ink); }
+/* v3.58 the finished trip: everything for this shop is in the cart */
+.tripdone { text-align:center; padding:18px 10px 6px; color:var(--text); }
+.tripdone .emptybasket { width:72px; height:72px; color:var(--muted); }
+.tripdone-t { margin:6px 0 2px; font-family:'Outfit',system-ui,sans-serif; font-weight:800; font-size:19px; }
+.tripdone-s { margin:0 0 4px; color:var(--muted2); font-size:13.5px; font-weight:700; }
+.tripdone .optaction { display:flex; align-items:center; justify-content:center; gap:8px; }
+/* v3.58 at a shop, Regulars folds to one line */
+.regfoldbtn { width:100%; display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:10px 14px; border-radius:13px;
+  border:1.5px dashed var(--line); background:transparent; color:var(--muted2); font-family:inherit; font-weight:800; font-size:14px; }
 }   /* end @layer app */
 /* v3.09: the count and unit, the badge places and the one-line row. Moved here from @layer app, where they repeated
    classes (.pill.pill.pill, html body …) to out-weigh the rules before them; a later layer wins without that. Every
