@@ -61,7 +61,8 @@ function smartSheet(){
                    as a shop pill and its quick-edit. Leaving this one alone would have shown "8 oz"
                    here and "225 g" on the pill it creates, one tap apart. */""}
             <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${A.esc(A.showAmt(it.weight))} </b>`:""}${A.esc(A.cap(it.name))}${it.note?` <span class="smartchip-note">· ${A.esc(it.note)}</span>`:""}</span>
-            ${have?`<span class="smartchip-have" title="${A.t("Already on your list")}">${A.t("in list")}</span>`:""}
+            ${it.sent?`<span class="smartchip-have" title="${A.t("Already added to the list from this plan")}">${A.t("already added")}</span>`
+              : have?`<span class="smartchip-have" title="${A.t("Already on your list")}">${A.t("in list")}</span>`:""}
             ${it.have?`<span class="smartchip-have" title="${it.haveDays===1?A.t("Bought 1 day ago — probably still in the cupboard"):A.tf("Bought {n} days ago — probably still in the cupboard", { n:it.haveDays })}">${A.t("probably have")}</span>`:""}
             <span class="smartchip-cat">${A.catIcon(c,13)} ${A.esc(A.catLabel(c))}</span>
             <span class="smartchip-caret" aria-hidden="true">▾</span>
@@ -112,11 +113,13 @@ function commitSmartItems(){
     nAdd++;
     /* v2.70: the same item with a different note is a separate item — merge only when name AND note match */
     const ex=A.itemTwin(it.name, it.category, it.note);
-    if(ex){ if(it.qty>1) ex.qty=(ex.qty||1)+it.qty; if(it.weight) ex.weight=it.weight; if(it.sub) ex.sub=it.sub; A.markDirty(ex.id); continue; }   // the AI's own sub only, not the dictionary's
+    if(ex){ if(it.qty>1 || it.top) ex.qty=(ex.qty||1)+it.qty;   /* v3.53 top: the rest of a planned count, onto the line the plan already put there */
+            if(it.weight) ex.weight=it.weight; if(it.sub) ex.sub=it.sub; A.markDirty(ex.id); continue; }   // the AI's own sub only, not the dictionary's
     const known=A.knownEntry(it.name);
     const sub=it.sub || ((known&&known.cat===it.category&&known.sub)||"");
     A.putItem({name:it.name, qty:it.qty, cat:it.category, sub, weight:it.weight, note:it.note}, {fresh:true, catFixed:!!it.catPicked});   // v3.00: the add flow (now logged)
   }
+  if(typeof A.planNoteSent==='function') A.planNoteSent(A.smartItems);   // v3.53: a week's review remembers what it put on the list (rows from elsewhere are ignored)
   const mi=document.getElementById("mainInput"); if(mi) mi.value="";
   A.draftMain="";
   A.smartOpen=false; A.smartItems=[]; A.smartError=""; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false;

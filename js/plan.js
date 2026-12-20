@@ -31,11 +31,15 @@ function playPlan(add){ if(!A.soundOn) return;
 /* v1.97: `saved` is carried explicitly. This function rebuilds state.plan from a fixed shape rather
    than merging, so a field it does not name is destroyed by the next write — saved plans would have
    disappeared the first time a meal was added. Any future field has to be added here too. */
+/* v3.53: `sent` is carried the same way — { "<week's Monday>": { "<name>": { q, w } } }, what "Add this week to the list"
+   has already put on the list for that week (see planNoteSent). */
 function planData(){ const p = (A.state.plan && typeof A.state.plan==="object") ? A.state.plan : null;
   return { days:(p && p.days) || {}, recipes:(p && p.recipes) || [],
-           saved:(p && Array.isArray(p.saved)) ? p.saved : [] }; }
+           saved:(p && Array.isArray(p.saved)) ? p.saved : [],
+           sent:(p && p.sent && typeof p.sent==="object" && !Array.isArray(p.sent)) ? p.sent : {} }; }
 function writePlan(next){ A.state.plan = { days:next.days||{}, recipes:next.recipes||[],
-  saved:Array.isArray(next.saved)?next.saved:[] }; A.save(); }
+  saved:Array.isArray(next.saved)?next.saved:[],
+  sent:(next.sent && typeof next.sent==="object" && !Array.isArray(next.sent)) ? next.sent : {} }; A.save(); }
 function weekStart(off){ const d=new Date(); d.setHours(0,0,0,0);
   d.setDate(d.getDate() - ((d.getDay()+6)%7) + off*7);   // weeks run Monday to Sunday
   return d; }
@@ -493,6 +497,10 @@ function planPickSheet(){
    duplicates merged, and anything the pantry says is probably had left unticked. */
 function planWeekToList(){
   const allowed=A.catList().map(c=>c.id);
+  /* v3.53: a second tap used to add the whole week again (2× onions became 4×). What this week's plan has already put
+     on the list is remembered (planNoteSent), so a row only offers what is new: a count offers the difference, an
+     amount that has not changed starts unticked as "already added". Items added or changed by hand are not counted. */
+  const wk=A.dayKey(weekStart(A.planWeek)), sentWk=planData().sent[wk] || {};
   const rows=[], byKey={}; let meals=0;
   for(const k of planWeekKeys(A.planWeek)){
     for(const e of planEntries(k)){ meals++;
@@ -520,13 +528,31 @@ function planWeekToList(){
     const known = A.knownEntry(x.name);
     const ai = c0 || ((known && known.cat) || "others"), mapped = A.newCat(ai, x.name);
     const cat = allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others");
-    const q = Math.min(999, x.qty);
-    return A.markHave({ name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true });
+    const q = Math.min(999, x.qty), key = x.name.toLowerCase(), s = sentWk[key];
+    const row = { name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true,
+                  planWk:wk, planKey:key, planQ:q, planW:x.weight||"" };
+    if(s){
+      const left = x.weight ? (String(s.w||"")===x.weight ? 0 : q) : q - (+s.q||0);
+      if(left<=0){ row.sel=false; row.sent=true; return row; }   // already on the list from this plan: tick it to add it again
+      if(!x.weight){ row.qty=left; row.baseQty=left; row.top=true; }   // top: add even 1 to the line already on the list
+    }
+    return A.markHave(row);
   });
   A.smartTitle = weekLabel(A.planWeek) + " — " + (meals===1 ? A.t("1 meal") : A.tf("{n} meals", { n:meals }));
   A.smartServings = null; A.smartOpen = true; A.smartLoading = false; A.smartError = ""; A.smartEdit = null; A.smartWOpen = null; A.smartCOpen = null;
   A.render();
 }
+/* v3.53: called by Smart add's Add button with the review's rows. Each ticked row that came from a week records the
+   planned amount (not an amount edited in the review), so the next tap of "Add this week to the list" does not add it
+   again. Weeks more than 8 back are dropped. It is written inside Smart add's undoable step, so Undo takes it back too. */
+function planNoteSent(items){
+  const P=planData(), sent=Object.assign({}, P.sent); let n=0;
+  for(const it of items||[]){ if(!it || it.sel===false || !it.planWk || !it.planKey) continue;
+    const w=Object.assign({}, sent[it.planWk]), s=w[it.planKey] || {};
+    w[it.planKey]={ q:Math.max(+s.q||0, +it.planQ||0), w:it.planW || s.w || "" }; sent[it.planWk]=w; n++; }
+  if(!n) return;
+  const cut=A.dayKey(weekStart(-8)); for(const k of Object.keys(sent)) if(k<cut) delete sent[k];
+  P.sent=sent; writePlan(P); }
 /* v1.90: a recipe page shared into the app. Android hands it over directly through the manifest's
    share_target (?title=/?text=/?url=); iOS cannot register a PWA as a share target at all, so there the
    route is a Shortcut that opens ?import=<url>. Same door, two ways of knocking — and either way the
@@ -635,4 +661,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
