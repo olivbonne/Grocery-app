@@ -8,6 +8,12 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.55 Shop: the last English on the Shop page; the ⋯ menu regrouped and on the Plan page */
+  "fresh, meat & produce only": "frais, viande et légumes seulement",
+  "1 other item hidden": "1 autre article masqué",
+  "{n} other items hidden": "{n} autres articles masqués",
+  "or": "ou",
+  "Another shop": "Un autre magasin",
   /* v3.54 Plan: move/copy a meal, the week sheet without pop-ups, one tap fewer, copy last week, your recipes */
   "Name this plan": "Nommer ce menu",
   "What to add": "Quoi ajouter",
