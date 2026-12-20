@@ -38,7 +38,7 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
       localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(CARDS))});
       localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(items)}, buyAgain:${JSON.stringify(ba)}, baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", v:2, mv:2 }));
-      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_caton","1"); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1800);
     const copy = () => pg.evaluate(() => new Promise(res => { const r = indexedDB.open('ml-cards'); r.onerror = () => res('ERR');

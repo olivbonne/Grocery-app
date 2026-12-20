@@ -27,7 +27,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
     await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
       localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify([it('1', 'Bananas', 'fruit'), it('2', 'Milk', 'fresh')])}, buyAgain:[{name:"apples",cat:"fruit",qty:1,ts:1},{name:"bread",cat:"fresh",qty:1,ts:1},{name:"yogurt",cat:"fresh",qty:1,note:"Greek",ts:1},{name:"yogurt",cat:"fresh",qty:1,note:"Mango, pouch",weight:"1kg",ts:1}], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", v:2, mv:2 }));
-      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
       localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","1");
       localStorage.setItem("ml_reghdbg","sand"); })()`);
