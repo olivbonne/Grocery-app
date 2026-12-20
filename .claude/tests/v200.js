@@ -85,7 +85,10 @@ const IDEAS = { source:"model", provider:"", results:[
     /* SUPERSEDED by v3.49: the look page's sections no longer fold (an area is picked at its top), so "folded" is now "kept off
        everyday Settings": the heavy sections are not on screen when Settings opens. Still protects the same six, by name. */
     const offScreen = await page.evaluate(()=>[...document.querySelectorAll('.optsect')].filter(h=>h.getClientRects().length===0).map(h=>h.dataset.sect));
-    const folded = s.filter(x=>x.folded || offScreen.includes(x.name)).filter(x=>x.name!=='Styles').map(x=>x.name).sort();
+    /* SUPERSEDED by v3.56: a new phone also folds the everyday sections but Look (Settings proposal 2), so they are left out of
+       this list; v218 checks them. Still protected: the six heavy sections are kept off everyday Settings. */
+    const EVERY = ["Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
+    const folded = s.filter(x=>x.folded || offScreen.includes(x.name)).filter(x=>x.name!=='Styles' && !EVERY.includes(x.name)).map(x=>x.name).sort();
     /* SUPERSEDED by v2.18: the five heavy sections are the "Customise the look" page's — the tiles' colours and shape
        are "Tile colours and shape" there, and everyday Tiles (display, grouping, icons) starts open. Still protects:
        the heavy sections start folded, by name. */
@@ -100,6 +103,8 @@ const IDEAS = { source:"model", provider:"", results:[
     const sortY = await page.evaluate(()=>{
       const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Shopping');
       return h ? Math.round(h.getBoundingClientRect().top + window.scrollY) : null; });
+    /* SUPERSEDED by v3.56: Shopping itself starts folded on a new phone, so Sort is one tap on its heading, which sits near the
+       top. Still protected: the heading that holds Sort is reachable without opening anything else. */
     ok('Sort is reachable without opening a single folded section', sortY!==null && sortY < 1400,
        JSON.stringify({sortY}));
 

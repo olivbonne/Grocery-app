@@ -30,7 +30,7 @@ const DOC = () => ({ items:[{ id:'i1', name:'Milk', cat:'fresh', qty:1, weight:'
 const seed = (extra) => `(() => {
   if(localStorage.getItem("t_seeded")) return; localStorage.setItem("t_seeded","1");
   const c = ${JSON.stringify(DOC())}; c.mv = 2; localStorage.setItem("ml_cache_v101", JSON.stringify(c));
-  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1");
   ${extra || ''}
 })()`;

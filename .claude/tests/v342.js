@@ -38,7 +38,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       const ba = []; ['fruit', 'vegetable', 'meat', 'fresh'].forEach(c => { for (let i = 0; i < 10; i++) ba.push({ name: c + ' reg ' + i, cat: c, qty: 1, ts: 1 }); });
       await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
         localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(items)}, buyAgain:${JSON.stringify(ba)}, baTomb:{}, stores:[], storeMeta:{}, members:${JSON.stringify(members)}, name:"Groceries", v:2, mv:2, looks:${JSON.stringify(looks || {})} }));
-        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me",${JSON.stringify(me)});
+        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me",${JSON.stringify(me)}); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
         localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
         localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","1"); })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);

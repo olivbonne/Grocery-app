@@ -8,6 +8,26 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.56 Settings: the leave-or-erase block, and the pop-ups that were English only */
+  "Leave or erase": "Quitter ou effacer",
+  "Takes your name off this list, and this phone forgets it. The others keep it.": "Retire votre nom de cette liste, et ce téléphone l’oublie. Les autres la gardent.",
+  "Clears what is in this list for everyone: items, Regulars, the plan, prices, spending, occasions and what the app has learned.": "Efface le contenu de cette liste pour tout le monde : articles, habituels, menus, prix, dépenses, occasions et ce que l’app a appris.",
+  "Clears every list, name, setting and backup on this phone. The shared lists stay for their people.": "Efface chaque liste, nom, réglage et sauvegarde de ce téléphone. Les listes partagées restent à leurs membres.",
+  "Takes your name off every list on this phone, deletes your sign-in, and this phone forgets everything. Lists shared with others stay for them.": "Retire votre nom de chaque liste de ce téléphone, supprime votre connexion, et ce téléphone oublie tout. Les listes partagées avec d’autres restent à eux.",
+  "Rename this list:": "Renommer cette liste :",
+  "this list": "cette liste",
+  "Which email did you send the link to?": "À quelle adresse e-mail avez-vous envoyé le lien ?",
+  "Sign out on this phone? Its lists stay on it; your account keeps them too.": "Se déconnecter sur ce téléphone ? Ses listes y restent ; votre compte les garde aussi.",
+  "Sure? Everyone on the list loses it. Only this phone's daily backups could bring it back.": "Vraiment ? Tout le monde sur la liste la perd. Seules les sauvegardes quotidiennes de ce téléphone pourraient la ramener.",
+  "Forget everything on this phone? Every list, your name, your settings and the backups kept here go. The shared lists stay for the people on them — open a share link to come back.": "Tout oublier sur ce téléphone ? Chaque liste, votre nom, vos réglages et les sauvegardes gardées ici disparaissent. Les listes partagées restent à leurs membres — ouvrez un lien de partage pour revenir.",
+  "Forget every remembered price, and what you spent, in this list?": "Oublier tous les prix retenus, et ce que vous avez dépensé, dans cette liste ?",
+  "Make a new link? The old one stops working for anyone not already on the list.": "Créer un nouveau lien ? L’ancien ne marche plus pour ceux qui ne sont pas déjà sur la liste.",
+  "Remove “{x}” from your lists?\n\nThe list itself isn't deleted — you can re-add it later with its share link.": "Retirer « {x} » de vos listes ?\n\nLa liste elle-même n’est pas supprimée — vous pourrez la rajouter plus tard avec son lien de partage.",
+  "Remove this category? Its items move to “{x}”.": "Supprimer cette catégorie ? Ses articles vont dans « {x} ».",
+  "Leave “{x}”? Your name comes off it and this phone forgets it. The others keep the list.": "Quitter « {x} » ? Votre nom en est retiré et ce téléphone l’oublie. Les autres gardent la liste.",
+  "Empty “{x}” for everyone? Items, Regulars, the plan, prices, spending, occasions and what the app has learned all go. The name, people, categories and stores stay.": "Vider « {x} » pour tout le monde ? Articles, habituels, menus, prix, dépenses, occasions et ce que l’app a appris disparaissent. Le nom, les membres, les catégories et les magasins restent.",
+  "Delete the recipe “{x}”?\n\nDays it is already on keep it.": "Supprimer la recette « {x} » ?\n\nLes jours où elle est déjà prévue la gardent.",
+  "Remove {x} from this list? Their phone loses it, and the list gets a new link.": "Retirer {x} de cette liste ? Son téléphone la perd, et la liste reçoit un nouveau lien.",
   /* v3.55 Shop: the last English on the Shop page; the ⋯ menu regrouped and on the Plan page */
   "fresh, meat & produce only": "frais, viande et légumes seulement",
   "1 other item hidden": "1 autre article masqué",

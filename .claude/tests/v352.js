@@ -72,7 +72,7 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
       sessionStorage.setItem("t_srv", JSON.stringify({ "lists/v101": ${JSON.stringify(base('Groceries'))}, "lists/v202": ${JSON.stringify(base('Sandbox', SANDBOX_LOOKS))} }));
       localStorage.setItem("ml_cache_v101", JSON.stringify(Object.assign(${JSON.stringify(base('Groceries'))}, { mv:2 })));
       localStorage.setItem("ml_cache_v202", JSON.stringify(Object.assign(${JSON.stringify(base('Sandbox', SANDBOX_LOOKS))}, { mv:2 })));
-      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"},{code:"v202",name:"Sandbox"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"},{code:"v202",name:"Sandbox"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
       localStorage.setItem("ml_lookall", "${T}");   /* this phone already took Sandbox's look-for-every-phone */
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_appmig348","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1"); })()`);
     const open = async code => { await pg.evaluate(c => { sessionStorage.removeItem('ml_backto'); localStorage.setItem('ml_lastlist', c); }, code).catch(() => {}); /* the app opens the list it was last on (a ?list= link alone is a join) */ await pg.goto(`http://127.0.0.1:${port}/index.html?list=${code}`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200); };

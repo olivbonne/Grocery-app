@@ -46,7 +46,7 @@ const SEED = `(() => {
   localStorage.setItem("ml_cache_v102", JSON.stringify(base(2,"screw","Hardware")));
   localStorage.setItem("ml_cache_v103", JSON.stringify(base(1,"pill","Pharmacy")));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"},{code:"v102",name:"Hardware"},{code:"v103",name:"Pharmacy"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 

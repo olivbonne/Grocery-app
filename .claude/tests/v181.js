@@ -60,7 +60,7 @@ const SEED = (solo,nm)=>`(() => {
   } else {
     localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"${nm||"Groceries"}"}]));
   }
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 
