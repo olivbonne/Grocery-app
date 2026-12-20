@@ -96,6 +96,37 @@ function planApplySaved(id, off){
     else delete P.days[k]; });
   writePlan(P);
 }
+/* v3.54: "Copy last week here" — the week before the one on screen, weekday for weekday, with fresh ids (the same strip
+   a saved plan uses). Only offered on an empty week, so it never mixes into meals already planned. */
+function planCopyWeek(fromOff, toOff){
+  const P=planData(), from=planWeekKeys(fromOff), to=planWeekKeys(toOff);
+  P.days=Object.assign({},P.days);
+  to.forEach((k,i)=>{ const es=(P.days[from[i]]||[]);
+    if(es.length) P.days[k]=es.map(e=>Object.assign({id:planEntryId()}, planSavedStrip(e))); });
+  writePlan(P);
+}
+/* v3.54: move or copy a meal to another day. A move keeps the entry as it is (its id too); a copy is a fresh entry. */
+function planMoveEntry(fromK, id, toK, copy){
+  const P=planData(), e=(P.days[fromK]||[]).find(x=>x.id===id); if(!e || (!copy && fromK===toK)) return false;
+  P.days=Object.assign({},P.days);
+  if(!copy){ P.days[fromK]=(P.days[fromK]||[]).filter(x=>x.id!==id); if(!P.days[fromK].length) delete P.days[fromK]; }
+  P.days[toK]=(P.days[toK]||[]).concat([copy ? Object.assign({}, e, {id:planEntryId()}) : e]);
+  writePlan(P); return true;
+}
+/* v3.54: the seven days of the week a day belongs to (Monday first). */
+function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7));
+  const out=[]; for(let i=0;i<7;i++) out.push(A.dayKey(new Date(d.getTime()+i*A.DAY_MS))); return out; }
+/* v3.54: the recipes planned most often (2 times or more, across every week kept), most used first — one-tap chips on a
+   day's add sheet. */
+/* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
+function planAddRecipeTo(k, rid){ const r=recipeById(rid); if(!r) return false;
+  planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn()?"dinner":"", serves:0 }); return true; }
+function planQuickRecipes(max){
+  const P=planData(), n={};
+  for(const k of Object.keys(P.days)) for(const e of (P.days[k]||[])) if(e && e.kind==="recipe" && e.rid) n[e.rid]=(n[e.rid]||0)+1;
+  return Object.keys(n).filter(id=>n[id]>=2 && recipeById(id)).sort((a,b)=>(n[b]-n[a]) || String(recipeById(a).name).localeCompare(String(recipeById(b).name)))
+    .slice(0, max||3).map(recipeById);
+}
 function slotPicker(attr, cur){
   return `<div class="slotseg" role="group" aria-label="${A.t("Meal")}">${A.MEAL_SLOTS.map(([k,l])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k?'true':'false'}">${A.t(l)}</button>`).join("")}</div>`;
 }
@@ -145,24 +176,25 @@ function planIngFromText(t){
   }
   return { name:s, cat:"", qty:1, weight:"" };
 }
-function planMenuSheet(){
-  const d = new Date(A.planMenu+"T00:00:00");
-  return `<div class="sheet-bg" id="pmBg"><div class="sheet" id="pmSheet">
-    <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long",day:"numeric",month:"long"}))}</div>
-    <button class="optaction" id="pmRecipe">${A.t("Add recipe")}</button>
-    <button class="optaction" id="pmFood">${A.t("Add food")}</button>
-  </div></div>`;
-}
 /* v1.97: save this week as a reusable plan, clear it, or apply one already saved. The heading names
    the week being acted on — the sheet can be opened on any week, so "Clear this week" must never be
    ambiguous about which. */
+/* v3.54: no browser pop-ups here any more. Save asks for the name in the sheet itself (planWeekOpen === "name"); Clear,
+   Apply and Delete act at once and offer Undo. "Copy last week here" shows on an empty week when last week had meals;
+   "Your recipes" opens the recipe list to edit or delete one without picking a day. */
 function planWeekSheet(){
   const P=planData(), lbl=weekLabel(A.planWeek), n=planWeekCount(A.planWeek);
-  const saved=P.saved||[];
+  const saved=P.saved||[], prevN=n ? 0 : planWeekCount(A.planWeek-1), nRec=P.recipes.length;
+  const naming = A.planWeekOpen==="name" && n;
+  const nameCSS = "flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   return `<div class="sheet-bg" id="pwBg"><div class="sheet" id="pwSheet">
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${A.esc(lbl)}</div>
     <p class="hint" style="text-align:left;margin:0 0 12px">${n?(n===1?A.t("1 meal planned."):A.tf("{n} meals planned.", { n })):A.t("Nothing planned yet — nothing to save.")}</p>
-    <button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>
+    ${naming ? `<p class="palabel">${A.t("Name this plan")}</p>
+      <div class="pingrow" style="margin-bottom:12px"><input id="pwName" value="${A.esc(lbl)}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Name this plan")}" style="${nameCSS}" /><button class="pimpgo" id="pwNameGo">${A.t("Save")}</button></div>`
+      : `<button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>`}
+    ${(!n && prevN) ? `<button class="optaction" id="pwCopyLast">${(prevN===1 ? A.t("Copy last week here (1 meal)") : A.tf("Copy last week here ({n} meals)", { n:prevN }))}</button>` : ""}
+    ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Your recipes")} · ${nRec}</button>` : ""}
     <button class="optaction" id="pwClear"${n?"":" disabled"} style="border-color:#C24A33;color:#C24A33">${A.BROOM_SVG(16)} ${A.t("Clear this week")}</button>
     <button class="optaction" id="pwEdit">${A.PAGE_EDIT_SVG(16)} ${A.t("Edit this page")}</button>${/* v2.95 */""}
     ${saved.length?`<p class="palabel" style="margin-top:14px">${A.t("Saved plans")}</p>
@@ -339,7 +371,7 @@ function planAddSheet(){
   const isR = A.planAdd.kind==="recipe";
   const saved = planData().recipes;
   const dayName = new Date(A.planAdd.day+"T00:00:00").toLocaleDateString(A.dateLoc(),{weekday:"long"});
-  const head = A.planAdd.edit ? A.t("Edit recipe") : (isR ? A.t("Add recipe") : A.t("Add food"));
+  const head = A.planAdd.edit ? A.t("Edit recipe") : A.planAdd.browse ? A.t("Your recipes") : (isR ? A.t("Add recipe") : A.t("Add food"));
   const fieldCSS = "width:100%;height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   const ingCSS   = "width:100%;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   /* v2.03: two steps. The one-screen sheet had eleven things on it — four import buttons, a search panel,
@@ -348,7 +380,13 @@ function planAddSheet(){
      it and adds it. Food and edit mode go straight to the form, as before. Nothing is focused on open. */
   const step = (isR && !A.planAdd.edit) ? (A.planAdd.step || "choose") : "form";
   const CHEV = pts => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${pts}"/></svg>`;
-  const title = `<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${step==="form" && isR && !A.planAdd.edit ? `<button class="paback" id="paBack" aria-label="${A.t("Back")}">${CHEV("10,3 5,8 10,13")}</button>` : ""}${A.esc(head)}${A.planAdd.edit?"":` · ${A.esc(dayName)}`}</div>`;
+  const title = `<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${step==="form" && isR && !A.planAdd.edit ? `<button class="paback" id="paBack" aria-label="${A.t("Back")}">${CHEV("10,3 5,8 10,13")}</button>` : ""}${A.esc(head)}${(A.planAdd.edit||A.planAdd.browse)?"":` · ${A.esc(dayName)}`}</div>`;
+  /* v3.54: a day's + opens this sheet straight away (the Add recipe / Add food menu is gone). Recipe or Just a food is
+     chosen here, and the recipes planned most often are one tap away. The two ids are the menu's old ones. */
+  const kindSeg = (!A.planAdd.edit && !A.planAdd.browse && (!isR || (step==="choose" && !A.planAdd.imp)))
+    ? `<div class="pakind" role="group" aria-label="${A.t("What to add")}"><button id="pmRecipe" class="${isR?'on':''}" aria-pressed="${isR?'true':'false'}">${A.t("Recipe")}</button><button id="pmFood" class="${isR?'':'on'}" aria-pressed="${isR?'false':'true'}">${A.t("Just a food")}</button></div>` : "";
+  const quick = (isR && step==="choose" && !A.planAdd.imp && !A.planAdd.browse) ? planQuickRecipes(3) : [];
+  const quickHTML = quick.length ? `<p class="palabel">${A.t("Plan again in one tap")}</p><div class="pills" style="margin:0 0 12px">${quick.map(r=>`<button class="sugchip" data-paquick="${A.esc(r.id)}">${A.esc(r.name)}</button>`).join("")}</div>` : "";
   /* The ways in — shared by the choose step and by edit mode (v1.89: editing offers them too, and an
      import while editing appends to the recipe being edited). */
   const imports = `
@@ -414,18 +452,25 @@ function planAddSheet(){
   `;
   if(step==="choose"){
     /* v2.05: "Your recipes" folds away and sorts A–Z (6-row cap kept) or by course (grouped, no cap). */
-    const rOpen = recOpen(), rSort = recSort();
+    const rOpen = recOpen() || !!A.planAdd.browse, rSort = recSort();
     const byName = (a,b)=>String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"});
     const sorted = saved.slice().sort(byName);
-    const shown = A.planAdd.allRecipes ? sorted : sorted.slice(0,6);
+    const shown = (A.planAdd.allRecipes || A.planAdd.browse) ? sorted : sorted.slice(0,6);
     const recRow = r=>`<div class="precline"><button class="precrow" data-precipe="${A.esc(r.id)}"><span class="precname">${A.esc(r.name)}</span>${A.planAdd.manage?`<span class="precedit">${A.t("Edit")}</span>`:CHEV("6,3 11,8 6,13")}</button>${A.planAdd.manage?`<button class="precdel" data-precdel="${A.esc(r.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(r.name) })}">×</button>`:""}</div>`;
     const recBody = rSort==="course"
       ? A.COURSES.map(([k,l])=>{ const g=sorted.filter(r=>recipeCourse(r)===k); return g.length ? `<p class="palabel recgroup">${A.esc(A.t(l))} · ${g.length}</p><div class="preclist">${g.map(recRow).join("")}</div>` : ""; }).join("")
       : `<div class="preclist">${shown.map(recRow).join("")}</div>
-      ${(saved.length>6 && !A.planAdd.allRecipes) ? `<button class="patext" id="paAllRec" style="margin:-10px 0 12px">${A.tf("Show all {n} recipes", { n:saved.length })}</button>` : ""}`;
+      ${(saved.length>6 && !A.planAdd.allRecipes && !A.planAdd.browse) ? `<button class="patext" id="paAllRec" style="margin:-10px 0 12px">${A.tf("Show all {n} recipes", { n:saved.length })}</button>` : ""}`;
     /* v2.07: the ways in come first. With ten recipes grouped by course, the list pushed Search · Link · Photo · Paste text off the screen, and those are what a new recipe starts from. */
+    /* v3.54: "Your recipes" from the week's ⋯ — the list alone, in Edit mode: a tap edits, × deletes. */
+    if(A.planAdd.browse) return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
+    ${title}
+    ${saved.length ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
+    ${recBody}` : `<p class="hint" style="text-align:left">${A.t("No recipes yet.")}</p>`}
+  </div></div>`;
     return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
+    ${kindSeg}${quickHTML}
     ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel">${A.t("New recipe")}</p>`}
     ${imports}
     ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
@@ -438,6 +483,7 @@ function planAddSheet(){
   if(/^https?:\/\//i.test(A.planAdd.src||"")){ try{ srcHost = new URL(A.planAdd.src).hostname.replace(/^www\./,""); }catch(e){} }
   return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
+    ${kindSeg}
     ${A.planAdd.edit ? imports : ""}
     ${(isR && srcHost) ? `<p class="pimpnote" style="margin:-6px 0 10px">${A.tf("From {x}", { x:A.esc(srcHost) })}</p>` : ""}
     ${mealSlotsOn() ? slotPicker("paslot", A.planAdd.slot||"") : ""}
@@ -488,6 +534,12 @@ function planPickSheet(){
     ${ns ? `<button class="optaction" id="ppMethod" aria-expanded="${A.planPick.method?'true':'false'}">${A.t("Method")} · ${ns===1?A.t("1 step"):A.tf("{n} steps", { n:ns })}</button>
       ${A.planPick.method ? `<ol class="ppsteps">${steps.map(x=>`<li>${A.esc(String(x))}</li>`).join("")}</ol>` : ""}` : ""}
     ${ingHTML}
+    ${(()=>{ /* v3.54: move or copy this meal to another day of its week */
+      const wk=weekKeysOf(A.planPick.day);
+      const dayBtns=attr=>wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
+        return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
+      return `<p class="palabel">${A.t("Move to")}</p><div class="slotseg ppdays" role="group" aria-label="${A.t("Move to")}">${dayBtns("ppmove")}</div>
+      <p class="palabel">${A.t("Copy to")}</p><div class="slotseg ppdays" role="group" aria-label="${A.t("Copy to")}">${dayBtns("ppcopy")}</div>`; })()}
     ${r && n ? `<button class="optaction" id="ppList">${A.t("Add to shopping list")}</button>`
              : `<button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>`}
     <button class="optaction" id="ppDel" style="border-color:#C24A33;color:#C24A33">${A.t("Remove from this day")}</button>
@@ -661,4 +713,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMenuSheet, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };

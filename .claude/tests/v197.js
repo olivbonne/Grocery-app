@@ -124,8 +124,11 @@ const SEED = `(() => {
       saveOff:(document.querySelector('#pwSave')||{}).disabled }));
     ok('the week offers save and clear, enabled when there is something to act on',
        before.save && before.clear && before.saveOff===false, JSON.stringify(before));
-    answering('My usual week');
+    /* SUPERSEDED by v3.54: Save asks for the name inside the sheet (#pwName, #pwNameGo) instead of a browser prompt().
+       Still protected: the week is saved under the name typed. */
     await tap('#pwSave');
+    await page.fill('#pwName', 'My usual week');
+    await tap('#pwNameGo');
     await page.waitForTimeout(500);
     /* TEST BUG, v1.97: this asserted the list without reopening. Saving CLOSES the sheet — the
        action is finished, so leaving it up would be the odd choice — and the app was right while
@@ -174,9 +177,9 @@ const SEED = `(() => {
     ok('removing one meal from an applied week removes exactly one (ids are unique)',
        afterRm===beforeRm-1 && afterRm>0, JSON.stringify({before:beforeRm, after:afterRm}));
 
-    /* Applying REPLACES: the same plan twice must not double the week. */
+    /* Applying REPLACES: the same plan twice must not double the week.
+       SUPERSEDED by v3.54: no confirm() any more — Apply acts at once and offers Undo. */
     await openSheet();
-    answering(true);
     await page.evaluate(()=>{ const b=document.querySelector('[data-pwapply]'); if(b) b.click(); });
     await page.waitForTimeout(900);
     ok('applying the same plan again replaces rather than doubles it',
@@ -184,8 +187,7 @@ const SEED = `(() => {
 
     /* ── D. clearing takes this week only ──────────────────────────────── */
     await openSheet();
-    answering(true);
-    await tap('#pwClear');
+    await tap('#pwClear');   // v3.54: acts at once, with Undo (no confirm())
     await page.waitForTimeout(800);
     ok('clearing empties the week on screen', (await mealsOf()).length===0, JSON.stringify(await mealsOf()));
     await tap('#pwPrev');

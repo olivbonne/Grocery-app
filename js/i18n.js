@@ -8,6 +8,24 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.54 Plan: move/copy a meal, the week sheet without pop-ups, one tap fewer, copy last week, your recipes */
+  "Name this plan": "Nommer ce menu",
+  "What to add": "Quoi ajouter",
+  "Recipe": "Recette",
+  "Just a food": "Juste un aliment",
+  "Plan again in one tap": "Replanifier en un geste",
+  "No recipes yet.": "Pas encore de recettes.",
+  "Move to": "Déplacer à",
+  "Copy to": "Copier à",
+  "Copied last week": "Semaine dernière copiée",
+  "Cleared {x}": "{x} effacée",
+  "Applied {x}": "{x} appliqué",
+  "Deleted {x}": "{x} supprimé",
+  "{x} added to {d}": "{x} ajouté à {d}",
+  "{x} copied to {d}": "{x} copié à {d}",
+  "{x} moved to {d}": "{x} déplacé à {d}",
+  "Copy last week here (1 meal)": "Copier la semaine dernière ici (1 repas)",
+  "Copy last week here ({n} meals)": "Copier la semaine dernière ici ({n} repas)",
   /* v3.49 the Advanced look by area */
   "Bars": "Barres",
   "Headings": "Titres",
