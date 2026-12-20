@@ -82,16 +82,17 @@ const seed = (o) => { o=o||{}; return `(() => {
          labels read Store, Look. Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.46: a Style row (the list's styles) sits between Store and the looks row, which is labelled Tiles now.
          Still protected: the order, the fold closed, Report last */
-      seqHome==='#At the shop Store Style Tiles smMore smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
+      /* SUPERSEDED by v3.55: Sort left More display options for the row right under Store. Still protected: the order, the fold closed, Report last */
+      seqHome==='#At the shop Store Sort Style Tiles smMore smCard smRcpt smHome smReport' && homeExp==='false', seqHome);
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
       const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
-      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-itememoji],[data-sm-sort]').length,
+      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-itememoji]').length,   /* SUPERSEDED by v3.55: Sort is always shown, under Store */
         exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
     const seq = m0.seq.join(' ');
     /* SUPERSEDED by v3.26: More display options moved under Look, so At home no longer lists it */
     ok('At home opened, the menu reads At the shop (Store, Look, More display options, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
-      /^#At the shop Store Style Tiles smMore smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);   /* SUPERSEDED by v3.34: as above; v3.46: Style, then Tiles */
+      /^#At the shop Store Sort Style Tiles smMore smCard smRcpt smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);   /* SUPERSEDED by v3.55: Sort under Store */   /* SUPERSEDED by v3.34: as above; v3.46: Style, then Tiles */
     /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category is always shown; five rows are left behind the fold
        (Show all info, Text size, Theme, Item icons, Sort). Still protected: closed, none of them is shown. */
     ok('closed, none of the seven display rows is shown', m0.display===0, String(m0.display));
@@ -99,11 +100,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     await page.locator('#smMore').click(); await page.waitForTimeout(400);
     const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), exp:document.getElementById('smMore').getAttribute('aria-expanded'), more:document.getElementById('smMore').textContent,
-      rows:['tileall','zoom','theme','itememoji','sort'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
+      rows:['tileall','zoom','theme','itememoji'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
     const hOpen = await page.evaluate(()=>document.getElementById('shopMenuEl').scrollHeight);
     /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category moved out of the fold, so the fold hides less: measured
        closed 786 px of 1111 px open (0.71). The bar is now three quarters. Still protected: closing the fold makes the menu clearly shorter. */
-    ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*3/4, JSON.stringify({ closed:m0.h, everything:hOpen }));
+    /* SUPERSEDED by v3.55: Sort moved out of the fold (it sits under Store), so the fold hides one row less — the bar is four
+       fifths. Still protected: closing the fold makes the menu clearly shorter. (The rows list above no longer names sort.) */
+    ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*4/5, JSON.stringify({ closed:m0.h, everything:hOpen }));
     /* SUPERSEDED by v3.24: the Height row (data-sm-lines) became Show all info (data-sm-tileall); still protects all seven rows behind the fold */
     /* SUPERSEDED by v3.32: Tiles is gone and Group by category moved out — the fold holds five rows; still protects every one of them opens */
     ok('"More display options" opens all seven rows in the menu, which stays open, and then reads "Fewer display options"', m1.open && m1.exp==='true' && m1.rows.every(Boolean) && /Fewer display options/.test(m1.more), JSON.stringify(m1));
