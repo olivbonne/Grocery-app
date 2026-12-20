@@ -896,6 +896,8 @@ export const FR = {
   "Saved — also in Regulars": "Enregistré — aussi dans les habituels",
   "Already on your list": "Déjà sur votre liste",
   "in list": "sur la liste",
+  "already added": "déjà ajouté",
+  "Already added to the list from this plan": "Déjà ajouté à la liste depuis ces menus",
   "Bought 1 day ago — probably still in the cupboard": "Acheté il y a 1 jour — sans doute encore dans le placard",
   "Bought {n} days ago — probably still in the cupboard": "Acheté il y a {n} jours — sans doute encore dans le placard",
   "probably have": "sans doute en stock",
