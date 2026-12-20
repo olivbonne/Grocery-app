@@ -83,6 +83,12 @@ const seed = (lang, coll) => `(() => {
     ok('…each with its own line under it', blk && blk.pairs==='optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint', blk && blk.pairs);
     ok('…in a bordered block', blk && /^solid /.test(blk.border) && parseFloat(blk.border.split(' ')[1])>=1, blk && blk.border);
     ok('"Clear prices and spending" is under Prices & cards now', blk && blk.priceIn==='Prices & cards', JSON.stringify(blk && blk.priceIn));
+    await page.fill('#optSearch', 'forget everything'); await page.waitForTimeout(400);
+    const sr = await page.evaluate(()=>[...document.querySelectorAll('.optdanger > *')].filter(e=>e.offsetParent!==null).map(e=>e.id||e.className));
+    ok('the Settings search finds one of the four on its own, with its line', JSON.stringify(sr)==='["optForget","optdhint"]', JSON.stringify(sr));
+    await page.fill('#optSearch', 'in regulars'); await page.waitForTimeout(400);
+    ok('…and a search that matches only the words under another one leaves the block out', await page.evaluate(()=>document.querySelector('.optdanger').offsetParent===null), '');
+    await page.fill('#optSearch', ''); await page.waitForTimeout(400);
     answer=false; dialogs=[];
     await tap('#optEmpty');
     ok('Empty still asks first, with the same question', dialogs.length===1 && /^Empty “Groceries” for everyone\?/.test(dialogs[0]), JSON.stringify(dialogs));

@@ -6612,6 +6612,14 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
     let shown=0, sub=null, subHit=false, subShown=0, lastShown=false;
     const closeSub=()=>{ if(sub && !subHit && !subShown) sub.classList.add("optnomatch"); };
     for(const k of [...body.children]){
+      if(k.classList.contains("optdanger")){   // v3.56: the leave-or-erase block — each button is a row of its own, its line goes with it
+        let dShown=0, dLast=false;
+        for(const d of [...k.children]){ const note=d.classList.contains("optdhint");
+          const sh = secHit || subHit ? true : (note ? dLast : hit(d.textContent));
+          if(sh){ if(!note) dShown++; } else d.classList.add("optnomatch");
+          if(!note) dLast=sh; }
+        if(dShown){ shown++; subShown++; lastShown=true; } else { k.classList.add("optnomatch"); lastShown=false; }
+        continue; }
       if(k.classList.contains("optsub")){ closeSub(); sub=k; subHit=!secHit && hit(k.textContent); subShown=0; lastShown=false; continue; }
       const isNote=(k.tagName==="P" || k.tagName==="DIV") && !k.classList.contains("optrow") && !k.querySelector("button,input,select,textarea");
       const show = secHit || subHit ? true : (isNote ? lastShown : hit(k.textContent));
