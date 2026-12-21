@@ -148,10 +148,17 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await tap('#planNav');
     let f = await planFit();
     ok('precondition: there is a meal on every day', f.days===7, JSON.stringify(f.rowH));
-    ok('a week with a meal every day does not scroll', f.scrolls===false,
-       JSON.stringify({doc:f.docH, win:f.vh}));
-    ok('…and every day sits between the top bar and the nav', f.allBetween===true,
-       JSON.stringify({last:f.lastBottom, navTop:f.navTop, barBot:f.barBot}));
+    /* SUPERSEDED by v3.59: the week now opens with where it stands, Tonight and a sticky add button (the household's Plan
+       redesign), so a full week scrolls a little on a phone. Still protected: scrolled to the end, Sunday clears the sticky
+       button and the nav — nothing planned is ever hidden behind them. */
+    const endFit = async()=>{ await page.evaluate(()=>window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400);
+      return page.evaluate(()=>{ const ds=[...document.querySelectorAll('.planday')], last=ds[ds.length-1].getBoundingClientRect();
+        const st=document.getElementById('pwStick'), nav=document.querySelector('.bottomnav');
+        const lim=Math.min(st ? st.querySelector('button').getBoundingClientRect().top : 1e9, nav.getBoundingClientRect().top);
+        return { lastBottom:Math.round(last.bottom), lim:Math.round(lim), clear:last.bottom<=lim+1 }; }); };
+    const e1 = await endFit();
+    ok('a week with a meal every day: scrolled to the end, Sunday clears the sticky button and the nav', e1.clear, JSON.stringify(e1));
+    await page.evaluate(()=>window.scrollTo(0,0)); await page.waitForTimeout(300);
     ok('…which took the row height down from the 108px it was', Math.max(...f.rowH) < 90,
        JSON.stringify(f.rowH));
 
@@ -170,8 +177,10 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await mk(2, "");
     await tap('#planNav');
     f = await planFit();
-    ok('two meals a day still shows every day between the bars', f.days===7 && f.allBetween===true,
-       JSON.stringify({rows:f.rowH, allBetween:f.allBetween}));
+    /* SUPERSEDED by v3.59: as above, the end of the week clears the sticky button rather than fitting the screen. */
+    const e2 = await endFit();
+    ok('two meals a day: every day is there, and the last clears the sticky button', f.days===7 && e2.clear, JSON.stringify({rows:f.rowH, e2}));
+    await page.evaluate(()=>window.scrollTo(0,0)); await page.waitForTimeout(300);
 
     await mk(0, "");
     await tap('#planNav');

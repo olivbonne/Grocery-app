@@ -70,13 +70,14 @@ const SEED = `(() => {
     /* ── A. the sheet, top to bottom ──────────────────────────────────── */
     await tap('#planNav, #planNavP, #planNavS');
     await page.locator('.pchip').filter({ hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
+    /* SUPERSEDED by v3.59: the sheet is Method / Ingredients / Link as tabs (Method open), then Add to shopping list and
+       "Remove from <day>". Still protected: every one of them is there, in a set order, and the link goes to the recipe. */
     const seq = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return [...s.querySelectorAll('a.ppsrc, .ppsrcname, #ppMethod, #ppIng, #ppList, #ppDel')].map(e=>e.matches('a.ppsrc')?'link:'+e.textContent.trim()
-        : e.matches('.ppsrcname')?'name:'+e.textContent.trim() : e.id+':'+e.textContent.trim()); });
-    ok('top to bottom: Open link, the site under it, Method, Ingredients, Add to shopping list, Remove',
-       JSON.stringify(seq)===JSON.stringify(["link:Open link","name:recipetineats.com","ppMethod:Method · 2 steps","ppIng:Ingredients · 5","ppList:Add to shopping list","ppDel:Remove from this day"]),
+      return [...s.querySelectorAll('#ppMethod, #ppIng, a.ppsrc, #ppList, #ppDel')].map(e=>e.matches('a.ppsrc')?'link:'+e.textContent.trim() : e.id+':'+e.textContent.trim()); });
+    ok('top to bottom: Method, Ingredients, Link, Add to shopping list, Remove from the day',
+       seq.length===5 && JSON.stringify(seq.slice(0,4))===JSON.stringify(["ppMethod:Method · 2","ppIng:Ingredients · 5","link:Link","ppList:Add to shopping list"]) && /^ppDel:Remove from [A-Z][a-z]+day$/.test(seq[4]),
        JSON.stringify(seq));
-    ok('…Open link goes to the recipe', await page.getAttribute('a.ppsrc','href')==='https://www.recipetineats.com/pad-thai/', '');
+    ok('…Link goes to the recipe', await page.getAttribute('a.ppsrc','href')==='https://www.recipetineats.com/pad-thai/', '');
     ok('there is no Edit and no input in the sheet', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
     ok('the ingredients start folded', (await page.locator('#ppSheet .pping').count())===0 && await page.getAttribute('#ppIng','aria-expanded')==='false', '');
     await tap('#ppIng');

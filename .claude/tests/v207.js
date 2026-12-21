@@ -116,8 +116,11 @@ const SEED = `(() => {
         srcText:a?a.textContent.replace(/\s+/g,' ').trim()+' | '+((s.querySelector('.ppsrcname')||{}).textContent||''):null, href:a?a.getAttribute('href'):null,
         ing:[...s.querySelectorAll('.pping .ppingname')].map(x=>x.textContent.trim()),
         amt:[...s.querySelectorAll('.pping')].map(x=>(x.querySelector('.ppingamt')||{textContent:''}).textContent.trim()) }; });
-    ok('it shows the four courses, the guess selected', JSON.stringify(sh.course)==='["drinks","entree","main*","dessert"]', JSON.stringify(sh.course));
-    ok('it says where the recipe came from, and links there', /^Open link \| recipetineats\.com$/.test(sh.srcText||'') && sh.href==='https://www.recipetineats.com/pad-thai/', JSON.stringify(sh));
+    /* SUPERSEDED by v3.59: the course is the recipe's own and is set in Edit recipe (Plan › Recipes), not on a day's meal; the
+       link is the sheet's "Link" tab, with the site's name as its title. Still protected: no course here, the link goes to the page. */
+    ok('the meal sheet no longer carries the course (it is set in Edit recipe)', sh.course.length===0, JSON.stringify(sh.course));
+    ok('it links to where the recipe came from', /^Link \|/.test(sh.srcText||'') && sh.href==='https://www.recipetineats.com/pad-thai/'
+       && (await page.getAttribute('#ppSheet a.ppsrc','title'))==='recipetineats.com', JSON.stringify(sh));
     ok('its ingredients are listed in recipe order, with amounts', JSON.stringify(sh.ing)==='["Rice noodles","Prawns","Eggs","Bean sprouts","Lime"]' && sh.amt[0]==='200 g' && sh.amt[2]==='2×',
        JSON.stringify(sh));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-sheet.png') });
@@ -131,8 +134,11 @@ const SEED = `(() => {
     ok('ml_ingsort is a preference: in BOTH exclusion lists', rx('APP_EXCLUDE_BOOT').test('ml_ingsort') && rx('APP_EXCLUDE').test('ml_ingsort'), '');
     await tap('[data-ppingsort="recipe"]');
 
-    await tap('[data-ppcourse="dessert"]');
+    /* SUPERSEDED by v3.59: the course is chosen in Edit recipe, opened from Plan › Recipes. */
+    await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await tap('#pvRecipes'); await page.locator('[data-predit]', { hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600); await tap('[data-pacourse="dessert"]'); await tap('#paGo');
     ok('choosing a course saves it on the recipe', (await recipe()).course==='dessert', JSON.stringify((await recipe()).course));
+    await tap('#pvWeek'); await tap('.pchip.recipe');
 
     /* ── C. editing ────────────────────────────────────────────────────── */
     /* SUPERSEDED by v2.08: the household asked for the recipe sheet's Edit to go. A saved recipe is edited

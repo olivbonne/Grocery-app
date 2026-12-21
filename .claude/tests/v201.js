@@ -144,7 +144,8 @@ const seed = (units) => `(() => {
     ok('a planned recipe links back to where it came from', link && link.href==='https://example.com/curry', JSON.stringify(link));
     ok('…in a new tab with no opener', link && link.target==='_blank' && /noopener/.test(link.rel), JSON.stringify(link));
     ok('…with a drawn icon, not an emoji', link && link.svg && !/[\u{1F300}-\u{1FAFF}]/u.test(link.text), JSON.stringify(link));
-    ok('the method is folded until asked for', await page.locator('.ppsteps').count()===0, '');
+    /* SUPERSEDED by v3.59: Method is the sheet's first tab and opens with it (that is what you want at the stove). */
+    ok('the method opens first, as a tab', await page.locator('.ppsteps').count()===1 && (await page.getAttribute('#ppMethod','aria-selected'))==='true', '');
     await tap('#ppMethod');
     const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent));
     ok('…and shows every step, in order', steps.length===3 && steps[2]==='Simmer for 20 minutes.', JSON.stringify(steps));
