@@ -5314,7 +5314,7 @@ function renderPlanTab(){
     }).join("");
     /* v3.59: a day still to come that has meals but no dinner shows the gap as a "+ Dinner" chip (opens the add sheet on Dinner) */
     const past = k < todayK;
-    const ghost = (slotsOn && !past && es0.length && !es0.some(e=>e.slot==="dinner")) ? `<button class="pghost" data-pdg="${esc(k)}">+ ${t("Dinner")}</button>` : "";
+    const ghost = (slotsOn && !past && es0.some(e=>SLOT_LABEL[e.slot]) && !es0.some(e=>e.slot==="dinner")) ? `<button class="pghost" data-pdg="${esc(k)}">+ ${t("Dinner")}</button>` : "";
     days.push(`<section class="planday${k===todayK?' today':''}${past?' past':''}">
       <div class="pdhead">
         <span class="pdwhen"><span class="pdname">${esc(d.toLocaleDateString(dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</span><span class="pddate">${esc(d.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}))}</span></span>

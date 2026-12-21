@@ -2577,9 +2577,9 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .pptabs { display:flex; gap:6px; margin:12px 0 8px; }
 .pptabs > button, .pptabs > a { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; }
 .pptabs > button.on { border-color:var(--ink); }
-.pprow { display:flex; justify-content:space-between; align-items:center; text-align:left; }
+.pprow { display:flex; justify-content:space-between; align-items:center; text-align:left; width:100%; margin-top:10px; padding:12px; border-radius:13px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:700; font-size:14px; }
 .ppmc { margin-top:8px; }
-.ppdel { display:block; width:100%; margin-top:12px; min-height:44px; border:none; background:transparent; color:#C24A33; font-family:inherit; font-weight:800; font-size:14px; }
+.ppdel { display:block; width:100%; margin-top:12px; min-height:44px; padding:10px; border:none; border-radius:13px; background:transparent; color:#C24A33; font-family:inherit; font-weight:800; font-size:14px; }
 .prview { padding-top:2px; }
 .prsearch { width:100%; height:46px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-size:16px; box-sizing:border-box; outline:none; }
 .prfilt { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px; }

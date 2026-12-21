@@ -529,7 +529,7 @@ function planPickSheet(){
   const mc = (()=>{ const wk=weekKeysOf(A.planPick.day), copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
     const dayBtns=wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
       return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
-    return `<button class="optaction pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
+    return `<button class="pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
       ${A.planPick.mc ? `<div class="ppmc"><div class="slotseg" role="group" aria-label="${A.t("Move or copy")}"><button id="ppMcMove" class="${copy?'':'on'}" aria-pressed="${!copy}">${A.t("Move")}</button><button id="ppMcCopy" class="${copy?'on':''}" aria-pressed="${copy}">${A.t("Copy")}</button></div>
         <div class="slotseg ppdays" role="group" aria-label="${copy?A.t("Copy to"):A.t("Move to")}">${dayBtns}</div></div>` : ""}`; })();
   return `<div class="sheet-bg" id="ppBg"><div class="sheet" id="ppSheet">
@@ -543,7 +543,7 @@ function planPickSheet(){
     ${mc}
     ${r && n ? `<button class="optaction" id="ppList">${A.t("Add to shopping list")}</button>`
              : `<button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>`}
-    <button class="ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>
+    <button class="optaction ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>
   </div></div>`;
 }
 /* v2.01: the whole week's shopping in one review — every planned meal, scaled to its servings,
