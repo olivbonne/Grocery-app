@@ -474,7 +474,7 @@ function planAddSheet(){
     ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel">${A.t("New recipe")}</p>`}
     ${imports}
     ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
-    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:14px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button>${rOpen?`<button class="patext" id="paManage">${A.planAdd.manage?A.t("Done"):A.t("Edit")}</button>`:""}</div>
+    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:14px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button>${rOpen?`<button class="patext" id="paManage">${A.planAdd.manage?A.t("Done"):A.t("Edit")}</button>`:""}</span></div>
       ${rOpen ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
       ${recBody}` : ""}` : ""}
   </div></div>`;

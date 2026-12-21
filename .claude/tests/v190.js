@@ -84,7 +84,12 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101${query||""}`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1800);
   };
-  const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(800); };
+  const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(800); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const apiCalls = ()=>page.evaluate(()=>window.__api||[]);
   const planFit = ()=>page.evaluate(()=>{
     const ds=[...document.querySelectorAll('.planday')];
@@ -184,11 +189,15 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
 
     await mk(0, "");
     await tap('#planNav');
-    const empty = await page.evaluate(()=>({
-      empties:document.querySelectorAll('.pdempty').length,
-      inHead:!!document.querySelector('.pdhead > .pdempty') }));
-    ok('an empty week still says so on each day', empty.empties===7, JSON.stringify(empty));
-    ok('…on the day\'s own line', empty.inHead===true, JSON.stringify(empty));
+    /* SUPERSEDED by v3.60: an empty day still to come offers "+ Dinner" in place of "Nothing planned" (the household's Plan
+       redesign). Still protected: every day shows, on its own line, either that it is empty or the way to fill it. */
+    const empty = await page.evaluate(()=>{ const ds=[...document.querySelectorAll('.planday')];
+      return { n:ds.length, each:ds.every(d=>!!d.querySelector('.pdhead > .pdempty') || !!d.querySelector('.pdhead > .pdchips > .pghost')),
+        pastEmpty:document.querySelectorAll('.planday.past .pdhead > .pdempty').length, pastN:document.querySelectorAll('.planday.past').length,
+        ghosts:document.querySelectorAll('.planday .pghost').length }; });
+    ok('an empty week still shows it on each day: past days say so, the rest offer + Dinner',
+       empty.n===7 && empty.pastEmpty===empty.pastN && empty.ghosts===7-empty.pastN, JSON.stringify(empty));
+    ok('…on the day\'s own line', empty.each===true, JSON.stringify(empty));
 
     /* ── C. the title starts where the tiles start ──────────────────────── */
     await mk(1, "");

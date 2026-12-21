@@ -38,6 +38,9 @@ export const FR = {
   "Move": "Déplacer",
   "Copy": "Copier",
   "Remove from {d}": "Retirer de {d}",
+  /* v3.60 */
+  "Show past days": "Afficher les jours passés",
+  "Hide past days": "Masquer les jours passés",
   /* v3.58 Shop: the trip bar, the finished trip, Fly to cart */
   "Everything's in the cart": "Tout est dans le panier",
   "Read the receipt": "Lire le ticket",

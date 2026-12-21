@@ -99,7 +99,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…Text Left puts the name at the tile\'s left, Position Top puts it at the top', g.txt[0] < g.txt[1] && g.topGap < g.botGap, JSON.stringify(g));
     /* a text block offers Text only */
     await page.locator('#bottomnav .navbtn').nth(0).click(); await page.waitForTimeout(900);
-    await page.locator('#pwMore').click(); await page.waitForTimeout(500); await page.locator('#pwEdit').click(); await page.waitForTimeout(500);
+    /* SUPERSEDED by v3.60: the week sheet opens from the header ⋯ › Saved plans now. */ await page.locator('#shopMenuP').click(); await page.waitForTimeout(500); await page.locator('#smPlanWeek').click(); await page.waitForTimeout(500); await page.locator('#pwEdit').click(); await page.waitForTimeout(500);
     await page.locator('.pblock[data-pb="plan.hint"] [data-pbset]').click(); await page.waitForTimeout(400);
     const tp = await page.evaluate(()=>[...document.querySelectorAll('.pblock[data-pb="plan.hint"] .pbset .pbsrow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()));
     ok('a text block (the Plan tip) offers Text only', tp.length===1 && /Text/.test(tp[0]), JSON.stringify(tp));

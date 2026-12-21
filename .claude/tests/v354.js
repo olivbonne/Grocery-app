@@ -63,7 +63,12 @@ const seed = `(() => {
   await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
   await page.waitForTimeout(1600);
 
-  const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(600); };
+  const tap0 = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(600); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
   const dismiss = async()=>{ await page.evaluate(()=>{ for(const id of ['#ppBg','#paBg','#pwBg']){
       const b=document.querySelector(id); if(b){ b.click(); return; } } }); await page.waitForTimeout(500); };
@@ -125,27 +130,30 @@ const seed = `(() => {
     ok('…as a separate meal: removing the copy leaves the original', w[0].meals.join()==='Bolognese' && w[5].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
 
     /* ── C. the week sheet, with no pop-ups ────────────────────────────── */
-    await tap('#pwMore');
+    /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
+       header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
+    const openWeekSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
+    await openWeekSheet();
     ok('a week with meals is not offered "Copy last week here"', !(await has('#pwCopyLast')), '');
     await tap('#pwSave');
     const nameVal = await page.evaluate(()=>{ const f=document.querySelector('#pwName'); return f ? f.value : null; });
     ok('Save asks for the name inside the sheet, filled with the week\'s label', nameVal==='This week', String(nameVal));
     await page.fill('#pwName', 'Pasta week');
     await tap('#pwNameGo');
-    await tap('#pwMore');
+    await openWeekSheet();
     let saved = await page.evaluate(()=>[...document.querySelectorAll('[data-pwapply]')].map(b=>b.textContent.trim()));
     ok('…and the week is saved under that name', saved.includes('Pasta week') && saved.includes('Old week'), JSON.stringify(saved));
     await tap('#pwClear');
     ok('Clear empties the week at once', (await meals()).length===0, JSON.stringify(await meals()));
     await tap('#undoBtn');
     ok('…and Undo brings both meals back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
-    await tap('#pwMore');
+    await openWeekSheet();
     await page.locator('[data-pwapply]', { hasText:'Old week' }).first().click(); await page.waitForTimeout(700);
     w = await week();
     ok('Apply replaces the week at once: Soup on Friday, nothing else', JSON.stringify(w.map(d=>d.meals))==='[[],[],[],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
     await tap('#undoBtn');
     ok('…and Undo puts the week back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
-    await tap('#pwMore');
+    await openWeekSheet();
     await page.locator('.precwrap', { hasText:'Old week' }).locator('[data-pwdel]').click(); await page.waitForTimeout(700);
     saved = ((await plan()).saved||[]).map(x=>x.name);
     ok('Delete removes the saved plan at once', JSON.stringify(saved)==='["Pasta week"]', JSON.stringify(saved));
@@ -157,7 +165,7 @@ const seed = `(() => {
     /* ── D. copy last week ─────────────────────────────────────────────── */
     await tap('#pwNext');
     ok('next week starts empty', (await meals()).length===0, JSON.stringify(await meals()));
-    await tap('#pwMore');
+    await openWeekSheet();
     const cl = await page.evaluate(()=>{ const b=document.querySelector('#pwCopyLast'); return b ? b.textContent.trim() : null; });
     ok('an empty week offers "Copy last week here", counting its meals', cl==='Copy last week here (2 meals)', String(cl));
     await tap('#pwCopyLast');
@@ -168,16 +176,17 @@ const seed = `(() => {
     await tap('#pwNow');
 
     /* ── E. your recipes ───────────────────────────────────────────────── */
-    await tap('#pwMore');
+    await openWeekSheet();
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
     ok('the week sheet offers Your recipes, with their count', rb==='Your recipes · 2', String(rb));
     await tap('#pwRecipes');
-    const rs = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(),
-      rows:[...s.querySelectorAll('.precrow')].map(b=>(b.querySelector('.precname')||b).textContent.trim()), dels:s.querySelectorAll('[data-precdel]').length,
-      kinds:s.querySelectorAll('.pakind').length, imports:s.querySelectorAll('[data-pimp]').length } : null; });
-    ok('…a sheet titled Your recipes listing both, each with a delete', rs && rs.head==='Your recipes' && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]' && rs.dels===2, JSON.stringify(rs));
-    ok('…and nothing for adding to a day', rs && rs.kinds===0 && rs.imports===0, JSON.stringify(rs));
-    await tap('[data-precipe="r2"]');
+    /* SUPERSEDED by v3.60: Your recipes opens the Recipes view beside Week (the household's Plan redesign), not a sheet. Still
+       protected: both recipes are listed, nothing there adds to a day by itself, and a tap opens the recipe's editor. */
+    const rs = await page.evaluate(()=>({ view:!!document.querySelector('#prList'), sheet:!!document.querySelector('#paSheet'),
+      rows:[...document.querySelectorAll('#prList .prname b')].map(b=>b.textContent.trim()).sort() }));
+    ok('…the Recipes view listing both', rs.view && !rs.sheet && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]', JSON.stringify(rs));
+    ok('…and nothing for adding to a day until Plan it is tapped', (await page.locator('[data-prplan]').count())===0, '');
+    await page.locator('#prList [data-predit]', { hasText:'Pasta bake' }).first().click(); await page.waitForTimeout(700);
     const ed = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), name:(document.querySelector('#paName')||{}).value }));
     ok('a tap opens the recipe\'s editor', /^Edit recipe/.test(ed.head) && ed.name==='Pasta bake', JSON.stringify(ed));
     if(out) await page.screenshot({ path: out });

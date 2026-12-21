@@ -82,8 +82,11 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
       const ic=p.querySelector('.pemoji'), q=p.querySelector('.qty'); return { ic:ic&&getComputedStyle(ic).color, q:q&&getComputedStyle(q).color }; });
     ok('…while the icon keeps the category\'s true colour (only the text moves)', icoTrue && icoTrue.ic && icoTrue.q && icoTrue.ic!==icoTrue.q, JSON.stringify(icoTrue));
     await tap('#planNav');
-    const plan = await contrastOf('.pddate, .pdempty');
-    ok('Plan\'s dates and "Nothing planned" read at 4.5:1 or better', plan.length>=7 && worst(plan)>=4.5, JSON.stringify({n:plan.length, worst:worst(plan).toFixed(2)}));
+    /* SUPERSEDED by v3.60: this week's past days fold into one line and an empty day to come shows "+ Dinner" (the household's
+       Plan redesign). Still protected: every date on the page, "Nothing planned", "+ Dinner" and the folded line read at 4.5:1. */
+    const plan = await contrastOf('.pddate, .pdempty, .pghost, .pdpast span');
+    const shownDays = await page.locator('.planday').count();
+    ok('Plan\'s dates and "Nothing planned" read at 4.5:1 or better', shownDays>=1 && plan.length>=shownDays && worst(plan)>=4.5, JSON.stringify({n:plan.length, days:shownDays, worst:worst(plan).toFixed(2)}));
     await tap('#setNavP');
     const sect = await contrastOf('.optsect');
     ok('Settings\' section names read at 4.5:1 or better', sect.length>=5 && worst(sect)>=4.5, JSON.stringify({n:sect.length, worst:worst(sect).toFixed(2)}));
