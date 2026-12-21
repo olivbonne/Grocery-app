@@ -68,11 +68,9 @@ jobs:
           python3 -m http.server 8971 >/dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8971/index.html && break; sleep 0.5; done
       - name: Browser suites, shard ${{ matrix.shard }} of 4
-        env:
-          TZ: Pacific/Kiritimati   # TEMPORARY (v3.60 check): a day ahead of UTC, so this week has a past day; reverted before merge
         run: |
           i=0; fail=0
-          for f in .claude/tests/v18[25-9].js .claude/tests/v19[017].js .claude/tests/v201.js .claude/tests/v216.js .claude/tests/v29[58].js .claude/tests/v35[3-79].js .claude/tests/v360.js; do
+          for f in .claude/tests/v*.js; do
             if [ $((i % 4)) -eq ${{ matrix.shard }} ]; then
               echo "::group::$f"
               out=$(timeout 300 node "$f" 8971 2>&1) || fail=1    # a suite that hangs fails alone, not the whole shard
