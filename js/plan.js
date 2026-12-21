@@ -497,21 +497,23 @@ function planAddSheet(){
     <button class="newlist" id="paGo">${A.planAdd.edit ? A.t("Save recipe") : A.tf("Add to {x}", { x:A.esc(dayName) })}</button>
   </div></div>`;
 }
+/* v3.59 (the Plan redesign): the meal sheet is shorter. Day and meal under the name; servings; then Method, Ingredients and Link as
+   tabs (Method open when there are steps); one "Move or copy" row that opens the days; Add to shopping list; Remove. The course
+   is the recipe's own, so it is set in Edit recipe (Plan › Recipes), not on one day's meal. */
 function planPickSheet(){
   const es = planEntries(A.planPick.day), e = es.find(x=>x.id===A.planPick.id);
   if(!e) return "";
   const r = e.kind==="recipe" ? recipeById(e.rid) : null;
   const n = r ? (r.ing||[]).length : 0;
-  /* v2.01: a planned recipe carries its servings, where it came from and its method. Only an http(s)
-     source is ever rendered as a link. */
   const src = (r && /^https?:\/\//i.test(String(r.src||""))) ? String(r.src) : "";
   let host = ""; if(src){ try{ host = new URL(src).hostname.replace(/^www\./,""); }catch(err){} }
   const steps = (r && Array.isArray(r.steps)) ? r.steps.filter(x=>String(x||"").trim()) : [];
   const ns = steps.length;
-  /* v2.08: the ingredients fold behind their own button, under Method, and there is no Edit here any
-     more (the household's call). The order choice stays inside the fold. */
+  const tab = (A.planPick.tab==="method" && ns) ? "method" : (A.planPick.tab==="ing" && n) ? "ing" : (ns ? "method" : "");
+  const day = new Date(A.planPick.day+"T00:00:00");
+  const slotL = (mealSlotsOn() && A.SLOT_LABEL && A.SLOT_LABEL[e.slot]) ? " · " + A.t(A.SLOT_LABEL[e.slot]) : "";
   let ingHTML = "";
-  if(r && n){
+  if(r && n && tab==="ing"){
     const list = (r.ing||[]).map(planIngNorm);
     const li = x=>{ const cid=ingCatId(x), c=A.CAT(cid)||{}; const em=A.itemIcon(x.name, cid); const amt=A.showAmt(planIngAmt(x));
       return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(x.name))}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}</li>`; };
@@ -520,41 +522,42 @@ function planPickSheet(){
         ? A.catList().map(c=>{ const g=list.filter(x=>ingCatId(x)===c.id); return g.length ? `<p class="palabel recgroup">${A.esc(A.catLabel(c))} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : ""; }).join("")
           + (()=>{ const g=list.filter(x=>!ids.includes(ingCatId(x))); return g.length ? `<p class="palabel recgroup">${A.t("Others")} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : ""; })()
         : `<ul class="ppings">${list.map(li).join("")}</ul>`;
-    ingHTML = `<button class="optaction" id="ppIng" aria-expanded="${A.planPick.ing?'true':'false'}">${A.t("Ingredients")} · ${n}</button>
-      ${A.planPick.ing ? `<div class="ppingpanel">${n>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}"><button data-ppingsort="recipe" class="${ingSort()==='recipe'?'on':''}" aria-pressed="${ingSort()==='recipe'?'true':'false'}">${A.t("Recipe order")}</button><button data-ppingsort="cat" class="${ingSort()==='cat'?'on':''}" aria-pressed="${ingSort()==='cat'?'true':'false'}">${A.t("Category")}</button></div>` : ""}${body}</div>` : ""}`;
+    ingHTML = `<div class="ppingpanel">${n>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}"><button data-ppingsort="recipe" class="${ingSort()==='recipe'?'on':''}" aria-pressed="${ingSort()==='recipe'?'true':'false'}">${A.t("Recipe order")}</button><button data-ppingsort="cat" class="${ingSort()==='cat'?'on':''}" aria-pressed="${ingSort()==='cat'?'true':'false'}">${A.t("Category")}</button></div>` : ""}${body}</div>`;
   }
+  const tabs = (ns || n || src) ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : ""}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : ""}${src ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : ""}</div>
+    ${tab==="method" ? `<ol class="ppsteps">${steps.map(x=>`<li>${A.esc(String(x))}</li>`).join("")}</ol>` : ""}${ingHTML}` : "";
+  const mc = (()=>{ const wk=weekKeysOf(A.planPick.day), copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
+    const dayBtns=wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
+      return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
+    return `<button class="pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
+      ${A.planPick.mc ? `<div class="ppmc"><div class="slotseg" role="group" aria-label="${A.t("Move or copy")}"><button id="ppMcMove" class="${copy?'':'on'}" aria-pressed="${!copy}">${A.t("Move")}</button><button id="ppMcCopy" class="${copy?'on':''}" aria-pressed="${copy}">${A.t("Copy")}</button></div>
+        <div class="slotseg ppdays" role="group" aria-label="${copy?A.t("Copy to"):A.t("Move to")}">${dayBtns}</div></div>` : ""}`; })();
   return `<div class="sheet-bg" id="ppBg"><div class="sheet" id="ppSheet">
-    <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${e.emoji?A.esc(e.emoji)+" ":""}${A.esc(r ? (r.name||e.name) : e.name)}</div>
+    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${e.emoji?A.esc(e.emoji)+" ":""}${A.esc(r ? (r.name||e.name) : e.name)}</div>
+    <p class="ppsub">${A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"short",day:"numeric",month:"short"}))}${A.esc(slotL)}</p>
     ${mealSlotsOn() ? slotPicker("ppslot", e.slot||"") : ""}
-    ${r ? coursePicker("ppcourse", recipeCourse(r)) : ""}
     ${r ? `<div class="servrow"><span class="servlbl">${A.t("Serves")}</span>
       <div class="qstep2"><button data-ppserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${e.serves||r.servings||4}</span><button data-ppserv="1" aria-label="${A.t("More servings")}">+</button></div></div>
     <div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(r.servings||4)) })}</div>` : ""}
-    ${src ? `<a class="optaction ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer">${A.GLOBE_SVG(16)}<span>${A.t("Open link")}</span></a><div class="ppsrcname">${A.esc(host||src)}</div>` : ""}
-    ${ns ? `<button class="optaction" id="ppMethod" aria-expanded="${A.planPick.method?'true':'false'}">${A.t("Method")} · ${ns===1?A.t("1 step"):A.tf("{n} steps", { n:ns })}</button>
-      ${A.planPick.method ? `<ol class="ppsteps">${steps.map(x=>`<li>${A.esc(String(x))}</li>`).join("")}</ol>` : ""}` : ""}
-    ${ingHTML}
-    ${(()=>{ /* v3.54: move or copy this meal to another day of its week */
-      const wk=weekKeysOf(A.planPick.day);
-      const dayBtns=attr=>wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
-        return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
-      return `<p class="palabel">${A.t("Move to")}</p><div class="slotseg ppdays" role="group" aria-label="${A.t("Move to")}">${dayBtns("ppmove")}</div>
-      <p class="palabel">${A.t("Copy to")}</p><div class="slotseg ppdays" role="group" aria-label="${A.t("Copy to")}">${dayBtns("ppcopy")}</div>`; })()}
+    ${tabs}
+    ${mc}
     ${r && n ? `<button class="optaction" id="ppList">${A.t("Add to shopping list")}</button>`
              : `<button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>`}
-    <button class="optaction" id="ppDel" style="border-color:#C24A33;color:#C24A33">${A.t("Remove from this day")}</button>
+    <button class="optaction ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>
   </div></div>`;
 }
 /* v2.01: the whole week's shopping in one review — every planned meal, scaled to its servings,
    duplicates merged, and anything the pantry says is probably had left unticked. */
-function planWeekToList(){
+/* v3.59: the week's review rows, built without opening the review — the Plan page counts what is new from them (the sticky
+   button), and planWeekToList opens them. Same rows, same order, same "already added" marks as before. */
+function planWeekRows(off){
   const allowed=A.catList().map(c=>c.id);
   /* v3.53: a second tap used to add the whole week again (2× onions became 4×). What this week's plan has already put
      on the list is remembered (planNoteSent), so a row only offers what is new: a count offers the difference, an
      amount that has not changed starts unticked as "already added". Items added or changed by hand are not counted. */
-  const wk=A.dayKey(weekStart(A.planWeek)), sentWk=planData().sent[wk] || {};
+  const wk=A.dayKey(weekStart(off)), sentWk=planData().sent[wk] || {};
   const rows=[], byKey={}; let meals=0;
-  for(const k of planWeekKeys(A.planWeek)){
+  for(const k of planWeekKeys(off)){
     for(const e of planEntries(k)){ meals++;
       const r = e.kind==="recipe" ? recipeById(e.rid) : null;
       let add;
@@ -574,8 +577,8 @@ function planWeekToList(){
                cur.cats.push(x.cat||""); } }
     }
   }
-  if(!rows.length) return;
-  A.smartItems = rows.map(x=>{
+  if(!rows.length) return { items:[], meals, wk };
+  const items = rows.map(x=>{
     const c0 = x.cats.find(c=>c && allowed.includes(c));
     const known = A.knownEntry(x.name);
     const ai = c0 || ((known && known.cat) || "others"), mapped = A.newCat(ai, x.name);
@@ -590,10 +593,33 @@ function planWeekToList(){
     }
     return A.markHave(row);
   });
+  return { items, meals, wk };
+}
+function planWeekToList(){ const R=planWeekRows(A.planWeek); if(!R.items.length) return;
+  const meals=R.meals; A.smartItems = R.items;
   A.smartTitle = weekLabel(A.planWeek) + " — " + (meals===1 ? A.t("1 meal") : A.tf("{n} meals", { n:meals }));
   A.smartServings = null; A.smartOpen = true; A.smartLoading = false; A.smartError = ""; A.smartEdit = null; A.smartWOpen = null; A.smartCOpen = null;
   A.render();
 }
+/* v3.59: a meal counts as on the list when everything it needs is in the week's "sent" record (kept per name, not per meal;
+   an amount raised since is not checked). */
+function planMealSent(e, sentWk){ if(!e || !sentWk) return false;
+  const r = e.kind==="recipe" ? recipeById(e.rid) : null;
+  const names = (r && (r.ing||[]).length) ? r.ing.map(x=>String(planIngNorm(x).name||"").trim().toLowerCase())
+    : [String(e.name||(r&&r.name)||"").trim().toLowerCase()];
+  const ns = names.filter(Boolean); return ns.length>0 && ns.every(n=>!!sentWk[n]); }
+/* v3.59: where the shown week stands — meals, days with nothing, meals already on the list, and how many review rows are new */
+function planWeekStatus(off){ const P=planData(), ks=planWeekKeys(off), wk=A.dayKey(weekStart(off)), sentWk=P.sent[wk] || {};
+  let meals=0, sent=0; const free=[];
+  ks.forEach(k=>{ const es=P.days[k]||[]; if(!es.length) free.push(k); es.forEach(e=>{ meals++; if(planMealSent(e, sentWk)) sent++; }); });
+  const R = meals ? planWeekRows(off) : { items:[] };
+  return { meals, sent, free, sentWk, newN: R.items.filter(x=>x.sel).length, rows: R.items.length }; }
+/* v3.59: each recipe's plans across every week the plan keeps — how many, and the latest day on or before this week's end */
+function planRecipeStats(){ const P=planData(), o={}, end=planWeekKeys(0)[6];
+  for(const k of Object.keys(P.days)) for(const e of (P.days[k]||[])) if(e && e.kind==="recipe" && e.rid){
+    const st=o[e.rid] || (o[e.rid]={ n:0, last:"", next:"" }); st.n++;
+    if(k<=end){ if(k>st.last) st.last=k; } else if(!st.next || k<st.next) st.next=k; }
+  return o; }
 /* v3.53: called by Smart add's Add button with the review's rows. Each ticked row that came from a week records the
    planned amount (not an amount edited in the review), so the next tap of "Add this week to the list" does not add it
    again. Weeks more than 8 back are dropped. It is written inside Smart add's undoable step, so Undo takes it back too. */
@@ -713,4 +739,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };

@@ -104,7 +104,8 @@ const seed = `(() => {
     ok('Undo takes it off again', w[4].meals.length===0, JSON.stringify(w[4].meals));
 
     /* ── B. move and copy ──────────────────────────────────────────────── */
-    await tap('[data-pchip$="|e1"]');
+    /* SUPERSEDED by v3.59: Move and Copy share one "Move or copy" row, which opens the days (Move first, Copy one tap away). */
+    await tap('[data-pchip$="|e1"]'); await tap('#ppMoveCopy');
     const monOff = await page.evaluate(k=>{ const b=document.querySelector(`[data-ppmove="${k}"]`); return b ? b.disabled : null; }, w[0].key);
     const nDays = await page.locator('[data-ppmove]').count();
     ok('the pick sheet offers Move to the seven days, with the day it is on not pickable', nDays===7 && monOff===true, JSON.stringify({ nDays, monOff }));
@@ -114,7 +115,7 @@ const seed = `(() => {
     await tap('#undoBtn');
     w = await week();
     ok('…and Undo puts it back on Monday', w[0].meals.join()==='Bolognese' && w[1].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
-    await tap('[data-pchip$="|e1"]');
+    await tap('[data-pchip$="|e1"]'); await tap('#ppMoveCopy'); await tap('#ppMcCopy');
     await tap(`[data-ppcopy="${w[5].key}"]`);
     w = await week();
     ok('Copy to Saturday leaves Bolognese on Monday and adds it to Saturday', w[0].meals.join()==='Bolognese' && w[5].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));
