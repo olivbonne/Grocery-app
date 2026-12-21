@@ -88,7 +88,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.addInitScript(SEED);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1300);
-    await page.locator('#planNav').click(); await page.waitForTimeout(900);
+    await page.locator('#planNav').click(); await page.waitForTimeout(900); await openPast();   // v3.60: every day on the page
   };
   const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(800); };
   /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still

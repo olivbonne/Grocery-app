@@ -252,6 +252,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
 
     /* ── 7. it all survives a relaunch, and so does the page you were on ── */
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
+    await openPast();   // v3.60: a relaunch folds this week's past days again; open them so every day is on the page
     /* SUPERSEDED by v1.87: the page numbers moved again when Lists went, so the key is ml_lastview3 and
        Plan is index 0. The guarantee — the page you were on survives a relaunch, under a key versioned
        for the numbering that wrote it — is unchanged. */
