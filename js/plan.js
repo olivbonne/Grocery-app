@@ -316,6 +316,15 @@ function planImpPaste(){
   if(f.src) A.planAdd.src=f.src;
   A.planAdd.imp="paste"; A.planAdd.impVal=""; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
 }
+/* v3.62: or keep the link anyway — the recipe is written by hand, and its picture still opens the video or page. A TikTok
+   caption, without its hashtags, starts the name. */
+function planImpKeep(){
+  const f=A.planAdd && A.planAdd.impFail; if(!f || A.planAdd.impBusy) return;
+  if(f.src) A.planAdd.src=f.src;
+  const nm=String(f.cap||"").replace(/#\S+/g," ").replace(/\s+/g," ").trim().slice(0,80);
+  if(nm && !(A.planAdd.name||"").trim()) A.planAdd.name=nm;
+  A.planAdd.imp=null; A.planAdd.impVal=""; A.planAdd.impErr=""; A.planAdd.impFail=null; A.planAdd.step="form"; A.render();
+}
 function planImpDish(){
   const f=A.planAdd && A.planAdd.impFail; if(!f || !f.cap || A.planAdd.impBusy) return;
   if(f.src) A.planAdd.src=f.src;
@@ -452,6 +461,7 @@ function planAddSheet(){
       ${A.planAdd.impErr ? `<p class="pimpnote err">${A.esc(A.t(A.planAdd.impErr))}</p>` : ""}
       ${(A.planAdd.impErr && A.planAdd.impFail && !A.planAdd.impBusy) ? `<div class="pimpfix">
           <button class="pimpgo wide" id="paImpPaste">${A.PASTE_SVG(16)}<span>${A.t("Paste the recipe text")}</span></button>
+          <button class="pimpgo wide" id="paImpKeep">${A.LINK_SVG(16)}<span>${A.t("Keep the link and write it yourself")}</span></button>
           ${A.planAdd.impFail.cap ? `<button class="patext" id="paImpDish">${A.tf("Use “{x}” as a dish idea", { x:A.esc(A.planAdd.impFail.cap.length>48 ? A.planAdd.impFail.cap.slice(0,47)+"…" : A.planAdd.impFail.cap) })}</button>` : ""}
         </div>` : ""}
       ${A.planAdd.imp==='link' ? `<div class="pimppanel">
@@ -804,4 +814,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
