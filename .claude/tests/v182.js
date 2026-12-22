@@ -79,7 +79,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1300);
   };
-  const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(900); };
+  const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(900); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const plan = ()=>tap('#planNav, #planNavL, #planNavP, #planNavS');
   const shop = ()=>tap('#cartNav, #cartNavL, #cartNavP, #cartNavS');
   const nav = ()=>page.evaluate(()=>[...document.querySelectorAll('.bottomnav .navbtn')].map(b=>({
@@ -247,6 +252,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
 
     /* ── 7. it all survives a relaunch, and so does the page you were on ── */
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
+    await openPast();   // v3.60: a relaunch folds this week's past days again; open them so every day is on the page
     /* SUPERSEDED by v1.87: the page numbers moved again when Lists went, so the key is ml_lastview3 and
        Plan is index 0. The guarantee — the page you were on survives a relaunch, under a key versioned
        for the numbering that wrote it — is unchanged. */
@@ -287,8 +293,10 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     const empty = await week();
     ok('a plan nobody has touched is seven empty days',
        empty.days.length===7 && empty.days.every(d=>(d.chips||[]).length===0), JSON.stringify(empty.days.map(d=>d.chips)));
-    ok('…that say so rather than showing nothing',
-       (await page.locator('.pdempty').count())===7, String(await page.locator('.pdempty').count()));
+    /* SUPERSEDED by v3.60: an empty day still to come offers "+ Dinner" in place of "Nothing planned". Still protected: no day
+       shows nothing — each one either says so or offers the way to fill it. */
+    const emptyN = await page.evaluate(()=>[...document.querySelectorAll('.planday')].filter(d=>d.querySelector('.pdempty') || d.querySelector('.pghost')).length);
+    ok('…that say so rather than showing nothing', emptyN===7, String(emptyN));
 
     /* The nav floats over the page, so the last day has to be reachable rather than parked under it —
        the same guarantee v1.78 and v1.80 had to prove for the chrome they added. */

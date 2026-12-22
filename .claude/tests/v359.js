@@ -67,7 +67,12 @@ const seed = `(() => {
   await page.addInitScript(seed);
   await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
   await page.waitForTimeout(1600);
-  const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||600); };
+  const tap0 = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||600); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
   const txt = sel=>page.evaluate(s=>{ const e=document.querySelector(s); return e ? e.textContent.replace(/\s+/g,' ').trim() : null; }, sel);
   const closeSheet = async id=>{ await page.evaluate(i=>{ const b=document.querySelector(i); if(b) b.click(); }, id); await page.waitForTimeout(500); };

@@ -2563,10 +2563,10 @@ html[data-theme="ink"] .plansum .psbar i, html[data-theme="noir"] .plansum .psba
 .ptb.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .planday.past .pdname { color:var(--muted2); }
 .planday .pdmore { width:44px; height:44px; }
-.planday .pchip { min-height:40px; }
+.planday .pchip { min-height:44px; }
 .pchip .pctick { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#2F9E44; color:#fff; font-size:9.5px; font-weight:900; flex:none; }
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
-.pghost { display:inline-flex; align-items:center; min-height:40px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
+.pghost { display:inline-flex; align-items:center; min-height:44px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
 .pwstickpad { height:78px; }
 .pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
 .pwstickbtn { pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:10px 14px; border:none; border-radius:16px; background:var(--accent); color:var(--on-accent); text-align:left; font-family:inherit; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
@@ -2593,6 +2593,9 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prplan.on { border-color:var(--ink); }
 .prdays { padding:6px 0 10px; border-bottom:1px solid var(--line); }
 #prNew { margin-top:14px; }
+/* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
+.pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
+.palrend { display:inline-flex; gap:14px; align-items:baseline; }
 }   /* end @layer app */
 /* v3.09: the count and unit, the badge places and the one-line row. Moved here from @layer app, where they repeated
    classes (.pill.pill.pill, html body …) to out-weigh the rules before them; a later layer wins without that. Every

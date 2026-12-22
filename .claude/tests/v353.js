@@ -60,7 +60,12 @@ const seed = `(() => {
   await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
   await page.waitForTimeout(1600);
 
-  const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(600); };
+  const tap0 = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(600); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const dismiss = async()=>{ await page.evaluate(()=>{ for(const id of ['#smartCancel','#ppBg','#paBg','#pwBg']){
       const b=document.querySelector(id); if(b){ b.click(); return; } } }); await page.waitForTimeout(500); };
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('.smartchip')].map(c=>({

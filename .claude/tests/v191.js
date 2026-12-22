@@ -72,7 +72,12 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600);
   };
-  const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
+  const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const where = ()=>page.evaluate(()=>
     document.querySelector('.optpage') ? 'settings'
     : document.querySelector('.planweek') ? 'plan'

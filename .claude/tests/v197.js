@@ -74,7 +74,12 @@ const SEED = `(() => {
     await page.waitForTimeout(1600);
     await tap('#planNav, #planNavP, #planNavS');
   };
-  const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(650); };
+  const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(650); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
+     protected: these checks open that line after each tap, so every day of the week is on the page as before. */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
+  const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   /* prompt()/confirm() block until answered, so arm the handler BEFORE the tap that raises it. */
   const answering = (reply)=>{ const h=d=>{ if(reply===false) d.dismiss(); else d.accept(typeof reply==='string'?reply:''); };
     page.once('dialog', h); };
@@ -82,7 +87,9 @@ const SEED = `(() => {
     day:(d.querySelector('.pdname')||{}).textContent||'',
     meals:[...d.querySelectorAll('.pchip')].map(c=>(c.querySelector('.pcname')||c).textContent.trim()) })));
   const mealsOf = async()=>(await week()).flatMap(d=>d.meals);
-  const openSheet = async()=>{ await tap('#pwMore'); };
+  /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
+     header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
+  const openSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
   const closeSheet = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); });
     await page.waitForTimeout(500); };
   const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS');
