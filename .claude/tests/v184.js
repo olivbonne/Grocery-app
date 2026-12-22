@@ -261,6 +261,7 @@ const SEED = (extra)=>`(() => {
       c.plan={ days:{}, recipes:[{id:"old1",name:"Old stew",emoji:"",ing:["onion","stock"]}] };
       localStorage.setItem("ml_cache_v101", JSON.stringify(c)); })();`);
     await openDay(0,'recipe',false);   // v2.03: pick from the choice step
+    await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     await tap('[data-precipe]');
     s = await addSheet();
     ok('a recipe saved with plain-string ingredients still opens', s.name==='Old stew' && s.ing.length===2, JSON.stringify(s));
