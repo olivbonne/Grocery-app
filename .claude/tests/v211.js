@@ -46,6 +46,10 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
   let ctx, page;
   const mk = async(items, extra, routeFn)=>{ if(ctx) await ctx.close();
     ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
+    /* SUPERSEDED by v3.61: v3.60 folds this week's past days into one line, so on any day but Monday this week draws fewer
+       than seven days and this check failed by the calendar (main's own CI went red on Tuesday 22 Dec). The browser's clock is
+       pinned to a Monday, when every day of the week is still to come, so it still proves what it was written for. */
+    await ctx.clock.setFixedTime(new Date(2026, 11, 21, 12, 0, 0));
     await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
     if(routeFn) await ctx.route('**/api/receipt', routeFn);
     page = await ctx.newPage(); page.setDefaultTimeout(9000);
