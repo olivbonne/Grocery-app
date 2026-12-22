@@ -54,8 +54,9 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
   await page.waitForTimeout(1600);
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
-  const open = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#pmRecipe'); };
+  const open = async(unfold=true)=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
+    await tap('.pdmore'); await tap('#pmRecipe');
+    if(unfold){ await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); }); await page.waitForTimeout(300); } };   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('.precrow')].map(b=>b.textContent.trim()));
   const groups = ()=>page.evaluate(()=>[...document.querySelectorAll('.recgroup')].map(g=>g.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
@@ -102,10 +103,13 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
 
     /* ── D. folding ────────────────────────────────────────────────────── */
     await tap('#paRecToggle');
-    ok('folding hides the recipes, the sort and Edit', (await rows()).length===0 && !(await has('[data-recsort]')) && !(await has('#paManage')), '');
+    /* SUPERSEDED by v3.62: Edit stays on the folded heading (it opens the list in Edit mode). Still protected: folding hides the
+       recipes and the sort. */
+    ok('folding hides the recipes and the sort', (await rows()).length===0 && !(await has('[data-recsort]')), '');
     ok('…says so to a screen reader', await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');
-    await open();
-    ok('…and stays folded next time', (await rows()).length===0 && await page.evaluate(()=>localStorage.getItem('ml_recopen'))==='0', '');
+    /* SUPERSEDED by v3.62: the list starts folded every time the sheet opens (O's pick), rather than remembering. */
+    await open(false);
+    ok('…and starts folded next time', (await rows()).length===0 && await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');
     await tap('#paRecToggle');
     ok('unfolding brings them back', (await rows()).length===10, String((await rows()).length));
     if(out) await page.screenshot({ path: out });

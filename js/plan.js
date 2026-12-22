@@ -9,8 +9,6 @@ let A = null;   // the app's side: set by boot() before anything here runs
 function mealSlotsOn(){ try{ return localStorage.getItem("ml_mealslots")!=="0"; }catch(e){ return true; } }
 /* v2.05: "Your recipes" folded or open, and sorted A–Z or by course — per device. Both keys are in
    APP_EXCLUDE_BOOT and APP_EXCLUDE (preferences, not a look). */
-function recOpen(){ try{ return localStorage.getItem("ml_recopen")!=="0"; }catch(e){ return true; } }
-function setRecOpen(on){ try{ localStorage.setItem("ml_recopen", on?"1":"0"); }catch(e){} }
 function recSort(){ try{ return localStorage.getItem("ml_recsort")==="course" ? "course" : "az"; }catch(e){ return "az"; } }
 function setRecSort(v){ try{ localStorage.setItem("ml_recsort", v==="course"?"course":"az"); }catch(e){} }
 function setMealSlots(on){ try{ localStorage.setItem("ml_mealslots", on?"1":"0"); }catch(e){} A.render(); }
@@ -121,12 +119,6 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
 function planAddRecipeTo(k, rid){ const r=recipeById(rid); if(!r) return false;
   planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn()?"dinner":"", serves:0 }); return true; }
-function planQuickRecipes(max){
-  const P=planData(), n={};
-  for(const k of Object.keys(P.days)) for(const e of (P.days[k]||[])) if(e && e.kind==="recipe" && e.rid) n[e.rid]=(n[e.rid]||0)+1;
-  return Object.keys(n).filter(id=>n[id]>=2 && recipeById(id)).sort((a,b)=>(n[b]-n[a]) || String(recipeById(a).name).localeCompare(String(recipeById(b).name)))
-    .slice(0, max||3).map(recipeById);
-}
 function slotPicker(attr, cur){
   return `<div class="slotseg" role="group" aria-label="${A.t("Meal")}">${A.MEAL_SLOTS.map(([k,l])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k?'true':'false'}">${A.t(l)}</button>`).join("")}</div>`;
 }
@@ -316,6 +308,15 @@ function planImpPaste(){
   if(f.src) A.planAdd.src=f.src;
   A.planAdd.imp="paste"; A.planAdd.impVal=""; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
 }
+/* v3.62: or keep the link anyway — the recipe is written by hand, and its picture still opens the video or page. A TikTok
+   caption, without its hashtags, starts the name. */
+function planImpKeep(){
+  const f=A.planAdd && A.planAdd.impFail; if(!f || A.planAdd.impBusy) return;
+  if(f.src) A.planAdd.src=f.src;
+  const nm=String(f.cap||"").replace(/#\S+/g," ").replace(/\s+/g," ").trim().slice(0,80);
+  if(nm && !(A.planAdd.name||"").trim()) A.planAdd.name=nm;
+  A.planAdd.imp=null; A.planAdd.impVal=""; A.planAdd.impErr=""; A.planAdd.impFail=null; A.planAdd.step="form"; A.render();
+}
 function planImpDish(){
   const f=A.planAdd && A.planAdd.impFail; if(!f || !f.cap || A.planAdd.impBusy) return;
   if(f.src) A.planAdd.src=f.src;
@@ -436,8 +437,6 @@ function planAddSheet(){
      chosen here, and the recipes planned most often are one tap away. The two ids are the menu's old ones. */
   const kindSeg = (!A.planAdd.edit && !A.planAdd.browse && (!isR || (step==="choose" && !A.planAdd.imp)))
     ? `<div class="pakind" role="group" aria-label="${A.t("What to add")}"><button id="pmRecipe" class="${isR?'on':''}" aria-pressed="${isR?'true':'false'}">${A.t("Recipe")}</button><button id="pmFood" class="${isR?'':'on'}" aria-pressed="${isR?'false':'true'}">${A.t("Just a food")}</button></div>` : "";
-  const quick = (isR && step==="choose" && !A.planAdd.imp && !A.planAdd.browse) ? planQuickRecipes(3) : [];
-  const quickHTML = quick.length ? `<p class="palabel">${A.t("Plan again in one tap")}</p><div class="pills" style="margin:0 0 12px">${quick.map(r=>`<button class="sugchip" data-paquick="${A.esc(r.id)}">${A.esc(r.name)}</button>`).join("")}</div>` : "";
   /* The ways in — shared by the choose step and by edit mode (v1.89: editing offers them too, and an
      import while editing appends to the recipe being edited). */
   const imports = `
@@ -452,6 +451,7 @@ function planAddSheet(){
       ${A.planAdd.impErr ? `<p class="pimpnote err">${A.esc(A.t(A.planAdd.impErr))}</p>` : ""}
       ${(A.planAdd.impErr && A.planAdd.impFail && !A.planAdd.impBusy) ? `<div class="pimpfix">
           <button class="pimpgo wide" id="paImpPaste">${A.PASTE_SVG(16)}<span>${A.t("Paste the recipe text")}</span></button>
+          <button class="pimpgo wide" id="paImpKeep">${A.LINK_SVG(16)}<span>${A.t("Keep the link and write it yourself")}</span></button>
           ${A.planAdd.impFail.cap ? `<button class="patext" id="paImpDish">${A.tf("Use “{x}” as a dish idea", { x:A.esc(A.planAdd.impFail.cap.length>48 ? A.planAdd.impFail.cap.slice(0,47)+"…" : A.planAdd.impFail.cap) })}</button>` : ""}
         </div>` : ""}
       ${A.planAdd.imp==='link' ? `<div class="pimppanel">
@@ -507,11 +507,12 @@ function planAddSheet(){
   `;
   if(step==="choose"){
     /* v2.05: "Your recipes" folds away and sorts A–Z (6-row cap kept) or by course (grouped, no cap). */
-    const rOpen = recOpen() || !!A.planAdd.browse, rSort = recSort();
+    /* v3.62: Your recipes starts folded every time the sheet opens (O's pick, like At home); Edit opens it too */
+    const rOpen = !!A.planAdd.recOpen || !!A.planAdd.browse, rSort = recSort();
     const byName = (a,b)=>String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"});
     const sorted = saved.slice().sort(byName);
     const shown = (A.planAdd.allRecipes || A.planAdd.browse) ? sorted : sorted.slice(0,6);
-    const recRow = r=>`<div class="precline"><button class="precrow" data-precipe="${A.esc(r.id)}"><span class="precname">${A.esc(r.name)}</span>${A.planAdd.manage?`<span class="precedit">${A.t("Edit")}</span>`:CHEV("6,3 11,8 6,13")}</button>${A.planAdd.manage?`<button class="precdel" data-precdel="${A.esc(r.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(r.name) })}">×</button>`:""}</div>`;
+    const recRow = r=>`<div class="precline"><button class="precrow" data-precipe="${A.esc(r.id)}">${planPicOk(r.pic) ? `<img class="precpic" src="${A.esc(r.pic)}" alt="" />` : ""}<span class="precname">${A.esc(r.name)}</span>${A.planAdd.manage?`<span class="precedit">${A.t("Edit")}</span>`:CHEV("6,3 11,8 6,13")}</button>${A.planAdd.manage?`<button class="precdel" data-precdel="${A.esc(r.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(r.name) })}">×</button>`:""}</div>`;
     const recBody = rSort==="course"
       ? A.COURSES.map(([k,l])=>{ const g=sorted.filter(r=>recipeCourse(r)===k); return g.length ? `<p class="palabel recgroup">${A.esc(A.t(l))} · ${g.length}</p><div class="preclist">${g.map(recRow).join("")}</div>` : ""; }).join("")
       : `<div class="preclist">${shown.map(recRow).join("")}</div>
@@ -525,13 +526,14 @@ function planAddSheet(){
   </div></div>`;
     return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
-    ${kindSeg}${quickHTML}
-    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel">${A.t("New recipe")}</p>`}
-    ${imports}
-    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
-    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:14px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button>${rOpen?`<button class="patext" id="paManage">${A.planAdd.manage?A.t("Done"):A.t("Edit")}</button>`:""}</span></div>
+    ${kindSeg}
+    ${/* v3.62 (O's order): Recipe | Just a food, then Your recipes (folded), then the ways in. "Plan again in one tap" is gone. */""}
+    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:4px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button><button class="patext" id="paManage">${(rOpen && A.planAdd.manage)?A.t("Done"):A.t("Edit")}</button></span></div>
       ${rOpen ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
       ${recBody}` : ""}` : ""}
+    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel" style="margin-top:14px">${A.t("New recipe")}</p>`}
+    ${imports}
+    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
   </div></div>`;
   }
   let srcHost = "";
@@ -804,4 +806,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };

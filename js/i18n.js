@@ -1077,6 +1077,7 @@ export const FR = {
   "Sort recipes": "Trier les recettes",
   "From {x}": "De {x}",
   "Paste the recipe text": "Coller le texte de la recette",
+  "Keep the link and write it yourself": "Garder le lien et l'écrire vous-même",
   "Use “{x}” as a dish idea": "Utiliser « {x} » comme idée de plat",
   "Watch on TikTok": "Voir sur TikTok",
   "Open on {x}": "Ouvrir sur {x}",

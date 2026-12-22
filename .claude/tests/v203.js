@@ -68,6 +68,12 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
 
     /* ── A. opening: a choice, no keyboard ─────────────────────────────── */
     ok('opening Add recipe focuses nothing, so no keyboard comes up', (await focusedField())===null, String(await focusedField()));
+    /* SUPERSEDED by v3.62: the whole choice is measured as the sheet opens, with Your recipes folded (O's pick); the list is
+       opened after, for the row checks. Still protected: nothing focused, and the ways in fit on one screen. */
+    const fits = await page.evaluate(()=>{ const w=document.querySelector('#paWrite'); if(!w) return null;
+      const r=w.getBoundingClientRect(); return { bottom:Math.round(r.bottom), vh:innerHeight }; });
+    ok('the whole choice fits on one iPhone screen, down to "Write it yourself"', fits && fits.bottom<=fits.vh, JSON.stringify(fits));
+    await tap('#paRecToggle');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.precrow')].map(b=>b.textContent.trim()));
     /* SUPERSEDED by v2.05: recipes are now listed A–Z by default (the household asked for A–Z or by
        course), so the first row is the alphabetically first, not the first saved. Still protected: rows,
@@ -78,9 +84,6 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
        !(await has('#paName')) && !(await has('.slotseg')) && !(await has('#paGo')), '');
     ok('…and no button in the commit colour', JSON.stringify(await accentButtons())==='[]', JSON.stringify(await accentButtons()));
     ok('no recipe carries a delete × until Edit is tapped', !(await has('[data-precdel]')), '');
-    const fits = await page.evaluate(()=>{ const w=document.querySelector('#paWrite'); if(!w) return null;
-      const r=w.getBoundingClientRect(); return { bottom:Math.round(r.bottom), vh:innerHeight }; });
-    ok('the whole choice fits on one iPhone screen, down to "Write it yourself"', fits && fits.bottom<=fits.vh, JSON.stringify(fits));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-choose.png') });
 
     await tap('#paAllRec');

@@ -168,6 +168,7 @@ const IDEAS = { source:"model", provider:"", results:[
 
     /* ── E. one picker at a time ───────────────────────────────────────── */
     await tap('#paBack');   // v2.03: back to the choice step, where the saved recipes and the search live
+    await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); });   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const before = await page.evaluate(()=>document.querySelectorAll('[data-precipe]').length);
     ok('precondition: the saved-recipe strip is there before a search', before>0, String(before));
     await tap('[data-pimp="search"]');
