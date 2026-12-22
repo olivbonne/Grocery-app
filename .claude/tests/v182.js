@@ -202,7 +202,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     w4 = await week();
     ok('adding a recipe puts it on its day', (w4.days[4].chips||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(w4.days[4].chips));
     await page.locator('.planday').nth(6).locator('[data-pd]').click(); await page.waitForTimeout(700);
-    await tap('#pmRecipe');
+    await tap('#pmRecipe'); await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const saved = await page.evaluate(()=>[...document.querySelectorAll('[data-precipe]')].map(b=>b.textContent.trim()));
     ok('…and it is offered again on another day, without retyping', saved.includes('Bolognese'), JSON.stringify(saved));
     /* SUPERSEDED by v1.84: picking a saved recipe used to add it to the day and close the sheet. It now

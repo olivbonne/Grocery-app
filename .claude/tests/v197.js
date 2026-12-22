@@ -103,6 +103,7 @@ const SEED = `(() => {
     /* Read off the real recipe chips, not the helper — a rule that holds in a unit test and not in
        the sheet the person is looking at has not actually been applied. */
     const ingAmts = async()=>{ await tap('.pdmore'); await tap('#pmRecipe');
+      await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); });   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
       await page.evaluate(()=>{ const b=document.querySelector('[data-precipe]'); if(b) b.click(); });
       await page.waitForTimeout(500);
       const a=await page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')]

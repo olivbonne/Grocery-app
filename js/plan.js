@@ -445,8 +445,6 @@ function planAddSheet(){
      chosen here, and the recipes planned most often are one tap away. The two ids are the menu's old ones. */
   const kindSeg = (!A.planAdd.edit && !A.planAdd.browse && (!isR || (step==="choose" && !A.planAdd.imp)))
     ? `<div class="pakind" role="group" aria-label="${A.t("What to add")}"><button id="pmRecipe" class="${isR?'on':''}" aria-pressed="${isR?'true':'false'}">${A.t("Recipe")}</button><button id="pmFood" class="${isR?'':'on'}" aria-pressed="${isR?'false':'true'}">${A.t("Just a food")}</button></div>` : "";
-  const quick = (isR && step==="choose" && !A.planAdd.imp && !A.planAdd.browse) ? planQuickRecipes(3) : [];
-  const quickHTML = quick.length ? `<p class="palabel">${A.t("Plan again in one tap")}</p><div class="pills" style="margin:0 0 12px">${quick.map(r=>`<button class="sugchip" data-paquick="${A.esc(r.id)}">${A.esc(r.name)}</button>`).join("")}</div>` : "";
   /* The ways in — shared by the choose step and by edit mode (v1.89: editing offers them too, and an
      import while editing appends to the recipe being edited). */
   const imports = `
@@ -517,11 +515,12 @@ function planAddSheet(){
   `;
   if(step==="choose"){
     /* v2.05: "Your recipes" folds away and sorts A–Z (6-row cap kept) or by course (grouped, no cap). */
-    const rOpen = recOpen() || !!A.planAdd.browse, rSort = recSort();
+    /* v3.62: Your recipes starts folded every time the sheet opens (O's pick, like At home); Edit opens it too */
+    const rOpen = !!A.planAdd.recOpen || !!A.planAdd.browse, rSort = recSort();
     const byName = (a,b)=>String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base"});
     const sorted = saved.slice().sort(byName);
     const shown = (A.planAdd.allRecipes || A.planAdd.browse) ? sorted : sorted.slice(0,6);
-    const recRow = r=>`<div class="precline"><button class="precrow" data-precipe="${A.esc(r.id)}"><span class="precname">${A.esc(r.name)}</span>${A.planAdd.manage?`<span class="precedit">${A.t("Edit")}</span>`:CHEV("6,3 11,8 6,13")}</button>${A.planAdd.manage?`<button class="precdel" data-precdel="${A.esc(r.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(r.name) })}">×</button>`:""}</div>`;
+    const recRow = r=>`<div class="precline"><button class="precrow" data-precipe="${A.esc(r.id)}">${planPicOk(r.pic) ? `<img class="precpic" src="${A.esc(r.pic)}" alt="" />` : ""}<span class="precname">${A.esc(r.name)}</span>${A.planAdd.manage?`<span class="precedit">${A.t("Edit")}</span>`:CHEV("6,3 11,8 6,13")}</button>${A.planAdd.manage?`<button class="precdel" data-precdel="${A.esc(r.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(r.name) })}">×</button>`:""}</div>`;
     const recBody = rSort==="course"
       ? A.COURSES.map(([k,l])=>{ const g=sorted.filter(r=>recipeCourse(r)===k); return g.length ? `<p class="palabel recgroup">${A.esc(A.t(l))} · ${g.length}</p><div class="preclist">${g.map(recRow).join("")}</div>` : ""; }).join("")
       : `<div class="preclist">${shown.map(recRow).join("")}</div>
@@ -535,13 +534,14 @@ function planAddSheet(){
   </div></div>`;
     return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
-    ${kindSeg}${quickHTML}
-    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel">${A.t("New recipe")}</p>`}
-    ${imports}
-    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
-    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:14px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button>${rOpen?`<button class="patext" id="paManage">${A.planAdd.manage?A.t("Done"):A.t("Edit")}</button>`:""}</span></div>
+    ${kindSeg}
+    ${/* v3.62 (O's order): Recipe | Just a food, then Your recipes (folded), then the ways in. "Plan again in one tap" is gone. */""}
+    ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:4px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button><button class="patext" id="paManage">${(rOpen && A.planAdd.manage)?A.t("Done"):A.t("Edit")}</button></span></div>
       ${rOpen ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
       ${recBody}` : ""}` : ""}
+    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel" style="margin-top:14px">${A.t("New recipe")}</p>`}
+    ${imports}
+    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
   </div></div>`;
   }
   let srcHost = "";

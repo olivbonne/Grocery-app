@@ -2608,6 +2608,8 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .pimpfix { display:flex; flex-direction:column; gap:6px; margin:0 0 12px; }
 .pimpfix .pimpgo { display:flex; align-items:center; justify-content:center; gap:8px; }
 .pimpfix .patext { text-align:center; }
+/* v3.62: a recipe's picture in the add sheet's Your recipes list */
+.precpic { flex:none; width:40px; height:40px; border-radius:9px; object-fit:cover; margin-left:-6px; display:block; }
 }   /* end @layer app */
 /* v3.09: the count and unit, the badge places and the one-line row. Moved here from @layer app, where they repeated
    classes (.pill.pill.pill, html body …) to out-weigh the rules before them; a later layer wins without that. Every

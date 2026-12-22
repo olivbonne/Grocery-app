@@ -94,19 +94,21 @@ const seed = `(() => {
     ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===4 && !(await has('#pmSheet')), JSON.stringify(sheet));
     ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
     ok('…with Recipe (chosen) and Just a food at the top', sheet && sheet.kinds.join('|')==='Recipe*|Just a food', JSON.stringify(sheet && sheet.kinds));
-    ok('the recipe planned twice is a one-tap chip; the one planned once is not', sheet && JSON.stringify(sheet.quick)==='["Pasta bake"]', JSON.stringify(sheet && sheet.quick));
+    /* SUPERSEDED by v3.62: O asked for the "Plan again in one tap" chips to go; Your recipes (folded) sits right under Recipe |
+       Just a food instead. Still protected: a saved recipe is planned on the day, as dinner, and can be taken off again. */
+    ok('the add sheet has no "Plan again" chips (v3.62)', sheet && JSON.stringify(sheet.quick)==='[]', JSON.stringify(sheet && sheet.quick));
     await tap('#pmFood');
     ok('Just a food switches to the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
     await tap('#pmRecipe');
     ok('…and Recipe switches back', (await page.locator('#paSheet [data-pimp]').count())===4 && !(await has('#paName')), '');
-    await tap('[data-paquick="r2"]');
+    await tap('#paRecToggle'); await tap('[data-precipe="r2"]'); await tap('#paGo');
     w = await week();
-    ok('one tap on the chip plans Pasta bake on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));
+    ok('picking Pasta bake from Your recipes and adding it plans it on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));
     const pf = (await plan()).days[w[4].key] || [];
     ok('…as dinner', pf.length===1 && pf[0].rid==='r2' && pf[0].slot==='dinner', JSON.stringify(pf));
-    await tap('#undoBtn');
+    await tap(`[data-pchip^="${w[4].key}|"]`); await tap('#ppDel');
     w = await week();
-    ok('Undo takes it off again', w[4].meals.length===0, JSON.stringify(w[4].meals));
+    ok('Remove takes it off again', w[4].meals.length===0, JSON.stringify(w[4].meals));
 
     /* ── B. move and copy ──────────────────────────────────────────────── */
     /* SUPERSEDED by v3.59: Move and Copy share one "Move or copy" row, which opens the days (Move first, Copy one tap away). */

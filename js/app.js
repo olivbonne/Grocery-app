@@ -6558,9 +6558,10 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   /* v3.60: from the add sheet, the whole recipe library is one tap away in the Recipes view */
   const paRV=app.querySelector("#paRecView"); if(paRV) paRV.onclick=()=>{ planAdd=null; planView="recipes"; render(); window.scrollTo(0,0); };
   const paRT=app.querySelector("#paRecToggle"); if(paRT) paRT.onclick=()=>{ if(!planAdd) return;
-    const open=!recOpen(); setRecOpen(open); if(!open) planAdd.manage=false; render(); };
+    planAdd.recOpen=!planAdd.recOpen; if(!planAdd.recOpen) planAdd.manage=false; render(); };   // v3.62: folded each time the sheet opens
   app.querySelectorAll("[data-recsort]").forEach(b=>b.onclick=()=>{ if(!planAdd) return; setRecSort(b.dataset.recsort); render(); });
-  const paMg=app.querySelector("#paManage"); if(paMg) paMg.onclick=()=>{ if(!planAdd) return; planAdd.manage=!planAdd.manage; render(); };
+  const paMg=app.querySelector("#paManage"); if(paMg) paMg.onclick=()=>{ if(!planAdd) return;
+    if(!planAdd.recOpen){ planAdd.recOpen=true; planAdd.manage=true; } else planAdd.manage=!planAdd.manage; render(); };   // v3.62: Edit on the folded list opens it in Edit mode
   const paAR=app.querySelector("#paAllRec"); if(paAR) paAR.onclick=()=>{ if(!planAdd) return; planAdd.allRecipes=true; render(); };
   const paWr=app.querySelector("#paWrite"); if(paWr) paWr.onclick=()=>{ if(!planAdd) return; planAdd.step="form"; render(); };
   const paBk=app.querySelector("#paBack"); if(paBk) paBk.onclick=()=>{ if(!planAdd) return; planAdd.step="choose"; render(); };

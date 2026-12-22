@@ -6,7 +6,9 @@
    - the recipe typed in there is saved with the TikTok link and the picture, and its meal sheet shows the picture as a
      link to the TikTok;
    - a TikTok caption starts the name, without its hashtags;
-   - a page that could not be read offers the same button, and its recipe keeps the link with no picture.
+   - a page that could not be read offers the same button, and its recipe keeps the link with no picture;
+   - the add sheet (O's order): Recipe | Just a food, then Your recipes, folded each time the sheet opens, then Search · Link ·
+     Photo · Paste text; no "Plan again in one tap" chips; and a recipe with a picture shows it in Your recipes.
 
    TEST-BUG NOTES CARRIED FORWARD: as v361.js (drive the real control; assert WHICH value; idempotent seed; fixed clock). */
 const fs = require('fs'), path = require('path');
@@ -83,6 +85,22 @@ const seed = `(() => {
     await tap('#planNav, #planNavP');
     const form = ()=>page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(),
       pic:!!document.querySelector('.pafrompic[src^="data:image/jpeg;base64,"]'), ing:document.querySelectorAll('#paSheet [data-paing], #paSheet .paing').length }));
+
+    /* ── 0. the add sheet's order ────────────────────────────────────────── */
+    await tap('.pdmore[data-pd="2026-12-25"]');
+    const ord = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
+      const y=sel=>{ const e=s.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; };
+      return { kind:y('.pakind'), rec:y('#paRecToggle'), imp:y('[data-pimp="search"]'), open:(s.querySelector('#paRecToggle')||{getAttribute:()=>null}).getAttribute('aria-expanded'),
+        rows:s.querySelectorAll('[data-precipe]').length, quick:s.querySelectorAll('[data-paquick]').length, imports:s.querySelectorAll('[data-pimp]').length }; });
+    ok('the add sheet runs Recipe | Just a food, then Your recipes, then Search · Link · Photo · Paste text', ord && ord.kind < ord.rec && ord.rec < ord.imp && ord.imports===4, JSON.stringify(ord));
+    ok('…with Your recipes folded as it opens, and no "Plan again in one tap" chips', ord && ord.open==='false' && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
+    await tap('#paRecToggle');
+    const pics = await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#paSheet [data-precipe]')].map(b=>[b.textContent.trim(), !!b.querySelector('img.precpic[src^="data:image/jpeg;base64,"]')])));
+    ok('…and opened, a recipe with a picture shows it beside its name; one without has none', pics.Curry===true && pics.Toast===false && pics.Planted===false, JSON.stringify(pics));
+    await closeSheet('#paBg');
+    await tap('.pdmore[data-pd="2026-12-25"]');
+    ok('…folded again the next time the sheet opens', await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');
+    await closeSheet('#paBg');
 
     /* ── A. a TikTok with no caption at all ────────────────────────────── */
     await linkImport('2026-12-25', 'https://vt.tiktok.com/ZSGv/');
