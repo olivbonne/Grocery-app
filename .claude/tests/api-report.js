@@ -76,7 +76,9 @@ const fresh = () => { R._reset(); calls = []; issues = []; mode = 'ok'; logs.len
     const src = Object.fromEntries(FN.concat('feedback').map(f => [f, fs.readFileSync(path.join(ROOT, 'api', f + '.js'), 'utf8')]));
     const wired = FN.filter(f => /require\('\.\.\/lib\/report'\)/.test(src[f]) && /return reportFailure\('[a-z_]+', status, code\)/.test(src[f]));
     ok('every AI function sends its failures through reportFailure', wired.length === FN.length, 'wired: ' + wired.join(','));
-    const order = FN.filter(f => { const m = src[f].match(/function fail\(res, status, code, error\) \{([\s\S]*?)\n\}/); return m && m[1].indexOf('res.status(status)') >= 0 && m[1].indexOf('res.status(status)') < m[1].indexOf('reportFailure'); });
+    /* SUPERSEDED by v3.61: recipe's fail() takes an optional `extra` (a no_caption error carries the caption and picture).
+       This still proves every function answers the phone before it reports. */
+    const order = FN.filter(f => { const m = src[f].match(/function fail\(res, status, code, error(?:, extra)?\) \{([\s\S]*?)\n\}/); return m && m[1].indexOf('res.status(status)') >= 0 && m[1].indexOf('res.status(status)') < m[1].indexOf('reportFailure'); });
     ok('…answering the phone first, then reporting', order.length === FN.length, 'in order: ' + order.join(','));
     ok('parse answers every 5xx through fail() now (no bare res.status(5..) left)', !/res\.status\(5\d\d\)/.test(src.parse), (src.parse.match(/res\.status\(5\d\d\)[^;]*/g) || []).join(' | '));
     ok('Report a problem itself does not report its failures', !/lib\/report/.test(src.feedback));
