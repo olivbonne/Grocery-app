@@ -16,7 +16,11 @@
      as its own thing rather than as a generic failure — Groq's image-capable line-up changes;
    - the model's answer is untrusted: categories, quantities and lengths are all coerced;
    - a dish NAME (v1.89, for a search suggestion with no page behind it) is written out by the text
-     model under its own prompt — the app must not be sent a recipe for the wrong thing. */
+     model under its own prompt — the app must not be sent a recipe for the wrong thing;
+   - v3.61: a link's cover picture (JSON-LD image, og:image, a TikTok's thumbnail_url) comes back as a data: URL,
+     fetched under the SAME guards as the page (no private hosts, redirects re-checked, image types only, never
+     svg, a size cap), and any failure there leaves the import itself untouched; a no_caption error carries the
+     caption and picture; and a fetch_failed log line says which kind and on which host, never the path. */
 process.env.GROQ_API_KEY = 'test-key';
 process.env.GROQ_VISION_MODEL = 'test-vision-model';
 process.env.GROQ_MODEL = 'test-text-model';   // v1.91: the text model is a setting too, so the suite sets it
@@ -493,6 +497,74 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   const sent4 = JSON.parse(calls[calls.length - 1].opts.body).messages[1].content;
   ok('v2.01: a plain-string recipeInstructions reaches the model too',
     /Method:/.test(sent4) && /Boil the water/.test(sent4), sent4.slice(0, 200));
+
+  /* ── v3.61: the cover picture ─────────────────────────────────────────── */
+  const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 0xff, 0xd9]);
+  const ldPage = (img) => `<html><head><script type="application/ld+json">{"@type":"Recipe","name":"Soup","image":${JSON.stringify(img)},
+    "recipeIngredient":["1 onion","2 cups stock"]}<\/script></head><body></body></html>`;
+  reset();
+  pages['https://recipes.example.com/pic1'] = { body: ldPage([{ '@type': 'ImageObject', url: '/img/soup.jpg' }]) };
+  pages['https://recipes.example.com/img/soup.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://recipes.example.com/pic1' });
+  ok('v3.61: a JSON-LD ImageObject with a relative url comes back as the recipe\'s picture, a data: URL',
+    r.code === 200 && r.body.pic === 'data:image/jpeg;base64,' + JPG.toString('base64'), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 60) }));
+  ok('…alongside the recipe itself', r.body.items && r.body.items.length === 1, JSON.stringify(r.body.items));
+
+  reset();
+  pages['https://recipes.example.com/og'] = { body: `<html><head><meta property="og:image" content="https://cdn.example.com/a.png?w=1&amp;h=2">
+    </head><body><p>Pancakes. 2 eggs, 1 cup flour, 1 cup milk, a pinch of salt and butter for the pan.</p></body></html>` };
+  pages['https://cdn.example.com/a.png?w=1&h=2'] = { body: JPG, type: 'image/png' };
+  r = await call({ url: 'https://recipes.example.com/og' });
+  ok('v3.61: with no JSON-LD picture, the page\'s og:image is used (its &amp; decoded)',
+    r.code === 200 && /^data:image\/png;base64,/.test(r.body.pic || ''), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 40) }));
+
+  for (const [label, img, setup] of [
+    ['on a private address', 'http://169.254.169.254/latest/meta-data.jpg', () => {}],
+    ['that redirects inward', 'https://cdn.example.com/hop.jpg', () => { pages['https://cdn.example.com/hop.jpg'] = { redirect: 'http://10.0.0.5/x.jpg' }; }],
+    ['that is an svg', 'https://cdn.example.com/x.svg', () => { pages['https://cdn.example.com/x.svg'] = { body: '<svg onload="alert(1)"/>', type: 'image/svg+xml' }; }],
+    ['that is too big', 'https://cdn.example.com/big.jpg', () => { pages['https://cdn.example.com/big.jpg'] = { body: Buffer.alloc(800000, 1), type: 'image/jpeg' }; }],
+    ['that is missing', 'https://cdn.example.com/gone.jpg', () => {}],
+  ]) {
+    reset();
+    pages['https://recipes.example.com/bad'] = { body: ldPage(img) };
+    setup();
+    r = await call({ url: 'https://recipes.example.com/bad' });
+    ok('v3.61: a picture ' + label + ' is left out, and the import still succeeds',
+      r.code === 200 && r.body.items.length === 1 && !('pic' in r.body)
+      && !calls.some(c => /169\.254|10\.0\.0\.5/.test(c.url)), JSON.stringify({ c: r.code, b: Object.keys(r.body), calls: calls.map(c => c.url) }));
+  }
+
+  reset();
+  tiktokOembed = { title: CAP, thumbnail_url: 'https://p16-sign.tiktokcdn.com/cover.jpeg' };
+  pages['https://p16-sign.tiktokcdn.com/cover.jpeg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://www.tiktok.com/@cook/video/123' });
+  ok('v3.61: a TikTok\'s thumbnail comes back as the recipe\'s picture',
+    r.code === 200 && /^data:image\/jpeg;base64,/.test(r.body.pic || ''), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 40) }));
+
+  reset();
+  tiktokOembed = { title: 'Best pasta ever 🍝 #dinner', thumbnail_url: 'https://p16-sign.tiktokcdn.com/cover.jpeg' };
+  pages['https://p16-sign.tiktokcdn.com/cover.jpeg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://vm.tiktok.com/ZM9/' });
+  ok('v3.61: a no_caption error carries the short caption and the picture, so the app can offer them',
+    r.code === 502 && r.body.code === 'no_caption' && r.body.caption === 'Best pasta ever 🍝 #dinner' && /^data:image\/jpeg;base64,/.test(r.body.pic || ''),
+    JSON.stringify({ c: r.code, code: r.body.code, cap: r.body.caption, pic: !!r.body.pic }));
+  ok('…and the model is still not called', !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset();
+  pages['https://blocky.example.com/recipes/secret-path?token=abc'] = { body: 'denied', status: 403 };
+  const logs = []; const realErr = console.error; console.error = (m) => logs.push(String(m));
+  r = await call({ url: 'https://blocky.example.com/recipes/secret-path?token=abc' });
+  console.error = realErr;
+  const line = logs.find(l => /page fetch/.test(l)) || '';
+  ok('v3.61: a fetch_failed log line says which kind and on which site',
+    r.body.code === 'fetch_failed' && /\(status 403\)/.test(line) && / on blocky\.example\.com$/.test(line), line);
+  ok('…and never the path or query', !/secret-path|token/.test(logs.join('\n')), logs.join(' | '));
+  reset();
+  pages['https://script.example.com/r'] = { body: '<html><body><div id="app"></div><script src="x.js"></script></body></html>' };
+  logs.length = 0; console.error = (m) => logs.push(String(m));
+  r = await call({ url: 'https://script.example.com/r' });
+  console.error = realErr;
+  ok('v3.61: a page with almost no text says so in the log', r.body.code === 'fetch_failed' && logs.some(l => /too little text/.test(l)), logs.join(' | '));
 
   globalThis.fetch = realFetch;
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });

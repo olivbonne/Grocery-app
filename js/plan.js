@@ -285,6 +285,43 @@ function planImpMessage(code){
     default:               return A.t("Couldn't read that — try pasting the recipe text instead.");
   }
 }
+/* v3.61: a recipe's picture is a small square JPEG kept as a data: URL on the recipe, so it syncs with the plan and shows
+   offline. It arrives from other phones through the database, so it is checked every time it is read, not only when made. */
+const PIC_MAX = 16000;   // characters of data: URL; a thumbnail is a few thousand, so this only stops junk
+const PIC_SIDE = 120, PIC_Q = 0.62;
+function planPicOk(p){ return typeof p==="string" && p.length<=PIC_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p); }
+function planThumb(dataUrl){
+  return new Promise(resolve=>{
+    if(typeof dataUrl!=="string" || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(dataUrl)) return resolve("");
+    const img=new Image(); let done=false;
+    const end=v=>{ if(done) return; done=true; clearTimeout(timer); resolve(v); };
+    const timer=setTimeout(()=>end(""), 4000);   // every wait ends: no picture is better than a stuck import
+    img.onerror=()=>end("");
+    img.onload=()=>{ try{
+      const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height; if(!w || !h) return end("");
+      const side=Math.min(w,h), cv=document.createElement("canvas"); cv.width=PIC_SIDE; cv.height=PIC_SIDE;
+      const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,PIC_SIDE,PIC_SIDE);   // a transparent png has no black corners
+      cx.drawImage(img, (w-side)/2, (h-side)/2, side, side, 0, 0, PIC_SIDE, PIC_SIDE);   // centre square
+      let out=cv.toDataURL("image/jpeg", PIC_Q);
+      if(!planPicOk(out)) out=cv.toDataURL("image/jpeg", 0.4);
+      end(planPicOk(out) ? out : "");
+    }catch(e){ end(""); } };
+    img.src=dataUrl;
+  });
+}
+/* v3.61: a link that could not be read leaves two ways on: paste the recipe text (the link stays as the recipe's source,
+   and its picture if one came), or, for a TikTok whose caption is only a dish name, use that name as a dish idea. */
+function planImpPaste(){
+  const f=A.planAdd && A.planAdd.impFail; if(!f || A.planAdd.impBusy) return;
+  if(f.src) A.planAdd.src=f.src;
+  A.planAdd.imp="paste"; A.planAdd.impVal=""; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
+}
+function planImpDish(){
+  const f=A.planAdd && A.planAdd.impFail; if(!f || !f.cap || A.planAdd.impBusy) return;
+  if(f.src) A.planAdd.src=f.src;
+  A.planAdd.impFail=null;
+  planImport({ dish:f.cap });
+}
 /* v1.89: finding a recipe without leaving the app. The server answers from a real web search when one
    is configured and from the recipe reader's own knowledge when it is not — and says which, because a
    suggestion and a search result are not the same thing and the app should not pretend otherwise. */
@@ -333,7 +370,8 @@ function planSearchMessage(code){
    anything is added. Nothing is written to a day or to the list here. */
 async function planImport(payload){
   if(!A.planAdd) return;
-  A.planAdd.impBusy=true; A.planAdd.impErr=""; A.render();
+  const isUrl = !!(payload && typeof payload.url==="string");
+  A.planAdd.impBusy=true; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
   let res=null, data=null;
   try{
     res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(payload) });
@@ -342,10 +380,22 @@ async function planImport(payload){
   if(!res){ A.planAdd.impBusy=false; A.planAdd.impErr="Couldn't reach the reader. Check your connection — you can still type ingredients."; A.render(); return; }
   try{ data=await res.json(); }catch(e){ data=null; }
   if(!res.ok){
+    const code = data && data.code;
+    /* v3.61: what the link still gave — its picture, and a TikTok's short caption — waits for the next step. */
+    if(isUrl && (code==="fetch_failed" || code==="no_caption")){
+      const pic = (code==="no_caption" && data && data.pic) ? await planThumb(data.pic) : "";
+      if(!A.planAdd) return;
+      A.planAdd.pic = pic;
+      A.planAdd.impFail = { code, src:/^https?:\/\//i.test(payload.url.trim()) ? payload.url.trim() : "",
+                            cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
+    }
     A.planAdd.impBusy=false;
-    A.planAdd.impErr=planImpMessage(data && data.code);
+    A.planAdd.impErr=planImpMessage(code);
     A.render(); return;
   }
+  /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */
+  const pic = (isUrl && data && data.pic) ? await planThumb(data.pic) : "";
+  if(!A.planAdd) return;
   const allowed=A.catList().map(c=>c.id);
   const items=(data && Array.isArray(data.items)) ? data.items : [];
   const ing=items.map(it=>({ name:String((it&&it.name)||"").trim(),
@@ -363,6 +413,7 @@ async function planImport(payload){
   if(data && Array.isArray(data.steps) && data.steps.length) A.planAdd.steps=data.steps.map(x=>String(x)).slice(0,20);
   if(data && Number.isInteger(data.servings) && data.servings>0) A.planAdd.servings=data.servings;
   if(payload && typeof payload.url==="string" && /^https?:\/\//i.test(payload.url.trim())) A.planAdd.src=payload.url.trim();
+  if(isUrl) A.planAdd.pic = pic;
   A.planAdd.imp=null; A.planAdd.impVal=""; A.planAdd.sres=null; A.planAdd.sq=""; A.planAdd.impErr="";
   A.planAdd.step="form";   // v2.03: a successful import moves on to the check-and-add step
   A.render();
@@ -399,6 +450,10 @@ function planAddSheet(){
       <input id="paPhoto" type="file" accept="image/*" style="display:none" />
       ${A.planAdd.impBusy ? `<p class="pimpnote">${A.t("Reading the recipe…")}</p>` : ""}
       ${A.planAdd.impErr ? `<p class="pimpnote err">${A.esc(A.t(A.planAdd.impErr))}</p>` : ""}
+      ${(A.planAdd.impErr && A.planAdd.impFail && !A.planAdd.impBusy) ? `<div class="pimpfix">
+          <button class="pimpgo wide" id="paImpPaste">${A.PASTE_SVG(16)}<span>${A.t("Paste the recipe text")}</span></button>
+          ${A.planAdd.impFail.cap ? `<button class="patext" id="paImpDish">${A.tf("Use “{x}” as a dish idea", { x:A.esc(A.planAdd.impFail.cap.length>48 ? A.planAdd.impFail.cap.slice(0,47)+"…" : A.planAdd.impFail.cap) })}</button>` : ""}
+        </div>` : ""}
       ${A.planAdd.imp==='link' ? `<div class="pimppanel">
           <input id="paImpVal" placeholder="${A.t("Paste a recipe link — a page or a TikTok")}" value="${A.esc(A.planAdd.impVal||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="url" style="${ingCSS}" />
           <button class="pimpgo" id="paImpGo"${A.planAdd.impBusy?" disabled":""}>${A.t("Read it")}</button>
@@ -485,7 +540,7 @@ function planAddSheet(){
     ${title}
     ${kindSeg}
     ${A.planAdd.edit ? imports : ""}
-    ${(isR && srcHost) ? `<p class="pimpnote" style="margin:-6px 0 10px">${A.tf("From {x}", { x:A.esc(srcHost) })}</p>` : ""}
+    ${(isR && srcHost) ? `<p class="pimpnote pafrom" style="margin:-6px 0 10px">${planPicOk(A.planAdd.pic) ? `<img class="pafrompic" src="${A.esc(A.planAdd.pic)}" alt="" />` : ""}<span>${A.tf("From {x}", { x:A.esc(srcHost) })}</span></p>` : ""}
     ${mealSlotsOn() ? slotPicker("paslot", A.planAdd.slot||"") : ""}
     ${isR ? coursePicker("pacourse", A.planAdd.course || guessCourse(A.planAdd.name)) : ""}
     <input id="paName" placeholder="${isR?A.t('Recipe name'):A.t('What are you eating?')}" value="${A.esc(A.planAdd.name||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="${fieldCSS}" />
@@ -524,7 +579,15 @@ function planPickSheet(){
         : `<ul class="ppings">${list.map(li).join("")}</ul>`;
     ingHTML = `<div class="ppingpanel">${n>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}"><button data-ppingsort="recipe" class="${ingSort()==='recipe'?'on':''}" aria-pressed="${ingSort()==='recipe'?'true':'false'}">${A.t("Recipe order")}</button><button data-ppingsort="cat" class="${ingSort()==='cat'?'on':''}" aria-pressed="${ingSort()==='cat'?'true':'false'}">${A.t("Category")}</button></div>` : ""}${body}</div>`;
   }
-  const tabs = (ns || n || src) ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : ""}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : ""}${src ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : ""}</div>
+  /* v3.61: a recipe with a picture shows it as a link to the video or page it came from — and then the Link tab, which
+     would open the same place, is not drawn. */
+  const pic = (r && planPicOk(r.pic)) ? r.pic : "";
+  const isTk = /(^|\.)tiktok\.com$/i.test(host);
+  const picHTML = pic ? (src
+      ? `<a class="pppic" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer"><img src="${A.esc(pic)}" alt="" /><span>${isTk ? A.t("Watch on TikTok") : A.tf("Open on {x}", { x:A.esc(host) })}</span><span class="pppicgo" aria-hidden="true">›</span></a>`
+      : `<div class="pppic"><img src="${A.esc(pic)}" alt="" /></div>`) : "";
+  const linkTab = src && !pic;
+  const tabs = (ns || n || linkTab) ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : ""}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : ""}${linkTab ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : ""}</div>
     ${tab==="method" ? `<ol class="ppsteps">${steps.map(x=>`<li>${A.esc(String(x))}</li>`).join("")}</ol>` : ""}${ingHTML}` : "";
   const mc = (()=>{ const wk=weekKeysOf(A.planPick.day), copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
     const dayBtns=wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
@@ -539,6 +602,7 @@ function planPickSheet(){
     ${r ? `<div class="servrow"><span class="servlbl">${A.t("Serves")}</span>
       <div class="qstep2"><button data-ppserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${e.serves||r.servings||4}</span><button data-ppserv="1" aria-label="${A.t("More servings")}">+</button></div></div>
     <div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(r.servings||4)) })}</div>` : ""}
+    ${picHTML}
     ${tabs}
     ${mc}
     ${r && n ? `<button class="optaction" id="ppList">${A.t("Add to shopping list")}</button>`
@@ -659,7 +723,7 @@ function takeSharedRecipe(){
   if(!A.me) return;                  // not set up yet — there is nothing to import into
   A.optOpen=false; A.listsOpen=false; A.view="plan"; A.planWeek=0;
   A.planAdd = { day:A.dayKey(new Date()), kind:"recipe", name:"", ing:[], rid:"", edit:false, step:"choose", manage:false, allRecipes:false, q:"",
-              imp:"link", impVal:u, impBusy:false, impErr:"", sq:"", sres:null, ssrc:"", sscope:"web", src:"", steps:[], servings:0, slot:"", serves:0, course:"" };
+              imp:"link", impVal:u, impBusy:false, impErr:"", impFail:null, sq:"", sres:null, ssrc:"", sscope:"web", src:"", pic:"", steps:[], servings:0, slot:"", serves:0, course:"" };
   A.render();
   planImport({ url:u });
 }
@@ -686,6 +750,7 @@ function planCommitAdd(){
     const prev = recipeById(rid) || {};
     planSaveRecipe({ id:rid, name:nm, emoji:"", ing, servings: A.planAdd.servings || prev.servings || 4,
                      src: A.planAdd.src || prev.src || "",
+                     pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      steps: (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
                      course: A.planAdd.course || prev.course || guessCourse(nm) });   // v2.05
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
@@ -739,4 +804,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpGo, planImport, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
