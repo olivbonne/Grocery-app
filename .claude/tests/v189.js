@@ -106,8 +106,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click();
     await page.waitForTimeout(600); await tap('#pmRecipe'); };
   const sheet = ()=>page.evaluate(()=>{
+    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
-    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); }   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     return { open:true,
       head:(s.querySelector('.disp')||{}).textContent,
       name:(document.querySelector('#paName')||{}).value,

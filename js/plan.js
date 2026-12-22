@@ -9,8 +9,6 @@ let A = null;   // the app's side: set by boot() before anything here runs
 function mealSlotsOn(){ try{ return localStorage.getItem("ml_mealslots")!=="0"; }catch(e){ return true; } }
 /* v2.05: "Your recipes" folded or open, and sorted A–Z or by course — per device. Both keys are in
    APP_EXCLUDE_BOOT and APP_EXCLUDE (preferences, not a look). */
-function recOpen(){ try{ return localStorage.getItem("ml_recopen")!=="0"; }catch(e){ return true; } }
-function setRecOpen(on){ try{ localStorage.setItem("ml_recopen", on?"1":"0"); }catch(e){} }
 function recSort(){ try{ return localStorage.getItem("ml_recsort")==="course" ? "course" : "az"; }catch(e){ return "az"; } }
 function setRecSort(v){ try{ localStorage.setItem("ml_recsort", v==="course"?"course":"az"); }catch(e){} }
 function setMealSlots(on){ try{ localStorage.setItem("ml_mealslots", on?"1":"0"); }catch(e){} A.render(); }
@@ -121,12 +119,6 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
 function planAddRecipeTo(k, rid){ const r=recipeById(rid); if(!r) return false;
   planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn()?"dinner":"", serves:0 }); return true; }
-function planQuickRecipes(max){
-  const P=planData(), n={};
-  for(const k of Object.keys(P.days)) for(const e of (P.days[k]||[])) if(e && e.kind==="recipe" && e.rid) n[e.rid]=(n[e.rid]||0)+1;
-  return Object.keys(n).filter(id=>n[id]>=2 && recipeById(id)).sort((a,b)=>(n[b]-n[a]) || String(recipeById(a).name).localeCompare(String(recipeById(b).name)))
-    .slice(0, max||3).map(recipeById);
-}
 function slotPicker(attr, cur){
   return `<div class="slotseg" role="group" aria-label="${A.t("Meal")}">${A.MEAL_SLOTS.map(([k,l])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k?'true':'false'}">${A.t(l)}</button>`).join("")}</div>`;
 }
@@ -814,4 +806,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recOpen, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecOpen, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };

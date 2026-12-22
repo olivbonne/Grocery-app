@@ -166,7 +166,12 @@ const SEED = `(() => {
       return { labels:btns.map(b=>b.textContent.trim()), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight),
         importsFirst: before(btns[btns.length-1], firstRow), writeBeforeList: before(write, firstRow), rows:s.querySelectorAll('.precrow').length }; });
     ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["Search","Link","Photo","Paste text"]', JSON.stringify(ch.labels));
-    ok('…above your saved recipes, and "Write it yourself" too', ch.importsFirst && ch.writeBeforeList && ch.rows===10, JSON.stringify(ch));
+    /* SUPERSEDED by v3.62: O asked for Your recipes (folded) right under Recipe | Just a food, above the ways in. Still protected:
+       the four ways in are on screen as the sheet opens, and opening the list shows all ten under the ways' heading row. */
+    ok('…with Your recipes folded as the sheet opens (v3.62)', ch.rows===0 && await page.getAttribute('#paRecToggle','aria-expanded')==='false', JSON.stringify(ch));
+    await tap('#paRecToggle');
+    ok('…and opened, it lists all ten above the ways in', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), r=s.querySelectorAll('.precrow'), b=s.querySelector('[data-pimp]');
+      return r.length===10 && !!(r[r.length-1].compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), '');
     ok('…all four on screen even with ten recipes grouped by course', ch.onScreen, JSON.stringify(ch));
 
     /* ── E. the sort switch is not clipped ─────────────────────────────── */

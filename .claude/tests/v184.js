@@ -102,8 +102,8 @@ const SEED = (extra)=>`(() => {
   const dayChips = (i)=>page.evaluate(n=>[...document.querySelectorAll('.planday')][n]
     ? [...[...document.querySelectorAll('.planday')][n].querySelectorAll('.pchip')].map(c=>c.textContent.trim()) : null, i);
   const addSheet = ()=>page.evaluate(()=>{
+    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
-    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); }   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     return { open:true, head:(s.querySelector('.disp')||{}).textContent,
              name:(document.querySelector('#paName')||{}).value,
              hasIng:!!document.querySelector('#paIngIn'),
