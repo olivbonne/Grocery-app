@@ -9,7 +9,10 @@
 //              { image }  a data: URL of a photo of a recipe        (v1.86)
 //              { dish }   the name of a dish, written out by the model (v1.89) —
 //                         used for search results that have no page behind them
-//            ->  { title, servings, items: [{ name, qty, weight, category }], steps: [string] }
+//            ->  { title, servings, items: [{ name, qty, weight, category }], steps: [string], pic? }
+//            v3.61: for a link, `pic` is the page's or the TikTok's cover picture as a data: URL (jpeg, png,
+//            webp or gif, at most MAX_PIC_BYTES), when there is one; the app shrinks it to a small thumbnail.
+//            A no_caption error also carries `caption` (the short caption that was found) and `pic`.
 //            errors are { error, code } so the app can say something useful:
 //            bad_url, blocked_url, not_a_page, fetch_failed, no_caption (v1.95 — a TikTok
 //            whose caption carries no recipe), bad_image, too_large, too_long, missing,
@@ -27,6 +30,9 @@ const MAX_PAGE_BYTES = 1500000; // stop reading a fetched page after this much
 const FETCH_TIMEOUT_MS = 8000;  // the function itself is capped at 60s (vercel.json)
 const MAX_REDIRECTS = 3;
 const MODEL_BUDGET_MS = 30000;  // room for a retry or two inside the 60s function cap
+const PIC_TIMEOUT_MS = 5000;    // v3.61: the cover picture is a nice-to-have — it never holds up or fails an import
+const MAX_PIC_BYTES = 700000;   // a cover photo bigger than this is skipped, not cut (a cut image will not draw)
+const PIC_TYPES = /^image\/(jpeg|png|webp|gif)$/;   // never svg: it can carry script
 
 const CATEGORIES = [
   'meat', 'vegetable', 'fruit', 'fresh', 'bulk',
@@ -212,6 +218,89 @@ function jsonLdIngredients(html) {
   return out.length ? out.join('\n\n') : '';
 }
 
+/* v3.61: the recipe's cover picture — schema.org Recipe `image` first (a string, an array, or an ImageObject
+   {url}), then the page's og:image. Only an address is taken here; fetchPicture() fetches it under the same
+   guards as the page itself. */
+function ldImage(x, depth) {
+  if (x == null || (depth || 0) > 3) return '';
+  if (typeof x === 'string') return x.trim();
+  if (Array.isArray(x)) { for (const y of x) { const u = ldImage(y, (depth || 0) + 1); if (u) return u; } return ''; }
+  if (typeof x === 'object') return ldImage(x.url || x.contentUrl || '', (depth || 0) + 1);
+  return '';
+}
+function pagePicture(html) {
+  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m, n = 0;
+  while ((m = re.exec(html)) && n++ < 5) {
+    let data;
+    try { data = JSON.parse(m[1].trim()); } catch (e) { continue; }
+    const stack = [data]; let seen = 0;
+    while (stack.length && seen++ < 60) {
+      const x = stack.shift();
+      if (Array.isArray(x)) { stack.push(...x); continue; }
+      if (!x || typeof x !== 'object') continue;
+      const t = x['@type'];
+      if ((t === 'Recipe' || (Array.isArray(t) && t.indexOf('Recipe') >= 0)) && x.image) { const u = ldImage(x.image); if (u) return u; }
+      if (x['@graph']) stack.push(x['@graph']);
+    }
+  }
+  const og = html.match(/<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]*>/i);
+  if (og) { const c = og[0].match(/content=["']([^"']+)["']/i); if (c) return c[1].replace(/&amp;/gi, '&').trim(); }
+  return '';
+}
+
+/* v3.61: fetch the cover picture under the page fetch's own guards — http(s) only, no private or link-local
+   hosts, every redirect hop re-checked, a short timeout, an image content type, a size cap. Any failure is
+   null: the import goes on without a picture. Never logs the address. */
+async function fetchPicture(raw, base) {
+  let u;
+  try { u = safeUrl(new URL(String(raw || ''), base).toString()); } catch (e) { u = null; }
+  if (!u) return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
+  try {
+    let resp = null;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      resp = await fetch(u.toString(), { redirect: 'manual', signal: ctl.signal,
+        headers: { 'user-agent': BROWSER_UA, 'accept': 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8' } });
+      if (resp.status >= 300 && resp.status < 400) {
+        const loc = resp.headers.get('location');
+        const next = loc ? safeUrl(new URL(loc, u).toString()) : null;
+        if (!next) return null;
+        u = next; continue;
+      }
+      break;
+    }
+    if (!resp || !resp.ok) return null;
+    const ct = String(resp.headers.get('content-type') || '').toLowerCase().split(';')[0].trim();
+    if (!PIC_TYPES.test(ct)) return null;
+    const len = parseInt(resp.headers.get('content-length') || '0', 10);
+    if (len > MAX_PIC_BYTES) return null;
+    const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+    let buf;
+    if (reader) {
+      const chunks = []; let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > MAX_PIC_BYTES) { try { await reader.cancel(); } catch (e) {} return null; }
+        chunks.push(Buffer.from(value));
+      }
+      buf = Buffer.concat(chunks);
+    } else {
+      buf = Buffer.from(await resp.arrayBuffer());
+      if (buf.length > MAX_PIC_BYTES) return null;
+    }
+    if (!buf.length) return null;
+    return 'data:' + ct + ';base64,' + buf.toString('base64');
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function htmlToText(html) {
   return String(html)
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -266,16 +355,19 @@ async function tiktokCaption(u) {
       signal: ctl.signal,
       headers: { 'accept': 'application/json', 'user-agent': BROWSER_UA },
     });
-    if (!r.ok) { console.error('tiktok oembed ' + r.status); return { code: 'fetch_failed' }; }
+    if (!r.ok) { console.error('tiktok oembed ' + r.status); return { code: 'fetch_failed', why: 'oembed status ' + r.status }; }
     let j = null;
-    try { j = JSON.parse(await readCapped(r)); } catch (e) { return { code: 'fetch_failed' }; }
+    try { j = JSON.parse(await readCapped(r)); } catch (e) { return { code: 'fetch_failed', why: 'oembed not json' }; }
     const cap = String((j && j.title) || '').replace(/\s+/g, ' ').trim();
+    /* v3.61: the video's cover picture, fetched later under fetchPicture()'s guards. */
+    const pic = (j && typeof j.thumbnail_url === 'string') ? j.thumbnail_url : '';
     /* A caption with nothing in it is the common case where the recipe is only spoken in the video.
-       Say that, rather than handing the model a sentence and letting it invent the rest. */
-    if (cap.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short'); return { code: 'no_caption' }; }
-    return { text: cap.slice(0, MAX_INPUT_CHARS) };
+       Say that, rather than handing the model a sentence and letting it invent the rest.
+       v3.61: the short caption goes back with the error, so the app can offer it as a dish idea. */
+    if (cap.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short'); return { code: 'no_caption', caption: cap.slice(0, 120), pic }; }
+    return { text: cap.slice(0, MAX_INPUT_CHARS), pic };
   } catch (e) {
-    return { code: 'fetch_failed' };
+    return { code: 'fetch_failed', why: e && e.name === 'AbortError' ? 'oembed timed out' : 'oembed network' };
   } finally {
     clearTimeout(timer);
   }
@@ -304,7 +396,7 @@ async function fetchRecipeText(rawUrl) {
       });
       if (resp.status >= 300 && resp.status < 400) {
         const loc = resp.headers.get('location');
-        if (!loc) return { code: 'fetch_failed' };
+        if (!loc) return { code: 'fetch_failed', why: 'redirect without location' };
         const next = safeUrl(new URL(loc, u).toString());   // a public host may redirect inward
         if (!next) return { code: 'blocked_url' };
         u = next;
@@ -312,17 +404,20 @@ async function fetchRecipeText(rawUrl) {
       }
       break;
     }
-    if (!resp || !resp.ok) return { code: 'fetch_failed' };
+    /* v3.61: fetch_failed used to stand for five different things, and the log could not tell them apart. */
+    if (resp && resp.status >= 300 && resp.status < 400) return { code: 'fetch_failed', why: 'too many redirects' };
+    if (!resp || !resp.ok) return { code: 'fetch_failed', why: 'status ' + (resp ? resp.status : '?') };
     const ct = String(resp.headers.get('content-type') || '').toLowerCase();
     if (ct && !/text\/html|application\/xhtml|text\/plain/.test(ct)) return { code: 'not_a_page' };
 
     const body = await readCapped(resp);
     const ld = jsonLdIngredients(body);
     const text = (ld || htmlToText(body)).slice(0, MAX_INPUT_CHARS);
-    if (text.replace(/\s/g, '').length < 40) return { code: 'fetch_failed' };
-    return { text };
+    if (text.replace(/\s/g, '').length < 40) return { code: 'fetch_failed', why: 'too little text (built by script?)' };
+    const pic = pagePicture(body);
+    return { text, pic: pic ? new URL(pic, u).toString() : '' };
   } catch (e) {
-    return { code: 'fetch_failed' };
+    return { code: 'fetch_failed', why: e && e.name === 'AbortError' ? 'timed out' : 'network' };
   } finally {
     clearTimeout(timer);
   }
@@ -399,8 +494,8 @@ function looseJson(s) {
   return null;
 }
 
-function fail(res, status, code, error) {
-  res.status(status).json({ error: error || 'Parse failed', code });
+function fail(res, status, code, error, extra) {
+  res.status(status).json(Object.assign({ error: error || 'Parse failed', code }, extra || {}));
   return reportFailure('recipe', status, code);   // v3.11 (H3): a 5xx is written down where it lasts (lib/report.js)
 }
 
@@ -428,6 +523,7 @@ module.exports = async (req, res) => {
     const url = typeof body.url === 'string' ? body.url.trim() : '';
     const dish = typeof body.dish === 'string' ? body.dish.trim().slice(0, 120) : '';
     let text = typeof body.text === 'string' ? body.text.trim() : '';
+    let picPromise = Promise.resolve(null);
 
     if (image) {
       if (!/^data:image\/(png|jpe?g|webp|heic|heif);base64,/i.test(image)) {
@@ -436,14 +532,26 @@ module.exports = async (req, res) => {
       if (image.length > MAX_IMAGE_CHARS) return fail(res, 413, 'too_large', 'That photo is too big');
     } else if (url) {
       const got = await fetchRecipeText(url);
+      /* v3.61: the cover picture is fetched alongside the model call, never in front of it; it resolves to null on
+         any failure, so it can only add to a reply. */
+      if (got.pic) picPromise = fetchPicture(got.pic);
       if (got.code) {
         const msg = got.code === 'bad_url' || got.code === 'blocked_url' ? 'That link cannot be opened'
           : got.code === 'not_a_page' ? 'That link is not a web page'
             : got.code === 'no_caption' ? 'That TikTok description has no ingredients in it'
               : 'Could not read that page';
-        /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why. */
-        console.error('page fetch ' + got.code + ' for a link');
-        return fail(res, got.code === 'bad_url' || got.code === 'blocked_url' ? 400 : 502, got.code, msg);
+        /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why.
+           v3.61: and says which kind of fetch_failed, and on which site (the host only — never the path or query). */
+        let host = '';
+        try { host = new URL(url).hostname.replace(/^www\./, '').slice(0, 80); } catch (e) {}
+        console.error('page fetch ' + got.code + (got.why ? ' (' + got.why + ')' : '') + ' for a link' + (host ? ' on ' + host : ''));
+        const extra = {};
+        if (got.code === 'no_caption') {
+          if (got.caption) extra.caption = got.caption;
+          const pic = await picPromise;
+          if (pic) extra.pic = pic;
+        }
+        return fail(res, got.code === 'bad_url' || got.code === 'blocked_url' ? 400 : 502, got.code, msg, extra);
       }
       text = got.text;
     } else if (dish) {
@@ -539,7 +647,8 @@ module.exports = async (req, res) => {
       .filter(Boolean)
       .slice(0, 20);
 
-    res.status(200).json({ title, servings, items, steps });
+    const pic = await picPromise;
+    res.status(200).json(pic ? { title, servings, items, steps, pic } : { title, servings, items, steps });
   } catch (e) {
     /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why. */
     console.error('recipe unexpected ' + String(e && e.message).slice(0, 200));

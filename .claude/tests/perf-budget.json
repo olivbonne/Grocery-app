@@ -1,12 +1,12 @@
 {
   "measured": {
-    "bytes": 1553715,
-    "ms": 1064,
-    "on": "2026-12-14"
+    "bytes": 1636610,
+    "ms": 809,
+    "on": "2026-12-22"
   },
   "budget": {
-    "bytes": 1631401,
-    "ms": 3192
+    "bytes": 1718441,
+    "ms": 3000
   },
   "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails)"
 }
