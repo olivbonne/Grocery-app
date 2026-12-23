@@ -37,7 +37,9 @@ const MODEL_BUDGET_MS = 20000;  // smaller than the others: this endpoint also s
 function searchProvider() {
   const tav = process.env.TAVILY_API_KEY;
   if (tav) return { name: 'tavily', key: tav };
-  const ser = process.env.SERPER_API_KEY;
+  /* v3.69: the household's key was saved in Vercel as SERVER_API_KEY, one letter off, and Vercel does not let a Sensitive
+     variable be renamed. So that name works too, only when the right one is not set. It is only ever sent to Serper. */
+  const ser = process.env.SERPER_API_KEY || process.env.SERVER_API_KEY;
   if (ser) return { name: 'serper', key: ser };
   const brave = process.env.SEARCH_API_KEY;
   if (brave) return { name: 'brave', key: brave };

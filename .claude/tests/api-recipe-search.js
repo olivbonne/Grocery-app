@@ -441,6 +441,21 @@ const reset = () => { calls = []; modelQueue = []; };
   r = await call({ q: 'beef goulash', pics: true });
   ok('with no search key pics changes nothing: ideas, labelled as ideas', r.code === 200 && r.body.source === 'model' && r.body.results.every(x => !x.url && !x.pic), JSON.stringify(r.body.source));
 
+  /* ── v3.69: the key saved one letter off (SERVER_API_KEY). Works, never beats the right name, and is still only a search key. ── */
+  const used = () => calls.filter(c => c.url.indexOf('serper.dev') >= 0).map(c => c.opts.headers['x-api-key']).join();
+  serperImg = { status: 200, body: { images: five } };
+  process.env.SERVER_API_KEY = 'test-server-name-key'; reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('a key saved as SERVER_API_KEY searches Serper, with photos', r.code === 200 && r.body.source === 'web' && r.body.provider === 'serper' && !!r.body.results[0].pic && used() === 'test-server-name-key', JSON.stringify([r.body.provider, used()]));
+  ok('…in a header only, and the answer never holds it', !calls.some(c => /test-server-name-key/.test(c.url + (c.opts && c.opts.body || ''))) && !/test-server-name-key/.test(JSON.stringify(r.body)), '');
+  process.env.SERPER_API_KEY = 'test-serper-key'; reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…and SERPER_API_KEY wins when both are set', r.body.provider === 'serper' && used() === 'test-serper-key', used());
+  delete process.env.SERVER_API_KEY; reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('SERPER_API_KEY alone works as before', r.body.provider === 'serper' && used() === 'test-serper-key', used());
+  delete process.env.SERPER_API_KEY;
+
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });
   console.log(`\n${pass}/${results.length} passed`);
   process.exit(pass === results.length ? 0 : 1);

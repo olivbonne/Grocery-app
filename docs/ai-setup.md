@@ -267,6 +267,9 @@ picture-only sites (Pinterest, stock photos), and sends Google's small copy of e
 four pages with a photo adds one plain search. With Tavily or Brave the results are listed without photos, so leave
 `TAVILY_API_KEY` unset if you want the photos.
 
+The household's Serper key is saved in Vercel as `SERVER_API_KEY`, one letter off, and Vercel does not rename a Sensitive
+variable. Since v3.69 the server reads that name too, when `SERPER_API_KEY` is not set. New set-ups use `SERPER_API_KEY`.
+
 **Precedence:** if more than one is set, `TAVILY_API_KEY` wins, then `SERPER_API_KEY`, then
 `SEARCH_API_KEY`. Only one backend is ever called, and the answer's `provider` field names which one
 it was. Google's Custom Search JSON API is deliberately not an option: it is closed to new customers
