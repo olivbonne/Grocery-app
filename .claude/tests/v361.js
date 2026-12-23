@@ -147,7 +147,8 @@ const seed = `(() => {
     ok('a page that could not be read offers "Paste the recipe text", and no dish idea', /Couldn't read that page/.test(bl.err) && bl.paste && !bl.dish, JSON.stringify(bl));
     await tap('#paImpPaste');
     const ps = await page.evaluate(()=>({ box:(document.getElementById('paImpVal')||{}).tagName, on:!!document.querySelector('[data-pimp="paste"].on'), err:!!document.querySelector('#paSheet .pimpnote.err') }));
-    ok('…one tap opens the paste box, and the error goes', ps.box==='TEXTAREA' && ps.on && !ps.err, JSON.stringify(ps));
+    /* SUPERSEDED by v3.64: an open way in replaces the list of ways, so there is no lit Paste text button to look for */
+    ok('…one tap opens the paste box, and the error goes', ps.box==='TEXTAREA' && !ps.err, JSON.stringify(ps));
     await page.fill('#paImpVal', 'Pasted soup: 1 onion, 2 cups of stock, salt and pepper, simmer for twenty minutes.');
     await tap('#paImpGo', 1000);
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});

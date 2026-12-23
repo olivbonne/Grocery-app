@@ -403,6 +403,32 @@ async function tiktokCaption(u) {
   }
 }
 
+/* v3.64: the social sites read by their post text alone. Anchored to the end of the hostname, as TIKTOK_HOST is. */
+function socialKind(host) {
+  const h = String(host || '').toLowerCase();
+  if (/(^|\.)youtube\.com$/.test(h) || /(^|\.)youtu\.be$/.test(h)) return 'youtube';
+  if (/(^|\.)instagram\.com$/.test(h)) return 'instagram';
+  if (/(^|\.)facebook\.com$/.test(h) || /(^|\.)fb\.watch$/.test(h)) return 'facebook';
+  return '';
+}
+function htmlDecode(t) {
+  return String(t || '').replace(/&quot;/gi, '"').replace(/&#0?39;|&#x27;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (m, n) => { const c = +n; return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; })
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => { const c = parseInt(n, 16); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; })
+    .replace(/&amp;/gi, '&');
+}
+function socialCaption(kind, html) {
+  const meta = re => { const m = html.match(re); if (!m) return ''; const c = m[0].match(/content=["']([^"']*)["']/i); return c ? htmlDecode(c[1]).trim() : ''; };
+  const title = meta(/<meta[^>]+(?:property|name)=["']og:title["'][^>]*>/i);
+  let desc = '';
+  if (kind === 'youtube') {
+    const m = html.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/);
+    if (m) { try { desc = JSON.parse('"' + m[1] + '"'); } catch (e) { desc = ''; } }
+  }
+  if (!desc) desc = meta(/<meta[^>]+(?:property|name)=["']og:description["'][^>]*>/i) || meta(/<meta[^>]+name=["']description["'][^>]*>/i);
+  return [title, desc].filter(Boolean).join('\n').replace(/[ \t]+/g, ' ').trim();
+}
+
 async function fetchRecipeText(rawUrl) {
   let u = safeUrl(rawUrl);
   if (!u) return { code: 'bad_url' };
@@ -441,6 +467,17 @@ async function fetchRecipeText(rawUrl) {
     if (ct && !/text\/html|application\/xhtml|text\/plain/.test(ct)) return { code: 'not_a_page' };
 
     const body = await readCapped(resp);
+    /* v3.64: YouTube, Instagram and Facebook pages are built by script, and the visible text is a sign-in wall or menus.
+       What they publish is the post's own words: YouTube's description (in the page's player data), and for Instagram and
+       Facebook the og:description that public posts carry. Only that is read, so the model never sees a login page. A short
+       one is no_caption, as for TikTok: the app then offers to paste the caption or keep the link (with the picture). */
+    const social = socialKind(u.hostname);
+    if (social) {
+      const pics = pagePictures(body).map(p => { try { return new URL(p, u).toString(); } catch (e) { return ''; } }).filter(Boolean);
+      const cap = socialCaption(social, body);
+      if (cap.replace(/\s/g, '').length < 40) { console.error(social + ' caption too short'); return { code: 'no_caption', caption: cap.slice(0, 120), pic: pics[0] || '', pics }; }
+      return { text: cap.slice(0, MAX_INPUT_CHARS), pic: pics[0] || '', pics };
+    }
     const ld = jsonLdIngredients(body);
     const text = (ld || htmlToText(body)).slice(0, MAX_INPUT_CHARS);
     if (text.replace(/\s/g, '').length < 40) return { code: 'fetch_failed', why: 'too little text (built by script?)' };
@@ -582,7 +619,7 @@ module.exports = async (req, res) => {
       if (got.code) {
         const msg = got.code === 'bad_url' || got.code === 'blocked_url' ? 'That link cannot be opened'
           : got.code === 'not_a_page' ? 'That link is not a web page'
-            : got.code === 'no_caption' ? 'That TikTok description has no ingredients in it'
+            : got.code === 'no_caption' ? 'That post\'s caption has no ingredients in it'
               : 'Could not read that page';
         /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why.
            v3.61: and says which kind of fetch_failed, and on which site (the host only — never the path or query). */

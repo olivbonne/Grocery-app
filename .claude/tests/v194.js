@@ -83,7 +83,7 @@ const SUGGESTED = { source:"model", results:[
      which is why it is written down). Every id the walk touches is listed, not assumed. */
   const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS'); await tap(`[data-opt-units="${mode}"]`);
     await page.waitForTimeout(400); await tap('#planNavS, #planNavP, #planNav'); };
-  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); };
+  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
 
   try{
     /* ── A. the amount survives the import ─────────────────────────────── */

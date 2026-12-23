@@ -53,12 +53,14 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(900);
     const days = await pg.evaluate(() => document.querySelectorAll('.planday').length);
     ok('the Plan tab draws its days', days >= 7, String(days));
-    await pg.locator('.planday').nth(2).locator('[data-pd]').click(); await pg.waitForTimeout(500); await pg.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await pg.waitForTimeout(700);
+    await pg.locator('.planday').nth(2).locator('[data-pd]').click(); await pg.waitForTimeout(700); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     /* SUPERSEDED by v3.54: a day's + opens the add sheet straight away (#paSheet), with Recipe / Just a food at its top
        (#pmRecipe, #pmFood) — the two-button Plan menu sheet is gone. Still protected: a plan.js sheet opens from the Plan
        tab through PLAN_APP, with no console error. */
-    const menu = await pg.evaluate(() => { const s = document.querySelector('#paSheet'); return s ? { open: true, food: !!s.querySelector('#pmFood'), recipe: !!s.querySelector('#pmRecipe') } : { open: false }; });
-    ok('a day\'s ⋯ opens the add sheet (drawn by plan.js through PLAN_APP)', menu.open && menu.food && menu.recipe, JSON.stringify(menu));
+    const menu = await pg.evaluate(() => { const s = document.querySelector('.prview'); return s ? { open: true, food: !!s.querySelector('#prFood'), recipe: !!s.querySelector('#prNew') } : { open: false }; });
+    await pg.locator('#prNew').click(); await pg.waitForTimeout(700);
+    menu.sheet = await pg.evaluate(() => !!document.querySelector('#paSheet [data-pvia]'));   // the add sheet, drawn by plan.js
+    ok('a day\'s ⋯ opens the add sheet (drawn by plan.js through PLAN_APP)', menu.open && menu.food && menu.recipe && menu.sheet, JSON.stringify(menu));
     if (out) await pg.screenshot({ path: out });
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

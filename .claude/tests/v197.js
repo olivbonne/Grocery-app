@@ -102,7 +102,7 @@ const SEED = `(() => {
     /* ── A. spoons, both directions ─────────────────────────────────────── */
     /* Read off the real recipe chips, not the helper — a rule that holds in a unit test and not in
        the sheet the person is looking at has not actually been applied. */
-    const ingAmts = async()=>{ await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
+    const ingAmts = async()=>{ await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
       await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); });   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
       await page.evaluate(()=>{ const b=document.querySelector('[data-precipe]'); if(b) b.click(); });
       await page.waitForTimeout(500);
@@ -149,8 +149,7 @@ const SEED = `(() => {
 
     /* THE TRAP: writePlan rebuilds state.plan, so a later edit is what would destroy `saved` —
        not the save itself. Add a meal, then look again. */
-    await tap('.planday .pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    await page.evaluate(()=>{ const b=document.querySelector('#pmFood'); if(b) b.click(); });
+    await tap('.planday .pdmore'); await tap('#prFood'); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await page.waitForTimeout(500);
     await page.fill('#paName, #paIngIn, input', 'Tacos');
     await page.evaluate(()=>{ const g=document.querySelector('#paGo'); if(g) g.click(); });

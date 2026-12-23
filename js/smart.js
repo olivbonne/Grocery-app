@@ -7,10 +7,12 @@ let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 4 functions (moved here unchanged; declarations are hoisted) ==== */
 function renderSmart(){ A.renderOnly("smartSheetEl", smartSheet, wireSmartSheet); }
 function wireSmartSheet(){
-  const sBg=A.app.querySelector("#smartBg"); if(sBg) sBg.onclick=e=>{ if(e.target===sBg){ A.smartOpen=false; A.smartWOpen=null; A.smartCOpen=null; A.smartTitle=""; A.smartFromPhoto=false; A.render(); } };
+  const sBg=A.app.querySelector("#smartBg"); if(sBg) sBg.onclick=e=>{ if(e.target===sBg){ A.smartOpen=false; A.smartWOpen=null; A.smartCOpen=null; A.smartTitle=""; A.smartFromPhoto=false; A.smartTo=""; A.render(); } };
   const sOk=A.app.querySelector("#smartOk"); if(sOk) sOk.onclick=()=>{ A.smartOpen=false; A.smartError=""; A.render(); };
-  const sCancel=A.app.querySelector("#smartCancel"); if(sCancel) sCancel.onclick=()=>{ A.smartOpen=false; A.smartItems=[]; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false; A.render(); };
+  const sCancel=A.app.querySelector("#smartCancel"); if(sCancel) sCancel.onclick=()=>{ A.smartOpen=false; A.smartItems=[]; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false; A.smartTo=""; A.render(); };
   const sConfirm=A.app.querySelector("#smartConfirm"); if(sConfirm) sConfirm.onclick=commitSmartItems;
+  /* v3.64 (O's ask): from the Plan, the ingredients can go to another of your lists; this list is the first choice */
+  A.app.querySelectorAll("[data-smart-to]").forEach(b=>{ b.onclick=()=>{ A.smartTo=b.dataset.smartTo; renderSmart(); }; });
   A.app.querySelectorAll("[data-recipe-serv]").forEach(b=>{ b.onclick=()=>A.recipeScale(+b.dataset.recipeServ); });
   /* v1.85: selection, not removal — unchecking a row is the same intent and can be changed back. */
   A.app.querySelectorAll("[data-smart-sel]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartSel;
@@ -91,6 +93,7 @@ function smartSheet(){
     const head=`<div class="smarthd" style="justify-content:flex-end">
       <button id="smartToggleAll">${nSel?A.t("Deselect all"):A.t("Select all")}</button></div>`;
     inner=`${scaler}${head}${sortRow}<div class="smartchips">${chips}</div>
+      ${listRow()}
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="optaction" id="smartCancel" style="flex:1">${A.t("Cancel")}</button>
         <button class="optaction" id="smartConfirm" style="flex:1;background:var(--accent);color:var(--on-accent);border-color:var(--accent)${nSel?'':';opacity:.4'}"${nSel?'':' disabled'}>${nSel===1?A.t('Add 1 item'):A.tf('Add {n} items', { n:nSel })}</button>
@@ -106,9 +109,13 @@ function smartSheet(){
     ${inner}
   </div></div>`;
 }
-function commitSmartItems(){
-  const prev=A.snapState(); let nAdd=0;   // v3.17: undoable
-  for(const it of A.smartItems){
+/* v3.64: the lists the review can add to — only from the Plan, and only with two lists or more; this list first */
+function listRow(){ const L = A.smartListChoices(); if(!L.length) return "";
+  const cur = A.smartTo || A.listCode;
+  return `<p class="palabel" style="margin-top:12px">${A.t("Add to")}</p><div class="smartto" role="group" aria-label="${A.t("Add to")}">${L.map(l=>`<button data-smart-to="${A.esc(l.code)}" class="${l.code===cur?'on':''}" aria-pressed="${l.code===cur}">${A.esc(l.name||A.t("List"))}</button>`).join("")}</div>`; }
+/* v3.64: the rows go onto whichever list is open — this one, or the one picked (addToOtherList opens it first) */
+function smartPutRows(rows){ let nAdd=0;
+  for(const it of rows){
     if(it.sel===false) continue;
     nAdd++;
     /* v2.70: the same item with a different note is a separate item — merge only when name AND note match */
@@ -119,10 +126,20 @@ function commitSmartItems(){
     const sub=it.sub || ((known&&known.cat===it.category&&known.sub)||"");
     A.putItem({name:it.name, qty:it.qty, cat:it.category, sub, weight:it.weight, note:it.note}, {fresh:true, catFixed:!!it.catPicked});   // v3.00: the add flow (now logged)
   }
+  return nAdd; }
+function commitSmartItems(){
+  const to = A.smartTo;
+  if(to && to!==A.listCode){   // v3.64: another list — the plan notes what went, then that list opens and takes the rows
+    const rows = A.smartItems.filter(it=>it.sel!==false).map(it=>Object.assign({}, it));
+    if(typeof A.planNoteSent==='function') A.planNoteSent(A.smartItems);
+    A.smartOpen=false; A.smartItems=[]; A.smartError=""; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false; A.smartTo="";
+    A.save(); A.addToOtherList(to, rows); return; }
+  const prev=A.snapState();   // v3.17: undoable
+  const nAdd = smartPutRows(A.smartItems);
   if(typeof A.planNoteSent==='function') A.planNoteSent(A.smartItems);   // v3.53: a week's review remembers what it put on the list (rows from elsewhere are ignored)
   const mi=document.getElementById("mainInput"); if(mi) mi.value="";
   A.draftMain="";
-  A.smartOpen=false; A.smartItems=[]; A.smartError=""; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false;
+  A.smartOpen=false; A.smartItems=[]; A.smartError=""; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false; A.smartTo="";
   A.save(); A.render();
   if(nAdd) A.showUndo(prev, A.tf("Added {n} with Smart add", { n:nAdd }));
 }
@@ -133,4 +150,4 @@ function commitSmartItems(){
 export function boot(app){ A = app;
 }
 
-export { renderSmart, smartSheet, wireSmartSheet };
+export { renderSmart, smartPutRows, smartSheet, wireSmartSheet };

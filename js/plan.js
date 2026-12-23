@@ -257,7 +257,7 @@ function planShrinkImage(file, maxPx, quality){
 /* Every failure the server can name gets a sentence that says what to do about it. A generic
    "couldn't read that" sends someone hunting in the wrong place — the whole reason the endpoint
    returns a code alongside its message. */
-function planImpMessage(code){
+function planImpMessage(code, url){
   switch(code){
     case "signin":         return A.t("This phone isn't signed in yet. Check your connection and try again.");
     case "appcheck":       return A.t("The app couldn't prove it's the real app. Close it completely and open it again.");
@@ -270,7 +270,9 @@ function planImpMessage(code){
     case "vision_model":   return A.t("Reading photos needs a vision model set up (GROQ_VISION_MODEL — see docs/ai-setup.md). A link or pasted text works now.");
     case "bad_url": case "blocked_url": return A.t("That link can't be opened. Paste the recipe's web address.");
     case "not_a_page":     return A.t("That link isn't a web page.");
-    case "no_caption":     return A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");
+    case "no_caption":     return /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(String(url||""))
+      ? A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.")
+      : A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: Instagram, Facebook and YouTube say "post"
     case "fetch_failed":   return A.t("Couldn't read that page — some sites block it. Try pasting the recipe text instead.");
     case "bad_image": case "too_large": return A.t("That photo didn't work — try a closer, clearer shot.");
     case "too_long":       return A.t("That's a lot of text — paste just the recipe.");
@@ -421,7 +423,7 @@ async function planImport(payload){
                             cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
     }
     A.planAdd.impBusy=false;
-    A.planAdd.impErr=planImpMessage(code);
+    A.planAdd.impErr=planImpMessage(code, payload && payload.url);
     A.render(); return;
   }
   /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */
@@ -449,6 +451,13 @@ async function planImport(payload){
   A.planAdd.step="form";   // v2.03: a successful import moves on to the check-and-add step
   A.render();
 }
+/* v3.64: the four apps' marks, drawn simply in their own colours (tokens --br-*), for the add sheet's social row */
+function socialIcon(k){
+  const g = { instagram:'<rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="15.6" cy="8.4" r="0.9" fill="#fff"/>',
+    tiktok:'<path d="M13.2 5.5v8.6a2.6 2.6 0 1 1-2.2-2.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M13.2 5.5c.4 1.9 1.7 3 3.6 3.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+    facebook:'<path d="M13.3 19v-6h2l.3-2.4h-2.3V9.2c0-.7.2-1.2 1.2-1.2h1.2V5.9a16 16 0 0 0-1.8-.1c-1.8 0-3 1.1-3 3.1v1.7H9v2.4h1.9v6z" fill="#fff"/>',
+    youtube:'<path d="M10 8.6v6.8l5.6-3.4z" fill="#fff"/>' }[k] || "";
+  return `<span class="psocic psoc-${k}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24">${g}</svg></span>`; }
 function planAddSheet(){
   const isR = A.planAdd.kind==="recipe";
   const saved = planData().recipes;
@@ -465,18 +474,24 @@ function planAddSheet(){
   const title = `<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${step==="form" && isR && !A.planAdd.edit ? `<button class="paback" id="paBack" aria-label="${A.t("Back")}">${CHEV("10,3 5,8 10,13")}</button>` : ""}${A.esc(head)}${(A.planAdd.edit||A.planAdd.browse)?"":` · ${A.esc(dayName)}`}</div>`;
   /* v3.54: a day's + opens this sheet straight away (the Add recipe / Add food menu is gone). Recipe or Just a food is
      chosen here, and the recipes planned most often are one tap away. The two ids are the menu's old ones. */
-  const kindSeg = (!A.planAdd.edit && !A.planAdd.browse && (!isR || (step==="choose" && !A.planAdd.imp)))
-    ? `<div class="pakind" role="group" aria-label="${A.t("What to add")}"><button id="pmRecipe" class="${isR?'on':''}" aria-pressed="${isR?'true':'false'}">${A.t("Recipe")}</button><button id="pmFood" class="${isR?'':'on'}" aria-pressed="${isR?'false':'true'}">${A.t("Just a food")}</button></div>` : "";
+  /* v3.64 (O's ask): no Recipe | Just a food switch here any more — Add recipe is for recipes; Just a food is its own button
+     beside Add recipe when a day's + opens Recipes. */
+  const kindSeg = "";
   /* The ways in — shared by the choose step and by edit mode (v1.89: editing offers them too, and an
      import while editing appends to the recipe being edited). */
-  const imports = `
+  const importRow = `
       <div class="pimprow">
         <button class="pimp${A.planAdd.imp==='search'?' on':''}" data-pimp="search">${A.SEARCH_SVG}<span>${A.t("Search")}</span></button>
         <button class="pimp${A.planAdd.imp==='link'?' on':''}" data-pimp="link">${A.LINK_SVG(16)}<span>${A.t("Link")}</span></button>
         <button class="pimp" data-pimp="photo">${A.CAMERA_SVG(16)}<span>${A.t("Photo")}</span></button>
         <button class="pimp${A.planAdd.imp==='paste'?' on':''}" data-pimp="paste">${A.PASTE_SVG(16)}<span>${A.t("Paste text")}</span></button>
       </div>
-      <input id="paPhoto" type="file" accept="image/*" style="display:none" />
+`;
+  /* v3.64: two hidden file inputs — the camera, and the photo library (iOS offers both from the plain one, but O asked for two) */
+  const files = `<input id="paPhoto" type="file" accept="image/*" style="display:none" /><input id="paCamera" type="file" accept="image/*" capture="environment" style="display:none" />`;
+  const VIA = { instagram:["Instagram","https://www.instagram.com/"], tiktok:["TikTok","https://www.tiktok.com/"], facebook:["Facebook","https://www.facebook.com/"], youtube:["YouTube","https://www.youtube.com/"] };
+  const via = VIA[A.planAdd.via] ? A.planAdd.via : "";
+  const panels = `
       ${A.planAdd.impBusy ? `<p class="pimpnote">${A.t("Reading the recipe…")}</p>` : ""}
       ${A.planAdd.impErr ? `<p class="pimpnote err">${A.esc(A.t(A.planAdd.impErr))}</p>` : ""}
       ${(A.planAdd.impErr && A.planAdd.impFail && !A.planAdd.impBusy) ? `<div class="pimpfix">
@@ -484,7 +499,13 @@ function planAddSheet(){
           <button class="pimpgo wide" id="paImpKeep">${A.LINK_SVG(16)}<span>${A.t("Keep the link and write it yourself")}</span></button>
           ${A.planAdd.impFail.cap ? `<button class="patext" id="paImpDish">${A.tf("Use “{x}” as a dish idea", { x:A.esc(A.planAdd.impFail.cap.length>48 ? A.planAdd.impFail.cap.slice(0,47)+"…" : A.planAdd.impFail.cap) })}</button>` : ""}
         </div>` : ""}
-      ${A.planAdd.imp==='link' ? `<div class="pimppanel">
+      ${(A.planAdd.imp==='link' && via) ? `<div class="pvia"><p class="pvhd">${socialIcon(via)}<b>${A.esc(A.tf("Import from {x}", { x:VIA[via][0] }))}</b></p>
+          <ol class="pvsteps"><li>${A.esc(A.tf("Open the recipe in {x}", { x:VIA[via][0] }))}</li><li>${A.t("Tap Share, then Copy link")}</li><li>${A.t("Come back and paste it here")}</li></ol>
+          <a class="pimpgo wide pvopen" href="${VIA[via][1]}" target="_blank" rel="noopener noreferrer">${A.esc(A.tf("Open {x}", { x:VIA[via][0] }))}</a>
+          ${(via==="instagram"||via==="facebook") ? `<p class="pimpnote">${A.esc(A.tf("{x} often hides a post's caption from other apps. If it can't be read, paste the caption as text.", { x:VIA[via][0] }))}</p>` : ""}
+        </div>` : ""}
+      ${A.planAdd.imp==='link' ? `<button class="pimpgo wide pvpaste" id="paPasteLink">${A.PASTE_SVG(16)}<span>${A.t("Paste a copied link")}</span></button>
+        <div class="pimppanel">
           <input id="paImpVal" placeholder="${A.t("Paste a recipe link — a page or a TikTok")}" value="${A.esc(A.planAdd.impVal||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="url" style="${ingCSS}" />
           <button class="pimpgo" id="paImpGo"${A.planAdd.impBusy?" disabled":""}>${A.t("Read it")}</button>
         </div>` : ""}
@@ -535,6 +556,19 @@ function planAddSheet(){
           <button class="pimpgo wide" id="paImpGo"${A.planAdd.impBusy?" disabled":""}>${A.t("Read it")}</button>
         </div>` : ""}
   `;
+  const imports = importRow + files + panels;   // edit mode: the compact row, as before
+  /* v3.64 (O's ask, after another app's add sheet): the ways in as a list — the social apps first, then a website, a photo
+     (camera or library), text, and a web search. Each keeps its data-pimp, so the panels and wiring are the same. */
+  const way = (k, svg, t1, t2) => `<button class="pway" data-pimp="${k}">${svg}<span class="pwt"><b>${A.esc(A.t(t1))}</b><small>${A.esc(A.t(t2))}</small></span>${CHEV("6,3 11,8 6,13")}</button>`;
+  const ways = `<p class="palabel" style="margin-top:2px">${A.t("From social media")}</p>
+      <div class="psocial" role="group" aria-label="${A.t("From social media")}">${Object.keys(VIA).map(k=>`<button class="psoc" data-pvia="${k}">${socialIcon(k)}<span>${VIA[k][0]}</span></button>`).join("")}</div>
+      <div class="pways">
+        ${way("link", A.GLOBE_SVG(20), "From a website", "Paste the link to any recipe site")}
+        <div class="pway pwayph">${A.CAMERA_SVG(20)}<span class="pwt"><b>${A.t("From a photo")}</b><small>${A.t("A cookbook page, a recipe card, a screenshot")}</small></span></div>
+        <div class="pwph"><button class="pimpgo" data-pimp="camera">${A.CAMERA_SVG(16)}<span>${A.t("Take a photo")}</span></button><button class="pimpgo" data-pimp="photo">${A.IMAGE_SVG(16)}<span>${A.t("Choose from photos")}</span></button></div>
+        ${way("paste", A.PASTE_SVG(20), "From text", "A note, a message, a copied recipe")}
+        ${way("search", A.SEARCH_SVG, "Search the web", "Find a recipe by its name")}
+      </div>`;
   if(step==="choose"){
     /* v2.05: "Your recipes" folds away and sorts A–Z (6-row cap kept) or by course (grouped, no cap). */
     /* v3.62: Your recipes starts folded every time the sheet opens (O's pick, like At home); Edit opens it too */
@@ -554,16 +588,16 @@ function planAddSheet(){
     ${saved.length ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
     ${recBody}` : `<p class="hint" style="text-align:left">${A.t("No recipes yet.")}</p>`}
   </div></div>`;
+    /* v3.64 (O's ask): Add recipe opens on the ways in; Write it yourself under them; Your recipes, folded, last */
     return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
-    ${kindSeg}
-    ${/* v3.62 (O's order): Recipe | Just a food, then Your recipes (folded), then the ways in. "Plan again in one tap" is gone. */""}
+    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${A.t("Back")}</button>` : ways}
+    ${files}
+    ${panels}
+    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
     ${(!A.planAdd.imp && saved.length) ? `<div class="palabelrow" style="margin-top:4px"><button id="paRecToggle" aria-expanded="${rOpen?'true':'false'}">${CHEV(rOpen?"4 6 8 10 12 6":"6 4 10 8 6 12")}<span>${A.t("Your recipes")}</span><span class="reccount">·&nbsp;${saved.length}</span></button><span class="palrend"><button class="patext" id="paRecView">${A.t("Recipes")} ›</button><button class="patext" id="paManage">${(rOpen && A.planAdd.manage)?A.t("Done"):A.t("Edit")}</button></span></div>
       ${rOpen ? `<div class="recsort" role="group" aria-label="${A.t("Sort recipes")}"><button data-recsort="az" class="${rSort==='az'?'on':''}" aria-pressed="${rSort==='az'?'true':'false'}">A–Z</button><button data-recsort="course" class="${rSort==='course'?'on':''}" aria-pressed="${rSort==='course'?'true':'false'}">${A.t("Course")}</button></div>
       ${recBody}` : ""}` : ""}
-    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${saved.length?A.t("Back to your recipes"):A.t("Back")}</button>` : `<p class="palabel" style="margin-top:14px">${A.t("New recipe")}</p>`}
-    ${imports}
-    ${A.planAdd.imp ? "" : `<button class="patext" id="paWrite" style="display:block;width:100%;text-align:center;margin-top:10px">${A.t("Write it yourself")}</button>`}
   </div></div>`;
   }
   let srcHost = "";
@@ -596,7 +630,8 @@ function planPickSheet(){
   let host = ""; if(src){ try{ host = new URL(src).hostname.replace(/^www\./,""); }catch(err){} }
   const steps = (r && Array.isArray(r.steps)) ? r.steps.filter(x=>String(x||"").trim()) : [];
   const ns = steps.length;
-  const tab = (A.planPick.tab==="method" && ns) ? "method" : (A.planPick.tab==="ing" && n) ? "ing" : (ns ? "method" : "");
+  /* v3.64 (O's ask): a recipe with ingredients but no method opens with its ingredient list already open */
+  const tab = (A.planPick.tab==="method" && ns) ? "method" : (A.planPick.tab==="ing" && n) ? "ing" : (ns ? "method" : (n ? "ing" : ""));
   const day = new Date(A.planPick.day+"T00:00:00");
   const slotL = (mealSlotsOn() && A.SLOT_LABEL && A.SLOT_LABEL[e.slot]) ? " · " + A.t(A.SLOT_LABEL[e.slot]) : "";
   let ingHTML = "";

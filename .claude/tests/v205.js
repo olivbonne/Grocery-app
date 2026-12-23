@@ -55,7 +55,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   await page.waitForTimeout(1600);
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const open = async(unfold=true)=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     if(unfold){ await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); }); await page.waitForTimeout(300); } };   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('.precrow')].map(b=>b.textContent.trim()));
   const groups = ()=>page.evaluate(()=>[...document.querySelectorAll('.recgroup')].map(g=>g.textContent.trim()));

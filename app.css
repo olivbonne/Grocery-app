@@ -21,6 +21,7 @@
   /* v2.16: --muted and --muted2 darkened (lightened on dark themes) so small grey text — counts, dates, section names, hints — reads at 4.5:1 or better on the page and on cards (the app review measured 2.4–2.7:1). */
   :root{
     --ink:#232019; --paper:#F6F2E7; --accent:#D2542B;
+    --br-ig:#D62976; --br-tt:#111111; --br-fb:#1877F2; --br-yt:#FF0000;   /* v3.64: the apps' own colours on the add sheet's social row */
     --cu-blue:#2F6FB5; --cu-green:#3E8E3E; --cu-grey:#6B7280;   /* v2.85: count disc / unit pill colours */
     /* v1.42 item 8: text colour is user-selectable, but --ink is also load-bearing for borders and
        box edges. --text is the READABLE-TEXT half of it; the picker overrides only this. */
@@ -2596,7 +2597,33 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prtop { display:flex; gap:8px; margin:0 0 12px; }
 .prtop .optaction { flex:1; margin:0; }
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
-.pptabs .ppoff { opacity:.4; pointer-events:none; }
+.pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }
+/* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
+.pptabs > button, .pptabs > a, .pptabs > span { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
+.ptbtns > .ptb { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; white-space:nowrap; gap:6px; }
+#ppMoveCopy { justify-content:center; gap:8px; text-align:center; }
+/* v3.64 (O's ask): Add recipe as a list of ways in — the social apps, then a website, a photo, text and a search */
+.psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
+.psoc { display:flex; flex-direction:column; align-items:center; gap:5px; min-height:72px; padding:6px 0; border:none; background:transparent; color:var(--text); font-family:inherit; font-weight:700; font-size:12.5px; }
+.psocic { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:13px; }
+.psoc-instagram { background:var(--br-ig); } .psoc-tiktok { background:var(--br-tt); } .psoc-facebook { background:var(--br-fb); } .psoc-youtube { background:var(--br-yt); }
+.pways { display:flex; flex-direction:column; border:1.5px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
+.pway { display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:10px 14px; border:none; border-top:1px solid var(--line); background:transparent; color:var(--text); text-align:left; font-family:inherit; }
+.pways > .pway:first-child { border-top:none; }
+.pway .pwt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.pway .pwt b { font-size:15px; font-weight:800; }
+.pway .pwt small { font-size:12.5px; font-weight:600; color:var(--muted2); }
+.pwayph { padding-bottom:4px; }
+.pwph { display:flex; gap:8px; padding:0 14px 12px 46px; }
+.pwph .pimpgo { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 8px; font-size:13px; }
+.pvia { margin:8px 0 6px; }
+.pvhd { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:16px; }
+.pvhd .psocic { width:36px; height:36px; border-radius:10px; }
+.pvsteps { margin:0 0 10px; padding-left:22px; font-size:14px; line-height:1.6; }
+.smartto { display:flex; flex-wrap:wrap; gap:6px; }
+.smartto button { min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
+.smartto button.on { border-color:var(--ink); background:var(--paper); }
+.pvopen, .pvpaste { display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; margin-bottom:8px; box-sizing:border-box; }
 /* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
 .pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
 .palrend { display:inline-flex; gap:14px; align-items:baseline; }

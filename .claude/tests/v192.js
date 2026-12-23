@@ -73,7 +73,8 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
 
   /* Reaching the recipe importer: Plan → a day's + → Add recipe → the chosen route. */
   const openImporter = async(route)=>{
-    await tap('#planNav'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); await tap(`[data-pimp="${route}"]`);
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
+    await tap('#planNav'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap(`[data-pimp="${route}"]`);
   };
 
   try{
@@ -86,6 +87,7 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
     ok('with no key set, the importer names GEMINI_API_KEY first and GROQ_API_KEY after',
        namesBoth(m, 'GEMINI_API_KEY', 'GROQ_API_KEY'), JSON.stringify(m));
 
+    await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
     await tap('[data-pimp="search"]');
     await page.fill('#paImpVal', 'beef goulash');
     await tap('#paImpGo');
@@ -111,6 +113,7 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
     /* The v1.91 trap, still worth holding: this must not send someone to paste the text instead. */
     ok('…and still does not blame the input', m && !/pasting the recipe text/i.test(m), JSON.stringify(m));
 
+    await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
     await tap('[data-pimp="search"]');
     await page.fill('#paImpVal', 'beef goulash');
     await tap('#paImpGo');

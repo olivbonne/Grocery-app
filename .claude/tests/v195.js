@@ -72,7 +72,7 @@ const NO_CAPTION = { status:502, body:{ error:'That TikTok description has no in
     await page.waitForTimeout(1600);
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
-  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); };
+  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const search = async(q)=>{ await tap('[data-pimp="search"]'); await page.fill('#paImpVal', q); await tap('#paImpGo'); };
   const links = ()=>page.evaluate(()=>[...document.querySelectorAll('.presopen')].map(a=>({
     href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel'),
