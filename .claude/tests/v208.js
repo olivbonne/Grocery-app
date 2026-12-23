@@ -106,7 +106,7 @@ const SEED = `(() => {
     ok('…and what lands on the list is exactly the other four', ['rice noodles','prawns','eggs','bean sprouts'].every(n=>names.includes(n)) && !names.includes('lime'), JSON.stringify(names));
 
     /* ── C. editing lives in Your recipes › Edit ───────────────────────── */
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); await tap('#paManage');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paManage');
     const labels = await page.evaluate(()=>[...document.querySelectorAll('[data-precipe] .precedit')].map(x=>x.textContent.trim()));
     ok('in Edit, each saved recipe says it opens for editing', labels.length===2 && labels.every(l=>l==='Edit'), JSON.stringify(labels));
     await page.locator('[data-precipe]', { hasText:'Onion soup' }).first().click(); await page.waitForTimeout(600);

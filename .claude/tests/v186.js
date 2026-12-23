@@ -95,7 +95,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(sel=>{ const b=document.querySelector(sel); if(b) b.click(); }); });
     await page.waitForTimeout(500);
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    await page.waitForTimeout(650); await tap('#pmRecipe'); };
+    await page.waitForTimeout(650); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
     return { open:true,
@@ -119,7 +119,8 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v1.89: a fourth route — Search — was added in front of these three, so the count
        and the order both moved. What this pair guards is that every route v1.86 built is still offered,
        which is asserted by name rather than by position now; v189.js drives Search itself. */
-    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===4, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
+    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===5, JSON.stringify(s.imports));
     ok('…a link, a photo and pasted text among them (v1.89 added Search)',
        /link/i.test(s.imports.join('|')) && /photo/i.test(s.imports.join('|')) && /paste/i.test(s.imports.join('|')),
        JSON.stringify(s.imports));
@@ -224,7 +225,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    await page.locator('#pmRecipe').click(); await page.waitForTimeout(600);
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await page.locator('#paManage').click(); await page.waitForTimeout(500);
     await page.locator('[data-precipe]', { hasText:'Goulash' }).first().click(); await page.waitForTimeout(800);
     s = await sheet();

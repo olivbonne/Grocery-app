@@ -598,6 +598,42 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   ok('v3.63: picOnly keeps the page guards (no private address)',
     r.code === 400 && !calls.some(c => /169\.254/.test(c.url)), JSON.stringify({ c: r.code, b: r.body, calls: calls.map(c => c.url) }));
 
+  /* ── v3.64: YouTube, Instagram and Facebook read by the post's own words ── */
+  reset();
+  const ytDesc = 'Easy chicken curry. Ingredients: 500g chicken thighs, 1 onion, 2 tbsp curry paste, 400ml coconut milk. Method: fry, simmer 20 min.';
+  pages['https://www.youtube.com/watch?v=abc123'] = { body: `<html><head><meta property="og:title" content="Chicken curry in 20 minutes"><meta property="og:image" content="https://i.ytimg.com/vi/abc123/hq.jpg">
+    </head><body><div>Sign in to YouTube</div><script>var ytInitialPlayerResponse = {"videoDetails":{"shortDescription":${JSON.stringify(ytDesc)}}};<\/script></body></html>` };
+  pages['https://i.ytimg.com/vi/abc123/hq.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://www.youtube.com/watch?v=abc123' });
+  const ytSent = (calls.find(c => /api\.groq\.com|generativelanguage/.test(c.url)) || { opts: { body: '{"messages":[{},{"content":""}]}' } });
+  const ytText = JSON.parse(ytSent.opts.body).messages[1].content;
+  ok('v3.64: a YouTube link is read from its title and description, not the page around it',
+    r.code === 200 && /coconut milk/.test(ytText) && /Chicken curry in 20 minutes/.test(ytText) && !/Sign in to YouTube/.test(ytText), ytText.slice(0, 160));
+  ok('…with the video\'s picture', /^data:image\/jpeg;base64,/.test(r.body.pic || ''), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 30) }));
+
+  reset();
+  pages['https://www.instagram.com/p/XYZ/'] = { body: `<html><head><meta property="og:title" content="Cook on Instagram"><meta property="og:description" content="120 likes - cook: Lemon pasta &#x1f34b; Ingredients: 200g spaghetti, 1 lemon, 50g parmesan, 2 tbsp butter, black pepper. Boil, toss, serve.">
+    <meta property="og:image" content="https://cdn.example.com/ig.jpg"></head><body>Log in to see more</body></html>` };
+  pages['https://cdn.example.com/ig.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://www.instagram.com/p/XYZ/' });
+  const igSent = calls.find(c => /api\.groq\.com|generativelanguage/.test(c.url));
+  const igText = igSent ? JSON.parse(igSent.opts.body).messages[1].content : '';
+  ok('v3.64: an Instagram post is read from its caption (og:description), never the log-in page',
+    r.code === 200 && /200g spaghetti/.test(igText) && !/Log in to see more/.test(igText), igText.slice(0, 160));
+
+  reset();
+  pages['https://www.facebook.com/watch/?v=9'] = { body: `<html><head><meta property="og:title" content="Facebook"><meta property="og:image" content="https://cdn.example.com/fb.jpg"></head><body>You must log in to continue. Log in with your phone number or email address to see posts and photos from friends.</body></html>` };
+  pages['https://cdn.example.com/fb.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://www.facebook.com/watch/?v=9' });
+  ok('v3.64: a Facebook post that shows only a log-in wall is no_caption, with its picture, and the model is not called',
+    r.code === 502 && r.body.code === 'no_caption' && /^data:image\/jpeg;base64,/.test(r.body.pic || '') && !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)),
+    JSON.stringify({ c: r.code, code: r.body.code, pic: !!r.body.pic }));
+
+  reset();
+  pages['https://www.youtube.example.com/watch'] = { body: '<html><body><p>Pancakes. 2 eggs, 1 cup flour, 1 cup milk, a pinch of salt and butter for the pan.</p></body></html>' };
+  r = await call({ url: 'https://www.youtube.example.com/watch' });
+  ok('v3.64: a look-alike host ("youtube.example.com") is an ordinary page, not YouTube', r.code === 200, JSON.stringify({ c: r.code, b: r.body.code }));
+
   reset();
   pages['https://blocky.example.com/recipes/secret-path?token=abc'] = { body: 'denied', status: 403 };
   const logs = []; const realErr = console.error; console.error = (m) => logs.push(String(m));

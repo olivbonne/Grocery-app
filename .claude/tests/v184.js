@@ -94,10 +94,10 @@ const SEED = (extra)=>`(() => {
   const openEditor = async(name)=>{ await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
     await page.waitForTimeout(400);
     await page.locator('.planday').first().locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    await tap('#pmRecipe'); await tap('#paManage');
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paManage');
     await page.locator('[data-precipe]', { hasText:name }).first().click(); await page.waitForTimeout(800); };
-  const openDay = async(i, which, write=true)=>{ await page.locator('.planday').nth(i).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    await page.waitForTimeout(700); await tap(which==='recipe' ? '#pmRecipe' : '#pmFood');
+  const openDay = async(i, which, write=true)=>{ await page.locator('.planday').nth(i).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator(which==='recipe' ? '#prNew' : '#prFood').click(); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+    await page.waitForTimeout(700); 
     /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(which==='recipe' && write) await tap('#paWrite'); };
   const dayChips = (i)=>page.evaluate(n=>[...document.querySelectorAll('.planday')][n]
     ? [...[...document.querySelectorAll('.planday')][n].querySelectorAll('.pchip')].map(c=>c.textContent.trim()) : null, i);

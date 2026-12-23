@@ -106,8 +106,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
      suggestions and its chips. */
   const addTo = async(dayIdx, kind, name, ing)=>{
     const more = page.locator('.planday').nth(dayIdx).locator('[data-pd]');
-    await more.click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    await tap(kind==='recipe' ? '#pmRecipe' : '#pmFood');
+    await more.click(); await page.waitForTimeout(500); await page.locator(kind==='recipe' ? '#prNew' : '#prFood').click(); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await page.waitForTimeout(700);
     /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(kind==='recipe') await tap('#paWrite');
     await page.locator('#paName').fill(name);
     if(ing!==undefined){
@@ -175,19 +174,20 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* SUPERSEDED by v3.54: a day's + no longer opens a two-button menu — it opens the add sheet itself, with Recipe and
        Just a food as a choice at its top (the same two ids, #pmRecipe and #pmFood). Still protected: the + offers exactly
        those two things, and the sheet names the day it will add to. */
-    await page.locator('.planday').nth(2).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    await page.locator('.planday').nth(2).locator('[data-pd]').click();
     await page.waitForTimeout(700);
     const menu = await page.evaluate(()=>{
-      const s=document.querySelector('#paSheet'); if(!s) return null;
-      return { open:true, actions:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()),
-               head:(s.querySelector('.disp')||{}).textContent };
+      const s=document.querySelector('.prview'); if(!s) return null;
+      return { open:true, actions:[...s.querySelectorAll('.prtop button')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
+               head:(s.querySelector('.prfor span')||{}).textContent };
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
     ok('…offering exactly "Recipe" and "Just a food"',
        menu && menu.actions.join('|')==='Recipe|Just a food', JSON.stringify(menu&&menu.actions));
     ok('…and naming the day it will add to',
        menu && new RegExp(fmtDay(new Date(mon.getTime()+2*DAY_MS)),'i').test(menu.head||''), menu&&menu.head);
-    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); });
+    await page.evaluate(()=>{ const b=document.querySelector('#prForCancel'); if(b) b.click(); });
     await page.waitForTimeout(600);
 
     /* ── 4. adding food ─────────────────────────────────────────────────── */
@@ -202,7 +202,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     w4 = await week();
     ok('adding a recipe puts it on its day', (w4.days[4].chips||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(w4.days[4].chips));
     await page.locator('.planday').nth(6).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    await tap('#pmRecipe'); await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const saved = await page.evaluate(()=>[...document.querySelectorAll('[data-precipe]')].map(b=>b.textContent.trim()));
     ok('…and it is offered again on another day, without retyping', saved.includes('Bolognese'), JSON.stringify(saved));
     /* SUPERSEDED by v1.84: picking a saved recipe used to add it to the day and close the sheet. It now

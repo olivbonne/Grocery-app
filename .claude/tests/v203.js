@@ -64,7 +64,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
 
   try{
-    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
+    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
 
     /* ── A. opening: a choice, no keyboard ─────────────────────────────── */
     ok('opening Add recipe focuses nothing, so no keyboard comes up', (await focusedField())===null, String(await focusedField()));
@@ -124,7 +124,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     ok('Add puts it on the day and closes the sheet', !(await has('#paSheet')) && day.some(t=>/Pad Thai for six/i.test(t)), JSON.stringify(day));
 
     /* ── D. Add food is untouched ─────────────────────────────────────── */
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmFood');
+    await tap('.pdmore'); await tap('#prFood'); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     ok('Add food still focuses its name box — typing is all it asks for', (await focusedField())==='paName', String(await focusedField()));
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

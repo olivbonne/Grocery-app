@@ -146,7 +146,7 @@ const SEED = `(() => {
        recipe's link, method, servings and course, and the day follows a rename at once. */
     ok('the recipe sheet no longer offers editing', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); await tap('#paManage');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paManage');
     await page.locator('[data-precipe]', { hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
     ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Pad Thai', '');
     await page.fill('#paName', 'Pad Thai for two'); await tap('#paGo');
@@ -159,20 +159,21 @@ const SEED = `(() => {
 
     /* ── D. Add recipe: the ways in first ──────────────────────────────── */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     const ch = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
       const btns=[...s.querySelectorAll('[data-pimp]')]; const firstRow=s.querySelector('.precrow'), write=s.querySelector('#paWrite');
       const before=(a,b)=>!!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
-      return { labels:btns.map(b=>b.textContent.trim()), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight),
+      return { labels:btns.map(b=>b.dataset.pimp), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight),
         importsFirst: before(btns[btns.length-1], firstRow), writeBeforeList: before(write, firstRow), rows:s.querySelectorAll('.precrow').length }; });
-    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["Search","Link","Photo","Paste text"]', JSON.stringify(ch.labels));
+    /* SUPERSEDED by v3.64 (O's ask): Add recipe lists the ways in first (social apps, website, take or choose a photo, text, search), Write it yourself, then Your recipes, folded, last */
+    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["link","camera","photo","paste","search"]', JSON.stringify(ch.labels));
     /* SUPERSEDED by v3.62: O asked for Your recipes (folded) right under Recipe | Just a food, above the ways in. Still protected:
        the four ways in are on screen as the sheet opens, and opening the list shows all ten under the ways' heading row. */
     ok('…with Your recipes folded as the sheet opens (v3.62)', ch.rows===0 && await page.getAttribute('#paRecToggle','aria-expanded')==='false', JSON.stringify(ch));
     await tap('#paRecToggle');
-    ok('…and opened, it lists all ten above the ways in', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), r=s.querySelectorAll('.precrow'), b=s.querySelector('[data-pimp]');
-      return r.length===10 && !!(r[r.length-1].compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), '');
-    ok('…all four on screen even with ten recipes grouped by course', ch.onScreen, JSON.stringify(ch));
+    ok('…and opened, it lists all ten under the ways in', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), r=s.querySelectorAll('.precrow'), b=s.querySelector('[data-pimp="search"]');
+      return r.length===10 && !!(b.compareDocumentPosition(r[0]) & Node.DOCUMENT_POSITION_FOLLOWING); }), '');
+    ok('…the ways in on screen as the sheet opens, even with ten recipes', ch.onScreen, JSON.stringify(ch));
 
     /* ── E. the sort switch is not clipped ─────────────────────────────── */
     const clip = await page.evaluate(()=>{ const on=document.querySelector('[data-recsort].on'); if(!on) return null;

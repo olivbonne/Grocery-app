@@ -74,7 +74,7 @@ const VIDEO = { source:"web", provider:"tavily", results:[
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const search = async(q)=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    await tap('#pmRecipe'); await tap('[data-pimp="search"]');
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]');
     await page.fill('#paImpVal', q); await tap('#paImpGo'); };
   const copied = ()=>page.evaluate(()=>window.__copied||[]);
   /* The handler is bound at render; neutralising href/target AFTER that leaves the handler intact

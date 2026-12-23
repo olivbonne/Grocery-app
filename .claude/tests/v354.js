@@ -91,16 +91,19 @@ const seed = `(() => {
       return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(), kinds:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')),
         imports:s.querySelectorAll('[data-pimp]').length, quick:[...s.querySelectorAll('[data-paquick]')].map(b=>b.textContent.trim()) } : null; });
     const friday = await page.evaluate(k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'}), w[4].key);
-    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===4 && !(await has('#pmSheet')), JSON.stringify(sheet));
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===5 && !(await has('#pmSheet')), JSON.stringify(sheet));
     ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
-    ok('…with Recipe (chosen) and Just a food at the top', sheet && sheet.kinds.join('|')==='Recipe*|Just a food', JSON.stringify(sheet && sheet.kinds));
+    ok('…with no Recipe | Just a food switch (v3.64)', sheet && sheet.kinds.length===0, JSON.stringify(sheet && sheet.kinds));
     /* SUPERSEDED by v3.62: O asked for the "Plan again in one tap" chips to go; Your recipes (folded) sits right under Recipe |
        Just a food instead. Still protected: a saved recipe is planned on the day, as dinner, and can be taken off again. */
     ok('the add sheet has no "Plan again" chips (v3.62)', sheet && JSON.stringify(sheet.quick)==='[]', JSON.stringify(sheet && sheet.quick));
-    await tap('#pmFood');
-    ok('Just a food switches to the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
-    await tap('#pmRecipe');
-    ok('…and Recipe switches back', (await page.locator('#paSheet [data-pimp]').count())===4 && !(await has('#paName')), '');
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prFood');
+    ok('Just a food opens the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prNew');
+    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
     await tap('#paRecToggle'); await tap('[data-precipe="r2"]'); await tap('#paGo');
     w = await week();
     ok('picking Pasta bake from Your recipes and adding it plans it on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));

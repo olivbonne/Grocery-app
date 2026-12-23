@@ -104,7 +104,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     const b=document.querySelector(s); if(b) b.click(); }); });
   const openRecipe = async(i)=>{ await dismissAll(); await page.waitForTimeout(450);
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    await page.waitForTimeout(600); await tap('#pmRecipe'); };
+    await page.waitForTimeout(600); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
     { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
@@ -128,7 +128,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await mk();
     await openRecipe(1);
     let s = await sheet();
-    ok('the recipe sheet offers four ways to start', s.imports.length===4, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
+    ok('the recipe sheet offers four ways to start', s.imports.length===5, JSON.stringify(s.imports));
     ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
     await tap('[data-pimp="search"]');
     ok('Search opens a field to type a dish into',
@@ -220,7 +221,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    await page.locator('#pmRecipe').click(); await page.waitForTimeout(600);
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await page.locator('#paManage').click(); await page.waitForTimeout(500);
     await page.locator('[data-precipe]', { hasText:'Old Stew' }).first().click(); await page.waitForTimeout(800);
     s = await sheet();
