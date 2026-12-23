@@ -103,6 +103,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('Swap never takes the week under 2 vegetarian, and is free above it', lost===0 && freed>0, lost+' / '+freed); }
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8'), src = fs.readFileSync(path.join(ROOT,'js','fill.js'),'utf8');
   const keys = [...new Set([...src.matchAll(/(?:A\.tf?\(|\? A\.tf?\()\s*"([^"]+)"/g)].map(m=>m[1]))], noFr = keys.filter(k=>!fr.includes('"'+k+'":'));
+  ok('the rules are a preference: in both exclusion lists, so a look never wipes them', (fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8').match(/\|ml_fillrules\$[|)]/g)||[]).length===2, '');
   ok('every word on the sheet has its French', keys.length>45 && noFr.length===0, noFr.join(' | '));
 
   /* ── the browser ─────────────────────────────────────────────────────── */
