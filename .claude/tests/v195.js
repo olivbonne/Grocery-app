@@ -73,61 +73,28 @@ const NO_CAPTION = { status:502, body:{ error:'That TikTok description has no in
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
-  const search = async(q)=>{ await tap('[data-pimp="search"]'); await page.fill('#paImpVal', q); await tap('#paImpGo'); };
-  const links = ()=>page.evaluate(()=>[...document.querySelectorAll('.presopen')].map(a=>({
-    href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel'),
-    label:a.getAttribute('aria-label')||'' })));
+  const RF = require('./_recipe-form.js'), search = q=>RF.webSearch(page, q);   // v3.68: its own screen
 
   try{
     /* ── A. a suggestion still gets you somewhere ───────────────────────── */
     await mk(SUGGESTED);
     await openRecipe();
     await search('mushroom pizza');
-    let n = await page.evaluate(()=>({ res:document.querySelectorAll('[data-pres]').length,
-                                       opens:document.querySelectorAll('.presopen').length }));
-    /* SUPERSEDED by v1.98: one way out per suggestion became TWO — a globe to the web and a note to
-       TikTok — because linking to a search never needed the key that listing results does. The
-       guarantee this check protects is unchanged: every suggestion offers a way out. It is the
-       count per row that moved, so count per row rather than assuming one. */
-    ok('every suggestion now offers a way out, where none did before',
-       n.res===2 && n.opens===n.res*2, JSON.stringify(n));
+    /* SUPERSEDED by v3.68 (O's photo wall): the ways out are two buttons under the results, for the words searched, in place of two on every row. Still protected:
+       with no key there is a way out, it goes looking for the dish and says so, and ideas are called ideas. */
+    ok('ideas arrive', (await RF.webCards(page)).length===2, JSON.stringify(await RF.webCards(page)));
+    const ls = await RF.webOut(page);
+    ok('…with a web SEARCH for the dish, not an invented page', ls[0] && /^https:\/\/www\.google\.com\/search\?q=/.test(ls[0].href) && /mushroom pizza recipe/i.test(decodeURIComponent(ls[0].href)), JSON.stringify(ls[0]));
+    ok('…that says where it goes', ls[0] && /google/i.test(ls[0].txt) && ls[1] && /tiktok/i.test(ls[1].txt), JSON.stringify(ls));
+    ok('…opening it without handing the page a reference back', ls.every(l=>l && l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(ls));
+    ok('…and the line above them explains why they are suggestions', /idea/i.test(await RF.webNote(page)||''), await RF.webNote(page));
 
-    let ls = await links();
-    /* A suggestion has no page. Sending ↗ to a made-up url would be worse than offering nothing —
-       it has to go looking, and say that it is going looking. */
-    ok('…and it goes to a web SEARCH for the dish, not an invented page',
-       ls[0] && /^https:\/\/duckduckgo\.com\/\?q=/.test(ls[0].href)
-             && /mushroom/i.test(decodeURIComponent(ls[0].href)), JSON.stringify(ls[0]));
-    ok('…searching for it as a recipe, not just the bare words',
-       ls[0] && /recipe/i.test(decodeURIComponent(ls[0].href)), JSON.stringify(ls[0] && ls[0].href));
-    ok('…and says that is what it will do', ls[0] && /search the web/i.test(ls[0].label), JSON.stringify(ls[0] && ls[0].label));
-    ok('…opening it without handing the page a reference back',
-       ls.every(l=>l.target==='_blank' && /noopener/.test(l.rel||'') && /noreferrer/.test(l.rel||'')), JSON.stringify(ls));
-
-    const hint = await page.evaluate(()=>{ const p=document.querySelector('.pimpnote'); return p?p.textContent.trim():null; });
-    /* SUPERSEDED by v1.98: the wording moved — "no web search is set up" became "no search key is
-       set", and the single ↗ became 🌐 / 🎵. What the check is for has not moved: the line must say
-       these are IDEAS rather than results, and must point at the way out. Assert the meaning, not
-       the sentence, so a future rewording does not read as a regression. */
-    /* SUPERSEDED by v2.00: the line was shortened to one clause and no longer names the buttons
-       mid-sentence — the 🌐 / 🎵 glyphs are gone from it, and from the buttons themselves, which are
-       drawn marks now. The honesty this check exists for is unchanged and still asserted: the line
-       must say these are IDEAS rather than results. The way out is asserted above, on the hrefs. */
-    ok('…and the line above them explains why they are suggestions',
-       hint && /idea|suggestion/i.test(hint), JSON.stringify(hint));
-
-    /* ── B. a real web result still opens ITS page ──────────────────────── */
-    /* The two cases collapsing into one would be a silent regression: a real page turned into a
-       search is worse than either, because the page was right there. */
+    /* ── B. a real web result is read from ITS page ─────────────────────── */
     await mk(FOUND);
     await openRecipe();
     await search('mushroom pizza');
-    ls = await links();
-    ok('a real web result still opens its own page, not a search',
-       ls[0] && ls[0].href==='https://recipes.example.com/mushroom', JSON.stringify(ls[0]));
-    ok('…and promises that instead', ls[0] && /^open /i.test(ls[0].label), JSON.stringify(ls[0] && ls[0].label));
-    ok('…while tapping the result itself still reads it into the form',
-       await page.evaluate(()=>!!document.querySelector('.preswrap [data-pres]')), '');
+    const w1 = await RF.webCards(page);
+    ok('a real web result names its site and is not called an idea', w1[0] && w1[0].s==='recipes.example.com' && !/idea/i.test(await RF.webNote(page)||''), JSON.stringify(w1));
 
     /* ── C. TikTok ──────────────────────────────────────────────────────── */
     await mk(SUGGESTED, NO_CAPTION);

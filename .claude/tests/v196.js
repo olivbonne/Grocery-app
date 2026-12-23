@@ -87,24 +87,19 @@ const SUGGESTED = { source:"model", provider:"", results:[
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const calls = ()=>page.evaluate(()=>window.__api||[]);
   const openSearch = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]'); };
-  const find = async(q)=>{ await page.fill('#paImpVal', q); await tap('#paImpGo'); };
-  const titles = ()=>page.evaluate(()=>[...document.querySelectorAll('.pres-t')].map(t=>t.textContent.trim()));
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]'); };   // v3.68: opens the search screen
+  const RF = require('./_recipe-form.js'), find = q=>RF.webSearch(page, q);
+  const titles = ()=>page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwt b')].map(t=>t.textContent.trim()));
 
   try{
     /* ── A. the toggle, and what it actually sends ──────────────────────── */
     await mk(scope => scope==='tiktok' ? TIKTOK_HITS : WEB_HITS);
     await openSearch();
-    const toggle = await page.evaluate(()=>[...document.querySelectorAll('[data-sscope]')]
-      .map(b=>({ v:b.dataset.sscope, on:b.classList.contains('on') })));
-    /* SUPERSEDED by v2.05: the household asked for the Web / TikTok switch to go — every result already
-       carries a web button and a TikTok button, so the switch was a choice that changed nothing they
-       needed. What these two still protect: one search, and nothing on screen promising a scope the app
-       will not honour. */
-    ok('there is no Web / TikTok switch any more (v2.05)', toggle.length===0, JSON.stringify(toggle));
+    /* SUPERSEDED by v3.68 (O's photo wall): the approved design has All sites | TikTok | Saved. Still protected: it starts on the whole web, and the box asks what to cook. */
+    const toggle = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>b.dataset.webscope+(b.classList.contains('on')?'*':'')));
+    ok('the search has All sites, TikTok and Saved, starting on All sites', toggle.join()==='web*,tiktok,saved', JSON.stringify(toggle));
     ok('…and the box asks what to cook, not where to look',
-       /what do you want to cook/i.test(await page.getAttribute('#paImpVal','placeholder')||''),
-       String(await page.getAttribute('#paImpVal','placeholder')));
+       /what do you want to cook/i.test(await page.getAttribute('#webQ','placeholder')||''), String(await page.getAttribute('#webQ','placeholder')));
 
     await find('beef goulash');
     let c = await calls();
@@ -116,17 +111,18 @@ const SUGGESTED = { source:"model", provider:"", results:[
        still has a video to hand to the caption reader. */
     await mk(scope => TIKTOK_HITS);
     await openSearch();
+    await tap('[data-webscope="tiktok"]');   // v3.68: the switch is back, on its own screen
     await find('beef goulash');
     ok('a TikTok video the search returns arrives as a result', (await titles()).join()==='60-second goulash',
        JSON.stringify(await titles()));
     c = await calls();
-    ok('…though the app only ever asks for the web scope now',
-       c.length===1 && c[0].body.scope==='web', JSON.stringify(c.map(x=>x.body)));
+    ok('…and the search asked for TikTok alone',
+       c.length===1 && c[0].body.scope==='tiktok', JSON.stringify(c.map(x=>x.body)));
     ok('…and it is a video, not a page', (await titles()).join()==='60-second goulash',
        JSON.stringify(await titles()));
 
     /* ── B. the search composes with the caption reader from v1.95 ─────── */
-    await tap('[data-pres="0"]');
+    await tap('[data-webin="0"]');
     c = await calls();
     const read = c.filter(x=>/\/api\/recipe$/.test(x.url));
     ok('tapping a TikTok result sends that video to the reader, by url',
@@ -145,30 +141,15 @@ const SUGGESTED = { source:"model", provider:"", results:[
     await find('beef goulash');
     ok('a TikTok search with no key offers dish ideas rather than a dead end',
        (await titles()).join()==='Classic beef goulash', JSON.stringify(await titles()));
-    const msg = await page.evaluate(()=>{ const e=document.querySelector('.pimpnote');
+    const msg = await page.evaluate(()=>{ const e=document.querySelector('#webBody .pimpnote');
       return e ? e.textContent.trim() : null; });
     ok('…and says plainly that they are ideas, not search results',
        msg && /idea/i.test(msg), JSON.stringify(msg));
-    let hrefs = await page.evaluate(()=>[...document.querySelectorAll('.presopen')].map(a=>a.getAttribute('href')));
-    ok('…each carrying a tap through to TikTok\'s own search, no key needed',
-       hrefs.length===2 && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(hrefs[1]||'')
+    /* SUPERSEDED by v3.68 (O's photo wall): the ways out are two buttons under the results, for the words searched. */
+    let hrefs = (await RF.webOut(page)).map(l=>l && l.href);
+    ok('…with a tap through to Google and to TikTok\'s own search, no key needed',
+       /^https:\/\/www\.google\.com\/search\?q=/.test(hrefs[0]||'') && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(hrefs[1]||'')
        && /goulash/i.test(decodeURIComponent(hrefs[1]||'')), JSON.stringify(hrefs));
-
-    /* ── D. both doors, on both scopes ──────────────────────────────────── */
-    await find('beef goulash');   // v2.05: the same search again; there is no scope to switch back to
-    hrefs = await page.evaluate(()=>[...document.querySelectorAll('.presopen')].map(a=>a.getAttribute('href')));
-    ok('with no key, a Web suggestion still offers a web search and a TikTok search',
-       hrefs.length===2 && /duckduckgo/.test(hrefs[0]||'')
-       && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(hrefs[1]||''), JSON.stringify(hrefs));
-
-    await mk(scope => TIKTOK_HITS);   // v2.05: a TikTok video returned by the one (web-scope) search
-    await openSearch();
-    await find('beef goulash');
-    hrefs = await page.evaluate(()=>[...document.querySelectorAll('.presopen')].map(a=>a.getAttribute('href')));
-    ok('a real TikTok result points its 🎵 at the video itself',
-       hrefs.length===2 && hrefs[1]==='https://www.tiktok.com/@cook/video/123', JSON.stringify(hrefs));
-    ok('…and its 🌐 searches the web rather than claiming the tiktok url is a page',
-       /^https:\/\/duckduckgo\.com\/\?q=/.test(hrefs[0]||''), JSON.stringify(hrefs));
 
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

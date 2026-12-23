@@ -82,30 +82,30 @@ const seed = `(() => {
     const a1 = await page.evaluate(()=>{ const v=document.querySelector('.prview'); if(!v) return null;
       const y=sel=>{ const e=v.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; };
       const first=v.querySelector('button, input');
-      return { first:first && first.id, label:((v.querySelector('#prNew')||{}).textContent||'').trim(), add:y('#prNew'), search:y('#prSearch'), row:y('.prrow'),
+      return { first:first && first.id, label:((v.querySelector('#prNew')||{}).textContent||'').trim(), add:y('#prNew'), search:y('#prSearch'), row:y('#prList .rwc'),
         food:!!v.querySelector('#prFood'), forLine:!!v.querySelector('.prfor') }; });
-    ok('in Recipes, "+ Add recipe" comes first, above the search and the saved recipes', a1 && a1.first==='prNew' && a1.label==='+ Add recipe' && a1.add < a1.search && a1.search < a1.row, JSON.stringify(a1));
+    ok('in Recipes, Add recipe is at the top beside the search, above the saved recipes', a1 && a1.first==='prSearch' && a1.label==='Add recipe' && Math.abs(a1.add - a1.search) < 12 && a1.search < a1.row /* SUPERSEDED by v3.68: Add recipe is at the top beside the search, on one row */, JSON.stringify(a1));
     ok('…and browsing on its own shows no day line and no Just a food', a1 && !a1.food && !a1.forLine, JSON.stringify(a1));
 
     /* ── G. a recipe with a link and no picture gets one ───────────────── */
     await page.waitForTimeout(1200);
     const g1 = calls.filter(c=>c.picOnly);
-    ok('the app asks for the picture of the recipe saved with a link and none, and only that one', g1.length===1 && g1[0].url==='https://bread.example.com/loaf', JSON.stringify(g1));
+    ok('the app asks for the picture of the recipe saved with a link and none, and the larger one of the recipe that has only its small one', g1.length===2 && g1.some(c=>c.url==='https://bread.example.com/loaf') && g1.some(c=>c.url==='https://www.tiktok.com/@cook/video/123') /* SUPERSEDED by v3.68: a card needs a larger picture than the 120-point one, so a recipe with only that asks once too */, JSON.stringify(g1));
     const r2 = (await plan()).recipes;
     const loaf = r2.find(r=>r.id==='r2');
     ok('…saves the thumbnail on the recipe, in place (the list keeps its order)', loaf && /^data:image\/jpeg;base64,/.test(loaf.pic||'') && r2.map(r=>r.id).join()==='r1,r2,r3', JSON.stringify(r2.map(r=>[r.id, String(r.pic||'').slice(0,23)])));
-    ok('…and shows it in Recipes', await has('.prrow .prpic img[src^="data:image/jpeg;base64,"] ') && await page.evaluate(()=>[...document.querySelectorAll('.prrow')].some(r=>/Sourdough loaf/.test(r.textContent) && r.querySelector('.prpic img'))), '');
+    ok('…and shows it in Recipes', await page.evaluate(()=>[...document.querySelectorAll('#prList .rwc')].some(r=>/Sourdough loaf/.test(r.textContent) && r.querySelector('img[src^="data:image/jpeg;base64,"]'))), '');
     await tap('#pvWeek'); await tap('#pvRecipes', 1200);
-    ok('…asking once per visit, not on every redraw', calls.filter(c=>c.picOnly).length===1, JSON.stringify(calls.filter(c=>c.picOnly)));
+    ok('…asking once per visit, not on every redraw', calls.filter(c=>c.picOnly).length===2, JSON.stringify(calls.filter(c=>c.picOnly)));
     await tap('#pvWeek');
 
     /* ── B. a day's + picks from Recipes ───────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-25"]', 900);
     const b1 = await view();
-    const b2 = await page.evaluate(()=>({ add:[...document.querySelectorAll('.prrow .prplan')].map(b=>b.textContent.trim()), food:!!document.querySelector('#prFood'), first:(document.querySelector('.prview button')||{}).id }));
+    const b2 = await page.evaluate(()=>({ add:[...document.querySelectorAll('#prList .rwpin.add')].map(b=>/^Add .+ to Friday$/.test(b.getAttribute('aria-label')) ? 'Add' : b.getAttribute('aria-label')), food:!!document.querySelector('#prFood'), first:(document.querySelector('.prview button')||{}).id }));
     ok('a day\'s + opens Recipes, picking for that day', b1.recipes && !b1.week && b1.forD==='Adding to Friday', JSON.stringify(b1));
     ok('…with Add recipe and Just a food at the top, and Add on every recipe', b2.food && b2.add.length===3 && b2.add.every(x=>x==='Add'), JSON.stringify(b2));
-    await page.locator('.prrow .prname', { hasText:'Curry' }).first().click(); await page.waitForTimeout(800);
+    await page.locator('#prList .rwopen', { hasText:'Curry' }).first().click(); await page.waitForTimeout(800);
     const p1 = await plan();
     ok('a tap on a recipe plans it on that day, not today', (p1.days['2026-12-25']||[]).some(e=>e.rid==='r1') && (p1.days['2026-12-24']||[]).filter(e=>e.rid==='r1').length===1, JSON.stringify(p1.days));
     const b3 = await view();

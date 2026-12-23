@@ -88,9 +88,7 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
        namesBoth(m, 'GEMINI_API_KEY', 'GROQ_API_KEY'), JSON.stringify(m));
 
     await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', 'beef goulash');
-    await tap('#paImpGo');
+    await require('./_recipe-form.js').webSearch(page, 'beef goulash');   // v3.68: its own screen
     m = await impErr();
     ok('…and so does the recipe search', namesBoth(m, 'GEMINI_API_KEY', 'GROQ_API_KEY'), JSON.stringify(m));
 
@@ -114,9 +112,7 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
     ok('…and still does not blame the input', m && !/pasting the recipe text/i.test(m), JSON.stringify(m));
 
     await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', 'beef goulash');
-    await tap('#paImpGo');
+    await require('./_recipe-form.js').webSearch(page, 'beef goulash');   // v3.68: its own screen
     m = await impErr();
     ok('…on the recipe search too', namesBoth(m, 'GEMINI_MODEL', 'GROQ_MODEL'), JSON.stringify(m));
 

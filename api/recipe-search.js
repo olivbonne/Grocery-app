@@ -3,8 +3,10 @@
 // Finds candidate recipes for a dish typed in the app, so a recipe can be started
 // without leaving to a browser, copying a link and coming back.
 //
-// Contract:  POST /api/recipe-search  { q, scope?: "web" | "tiktok" }
-//            ->  { source: "web" | "model", provider, results: [ { title, url, site, note } ] }
+// Contract:  POST /api/recipe-search  { q, scope?: "web" | "tiktok", pics?: true }
+//            ->  { source: "web" | "model", provider, results: [ { title, url, site, note, pic? } ] }
+//            pics (v3.68): with Serper, each result also carries its photo as a small data: URL, because
+//            the app's own page may not load pictures from other sites.
 //            errors are { error, code }.
 //
 // TWO SOURCES, and the app is told which it got:
@@ -197,6 +199,58 @@ function fail(res, status, code, error) {
 const TAVILY_URL = 'https://api.tavily.com/search';
 const SERPER_URL = 'https://google.serper.dev/search';
 
+/* v3.68: the app shows web results as photo cards. Serper's image search answers with the photo AND the page it is on, so one
+   call (one credit) gives both. Pages that only keep pictures (stock photos, Pinterest) are left out: there is no recipe there
+   to read. The photo is Google's own small copy, fetched here and sent as a data: URL. */
+const SERPER_IMAGES_URL = 'https://google.serper.dev/images';
+const NO_RECIPE_HOST = /(^|\.)(pinterest|shutterstock|istockphoto|alamy|dreamstime|gettyimages|depositphotos|123rf|freepik|adobe|vecteezy|unsplash|pexels|stocksy|wikipedia|wikimedia|facebook|instagram|threads|reddit|x|twitter|ebay|etsy|amazon)\.[a-z.]+$/i;
+const PIC_HOST = /^encrypted-tbn\d\.gstatic\.com$/;
+const PIC_MAX_BYTES = 40000, PIC_TIMEOUT_MS = 3500, MIN_WITH_PICS = 4;
+
+async function smallPic(raw) {
+  let u;
+  try { u = new URL(String(raw || '')); } catch (e) { return ''; }
+  if (u.protocol !== 'https:' || !PIC_HOST.test(u.hostname)) return '';
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
+  try {
+    const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'error' });
+    const type = String((r.headers && r.headers.get('content-type')) || '').split(';')[0].trim().toLowerCase();
+    if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return '';
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (!buf.length || buf.length > PIC_MAX_BYTES) return '';
+    return 'data:' + type + ';base64,' + buf.toString('base64');
+  } catch (e) { return ''; } finally { clearTimeout(timer); }
+}
+
+async function serperPics(query, key, scope) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  let raw = [];
+  try {
+    const r = await fetch(SERPER_IMAGES_URL, {
+      method: 'POST',
+      signal: ctl.signal,
+      headers: { 'x-api-key': key, 'content-type': 'application/json' },
+      body: JSON.stringify({ q: query, num: 20 }),
+    });
+    if (!r.ok) return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed' };
+    const data = await r.json();
+    raw = (data && Array.isArray(data.images)) ? data.images : [];
+  } catch (e) { return { code: 'search_failed' }; } finally { clearTimeout(timer); }
+  const seen = new Set(), keep = [];
+  for (const x of raw) {
+    let h = '';
+    try { const u = new URL(String((x && x.link) || '')); h = u.hostname.replace(/^www\./, ''); if (seen.has(u.origin + u.pathname)) continue; seen.add(u.origin + u.pathname); } catch (e) { continue; }
+    if (scope === 'tiktok' ? !/(^|\.)tiktok\.com$/i.test(h) : NO_RECIPE_HOST.test(h)) continue;
+    keep.push(x);
+  }
+  const got = shapeResults(keep, (x) => ({ title: x.title, url: x.link, note: '', thumb: x.thumbnailUrl }));
+  const pics = await Promise.all(got.results.map((x) => smallPic(x.thumb)));
+  got.results.forEach((x, i) => { delete x.thumb; if (pics[i]) x.pic = pics[i]; });
+  return got;
+}
+
 /* Every URL a backend hands back is fetched later by /api/recipe, so each mapping path goes through
    publicUrl() — not just Brave's. One shaper, so that guard cannot be forgotten in a new backend. */
 function shapeResults(raw, pick) {
@@ -207,12 +261,12 @@ function shapeResults(raw, pick) {
     if (!u) continue;
     let site = '';
     try { site = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
-    results.push({
+    results.push(Object.assign(got.thumb ? { thumb: got.thumb } : {}, {
       title: String(got.title || '').replace(/\s+/g, ' ').trim().slice(0, 90),
       url: u,
       site: site.slice(0, 40),
       note: String(got.note || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120),
-    });
+    }));
     if (results.length >= MAX_RESULTS) break;
   }
   return { results };
@@ -365,7 +419,15 @@ module.exports = async (req, res) => {
 
     const sp = searchProvider();
     if (sp) {
-      const got = await webSearch(q, scope, sp);
+      let got = null;
+      if (sp.name === 'serper' && body && body.pics === true) {
+        got = await serperPics(scopedQuery(q, scope, sp.name), sp.key, scope);
+        if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: add the plain results after them
+          const more = await webSearch(q, scope, sp), have = new Set(got.results.map((x) => x.url));
+          if (!more.code) got.results = got.results.concat(more.results.filter((x) => !have.has(x.url))).slice(0, MAX_RESULTS);
+        } else if (got.code === 'search_failed') got = null;
+      }
+      if (!got) got = await webSearch(q, scope, sp);
       if (!got.code) {
         if (!got.results.length) return fail(res, 404, 'no_results', 'Nothing found for that');
         res.status(200).json({ source: 'web', provider: sp.name, results: got.results });

@@ -1,12 +1,12 @@
 {
   "measured": {
-    "bytes": 1636610,
-    "ms": 809,
-    "on": "2026-12-22"
+    "bytes": 1737182,
+    "ms": 986,
+    "on": "2026-12-23"
   },
   "budget": {
-    "bytes": 1718441,
+    "bytes": 1824042,
     "ms": 3000
   },
-  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails)"
+  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v3.68: Fill my week (v3.67, fill.js, 23 KB) and the photo wall (a net 24 KB: recipes.js 34 KB, less what left app.js and plan.js) came close together and passed the old limit by 19 KB; the first tile still takes about 1 s here. The library and its photos load only when Recipes opens."
 }

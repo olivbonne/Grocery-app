@@ -78,12 +78,15 @@
         the server fetches that page (for TikTok, the video's public page, for its caption, and its subtitles when the caption
         has no amounts) and sends its text. For a link it also fetches the
         page's or the video's cover picture, which is shrunk on your phone to a small thumbnail and saved with the recipe; the
-        picture is not sent to the AI. A recipe saved with a link but no picture asks the server for that page's picture
+        picture is not sent to the AI. From v3.68 a larger copy is kept with the list too, for the recipe's own page. A recipe saved with a link but no picture asks the server for that page's picture
         alone when you open it (since v3.63); nothing goes to the AI for that. If a link can't be read, the site's name (never the full address) is written to the
         server's log, which Vercel keeps for about an hour. A photo of a shopping list or
         of products, taken from the add sheet, goes the same way.</li>
     <li><b>Recipe search</b> — what you search for goes to a web-search service (Tavily, Serper or Brave, whichever is set
-        up) and the results to Gemini or Groq.</li>
+        up); with none set up it goes to Gemini or Groq for ideas instead. From v3.68 the app's server also fetches Google's small
+        copy of each result's photo, so your phone doesn't contact Google for it. Adding a result reads its page, as above.
+        <b>Browse Google</b> and <b>Look on TikTok</b> are links: they open those sites, with the words you searched, under
+        their own terms.</li>
     <li><b>Scanning a membership card</b> — if the phone can read the card's barcode itself, the photo stays on the phone.
       Otherwise the photo goes to Gemini or Groq to read the card's name and number. The app's server never keeps or logs the
       photo or the number; the card itself is then kept on this phone only.</li>

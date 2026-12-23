@@ -133,61 +133,45 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v3.66 (O's ask): social media is a tile in the same list, so five. */
     ok('the recipe sheet offers its ways to start', s.imports.length===5, JSON.stringify(s.imports));
     ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
-    await tap('[data-pimp="search"]');
-    ok('Search opens a field to type a dish into',
-       (await page.locator('#paImpVal').count())===1 && (await page.locator('#paImpGo').count())===1);
-
+    /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen in Recipes with a card for each result; the photo opens the same check-and-add
+       sheet, and + adds in one tap (v368.js). Still protected: what is sent, that web pages and AI ideas are told apart, and the words. */
     searchSent=null; searchReply={ status:200, body:WEB };
-    await page.locator('#paImpVal').fill('beef goulash');
-    await tap('#paImpGo');
-    await page.waitForTimeout(500);
+    await RF.webSearch(page, 'beef goulash');
     ok('Find sends the dish to the search', searchSent && searchSent.q==='beef goulash', JSON.stringify(searchSent));
-    s = await sheet();
-    ok('…and the results come back to choose from', s.res.length===2, JSON.stringify(s.res.map(r=>r.t)));
-    ok('…each naming the site it came from', s.res[0].s==='recipes.example.com', JSON.stringify(s.res[0]));
-    ok('…and the app says these came from the web', /from the web/i.test(s.note||''), s.note);
+    let rs = await RF.webCards(page);
+    ok('…and the results come back to choose from', rs.length===2, JSON.stringify(rs.map(r=>r.t)));
+    ok('…each naming the site it came from', rs[0].s==='recipes.example.com', JSON.stringify(rs[0]));
+    ok('…and nothing calls them ideas', !/idea/i.test(await RF.webNote(page)||''), await RF.webNote(page));
 
     importSent=null; importReply={ status:200, body:IMPORTED };
-    await tap('[data-pres]');
+    await tap('[data-webin="0"]');
     await page.waitForTimeout(500);
-    ok('picking a web result asks for THAT PAGE to be read',
+    ok('the photo of a web result asks for THAT PAGE to be read',
        importSent && importSent.url==='https://recipes.example.com/goulash' && !importSent.dish,
        JSON.stringify(importSent));
     s = await sheet();
     ok('…and it fills the form', s.name==='Beef Goulash' && s.ing.length===3, JSON.stringify({n:s.name, i:s.ing}));
-    ok('…with the search cleared away, having done its job', s.res.length===0, JSON.stringify(s.res));
 
     /* a suggestion is not a search result, and must not be treated as one */
-    await openRecipe(2);
-    await tap('[data-pimp="search"]');
-    searchReply={ status:200, body:IDEAS }; importSent=null;
-    await page.locator('#paImpVal').fill('goulash');
-    await tap('#paImpGo');
-    await page.waitForTimeout(500);
-    s = await sheet();
-    /* SUPERSEDED by v1.98: the sentence now says "dish ideas" rather than "suggestions". The point
-       of the check is that the app does not pass model-written names off as web results, which is
-       exactly as true of "ideas" — so it matches either word and still refuses "from the web". */
-    ok('with no web search set up, the app says the results are suggestions',
-       /suggestion|idea/i.test(s.note||'') && !/from the web/i.test(s.note||''), s.note);
-    ok('…and they carry no site, because there is no page', s.res.every(r=>!r.s), JSON.stringify(s.res));
-    await tap('[data-pres]');
+    await dismissAll(); searchReply={ status:200, body:IDEAS }; importSent=null;
+    await RF.webSearch(page, 'goulash');
+    rs = await RF.webCards(page);
+    ok('with no web search set up, the app says the results are ideas, not web pages', /idea/i.test(await RF.webNote(page)||'') && /not web pages/i.test(await RF.webNote(page)||''), await RF.webNote(page));
+    ok('…and they name no site, because there is no page', rs.length===2 && rs.every(r=>!/\.\w{2,}$/.test(r.s)), JSON.stringify(rs));
+    await tap('[data-webin="0"]');
     await page.waitForTimeout(500);
     ok('picking one asks for that DISH to be written out, not for a page',
        importSent && importSent.dish==='Classic beef goulash' && !importSent.url, JSON.stringify(importSent));
     ok('…and it fills the same form', (await sheet()).ing.length===3, JSON.stringify((await sheet()).ing));
 
-    await openRecipe(3);
-    await tap('[data-pimp="search"]');
-    searchReply={ status:502, body:{ error:'x', code:'search_key' } };
-    await page.locator('#paImpVal').fill('goulash');
-    await tap('#paImpGo');
-    await page.waitForTimeout(500);
-    ok('a refused search key names the key to set', /SEARCH_API_KEY/.test((await sheet()).note||''), (await sheet()).note);
+    await dismissAll(); searchReply={ status:502, body:{ error:'x', code:'search_key' } };
+    await RF.webSearch(page, 'goulash');
+    ok('a refused search key names the key to set', /SEARCH_API_KEY/.test(await RF.webNote(page)||''), await RF.webNote(page));
     searchReply={ status:404, body:{ error:'x', code:'no_results' } };
-    await tap('#paImpGo');
+    await tap('#webGo');
     await page.waitForTimeout(500);
-    ok('…and nothing found says so plainly', /nothing found/i.test((await sheet()).note||''), (await sheet()).note);
+    ok('…and nothing found says so plainly', /nothing found/i.test(await RF.webNote(page)||''), await RF.webNote(page));
+    await tap('#webBack');
 
     /* ── B. deleting a saved recipe ─────────────────────────────────────── */
     /* SUPERSEDED by v3.66: the add sheet lists no recipes, so deleting one sits at the end of its own Edit recipe sheet.

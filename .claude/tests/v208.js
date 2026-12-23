@@ -110,7 +110,7 @@ const SEED = `(() => {
     /* SUPERSEDED by v3.66 (O's ask): from the Recipes view, where a tap on a recipe opens it for editing */
     await RF.editRecipe(page, 'Onion soup');
     ok('…and a tap opens that recipe in the editor', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Onion soup', '');
-    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
+    await RF.closeSheets(page);   // v3.68: and the recipe's page under the editor
 
     /* ── D. line weight ────────────────────────────────────────────────── */
     await tap('#cartNavP, #cartNav');

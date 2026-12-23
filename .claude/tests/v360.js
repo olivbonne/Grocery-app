@@ -116,7 +116,7 @@ const seed = `(() => {
     ok('the header ⋯ › Saved plans opens the week sheet, with Your recipes', rb==='Your recipes · 2', String(rb));
     await tap('#pwRecipes');
     const rv = await page.evaluate(()=>({ sel:(document.querySelector('#pvRecipes')||{getAttribute:()=>null}).getAttribute('aria-selected'), sheet:!!document.querySelector('.sheet-bg'),
-      rows:[...document.querySelectorAll('#prList .prname b')].map(b=>b.textContent.trim()).sort() }));
+      rows:[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()).sort() }));
     ok('…which opens the Recipes view, not a sheet', rv.sel==='true' && !rv.sheet && JSON.stringify(rv.rows)==='["Curry","Lemon tart"]', JSON.stringify(rv));
     await tap('#pvWeek');
 

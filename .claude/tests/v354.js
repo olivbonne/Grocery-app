@@ -19,6 +19,7 @@
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: read the one surface being tested, never the page's text.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+const RF = require('./_recipe-form.js');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -194,12 +195,12 @@ const seed = `(() => {
     /* SUPERSEDED by v3.60: Your recipes opens the Recipes view beside Week (the household's Plan redesign), not a sheet. Still
        protected: both recipes are listed, nothing there adds to a day by itself, and a tap opens the recipe's editor. */
     const rs = await page.evaluate(()=>({ view:!!document.querySelector('#prList'), sheet:!!document.querySelector('#paSheet'),
-      rows:[...document.querySelectorAll('#prList .prname b')].map(b=>b.textContent.trim()).sort() }));
+      rows:[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()).sort() }));
     ok('…the Recipes view listing both', rs.view && !rs.sheet && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]', JSON.stringify(rs));
-    ok('…and nothing for adding to a day until Plan it is tapped', (await page.locator('[data-prplan]').count())===0, '');
-    await page.locator('#prList [data-predit]', { hasText:'Pasta bake' }).first().click(); await page.waitForTimeout(700);
+    ok('…and nothing for adding to a day until the calendar button is tapped', (await page.locator('[data-prplan]').count())===0, '');
+    await RF.editRecipe(page, 'Pasta bake');   // v3.68: a tap opens the recipe's page, whose Edit opens the editor
     const ed = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), name:(document.querySelector('#paName')||{}).value }));
-    ok('a tap opens the recipe\'s editor', /^Edit recipe/.test(ed.head) && ed.name==='Pasta bake', JSON.stringify(ed));
+    ok('Edit on the recipe\'s page opens its editor', /^Edit recipe/.test(ed.head) && ed.name==='Pasta bake', JSON.stringify(ed));
     if(out) await page.screenshot({ path: out });
     await dismiss();
   }catch(e){ ok('the suite ran to the end', false, e.message); }

@@ -193,47 +193,23 @@ const SUGGESTED = { source:"model", results:[
     /* ── F. opening a search result's page (item 1) ─────────────────────── */
     await mk();
     await openRecipe();
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', 'beef goulash');
-    await tap('#paImpGo');
-    const link = await page.evaluate(()=>{
-      const a=document.querySelector('.presopen');
-      return a ? { href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel') } : null; });
-    ok('a web result offers a way to open the page itself',
-       link && link.href==='https://recipes.example.com/goulash', JSON.stringify(link));
-    /* rel=noopener is not decoration: without it the opened page can reach back through window.opener. */
-    ok('…in a new context, and without handing it a reference back',
-       link && link.target==='_blank' && /noopener/.test(link.rel||'') && /noreferrer/.test(link.rel||''),
-       JSON.stringify(link));
-    ok('…while the result itself still reads the recipe into the form',
-       await page.evaluate(()=>!!document.querySelector('.preswrap [data-pres]')), '');
+    /* SUPERSEDED by v3.68 (O's photo wall): a result is a photo card on the search screen, so the way to the page itself is Link on the recipe once it is
+       added; Google and TikTok's own search are under the results. Still protected: those open away from the app without handing it
+       a reference, a web result reads THAT page, and an idea is never given a made-up page. */
+    const RF = require('./_recipe-form.js');
+    await RF.webSearch(page, 'beef goulash');
+    const link = await RF.webOut(page);
+    ok('the results have a way out to the web and to TikTok', link.every(Boolean) && /^https:\/\/www\.google\.com\/search\?q=/.test(link[0].href) && /goulash/.test(link[0].href), JSON.stringify(link));
+    ok('…in a new context, and without handing it a reference back', link.every(l=>l && l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(link));
+    await tap('[data-webadd="0"]'); await page.waitForTimeout(700);
+    /* picked for a day, so + put it there and went back to the week */ await RF.openRecipes(page); await page.locator('#prList .rwopen', { hasText:'Beef Goulash' }).first().click(); await page.waitForTimeout(500);
+    ok('a result that was added opens its own page from Link', await page.evaluate(()=>(document.querySelector('#lbSheet a.ppsrc')||{getAttribute:()=>null}).getAttribute('href'))==='https://recipes.example.com/goulash', '');
 
-    /* A suggestion has no page behind it, so it must not offer one. */
     await mk(SUGGESTED);
     await openRecipe();
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', 'beef goulash');
-    await tap('#paImpGo');
-    /* SUPERSEDED by v1.95: this asserted that a suggestion gets NO ↗ at all. That rule was right in
-       the narrow sense and a dead end in practice — with no SEARCH_API_KEY set every result is a
-       suggestion, so the ↗ never appeared and a search could not reach a website at all. v1.95 gives
-       it one that SEARCHES for the dish. What this check was really protecting is unchanged and is
-       what it now asserts: a suggestion must never be handed a page url, because it has no page —
-       inventing one would be the actual lie. */
-    /* SUPERSEDED by v1.98: there are TWO .presopen anchors on every result now — a web one and a
-       TikTok one — because both are plain links and neither needs a search key. Asserting "exactly
-       one" was never the guarantee; the guarantee is that a suggestion is never handed a fabricated
-       PAGE url. That still holds and is what this asserts: both hrefs are searches for the dish,
-       neither claims to be a page on a real recipe site. */
-    const none = await page.evaluate(()=>({
-      results:document.querySelectorAll('[data-pres]').length,
-      opens:document.querySelectorAll('.presopen').length,
-      hrefs:[...document.querySelectorAll('.presopen')].map(a=>a.getAttribute('href')) }));
-    ok('a suggestion with no page behind it does not pretend to have one',
-       none.results===1 && none.opens===2
-       && /^https:\/\/duckduckgo\.com\/\?q=/.test(none.hrefs[0]||'')
-       && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(none.hrefs[1]||'')
-       && !none.hrefs.some(h=>/recipes\.example\.com/.test(h||'')), JSON.stringify(none));
+    await RF.webSearch(page, 'beef goulash');
+    const ideas = await RF.webCards(page);
+    ok('a suggestion with no page behind it does not pretend to have one', ideas.length===1 && !/recipes\.example\.com/.test(JSON.stringify(ideas)) && !/recipes\.example\.com/.test(JSON.stringify(await RF.webOut(page))), JSON.stringify(ideas));
 
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

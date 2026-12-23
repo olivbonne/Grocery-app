@@ -40,6 +40,8 @@ let tavily = { status: 200, body: { results: [
   { title: 'Tavily Goulash', url: 'https://recipes.example.com/tav', content: 'A stew, from Tavily' } ] } };
 let serper = { status: 200, body: { organic: [
   { title: 'Serper Goulash', link: 'https://recipes.example.com/ser', snippet: 'A stew, from Serper' } ] } };
+let serperImg = { status: 200, body: { images: [] } };
+let thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
 let groqErrBody = '{}';   /* v1.91: what a failing upstream SAYS decides which error the app shows */
 let groq = { status: 200, content: JSON.stringify({ results: [
   { title: 'Classic beef goulash', note: 'Paprika-heavy, slow cooked' },
@@ -58,6 +60,13 @@ globalThis.fetch = async (url, opts) => {
      visible rather than silently satisfied by another provider's stub. */
   if (String(url).indexOf('api.tavily.com') >= 0) {
     return new Response(JSON.stringify(tavily.body), { status: tavily.status, headers: { 'content-type': 'application/json' } });
+  }
+  /* v3.68: Serper's image search, and Google's own small copy of each photo. */
+  if (String(url).indexOf('google.serper.dev/images') >= 0) {
+    return new Response(JSON.stringify(serperImg.body), { status: serperImg.status, headers: { 'content-type': 'application/json' } });
+  }
+  if (/gstatic\.com|evil\.example/.test(String(url))) {
+    return new Response(thumb.bytes, { status: thumb.status, headers: { 'content-type': thumb.type } });
   }
   if (String(url).indexOf('google.serper.dev') >= 0) {
     return new Response(JSON.stringify(serper.body), { status: serper.status, headers: { 'content-type': 'application/json' } });
@@ -386,6 +395,51 @@ const reset = () => { calls = []; modelQueue = []; };
     r.code === 404 && r.body.code === 'no_video_search', JSON.stringify(r.body));
   ok('…without asking anything of anyone', calls.length === 0, JSON.stringify(calls.map(c => c.url.slice(0, 40))));
   process.env.GROQ_API_KEY = k2;
+
+  /* ── v3.68: results as photo cards. With Serper and pics:true one image search gives each page AND its photo. ── */
+  process.env.SERPER_API_KEY = 'test-serper-key';
+  const im = (title, link, n) => ({ title, link, thumbnailUrl: 'https://encrypted-tbn' + n + '.gstatic.com/images?q=tbn:' + n });
+  const five = [im('Goulash one', 'https://a.example.com/1', 0), im('Pinned goulash', 'https://www.pinterest.com.au/pin/1', 1), im('Stock goulash', 'https://www.shutterstock.com/x', 1),
+    im('Goulash two', 'https://b.example.com/2', 1), im('Goulash two again', 'https://b.example.com/2?utm=1', 2), im('Inside', 'http://192.168.0.10/r', 2),
+    { title: 'Goulash three', link: 'https://c.example.com/3', thumbnailUrl: 'https://evil.example/t.jpg' }, im('Goulash four', 'https://d.example.com/4', 3)];
+  reset(); serperImg = { status: 200, body: { images: five } };
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('pics: one image search answers, labelled as the web', r.code === 200 && r.body.source === 'web' && r.body.provider === 'serper'
+    && calls.filter(c => c.url.indexOf('serper.dev') >= 0).length === 1 && /\/images$/.test(calls[0].url), JSON.stringify(calls.map(c => c.url.slice(0, 44))));
+  ok('…asking for a recipe, with the key in a header only', /recipe/i.test(calls[0].opts.body) && calls[0].opts.headers['x-api-key'] === 'test-serper-key' && !/test-serper-key/.test(calls[0].url + calls[0].opts.body), calls[0].opts.body);
+  ok('…picture-only sites, repeats and addresses inside the network are left out', r.body.results.map(x => x.url).join() === 'https://a.example.com/1,https://b.example.com/2,https://c.example.com/3,https://d.example.com/4', JSON.stringify(r.body.results.map(x => x.url)));
+  ok('…each photo arrives as a small data: URL, and no thumbnail address is passed on', /^data:image\/jpeg;base64,/.test(r.body.results[0].pic) && r.body.results.every(x => !('thumb' in x)), JSON.stringify(r.body.results[0]));
+  ok('…a photo that is not on Google\'s own picture host is never fetched', !r.body.results[2].pic && !calls.some(c => /evil\.example/.test(c.url)), JSON.stringify(r.body.results[2]));
+
+  thumb = { status: 200, type: 'image/svg+xml', bytes: Buffer.from('<svg/>') }; reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…something that is not a photo is dropped, and the result stays', r.body.results.length === 4 && r.body.results.every(x => !x.pic), JSON.stringify(r.body.results.map(x => !!x.pic)));
+  thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.alloc(50000, 1) }; reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…so is one that is too big', r.body.results.every(x => !x.pic), '');
+  thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
+
+  reset(); serperImg = { status: 200, body: { images: five.slice(0, 1) } };
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…with too few photos, the plain results follow them', r.body.results.map(x => x.url).join() === 'https://a.example.com/1,https://recipes.example.com/ser', JSON.stringify(r.body.results.map(x => x.url)));
+
+  reset(); serperImg = { status: 200, body: { images: [im('A video', 'https://www.tiktok.com/@cook/video/1', 0), im('A page', 'https://a.example.com/1', 1), im('Look-alike', 'https://tiktok.com.evil.example/1', 1)] } };
+  r = await call({ q: 'beef goulash', scope: 'tiktok', pics: true });
+  ok('…TikTok keeps only TikTok\'s own pages from the photo search', r.body.results.filter(x => x.pic).map(x => x.url).join() === 'https://www.tiktok.com/@cook/video/1', JSON.stringify(r.body.results.map(x => x.url)));
+
+  reset(); serperImg = { status: 500, body: {} };
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…a photo search that fails gives the plain search instead', r.code === 200 && r.body.source === 'web' && r.body.results[0].url === 'https://recipes.example.com/ser', JSON.stringify(r.body.results));
+  reset(); serperImg = { status: 403, body: {} };
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…and a refused key is still named', r.code === 502 && r.body.code === 'search_key', JSON.stringify(r.body));
+  reset(); serperImg = { status: 200, body: { images: five } };
+  r = await call({ q: 'beef goulash' });
+  ok('without pics nothing changes: the plain search, no photos', /\/search$/.test(calls[0].url) && calls.length === 1 && !r.body.results.some(x => x.pic), JSON.stringify(calls.map(c => c.url)));
+  delete process.env.SERPER_API_KEY;
+  reset();
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('with no search key pics changes nothing: ideas, labelled as ideas', r.code === 200 && r.body.source === 'model' && r.body.results.every(x => !x.url && !x.pic), JSON.stringify(r.body.source));
 
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });
   console.log(`\n${pass}/${results.length} passed`);

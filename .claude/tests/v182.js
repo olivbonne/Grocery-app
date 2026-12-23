@@ -182,7 +182,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.waitForTimeout(700);
     const menu = await page.evaluate(()=>{
       const s=document.querySelector('.prview'); if(!s) return null;
-      return { open:true, actions:[...s.querySelectorAll('.prtop button')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
+      return { open:true, actions:[...s.querySelectorAll('.rwfindrow .rwadd')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
                head:(s.querySelector('.prfor span')||{}).textContent };
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
@@ -207,9 +207,9 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.locator('.planday').nth(6).locator('[data-pd]').click(); await page.waitForTimeout(500); 
     /* SUPERSEDED by v3.66 (O's ask): the add sheet has no Your recipes fold; a day's + lists the saved recipes itself (v3.63), and a
        tap plans one at once. Still protected: a saved recipe is offered on another day and lands there without retyping. */
-    const saved = await page.evaluate(()=>[...document.querySelectorAll('#prList .prname b')].map(b=>b.textContent.trim()));
+    const saved = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
     ok('…and it is offered again on another day, without retyping', saved.includes('Bolognese'), JSON.stringify(saved));
-    await page.locator('#prList .prname', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700); await openPast();
+    await page.locator('#prList .rwopen', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700); await openPast();
     w4 = await week();
     ok('…and then it is on the second day too',
        (w4.days[6].chips||[]).some(c=>/Bolognese/.test(c)) && (w4.days[4].chips||[]).some(c=>/Bolognese/.test(c)),

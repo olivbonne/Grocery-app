@@ -74,7 +74,7 @@ const seed = `(() => {
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||600); };
   const closeSheet = async id=>{ await page.evaluate(i=>{ const b=document.querySelector(i); if(b) b.click(); }, id); await page.waitForTimeout(500); };
   const cache = code=>page.evaluate(c=>JSON.parse(localStorage.getItem('ml_cache_'+c)||'null'), code);
-  const names = ()=>page.evaluate(()=>[...document.querySelectorAll('#libList [data-libopen] b')].map(b=>b.firstChild.textContent.trim()));
+  const names = ()=>page.evaluate(()=>[...document.querySelectorAll('#libList [data-libopen] .rwt b')].map(b=>b.textContent.trim()));
   const sameSet = (a,b)=>a.length===b.length && [...a].sort().join('|')===[...b].sort().join('|');
 
   try{
@@ -83,8 +83,8 @@ const seed = `(() => {
 
     /* ── B. Your recipes | Library, and the filters ─────────────────────── */
     const b0 = await page.evaluate(()=>[...document.querySelectorAll('.prsrc [data-prsrc]')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
-    ok('Recipes has a Your recipes | Library switch, on your recipes', b0.length===2 && /^Your recipes · 2\*$/.test(b0[0]) && /^Library/.test(b0[1]), JSON.stringify(b0));
-    const order = await page.evaluate(()=>{ const a=document.querySelector('.prtop'), s=document.querySelector('.prsrc'); return !!(a && s && (a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    ok('Recipes has a Your recipes | Library switch, on your recipes', b0.length===2 && /^Yours · 2\*$/.test(b0[0]) && /^Library/.test(b0[1]), JSON.stringify(b0));
+    const order = await page.evaluate(()=>{ const a=document.querySelector('.rwfindrow'), s=document.querySelector('.prsrc'); return !!(a && s && (a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok('…under Add recipe', order, '');
     await tap('[data-prsrc="library"]', 1500);
     await page.waitForSelector('#libList [data-libopen]');
@@ -92,7 +92,10 @@ const seed = `(() => {
     ok('the library lists all sixty recipes', sameSet(all, LIBRARY.map(L=>L.name)), all.length+'');
     const tryFilter = async(label, sel, want)=>{ await tap(sel, 500); const got = await names();
       ok(label, sameSet(got, want.map(L=>L.name)), got.length+' vs '+want.length); };
+    /* SUPERSEDED by v3.68 (O's photo wall): the cuisines open from one Cuisine chip, so all the filters are one row. */
+    await tap('#libCz', 400);
     await tryFilter('Thai keeps the six Thai recipes', '[data-libcuisine="Thai"]', LIBRARY.filter(L=>L.cuisine==='Thai'));
+    await tap('#libCz', 400);
     await tryFilter('All brings them all back', '[data-libcuisine=""]', LIBRARY);
     await tryFilter('Vegetarian keeps vegetarian and vegan recipes', '[data-libdiet="veg"]', LIBRARY.filter(L=>L.protein==='vegetarian'||L.protein==='vegan'));
     await tryFilter('…with Under 30 min, only the quick ones', '[data-libquick]', LIBRARY.filter(L=>(L.protein==='vegetarian'||L.protein==='vegan') && L.minutes<=30));
@@ -112,36 +115,41 @@ const seed = `(() => {
     /* ── C. a library recipe's sheet ────────────────────────────────────── */
     const L = LIBRARY.find(x=>x.cuisine==='Italian');
     await tap(`[data-libopen="${L.id}"]`, 700);
+    /* SUPERSEDED by v3.68 (O's photo wall): a recipe opens on its own page, on Ingredients, and Plan on a day opens the week's days. */
+    await tap('#lbMethod', 400);
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'); if(!s) return null;
-      const a=s.querySelector('.pptabs a.ppsrc');
+      const a=s.querySelector('.rptabs a.ppsrc');
       return { m:(s.querySelector('#lbMethod')||{}).getAttribute && s.querySelector('#lbMethod').getAttribute('aria-selected'), steps:s.querySelectorAll('.ppsteps li').length,
-               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, days:s.querySelectorAll('[data-libplan]').length }; });
-    ok('a library recipe opens on its method', c1 && c1.m==='true' && c1.steps===L.steps.length, JSON.stringify(c1));
+               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
+    ok('a library recipe\'s page has its method', c1 && c1.m==='true' && c1.steps===L.steps.length, JSON.stringify(c1));
     ok('…Link opens the original page in a new tab', c1 && c1.href===L.src && c1.target==='_blank', JSON.stringify(c1));
-    ok('…with its time, calories, servings and protein, and the week\'s seven days to plan it on', c1 && c1.facts===4 && c1.days===7, JSON.stringify(c1));
+    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===4 && c1.plan, JSON.stringify(c1));
     await tap('#lbIng', 500);
     ok('Ingredients lists them all', (await page.locator('#lbSheet .pping').count())===L.ing.length, '');
 
     /* ── D. planning it makes it yours, once ───────────────────────────── */
-    await tap(`#lbSheet [data-libplan="${L.id}|2026-12-25"]`, 900);
+    await tap('#lbSheet [data-libdays]', 600);
+    ok('Plan on a day lists the week\'s seven days', (await page.locator('#rdSheet [data-libplan]').count())===7, '');
+    await tap(`#rdSheet [data-libplan="${L.id}|2026-12-25"]`, 900);
     let g = await cache('v101');
     const mine = g.plan.recipes.filter(r=>r.lib===L.id);
     const e25 = (g.plan.days['2026-12-25']||[]);
     ok('planning it puts it on Friday', e25.length===1 && mine.length===1 && e25[0].rid===mine[0].id, JSON.stringify(e25));
     ok('…as one of your recipes, with its ingredients, method and link', mine.length===1 && mine[0].ing.length===L.ing.length && mine[0].steps.length===L.steps.length && mine[0].src===L.src, JSON.stringify(mine[0]&&{i:mine[0].ing.length,s:mine[0].steps.length}));
-    ok('…and the sheet closes', !(await page.evaluate(()=>!!document.querySelector('#lbSheet'))), '');
+    ok('…and the days close', !(await page.evaluate(()=>!!document.querySelector('#rdSheet'))), '');
+    await tap('#lbBack', 400);
     await tap(`[data-libdays="${L.id}"]`, 500);
     await tap(`[data-libplan="${L.id}|2026-12-27"]`, 900);
     g = await cache('v101');
     ok('planning it again reuses your copy', g.plan.recipes.length===3 && (g.plan.days['2026-12-27']||[]).length===1 && g.plan.days['2026-12-27'][0].rid===mine[0].id, g.plan.recipes.length+'');
-    ok('…and the library marks it Yours', await page.evaluate(id=>{ const b=document.querySelector(`[data-libopen="${id}"] .libmine`); return !!b; }, L.id), '');
+    ok('…and the library marks it Yours', await page.evaluate(id=>{ const b=document.querySelector(`[data-libopen="${id}"]`); return !!(b && b.closest('.rwc').querySelector('.rwtag')); }, L.id), '');
 
     /* ── E. picking for a day from the week ─────────────────────────────── */
     await tap('#pvWeek', 700);
     await tap('.pdmore[data-pd="2026-12-26"]', 1000);
     const L2 = LIBRARY.find(x=>x.cuisine==='Korean');
-    const e1 = await page.evaluate(id=>{ const b=document.querySelector(`#libList [data-libplan^="${id}|"]`); return b && { text:b.textContent.trim(), v:b.dataset.libplan }; }, L2.id);
-    ok('picking for Saturday, the library shows Add on each recipe', e1 && e1.text==='Add' && e1.v===L2.id+'|2026-12-26', JSON.stringify(e1));
+    const e1 = await page.evaluate(id=>{ const b=document.querySelector(`#libList [data-libplan^="${id}|"]`); return b && { text:b.getAttribute('aria-label'), v:b.dataset.libplan }; }, L2.id);
+    ok('picking for Saturday, the library shows + on each recipe, which says what it does', e1 && e1.text==='Add '+L2.name+' to Saturday' && e1.v===L2.id+'|2026-12-26', JSON.stringify(e1));
     await tap(`#libList [data-libplan="${L2.id}|2026-12-26"]`, 1000);
     g = await cache('v101');
     ok('…and Add puts it on Saturday', (g.plan.days['2026-12-26']||[]).some(e=>{ const r=g.plan.recipes.find(x=>x.id===e.rid); return r && r.lib===L2.id; }), JSON.stringify(g.plan.days['2026-12-26']));
@@ -155,9 +163,9 @@ const seed = `(() => {
     g = await cache('v101');
     ok('Save to my recipes saves it once', g.plan.recipes.filter(r=>r.lib===L3.id).length===1, g.plan.recipes.length+'');
     ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=[...document.querySelectorAll('#lbSheet .optaction')].pop(); return !!b && b.disabled && /In your recipes/.test(b.textContent); }), '');
-    await closeSheet('#lbBg');
+    await tap('#lbBack', 400);
     await tap('[data-prsrc="mine"]', 600);
-    ok('Your recipes now lists the library ones too', /^Your recipes · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
+    ok('Your recipes now lists the library ones too', /^Yours · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
 
     /* ── G. O's phone test of v3.64 ─────────────────────────────────────── */
     await tap('[data-prsrc="mine"]', 500);
@@ -168,10 +176,10 @@ const seed = `(() => {
     ok('Add recipe offers one From a photo among five ways in', g1 && JSON.stringify(g1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(g1));
     ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
     await closeSheet('#paBg');
-    await page.locator('#prList [data-predit]').first().click(); await page.waitForTimeout(700);
+    await tap('#prList .rwopen', 500); await tap('#lbSheet [data-predit]', 700);   // v3.68: Edit is on the recipe's page
     const g2 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s && { head:(s.querySelector('.disp')||{}).textContent||'', ways:s.querySelectorAll('[data-pimp]').length }; });
     ok('Edit recipe has no Search · Link · Photo · Paste text', g2 && /Edit recipe/.test(g2.head) && g2.ways===0, JSON.stringify(g2));
-    await closeSheet('#paBg');
+    await closeSheet('#paBg'); await tap('#lbBack', 400);
     await tap('#pvWeek', 700);
     await tap('.pchip[data-pchip^="2026-12-25|"]', 900);
     ok('in a browser, Link opens the page directly (no question)', await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc'); return !!a && a.target==='_blank'; }), '');
