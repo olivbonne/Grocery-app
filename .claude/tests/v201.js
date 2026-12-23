@@ -185,11 +185,12 @@ const seed = (units) => `(() => {
     /* a source that is not http(s) is never a link */
     await tap('[data-pchip$="|e2"]');
     ok('a javascript: source is never rendered as a link', await page.locator('#ppSheet a[href]').count()===0, '');
-    ok('…and a recipe with no steps offers no method', await page.locator('#ppMethod').count()===0, '');
+    /* SUPERSEDED by v3.63 (O's ask): Method still shows, greyed out and doing nothing */
+    ok('…and a recipe with no steps offers no method', await page.locator('#ppMethod[disabled]').count()===1 && await page.locator('#ppSheet .ppsteps').count()===0, '');
     await dismiss();
 
     /* ── C. the add sheet ──────────────────────────────────────────────── */
-    await tap('.pdmore'); await tap('#pmRecipe');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
     await tap('#paWrite');   // v2.03: the form is one step past the choice
     const addSlot = await page.evaluate(()=>[...document.querySelectorAll('[data-paslot].on')].map(b=>b.dataset.paslot));
     ok('a new meal starts as Dinner', JSON.stringify(addSlot)==='["dinner"]', JSON.stringify(addSlot));

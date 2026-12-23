@@ -13,6 +13,8 @@
 //            v3.61: for a link, `pic` is the page's or the TikTok's cover picture as a data: URL (jpeg, png,
 //            webp or gif, at most MAX_PIC_BYTES), when there is one; the app shrinks it to a small thumbnail.
 //            A no_caption error also carries `caption` (the short caption that was found) and `pic`.
+//            v3.63: { url, picOnly: true } -> { pic } only: the page is fetched for its picture and the model is
+//            never called (a recipe saved without one gets it later). No picture is a 404 { code: 'no_pic' }.
 //            errors are { error, code } so the app can say something useful:
 //            bad_url, blocked_url, not_a_page, fetch_failed, no_caption (v1.95 — a TikTok
 //            whose caption carries no recipe), bad_image, too_large, too_long, missing,
@@ -31,7 +33,11 @@ const FETCH_TIMEOUT_MS = 8000;  // the function itself is capped at 60s (vercel.
 const MAX_REDIRECTS = 3;
 const MODEL_BUDGET_MS = 30000;  // room for a retry or two inside the 60s function cap
 const PIC_TIMEOUT_MS = 5000;    // v3.61: the cover picture is a nice-to-have — it never holds up or fails an import
-const MAX_PIC_BYTES = 700000;   // a cover photo bigger than this is skipped, not cut (a cut image will not draw)
+const PIC_TOTAL_MS = 9000;      // v3.63: all the candidates together (each still has PIC_TIMEOUT_MS)
+const PIC_TRIES = 4;            // v3.63: a page's pictures tried in order until one fits
+/* v3.63: 700 KB skipped most recipe blogs' hero photos (often 1–2 MB at full size), and only the first candidate was
+   tried, so a page with a picture still came back without one. 1.5 MB is 2 MB of base64: well inside Vercel's 4.5 MB reply. */
+const MAX_PIC_BYTES = 1500000;  // a cover photo bigger than this is skipped, not cut (a cut image will not draw)
 const PIC_TYPES = /^image\/(jpeg|png|webp|gif)$/;   // never svg: it can carry script
 
 const CATEGORIES = [
@@ -221,17 +227,27 @@ function jsonLdIngredients(html) {
 /* v3.61: the recipe's cover picture — schema.org Recipe `image` first (a string, an array, or an ImageObject
    {url}), then the page's og:image. Only an address is taken here; fetchPicture() fetches it under the same
    guards as the page itself. */
-function ldImage(x, depth) {
-  if (x == null || (depth || 0) > 3) return '';
-  if (typeof x === 'string') return x.trim();
-  if (Array.isArray(x)) { for (const y of x) { const u = ldImage(y, (depth || 0) + 1); if (u) return u; } return ''; }
-  if (typeof x === 'object') return ldImage(x.url || x.contentUrl || '', (depth || 0) + 1);
-  return '';
+/* v3.63: every candidate, best first: the Recipe's images (all of an array's sizes), then og:image and twitter:image.
+   fetchPictureFrom() tries them in order, so a hero photo too big to take, or a type the app cannot read, falls through
+   to the next one instead of leaving the recipe without a picture. */
+function ldImages(x, out, depth) {
+  if (x == null || (depth || 0) > 3) return out;
+  if (typeof x === 'string') { if (x.trim()) out.push(x.trim()); return out; }
+  if (Array.isArray(x)) { for (const y of x) ldImages(y, out, (depth || 0) + 1); return out; }
+  if (typeof x === 'object') ldImages(x.url || x.contentUrl || '', out, (depth || 0) + 1);
+  return out;
 }
-function pagePicture(html) {
+function metaContent(html, re) {
+  const m = html.match(re);
+  if (!m) return '';
+  const c = m[0].match(/content=["']([^"']+)["']/i);
+  return c ? c[1].replace(/&amp;/gi, '&').trim() : '';
+}
+function pagePictures(html) {
+  const out = [];
   const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
   let m, n = 0;
-  while ((m = re.exec(html)) && n++ < 5) {
+  outer: while ((m = re.exec(html)) && n++ < 5) {
     let data;
     try { data = JSON.parse(m[1].trim()); } catch (e) { continue; }
     const stack = [data]; let seen = 0;
@@ -240,15 +256,16 @@ function pagePicture(html) {
       if (Array.isArray(x)) { stack.push(...x); continue; }
       if (!x || typeof x !== 'object') continue;
       const t = x['@type'];
-      if ((t === 'Recipe' || (Array.isArray(t) && t.indexOf('Recipe') >= 0)) && x.image) { const u = ldImage(x.image); if (u) return u; }
+      if ((t === 'Recipe' || (Array.isArray(t) && t.indexOf('Recipe') >= 0)) && x.image) { ldImages(x.image, out); break outer; }
       if (x['@graph']) stack.push(x['@graph']);
     }
   }
-  const og = html.match(/<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]*>/i);
-  if (og) { const c = og[0].match(/content=["']([^"']+)["']/i); if (c) return c[1].replace(/&amp;/gi, '&').trim(); }
-  return '';
+  const og = metaContent(html, /<meta[^>]+(?:property|name)=["']og:image(?::url|:secure_url)?["'][^>]*>/i);
+  if (og) out.push(og);
+  const tw = metaContent(html, /<meta[^>]+(?:property|name)=["']twitter:image(?::src)?["'][^>]*>/i);
+  if (tw) out.push(tw);
+  return out.filter((u, i) => u && out.indexOf(u) === i).slice(0, PIC_TRIES);
 }
-
 /* v3.61: fetch the cover picture under the page fetch's own guards — http(s) only, no private or link-local
    hosts, every redirect hop re-checked, a short timeout, an image content type, a size cap. Any failure is
    null: the import goes on without a picture. Never logs the address. */
@@ -262,7 +279,8 @@ async function fetchPicture(raw, base) {
     let resp = null;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       resp = await fetch(u.toString(), { redirect: 'manual', signal: ctl.signal,
-        headers: { 'user-agent': BROWSER_UA, 'accept': 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8' } });
+        /* v3.63: no avif — a CDN that sees it in Accept sends avif, which PIC_TYPES refuses, and the picture was lost */
+        headers: { 'user-agent': BROWSER_UA, 'accept': 'image/jpeg,image/webp,image/png,image/gif;q=0.9' } });
       if (resp.status >= 300 && resp.status < 400) {
         const loc = resp.headers.get('location');
         const next = loc ? safeUrl(new URL(loc, u).toString()) : null;
@@ -299,6 +317,18 @@ async function fetchPicture(raw, base) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* v3.63: try a page's candidates in order, inside one overall budget; the first that fetches wins. */
+async function fetchPictureFrom(list, base) {
+  const urls = (Array.isArray(list) ? list : [list]).filter(Boolean).slice(0, PIC_TRIES);
+  const end = Date.now() + PIC_TOTAL_MS;
+  for (const raw of urls) {
+    if (Date.now() >= end) break;
+    const pic = await fetchPicture(raw, base);
+    if (pic) return pic;
+  }
+  return null;
 }
 
 function htmlToText(html) {
@@ -414,8 +444,9 @@ async function fetchRecipeText(rawUrl) {
     const ld = jsonLdIngredients(body);
     const text = (ld || htmlToText(body)).slice(0, MAX_INPUT_CHARS);
     if (text.replace(/\s/g, '').length < 40) return { code: 'fetch_failed', why: 'too little text (built by script?)' };
-    const pic = pagePicture(body);
-    return { text, pic: pic ? new URL(pic, u).toString() : '' };
+    /* v3.63: every candidate goes back (pics), resolved against the page; pic is the first, as before */
+    const pics = pagePictures(body).map(p => { try { return new URL(p, u).toString(); } catch (e) { return ''; } }).filter(Boolean);
+    return { text, pic: pics[0] || '', pics };
   } catch (e) {
     return { code: 'fetch_failed', why: e && e.name === 'AbortError' ? 'timed out' : 'network' };
   } finally {
@@ -509,14 +540,27 @@ module.exports = async (req, res) => {
     const gate = await guard(req, 'recipe');   // v2.39 (architecture review A1): who is calling, and how often — see lib/guard.js
     if (gate.block) { res.status(gate.status).json({ error: gate.error, code: gate.code }); return; }
 
-    const ai = aiProvider();
-    if (!ai) return fail(res, 500, 'not_configured', 'Server not configured');
-
     let body = req.body;
     if (typeof body === 'string') {
       try { body = JSON.parse(body); } catch (e) { return fail(res, 400, 'bad_body', 'Invalid JSON body'); }
     }
     body = body || {};
+
+    /* v3.63: a recipe saved with a link but no picture asks for the picture alone — the page (or the TikTok's oEmbed) is
+       fetched under the usual guards, and the model is never called, so it needs no AI key and costs nothing. */
+    if (body.picOnly === true) {
+      const purl = typeof body.url === 'string' ? body.url.trim() : '';
+      if (!purl) return fail(res, 400, 'missing', 'Missing url');
+      const got = await fetchRecipeText(purl);
+      if (got.code === 'bad_url' || got.code === 'blocked_url') return fail(res, 400, got.code, 'That link cannot be opened');
+      const pic = got.pic ? await fetchPictureFrom(got.pics || [got.pic]) : null;
+      if (!pic) return fail(res, 404, 'no_pic', 'No picture found');
+      res.status(200).json({ pic });
+      return;
+    }
+
+    const ai = aiProvider();
+    if (!ai) return fail(res, 500, 'not_configured', 'Server not configured');
 
     const image = typeof body.image === 'string' ? body.image.trim() : '';
     const kind = body.kind === 'list' ? 'list' : 'recipe';   // v2.57: the add sheet's photo of a list
@@ -534,7 +578,7 @@ module.exports = async (req, res) => {
       const got = await fetchRecipeText(url);
       /* v3.61: the cover picture is fetched alongside the model call, never in front of it; it resolves to null on
          any failure, so it can only add to a reply. */
-      if (got.pic) picPromise = fetchPicture(got.pic);
+      if (got.pic) picPromise = fetchPictureFrom(got.pics || [got.pic]);
       if (got.code) {
         const msg = got.code === 'bad_url' || got.code === 'blocked_url' ? 'That link cannot be opened'
           : got.code === 'not_a_page' ? 'That link is not a web page'

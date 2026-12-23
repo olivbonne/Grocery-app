@@ -94,7 +94,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
   const openRecipe = async(i)=>{
     await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(sel=>{ const b=document.querySelector(sel); if(b) b.click(); }); });
     await page.waitForTimeout(500);
-    await page.locator('.planday').nth(i||0).locator('[data-pd]').click();
+    await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(650); await tap('#pmRecipe'); };
   const sheet = ()=>page.evaluate(()=>{
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
@@ -223,7 +223,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v2.08: no Edit on the recipe sheet either; the editor is Add recipe › Your recipes ›
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(700);
+    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
     await page.locator('#pmRecipe').click(); await page.waitForTimeout(600);
     await page.locator('#paManage').click(); await page.waitForTimeout(500);
     await page.locator('[data-precipe]', { hasText:'Goulash' }).first().click(); await page.waitForTimeout(800);

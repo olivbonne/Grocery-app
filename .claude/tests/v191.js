@@ -123,7 +123,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
     /* The recipe importer. */
     await mk(MODEL_ERR);
     await tap('#planNav');
-    await tap('.pdmore');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await tap('#pmRecipe');
     await tap('[data-pimp="link"]');
     await page.fill('#paImpVal', 'https://recipes.example.com/goulash');

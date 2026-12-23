@@ -2592,7 +2592,11 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prplan { flex:none; min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .prplan.on { border-color:var(--ink); }
 .prdays { padding:6px 0 10px; border-bottom:1px solid var(--line); }
-#prNew { margin-top:14px; }
+/* v3.63: Add recipe (and, picking for a day, Just a food) at the top of Recipes; the day being picked for; tabs a recipe lacks */
+.prtop { display:flex; gap:8px; margin:0 0 12px; }
+.prtop .optaction { flex:1; margin:0; }
+.prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
+.pptabs .ppoff { opacity:.4; pointer-events:none; }
 /* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
 .pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
 .palrend { display:inline-flex; gap:14px; align-items:baseline; }

@@ -522,7 +522,8 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
     ['on a private address', 'http://169.254.169.254/latest/meta-data.jpg', () => {}],
     ['that redirects inward', 'https://cdn.example.com/hop.jpg', () => { pages['https://cdn.example.com/hop.jpg'] = { redirect: 'http://10.0.0.5/x.jpg' }; }],
     ['that is an svg', 'https://cdn.example.com/x.svg', () => { pages['https://cdn.example.com/x.svg'] = { body: '<svg onload="alert(1)"/>', type: 'image/svg+xml' }; }],
-    ['that is too big', 'https://cdn.example.com/big.jpg', () => { pages['https://cdn.example.com/big.jpg'] = { body: Buffer.alloc(800000, 1), type: 'image/jpeg' }; }],
+    /* SUPERSEDED by v3.63: the cap rose from 700 KB to 1.5 MB (recipe blogs' hero photos), so "too big" is now 1.6 MB */
+    ['that is too big', 'https://cdn.example.com/big.jpg', () => { pages['https://cdn.example.com/big.jpg'] = { body: Buffer.alloc(1600000, 1), type: 'image/jpeg' }; }],
     ['that is missing', 'https://cdn.example.com/gone.jpg', () => {}],
   ]) {
     reset();
@@ -549,6 +550,53 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
     r.code === 502 && r.body.code === 'no_caption' && r.body.caption === 'Best pasta ever 🍝 #dinner' && /^data:image\/jpeg;base64,/.test(r.body.pic || ''),
     JSON.stringify({ c: r.code, code: r.body.code, cap: r.body.caption, pic: !!r.body.pic }));
   ok('…and the model is still not called', !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  /* ── v3.63: more than one candidate, and a picture on its own ─────────────── */
+  reset();
+  pages['https://recipes.example.com/many'] = { body: ldPage(['https://cdn.example.com/huge.jpg', 'https://cdn.example.com/small.jpg']) };
+  pages['https://cdn.example.com/huge.jpg'] = { body: Buffer.alloc(1600000, 1), type: 'image/jpeg' };
+  pages['https://cdn.example.com/small.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://recipes.example.com/many' });
+  ok('v3.63: when the first picture is too big, the next one is used',
+    r.code === 200 && r.body.pic === 'data:image/jpeg;base64,' + JPG.toString('base64'), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 40), calls: calls.map(c => c.url) }));
+  const picCall = calls.find(c => c.url === 'https://cdn.example.com/huge.jpg');
+  const acc = picCall && picCall.opts && picCall.opts.headers ? String(picCall.opts.headers.accept || '') : '';
+  ok('v3.63: a picture is asked for without avif (the app cannot shrink it)', !!acc && !/avif/i.test(acc), acc);
+
+  reset();
+  pages['https://recipes.example.com/avif'] = { body: `<html><head><script type="application/ld+json">{"@type":"Recipe","name":"Bread","image":"https://cdn.example.com/b.avif",
+    "recipeIngredient":["500 g bread flour","350 g water","100 g active starter","10 g salt"]}<\/script><meta property="og:image" content="https://cdn.example.com/b.jpg"></head><body></body></html>` };
+  pages['https://cdn.example.com/b.avif'] = { body: JPG, type: 'image/avif' };
+  pages['https://cdn.example.com/b.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://recipes.example.com/avif' });
+  ok('v3.63: a picture of a type the app cannot read falls through to og:image',
+    r.code === 200 && /^data:image\/jpeg;base64,/.test(r.body.pic || ''), JSON.stringify({ c: r.code, pic: String(r.body.pic).slice(0, 40) }));
+
+  reset();
+  pages['https://recipes.example.com/pic1'] = { body: ldPage([{ '@type': 'ImageObject', url: '/img/soup.jpg' }]) };
+  pages['https://recipes.example.com/img/soup.jpg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://recipes.example.com/pic1', picOnly: true });
+  ok('v3.63: picOnly gives back the picture and nothing else',
+    r.code === 200 && r.body.pic === 'data:image/jpeg;base64,' + JPG.toString('base64') && Object.keys(r.body).join() === 'pic', JSON.stringify({ c: r.code, b: Object.keys(r.body) }));
+  ok('…and never calls the model', !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset();
+  tiktokOembed = { title: 'Best pasta ever 🍝 #dinner', thumbnail_url: 'https://p16-sign.tiktokcdn.com/cover.jpeg' };
+  pages['https://p16-sign.tiktokcdn.com/cover.jpeg'] = { body: JPG, type: 'image/jpeg' };
+  r = await call({ url: 'https://www.tiktok.com/@cook/video/9', picOnly: true });
+  ok('v3.63: picOnly finds a TikTok\'s cover even when its caption has no recipe',
+    r.code === 200 && /^data:image\/jpeg;base64,/.test(r.body.pic || ''), JSON.stringify({ c: r.code, code: r.body.code }));
+
+  reset();
+  pages['https://recipes.example.com/nopic'] = { body: `<html><head></head><body><p>Pancakes. 2 eggs, 1 cup flour, 1 cup milk, a pinch of salt and butter for the pan.</p></body></html>` };
+  r = await call({ url: 'https://recipes.example.com/nopic', picOnly: true });
+  ok('v3.63: picOnly on a page with no picture says no_pic (a 404, not a reported failure)',
+    r.code === 404 && r.body.code === 'no_pic', JSON.stringify({ c: r.code, b: r.body }));
+
+  reset();
+  r = await call({ url: 'http://169.254.169.254/latest/', picOnly: true });
+  ok('v3.63: picOnly keeps the page guards (no private address)',
+    r.code === 400 && !calls.some(c => /169\.254/.test(c.url)), JSON.stringify({ c: r.code, b: r.body, calls: calls.map(c => c.url) }));
 
   reset();
   pages['https://blocky.example.com/recipes/secret-path?token=abc'] = { body: 'denied', status: 403 };

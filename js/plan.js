@@ -282,6 +282,36 @@ function planImpMessage(code){
 const PIC_MAX = 16000;   // characters of data: URL; a thumbnail is a few thousand, so this only stops junk
 const PIC_SIDE = 120, PIC_Q = 0.62;
 function planPicOk(p){ return typeof p==="string" && p.length<=PIC_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p); }
+/* v3.63: a recipe saved with a link but no picture (before v3.61, or when the page's photo was too big for the reader then)
+   gets one later, without a tap: when the Recipes view or its meal sheet shows it, the server fetches the page's picture
+   alone (no model call) and the thumbnail is saved on the recipe like any other edit. One at a time, each recipe once per
+   visit, and only online. The globe stays until a picture arrives; nothing waits on it, so there is no busy line. */
+const _picTried = new Set(); let _picBusy = false;
+function planPicWanted(r){ return !!r && /^https?:\/\//i.test(String(r.src||"")) && !planPicOk(r.pic) && !_picTried.has(r.id); }
+function planPicBackfill(ids){
+  if(_picBusy || (typeof navigator!=="undefined" && navigator.onLine===false)) return;
+  const list = (Array.isArray(ids) ? ids.map(recipeById) : planData().recipes).filter(planPicWanted);
+  const r = list[0]; if(!r) return;
+  _picTried.add(r.id); _picBusy = true;
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 20000);   // every wait ends
+  (async()=>{
+    let pic = "";
+    try{
+      const res = await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ url:String(r.src), picOnly:true }), signal:ctl.signal });
+      const data = res && res.ok ? await res.json() : null;
+      if(data && data.pic) pic = await planThumb(data.pic);
+    }catch(e){}
+    clearTimeout(timer); _picBusy = false;
+    const cur = recipeById(r.id);
+    if(pic && cur && !planPicOk(cur.pic) && String(cur.src||"")===String(r.src)){
+      const P = planData(); P.recipes = P.recipes.map(x=>x.id===cur.id ? Object.assign({}, x, { pic }) : x); writePlan(P);   // in place: the list keeps its order
+      /* a redraw would drop the keyboard from a field being typed in; the picture shows on the next one */
+      const ae = typeof document!=="undefined" ? document.activeElement : null;
+      if(!(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) A.render();
+    }
+    planPicBackfill(ids);   // the next one, if any
+  })();
+}
 function planThumb(dataUrl){
   return new Promise(resolve=>{
     if(typeof dataUrl!=="string" || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(dataUrl)) return resolve("");
@@ -588,8 +618,9 @@ function planPickSheet(){
   const picHTML = pic ? (src
       ? `<a class="pppic" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer"><img src="${A.esc(pic)}" alt="" /><span>${isTk ? A.t("Watch on TikTok") : A.tf("Open on {x}", { x:A.esc(host) })}</span><span class="pppicgo" aria-hidden="true">›</span></a>`
       : `<div class="pppic"><img src="${A.esc(pic)}" alt="" /></div>`) : "";
-  const linkTab = src && !pic;
-  const tabs = (ns || n || linkTab) ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : ""}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : ""}${linkTab ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : ""}</div>
+  /* v3.63 (O's ask): a recipe always shows Method, Ingredients and Link, so they stay in the same place; one it does not have
+     is greyed out and does nothing. Link shows even beside the picture (both open the same page). A food has no tabs. */
+  const tabs = r ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : `<button id="ppMethod" class="ppoff" disabled aria-disabled="true" title="${A.t("No method yet")}">${A.t("Method")}</button>`}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : `<button id="ppIng" class="ppoff" disabled aria-disabled="true">${A.t("Ingredients")}</button>`}${src ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : `<span class="ppsrc ppoff" aria-disabled="true" title="${A.t("No link saved")}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></span>`}</div>
     ${tab==="method" ? `<ol class="ppsteps">${steps.map(x=>`<li>${A.esc(String(x))}</li>`).join("")}</ol>` : ""}${ingHTML}` : "";
   const mc = (()=>{ const wk=weekKeysOf(A.planPick.day), copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
     const dayBtns=wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
@@ -806,4 +837,4 @@ function applyServingsScale(){
 export function boot(app){ A = app;
 }
 
-export {recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
+export {planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, setRecSort, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn };
