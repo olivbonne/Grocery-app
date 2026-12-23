@@ -74,7 +74,9 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
     await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
     page = await ctx.newPage(); page.setDefaultTimeout(9000);
-    page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160));});
+    /* v3.66: the empty form is reached through one stubbed 502 from /api/recipe (_recipe-form.js), which Chromium logs by itself.
+       Only that one address is let through; any other failed load still counts. */
+    page.on('console',m=>{if(m.type()==='error' && !/\/api\/recipe$/.test((m.location()||{}).url||''))errors.push(m.text().slice(0,160));});
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(SEED(extra));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });

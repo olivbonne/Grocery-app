@@ -153,7 +153,9 @@ const seed = (units) => `(() => {
     /* SUPERSEDED by v3.59: Method is the sheet's first tab and opens with it (that is what you want at the stove). */
     ok('the method opens first, as a tab', await page.locator('.ppsteps').count()===1 && (await page.getAttribute('#ppMethod','aria-selected'))==='true', '');
     await tap('#ppMethod');
-    const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent));
+    /* SUPERSEDED by v3.66 (O's ask): a time in the method is a timer to tap, so "20 minutes" is a button with a small ▶ before it.
+       Still protected: every step, word for word and in order. */
+    const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent.replace(/\u25B6\uFE0E?\s*/g,'')));
     ok('…and shows every step, in order', steps.length===3 && steps[2]==='Simmer for 20 minutes.', JSON.stringify(steps));
     const slotOn = await page.evaluate(()=>[...document.querySelectorAll('[data-ppslot].on')].map(b=>b.dataset.ppslot));
     ok('the slot picker shows the meal it is planned for', JSON.stringify(slotOn)==='["dinner"]', JSON.stringify(slotOn));

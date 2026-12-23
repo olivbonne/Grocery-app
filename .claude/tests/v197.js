@@ -108,8 +108,8 @@ const SEED = `(() => {
       await page.waitForTimeout(500);
       const a=await page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')]
         .map(c=>((c.querySelector('.pcamt')||{}).textContent||'').trim()));
-      await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); });
-      await page.waitForTimeout(500); return a; };
+      await RF.toWeek(page); await openPast();   // closes the sheet and goes back to the week, where the checks below work
+      return a; };
 
     await setUnits('metric');
     let amts = await ingAmts();

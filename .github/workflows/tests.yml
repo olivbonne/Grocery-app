@@ -73,8 +73,7 @@ jobs:
           for f in .claude/tests/v*.js; do
             if [ $((i % 4)) -eq ${{ matrix.shard }} ]; then
               echo "::group::$f"
-              shot=; case "$f" in *v366.js) shot=/tmp/shots/v366.png; mkdir -p /tmp/shots;; esac   # TEMP: pictures for this PR
-              out=$(timeout 300 node "$f" 8971 $shot 2>&1) || fail=1    # a suite that hangs fails alone, not the whole shard
+              out=$(timeout 300 node "$f" 8971 2>&1) || fail=1    # a suite that hangs fails alone, not the whole shard
               echo "$out"
               echo "$out" | grep -q '^FAIL' && { fail=1; echo "::error file=$f::a check failed"; }
               echo "::endgroup::"
@@ -82,10 +81,6 @@ jobs:
             i=$((i+1))
           done
           exit $fail
-      - name: TEMP pictures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "shots-${{ matrix.shard }}", path: /tmp/shots, if-no-files-found: ignore, retention-days: 1 }
       - name: Start-up check (v3.27 — bytes before the first tile, and time on a slowed CPU)
         if: matrix.shard == 0
         run: timeout 300 node .claude/tests/perf.js 8971

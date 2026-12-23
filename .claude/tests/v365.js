@@ -164,7 +164,8 @@ const seed = `(() => {
     await tap('#prNew', 900);
     const g1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const f=[...s.querySelectorAll('input[type=file]')]; return { ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), files:f.length, capture:f.some(x=>x.hasAttribute('capture')) }; });
-    ok('Add recipe offers one From a photo among four ways in', g1 && JSON.stringify(g1.ways)==='["link","photo","paste","search"]', JSON.stringify(g1));
+    // SUPERSEDED by v3.66: four ways became five, From social media is a tile too, first in the list (O's ask, Dec 23).
+    ok('Add recipe offers one From a photo among five ways in', g1 && JSON.stringify(g1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(g1));
     ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
     await closeSheet('#paBg');
     await page.locator('#prList [data-predit]').first().click(); await page.waitForTimeout(700);

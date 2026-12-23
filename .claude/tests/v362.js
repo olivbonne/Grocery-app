@@ -94,9 +94,12 @@ const seed = `(() => {
     /* SUPERSEDED by v3.64, v3.65 and v3.66 (O's asks): only the ways in, five of them; saved recipes, with their pictures, are in
        the Recipes view (v361 checks the pictures there). */
     ok('the add sheet is the five ways in: no switch, no saved recipes, no "Plan again in one tap" chips', ord && ord.kind===null && ord.imports===5 && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
+    /* SUPERSEDED by v3.66 (O's ask): there is no Your recipes fold to find folded again. Still protected: a panel left open is
+       closed again the next time the sheet opens. */
+    await tap('[data-pimp="link"]');
     await closeSheet('#paBg');
     await tap('.pdmore[data-pd="2026-12-25"]'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    ok('…folded again the next time the sheet opens', await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');
+    ok('…back on the five ways in the next time the sheet opens', await page.locator('#paSheet [data-pimp]').count()===5 && !(await has('#paImpVal')), '');
     await closeSheet('#paBg');
 
     /* ── A. a TikTok with no caption at all ────────────────────────────── */
