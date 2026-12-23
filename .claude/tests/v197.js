@@ -104,7 +104,7 @@ const SEED = `(() => {
     /* Read off the real recipe chips, not the helper — a rule that holds in a unit test and not in
        the sheet the person is looking at has not actually been applied. */
     const ingAmts = async()=>{ await RF.openRecipes(page);   // SUPERSEDED by v3.66: a saved recipe is opened from the Recipes view
-      await page.evaluate(()=>{ const b=document.querySelector('[data-predit]'); if(b) b.click(); });
+      await page.locator('#prList .rwopen').first().click(); await page.waitForTimeout(400); await page.locator('#lbSheet [data-predit]').click();   // v3.68: the card opens the recipe's page, whose Edit opens the editor
       await page.waitForTimeout(500);
       const a=await page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')]
         .map(c=>((c.querySelector('.pcamt')||{}).textContent||'').trim()));

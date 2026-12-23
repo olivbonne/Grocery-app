@@ -74,30 +74,27 @@ const VIDEO = { source:"web", provider:"tavily", results:[
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const search = async(q)=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', q); await tap('#paImpGo'); };
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await RF.webSearch(page, q); };
+  const RF = require('./_recipe-form.js');   // v3.68: the search screen, with one Google and one TikTok button under the results
   const copied = ()=>page.evaluate(()=>window.__copied||[]);
   /* The handler is bound at render; neutralising href/target AFTER that leaves the handler intact
      while stopping the suite from actually sailing off to tiktok.com. */
-  const defuse = ()=>page.evaluate(()=>[...document.querySelectorAll('.presopen')]
+  const defuse = ()=>page.evaluate(()=>[...document.querySelectorAll('#webGoogle, #webTok')]
     .forEach(a=>{ a.removeAttribute('target'); a.setAttribute('href','#'); }));
 
   try{
     /* ── A. a search link copies the dish ──────────────────────────────── */
     await mk(IDEAS);
     await search('mushroom pizza');
-    const hasQ = await page.evaluate(()=>{
-      const a=[...document.querySelectorAll('.presopen')];
-      return { tk:(a[1]||{}).dataset ? a[1].dataset.tkq : null, web:(a[0]||{}).dataset ? a[0].dataset.tkq : null }; });
-    ok('the TikTok search link carries the dish to copy', hasQ.tk==='Mushroom pizza recipe', JSON.stringify(hasQ));
-    ok('…and the web link carries none, because this is TikTok\'s problem alone',
-       hasQ.web===undefined || hasQ.web===null || hasQ.web==='', JSON.stringify(hasQ));
+    const outs = await RF.webOut(page), hasQ = { web:outs[0].tkq, tk:outs[1].tkq };
+    ok('the TikTok search link carries the words to copy', hasQ.tk==='mushroom pizza recipe', JSON.stringify(hasQ));
+    ok('…and the web link carries none, because this is TikTok\'s problem alone', !hasQ.web, JSON.stringify(hasQ));
 
     await defuse();
-    await page.evaluate(()=>document.querySelectorAll('.presopen')[1].click());
+    await page.evaluate(()=>document.querySelector('#webTok').click());
     await page.waitForTimeout(500);
     let c = await copied();
-    ok('tapping 🎵 puts the dish on the clipboard', c.length===1 && c[0]==='Mushroom pizza recipe', JSON.stringify(c));
+    ok('tapping 🎵 puts the dish on the clipboard', c.length===1 && c[0]==='mushroom pizza recipe', JSON.stringify(c));
     /* Pasting a URL into a search box would be useless — it has to be the words. */
     ok('…the words, not the link', !/https?:\/\//.test(c[0]||''), JSON.stringify(c));
     const toast = await page.evaluate(()=>document.body.textContent);
@@ -105,26 +102,20 @@ const VIDEO = { source:"web", provider:"tavily", results:[
        /copied/i.test(toast) && /paste/i.test(toast), (toast.match(/Copied[^"]{0,60}/)||[''])[0]);
 
     /* ── B. nothing to paste on a real video ───────────────────────────── */
-    await mk(VIDEO);
     await search('goulash');
-    await defuse();
-    await page.evaluate(()=>document.querySelectorAll('.presopen')[1].click());
+    await defuse(); await page.evaluate(()=>{ window.__copied=[]; });
+    await page.evaluate(()=>document.querySelector('#webGoogle').click());
     await page.waitForTimeout(500);
-    ok('a 🎵 that opens the actual video copies nothing', (await copied()).length===0,
-       JSON.stringify(await copied()));
-
-    await page.evaluate(()=>document.querySelectorAll('.presopen')[0].click());
-    await page.waitForTimeout(500);
-    ok('…and neither does the 🌐', (await copied()).length===0, JSON.stringify(await copied()));
+    ok('Browse Google copies nothing', (await copied()).length===0, JSON.stringify(await copied()));
 
     /* ── C. a refused clipboard must not swallow the link ──────────────── */
     /* This is the case that matters most: a denied permission that also broke navigation would be
        strictly worse than never having copied at all. */
     await mk(IDEAS, true);
     await search('mushroom pizza');
-    const href = await page.evaluate(()=>document.querySelectorAll('.presopen')[1].getAttribute('href'));
+    const href = await page.evaluate(()=>document.querySelector('#webTok').getAttribute('href'));
     await defuse();
-    await page.evaluate(()=>document.querySelectorAll('.presopen')[1].click());
+    await page.evaluate(()=>document.querySelector('#webTok').click());
     await page.waitForTimeout(600);
     ok('a refused clipboard is survivable — the link is still a link',
        /^https:\/\/www\.tiktok\.com\/search\?q=/.test(href||''), JSON.stringify(href));

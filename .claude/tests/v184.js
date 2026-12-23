@@ -204,8 +204,8 @@ const SEED = (extra)=>`(() => {
        lists them. Still protected: a saved recipe is offered on another day and lands there, and only there. */
     ok('precondition: it has not been added to the day yet', ((await dayChips(5))||[]).length===0, JSON.stringify(await dayChips(5)));
     await page.locator('.planday').nth(5).locator('[data-pd]').click(); await page.waitForTimeout(600);
-    ok('a saved recipe is offered on another day', await page.locator('#prList .prname', { hasText:'Bolognese' }).count()===1, '');
-    await page.locator('#prList .prname', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700);
+    ok('a saved recipe is offered on another day', await page.locator('#prList .rwopen', { hasText:'Bolognese' }).count()===1, '');
+    await page.locator('#prList .rwopen', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700);
     if(await page.locator('#pdPast[aria-expanded="false"]').count()){ await page.locator('#pdPast').click(); await page.waitForTimeout(300); }
     ok('…and a tap lands it on the day', ((await dayChips(5))||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(await dayChips(5)));
 
@@ -257,8 +257,8 @@ const SEED = (extra)=>`(() => {
       c.plan={ days:{}, recipes:[{id:"old1",name:"Old stew",emoji:"",ing:["onion","stock"]}] };
       localStorage.setItem("ml_cache_v101", JSON.stringify(c)); })();`);
     await page.locator('.planday').nth(0).locator('[data-pd]').click(); await page.waitForTimeout(600);   // SUPERSEDED by v3.66: picked from the day's + itself
-    ok('a recipe saved with plain-string ingredients is still offered', await page.locator('#prList .prname', { hasText:'Old stew' }).count()===1, '');
-    await page.locator('#prList .prname', { hasText:'Old stew' }).first().click(); await page.waitForTimeout(700);
+    ok('a recipe saved with plain-string ingredients is still offered', await page.locator('#prList .rwopen', { hasText:'Old stew' }).count()===1, '');
+    await page.locator('#prList .rwopen', { hasText:'Old stew' }).first().click(); await page.waitForTimeout(700);
     if(await page.locator('#pdPast[aria-expanded="false"]').count()){ await page.locator('#pdPast').click(); await page.waitForTimeout(300); }
     ok('…and still adds', ((await dayChips(0))||[]).some(c=>/Old stew/.test(c)), JSON.stringify(await dayChips(0)));
     await openEditor('Old stew');

@@ -253,13 +253,19 @@ result's 🌐 / 🎵 buttons open a real web or TikTok search, because those are
 
 | Setting | Service | Free tier | Card at signup |
 |---|---|---|---|
-| `SERPER_API_KEY` | [Serper](https://serper.dev) | 2,500 searches on signup | reportedly not — **unverified** |
+| `SERPER_API_KEY` | [Serper](https://serper.dev) | 2,500 searches on signup | **no**, says its own site (read Dec 2026; not checked by signing up) |
 | `TAVILY_API_KEY` | [Tavily](https://tavily.com) | 1,000 searches a month | **yes** (confirmed Sept 2026) |
 | `SEARCH_API_KEY` | Brave Search | free tier | **yes** |
 
 A correction worth keeping: this table used to say Tavily needed no card. That came from third-party
 comparison articles, not from signing up, and it was wrong. Card requirements change without notice —
 check at signup rather than trusting this table, including the Serper row.
+
+**Serper is the one that shows photos (v3.68).** The app asks for results as photo cards (`pics: true`). With Serper
+the server uses its image search, which answers with each photo and the page it is on in one call, leaves out
+picture-only sites (Pinterest, stock photos), and sends Google's small copy of each photo as a data: URL. Fewer than
+four pages with a photo adds one plain search. With Tavily or Brave the results are listed without photos, so leave
+`TAVILY_API_KEY` unset if you want the photos.
 
 **Precedence:** if more than one is set, `TAVILY_API_KEY` wins, then `SERPER_API_KEY`, then
 `SEARCH_API_KEY`. Only one backend is ever called, and the answer's `provider` field names which one
@@ -269,6 +275,10 @@ and shuts down on 2027-01-01.
 Whichever it is, the key travels in a **header** — `Authorization: Bearer` for Tavily, `X-API-Key`
 for Serper, `X-Subscription-Token` for Brave — never in a URL. The endpoint asks for the top 8
 results and appends "recipe" to the query.
+
+**From v3.68** the search is its own screen in Recipes (All sites, TikTok, Saved), and the ways out are two links under
+the results, **Browse Google instead** and **Look on TikTok**, in place of two buttons on every result. The paragraphs
+below describe why they are links and need no key; that has not changed.
 
 **A search key is only needed to LIST results inside the app.** It is not needed to get a person to a
 recipe. Since v1.98 every result carries two buttons — **🌐** and **🎵** — and both are ordinary links

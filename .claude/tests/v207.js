@@ -137,9 +137,9 @@ const SEED = `(() => {
 
     /* SUPERSEDED by v3.59: the course is chosen in Edit recipe, opened from Plan › Recipes. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await tap('#pvRecipes'); await page.locator('[data-predit]', { hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600); await tap('[data-pacourse="dessert"]'); await tap('#paGo');
+    await RF.editRecipe(page, 'Pad Thai'); /* v3.68: from the recipe's page */ await tap('[data-pacourse="dessert"]'); await tap('#paGo');
     ok('choosing a course saves it on the recipe', (await recipe()).course==='dessert', JSON.stringify((await recipe()).course));
-    await tap('#pvWeek'); await tap('.pchip.recipe');
+    await RF.toWeek(page); await tap('.pchip.recipe');
 
     /* ── C. editing ────────────────────────────────────────────────────── */
     /* SUPERSEDED by v2.08: the household asked for the recipe sheet's Edit to go. A saved recipe is edited

@@ -104,13 +104,17 @@ const seed = `(() => {
 
     /* ── B. the Recipes view ───────────────────────────────────────────── */
     await tap('#pvRecipes');
-    const rows = await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#prList .prrow')].map(r=>{
-      const t=r.querySelector('.prpic'), img=t && t.querySelector('img');
-      return [r.querySelector('.prname b').textContent.trim(), t ? { a:t.tagName==='A', href:t.getAttribute('href'), img:img ? img.getAttribute('src').slice(0,23) : '', globe:!!t.querySelector('svg') } : null]; })));
-    ok('Recipes: the picture of a recipe with one links to its source', rows.Curry && rows.Curry.a && rows.Curry.href==='https://www.tiktok.com/@cook/video/123' && rows.Curry.img==='data:image/jpeg;base64,', JSON.stringify(rows.Curry));
-    ok('…a recipe with a link and no picture has a globe that opens the link', rows['Lemon tart'] && rows['Lemon tart'].a && rows['Lemon tart'].href==='https://www.example.com/tart' && rows['Lemon tart'].globe && !rows['Lemon tart'].img, JSON.stringify(rows['Lemon tart']));
-    ok('…a recipe with neither has nothing', rows.Toast===null, JSON.stringify(rows.Toast));
-    ok('…and a stored "picture" that is not a small jpeg is never drawn', rows.Planted && rows.Planted.globe && !rows.Planted.img && !(await has('img[src^="javascript"]')), JSON.stringify(rows.Planted));
+    /* SUPERSEDED by v3.68 (O's photo wall): a recipe's picture is its card; a tap opens the recipe, whose Link opens the video or page. A recipe with no picture has
+       a drawing. Still protected: the picture shows, the source is a tap away, and a stored "picture" that is not one is never drawn. */
+    const rows = await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#prList .rwc:not(.rwfind)')].map(r=>{ const img=r.querySelector('img');
+      return [r.querySelector('.rwt b').textContent.trim(), { img:img ? img.getAttribute('src').slice(0,23) : '', draw:!!r.querySelector('.rwart svg') }]; })));
+    ok('Recipes: a recipe with a picture shows it on its card', rows.Curry && rows.Curry.img==='data:image/jpeg;base64,', JSON.stringify(rows.Curry));
+    ok('…one with no picture shows a drawing', rows['Lemon tart'] && rows['Lemon tart'].draw && !rows['Lemon tart'].img && rows.Toast && rows.Toast.draw, JSON.stringify(rows));
+    ok('…and a stored "picture" that is not a small jpeg is never drawn', rows.Planted && rows.Planted.draw && !rows.Planted.img && !(await has('img[src^="javascript"]')), JSON.stringify(rows.Planted));
+    const linkOf = async n=>{ await page.locator('#prList .rwopen', { hasText:n }).first().click(); await page.waitForTimeout(500);
+      const h = await page.evaluate(()=>{ const a=document.querySelector('#lbSheet .ppsrc'); return { tag:a && a.tagName, href:a && a.getAttribute('href') }; }); await tap('#lbBack'); return h; };
+    const lk = { c:await linkOf('Curry'), l:await linkOf('Lemon tart'), t:await linkOf('Toast') };
+    ok('…Link on a recipe\'s page opens where it came from, and is greyed when there is nowhere', lk.c.href==='https://www.tiktok.com/@cook/video/123' && lk.l.href==='https://www.example.com/tart' && lk.t.tag==='SPAN', JSON.stringify(lk));
     await tap('#pvWeek');
 
     /* ── C. a link with a picture ──────────────────────────────────────── */

@@ -74,78 +74,26 @@ const IDEAS = { source:"model", provider:"", results:[
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const search = async(q)=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', q); await tap('#paImpGo'); };
-  /* Read the rows themselves, not the page text — v1.94's lesson. */
-  const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('.preswrap')].map(w=>({
-    title:(w.querySelector('.pres-t')||{}).textContent||'',
-    links:[...w.querySelectorAll('.presopen')].map(a=>({
-      icon:a.dataset.icon||a.textContent.trim(), href:a.getAttribute('href'),
-      target:a.getAttribute('target'), rel:a.getAttribute('rel') })) })));
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await RF.webSearch(page, q); };
+  const RF = require('./_recipe-form.js');   // v3.68: the search screen
 
   try{
     await mk(MIXED);
     await search('beef goulash');
-    const r = await rows();
-    ok('every result carries both doors', r.length===5 && r.every(x=>x.links.length===2),
-       JSON.stringify(r.map(x=>({t:x.title,n:x.links.length}))));
-    /* SUPERSEDED by v2.00: the glyphs became drawn SVG marks under the rule v1.58 set — emoji are
-       the visual language for categories and items, while interface chrome gets marks that take
-       currentColor. So there is no text to read off the button any more. The order of the two doors
-       is the thing this check is about, and which BUTTON it is is not a rendering detail: the anchors
-       now carry data-icon="web" / "tiktok" and the check asserts on that. */
-    ok('…the first the web door, the second the TikTok door, in that order',
-       r.every(x=>x.links[0].icon==='web' && x.links[1].icon==='tiktok'),
-       JSON.stringify(r[0].links.map(l=>l.icon)));
+    /* SUPERSEDED by v3.68 (O's photo wall): one card a result, and Google and TikTok's own search once under them, in place of two buttons on every row. A result's
+       own page is Link on the recipe once added. Still protected: every result is listed with the site it is really on (so a lookalike
+       of TikTok reads as itself), the ways out hand over no reference, and ideas are called ideas. */
+    const r = await RF.webCards(page);
+    ok('every result is a card with the site it is on', r.length===5 && r.map(x=>x.s).join()==='recipes.example.com,tiktok.com,vm.tiktok.com,tiktok.com.evil.example,evil-tiktok.com', JSON.stringify(r.map(x=>x.s)));
+    ok('…each with a + to add it', r.every(x=>x.add), JSON.stringify(r.map(x=>x.add)));
+    const doors = await RF.webOut(page);
+    ok('Google first, then TikTok, both searching for the dish', doors.every(Boolean) && /^https:\/\/www\.google\.com\/search\?q=beef%20goulash/.test(doors[0].href) && /^https:\/\/www\.tiktok\.com\/search\?q=beef%20goulash/.test(doors[1].href), JSON.stringify(doors));
+    ok('both open away from the app without handing it a reference back', doors.every(l=>l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(doors.map(l=>l.rel)));
 
-    const byTitle = t => r.find(x=>x.title===t);
-    const page1 = byTitle('Best Beef Goulash');
-    ok('a real page opens itself under the globe',
-       page1.links[0].href==='https://recipes.example.com/goulash', JSON.stringify(page1.links[0]));
-    ok('…while its TikTok door goes looking on TikTok rather than nowhere',
-       /^https:\/\/www\.tiktok\.com\/search\?q=/.test(page1.links[1].href), JSON.stringify(page1.links[1]));
-
-    const vid = byTitle('60-second goulash');
-    ok('a real video plays itself under the TikTok door',
-       vid.links[1].href==='https://www.tiktok.com/@cook/video/123', JSON.stringify(vid.links[1]));
-    /* If the globe just repeated the TikTok url, one of the two buttons would be decoration. */
-    ok('…and its globe is a web search, not the same TikTok link again',
-       /duckduckgo/.test(vid.links[0].href) && vid.links[0].href!==vid.links[1].href,
-       JSON.stringify(vid.links[0]));
-
-    const short = byTitle('Short link goulash');
-    ok('a vm.tiktok.com share link counts as TikTok',
-       short.links[1].href==='https://vm.tiktok.com/ZM123/', JSON.stringify(short.links[1]));
-
-    /* The guard that matters: a host that merely looks like TikTok is not one. */
-    const fake1 = byTitle('Lookalike goulash'), fake2 = byTitle('Hyphen goulash');
-    ok('tiktok.com.evil.example is NOT treated as TikTok',
-       !/evil\.example/.test(fake1.links[1].href)
-       && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(fake1.links[1].href), JSON.stringify(fake1.links[1]));
-    ok('…and neither is evil-tiktok.com',
-       !/evil-tiktok/.test(fake2.links[1].href)
-       && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(fake2.links[1].href), JSON.stringify(fake2.links[1]));
-
-    ok('both doors open away from the app without handing it a reference back',
-       r.every(x=>x.links.every(l=>l.target==='_blank' && /noopener/.test(l.rel||'') && /noreferrer/.test(l.rel||''))),
-       JSON.stringify(r[0].links.map(l=>l.rel)));
-
-    /* ── no key at all: ideas, and a way through to TikTok ─────────────── */
     await mk(IDEAS);
     await search('beef goulash');
-    const idea = (await rows())[0];
-    ok('with no key an idea still offers both doors', idea && idea.links.length===2,
-       JSON.stringify(idea));
-    ok('…neither of which claims to be a page it does not have',
-       /^https:\/\/duckduckgo\.com\/\?q=/.test(idea.links[0].href)
-       && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(idea.links[1].href), JSON.stringify(idea.links));
-    ok('…and the TikTok door carries the dish, so the search lands on something',
-       /goulash/i.test(decodeURIComponent(idea.links[1].href)), JSON.stringify(idea.links[1].href));
-    /* v1.96 refused here. Saying "these are ideas" is what makes showing them honest. */
-    const note = await page.evaluate(()=>{ const p=document.querySelector('.pimpnote');
-      return p ? p.textContent.trim() : null; });
-    ok('…and the app says these are ideas rather than passing them off as results',
-       note && /idea/i.test(note), JSON.stringify(note));
+    ok('with no key an idea still has both ways out', (await RF.webCards(page)).length===1 && (await RF.webOut(page)).every(Boolean), '');
+    ok('…and the app says these are ideas rather than passing them off as results', /idea/i.test(await RF.webNote(page)||''), await RF.webNote(page));
 
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

@@ -6,7 +6,8 @@
    - blankRecipe: from the open Add recipe sheet, a link that cannot be read, then "Keep the link and write it yourself". The text
      typed is not a web address, so no link is kept and the form is empty, as Write it yourself left it. The reader is stubbed for
      that one call only, over whatever stub the suite has.
-   - editRecipe: Recipes view, then a tap on the recipe.
+   - editRecipe: Recipes view, a tap on the recipe's card, then Edit on its page (v3.68: O's photo wall; the tap opened the editor).
+   - webSearch / webCards: v3.68, Search the web is its own screen in Recipes, with a photo card for each result.
    - toWeek: back to the week. */
 const wait = (page, ms) => page.waitForTimeout(ms);
 async function blankRecipe(page){
@@ -21,7 +22,7 @@ async function blankRecipe(page){
   await page.waitForSelector('#paName'); await wait(page, 400);
 }
 async function closeSheets(page){
-  await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
+  await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
   await wait(page, 400);
 }
 async function openRecipes(page){
@@ -31,11 +32,21 @@ async function openRecipes(page){
 }
 async function editRecipe(page, name){
   await openRecipes(page);
-  await page.locator('[data-predit]', { hasText:name }).first().click();
+  await page.locator('#prList .rwopen', { hasText:name }).first().click();
+  await page.waitForSelector('#lbSheet'); await wait(page, 300);
+  await page.locator('#lbSheet [data-predit]').click();
   await page.waitForSelector('#paSheet'); await wait(page, 500);
 }
+async function webSearch(page, q){   // from the open Add recipe sheet, or on the search screen already
+  const b = page.locator('[data-pimp="search"]'); if(await b.count()){ await b.first().click(); await wait(page, 400); }
+  await page.waitForSelector('#webQ'); await page.fill('#webQ', q); await page.locator('#webGo').click(); await wait(page, 700);
+}
+const webCards = page => page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(c=>({ t:(c.querySelector('.rwt b')||{}).textContent||'', s:(c.querySelector('.rwt small')||{}).textContent||'',
+  add:!!c.querySelector('[data-webadd]'), done:!!c.querySelector('.rwpin.ok'), msg:(c.querySelector('.rwmsg')||{}).textContent||'', pic:(c.querySelector('img')||{getAttribute:()=>''}).getAttribute('src') })));
+const webNote = page => page.evaluate(()=>{ const p=document.querySelector('#webBody .pimpnote'); return p ? p.textContent.trim() : null; });
+const webOut = page => page.evaluate(()=>['#webGoogle','#webTok'].map(s=>{ const a=document.querySelector(s); return a ? { href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel')||'', tkq:a.dataset.tkq||'', svg:!!a.querySelector('svg'), txt:a.textContent.trim() } : null; }));
 async function toWeek(page){
   await closeSheets(page);
   await page.locator('#pvWeek').click(); await wait(page, 500);
 }
-module.exports = { blankRecipe, openRecipes, editRecipe, toWeek, closeSheets };
+module.exports = { blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };

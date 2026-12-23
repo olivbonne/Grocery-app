@@ -81,12 +81,12 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-choose.png') });
 
     /* ── B. a search replaces the ways in and has its own way back ────── */
-    await tap('[data-pimp="search"]');
-    ok('Search replaces the ways in rather than stacking under them', !(await has('[data-pimp]')) && (await has('#paImpVal')), '');
-    await page.fill('#paImpVal','mushroom pizza'); await tap('#paImpGo');
-    ok('…results arrive', (await page.locator('[data-pres]').count())>0, '');
-    await tap('#paBackChoose');
-    ok('Back brings the ways in back', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paImpVal')), '');
+    /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen; the sheet closes for it, and ‹ goes back to the recipes. */
+    await RF.webSearch(page, 'mushroom pizza');
+    ok('Search has its own screen rather than stacking under the ways in', !(await has('#paSheet')) && (await has('#webQ')), '');
+    ok('…results arrive', (await RF.webCards(page)).length>0, '');
+    await tap('#webBack');
+    ok('Back brings the recipes back', (await has('#prList')) && !(await has('#webQ')), '');
 
     /* ── C. pick a recipe → the form, filled, still no keyboard ───────── */
     /* SUPERSEDED by v3.66: a saved recipe opens from the Recipes view, in the editor; a new one from an empty form. */

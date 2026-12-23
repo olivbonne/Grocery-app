@@ -125,22 +125,24 @@ const seed = `(() => {
 
     /* ── F. Recipes ────────────────────────────────────────────────────── */
     await tap('#pvRecipes');
-    const f1 = await page.evaluate(()=>[...document.querySelectorAll('.prrow .prname')].map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent));
-    ok('Recipes lists each recipe with how often and how lately it was planned', f1.length===2 && f1[0]==='Leek stew | Main · planned 1× · this week' && f1[1]==='Lemon tart | Dessert · not planned yet', JSON.stringify(f1));
+    const f1 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt')].map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent));
+    ok('Recipes lists each recipe with how often and how lately it was planned', f1.length===2 && f1[0]==='Leek stew | planned 1×' && f1[1]==='Lemon tart | not planned yet' /* SUPERSEDED by v3.68: a card has room for how often; how lately is on the recipe's page, below */, JSON.stringify(f1));
     await page.fill('#prSearch', 'lem'); await page.waitForTimeout(400);
-    const f2 = await page.evaluate(()=>[...document.querySelectorAll('.prrow .prname b')].map(b=>b.textContent));
+    const f2 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent));
     ok('the search narrows the list as you type', JSON.stringify(f2)==='["Lemon tart"]', JSON.stringify(f2));
-    await tap('[data-propen="r2"]');
-    const f3 = await page.evaluate(()=>document.querySelectorAll('[data-prplan^="r2|"]').length);
-    ok('Plan it opens the shown week\'s seven days', f3===7, String(f3));
-    await tap(`[data-prplan="r2|${todayK}"]`, 800);
+    await tap('[data-prdays="r2"]');
+    const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-prplan^="r2|"]').length);
+    ok('the calendar button on a card opens the shown week\'s seven days', f3===7, String(f3));
+    await tap(`#rdSheet [data-prplan="r2|${todayK}"]`, 800);
     const p1 = await plan();
     ok('…and plans the recipe on the day tapped, with Undo', (p1.days[todayK]||[]).some(e=>e.rid==='r2') && (await has('#undoBtn')), JSON.stringify(p1.days[todayK]));
     await page.fill('#prSearch', ''); await page.waitForTimeout(300);
-    await page.locator('[data-predit="r1"]').click(); await page.waitForTimeout(700);
+    await tap('[data-propen="r1"]');
+    ok('a recipe\'s page says how often and how lately it was planned', /Main · planned 1× · this week/.test(await page.locator('#lbSheet').textContent()), '');
+    await page.locator('#lbSheet [data-predit="r1"]').click(); await page.waitForTimeout(700);
     const f4 = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), course:document.querySelectorAll('#paSheet [data-pacourse]').length, name:(document.getElementById('paName')||{}).value }));
-    ok('a tap on a recipe opens Edit recipe, where its course is chosen', /Edit recipe/.test(f4.head) && f4.course===4 && f4.name==='Leek stew', JSON.stringify(f4));
-    await closeSheet('#paBg');
+    ok('Edit on a recipe\'s page opens Edit recipe, where its course is chosen', /Edit recipe/.test(f4.head) && f4.course===4 && f4.name==='Leek stew', JSON.stringify(f4));
+    await closeSheet('#paBg'); await tap('#lbBack');
     await tap('#pvWeek');
     ok('…and Week comes back', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await page.locator('.planday').count())===7, '');
   }catch(e){ ok('the suite ran to the end', false, e.message); }

@@ -137,9 +137,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
 
     /* The search, which is the other thing that was reported broken. */
     await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal', 'beef goulash');
-    await tap('#paImpGo');
+    await require('./_recipe-form.js').webSearch(page, 'beef goulash');   // v3.68: its own screen
     msg = await page.evaluate(()=>{ const e=document.querySelector('.pimpnote.err');
       return e ? e.textContent.trim() : null; });
     ok('…and on the recipe search as well', msg && /GROQ_MODEL/.test(msg), JSON.stringify(msg));

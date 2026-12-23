@@ -170,21 +170,14 @@ const IDEAS = { source:"model", provider:"", results:[
     /* ── E. one picker at a time ───────────────────────────────────────── */
     await tap('#paBack');   // v2.03: back to the choice step, where the saved recipes and the search live
     /* SUPERSEDED by v3.66 (O's ask): the add sheet lists no saved recipes at all, so there is only ever one picker on it. */
-    await tap('[data-pimp="search"]');
-    await page.fill('#paImpVal','mushroom pizza'); await tap('#paImpGo');
-    const after = await page.evaluate(()=>({
-      saved:document.querySelectorAll('[data-precipe], #paSheet [data-prplan]').length,
-      res:document.querySelectorAll('[data-pres]').length }));
-    ok('…and it steps aside once results answer, so two pickers never stack',
-       after.saved===0 && after.res>0, JSON.stringify(after));
+    /* SUPERSEDED by v3.68 (O's photo wall): the search is its own screen, so its results never stack under the ways in or the saved recipes. */
+    const ways = await page.evaluate(()=>[...document.querySelectorAll('[data-pimp]')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })));
+    await RF.webSearch(page, 'mushroom pizza');
+    const after = await page.evaluate(()=>({ saved:document.querySelectorAll('#prList, #paSheet').length, res:document.querySelectorAll('.rwall.web .rwc').length }));
+    ok('…and it steps aside once results answer, so two pickers never stack', after.saved===0 && after.res>0, JSON.stringify(after));
 
     /* ── F. icons are drawn marks, emoji stay content ──────────────────── */
-    const icons = await page.evaluate(()=>{
-      const pick=s=>[...document.querySelectorAll(s)];
-      return { chrome: pick('[data-pimp], [data-sscope], .presopen')
-                 .map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })),
-               /* a category chip is CONTENT and keeps its emoji — the v1.58 line */
-               cat: (document.querySelector('.cemoji, .chead .cemoji')||{}).textContent || '' }; });
+    const icons = { chrome:ways.concat(await page.evaluate(()=>[...document.querySelectorAll('.rwpin, #webGoogle, #webTok, #webBack')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })))) };   // v3.68
     ok('every interface control draws its icon rather than spelling it',
        icons.chrome.length>0 && icons.chrome.every(c=>c.svg===true), JSON.stringify(icons.chrome.map(c=>c.svg)));
     ok('…and none of them still carries an emoji glyph',

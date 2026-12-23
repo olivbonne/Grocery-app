@@ -1,0 +1,187 @@
+/* v3.68 — O: "I want the recipe section to look a lot more visual", then "2 Photo wall" of three designs, then "Also do Search
+   inside Market List and google search".
+
+   WHAT THESE CHECKS HAVE TO PROVE (the clock is fixed on Thursday 24 Dec 2026):
+   A. the photos: every photo names a library recipe, its file is there and small, and it carries a photographer, a licence that
+      allows this use and the photo's own page; the library itself is still sixty recipes;
+   B. the wall: Library shows a card for each recipe, two across, with its photo or a drawing; every photo asked for loads;
+   C. a recipe's own page: photo, facts, Ingredients | Method | Link of one size, the photo's credit, and Plan on a day;
+   D. Search the web with a key: photo cards; + adds that page as a recipe WITHOUT leaving the results, keeps its picture, and
+      turns into a tick; Plan it follows; a page that can't be read says so on its card; the photo opens the check-and-add sheet;
+   E. picking for a day, + puts the found recipe on that day and goes back to the week;
+   F. with no key the results are called ideas; Google and TikTok are links with the words searched, never fetched;
+   G. Saved looks in your own recipes; a planted "picture" from the server that is not one is never drawn;
+   H. a search that never answers, or is overtaken by a newer one, does not leave the screen waiting or show the old answer.
+
+   TEST-BUG NOTES CARRIED FORWARD: as v365.js (drive the real control; assert WHICH value; idempotent seed; fixed clock). */
+const fs = require('fs'), path = require('path');
+const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');
+const ROOT = path.resolve(__dirname, '..', '..');
+const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
+export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
+export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
+export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
+const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
+const JPG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAACAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==';
+const seed = `(() => {
+  if(localStorage.getItem("ml_me")) return;
+  localStorage.setItem("ml_cache_v101", JSON.stringify({
+    items:[{id:"i1",name:"milk",qty:1,cat:"fresh",sub:"",weight:"",note:"",where:"",checked:false,by:"O"}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries",
+    plan:{ days:{}, saved:[], recipes:[
+      {id:"r1",name:"Cheesecake",emoji:"",servings:8,src:"",steps:[],ing:[{name:"cream cheese",cat:"fresh",qty:1,weight:"900 g"}]},
+      {id:"r2",name:"Curry",emoji:"",servings:4,src:"",steps:["Cook."],ing:[{name:"rice",cat:"bulk",qty:1,weight:""}]} ] } }));
+  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_shop","0"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
+  localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1");
+})()`;
+
+(async () => {
+  const [port,out]=process.argv.slice(2); const errors=[];
+  /* ── A. the photos ───────────────────────────────────────────────────── */
+  const mod = async f => import('data:text/javascript;base64,'+fs.readFileSync(path.join(ROOT,'js','data',f)).toString('base64'));
+  const { LIBRARY } = await mod('library.js'), { LIBRARY_PHOTOS:PH } = await mod('library-photos.js');
+  const ids = new Set(LIBRARY.map(L=>L.id)), dir = path.join(ROOT,'img','library'), E = Object.entries(PH);
+  ok('the library is still sixty recipes, and at least 55 have a photo', LIBRARY.length===60 && E.length>=55, LIBRARY.length+' / '+E.length);
+  ok('every photo is of a library recipe', E.every(([k])=>ids.has(k)), E.filter(([k])=>!ids.has(k)).map(x=>x[0]).join());
+  const files = fs.readdirSync(dir).sort();
+  ok('each has its file, a small WebP, and no file is left over', JSON.stringify(files)===JSON.stringify(E.map(([,p])=>p.f+'.webp').sort())
+     && files.every(f=>{ const b=fs.readFileSync(path.join(dir,f)); return b.length>4000 && b.length<200000 && b.toString('latin1',0,4)==='RIFF' && b.toString('latin1',8,12)==='WEBP'; }), files.length+'');
+  const LIC = /^(CC BY(-SA)? [234]\.\d|CC0|public domain|KOGL Type 1)$/;
+  ok('…and names who took it, a licence that allows this use, and its own page', E.every(([,p])=>p.by && LIC.test(p.lic) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/.test(p.src) && (p.lic==='public domain' ? p.url==='' : /^https:\/\//.test(p.url))),
+     E.filter(([,p])=>!LIC.test(p.lic)).map(([k,p])=>k+' '+p.lic).join());
+
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
+  await ctx.clock.setFixedTime(new Date(2026, 11, 24, 12, 0, 0));   // Thursday 24 Dec 2026, midday
+  await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
+  let sent=[], reply=()=>({ status:200, body:{ source:'model', results:[] } }), imports=[], hold=null;
+  await ctx.route('**/api/recipe-search', async r => { const b=JSON.parse(r.request().postData()||'{}'); sent.push(b); const a=reply(b); if(a.wait) await new Promise(z=>{ hold=z; });
+    try{ await r.fulfill({ status:a.status, contentType:'application/json', body:JSON.stringify(a.body) }); }catch(e){} });
+  await ctx.route('**/api/recipe', r => { const b=JSON.parse(r.request().postData()||'{}');
+    if(b.picOnly) return r.fulfill({ status:404, contentType:'application/json', body:'{"code":"no_pic"}' });
+    imports.push(b);
+    if(/unreadable/.test(b.url||'')) return r.fulfill({ status:422, contentType:'application/json', body:JSON.stringify({ error:'x', code:'no_recipe' }) });
+    return r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ title:b.dish || 'Beef Goulash', servings:6, pic:JPG, steps:['Brown the beef.','Simmer for 2 hours.'],
+      items:[{ name:'beef', qty:1, weight:'1 kg', category:'meat' },{ name:'paprika', qty:1, weight:'2 tbsp', category:'others' }] }) }); });
+  const outside=[]; ctx.on('request', q=>{ const u=new URL(q.url()); if(!/^(127\.0\.0\.1|localhost)$/.test(u.hostname) && u.protocol.startsWith('http') && !/firebasejs/.test(u.pathname)) outside.push(u.hostname); });
+  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
+  page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
+  const missing=[]; page.on('response', r=>{ if(/\/img\/library\//.test(r.url()) && r.status()!==200) missing.push(r.url()); });
+  await page.addInitScript(seed);
+  await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
+  await page.waitForTimeout(1600);
+  const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||500); };
+  const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
+  const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
+  try{
+    /* ── B. the wall ──────────────────────────────────────────────────── */
+    await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await tap('[data-prsrc="library"]', 900);
+    const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=c.slice(0,8).map(x=>x.getBoundingClientRect());
+      return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, tall:b.every(r=>r.height>r.width) }; });
+    ok('Library is a wall of sixty cards, two across, each a photo or a drawing', wall.n===60 && wall.cols===2 && wall.photo===E.length && wall.photo+wall.draw===60, JSON.stringify(wall));
+    ok('…taller than wide, and nothing runs off the side of the phone', wall.tall && wall.wide<=390, JSON.stringify(wall));
+    await page.evaluate(async()=>{ for(let y=0; y<document.body.scrollHeight; y+=600){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } window.scrollTo(0,0); });
+    await page.waitForTimeout(700);
+    const loaded = await page.evaluate(()=>[...document.querySelectorAll('#libList img')].filter(i=>i.complete && i.naturalWidth>100).length);
+    ok('…and every photo loads', loaded===E.length && missing.length===0, loaded+' '+missing.join());
+    const pins = await page.evaluate(()=>[...document.querySelectorAll('#libList .rwpin')].slice(0,6).map(b=>{ const r=b.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height),b.getAttribute('aria-label')]; }));
+    ok('the calendar buttons are big enough to tap and say what they do', pins.length===6 && pins.every(p=>p[0]>=40 && p[1]>=40 && /^Plan .+ on a day$/.test(p[2])), JSON.stringify(pins));
+
+    /* ── C. a recipe's own page ───────────────────────────────────────── */
+    const L = LIBRARY.find(x=>PH[x.id] && x.steps.length>2);
+    await tap(`[data-libopen="${L.id}"]`, 700);
+    const pg = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'), t=[...s.querySelectorAll('.rptabs > *')].map(x=>{ const r=x.getBoundingClientRect(); return [x.tagName,Math.round(r.width),Math.round(r.height)]; });
+      return { img:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), h:s.querySelector('h2').textContent, tabs:t, facts:[...s.querySelectorAll('.libfacts span')].map(x=>x.textContent), note:s.querySelector('.rpnote:last-of-type').textContent, links:[...s.querySelectorAll('.rpnote a')].map(a=>a.getAttribute('href')), wide:s.scrollWidth<=s.clientWidth+1 }; });
+    ok('a tap opens the recipe with its photo and name', pg.img==='/img/library/'+PH[L.id].f+'.webp' && pg.h===L.name, JSON.stringify([pg.img,pg.h]));
+    ok('Ingredients, Method and Link are the same size', pg.tabs.length===3 && new Set(pg.tabs.map(t=>t[2])).size===1 && Math.max(...pg.tabs.map(t=>t[1]))-Math.min(...pg.tabs.map(t=>t[1]))<=1, JSON.stringify(pg.tabs));
+    ok('the photo\'s credit is there: who, the licence, cropped, and that it is not this exact recipe', pg.note.includes(PH[L.id].by) && pg.note.includes(PH[L.id].lic) && /cropped/.test(pg.note) && /not this exact recipe/.test(pg.note) && pg.links[0]===PH[L.id].src, pg.note);
+    ok('nothing on the page runs off its side', pg.wide, '');
+    if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-page.png' });
+    await tap('#lbSheet [data-libdays]', 500);
+    const days = await page.evaluate(()=>[...document.querySelectorAll('#rdSheet .rdrow')].map(b=>[b.getAttribute('data-libplan').split('|')[1], b.textContent.trim()]));
+    ok('Plan on a day lists the week\'s seven days, and says which are free', days.length===7 && days.every(d=>/Free/.test(d[1])), JSON.stringify(days));
+    await tap('#rdNext', 400);
+    ok('…and next week is one tap on', (await page.evaluate(()=>document.querySelector('#rdSheet .rdrow').getAttribute('data-libplan').split('|')[1]))==='2026-12-28', '');
+    await tap('#rdSheet [data-libplan$="|2026-12-29"]', 700);
+    let P = await plan(); const mine = P.recipes.find(r=>r.lib===L.id);
+    ok('a day tapped there is the day it goes on', mine && (P.days['2026-12-29']||[]).some(e=>e.rid===mine.id), JSON.stringify(P.days));
+    await tap('#lbBack', 400); await tap('[data-prsrc="mine"]', 500);
+    ok('as one of yours it keeps the library\'s photo', await page.evaluate(([id,f])=>{ const i=document.querySelector(`[data-propen="${id}"] img`); return !!i && i.getAttribute('src')==='/img/library/'+f+'.webp'; }, [mine.id, PH[L.id].f]), '');
+
+    /* ── D. Search the web, with a key ────────────────────────────────── */
+    const WEB = { source:'web', provider:'serper', results:[ { title:'Best Beef Goulash', url:'https://recipes.example.com/goulash', site:'recipes.example.com', note:'', pic:JPG },
+      { title:'Goulash two', url:'https://unreadable.example.com/2', site:'unreadable.example.com', note:'', pic:JPG }, { title:'Planted', url:'https://c.example.com/3', site:'c.example.com', note:'', pic:'javascript:alert(1)' } ] };
+    reply = () => ({ status:200, body:WEB });
+    await page.fill('#prSearch', 'goulash'); await page.waitForTimeout(300);
+    ok('a name you don\'t have offers to search the web for it', await has('#prList [data-webq="goulash"]'), '');
+    await tap('#prList [data-webq="goulash"]', 700);
+    ok('…and that searches at once, asking for photos', sent.length===1 && sent[0].q==='goulash' && sent[0].pics===true && sent[0].scope==='web', JSON.stringify(sent));
+    let cards = await RF.webCards(page);
+    ok('the results are photo cards with the site each is on', cards.length===3 && cards[0].pic===JPG && cards[0].s==='recipes.example.com' && cards.every(c=>c.add), JSON.stringify(cards.map(c=>[c.t,c.s,c.add])));
+    ok('…and a "picture" that is not one is never drawn', !cards[2].pic && !(await has('img[src^="javascript"]')), JSON.stringify(cards[2]));
+    if(out) await page.screenshot({ path: out });
+    const before = (await plan()).recipes.length; await tap('[data-webadd="0"]', 900);
+    P = await plan(); const g = P.recipes.find(r=>r.src==='https://recipes.example.com/goulash');
+    ok('+ reads that page and adds it to your recipes', imports.length===1 && imports[0].url==='https://recipes.example.com/goulash' && P.recipes.length===before+1 && g && g.name==='Beef Goulash' && g.ing.length===2 && g.steps.length===2 && g.servings===6, JSON.stringify(g||imports));
+    ok('…with its picture', !!g && /^data:image\/jpeg;base64,/.test(g.pic), String(g && g.pic).slice(0,40));
+    cards = await RF.webCards(page);
+    ok('…staying on the results, where it now has a tick', cards.length===3 && cards[0].done && !cards[0].add && cards[1].add, JSON.stringify(cards.map(c=>[c.done,c.add])));
+    await page.locator('#undoBtn', { hasText:'Plan it' }).click(); await page.waitForTimeout(500);
+    ok('Plan it opens the days for it', await has(`#rdSheet [data-prplan^="${g.id}|"]`), '');
+    await tap('#rdCancel', 400);
+    await tap('[data-webadd="1"]', 800); cards = await RF.webCards(page);
+    ok('a page that can\'t be read says so on its card, and can be tried again', /Couldn't read/.test(cards[1].msg) && cards[1].add && (await plan()).recipes.length===before+1, JSON.stringify(cards[1]));
+    await tap('[data-webin="2"]', 900);
+    ok('the photo opens the same check-and-add sheet instead', (await has('#paSheet')) && imports[imports.length-1].url==='https://c.example.com/3' && (await plan()).recipes.length===before+1, JSON.stringify(imports.map(x=>x.url)));
+    await RF.closeSheets(page);
+
+    /* ── F. the ways out ──────────────────────────────────────────────── */
+    if(!(await has('#webQ'))) await tap('[data-webq]', 500);
+    await RF.webSearch(page, 'mushroom pie');
+    const doors = await RF.webOut(page);
+    ok('Browse Google and Look on TikTok are links for the words searched', doors[0].href==='https://www.google.com/search?q=mushroom%20pie%20recipe' && doors[1].href==='https://www.tiktok.com/search?q=mushroom%20pie%20recipe'
+       && doors.every(d=>d.target==='_blank' && /noopener/.test(d.rel) && /noreferrer/.test(d.rel)), JSON.stringify(doors));
+    ok('…under them, how to bring one back, and the set-up for it', /Market List recipe/.test(await page.locator('.rwout').textContent()) && await has('#webShare'), '');
+
+    /* ── G. Saved ─────────────────────────────────────────────────────── */
+    await page.fill('#webQ', 'cheese'); const n0 = sent.length; await tap('[data-webscope="saved"]', 500);
+    ok('Saved looks in your own recipes and asks nobody', sent.length===n0 && JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('#webBody .rwt b')].map(b=>b.textContent)))==='["Cheesecake"]', '');
+    await tap('[data-webscope="web"]', 700);
+
+    /* ── F2. no key ───────────────────────────────────────────────────── */
+    reply = () => ({ status:200, body:{ source:'model', provider:'', results:[{ title:'Classic goulash', url:'', site:'', note:'Paprika-heavy' }] } });
+    await RF.webSearch(page, 'goulash');
+    ok('with no key the results are called ideas, not web pages', /ideas from the AI, not web pages/.test(await RF.webNote(page)||''), await RF.webNote(page));
+    await tap('[data-webadd="0"]', 900);
+    ok('…and + has the dish written out', imports[imports.length-1].dish==='Classic goulash' && (await plan()).recipes.some(r=>r.name==='Classic goulash' && !r.src), JSON.stringify(imports[imports.length-1]));
+
+    /* ── H. waits that end ────────────────────────────────────────────── */
+    reply = b => b.q==='slow' ? { status:200, wait:true, body:{ source:'web', results:[{ title:'Old answer', url:'https://a.example.com/1', site:'a.example.com' }] } } : { status:200, body:WEB };
+    await page.fill('#webQ', 'slow'); await page.locator('#webGo').click(); await page.waitForTimeout(300);
+    ok('while it searches, it says so', /Searching/.test(await page.locator('#webBody').textContent()), '');
+    await RF.webSearch(page, 'quick'); if(hold) hold(); await page.waitForTimeout(500);
+    ok('a newer search wins over an older one that answers late', (await RF.webCards(page)).every(c=>c.t!=='Old answer') && (await RF.webCards(page)).length===3, '');
+    reply = () => ({ status:502, body:{ code:'search_key' } }); await RF.webSearch(page, 'goulash');
+    ok('a search that fails says why, and the ways out stay', !!(await RF.webNote(page)) && await has('#webGoogle') && !(await has('.rcbusy')), await RF.webNote(page));
+
+    /* ── E. picking for a day ─────────────────────────────────────────── */
+    reply = () => ({ status:200, body:{ source:'web', results:[{ title:'Friday pie', url:'https://recipes.example.com/pie', site:'recipes.example.com', pic:JPG }] } });
+    await tap('#webBack', 400); await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-26"]', 900);
+    ok('picking for a day, the bar says which', /Saturday/.test(await page.locator('.prfor').textContent()), '');
+    await tap('#prNew', 700); await RF.webSearch(page, 'pie');
+    ok('…and it is still there on the search', /Saturday/.test(await page.locator('.prfor').textContent()), '');
+    await tap('[data-webadd="0"]', 1000);
+    P = await plan(); const pie = P.recipes.find(r=>r.src==='https://recipes.example.com/pie');
+    ok('+ puts it on that day and goes back to the week', pie && (P.days['2026-12-26']||[]).some(e=>e.rid===pie.id) && await has('.pdmore'), JSON.stringify(P.days['2026-12-26']));
+
+    ok('nothing but Market List was contacted', outside.length===0, [...new Set(outside)].join());
+    ok('no page errors', errors.length===0, errors.join(' | '));
+  }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,400)); if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-fail.png' }).catch(()=>{}); }
+  await browser.close();
+  let pass=0; results.forEach(([n,c,x])=>{ if(c) pass++; console.log((c?'PASS':'FAIL')+'  '+n+(x&&!c?'   '+x:'')); });
+  console.log(`\n${pass}/${results.length} passed`);
+  process.exit(pass===results.length?0:1);
+})();

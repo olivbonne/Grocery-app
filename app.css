@@ -658,26 +658,8 @@
   /* v1.94 */
   .pingrow { display:flex; gap:8px; align-items:center; }
   .pingrow #paIngIn { flex:1; }
-  .preswrap { display:flex; align-items:stretch; gap:7px; }
-  .preswrap .presult { flex:1; min-width:0; }
-  /* v1.98: two doors per result — side by side.
-     v2.00 item 4: these act ON the result, so they must not compete with it. Narrower (34px) and on a
-     transparent ground instead of the same var(--card) white as the result card, so they read as two
-     affordances beside the recipe rather than as two more cards louder than the title. The tap target
-     stays a full 44px high — the goal is a quieter button, not a smaller one. */
-  .preswrap .presopen + .presopen { margin-left:0; }
-  .presopen { flex:none; width:34px; min-height:44px; border-radius:13px; border:1.5px solid var(--line);
-    background:transparent; color:var(--accent); font-weight:800; font-size:15px; text-decoration:none;
-    display:flex; align-items:center; justify-content:center; }
   .pimpnote { margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.45; }
   .pimpnote.err { color:var(--accent); }
-  /* v1.89 search results + delete-a-recipe chip */
-  .presults { display:flex; flex-direction:column; gap:7px; margin:0 0 12px; max-height:34vh; overflow-y:auto; }
-  .presult { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; text-align:left;
-    padding:10px 13px; border-radius:13px; border:1.5px solid var(--line); background:var(--card); color:var(--text); }
-  .presult .pres-t { font-family:'Outfit',system-ui,sans-serif; font-weight:700; font-size:14.5px; line-height:1.3; }
-  .presult .pres-s { font-size:11.5px; font-weight:700; color:var(--accent); }
-  .presult .pres-n { font-size:12px; color:var(--muted2); line-height:1.35; }
   .precwrap { display:inline-flex; align-items:stretch; }
   /* v2.03: the recipe sheet's "choose" step — saved recipes as full-width rows, quiet text buttons. */
   /* v2.05: "Your recipes" fold + sort. The sort's on-state is outlined like .slotseg — no accent on the choose step. */
@@ -2572,20 +2554,15 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .ppmc { margin-top:8px; }
 .ppdel { display:block; width:100%; margin-top:12px; min-height:44px; padding:10px; border:none; border-radius:13px; background:transparent; color:#C24A33; font-family:inherit; font-weight:800; font-size:14px; }
 .prview { padding-top:2px; }
-.prsearch { width:100%; height:46px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-size:16px; box-sizing:border-box; outline:none; }
 .prfilt { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px; }
 .prfilt button { min-height:36px; padding:0 12px; border-radius:999px; border:1.5px solid var(--line); background:transparent; color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .prfilt button.on { border-color:var(--ink); background:var(--card); }
-.prrow { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); }
 .prname { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:44px; justify-content:center; border:none; background:transparent; color:var(--text); text-align:left; padding:0; font-family:inherit; }
 .prname b { font-size:15px; font-weight:800; }
 .prname small { font-size:12.5px; font-weight:600; color:var(--muted2); }
 .prplan { flex:none; min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .prplan.on { border-color:var(--ink); }
-.prdays { padding:6px 0 10px; border-bottom:1px solid var(--line); }
 /* v3.63: Add recipe (and, picking for a day, Just a food) at the top of Recipes; the day being picked for; tabs a recipe lacks */
-.prtop { display:flex; gap:8px; margin:0 0 12px; }
-.prtop .optaction { flex:1; margin:0; }
 /* v3.67: Fill my week — its button under the week, and the sheet's rows (day, dinner, Swap, leave free) */
 .flbtn { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; margin:0 0 10px; padding:8px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:15px; text-align:left; }
 .flbtn small { font-size:12.5px; font-weight:700; color:var(--muted2); }
@@ -2610,17 +2587,92 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .flrules .qstep2 button { width:44px; height:44px; }
 .flrules .qstep2 button:disabled { opacity:.38; }
 .flnote { font-size:12px; margin-top:10px; text-align:left; }
+/* v3.68: Recipes as a photo wall — the search row, cards two across, a recipe's own page, Plan on a day, the web search */
+.rwfindrow { display:flex; gap:8px; margin:0 0 10px; }
+.rwq { flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:46px; padding:0 12px; box-sizing:border-box; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted2); }
+.rwq:focus-within { border-color:var(--ink); }
+.rwq svg { flex:none; }
+.rwq input { flex:1; min-width:0; width:100%; height:42px; padding:0; border:none; outline:none; background:transparent; color:var(--text); font-size:16px; -webkit-appearance:none; appearance:none; }
+.rwadd { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap; }
+.rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
+.rwfindrow.two > .rwadd { flex:1; }
+.rwback { flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:46px; margin-left:-8px; border:none; background:transparent; color:var(--text); }
+.prfilt.rwcz { margin:0 0 6px; padding:8px; border-radius:14px; background:var(--chip); }
+.prfilt.rwcz button { background:var(--card); }
+.prfilt.rwcz button.on { background:var(--ink); color:var(--paper); }
+/* the wall: a grid whose cards span rows of 8px, tall ones more, so the two columns step like the design and the reading order stays */
+.rwall { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:8px; column-gap:9px; margin:8px 0 14px; }
+.rwc { position:relative; grid-row:span 30; margin-bottom:9px; overflow:hidden; border-radius:18px; background:var(--chip); isolation:isolate; }
+.rwc:nth-child(odd) { grid-column:1; }
+.rwc:nth-child(even) { grid-column:2; }
+.rwc:nth-child(4n+2), .rwc:nth-child(4n+3) { grid-row:span 34; }
+.rwall > .rwfind { grid-row:span 19; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px; border:1.5px dashed var(--muted2); background:transparent; color:var(--text); font-family:inherit; text-align:center; }
+.rwfind b { font-size:14.5px; font-weight:800; line-height:1.2; }
+.rwfind span { padding:5px 14px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:13px; font-weight:800; }
+.rwopen { position:absolute; inset:0; width:100%; height:100%; padding:0; border:none; background:transparent; color:inherit; font-family:inherit; text-align:left; }
+.rwopen img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.rwt { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; gap:2px; padding:44px 12px 11px; color:#fff; background:linear-gradient(to top, rgba(12,14,10,.86), rgba(12,14,10,.62) 45%, rgba(12,14,10,0)); }
+.rwt b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.16; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.rwt small { font-size:12.5px; font-weight:700; line-height:1.25; }
+.rwt .rwmsg { font-weight:800; }
+.rwart { position:absolute; inset:0 0 78px; display:flex; align-items:center; justify-content:center; color:var(--ink); --illbg:var(--card); }
+.rwart .ill { width:92px; height:92px; }
+.rwc.none { background:color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.rwc.none .rwt { color:var(--text); background:none; }
+.rwc.err { outline:2px solid var(--accent); outline-offset:-2px; }
+.rwpin { position:absolute; top:4px; right:4px; width:48px; height:48px; display:flex; align-items:center; justify-content:center; padding:0; border:none; background:transparent; color:var(--ink); z-index:1; }
+.rwpin::before { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--paper); box-shadow:0 1px 4px rgba(0,0,0,.28); z-index:-1; }
+.rwpin.add { color:var(--on-accent); }
+.rwpin.add::before { background:var(--accent); }
+.rwpin.ok { color:#fff; }
+.rwpin.ok::before { background:#2F9E44; }
+html[data-theme="ink"] .rwpin.ok, html[data-theme="noir"] .rwpin.ok { color:var(--paper); }
+html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::before { background:var(--ink); }
+.rwtag { position:absolute; top:13px; left:11px; padding:3px 9px; border-radius:999px; background:var(--paper); color:var(--text); font-size:11.5px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,.22); pointer-events:none; }
+.rwnone .hint { text-align:left; }
+.rwout { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 0; }
+.rwout .optaction { flex:1 1 0; min-width:0; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:6px 8px; box-sizing:border-box; text-align:center; text-decoration:none; }
+.rwout .hint { flex:1 0 100%; margin:2px 2px 0; font-size:12.5px; line-height:1.45; }
+.rwout .patext { display:inline; padding:0; font-size:inherit; text-decoration:underline; }
+/* a recipe's page fills the screen; Save and Plan on a day stay at its foot */
+.rpage { height:100dvh; max-height:100dvh; padding:0; border-radius:0; border:none; background:var(--paper); display:flex; flex-direction:column; }
+.rphero { position:relative; flex:none; width:100%; aspect-ratio:4/3; max-height:46dvh; overflow:hidden; background:var(--chip); }
+.rphero img { width:100%; height:100%; object-fit:cover; display:block; }
+.rphero.none { aspect-ratio:2/1; background:color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.rphero .rwart { inset:env(safe-area-inset-top) 0 0; }
+.rphero .rwart .ill { width:120px; height:120px; }
+.rpback { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; padding:0; border:none; border-radius:50%; background:var(--paper); color:var(--ink); box-shadow:0 1px 5px rgba(0,0,0,.3); z-index:2; }
+.rpbody { flex:1 0 auto; padding:16px 18px 18px; }
+.rpbody h2 { margin:0 0 2px; font-size:25px; font-weight:800; line-height:1.12; }
+.rpbody .ppsub { margin:0 0 8px; }
+.rptabs { display:flex; gap:7px; margin:4px 0 8px; }
+.rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
+.rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
+.rptabs > .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.rptabs .ppoff { opacity:.4; pointer-events:none; }
+.rpbody .ppingico { font-size:24px; }
+.rpbody .ppingico .ill, .rpbody .ppingico .cmark { width:34px; height:34px; }
+.rpbody .ppsteps { margin-top:12px; }
+.rpnote { margin:14px 0 0; font-size:12.5px; line-height:1.45; font-weight:600; color:var(--muted2); }
+.rpnote a { color:inherit; }
+.rpfoot { position:sticky; bottom:0; display:flex; gap:9px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
+.rpfoot > button { flex:1 1 0; min-width:0; min-height:50px; margin:0; font-size:15px; font-weight:800; }
+.rpfoot > .newlist { flex-grow:1.5; }
+.rdrows { margin:0 0 4px; }
+.rdrow { display:flex; align-items:center; gap:12px; width:100%; min-height:50px; padding:6px 4px; border:none; border-bottom:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; text-align:left; }
+.rdrow b { flex:none; width:58px; font-size:15px; font-weight:800; }
+.rdrow span { flex:1; min-width:0; font-size:13.5px; font-weight:600; color:var(--muted2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rdrow.past b { color:var(--muted2); font-weight:700; }
+.rdrow svg { flex:none; }
 /* v3.65: Your recipes | Library, and the library's filters and recipe sheet */
 .prsrc { margin:0 0 12px; }
 .prsrc button { flex:1 1 0; min-height:40px; }
 .prfilt.libscroll { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:8px 0 4px; padding-bottom:2px; }
 .prfilt.libscroll::-webkit-scrollbar { display:none; }
 .prfilt.libscroll button { flex:none; white-space:nowrap; }
-.libmine { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); font-size:11px; font-weight:700; vertical-align:middle; }
 .libfacts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
 .libfacts span { padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13px; font-weight:700; }
 .libnote { font-size:12px; margin-top:14px; }
-.libgo { margin-top:12px; }
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
 .pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }
 /* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
@@ -2651,8 +2703,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 /* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
 .pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
 /* v3.61: a recipe's picture opens the video or page it came from; a link that could not be read offers the next step */
-.prpic { flex:none; width:48px; height:48px; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--line); background:var(--card); color:var(--muted2); box-sizing:border-box; }
-.prpic img { width:100%; height:100%; object-fit:cover; display:block; }
 .pppic { display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:8px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-weight:800; font-size:14px; min-height:44px; }
 .pppic img { flex:none; width:72px; height:72px; border-radius:10px; object-fit:cover; display:block; }
 .pppic span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

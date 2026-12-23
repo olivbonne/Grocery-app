@@ -117,7 +117,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     ok('a recipe without them is stored as before', r1 && !('about' in r1) && !('minutes' in r1) && !('diet' in r1), JSON.stringify(r1));
 
     /* ── D. the meal sheet, its timers, and the list ───────────────────── */
-    await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-25"]', 800); await page.locator('#prList .prname', { hasText:'Flatbread' }).first().click(); await page.waitForTimeout(800);
+    await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-25"]', 800); await page.locator('#prList .rwopen', { hasText:'Flatbread' }).first().click(); await page.waitForTimeout(800);
     await tap('.pchip[data-pchip^="2026-12-25|"]', 800);
     const d = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); return { about:(s.querySelector('.paabout')||{}).textContent, t:[...s.querySelectorAll('.ptimer')].map(b=>[b.dataset.ptimer, b.dataset.ptlabel]), plain:[...s.querySelectorAll('.ptime')].map(x=>x.textContent) }; });
     ok('a planned meal shows the line and its method\'s times as timers', d.about===BREAD.about && JSON.stringify(d.t)==='[["1800","30 minutes"],["600","10 minutes"],["5400","1 h 30 min"]]', JSON.stringify(d));
