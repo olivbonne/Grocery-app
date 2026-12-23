@@ -53,7 +53,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(900);
     const days = await pg.evaluate(() => document.querySelectorAll('.planday').length);
     ok('the Plan tab draws its days', days >= 7, String(days));
-    await pg.locator('.planday').nth(2).locator('[data-pd]').click(); await pg.waitForTimeout(700);
+    await pg.locator('.planday').nth(2).locator('[data-pd]').click(); await pg.waitForTimeout(500); await pg.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await pg.waitForTimeout(700);
     /* SUPERSEDED by v3.54: a day's + opens the add sheet straight away (#paSheet), with Recipe / Just a food at its top
        (#pmRecipe, #pmFood) — the two-button Plan menu sheet is gone. Still protected: a plan.js sheet opens from the Plan
        tab through PLAN_APP, with no console error. */

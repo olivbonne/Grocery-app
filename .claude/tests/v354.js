@@ -86,7 +86,7 @@ const seed = `(() => {
        w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos', JSON.stringify(w.map(d=>d.meals)));
 
     /* ── A. one tap fewer ──────────────────────────────────────────────── */
-    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(700);
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
     const sheet = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
       return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(), kinds:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')),
         imports:s.querySelectorAll('[data-pimp]').length, quick:[...s.querySelectorAll('[data-paquick]')].map(b=>b.textContent.trim()) } : null; });

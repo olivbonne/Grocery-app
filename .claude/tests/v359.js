@@ -101,7 +101,8 @@ const seed = `(() => {
     const c1 = await page.evaluate(k=>({ past:document.querySelectorAll('.planday.past').length, ghost:!!document.querySelector(`.pghost[data-pdg="${k}"]`) }), todayK);
     ok('the days before today are marked as past', c1.past===idx, JSON.stringify(c1));
     ok('today has lunch but no dinner: it shows "+ Dinner"', c1.ghost, JSON.stringify(c1));
-    await tap(`.pghost[data-pdg="${todayK}"]`);
+    /* SUPERSEDED by v3.63: "+ Dinner" opens Recipes to pick for that day; its Add recipe opens the add sheet */
+    await tap(`.pghost[data-pdg="${todayK}"]`); await tap('#prNew');
     ok('…which opens the add sheet for that day', await has('#paSheet'), '');
     await closeSheet('#paBg');
 

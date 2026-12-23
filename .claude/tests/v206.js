@@ -144,7 +144,7 @@ const SEED = `(() => {
 
     /* ── D. nothing drawn is ever saved ──────────────────────────────────── */
     /* the app reopens on the last page (ml_lastview), so this is Settings: its nav carries its own ids (v1.77) */
-    await tap('#planNav, #planNavP, #planNavS, #planNavX'); await tap('.pdmore'); await tap('#pmFood');
+    await tap('#planNav, #planNavP, #planNavS, #planNavX'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmFood');
     await page.fill('#paName', 'Croissant'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const stored = await page.evaluate(()=>{ let s=''; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); s+=localStorage.getItem(k)||''; } return s; });
     ok('a planned croissant is saved without markup — no "<svg" anywhere in storage', !/<svg/i.test(stored), '');

@@ -103,7 +103,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
   const dismissAll = ()=>page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#fabMoveBg'].forEach(s=>{
     const b=document.querySelector(s); if(b) b.click(); }); });
   const openRecipe = async(i)=>{ await dismissAll(); await page.waitForTimeout(450);
-    await page.locator('.planday').nth(i||0).locator('[data-pd]').click();
+    await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(600); await tap('#pmRecipe'); };
   const sheet = ()=>page.evaluate(()=>{
     { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
@@ -219,7 +219,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v2.08: no Edit on the recipe sheet either; the editor is Add recipe › Your recipes ›
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(700);
+    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
     await page.locator('#pmRecipe').click(); await page.waitForTimeout(600);
     await page.locator('#paManage').click(); await page.waitForTimeout(500);
     await page.locator('[data-precipe]', { hasText:'Old Stew' }).first().click(); await page.waitForTimeout(800);

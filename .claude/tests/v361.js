@@ -82,7 +82,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   const recipe = async nm=>((await plan()).recipes||[]).find(r=>r.name===nm) || null;
   const picSize = p=>page.evaluate(src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res(null); i.src=src; }), p);
-  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await tap('[data-pimp="link"]');
+  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
     await page.fill('#paImpVal', url); await tap('#paImpGo', 1200); };
 
   try{
@@ -95,10 +95,11 @@ const seed = `(() => {
     await tap('.pchip[data-pchip^="2026-12-24|"]');
     const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.pppic');
       return { href:a && a.getAttribute('href'), text:a && a.textContent.replace(/\s+/g,' ').trim(), img:!!(a && a.querySelector('img[src^="data:image/jpeg;base64,"]')),
-        tab:!!document.querySelector('#ppSheet .ppsrc') }; });
+        tab:!!document.querySelector('#ppSheet a.ppsrc[href="https://www.tiktok.com/@cook/video/123"]') }; });
     ok('a recipe with a picture shows it at the top of its meal sheet, linking to the TikTok', ms.href==='https://www.tiktok.com/@cook/video/123' && ms.img, JSON.stringify(ms));
     ok('…labelled "Watch on TikTok"', /^Watch on TikTok/.test(ms.text||''), JSON.stringify(ms));
-    ok('…and the Link tab that would open the same place is not drawn', !ms.tab, JSON.stringify(ms));
+    /* SUPERSEDED by v3.63 (O's ask): Method, Ingredients and Link always show on a recipe, so Link sits beside the picture */
+    ok('…and the Link tab shows too, opening the same place', ms.tab, JSON.stringify(ms));
     await closeSheet('#ppBg');
 
     /* ── B. the Recipes view ───────────────────────────────────────────── */

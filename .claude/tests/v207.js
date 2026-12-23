@@ -146,7 +146,7 @@ const SEED = `(() => {
        recipe's link, method, servings and course, and the day follows a rename at once. */
     ok('the recipe sheet no longer offers editing', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#pmRecipe'); await tap('#paManage');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe'); await tap('#paManage');
     await page.locator('[data-precipe]', { hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
     ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Pad Thai', '');
     await page.fill('#paName', 'Pad Thai for two'); await tap('#paGo');
@@ -159,7 +159,7 @@ const SEED = `(() => {
 
     /* ── D. Add recipe: the ways in first ──────────────────────────────── */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#pmRecipe');
+    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
     const ch = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
       const btns=[...s.querySelectorAll('[data-pimp]')]; const firstRow=s.querySelector('.precrow'), write=s.querySelector('#paWrite');
       const before=(a,b)=>!!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));

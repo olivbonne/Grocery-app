@@ -76,7 +76,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   const recipe = async nm=>((await plan()).recipes||[]).find(r=>r.name===nm) || null;
   const picSize = p=>page.evaluate(src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res(null); i.src=src; }), p);
-  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await tap('[data-pimp="link"]');
+  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
     await page.fill('#paImpVal', url); await tap('#paImpGo', 1200); };
 
   try{
@@ -87,7 +87,7 @@ const seed = `(() => {
       pic:!!document.querySelector('.pafrompic[src^="data:image/jpeg;base64,"]'), ing:document.querySelectorAll('#paSheet [data-paing], #paSheet .paing').length }));
 
     /* ── 0. the add sheet's order ────────────────────────────────────────── */
-    await tap('.pdmore[data-pd="2026-12-25"]');
+    await tap('.pdmore[data-pd="2026-12-25"]'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     const ord = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const y=sel=>{ const e=s.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; };
       return { kind:y('.pakind'), rec:y('#paRecToggle'), imp:y('[data-pimp="search"]'), open:(s.querySelector('#paRecToggle')||{getAttribute:()=>null}).getAttribute('aria-expanded'),
@@ -98,7 +98,7 @@ const seed = `(() => {
     const pics = await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#paSheet [data-precipe]')].map(b=>[b.textContent.trim(), !!b.querySelector('img.precpic[src^="data:image/jpeg;base64,"]')])));
     ok('…and opened, a recipe with a picture shows it beside its name; one without has none', pics.Curry===true && pics.Toast===false && pics.Planted===false, JSON.stringify(pics));
     await closeSheet('#paBg');
-    await tap('.pdmore[data-pd="2026-12-25"]');
+    await tap('.pdmore[data-pd="2026-12-25"]'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     ok('…folded again the next time the sheet opens', await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');
     await closeSheet('#paBg');
 

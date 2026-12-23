@@ -149,7 +149,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('…labelled with what it does', drawer && drawer.label==='Done', JSON.stringify(drawer.label));
 
     /* ── D. one filled action per sheet ────────────────────────────────── */
-    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#pmRecipe');
+    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('#pmRecipe');
     /* SUPERSEDED by v2.03: the sheet opens on a choice step with NO commit button (v203 checks that);
        the one-filled-button rule now applies to the form, one tap in. What this still protects: when
        there is something to commit, exactly one button looks like the end of the job. */
