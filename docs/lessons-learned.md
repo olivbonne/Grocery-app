@@ -482,3 +482,10 @@ the household asked for is not a lesson.*
     (position:relative, v2.34), so a tile with an aisle number flew from the end of the page, out of sight, and fly-to-cart
     looked gone. *Rule:* an element moved by script sets the position it depends on itself. *Guard:* v3.58 sets
     `clone.style.position = "fixed"`; v358 reads the flying copy's position.
+100. **When an outside service changes its answer, "nothing there" and "nothing sent" look the same.** TikTok took the caption out of
+    its oEmbed reply in October 2026. The reader took the missing `title` for an empty caption and answered "that TikTok's description
+    doesn't list the ingredients", for every TikTok, for two months; the log said "caption too short", and in December that line was
+    read as proof that the captions were short. O's link had the whole recipe in its caption. *Rule:* a field that is missing is not a
+    field that is empty: name them apart in the log and to the person, and before blaming the content, open one real example and
+    compare. *Guard:* v3.66 reads the video page first and logs each source's own reason ("oembed without a caption"); api-recipe.js
+    feeds it the reply TikTok sends today.

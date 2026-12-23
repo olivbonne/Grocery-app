@@ -90,14 +90,10 @@ const seed = `(() => {
     await tap('.pdmore[data-pd="2026-12-25"]'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     const ord = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const y=sel=>{ const e=s.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; };
-      return { kind:y('.pakind'), rec:y('#paRecToggle'), imp:y('[data-pimp="search"]'), open:(s.querySelector('#paRecToggle')||{getAttribute:()=>null}).getAttribute('aria-expanded'),
-        rows:s.querySelectorAll('[data-precipe]').length, quick:s.querySelectorAll('[data-paquick]').length, imports:s.querySelectorAll('[data-pimp]').length }; });
-    /* SUPERSEDED by v3.64 (O's ask): no Recipe | Just a food switch, and the ways in come first with Your recipes (folded) last */
-    ok('the add sheet runs Recipe | Just a food, then Your recipes, then Search · Link · Photo · Paste text', ord && ord.kind===null && ord.imp < ord.rec && ord.imports===4, JSON.stringify(ord));   /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('…with Your recipes folded as it opens, and no "Plan again in one tap" chips', ord && ord.open==='false' && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
-    await tap('#paRecToggle');
-    const pics = await page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#paSheet [data-precipe]')].map(b=>[b.textContent.trim(), !!b.querySelector('img.precpic[src^="data:image/jpeg;base64,"]')])));
-    ok('…and opened, a recipe with a picture shows it beside its name; one without has none', pics.Curry===true && pics.Toast===false && pics.Planted===false, JSON.stringify(pics));
+      return { kind:y('.pakind'), rows:s.querySelectorAll('[data-precipe]').length, quick:s.querySelectorAll('[data-paquick]').length, imports:s.querySelectorAll('[data-pimp]').length }; });
+    /* SUPERSEDED by v3.64, v3.65 and v3.66 (O's asks): only the ways in, five of them; saved recipes, with their pictures, are in
+       the Recipes view (v361 checks the pictures there). */
+    ok('the add sheet is the five ways in: no switch, no saved recipes, no "Plan again in one tap" chips', ord && ord.kind===null && ord.imports===5 && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
     await closeSheet('#paBg');
     await tap('.pdmore[data-pd="2026-12-25"]'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     ok('…folded again the next time the sheet opens', await page.getAttribute('#paRecToggle','aria-expanded')==='false', '');

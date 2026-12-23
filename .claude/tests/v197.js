@@ -28,6 +28,7 @@
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: prompt()/confirm() block the page — a dialog handler must be armed BEFORE the tap. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -102,9 +103,8 @@ const SEED = `(() => {
     /* ── A. spoons, both directions ─────────────────────────────────────── */
     /* Read off the real recipe chips, not the helper — a rule that holds in a unit test and not in
        the sheet the person is looking at has not actually been applied. */
-    const ingAmts = async()=>{ await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-      await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); });   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
-      await page.evaluate(()=>{ const b=document.querySelector('[data-precipe]'); if(b) b.click(); });
+    const ingAmts = async()=>{ await RF.openRecipes(page);   // SUPERSEDED by v3.66: a saved recipe is opened from the Recipes view
+      await page.evaluate(()=>{ const b=document.querySelector('[data-predit]'); if(b) b.click(); });
       await page.waitForTimeout(500);
       const a=await page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')]
         .map(c=>((c.querySelector('.pcamt')||{}).textContent||'').trim()));

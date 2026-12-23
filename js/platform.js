@@ -32,10 +32,6 @@ export function share(data){ return navigator.share(data); }
 export function hasClipboard(){ return !!(navigator.clipboard && navigator.clipboard.writeText); }
 /* throws (or rejects) where there is no clipboard, as the raw call did */
 export function copyText(t){ return navigator.clipboard.writeText(t); }
-/* v3.64: read what the person copied (Add recipe's "Paste a copied link"). iOS asks them with its own Paste button; a refusal
-   or a browser without it rejects, and the caller falls back to the link box. */
-export function readCopiedText(){ return (navigator.clipboard && navigator.clipboard.readText) ? navigator.clipboard.readText() : Promise.reject(new Error("no clipboard read")); }
-
 export function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 
 export function barcodeSupported(){ return typeof BarcodeDetector!=="undefined"; }

@@ -66,6 +66,9 @@ Groq has a generous free tier that easily covers a household. Its text model is
 | `{ image }`| a data: URL of a photo is sent to a vision model |
 | `{ dish }` | the name of a dish, written out by the model |
 
+With `full: true` beside any of them (the Plan page's importer, v3.66) the reply also has `about`, `minutes`, `minutesEst`, `diet`
+and, per ingredient, `said`: the recipe's own words, kept only when the text really contains them.
+
 **The link path fetches a URL the user typed**, which is a request only the server can
 make — so it is fenced in: `http`/`https` only, no loopback, private, link-local or
 `.local`/`.internal` hosts, every redirect hop re-checked (a public host is free to redirect
@@ -73,15 +76,20 @@ inward), an 8s timeout, a 1.5MB read cap, and HTML/plain-text content types only
 carries schema.org `Recipe` JSON-LD — most recipe sites do — the ingredient list is taken from
 that rather than from the prose, which is both cheaper and more accurate.
 
-**A TikTok link is read from the video's caption (v1.95).** A TikTok page is assembled by script, so
-fetching its HTML returns nothing worth parsing. The caption is the part that *is* published, through
-TikTok's own public oEmbed endpoint (`https://www.tiktok.com/oembed?url=…`) — no key, no account, no
-scraping — and a recipe TikTok usually puts the ingredients there. Share links (`vm.tiktok.com/…`)
-work too, because oEmbed resolves them itself. The host match is anchored to the end of the hostname,
-so `tiktok.com.example.com` and `evil-tiktok.com` are *not* TikTok and go down the ordinary page path
-with every guard above still applied. The honest limit: a video whose recipe is only **spoken aloud**
-has nothing to read, and the app says so rather than letting the model invent one — the code is
-`no_caption`, and the message asks you to paste the ingredients as text.
+**A TikTok link is read from the video's caption (v1.95; how it is found changed in v3.66).** Until October 2026 the caption
+came from TikTok's public oEmbed endpoint. TikTok then cut that reply down to the bare player, without `title` or
+`thumbnail_url`, and its own docs now show it that way. So `/api/recipe` reads the data the public video page carries for its own
+script (`__UNIVERSAL_DATA_FOR_REHYDRATION__`: the caption, the cover, the subtitle files), then the public embed page
+(`/embed/v2/<id>`), and asks oEmbed last. Share links (`vt.` and `vm.tiktok.com/…`) are followed to the video, on TikTok's own hosts
+only. When the caption holds fewer than two amounts, the video's own subtitles (never a machine translation) are added as "Spoken in
+the video". No sign-in, no kept cookies; a page that asks for a browser check is taken as a no.
+
+**Said out loud:** this page data is not a published interface. TikTok can change it, or refuse a server's address, on any day, and
+its terms restrict automated reading at scale. One household opening the videos it saves is a small, manual use; an app for
+strangers should not rest on it — TikTok's developer programme, or the person pasting the caption, would have to replace it. The log
+line says which step failed and how (`page status 403`, `page challenge`, `embed no data`, `oembed without a caption`), never the
+address. The honest limit: a recipe shown only as words on the picture is not read; the app then suggests a screenshot and
+**From a photo**.
 
 Error codes the read path can answer with:
 
@@ -89,7 +97,7 @@ Error codes the read path can answer with:
 |---|---|
 | `bad_url` / `blocked_url` | not a link, or a host the server must not reach |
 | `not_a_page` | the link is not HTML (a PDF, an image, a video file) |
-| `fetch_failed` | the page would not load, or had too little text in it |
+| `fetch_failed` | the page would not load, or had too little text in it (for a TikTok: none of its three sources showed a caption) |
 | `no_video_search` | nothing at all is set up to search with — no search key *and* no model key (v1.98; before that, any TikTok-scoped search with no search key) |
 | `no_caption` | a TikTok whose caption carries no recipe — usually a spoken one (v1.95) |
 | `bad_image` / `too_large` | the photo was not a photo, or was too big to send |

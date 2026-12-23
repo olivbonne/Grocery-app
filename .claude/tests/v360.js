@@ -124,10 +124,11 @@ const seed = `(() => {
     /* SUPERSEDED by v3.63: "+ Dinner" opens Recipes picking for its day; its Add recipe opens the add sheet */
     await tap('.pghost'); await tap('#prNew');
     ok('precondition: "+ Dinner" opens the add sheet', await has('#paSheet'), '');
-    const lbl = await page.evaluate(()=>{ const b=document.querySelector('#paRecView'); return b ? b.textContent.trim() : null; });
-    ok('…which offers "Recipes ›" beside Your recipes', lbl==='Recipes ›', String(lbl));
-    await tap('#paRecView');
-    ok('…and that opens the Recipes view, closing the sheet', (await page.getAttribute('#pvRecipes','aria-selected'))==='true' && !(await has('#paSheet')), '');
+    /* SUPERSEDED by v3.66 (O's ask): the add sheet has no Your recipes fold and no "Recipes ›"; it opens over the Recipes view */
+    ok('…which no longer carries "Recipes ›"', !(await has('#paRecView')), '');
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await tap('#pvRecipes');
+    ok('…and the Recipes view is one tap away', (await page.getAttribute('#pvRecipes','aria-selected'))==='true', '');
     await tap('#pvWeek');
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

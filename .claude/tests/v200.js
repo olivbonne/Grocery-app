@@ -27,6 +27,7 @@
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: the whole page's text is a haystack — read the one surface being tested. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -153,7 +154,7 @@ const IDEAS = { source:"model", provider:"", results:[
     /* SUPERSEDED by v2.03: the sheet opens on a choice step with NO commit button (v203 checks that);
        the one-filled-button rule now applies to the form, one tap in. What this still protects: when
        there is something to commit, exactly one button looks like the end of the job. */
-    await tap('#paWrite');
+    await RF.blankRecipe(page);   // SUPERSEDED by v3.66: how the empty form is reached
     const filled = await page.evaluate(()=>{
       const sheet=document.querySelector('#paSheet'); if(!sheet) return null;
       const solid=[...sheet.querySelectorAll('button')].filter(b=>{
@@ -168,13 +169,11 @@ const IDEAS = { source:"model", provider:"", results:[
 
     /* ── E. one picker at a time ───────────────────────────────────────── */
     await tap('#paBack');   // v2.03: back to the choice step, where the saved recipes and the search live
-    await page.evaluate(()=>{ const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); });   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
-    const before = await page.evaluate(()=>document.querySelectorAll('[data-precipe]').length);
-    ok('precondition: the saved-recipe strip is there before a search', before>0, String(before));
+    /* SUPERSEDED by v3.66 (O's ask): the add sheet lists no saved recipes at all, so there is only ever one picker on it. */
     await tap('[data-pimp="search"]');
     await page.fill('#paImpVal','mushroom pizza'); await tap('#paImpGo');
     const after = await page.evaluate(()=>({
-      saved:document.querySelectorAll('[data-precipe]').length,
+      saved:document.querySelectorAll('[data-precipe], #paSheet [data-prplan]').length,
       res:document.querySelectorAll('[data-pres]').length }));
     ok('…and it steps aside once results answer, so two pickers never stack',
        after.saved===0 && after.res>0, JSON.stringify(after));

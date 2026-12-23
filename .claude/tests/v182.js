@@ -31,6 +31,7 @@
      is idempotent now: it writes only into a device that has never been set up, which is what a seed
      is meant to describe. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -107,7 +108,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
   const addTo = async(dayIdx, kind, name, ing)=>{
     const more = page.locator('.planday').nth(dayIdx).locator('[data-pd]');
     await more.click(); await page.waitForTimeout(500); await page.locator(kind==='recipe' ? '#prNew' : '#prFood').click(); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await page.waitForTimeout(700);
-    /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(kind==='recipe') await tap('#paWrite');
+    /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(kind==='recipe') await RF.blankRecipe(page);
     await page.locator('#paName').fill(name);
     if(ing!==undefined){
       for(const one of String(ing).split(/[\n,]/).map(x=>x.trim()).filter(Boolean)){
@@ -201,19 +202,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await addTo(4, 'recipe', 'Bolognese', 'mince\ntomatoes\nspaghetti');
     w4 = await week();
     ok('adding a recipe puts it on its day', (w4.days[4].chips||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(w4.days[4].chips));
-    await page.locator('.planday').nth(6).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
-    const saved = await page.evaluate(()=>[...document.querySelectorAll('[data-precipe]')].map(b=>b.textContent.trim()));
+    await page.locator('.planday').nth(6).locator('[data-pd]').click(); await page.waitForTimeout(500); 
+    /* SUPERSEDED by v3.66 (O's ask): the add sheet has no Your recipes fold; a day's + lists the saved recipes itself (v3.63), and a
+       tap plans one at once. Still protected: a saved recipe is offered on another day and lands there without retyping. */
+    const saved = await page.evaluate(()=>[...document.querySelectorAll('#prList .prname b')].map(b=>b.textContent.trim()));
     ok('…and it is offered again on another day, without retyping', saved.includes('Bolognese'), JSON.stringify(saved));
-    /* SUPERSEDED by v1.84: picking a saved recipe used to add it to the day and close the sheet. It now
-       FILLS the form — name and ingredients — and stays put, so what is about to be added can be read and
-       changed first; the day only gets it when Add is pressed. Both halves are checked here. */
-    await tap('[data-precipe]');
-    ok('…and picking it fills the form rather than closing (v1.84)',
-       await page.evaluate(()=>!!document.querySelector('#paSheet') && (document.querySelector('#paName')||{}).value==='Bolognese'),
-       JSON.stringify(await page.evaluate(()=>({ open:!!document.querySelector('#paSheet'),
-                                                 name:(document.querySelector('#paName')||{}).value }))));
-    await tap('#paGo');
+    await page.locator('#prList .prname', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700); await openPast();
     w4 = await week();
     ok('…and then it is on the second day too',
        (w4.days[6].chips||[]).some(c=>/Bolognese/.test(c)) && (w4.days[4].chips||[]).some(c=>/Bolognese/.test(c)),

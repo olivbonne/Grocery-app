@@ -15,6 +15,9 @@
 //            A no_caption error also carries `caption` (the short caption that was found) and `pic`.
 //            v3.63: { url, picOnly: true } -> { pic } only: the page is fetched for its picture and the model is
 //            never called (a recipe saved without one gets it later). No picture is a 404 { code: 'no_pic' }.
+//            v3.66: { …, full: true } (the Plan page's importer) also asks for what a recipe page shows: `about` (one
+//            sentence), `minutes` (0 when unknown) with `minutesEst`, `diet` (vegan/vegetarian), water among the items, and
+//            each item's `said`: the recipe's own words for it, kept only when the text really contains them.
 //            errors are { error, code } so the app can say something useful:
 //            bad_url, blocked_url, not_a_page, fetch_failed, no_caption (v1.95 — a TikTok
 //            whose caption carries no recipe), bad_image, too_large, too_long, missing,
@@ -38,6 +41,8 @@ const PIC_TRIES = 4;            // v3.63: a page's pictures tried in order until
 /* v3.63: 700 KB skipped most recipe blogs' hero photos (often 1–2 MB at full size), and only the first candidate was
    tried, so a page with a picture still came back without one. 1.5 MB is 2 MB of base64: well inside Vercel's 4.5 MB reply. */
 const MAX_PIC_BYTES = 1500000;  // a cover photo bigger than this is skipped, not cut (a cut image will not draw)
+const TIKTOK_PAGE_MS = 7000;    // v3.66: one TikTok page; at most three are asked, inside TIKTOK_TOTAL_MS together
+const TIKTOK_TOTAL_MS = 15000;
 const PIC_TYPES = /^image\/(jpeg|png|webp|gif)$/;   // never svg: it can carry script
 
 const CATEGORIES = [
@@ -107,6 +112,22 @@ const SYSTEM = [
   'Return only the JSON object — no prose, no markdown fences.',
 ].join('\n');
 
+/* v3.66: what the Plan page's import shows beside the shopping list. Asked for only with { full: true }, so Smart add, the
+   photo of a list and an older app get exactly what they got before. */
+const FULL_SYSTEM = [
+  '',
+  'This recipe will also be shown as a recipe page, so there are extra rules and keys.',
+  'Include water as an item when the recipe gives an amount for it (this replaces the rule to skip water).',
+  'Each element of "items" also has "said": string — the recipe\'s own words for that ingredient, copied exactly from the text, or "" if there are none.',
+  'The object also has:',
+  '  "about": string — one plain sentence describing the dish, from the text only; "" if the text says nothing about it',
+  '  "minutes": integer — the total time from start to finish in minutes, resting and chilling included; 0 if the text gives no times',
+  '  "minutesStated": boolean — true only if the text itself states a total time, false if you added up its times',
+  '  "diet": array — "vegan" and/or "vegetarian", each only when every ingredient fits it; [] when unsure',
+  '"steps" may be up to 300 characters each here; keep every time, temperature and amount the text gives, and add none.',
+  'Use only what the text says. If it names no ingredients, return "items": [] rather than guessing them.',
+].join('\n');
+
 // v1.89: a search result with no URL is a dish the model suggested, so the model is
 // asked to write that dish out. Same output shape, so it lands in the same form.
 const DISH_SYSTEM = SYSTEM
@@ -133,6 +154,15 @@ function clampItem(x) {
   let category = String(x.category || '').toLowerCase().trim();
   if (!CATEGORIES.includes(category)) category = 'others';
   return { name, qty, weight, category };
+}
+/* v3.66: "The original said" is shown as a quotation, so it has to be one: a wording the text does not contain is dropped.
+   Compared on letters and digits only, since captions carry bullets, emoji and odd spaces. Without a text to compare with
+   (a photo), nothing can be checked and nothing is quoted. */
+const plainWords = (t) => String(t || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function quoted(said, source) {
+  const t = String(said || '').replace(/\s+/g, ' ').trim().replace(/^[*\-\u2022\u00b7\s]+/, '').slice(0, 160);
+  const k = plainWords(t);
+  return k && source && (' ' + plainWords(source) + ' ').indexOf(' ' + k + ' ') >= 0 ? t : '';
 }
 
 // ── the URL a user pastes is attacker-controlled input to a server-side fetch ─
@@ -370,37 +400,138 @@ async function readCapped(resp) {
    size cap, timeout) are what keep this fetch safe; the header was never doing that work. */
 const BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
 
-/* v1.95: a TikTok page is assembled by script — its HTML holds no recipe, so the ordinary page
-   fetch returns nothing worth parsing. The caption is the part that IS published, through TikTok's
-   public key-free oEmbed endpoint, and a recipe TikTok usually puts the ingredients there. Anchored
-   to the END of the hostname: "tiktok.com.example.com" and "evil-tiktok.com" are NOT TikTok, and
-   must go down the ordinary path where the usual guards apply. */
+/* v1.95: a TikTok link is read from the video's caption. Anchored to the END of the hostname: "tiktok.com.example.com" and
+   "evil-tiktok.com" are NOT TikTok, and must go down the ordinary path where the usual guards apply.
+   v3.66: until October 2026 the caption came from TikTok's public oEmbed endpoint. TikTok then cut that reply down to the bare
+   player (no title, no thumbnail_url; its own docs now show it that way), and every import failed as "caption too short".
+   The caption, the cover and the video's own subtitles are in the data the public video page carries for its own script, so
+   that page is read now, then the public embed page, and oEmbed last in case it recovers. What is NOT done: no sign-in, no
+   cookies kept, and a page that asks for a browser check is taken as a no (logged as "challenge"), never answered. */
 const TIKTOK_HOST = /(^|\.)tiktok\.com$/i;
 const TIKTOK_OEMBED = 'https://www.tiktok.com/oembed?url=';
-async function tiktokCaption(u) {
+const TIKTOK_MEDIA = /(^|\.)(tiktok\.com|tiktokv\.com|tiktokv\.us|tiktokcdn\.com|tiktokcdn-us\.com|tiktokcdn-eu\.com)$/i;
+const tiktokId = (u) => { const m = /\/(?:video|photo|v|embed(?:\/v2)?|player\/v1)\/(\d{8,25})/.exec((u && u.pathname) || ''); return m ? m[1] : ''; };
+
+/* One page under the same guards as any other fetch, except that every hop must also stay on `hosts`. */
+async function fetchOn(raw, hosts, end, accept) {
+  let u = safeUrl(raw);
+  const left = Math.min(TIKTOK_PAGE_MS, end - Date.now());
+  if (!u || !hosts.test(u.hostname)) return { why: 'not allowed' };
+  if (left < 500) return { why: 'no time left' };
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => ctl.abort(), left);
   try {
-    const r = await fetch(TIKTOK_OEMBED + encodeURIComponent(u.toString()), {
-      signal: ctl.signal,
-      headers: { 'accept': 'application/json', 'user-agent': BROWSER_UA },
-    });
-    if (!r.ok) { console.error('tiktok oembed ' + r.status); return { code: 'fetch_failed', why: 'oembed status ' + r.status }; }
-    let j = null;
-    try { j = JSON.parse(await readCapped(r)); } catch (e) { return { code: 'fetch_failed', why: 'oembed not json' }; }
-    const cap = String((j && j.title) || '').replace(/\s+/g, ' ').trim();
-    /* v3.61: the video's cover picture, fetched later under fetchPicture()'s guards. */
-    const pic = (j && typeof j.thumbnail_url === 'string') ? j.thumbnail_url : '';
-    /* A caption with nothing in it is the common case where the recipe is only spoken in the video.
-       Say that, rather than handing the model a sentence and letting it invent the rest.
-       v3.61: the short caption goes back with the error, so the app can offer it as a dish idea. */
-    if (cap.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short'); return { code: 'no_caption', caption: cap.slice(0, 120), pic }; }
-    return { text: cap.slice(0, MAX_INPUT_CHARS), pic };
+    for (let hop = 0; hop <= MAX_REDIRECTS + 1; hop++) {
+      const r = await fetch(u.toString(), { redirect: 'manual', signal: ctl.signal,
+        headers: { 'user-agent': BROWSER_UA, 'accept': accept, 'accept-language': 'en-US,en;q=0.9' } });
+      if (r.status >= 300 && r.status < 400) {
+        const loc = r.headers.get('location');
+        const next = loc ? safeUrl(new URL(loc, u).toString()) : null;
+        if (!next || !hosts.test(next.hostname)) return { why: 'redirected away', u };
+        u = next; continue;
+      }
+      if (!r.ok) return { why: 'status ' + r.status, u };
+      return { body: await readCapped(r), u };
+    }
+    return { why: 'too many redirects', u };
   } catch (e) {
-    return { code: 'fetch_failed', why: e && e.name === 'AbortError' ? 'oembed timed out' : 'oembed network' };
+    return { why: e && e.name === 'AbortError' ? 'timed out' : 'network', u };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* The page's data blocks: the video page keeps the post under itemStruct, the embed page under videoData.itemInfos.
+   The names around them have changed before, so the two shapes are looked for rather than one fixed path. */
+function tiktokPost(html, id) {
+  const re = /<script[^>]+id=["'](?:__UNIVERSAL_DATA_FOR_REHYDRATION__|SIGI_STATE|__FRONTITY_CONNECT_STATE__)["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m, best = null;
+  const str = (v) => (typeof v === 'string' ? v : '');
+  while ((m = re.exec(html))) {
+    let data;
+    try { data = JSON.parse(m[1]); } catch (e) { continue; }
+    const stack = [data]; let seen = 0;
+    while (stack.length && seen++ < 20000) {
+      const x = stack.pop();
+      if (!x || typeof x !== 'object') continue;
+      if (Array.isArray(x)) { for (const y of x) if (y && typeof y === 'object') stack.push(y); continue; }
+      let hit = null;
+      if (typeof x.desc === 'string' && ((x.video && typeof x.video === 'object') || x.imagePost) && (!id || !x.id || String(x.id) === id)) {
+        /* `contents` holds the caption line by line, `desc` runs it together; whichever says more is used */
+        const lines = (Array.isArray(x.contents) ? x.contents : []).map((c) => str(c && c.desc)).filter(Boolean).join('\n');
+        const v = x.video || {}, shots = x.imagePost && Array.isArray(x.imagePost.images) ? x.imagePost.images : [];
+        hit = { text: lines.length >= x.desc.length ? lines : x.desc,
+          pics: [shots[0] && shots[0].imageURL && Array.isArray(shots[0].imageURL.urlList) ? shots[0].imageURL.urlList[0] : '', v.cover, v.originCover].map(str),
+          subs: (Array.isArray(v.subtitleInfos) ? v.subtitleInfos : []).map((z) => ({ url: str(z && z.Url), lang: str(z && z.LanguageCodeName), fmt: str(z && z.Format), src: str(z && z.Source) })) };
+      } else if (typeof x.text === 'string' && (Array.isArray(x.covers) || Array.isArray(x.coversOrigin)) && (!id || !x.id || String(x.id) === id)) {
+        hit = { text: x.text, pics: [].concat(x.covers || [], x.coversOrigin || []).map(str), subs: [] };
+      }
+      if (hit && (!best || hit.text.length > best.text.length)) best = hit;
+      for (const k in x) if (x[k] && typeof x[k] === 'object') stack.push(x[k]);
+    }
+    if (best) break;
+  }
+  return best;
+}
+
+/* The video's own subtitles (what is SAID), as plain text: the original language first, never a machine translation. */
+function vttText(t) {
+  const out = [];
+  for (const line of String(t || '').split(/\r?\n/)) {
+    const l = line.replace(/<[^>]*>/g, '').trim();
+    if (!l || /^WEBVTT/i.test(l) || /-->/.test(l) || /^\d+$/.test(l) || /^(NOTE|STYLE|REGION)\b/.test(l)) continue;
+    if (l !== out[out.length - 1]) out.push(l);
+  }
+  return out.join(' ');
+}
+async function tiktokSpoken(subs, end) {
+  const ok = subs.filter((z) => z.url && /^(webvtt|srt|)$/i.test(z.fmt) && !/^MT$/i.test(z.src));
+  const pick = ok.find((z) => /^ASR$/i.test(z.src)) || ok[0];
+  if (!pick) return '';
+  const got = await fetchOn(pick.url, TIKTOK_MEDIA, end, 'text/vtt,text/plain,*/*');
+  return got.body && !/^\s*[<{]/.test(got.body) ? vttText(got.body).slice(0, 5000) : '';
+}
+
+/* Does the caption itself look like a recipe? Two amounts are enough; if not, the subtitles are worth asking for. */
+const AMOUNT = /(?:\d|[\u00bc-\u00be\u2150-\u215e])\s*(?:-|–)?\s*(?:kg|g|gr|grams?|mg|ml|cl|dl|l|litres?|liters?|oz|ounces?|lbs?|pounds?|cups?|tbsps?|tablespoons?|tsps?|teaspoons?|cloves?|tins?|cans?|pinch(?:es)?|cs|cc|c\.\s?à\s?[sc])\b/gi;
+async function tiktokCaption(u) {
+  const end = Date.now() + TIKTOK_TOTAL_MS;
+  const why = [];
+  let id = tiktokId(u), post = null, page = '';
+  const html = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8';
+  const read = async (name, url) => {
+    const got = await fetchOn(url, TIKTOK_HOST, end, html);
+    if (got.u && !id) id = tiktokId(got.u);
+    if (got.u && !page && tiktokId(got.u)) page = got.u.origin + got.u.pathname;
+    if (!got.body) { why.push(name + ' ' + got.why); return; }
+    const p = tiktokPost(got.body, id);
+    if (!p) { why.push(name + (/_wafchallengeid|id=["']cs["'][^>]*class=|verify-bar|captcha_container/i.test(got.body) ? ' challenge' : ' no data')); return; }
+    if (!post || p.text.length > post.text.length) post = { text: p.text, pics: p.pics.concat(post ? post.pics : []), subs: p.subs.length ? p.subs : (post ? post.subs : []) };
+  };
+  /* a short share link (vt., vm., /t/…) redirects to the video page, which is how its number is learned */
+  await read('page', u.toString());
+  if (id && (!post || !post.text.trim())) await read('embed', 'https://www.tiktok.com/embed/v2/' + id);
+  if (!post || !post.text.trim() || !post.pics.some(Boolean)) {
+    const got = await fetchOn(TIKTOK_OEMBED + encodeURIComponent(page || u.toString()), TIKTOK_HOST, end, 'application/json');
+    let j = null;
+    try { j = got.body ? JSON.parse(got.body) : null; } catch (e) {}
+    const t = j && typeof j.title === 'string' ? j.title : '', th = j && typeof j.thumbnail_url === 'string' ? j.thumbnail_url : '';
+    if (!t && !th) why.push('oembed ' + (got.why || 'without a caption'));
+    if (t || th) post = { text: post && post.text.trim() ? post.text : t, pics: (post ? post.pics : []).concat(th), subs: post ? post.subs : [] };
+  }
+  if (!post) return { code: 'fetch_failed', why: why.join(', ') };
+  const pics = post.pics.filter((p, i) => p && post.pics.indexOf(p) === i).slice(0, PIC_TRIES);
+  const cap = post.text.replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+  let text = cap;
+  if ((cap.match(AMOUNT) || []).length < 2 && post.subs.length) {
+    const said = await tiktokSpoken(post.subs, end);
+    if (said) text = cap + '\n\nSpoken in the video:\n' + said;
+  }
+  /* A post with nothing to read is the common case where the recipe is only shown on screen. Say that, rather than handing the
+     model a dish name and letting it invent the rest. v3.61: the short caption goes back, to be offered as a dish idea. */
+  const one = cap.replace(/\s+/g, ' ');
+  if (text.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short' + (why.length ? ' (' + why.join(', ') + ')' : '')); return { code: 'no_caption', caption: one.slice(0, 120), pic: pics[0] || '', pics }; }
+  return { text: text.slice(0, MAX_INPUT_CHARS), pic: pics[0] || '', pics };
 }
 
 /* v3.64: the social sites read by their post text alone. Anchored to the end of the hostname, as TIKTOK_HOST is. */
@@ -433,7 +564,7 @@ async function fetchRecipeText(rawUrl) {
   let u = safeUrl(rawUrl);
   if (!u) return { code: 'bad_url' };
 
-  /* Short share links (vm.tiktok.com/…) are TikTok hosts too, and oEmbed resolves them itself. */
+  /* Short share links (vt. and vm.tiktok.com/…) are TikTok hosts too; tiktokCaption follows them to the video. */
   if (TIKTOK_HOST.test(u.hostname)) return tiktokCaption(u);
 
   const ctl = new AbortController();
@@ -602,6 +733,7 @@ module.exports = async (req, res) => {
     const image = typeof body.image === 'string' ? body.image.trim() : '';
     const kind = body.kind === 'list' ? 'list' : 'recipe';   // v2.57: the add sheet's photo of a list
     const url = typeof body.url === 'string' ? body.url.trim() : '';
+    const full = body.full === true;   // v3.66: the Plan page's importer
     const dish = typeof body.dish === 'string' ? body.dish.trim().slice(0, 120) : '';
     let text = typeof body.text === 'string' ? body.text.trim() : '';
     let picPromise = Promise.resolve(null);
@@ -648,21 +780,22 @@ module.exports = async (req, res) => {
         messages: [{
           role: 'user',
           content: [
-            { type: 'text', text: kind === 'list' ? LIST_VISION_SYSTEM : VISION_SYSTEM },
+            { type: 'text', text: kind === 'list' ? LIST_VISION_SYSTEM : (full ? VISION_SYSTEM + FULL_SYSTEM : VISION_SYSTEM) },
             { type: 'image_url', image_url: { url: image } },
           ],
         }],
         temperature: 0.2,
-        max_tokens: 2500,
+        max_tokens: full ? 4500 : 2500,
       }
       : {
         model: ai.model,
         messages: [
-          { role: 'system', content: dish ? DISH_SYSTEM : SYSTEM },
+          /* a dish idea has no text of its own, so there is nothing to quote and nothing "the text says" */
+          { role: 'system', content: dish ? DISH_SYSTEM : (full ? SYSTEM + FULL_SYSTEM : SYSTEM) },
           { role: 'user', content: text },
         ],
         temperature: 0.2,
-        max_tokens: 2500,
+        max_tokens: full ? 4500 : 2500,
         response_format: { type: 'json_object' },
       };
 
@@ -715,7 +848,10 @@ module.exports = async (req, res) => {
       return fail(res, 502, 'unreadable', 'Parse failed');
     }
 
-    const items = rawItems.map(clampItem).filter(Boolean);
+    const source = image || dish ? '' : text;
+    const items = rawItems.map((x) => { const it = clampItem(x);
+      const said = it && full ? quoted(x.said, source) : '';
+      return said ? Object.assign(it, { said }) : it; }).filter(Boolean);
     let servings = parseInt(parsed && parsed.servings, 10);
     if (!Number.isFinite(servings) || servings < 1) servings = 4;
     if (servings > 99) servings = 99;
@@ -724,12 +860,22 @@ module.exports = async (req, res) => {
     // v2.01: the method. Untrusted like everything else — strings only, trimmed, capped.
     const steps = (parsed && Array.isArray(parsed.steps) ? parsed.steps : [])
       .filter((x) => typeof x === 'string')
-      .map((x) => x.replace(/\s+/g, ' ').trim().slice(0, 200))
+      .map((x) => x.replace(/\s+/g, ' ').trim().slice(0, full ? 400 : 200))
       .filter(Boolean)
       .slice(0, 20);
 
     const pic = await picPromise;
-    res.status(200).json(pic ? { title, servings, items, steps, pic } : { title, servings, items, steps });
+    const out = { title, servings, items, steps };
+    if (full && !dish) {
+      out.about = String(parsed.about || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+      const mins = Math.round(Number(parsed.minutes));
+      out.minutes = Number.isFinite(mins) && mins > 0 && mins <= 20160 ? mins : 0;   // up to two weeks: a cured ham is a recipe too
+      out.minutesEst = !!out.minutes && parsed.minutesStated !== true;
+      const diet = (Array.isArray(parsed.diet) ? parsed.diet : []).map((d) => String(d).toLowerCase().trim());
+      out.diet = diet.includes('vegan') ? ['vegan', 'vegetarian'] : diet.includes('vegetarian') ? ['vegetarian'] : [];
+    }
+    if (pic) out.pic = pic;
+    res.status(200).json(out);
   } catch (e) {
     /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why. */
     console.error('recipe unexpected ' + String(e && e.message).slice(0, 200));
