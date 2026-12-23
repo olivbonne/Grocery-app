@@ -820,7 +820,8 @@ function planCommitAdd(){
                      src: A.planAdd.src || prev.src || "",
                      pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      steps: (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
-                     course: A.planAdd.course || prev.course || guessCourse(nm) });   // v2.05
+                     course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
+                     ...(prev.lib ? { lib:prev.lib } : {}) });   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
     planAddEntry(day, { id:"pe"+Date.now().toString(36), kind:"recipe", name:nm, emoji:"", rid,
                         slot: A.planAdd.slot||"", serves: A.planAdd.serves||0 });

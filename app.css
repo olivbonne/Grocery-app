@@ -2596,6 +2596,17 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 /* v3.63: Add recipe (and, picking for a day, Just a food) at the top of Recipes; the day being picked for; tabs a recipe lacks */
 .prtop { display:flex; gap:8px; margin:0 0 12px; }
 .prtop .optaction { flex:1; margin:0; }
+/* v3.65: Your recipes | Library, and the library's filters and recipe sheet */
+.prsrc { margin:0 0 12px; }
+.prsrc button { flex:1 1 0; min-height:40px; }
+.prfilt.libscroll { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:8px 0 4px; padding-bottom:2px; }
+.prfilt.libscroll::-webkit-scrollbar { display:none; }
+.prfilt.libscroll button { flex:none; white-space:nowrap; }
+.libmine { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); font-size:11px; font-weight:700; vertical-align:middle; }
+.libfacts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
+.libfacts span { padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13px; font-weight:700; }
+.libnote { font-size:12px; margin-top:14px; }
+.libgo { margin-top:12px; }
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
 .pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }
 /* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
