@@ -60,6 +60,7 @@ export const FR = {
   "Put {d} back": "Remettre {d}",
   "Nothing fits your rules": "Rien ne respecte vos règles",
   "over 30 min": "plus de 30 min",
+  "about {n} min": "environ {n} min",
   "time not known": "durée inconnue",
   "looks vegetarian": "semble végétarien",
   "no ingredients to check": "aucun ingrédient à vérifier",

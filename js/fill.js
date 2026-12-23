@@ -20,7 +20,7 @@ const plain = s => String(s||"").toLowerCase().replace(/œ/g,"oe").normalize("NF
 const NOT_MEAT = /\b(?:vegetarian|vegan|plant[- ]based|meat[- ]?free|meatless|mock|veggie|cauliflower|jackfruit|vegetarienne?s?|vegetal(?:e|es)?)\b(?: [\w-]+){0,2}|\boyster mushrooms?\b|\bgoat(?:'?s)?'? (?:cheese|milk|curd|yogh?urt)\b|\bduck eggs?\b|\bbeef(?:steak)? tomato(?:es)?\b|\bcelery ribs?\b|\bfruit mince\b|\btofu steaks?\b/g;
 const MEAT = /\b(?:chicken|beef|pork|lamb|mutton|veal|turkey|duck|goose|quail|rabbit|venison|kangaroo|goat|ham|bacon|pancetta|prosciutto|guanciale|speck|salami|pepperoni|chorizo|mortadella|nduja|sausages?|frankfurters?|kransky|mince|meat|meatballs?|steaks?|ribs|brisket|rump|sirloin|liver|lard|gelatine?|fish|salmon|tuna|cod|snapper|bream|barramundi|trout|sole|flathead|ling|basa|hake|haddock|halibut|mackerel|sardines?|anchov(?:y|ies)|prawns?|shrimps?|crab|lobster|scallops?|mussels?|clams?|oysters?|squid|calamari|octopus|seafood|bonito|dashi|worcestershire|poulet|boeuf|porc|agneau|veau|dinde|canard|lapin|jambon|lardons?|saucisses?|merguez|viande|poissons?|saumon|thon|cabillaud|crevettes?|moules?|calamars?|anchois|foie)\b/;
 export function hasMeat(name){ return MEAT.test(plain(name).replace(NOT_MEAT, " ")); }
-/* a saved recipe says nothing about diet, so it is read from the names of its ingredients: "veg", "meat", or "?" when it has
+/* most saved recipes say nothing about diet, so it is read from the names of its ingredients: "veg", "meat", or "?" when it has
    none (or one filed under Meat that no word explains). The sheet says "looks vegetarian", never "vegetarian", for these. */
 export function recipeDiet(r){ const ing = ((r && r.ing) || []).map(x=>typeof x==="string" ? { name:x, cat:"" } : (x||{})).filter(x=>x.name);
   if(hasMeat(r && r.name) || ing.some(x=>hasMeat(x.name))) return "meat";
@@ -28,7 +28,8 @@ export function recipeDiet(r){ const ing = ((r && r.ing) || []).map(x=>typeof x=
   return ing.some(x=>x.cat==="meat" && !/tofu|tempeh|seitan|falafel|egg|vegetarian|vegan|plant/.test(plain(x.name))) ? "?" : "veg"; }
 /* a library recipe carries its diet; a copy of one keeps it unless a meat or fish was added to the copy */
 const isVeg = L => L.protein==="vegetarian" || L.protein==="vegan";
-function dietOf(r, L){ const d = recipeDiet(r); return L && d!=="meat" ? (isVeg(L) ? "veg" : "meat") : d; }
+const saidVeg = r => Array.isArray(r.diet) && r.diet.some(k=>k==="vegetarian" || k==="vegan");   // v3.66: what the recipe reader found
+function dietOf(r, L){ const d = recipeDiet(r); if(d==="meat") return d; return L ? (isVeg(L) ? "veg" : "meat") : saidVeg(r) ? "veg" : d; }
 
 /* everything that could be suggested: main dishes only. quick: true, false, or null when nobody knows. A library recipe that is
    already one of yours (or has the same name as one) is offered once, as yours. */
@@ -37,8 +38,8 @@ export function fillPool(recipes, lib, rules, courseOf){
   for(const r of recipes||[]){ const nm = plain(r && r.name).trim(); if(!r || !r.id || !nm) continue; if(r.lib) libs.add(r.lib);
     const twin = names.has(nm); names.add(nm); if(twin || rules.src==="library" || courseOf(r)!=="main") continue;
     const src = r.lib ? L.get(r.lib) : null;
-    const min = src ? src.minutes : 0, quick = r.quick==="y" ? true : r.quick==="n" ? false : min ? min<=30 : null;
-    out.push({ key:"r:"+r.id, rid:r.id, lib:r.lib||"", name:r.name, mine:true, diet:dietOf(r, src), sure:!!src, quick, min, cuisine:src?src.cuisine:"", protein:src?src.protein:"", ing:r.ing||[], url:r.src||"" }); }
+    const min = src ? src.minutes : Math.max(0, Math.round(+r.minutes||0)), quick = r.quick==="y" ? true : r.quick==="n" ? false : min ? min<=30 : null;
+    out.push({ key:"r:"+r.id, rid:r.id, lib:r.lib||"", name:r.name, mine:true, diet:dietOf(r, src), sure:!!src || saidVeg(r), quick, min, about:!src && !!r.minutesEst, cuisine:src?src.cuisine:"", protein:src?src.protein:"", ing:r.ing||[], url:r.src||"" }); }
   if(rules.src!=="mine") for(const x of lib||[]){ if(x.course!=="main" || libs.has(x.id) || names.has(plain(x.name).trim())) continue;
     out.push({ key:"l:"+x.id, rid:"", lib:x.id, name:x.name, mine:false, diet:isVeg(x)?"veg":"meat", sure:true, quick:x.minutes<=30, min:x.minutes, cuisine:x.cuisine, protein:x.protein, ing:x.ing, url:x.src }); }
   return out; }
@@ -123,7 +124,7 @@ function rowHTML(r, R){ const d = A.esc(r.day), nm = A.esc(dayShort(r.day)), L =
   if(r.out) return `<div class="flrow off" data-flday="${d}"><span class="fld">${nm}</span><span class="fln">${A.t("Stays free")}</span><button class="prplan" data-flback="${d}" aria-label="${A.tf("Put {d} back", { d:L })}">${A.t("Put back")}</button></div>`;
   if(!c) return `<div class="flrow" data-flday="${d}"><span class="fld">${nm}</span><span class="fln">${A.t("Nothing fits your rules")}</span></div>`;
   const ask = R.quick && isWeeknight(r.day) && c.quick===null;
-  const meta = [c.cuisine ? A.t(c.cuisine) : "", c.min ? A.tf("{n} min", { n:c.min }) : c.quick===true ? A.t("Under 30 min") : c.quick===false ? A.t("over 30 min") : A.t("time not known"),
+  const meta = [c.cuisine ? A.t(c.cuisine) : "", c.min ? (c.about ? A.tf("about {n} min", { n:c.min }) : A.tf("{n} min", { n:c.min })) : c.quick===true ? A.t("Under 30 min") : c.quick===false ? A.t("over 30 min") : A.t("time not known"),
     c.diet==="veg" ? (c.sure ? A.t("Vegetarian") : A.t("looks vegetarian")) : c.diet==="?" ? A.t("no ingredients to check") : ""].filter(Boolean).join(" · ");
   const open = F.peek===r.day, url = /^https?:\/\//i.test(String(c.url||"")) ? String(c.url) : "";
   return `<div class="flrow" data-flday="${d}"><span class="fld">${nm}</span>

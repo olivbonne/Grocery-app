@@ -93,6 +93,8 @@ function brute(pool, W, R, F){ let best=[0,0];
   ok('an empty week with no saved recipes fills all seven from the library', g7.length===7 && g7.filter(c=>c.diet==="veg").length>=2, g7.map(c=>c.name).join(', '));
   const pool1 = F.fillPool(RECIPES, LIBRARY, RD, course), un = pool1.find(c=>c.name==="Slow ragu");
   ok('a saved recipe has no known time; answered, it does', un.quick===null && F.fillPool([{...RECIPES[0],quick:"n"}], [], RD, course)[0].quick===false && F.fillPool([{...RECIPES[0],quick:"y"}], [], RD, course)[0].quick===true, '');
+  const tk = F.fillPool([{ ...RECIPES[1], minutes:25, minutesEst:true, diet:["vegan","vegetarian"] }, { ...RECIPES[0], id:"r9", name:"Ragu 2", minutes:180, diet:["vegetarian"] }], [], RD, course);
+  ok('a recipe read in with its time and diet (v3.66) is judged by them, unless an ingredient is a meat', tk[0].quick===true && tk[0].min===25 && tk[0].about && tk[0].sure && tk[0].diet==="veg" && tk[1].quick===false && tk[1].diet==="meat", JSON.stringify(tk.map(c=>[c.quick,c.min,c.diet])));
   ok('desserts are never suggested', !pool1.some(c=>/Cheesecake|Pavlova|Mango/.test(c.name)), '');
   { const seen=new Set(), got={ [WK[5]]:pool1[0] }; seen.add(pool1[0].key); const W1={ days:[WK[5]], used:new Set(), veg:5 }; const names=new Set([pool1[0].key]); for(let i=1;i<pool1.length;i++){ const c=F.fillSwap(pool1, W1, RD, got, WK[5], seen, rnd); got[WK[5]]=c; seen.add(c.key); names.add(c.key); }
     ok('Swap shows every other dinner before one comes back', names.size===pool1.length, names.size+'/'+pool1.length); }
