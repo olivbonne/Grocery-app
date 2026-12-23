@@ -1,0 +1,19 @@
+name: shot369
+on: { push: { branches: [fix-shop-crash-shot] } }
+permissions: { contents: read }
+jobs:
+  shot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+          python3 -m http.server 8971 >/dev/null 2>&1 & sleep 2
+          node .claude/tests/v369.js 8971 /tmp/v369.png | tail -1
+          echo SHOTSTART; base64 -w 200 /tmp/v369.png; echo SHOTEND
