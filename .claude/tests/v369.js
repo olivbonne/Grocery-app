@@ -134,6 +134,9 @@ const seed = `(() => { if(localStorage.getItem("ml_me")) return;
     for (let k = 0; k < 6; k++) { await p.evaluate(() => window.__stop()); await p.waitForTimeout(2300); }
     const g = await st(p);
     ok('a client that keeps stopping is replaced 5 times, without the kept copy from the third; then the header says Not saved yet', g.clients === 6 && g.kind === 'memory' && g.warn, JSON.stringify(g));
+    await p.evaluate(() => { const now = Date.now; Date.now = () => now() + 11 * 60000; }); await tick(p, '1'); await p.waitForTimeout(800);
+    const g2 = await st(p); await tick(p, '2');
+    ok('…and ten minutes later the next save tries again: it reaches the server and the header says nothing', g2.clients === 7 && !g2.warn && (await item(p, '1')).checked === true && (await item(p, '2')).checked === true, JSON.stringify({ g2, i1: await item(p, '1') }));
     await ctx.close();
 
     /* ── 6. what the report says ─────────────────────────────────────── */

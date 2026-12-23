@@ -2188,7 +2188,7 @@ function unsentKeep(){ if(_srvBase && _srvBase.code === listCode){ const f = uns
 function dbRecover(){ if(_dbWait || _aside || !_dbApp) return;
   const now = Date.now(); _dbTries = _dbTries.filter(x => now - x < 600000);
   if(_dbTries.length >= 5){ if(!_dbDown){ _dbDown = true; softRender(); } return; }
-  _dbTries.push(now);
+  _dbTries.push(now); if(_dbDown){ _dbDown = false; softRender(); }   // tried again later: the header stops saying it
   _dbWait = setTimeout(() => { _dbWait = 0; dbStop(); if(!winMine()){ _aside = true; if(document.hidden) return; }
     _aside = false; try{ dbStart(); }catch(e){ console.error(e); } }, _dbTries.length > 1 ? 1500 : 60); }
 function dbSuspect(e){ if(db && isAssertion(e) && !storeAlive()) dbRecover(); }
