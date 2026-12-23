@@ -1,0 +1,26 @@
+name: check369
+on: { push: { branches: [fix-shop-crash-check] } }
+permissions: { contents: read }
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { code: [before, after, nearby-a, nearby-b] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 espree@11.2.0
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - run: |
+          if [ "${{ matrix.code }}" = before ]; then git checkout -q origin/main -- js index.html app.css sw.js; fi
+          python3 -m http.server 8971 >/dev/null 2>&1 & sleep 2
+          case "${{ matrix.code }}" in nearby-a) L="215 219 259 313 317";; nearby-b) L="320 321 330 352 363 365";; *) L=369;; esac
+          f=0; for v in $L; do echo "== v$v"; timeout 280 node .claude/tests/v$v.js 8971 /tmp/v$v.png || f=1; done; exit $f
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shot-${{ matrix.code }}", path: /tmp/v369*.png, if-no-files-found: ignore }
