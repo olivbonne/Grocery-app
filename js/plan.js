@@ -180,13 +180,16 @@ function planFactsHTML(r, serves){ if(!r) return "";
 /* v3.66: the times in a step. One of 10 seconds to 4 hours is a button that counts down; a longer one is only marked, because
    a web app cannot ring once the phone has put it to sleep. A range ("10–15 min") counts its first number. A timer keeps its END,
    so a phone that slept shows the right time, or Done, as soon as the app is back. */
-const TIME_RE = /(\d+(?:[.,]\d+)?)(?:\s?(?:-|–|to|à)\s?\d+(?:[.,]\d+)?)?\s?(hours?|hrs?|heures?|h|minutes?|mins?|secondes?|seconds?|secs?)(?![\p{L}\p{N}])/giu;
+const NUM = "(?:\\d+\\s\\d\\/\\d|\\d\\/\\d|\\d*[½¼¾]|\\d+(?:[.,]\\d+)?)";   // v3.68: 1.5, 1 3/4, 3/4, 1½
+const TIME_RE = new RegExp("(" + NUM + ")(?:\\s?(?:-|–|to|à)\\s?" + NUM + ")?\\s?(hours?|hrs?|heures?|h|minutes?|mins?|secondes?|seconds?|secs?)(?![\\p{L}\\p{N}])", "giu");
+function timeNum(x){ const f={ "½":.5, "¼":.25, "¾":.75 }[x.slice(-1)]; if(f) return (parseInt(x,10)||0)+f;
+  const m=/^(?:(\d+)\s)?(\d)\/(\d)$/.exec(x); return m ? (+m[1]||0) + m[2]/m[3] : parseFloat(x.replace(",",".")); }
 const _timers = new Map(); let _timerTick = 0;
 function timerClock(ms){ const s=Math.max(0, Math.ceil(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=String(s%60).padStart(2,"0"); return h ? h+":"+String(m).padStart(2,"0")+":"+x : m+":"+x; }
 function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uFE0E "+label : T.done ? "✓ "+A.t("Done") : "■ "+timerClock(T.end-Date.now()); }
 function planStepHTML(step){ const src=String(step||""); let out="", at=0;
   const ms=[];
-  for(const m of src.matchAll(TIME_RE)){ const u=m[2][0].toLowerCase(), secs=Math.round(parseFloat(m[1].replace(",","."))*(u==="h" ? 3600 : u==="m" ? 60 : 1)), end=m.index+m[0].length, p=ms[ms.length-1];
+  for(const m of src.matchAll(TIME_RE)){ const u=m[2][0].toLowerCase(), secs=Math.round(timeNum(m[1])*(u==="h" ? 3600 : u==="m" ? 60 : 1)), end=m.index+m[0].length, p=ms[ms.length-1];
     if(p && p.u==="h" && u==="m" && /^\s*(,|and|et)?\s*$/i.test(src.slice(p.end, m.index))){ p.secs+=secs; p.end=end; p.u="m"; }   // "1 h 30 min" is one time
     else ms.push({ u, secs, index:m.index, end }); }
   for(const { secs, index, end } of ms){ const label=src.slice(index, end);

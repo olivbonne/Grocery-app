@@ -202,7 +202,7 @@ const SUGGESTED = { source:"model", results:[
     ok('the results have a way out to the web and to TikTok', link.every(Boolean) && /^https:\/\/www\.google\.com\/search\?q=/.test(link[0].href) && /goulash/.test(link[0].href), JSON.stringify(link));
     ok('…in a new context, and without handing it a reference back', link.every(l=>l && l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(link));
     await tap('[data-webadd="0"]'); await page.waitForTimeout(700);
-    await tap('.rwall.web [data-propen]');
+    /* picked for a day, so + put it there and went back to the week */ await RF.openRecipes(page); await page.locator('#prList .rwopen', { hasText:'Beef Goulash' }).first().click(); await page.waitForTimeout(500);
     ok('a result that was added opens its own page from Link', await page.evaluate(()=>(document.querySelector('#lbSheet a.ppsrc')||{getAttribute:()=>null}).getAttribute('href'))==='https://recipes.example.com/goulash', '');
 
     await mk(SUGGESTED);

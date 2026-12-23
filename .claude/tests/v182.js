@@ -182,7 +182,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.waitForTimeout(700);
     const menu = await page.evaluate(()=>{
       const s=document.querySelector('.prview'); if(!s) return null;
-      return { open:true, actions:[...s.querySelectorAll('.prtop button')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
+      return { open:true, actions:[...s.querySelectorAll('.rwfindrow .rwadd')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
                head:(s.querySelector('.prfor span')||{}).textContent };
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));

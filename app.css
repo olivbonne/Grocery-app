@@ -2593,6 +2593,11 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwq:focus-within { border-color:var(--ink); }
 .rwq svg { flex:none; }
 .rwq input { flex:1; min-width:0; width:100%; height:42px; padding:0; border:none; outline:none; background:transparent; color:var(--text); font-size:16px; -webkit-appearance:none; appearance:none; }
+.rwq input::placeholder { text-overflow:ellipsis; }
+#webForm { gap:6px; }
+#webForm .rwq { padding:0 9px; gap:6px; }
+#webForm .rwadd { padding:0 13px; }
+#rdSheet .pwlbl { text-align:center; }
 .rwadd { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap; }
 .rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
 .rwfindrow.two > .rwadd { flex:1; }

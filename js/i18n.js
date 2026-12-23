@@ -68,7 +68,7 @@ export const FR = {
   "Searching…": "Recherche…",
   "Tap + to add one, or the photo to look inside first.": "Touchez + pour en ajouter une, ou la photo pour la lire d'abord.",
   "These are ideas from the AI, not web pages, because web search isn't set up yet. + writes the recipe out and adds it.": "Ce sont des idées de l'IA, pas des pages web, car la recherche web n'est pas encore configurée. + écrit la recette et l'ajoute.",
-  "Browse Google instead": "Parcourir Google plutôt",
+  "Browse Google": "Parcourir Google",
   "Look on TikTok": "Chercher sur TikTok",
   "Found one there? Tap Share, then Market List recipe, and it's read in here.": "Trouvé ? Touchez Partager, puis Market List recipe, et la recette est lue ici.",
   "Search the web for a recipe": "Chercher une recette sur le web",

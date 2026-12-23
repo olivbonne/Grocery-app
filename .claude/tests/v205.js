@@ -98,6 +98,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     const saved = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}');
       return ((c.plan||{}).recipes||[]).filter(r=>r.name==='Pad Thai').map(r=>r.course); });
     ok('the chosen course is saved on the recipe', JSON.stringify(saved)==='["dessert"]', JSON.stringify(saved));
+    await tap('#lbBack');   // v3.68: the recipe's page is still open under the editor
     ok('…and the recipe moves to that course', (await inCourse('dessert')).includes('Pad Thai') && !(await inCourse('main')).includes('Pad Thai'), '');
 
     /* ── F. kept out of appearance slots ───────────────────────────────── */

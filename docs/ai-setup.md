@@ -277,7 +277,7 @@ for Serper, `X-Subscription-Token` for Brave — never in a URL. The endpoint as
 results and appends "recipe" to the query.
 
 **From v3.68** the search is its own screen in Recipes (All sites, TikTok, Saved), and the ways out are two links under
-the results, **Browse Google instead** and **Look on TikTok**, in place of two buttons on every result. The paragraphs
+the results, **Browse Google** and **Look on TikTok**, in place of two buttons on every result. The paragraphs
 below describe why they are links and need no key; that has not changed.
 
 **A search key is only needed to LIST results inside the app.** It is not needed to get a person to a

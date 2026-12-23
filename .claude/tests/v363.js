@@ -90,13 +90,13 @@ const seed = `(() => {
     /* ── G. a recipe with a link and no picture gets one ───────────────── */
     await page.waitForTimeout(1200);
     const g1 = calls.filter(c=>c.picOnly);
-    ok('the app asks for the picture of the recipe saved with a link and none, and only that one', g1.length===1 && g1[0].url==='https://bread.example.com/loaf', JSON.stringify(g1));
+    ok('the app asks for the picture of the recipe saved with a link and none, and the larger one of the recipe that has only its small one', g1.length===2 && g1.some(c=>c.url==='https://bread.example.com/loaf') && g1.some(c=>c.url==='https://www.tiktok.com/@cook/video/123') /* SUPERSEDED by v3.68: a card needs a larger picture than the 120-point one, so a recipe with only that asks once too */, JSON.stringify(g1));
     const r2 = (await plan()).recipes;
     const loaf = r2.find(r=>r.id==='r2');
     ok('…saves the thumbnail on the recipe, in place (the list keeps its order)', loaf && /^data:image\/jpeg;base64,/.test(loaf.pic||'') && r2.map(r=>r.id).join()==='r1,r2,r3', JSON.stringify(r2.map(r=>[r.id, String(r.pic||'').slice(0,23)])));
     ok('…and shows it in Recipes', await page.evaluate(()=>[...document.querySelectorAll('#prList .rwc')].some(r=>/Sourdough loaf/.test(r.textContent) && r.querySelector('img[src^="data:image/jpeg;base64,"]'))), '');
     await tap('#pvWeek'); await tap('#pvRecipes', 1200);
-    ok('…asking once per visit, not on every redraw', calls.filter(c=>c.picOnly).length===1, JSON.stringify(calls.filter(c=>c.picOnly)));
+    ok('…asking once per visit, not on every redraw', calls.filter(c=>c.picOnly).length===2, JSON.stringify(calls.filter(c=>c.picOnly)));
     await tap('#pvWeek');
 
     /* ── B. a day's + picks from Recipes ───────────────────────────────── */

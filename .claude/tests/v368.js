@@ -48,7 +48,7 @@ const seed = `(() => {
   const files = fs.readdirSync(dir).sort();
   ok('each has its file, a small WebP, and no file is left over', JSON.stringify(files)===JSON.stringify(E.map(([,p])=>p.f+'.webp').sort())
      && files.every(f=>{ const b=fs.readFileSync(path.join(dir,f)); return b.length>4000 && b.length<200000 && b.toString('latin1',0,4)==='RIFF' && b.toString('latin1',8,12)==='WEBP'; }), files.length+'');
-  const LIC = /^(CC BY(-SA)? [234]\.\d|CC0|public domain|KOGL Type 1)$/;
+  const LIC = /^(CC BY(-SA)? [234]\.\d( KR)?|CC0|public domain|KOGL Type 1)$/;
   ok('…and names who took it, a licence that allows this use, and its own page', E.every(([,p])=>p.by && LIC.test(p.lic) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/.test(p.src) && (p.lic==='public domain' ? p.url==='' : /^https:\/\//.test(p.url))),
      E.filter(([,p])=>!LIC.test(p.lic)).map(([k,p])=>k+' '+p.lic).join());
 
@@ -77,6 +77,10 @@ const seed = `(() => {
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   try{
+    /* ── A2. a time written with a fraction is one time (seen in the pie recipe: "about 1 3/4 hours" gave a 4 hour timer) ── */
+    const T = await page.evaluate(async v=>{ const m=await import('./js/plan.js?v='+v); return ['Simmer for about 1 3/4 hours, then 30 to 45 minutes.','Bake 1½ hours.','Rest ¾ hour.','Cook 1 1/2 to 2 hours.','Use 3/4 cup and wait 5 minutes.'].map(x=>{ const d=document.createElement('div'); d.innerHTML=m.planStepHTML(x); return [...d.querySelectorAll('[data-ptimer]')].map(b=>b.dataset.ptimer+' '+b.dataset.ptlabel).join('|'); }); },
+      /APP_VERSION = "v([\d.]+)"/.exec(fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8'))[1]);
+    ok('a time with a fraction is one timer, of the right length', JSON.stringify(T)===JSON.stringify(['6300 1 3/4 hours|1800 30 to 45 minutes','5400 1½ hours','2700 ¾ hour','5400 1 1/2 to 2 hours','300 5 minutes']), JSON.stringify(T));
     /* ── B. the wall ──────────────────────────────────────────────────── */
     await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await tap('[data-prsrc="library"]', 900);
     const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=c.slice(0,8).map(x=>x.getBoundingClientRect());
