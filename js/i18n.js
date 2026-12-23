@@ -8,6 +8,10 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.65 a recipe link in the Home Screen app: open it in the app or in Safari */
+  "Open the recipe's page": "Ouvrir la page de la recette",
+  "Open in the app": "Ouvrir dans l'app",
+  "Open in Safari": "Ouvrir dans Safari",
   /* v3.65 the recipe library: Your recipes | Library, cuisines, filters, a library recipe's sheet */
   "Yours": "À vous",
   "Opening the library…": "Ouverture de la bibliothèque…",

@@ -10,6 +10,12 @@
    - a library recipe's sheet shows Method first, then Ingredients, and Link opens the original in a new tab;
    - planning a library recipe puts it on that day and makes it one of your recipes ONCE (a second plan reuses it), marked Yours;
    - picking for a day from the week, the library's button is Add and puts it on that day; Save to my recipes saves it once.
+   O's phone test of v3.64, same update:
+   - Add recipe offers one From a photo, whose input has no capture (so the iPhone shows its own menu), and four ways in;
+   - Edit recipe has no Search · Link · Photo · Paste text;
+   - Add to shopping list has no "recipe makes … quantities scale" note, and Add to list with the lists sits right under Serves;
+   - in the iPhone's Home Screen app, a recipe's Link asks: Open in the app (the page itself) or Open in Safari
+     (x-safari-https://); in an ordinary browser it does not ask.
 
    TEST-BUG NOTES CARRIED FORWARD: as v363.js (drive the real control; assert WHICH value; idempotent seed; fixed clock). */
 const fs = require('fs'), path = require('path');
@@ -28,7 +34,8 @@ const seed = `(() => {
     plan:{ days:{}, saved:[], recipes:[
       {id:"r1",name:"Cheesecake",emoji:"",servings:8,src:"",steps:[],ing:[{name:"cream cheese",cat:"fresh",qty:1,weight:"900 g"}]},
       {id:"r2",name:"Curry",emoji:"",servings:4,src:"",steps:["Cook."],ing:[{name:"rice",cat:"bulk",qty:1,weight:""}]} ] } }));
-  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
+  localStorage.setItem("ml_cache_v102", JSON.stringify({ items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Costco", plan:{days:{},recipes:[]} }));
+  localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"},{code:"v102",name:"Costco"}]));
   localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","0"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
   localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1");
@@ -152,9 +159,64 @@ const seed = `(() => {
     await tap('[data-prsrc="mine"]', 600);
     ok('Your recipes now lists the library ones too', /^Your recipes · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
 
+    /* ── G. O's phone test of v3.64 ─────────────────────────────────────── */
+    await tap('[data-prsrc="mine"]', 500);
+    await tap('#prNew', 900);
+    const g1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
+      const f=[...s.querySelectorAll('input[type=file]')]; return { ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), files:f.length, capture:f.some(x=>x.hasAttribute('capture')) }; });
+    ok('Add recipe offers one From a photo among four ways in', g1 && JSON.stringify(g1.ways)==='["link","photo","paste","search"]', JSON.stringify(g1));
+    ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
+    await closeSheet('#paBg');
+    await page.locator('#prList [data-predit]').first().click(); await page.waitForTimeout(700);
+    const g2 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s && { head:(s.querySelector('.disp')||{}).textContent||'', ways:s.querySelectorAll('[data-pimp]').length }; });
+    ok('Edit recipe has no Search · Link · Photo · Paste text', g2 && /Edit recipe/.test(g2.head) && g2.ways===0, JSON.stringify(g2));
+    await closeSheet('#paBg');
+    await tap('#pvWeek', 700);
+    await tap('.pchip[data-pchip^="2026-12-25|"]', 900);
+    ok('in a browser, Link opens the page directly (no question)', await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc'); return !!a && a.target==='_blank'; }), '');
+    await tap('#ppList', 900);
+    const g3 = await page.evaluate(()=>{ const s=document.querySelector('#smartSheet') || document.querySelector('.sheet'); const r=document.querySelector('.servrow');
+      const lab=r && r.nextElementSibling, box=lab && lab.nextElementSibling;
+      return { note:!!document.querySelector('.servnote') || /quantities scale/.test(s ? s.textContent : ''), serv:!!r, lab:lab && lab.textContent.trim(), box:!!(box && box.classList.contains('smartto')),
+        lists:[...document.querySelectorAll('.smartto button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')) }; });
+    ok('Add to shopping list has no "recipe makes … quantities scale" note under Serves', g3.serv && !g3.note, JSON.stringify(g3));
+    ok('…and Add to list with the lists comes right under Serves, this list first and chosen', g3.lab==='Add to list' && g3.box && JSON.stringify(g3.lists)==='["Groceries*","Costco"]', JSON.stringify(g3));
+    await closeSheet('#smartBg');
+
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); }
   if(out){ try{ await page.screenshot({ path:out }); }catch(e){} }
+
+  /* ── H. the iPhone's Home Screen app: a recipe's Link asks first ───────── */
+  try{
+    const ctx2 = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true,
+      userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    await ctx2.clock.setFixedTime(new Date(2026, 11, 24, 12, 0, 0));
+    await ctx2.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
+    await ctx2.route('**/api/recipe', r => r.fulfill({ status:404, contentType:'application/json', body:'{}' }));
+    const p2 = await ctx2.newPage(); p2.setDefaultTimeout(9000);
+    const err2=[]; p2.on('pageerror',e=>err2.push(e.message));
+    await p2.addInitScript(()=>{ try{ Object.defineProperty(navigator, 'standalone', { get:()=>true }); }catch(e){} });
+    await p2.addInitScript(seed);
+    await p2.addInitScript(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')); if(c && !c.plan.days['2026-12-25']){
+      c.plan.recipes.push({id:"rl",name:"Ragu",emoji:"",servings:4,src:"https://www.example.com/ragu/",steps:["Cook."],ing:[{name:"beef",cat:"meat",qty:1,weight:""}]});
+      c.plan.days['2026-12-25']=[{id:"e1",kind:"recipe",name:"Ragu",emoji:"",cat:"",rid:"rl",slot:"dinner",serves:0}]; localStorage.setItem('ml_cache_v101', JSON.stringify(c)); } });
+    await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
+    await p2.waitForTimeout(1600);
+    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700);
+    await p2.locator('.pchip[data-pchip="2026-12-25|e1"]').first().click(); await p2.waitForTimeout(900);
+    const pages0 = ctx2.pages().length;
+    await p2.locator('#ppSheet a.ppsrc').first().click(); await p2.waitForTimeout(700);
+    const h1 = await p2.evaluate(()=>{ const s=document.querySelector('#lxSheet'); return s && { app:(s.querySelector('#lxApp')||{}).getAttribute && s.querySelector('#lxApp').getAttribute('href'),
+      appT:s.querySelector('#lxApp') && s.querySelector('#lxApp').getAttribute('target'), saf:s.querySelector('#lxSafari') && s.querySelector('#lxSafari').getAttribute('href'),
+      labels:[...s.querySelectorAll('.lxgo')].map(a=>a.textContent.trim()) }; });
+    ok('in the iPhone Home Screen app, Link asks: Open in the app or Open in Safari', h1 && JSON.stringify(h1.labels)==='["Open in the app","Open in Safari"]', JSON.stringify(h1));
+    ok('…the app choice opens the page itself, and Safari gets the x-safari-https address', h1 && h1.app==='https://www.example.com/ragu/' && h1.appT==='_blank' && h1.saf==='x-safari-https://www.example.com/ragu/', JSON.stringify(h1));
+    ok('…and nothing opened before the choice', ctx2.pages().length===pages0, String(ctx2.pages().length));
+    await p2.locator('#lxCancel').click(); await p2.waitForTimeout(400);
+    ok('Cancel closes the question', !(await p2.evaluate(()=>!!document.querySelector('#lxSheet'))), '');
+    ok('no page errors in the Home Screen app', err2.length===0, err2.join(' | '));
+  }catch(e){ ok('the Home Screen app part ran to the end', false, String(e && e.message || e).slice(0,300)); }
   await browser.close();
   let pass=0; results.forEach(([n,c,x])=>{ if(c) pass++; console.log((c?'PASS':'FAIL')+'  '+n+(x&&!c?'   '+x:'')); });
   console.log(`\n${pass}/${results.length} passed`);

@@ -87,13 +87,12 @@ function smartSheet(){
     const scaler = A.smartServings ? `<div class="servrow">
         <span class="servlbl">${A.t("Serves")}</span>
         <div class="qstep2"><button data-recipe-serv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${A.smartServings.target}</span><button data-recipe-serv="1" aria-label="${A.t("More servings")}">+</button></div>
-        <span class="servnote">${A.tf("recipe makes {n} · quantities scale", { n:A.smartServings.src })}</span>
+        ${""/* v3.65 (O's ask, on the phone): no "recipe makes {n} · quantities scale" note under Serves; the scaling stays */}
       </div>` : "";
     const nSel=A.smartItems.filter(it=>it.sel!==false).length;
     const head=`<div class="smarthd" style="justify-content:flex-end">
       <button id="smartToggleAll">${nSel?A.t("Deselect all"):A.t("Select all")}</button></div>`;
-    inner=`${scaler}${head}${sortRow}<div class="smartchips">${chips}</div>
-      ${listRow()}
+    inner=`${scaler}${listRow()}${head}${sortRow}<div class="smartchips">${chips}</div>
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="optaction" id="smartCancel" style="flex:1">${A.t("Cancel")}</button>
         <button class="optaction" id="smartConfirm" style="flex:1;background:var(--accent);color:var(--on-accent);border-color:var(--accent)${nSel?'':';opacity:.4'}"${nSel?'':' disabled'}>${nSel===1?A.t('Add 1 item'):A.tf('Add {n} items', { n:nSel })}</button>
@@ -112,7 +111,8 @@ function smartSheet(){
 /* v3.64: the lists the review can add to — only from the Plan, and only with two lists or more; this list first */
 function listRow(){ const L = A.smartListChoices(); if(!L.length) return "";
   const cur = A.smartTo || A.listCode;
-  return `<p class="palabel" style="margin-top:12px">${A.t("Add to")}</p><div class="smartto" role="group" aria-label="${A.t("Add to")}">${L.map(l=>`<button data-smart-to="${A.esc(l.code)}" class="${l.code===cur?'on':''}" aria-pressed="${l.code===cur}">${A.esc(l.name||A.t("List"))}</button>`).join("")}</div>`; }
+  /* v3.65 (O's ask, on the phone): "Add to list" with the lists, right under Serves (it was at the bottom of the sheet) */
+  return `<p class="palabel" style="margin-top:8px">${A.t("Add to list")}</p><div class="smartto" role="group" aria-label="${A.t("Add to list")}" style="margin-bottom:12px">${L.map(l=>`<button data-smart-to="${A.esc(l.code)}" class="${l.code===cur?'on':''}" aria-pressed="${l.code===cur}">${A.esc(l.name||A.t("List"))}</button>`).join("")}</div>`; }
 /* v3.64: the rows go onto whichever list is open — this one, or the one picked (addToOtherList opens it first) */
 function smartPutRows(rows){ let nAdd=0;
   for(const it of rows){

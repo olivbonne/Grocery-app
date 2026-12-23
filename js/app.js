@@ -16,7 +16,7 @@ import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?
 import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.65";
 import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.65";
 import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.65";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, readCopiedText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.65";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, readCopiedText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.65";   /* v2.43 (architecture review A3): the phone's features, one door */
 import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.65";   /* v2.43 (architecture review L17) */
 import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.65";   /* v2.46 (architecture review L17, phase 3): the text parser */
 import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.65";   /* v2.51 (architecture review S8): items merged one by one */
@@ -4449,6 +4449,28 @@ function placeSelector(el){
   const b = el && el.closest && el.closest(".optpage button, .optpage [role=button]"); if(!b) return null;
   const attrs = [...b.attributes].filter(a => /^data-/.test(a.name)); if(!attrs.length) return b.id ? "#"+CSS.escape(b.id) : null;
   return attrs.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join(""); }
+/* v3.65 (O's ask, on the phone): in the iPhone's Home Screen app, a recipe's link (its picture, Link on the meal, on Tonight,
+   on a library recipe, the picture in Recipes) asks first: open it in the app (iOS's own browser over the app) or in Safari.
+   In a browser tab, and away from iPhone and iPad, it opens straight away as before. */
+var linkAsk = "";
+const LINK_ASK_SEL = "a.pppic[href], a.ppsrc[href], a.ptb[href], a.prpic[href]";
+function linkAskOn(){ return isAppleMobile() && isHomeScreenApp(); }
+function linkAskHTML(){ const u = linkAsk; let host = ""; try{ host = new URL(u).hostname.replace(/^www\./,""); }catch(e){}
+  return `<div class="sheet-bg" id="lxBg"><div class="sheet" id="lxSheet" role="dialog" aria-label="${t("Open the recipe's page")}">
+    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${t("Open the recipe's page")}</div>
+    ${host ? `<p class="ppsub">${esc(host)}</p>` : ""}
+    <a class="optaction lxgo" id="lxApp" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t("Open in the app")}</a>
+    <a class="optaction lxgo" id="lxSafari" href="${esc(safariUrl(u))}">${t("Open in Safari")}</a>
+    <button class="optaction" id="lxCancel">${t("Cancel")}</button>
+  </div></div>`; }
+function wireLinkAsk(){
+  const bg = app.querySelector("#lxBg"); if(!bg) return;
+  bg.onclick = e => { if(e.target===bg){ linkAsk=""; render(); } };
+  const c = app.querySelector("#lxCancel"); if(c) c.onclick = () => { linkAsk=""; render(); };
+  app.querySelectorAll(".lxgo").forEach(a => a.addEventListener("click", () => { setTimeout(() => { linkAsk=""; render(); }, 0); })); }   // the page opens first, then the sheet goes
+try{ document.addEventListener("click", e => { const a = e.target && e.target.closest && e.target.closest(LINK_ASK_SEL);
+  if(!a || !linkAskOn() || a.closest("#lxSheet")) return; const u = a.getAttribute("href")||""; if(!/^https?:\/\//i.test(u)) return;
+  e.preventDefault(); e.stopPropagation(); linkAsk = u; render(); }, true); }catch(e){}
 try{ document.addEventListener("click", e => { _placeSel = placeSelector(e.target); setTimeout(() => { _placeSel = null; }, 0); }, true);
   /* v3.32: a Regular acts on the finger lifting (pointerup: a hold edits it), before any click — so the press is remembered
      too, for the render that lift causes, and forgotten right after it */
@@ -5449,7 +5471,7 @@ function renderPlanTab(){
   ${planWeekOpen?planWeekSheet():""}
   ${planAdd?planAddSheet():""}
   ${planPick?planPickSheet():""}${libOpen?libSheetHTML():""}
-  ${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
@@ -6540,6 +6562,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   app.querySelectorAll("[data-ptmethod]").forEach(b=>b.onclick=()=>ptPick(b.dataset.ptmethod, "method"));
   app.querySelectorAll("[data-pting]").forEach(b=>b.onclick=()=>ptPick(b.dataset.pting, "ing"));
   wirePlanRecipes();
+  wireLinkAsk();   // v3.65: a recipe link's open in the app | Safari choice
   const prS=app.querySelector("#prSearch"); if(prS) prS.oninput=()=>{ planRecQ=prS.value; const l=app.querySelector("#prList"); if(l){ l.innerHTML=planRecRowsHTML(); wirePlanRecipes(); } };   // the list only: a render would drop the keyboard
   app.querySelectorAll("[data-prcourse]").forEach(b=>b.onclick=()=>{ planRecCourse=b.dataset.prcourse; render(); });
   /* v3.65: the library — Your recipes | Library, its search (the list only, so the keyboard stays), filters and recipe sheet */
