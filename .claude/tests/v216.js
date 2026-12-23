@@ -180,7 +180,9 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     await tap('#pwHint');
     /* SUPERSEDED by v3.54: a day's + (and this button) opens the add sheet itself, with Recipe and Just a food at its top — the
        "Add recipe / Add food" menu is gone. Still protected: the button starts planning today, offering both kinds. */
-    ok('…which opens today\'s "Add recipe / Add food" menu', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return !!s && /Add recipe/.test((s.querySelector('.disp')||{}).textContent||'') && !!s.querySelector('#pmFood') && !!s.querySelector('#pmRecipe'); }), '');
+    /* SUPERSEDED by v3.63: the button (like a day's +) now opens Recipes picking for today, with Add recipe and Just a food at its
+       top. Still protected: it starts planning today, offering both kinds. */
+    ok('…which opens today\'s "Add recipe / Add food" menu', await page.evaluate(()=>{ const v=document.querySelector('.prview'); return !!v && /^Adding to /.test(((v.querySelector('.prfor span')||{}).textContent||'').trim()) && !!v.querySelector('#prNew') && !!v.querySelector('#prFood'); }), '');
 
     /* ── R15. the learned shop order travels with the list ─────────────── */
     const now=Date.now();

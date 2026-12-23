@@ -121,7 +121,8 @@ const seed = `(() => {
     await tap('#pvWeek');
 
     /* ── E. the add sheet's way to the Recipes view ────────────────────── */
-    await tap('.pghost');
+    /* SUPERSEDED by v3.63: "+ Dinner" opens Recipes picking for its day; its Add recipe opens the add sheet */
+    await tap('.pghost'); await tap('#prNew');
     ok('precondition: "+ Dinner" opens the add sheet', await has('#paSheet'), '');
     const lbl = await page.evaluate(()=>{ const b=document.querySelector('#paRecView'); return b ? b.textContent.trim() : null; });
     ok('…which offers "Recipes ›" beside Your recipes', lbl==='Recipes ›', String(lbl));
