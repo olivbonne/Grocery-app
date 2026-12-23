@@ -98,6 +98,9 @@ function brute(pool, W, R, F){ let best=[0,0];
   ok('desserts are never suggested', !pool1.some(c=>/Cheesecake|Pavlova|Mango/.test(c.name)), '');
   { const seen=new Set(), got={ [WK[5]]:pool1[0] }; seen.add(pool1[0].key); const W1={ days:[WK[5]], used:new Set(), veg:5 }; const names=new Set([pool1[0].key]); for(let i=1;i<pool1.length;i++){ const c=F.fillSwap(pool1, W1, RD, got, WK[5], seen, rnd); got[WK[5]]=c; seen.add(c.key); names.add(c.key); }
     ok('Swap shows every other dinner before one comes back', names.size===pool1.length, names.size+'/'+pool1.length); }
+  { let lost=0, freed=0; for(let i=0;i<60;i++){ const got = F.fillSuggest(full, W7, RD, {}, rnd), n = o=>Object.values(o).filter(c=>c.diet==="veg").length, had = n(got);
+      for(const d of W7.days){ if(got[d].diet!=="veg") continue; const c = F.fillSwap(full, W7, RD, got, d, new Set([got[d].key]), rnd), now = n({ ...got, [d]:c }); if(now<2) lost++; if(had>2 && now<had) freed++; } }
+    ok('Swap never takes the week under 2 vegetarian, and is free above it', lost===0 && freed>0, lost+' / '+freed); }
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8'), src = fs.readFileSync(path.join(ROOT,'js','fill.js'),'utf8');
   const keys = [...new Set([...src.matchAll(/(?:A\.tf?\(|\? A\.tf?\()\s*"([^"]+)"/g)].map(m=>m[1]))], noFr = keys.filter(k=>!fr.includes('"'+k+'":'));
   ok('every word on the sheet has its French', keys.length>45 && noFr.length===0, noFr.join(' | '));
