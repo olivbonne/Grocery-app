@@ -166,7 +166,8 @@ const SEED = `(() => {
       return { labels:btns.map(b=>b.dataset.pimp), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight),
         importsFirst: before(btns[btns.length-1], firstRow), writeBeforeList: before(write, firstRow), rows:s.querySelectorAll('.precrow').length }; });
     /* SUPERSEDED by v3.64 (O's ask): Add recipe lists the ways in first (social apps, website, take or choose a photo, text, search), Write it yourself, then Your recipes, folded, last */
-    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["link","camera","photo","paste","search"]', JSON.stringify(ch.labels));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["link","photo","paste","search"]', JSON.stringify(ch.labels));
     /* SUPERSEDED by v3.62: O asked for Your recipes (folded) right under Recipe | Just a food, above the ways in. Still protected:
        the four ways in are on screen as the sheet opens, and opening the list shows all ten under the ways' heading row. */
     ok('…with Your recipes folded as the sheet opens (v3.62)', ch.rows===0 && await page.getAttribute('#paRecToggle','aria-expanded')==='false', JSON.stringify(ch));

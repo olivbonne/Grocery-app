@@ -120,7 +120,8 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
        and the order both moved. What this pair guards is that every route v1.86 built is still offered,
        which is asserted by name rather than by position now; v189.js drives Search itself. */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
-    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===5, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===4, JSON.stringify(s.imports));
     ok('…a link, a photo and pasted text among them (v1.89 added Search)',
        /link/i.test(s.imports.join('|')) && /photo/i.test(s.imports.join('|')) && /paste/i.test(s.imports.join('|')),
        JSON.stringify(s.imports));

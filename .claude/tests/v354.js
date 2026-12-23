@@ -92,7 +92,8 @@ const seed = `(() => {
         imports:s.querySelectorAll('[data-pimp]').length, quick:[...s.querySelectorAll('[data-paquick]')].map(b=>b.textContent.trim()) } : null; });
     const friday = await page.evaluate(k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'}), w[4].key);
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===5 && !(await has('#pmSheet')), JSON.stringify(sheet));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===4 && !(await has('#pmSheet')), JSON.stringify(sheet));
     ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
     ok('…with no Recipe | Just a food switch (v3.64)', sheet && sheet.kinds.length===0, JSON.stringify(sheet && sheet.kinds));
     /* SUPERSEDED by v3.62: O asked for the "Plan again in one tap" chips to go; Your recipes (folded) sits right under Recipe |

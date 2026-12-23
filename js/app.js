@@ -6606,7 +6606,6 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     if(!planAdd || planAdd.impBusy) return;
     const k=b.dataset.pimp;
     if(k==="photo"){ const f=app.querySelector("#paPhoto"); if(f) f.click(); return; }
-    if(k==="camera"){ const f=app.querySelector("#paCamera"); if(f) f.click(); return; }   // v3.64: Take a photo
     planAdd.imp = (planAdd.imp===k) ? null : k; planAdd.via=""; planAdd.impVal=""; planAdd.impErr=""; planAdd.impFail=null; render(); });
   /* v3.64 (O's ask): Instagram, TikTok, Facebook or YouTube opens the link panel with how to copy the post's link */
   app.querySelectorAll("[data-pvia]").forEach(b=>b.onclick=()=>{ if(!planAdd || planAdd.impBusy) return;
@@ -6622,7 +6621,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const paIP=app.querySelector("#paImpPaste"); if(paIP) paIP.onclick=planImpPaste;
   const paID=app.querySelector("#paImpDish"); if(paID) paID.onclick=planImpDish;
   const paIK=app.querySelector("#paImpKeep"); if(paIK) paIK.onclick=planImpKeep;   // v3.62
-  ["#paPhoto", "#paCamera"].forEach(sel=>{ const paPh=app.querySelector(sel);   // v3.64: the camera reads the same way as a chosen photo
+  ["#paPhoto"].forEach(sel=>{ const paPh=app.querySelector(sel);   // v3.65: one photo input (v3.64 also had a camera one)
   if(paPh) paPh.onchange=()=>{ const file=paPh.files && paPh.files[0]; if(!file || !planAdd) return;
     planAdd.impBusy=true; planAdd.impErr=""; render();
     planShrinkImage(file, 1400, 0.72)

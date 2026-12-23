@@ -129,7 +129,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await openRecipe(1);
     let s = await sheet();
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
-    ok('the recipe sheet offers four ways to start', s.imports.length===5, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('the recipe sheet offers four ways to start', s.imports.length===4, JSON.stringify(s.imports));
     ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
     await tap('[data-pimp="search"]');
     ok('Search opens a field to type a dish into',

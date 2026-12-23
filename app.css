@@ -2625,8 +2625,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .pway .pwt b { font-size:15px; font-weight:800; }
 .pway .pwt small { font-size:12.5px; font-weight:600; color:var(--muted2); }
 .pwayph { padding-bottom:4px; }
-.pwph { display:flex; gap:8px; padding:0 14px 12px 46px; }
-.pwph .pimpgo { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:0 8px; font-size:13px; }
 .pvia { margin:8px 0 6px; }
 .pvhd { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:16px; }
 .pvhd .psocic { width:36px; height:36px; border-radius:10px; }

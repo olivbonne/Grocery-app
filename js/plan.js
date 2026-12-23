@@ -487,8 +487,9 @@ function planAddSheet(){
         <button class="pimp${A.planAdd.imp==='paste'?' on':''}" data-pimp="paste">${A.PASTE_SVG(16)}<span>${A.t("Paste text")}</span></button>
       </div>
 `;
-  /* v3.64: two hidden file inputs — the camera, and the photo library (iOS offers both from the plain one, but O asked for two) */
-  const files = `<input id="paPhoto" type="file" accept="image/*" style="display:none" /><input id="paCamera" type="file" accept="image/*" capture="environment" style="display:none" />`;
+  /* v3.65 (O's ask, trying v3.64 on the phone): one hidden photo input with no capture, so From a photo opens the iPhone's own
+     menu (Photo Library, Take Photo, Choose File) once. v3.64's separate camera input and its two buttons are gone. */
+  const files = `<input id="paPhoto" type="file" accept="image/*" style="display:none" />`;
   const VIA = { instagram:["Instagram","https://www.instagram.com/"], tiktok:["TikTok","https://www.tiktok.com/"], facebook:["Facebook","https://www.facebook.com/"], youtube:["YouTube","https://www.youtube.com/"] };
   const via = VIA[A.planAdd.via] ? A.planAdd.via : "";
   const panels = `
@@ -564,8 +565,7 @@ function planAddSheet(){
       <div class="psocial" role="group" aria-label="${A.t("From social media")}">${Object.keys(VIA).map(k=>`<button class="psoc" data-pvia="${k}">${socialIcon(k)}<span>${VIA[k][0]}</span></button>`).join("")}</div>
       <div class="pways">
         ${way("link", A.GLOBE_SVG(20), "From a website", "Paste the link to any recipe site")}
-        <div class="pway pwayph">${A.CAMERA_SVG(20)}<span class="pwt"><b>${A.t("From a photo")}</b><small>${A.t("A cookbook page, a recipe card, a screenshot")}</small></span></div>
-        <div class="pwph"><button class="pimpgo" data-pimp="camera">${A.CAMERA_SVG(16)}<span>${A.t("Take a photo")}</span></button><button class="pimpgo" data-pimp="photo">${A.IMAGE_SVG(16)}<span>${A.t("Choose from photos")}</span></button></div>
+        ${way("photo", A.CAMERA_SVG(20), "From a photo", "A cookbook page, a recipe card, a screenshot")}
         ${way("paste", A.PASTE_SVG(20), "From text", "A note, a message, a copied recipe")}
         ${way("search", A.SEARCH_SVG, "Search the web", "Find a recipe by its name")}
       </div>`;
