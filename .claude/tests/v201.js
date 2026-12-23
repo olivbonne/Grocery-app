@@ -32,6 +32,7 @@
    - v1.94: the whole page's text is a haystack — read the one row being tested.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -152,7 +153,9 @@ const seed = (units) => `(() => {
     /* SUPERSEDED by v3.59: Method is the sheet's first tab and opens with it (that is what you want at the stove). */
     ok('the method opens first, as a tab', await page.locator('.ppsteps').count()===1 && (await page.getAttribute('#ppMethod','aria-selected'))==='true', '');
     await tap('#ppMethod');
-    const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent));
+    /* SUPERSEDED by v3.66 (O's ask): a time in the method is a timer to tap, so "20 minutes" is a button with a small ▶ before it.
+       Still protected: every step, word for word and in order. */
+    const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent.replace(/\u25B6\uFE0E?\s*/g,'')));
     ok('…and shows every step, in order', steps.length===3 && steps[2]==='Simmer for 20 minutes.', JSON.stringify(steps));
     const slotOn = await page.evaluate(()=>[...document.querySelectorAll('[data-ppslot].on')].map(b=>b.dataset.ppslot));
     ok('the slot picker shows the meal it is planned for', JSON.stringify(slotOn)==='["dinner"]', JSON.stringify(slotOn));
@@ -191,7 +194,7 @@ const seed = (units) => `(() => {
 
     /* ── C. the add sheet ──────────────────────────────────────────────── */
     await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-    await tap('#paWrite');   // v2.03: the form is one step past the choice
+    await RF.blankRecipe(page);   // SUPERSEDED by v3.66: how the empty form is reached
     const addSlot = await page.evaluate(()=>[...document.querySelectorAll('[data-paslot].on')].map(b=>b.dataset.paslot));
     ok('a new meal starts as Dinner', JSON.stringify(addSlot)==='["dinner"]', JSON.stringify(addSlot));
     ok('a new recipe asks how many it serves', await page.locator('[data-paserv="1"]').count()===1, '');

@@ -28,6 +28,7 @@
    - v1.89 (this suite): mk() leaves the app on the Plan page, where the Shop tab is #cartNavP — the
      v1.77 note about per-page nav ids applies to the SETUP as much as to the checks. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -106,7 +107,6 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(600); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
-    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
     return { open:true,
       head:(s.querySelector('.disp')||{}).textContent,
@@ -117,7 +117,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
       note:(s.querySelector('.pimpnote')||{}).textContent,
       res:[...s.querySelectorAll('[data-pres]')].map(b=>({
         t:(b.querySelector('.pres-t')||{}).textContent, s:(b.querySelector('.pres-s')||{}).textContent })),
-      ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>b.textContent.replace(/×/g,'').trim()) };
+      ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>(b.closest('.pping')||b).textContent.replace(/×/g,'').trim()) };
   });
   const recipes = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes);
   const dayChips = ()=>page.evaluate(()=>{ const d=document.querySelector('.planday');
@@ -130,7 +130,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     let s = await sheet();
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('the recipe sheet offers four ways to start', s.imports.length===4, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.66 (O's ask): social media is a tile in the same list, so five. */
+    ok('the recipe sheet offers its ways to start', s.imports.length===5, JSON.stringify(s.imports));
     ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
     await tap('[data-pimp="search"]');
     ok('Search opens a field to type a dish into',
@@ -189,15 +190,10 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     ok('…and nothing found says so plainly', /nothing found/i.test((await sheet()).note||''), (await sheet()).note);
 
     /* ── B. deleting a saved recipe ─────────────────────────────────────── */
-    await openRecipe(4);
-    s = await sheet();
-    ok('precondition: a saved recipe is offered', s.picks.some(p=>/Old Stew/.test(p)), JSON.stringify(s.picks));
-    /* SUPERSEDED by v2.03: a delete beside every recipe was a × on every row of the first thing you
-       see. Deleting now sits behind "Edit". What this still protects: once asked for, every saved
-       recipe can be deleted, and none is left without the option. */
-    await tap('#paManage'); s = await sheet();
-    ok('…and, behind Edit, every saved recipe has a delete beside it', s.dels===s.picks.length && s.dels>0,
-       JSON.stringify({dels:s.dels, picks:s.picks.length}));
+    /* SUPERSEDED by v3.66: the add sheet lists no recipes, so deleting one sits at the end of its own Edit recipe sheet.
+       Still protected: every saved recipe can be deleted, it asks first, no keeps it and yes removes it. */
+    await RF.editRecipe(page, 'Old Stew');
+    ok('Edit recipe offers to delete it', await page.locator('#paSheet [data-precdel]').count()===1, '');
 
     confirmAnswer=false; confirmSeen=null;
     await tap('[data-precdel]');
@@ -209,6 +205,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await tap('[data-precdel]');
     ok('…and saying yes removes it', !(await recipes()).some(r=>r.name==='Old Stew'),
        JSON.stringify((await recipes()).map(r=>r.name)));
+    ok('…and closes the sheet of the recipe that is gone', await page.locator('#paSheet').count()===0, '');
+    await RF.toWeek(page); await openPast();
     await dismissAll(); await page.waitForTimeout(500);
     ok('a day already carrying it still reads properly', (await dayChips()||[]).some(c=>/Old Stew/.test(c)),
        JSON.stringify(await dayChips()));
@@ -221,10 +219,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v2.08: no Edit on the recipe sheet either; the editor is Add recipe › Your recipes ›
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-    await page.locator('#paManage').click(); await page.waitForTimeout(500);
-    await page.locator('[data-precipe]', { hasText:'Old Stew' }).first().click(); await page.waitForTimeout(800);
+    await RF.editRecipe(page, 'Old Stew');   // SUPERSEDED by v3.66: from the Recipes view
     s = await sheet();
     ok('precondition: the recipe opens for editing', /Edit recipe/.test(s.head||''), s.head);
     /* SUPERSEDED by v3.65 (O's ask on the phone): Edit recipe no longer offers Search · Link · Photo · Paste text — a saved

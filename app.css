@@ -21,7 +21,7 @@
   /* v2.16: --muted and --muted2 darkened (lightened on dark themes) so small grey text — counts, dates, section names, hints — reads at 4.5:1 or better on the page and on cards (the app review measured 2.4–2.7:1). */
   :root{
     --ink:#232019; --paper:#F6F2E7; --accent:#D2542B;
-    --br-ig:#D62976; --br-tt:#111111; --br-fb:#1877F2; --br-yt:#FF0000;   /* v3.64: the apps' own colours on the add sheet's social row */
+    --br-tile:#FFFFFF;   /* v3.66: under a service's logo, white on every theme */
     --cu-blue:#2F6FB5; --cu-green:#3E8E3E; --cu-grey:#6B7280;   /* v2.85: count disc / unit pill colours */
     /* v1.42 item 8: text colour is user-selectable, but --ink is also load-bearing for borders and
        box edges. --text is the READABLE-TEXT half of it; the picker overrides only this. */
@@ -680,16 +680,7 @@
   .presult .pres-n { font-size:12px; color:var(--muted2); line-height:1.35; }
   .precwrap { display:inline-flex; align-items:stretch; }
   /* v2.03: the recipe sheet's "choose" step — saved recipes as full-width rows, quiet text buttons. */
-  .preclist{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-  .precline{display:flex;gap:8px;align-items:stretch}
-  .precrow{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-size:15px;font-weight:700;text-align:left}
-  .precrow .precname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .precrow svg{flex:none;color:var(--muted2)}
-  .precedit{flex:none;color:var(--muted2);font-size:13px;font-weight:700}
-  .palabelrow{display:flex;align-items:baseline;justify-content:space-between}
   /* v2.05: "Your recipes" fold + sort. The sort's on-state is outlined like .slotseg — no accent on the choose step. */
-  #paRecToggle{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--text);font-weight:800;font-size:14px}
-  #paRecToggle .reccount{color:var(--muted);font-weight:700}
   .recgroup{margin:10px 0 6px}
   /* v2.07: two separate chips, like .slotseg. Inside a .seg (overflow:hidden, rounded) the on-state's 2px
      ink border was clipped at the corner — the household's screenshot showed "Course" cut off. */
@@ -704,7 +695,6 @@
     background:var(--card); color:var(--muted2); font-weight:800; font-size:15px; line-height:1; }
   .precdel:active { color:var(--accent); }
   /* v2.03: beside a recipe row (manage mode) the delete stands on its own, not glued to a chip. */
-  .precline .precdel { border-left:1.5px solid var(--line); border-radius:14px; }
   .patext svg { vertical-align:-3px; }
   /* v2.03: the ingredient Add sits beside a 46px box and matches it, rather than floating at half height. */
   .pingrow .pimpgo { height:46px; align-self:center; }
@@ -2638,28 +2628,28 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .ptbtns > .ptb { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; white-space:nowrap; gap:6px; }
 #ppMoveCopy { justify-content:center; gap:8px; text-align:center; }
 /* v3.64 (O's ask): Add recipe as a list of ways in — the social apps, then a website, a photo, text and a search */
-.psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
-.psoc { display:flex; flex-direction:column; align-items:center; gap:5px; min-height:72px; padding:6px 0; border:none; background:transparent; color:var(--text); font-family:inherit; font-weight:700; font-size:12.5px; }
-.psocic { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:13px; }
-.psoc-instagram { background:var(--br-ig); } .psoc-tiktok { background:var(--br-tt); } .psoc-facebook { background:var(--br-fb); } .psoc-youtube { background:var(--br-yt); }
+.psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:6px 0 6px -22px; }
+.psoc { display:flex; flex-direction:column; align-items:center; gap:5px; min-height:64px; padding:6px 0; color:var(--text); font-family:inherit; font-weight:700; font-size:12.5px; text-decoration:none; }
+/* v3.66: a service's own logo on a white tile, so it reads the same on every theme (TikTok's is black) */
+.psocic { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; box-sizing:border-box; border-radius:12px; border:1px solid var(--line); background:var(--br-tile); }
+.psocic img { display:block; width:26px; height:26px; object-fit:contain; }
+.pwlogos { display:flex; gap:6px; margin-top:4px; }
+.pwlogos .psocic { width:28px; height:28px; border-radius:8px; }
+.pwlogos .psocic img { width:17px; height:17px; }
 .pways { display:flex; flex-direction:column; border:1.5px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
 .pway { display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:10px 14px; border:none; border-top:1px solid var(--line); background:transparent; color:var(--text); text-align:left; font-family:inherit; }
 .pways > .pway:first-child { border-top:none; }
 .pway .pwt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .pway .pwt b { font-size:15px; font-weight:800; }
 .pway .pwt small { font-size:12.5px; font-weight:600; color:var(--muted2); }
-.pwayph { padding-bottom:4px; }
 .pvia { margin:8px 0 6px; }
 .pvhd { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:16px; }
-.pvhd .psocic { width:36px; height:36px; border-radius:10px; }
 .pvsteps { margin:0 0 10px; padding-left:22px; font-size:14px; line-height:1.6; }
 .smartto { display:flex; flex-wrap:wrap; gap:6px; }
 .smartto button { min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .smartto button.on { border-color:var(--ink); background:var(--paper); }
-.pvopen, .pvpaste { display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; margin-bottom:8px; box-sizing:border-box; }
 /* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
 .pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
-.palrend { display:inline-flex; gap:14px; align-items:baseline; }
 /* v3.61: a recipe's picture opens the video or page it came from; a link that could not be read offers the next step */
 .prpic { flex:none; width:48px; height:48px; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1.5px solid var(--line); background:var(--card); color:var(--muted2); box-sizing:border-box; }
 .prpic img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -2673,7 +2663,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .pimpfix .pimpgo { display:flex; align-items:center; justify-content:center; gap:8px; }
 .pimpfix .patext { text-align:center; }
 /* v3.62: a recipe's picture in the add sheet's Your recipes list */
-.precpic { flex:none; width:40px; height:40px; border-radius:9px; object-fit:cover; margin-left:-6px; display:block; }
 }   /* end @layer app */
 /* v3.09: the count and unit, the badge places and the one-line row. Moved here from @layer app, where they repeated
    classes (.pill.pill.pill, html body …) to out-weigh the rules before them; a later layer wins without that. Every
@@ -2917,3 +2906,14 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
   /* v3.36: the item being set in the + sheet, on the list just above it */
   .pill.aeglow { box-shadow:0 0 0 3px var(--accent), 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); position:relative; z-index:2; }
 }
+/* v3.66: a recipe read in, shown as a recipe to check; the original's wording; the times in a step */
+.pahero { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; margin:0 0 12px; }
+.paabout { margin:8px 2px 4px; font-size:14px; line-height:1.45; color:var(--muted); }
+.ppsaid { display:block; margin-top:2px; font-size:12.5px; line-height:1.35; font-weight:500; color:var(--muted2); }
+.ppingx { flex:none; width:36px; height:36px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--muted2); font-size:18px; }
+.ppsteps.pasteps { max-height:none; font-size:15px; }
+.ppsteps.pasteps li { margin:0 0 10px; }
+.ptimer { display:inline-block; min-height:30px; padding:2px 10px; margin:1px 0; border-radius:999px; border:1.5px solid var(--ink); background:var(--card); color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; line-height:1.4; font-variant-numeric:tabular-nums; vertical-align:baseline; }
+.ptimer.on { background:var(--ink); color:var(--paper); }
+.ptimer.done { border-style:dashed; }
+.ptime { font-weight:800; }

@@ -30,6 +30,7 @@
      sheet's scrim, not the day. The helper that opens a recipe dismisses whatever is open first, so a
      forgotten teardown cannot turn into a timeout ten checks later. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -105,7 +106,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
       panelTag:(document.querySelector('#paImpVal')||{}).tagName,
       note:(s.querySelector('.pimpnote')||{}).textContent,
       err:!!s.querySelector('.pimpnote.err'),
-      ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>b.textContent.replace(/×/g,'').trim()) };
+      ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>(b.closest('.pping')||b).textContent.replace(/×/g,'').trim()) };
   });
   const dayChips = (i)=>page.evaluate(n=>{ const d=[...document.querySelectorAll('.planday')][n];
     return d ? [...d.querySelectorAll('.pchip')].map(c=>c.textContent.trim()) : null; }, i||0);
@@ -121,7 +122,8 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
        which is asserted by name rather than by position now; v189.js drives Search itself. */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===4, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.66 (O's ask): social media is a tile in the same list, so five. */
+    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===5, JSON.stringify(s.imports));
     ok('…a link, a photo and pasted text among them (v1.89 added Search)',
        /link/i.test(s.imports.join('|')) && /photo/i.test(s.imports.join('|')) && /paste/i.test(s.imports.join('|')),
        JSON.stringify(s.imports));
@@ -225,10 +227,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v2.08: no Edit on the recipe sheet either; the editor is Add recipe › Your recipes ›
        Edit › the recipe. */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await page.locator('[data-pd]').first().click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-    await page.locator('#paManage').click(); await page.waitForTimeout(500);
-    await page.locator('[data-precipe]', { hasText:'Goulash' }).first().click(); await page.waitForTimeout(800);
+    await RF.editRecipe(page, 'Goulash');   // SUPERSEDED by v3.66: from the Recipes view
     s = await sheet();
     ok('precondition: the recipe opens for editing', s.open===true && s.ing.length===3, JSON.stringify(s.ing));
     /* SUPERSEDED by v1.89: editing now offers the same four ways in as adding — the user asked for it,
