@@ -101,7 +101,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     if(out){ await page.screenshot({ path:shot('read1') }); await page.evaluate(()=>document.querySelector('#paIngHd').scrollIntoView()); await page.waitForTimeout(200); await page.screenshot({ path:shot('read2') });
       await page.evaluate(()=>document.querySelector('.pasteps').scrollIntoView()); await page.waitForTimeout(200); await page.screenshot({ path:shot('read3') }); }
     await tap('#paDyn .pping:nth-child(4) [data-pingrm]');
-    ok('an ingredient can be taken off', await page.locator('#paDyn .pping').count()===3, '');
+    ok('an ingredient can be taken off, and the count follows', await page.locator('#paDyn .pping').count()===3 && (await text('#paIngHd'))==='Ingredients · 3', await text('#paIngHd'));
 
     /* ── C. saved without planning, whole ──────────────────────────────── */
     await tap('#paSaveOnly', 900);

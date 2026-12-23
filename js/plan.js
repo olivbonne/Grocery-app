@@ -265,7 +265,8 @@ function planDynHTML(){
   return sug + chips;
 }
 function refreshPlanDyn(){ const d=document.querySelector("#paDyn"); if(!d || !A.planAdd) return;
-  d.innerHTML = planDynHTML(); wirePlanDyn(); }
+  d.innerHTML = planDynHTML(); wirePlanDyn();
+  const h=document.querySelector("#paIngHd"); if(h) h.textContent = A.t("Ingredients")+" · "+A.planAdd.ing.length; }   // v3.66: the count follows
 /* Wired separately because #paDyn is rebuilt on its own as you type — a full render would take the
    focused field with it (v1.45). */
 function wirePlanDyn(){
