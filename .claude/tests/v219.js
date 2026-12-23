@@ -87,7 +87,14 @@ async function swUnit(){
     const preSrc = (sw.match(/const PRECACHE = \[([\s\S]*?)\];/)||[])[1]||'';
     const pre = [...preSrc.matchAll(/"([^"]+\?v=[^"]+)"/g)].map(m=>m[1]).sort();
     const want = ['/app.css?v='+V, '/js/app.js?v='+V, ...imps].sort();
-    ok('the worker precaches exactly the stylesheet, the app and every module it loads, at that version', JSON.stringify(pre)===JSON.stringify(want), JSON.stringify({pre,want}));
+    /* SUPERSEDED by v3.65: the recipe library (js/data/library.js) is loaded with import("…") the first time it is opened, not at
+       start-up, so it is not among the modules the page loads — but the worker must still keep it, or the library would not
+       open offline. Still protects: the worker keeps exactly the start-up modules plus the ones loaded later, at that version. */
+    const lazy = []; for(const f of ['js/app.js', ...imps.map(u=>u.replace(/^\//,'').replace(/\?.*$/,''))]){
+      for(const m of read(f).matchAll(/import\("(\.{1,2}\/[^"]+)"\)/g)){ const u=new URL(m[1], 'https://x/'+f); const k=u.pathname+u.search; if(!lazy.includes(k) && !imps.includes(k)) lazy.push(k); } }
+    ok('the modules loaded later carry that version too', lazy.every(s=>s.endsWith('?v='+V)), JSON.stringify(lazy));
+    const wantSW = [...want, ...lazy].sort();
+    ok('the worker precaches exactly the stylesheet, the app and every module it loads, at that version', JSON.stringify(pre)===JSON.stringify(wantSW), JSON.stringify({pre,want:wantSW}));
     const data = ['js/data/catalog.js','js/data/drawings.js','js/tenpct.js'].map(read);
     ok('the data modules and the logic modules import nothing (pure; the app passes in what they need)', data.every(t=>!/^\s*import\b/m.test(t)), '');
     const bad = spawnSync(process.execPath, [path.join(ROOT,'.claude/tools/bump.js'), '2.1'], { encoding:'utf8' });
@@ -132,7 +139,7 @@ async function swUnit(){
       await navigator.serviceWorker.ready; for(let i=0;i<60 && !navigator.serviceWorker.controller;i++) await new Promise(r=>setTimeout(r,100));
       return !!navigator.serviceWorker.controller; });
     const keys = await page.evaluate(async()=>{ const c=await caches.open('ml-shell-1'); return (await c.keys()).map(r=>{ const u=new URL(r.url); return u.pathname+u.search; }); });
-    ok('the worker takes charge and keeps every file', ctl===true && want.every(k=>keys.includes(k)), JSON.stringify(keys));
+    ok('the worker takes charge and keeps every file', ctl===true && wantSW.every(k=>keys.includes(k)), JSON.stringify(keys));   /* SUPERSEDED by v3.65: the later-loaded modules too */
     await page.evaluate(async(stub)=>{ const c=await caches.open('ml-shell-1');
       for(const f of ['firebase-app.js','firebase-firestore.js']) await c.put('/vendor/firebasejs/10.12.2/'+f, new Response(stub,{headers:{'content-type':'text/javascript'}})); }, STUB);
     await ctx.setOffline(true);

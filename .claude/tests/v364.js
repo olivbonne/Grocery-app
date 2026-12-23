@@ -102,8 +102,9 @@ const seed = `(() => {
         socialY:y(s.querySelector('.psocial')), waysY:y(s.querySelector('.pways')), recY:y(s.querySelector('#paRecToggle')) }; });
     ok('Add recipe has no Recipe | Just a food switch', d1 && !d1.kind, JSON.stringify(d1));
     ok('…it offers Instagram, TikTok, Facebook and YouTube first', d1 && JSON.stringify(d1.social)==='["Instagram","TikTok","Facebook","YouTube"]' && d1.socialY < d1.waysY, JSON.stringify(d1));
-    ok('…then a website, Take a photo, Choose from photos, text and a search', d1 && JSON.stringify(d1.ways)==='["link","camera","photo","paste","search"]', JSON.stringify(d1 && d1.ways));
-    ok('…Take a photo opens the camera', d1 && d1.cam==='environment', JSON.stringify(d1));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('…then a website, a photo, text and a search', d1 && JSON.stringify(d1.ways)==='["link","photo","paste","search"]', JSON.stringify(d1 && d1.ways));
+    ok('…the photo opens the phone\'s own menu (no camera-only input)', d1 && d1.cam===null, JSON.stringify(d1));
     ok('…and Your recipes comes after them', d1 && d1.recY > d1.waysY, JSON.stringify(d1));
     await tap('[data-pvia="tiktok"]');
     const d2 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return { hd:((s.querySelector('.pvhd')||{}).textContent||'').trim(), steps:s.querySelectorAll('.pvsteps li').length,

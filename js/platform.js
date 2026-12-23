@@ -48,6 +48,11 @@ export function speechRecognitionCtor(){ return window.SpeechRecognition || wind
    at all (the household's phone answered "not allowed" with every setting right), so the app offers Siri and the
    keyboard's own microphone instead. */
 export function isAppleMobile(){ try{ const u=navigator.userAgent||""; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1); }catch(e){ return false; } }
+/* v3.65: running from the Home Screen (an installed web app), not a browser tab */
+export function isHomeScreenApp(){ try{ return navigator.standalone===true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }catch(e){ return false; } }
+/* v3.65: the address that hands a page to Safari itself from a Home Screen app (x-safari-https://…). Apple does not document
+   it; it is reported to work from iOS 17. Only Safari — a web app has no way to reach another default browser. */
+export function safariUrl(u){ return String(u||"").replace(/^(https?):\/\//i, (m, s) => "x-safari-" + s.toLowerCase() + "://"); }
 export function isNativeApp(){ try{ return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform==="function" && window.Capacitor.isNativePlatform()); }catch(e){ return false; } }
 
 /* v2.60: text handed to the app from outside — Siri through an iPhone Shortcut (?add=…), Android's share sheet (?text=…,

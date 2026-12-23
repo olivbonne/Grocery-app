@@ -129,7 +129,8 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await openRecipe(1);
     let s = await sheet();
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
-    ok('the recipe sheet offers four ways to start', s.imports.length===5, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('the recipe sheet offers four ways to start', s.imports.length===4, JSON.stringify(s.imports));
     ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
     await tap('[data-pimp="search"]');
     ok('Search opens a field to type a dish into',
@@ -226,25 +227,19 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.locator('[data-precipe]', { hasText:'Old Stew' }).first().click(); await page.waitForTimeout(800);
     s = await sheet();
     ok('precondition: the recipe opens for editing', /Edit recipe/.test(s.head||''), s.head);
-    ok('editing offers the same four ways in', s.imports.length===4, JSON.stringify(s.imports));
-    ok('…but not the picker for a different recipe, which would change what you are saving over',
+    /* SUPERSEDED by v3.65 (O's ask on the phone): Edit recipe no longer offers Search · Link · Photo · Paste text — a saved
+       recipe is changed in its own fields, and reading one in is Add recipe's job. What still holds: the editor has no picker
+       for a different recipe, and saving changes that same recipe rather than making a second. */
+    ok('editing offers no ways in any more (v3.65)', s.imports.length===0, JSON.stringify(s.imports));
+    ok('…and not the picker for a different recipe, which would change what you are saving over',
        s.picks.length===0, JSON.stringify(s.picks));
 
     const ridBefore = (await recipes())[0].id;
-    const nBefore = (await recipes()).length;
-    await tap('[data-pimp="paste"]');
-    importSent=null; importReply={ status:200, body:IMPORTED };
-    await page.locator('#paImpVal').fill('some recipe text');
-    await tap('#paImpGo');
-    await page.waitForTimeout(500);
-    s = await sheet();
-    ok('an import while editing keeps the name being edited', s.name==='Old Stew', JSON.stringify({n:s.name}));
-    ok('…and adds its ingredients to the ones already there', s.ing.length===5, JSON.stringify(s.ing));
+    const nBefore = (await recipes()).length, ingBefore = (await recipes())[0].ing.length;
     await tap('#paGo');
     const after = await recipes();
     ok('…and saving updates that same recipe rather than making a second',
-       after.length===nBefore && after[0].id===ridBefore, JSON.stringify({before:nBefore, after:after.length, id:after[0].id}));
-    ok('…with the imported ingredients on it', after[0].ing.length===5, JSON.stringify(after[0].ing.map(x=>x.name)));
+       after.length===nBefore && after[0].id===ridBefore && after[0].ing.length===ingBefore, JSON.stringify({before:nBefore, after:after.length, id:after[0].id}));
 
     /* ── D. moving the + without hunting ────────────────────────────────── */
     await mk();
