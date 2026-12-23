@@ -2599,8 +2599,8 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
 .pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }
 /* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
-.pptabs > button, .pptabs > a, .pptabs > span { flex:1 1 0; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
-.ptbtns > .ptb { flex:1 1 0; min-width:0; white-space:nowrap; gap:6px; }
+.pptabs > button, .pptabs > a, .pptabs > span { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
+.ptbtns > .ptb { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; white-space:nowrap; gap:6px; }
 #ppMoveCopy { justify-content:center; gap:8px; text-align:center; }
 /* v3.64 (O's ask): Add recipe as a list of ways in — the social apps, then a website, a photo, text and a search */
 .psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }

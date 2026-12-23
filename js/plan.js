@@ -257,7 +257,7 @@ function planShrinkImage(file, maxPx, quality){
 /* Every failure the server can name gets a sentence that says what to do about it. A generic
    "couldn't read that" sends someone hunting in the wrong place — the whole reason the endpoint
    returns a code alongside its message. */
-function planImpMessage(code){
+function planImpMessage(code, url){
   switch(code){
     case "signin":         return A.t("This phone isn't signed in yet. Check your connection and try again.");
     case "appcheck":       return A.t("The app couldn't prove it's the real app. Close it completely and open it again.");
@@ -270,7 +270,9 @@ function planImpMessage(code){
     case "vision_model":   return A.t("Reading photos needs a vision model set up (GROQ_VISION_MODEL — see docs/ai-setup.md). A link or pasted text works now.");
     case "bad_url": case "blocked_url": return A.t("That link can't be opened. Paste the recipe's web address.");
     case "not_a_page":     return A.t("That link isn't a web page.");
-    case "no_caption":     return A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: any social post, not only TikTok
+    case "no_caption":     return /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(String(url||""))
+      ? A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.")
+      : A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: Instagram, Facebook and YouTube say "post"
     case "fetch_failed":   return A.t("Couldn't read that page — some sites block it. Try pasting the recipe text instead.");
     case "bad_image": case "too_large": return A.t("That photo didn't work — try a closer, clearer shot.");
     case "too_long":       return A.t("That's a lot of text — paste just the recipe.");
@@ -421,7 +423,7 @@ async function planImport(payload){
                             cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
     }
     A.planAdd.impBusy=false;
-    A.planAdd.impErr=planImpMessage(code);
+    A.planAdd.impErr=planImpMessage(code, payload && payload.url);
     A.render(); return;
   }
   /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */

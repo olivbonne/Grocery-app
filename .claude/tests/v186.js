@@ -130,7 +130,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     await tap('[data-pimp="link"]');
     s = await sheet();
     ok('"A link" opens a field for one', s.panel===true && s.panelTag==='INPUT', JSON.stringify({p:s.panel,t:s.panelTag}));
-    await tap('[data-pimp="link"]');
+    await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
     ok('…and tapping it again puts it away', (await sheet()).panel===false);
     await tap('[data-pimp="link"]');
     sent=null; reply={ status:200, body:GOOD };

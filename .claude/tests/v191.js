@@ -136,6 +136,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
        msg && !/pasting the recipe text/i.test(msg), JSON.stringify(msg));
 
     /* The search, which is the other thing that was reported broken. */
+    await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
     await tap('[data-pimp="search"]');
     await page.fill('#paImpVal', 'beef goulash');
     await tap('#paImpGo');

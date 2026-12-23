@@ -126,7 +126,7 @@ const seed = `(() => {
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? { head:((s.querySelector('.disp')||{}).textContent||'').trim(),
       imports:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), write:!!s.querySelector('#paWrite') } : null; });
     ok('Add recipe opens the add sheet on that day', c1 && /Saturday/.test(c1.head), JSON.stringify(c1));
-    ok('…with Search, Link, Photo, Paste text and Write it yourself', c1 && JSON.stringify(c1.imports)==='["search","link","photo","paste"]' && c1.write, JSON.stringify(c1));
+    ok('…with Search, Link, Photo, Paste text and Write it yourself', c1 && JSON.stringify(c1.imports)==='["link","camera","photo","paste","search"]' && c1.write, JSON.stringify(c1));
     await closeSheet('#paBg');
     ok('…and closing it leaves the week on screen', (await view()).week, '');
     await tap('.pdmore[data-pd="2026-12-27"]', 900);
