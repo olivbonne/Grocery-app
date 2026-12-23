@@ -43,7 +43,8 @@ const seedOf = (items, extra) => `(() => {
   const errors=[];
   /* ── source ─────────────────────────────────────────────────────────── */
   const app = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8'), fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('ml_fly is a preference: in both exclusion lists', (app.match(/\|ml_fly\$\)\/;/g)||[]).length===2, '');
+  /* SUPERSEDED by v3.67: ml_fly need not be the last name in the lists (ml_fillrules follows it). Still protects: it is in both. */
+  ok('ml_fly is a preference: in both exclusion lists', (app.match(/\|ml_fly\$[|)]/g)||[]).length===2, '');
   ok('the new words have their French', ['"Everything\'s in the cart"','"Read the receipt"','"Fly to cart"'].every(k=>fr.includes(k+':')), '');
 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });

@@ -2586,6 +2586,30 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 /* v3.63: Add recipe (and, picking for a day, Just a food) at the top of Recipes; the day being picked for; tabs a recipe lacks */
 .prtop { display:flex; gap:8px; margin:0 0 12px; }
 .prtop .optaction { flex:1; margin:0; }
+/* v3.67: Fill my week — its button under the week, and the sheet's rows (day, dinner, Swap, leave free) */
+.flbtn { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; margin:0 0 10px; padding:8px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:15px; text-align:left; }
+.flbtn small { font-size:12.5px; font-weight:700; color:var(--muted2); }
+.flsum { margin:0 0 8px; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--line); color:var(--text); }
+.flsum b { display:block; font-size:15px; font-weight:800; }
+.flsum small { display:block; margin-top:1px; font-size:12.5px; font-weight:600; color:var(--muted2); }
+.flmsg { margin:0 0 8px; font-size:13.5px; font-weight:700; line-height:1.4; color:var(--text); }
+.flrow { display:flex; align-items:center; gap:8px; min-height:56px; padding:6px 0; border-top:1px solid var(--line); }
+.flrow .fld { flex:none; width:34px; font-size:13px; font-weight:800; color:var(--muted2); }
+.flrow .fln { flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--muted2); }
+.flrow .flsrc { font-weight:800; color:var(--text); }
+.flrow .prplan { min-height:44px; }
+.flx { flex:none; width:44px; height:44px; margin-right:-10px; border:none; background:transparent; color:var(--muted2); font-size:15px; font-weight:800; }
+.flask { display:flex; align-items:center; gap:8px; margin:0 0 8px 42px; font-size:13px; font-weight:700; color:var(--text); }
+.flask span { flex:1; min-width:0; }
+.flask button { flex:none; min-width:52px; min-height:44px; padding:0 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
+.flpeek { margin:0 0 10px 42px; font-size:13px; line-height:1.45; font-weight:600; color:var(--text); }
+.flpeek a { color:inherit; font-weight:800; white-space:nowrap; }
+.flrules { margin-top:12px; }
+.flrules .servrow .servlbl { flex:1; }
+.flrules .slotseg button { min-height:44px; }
+.flrules .qstep2 button { width:44px; height:44px; }
+.flrules .qstep2 button:disabled { opacity:.38; }
+.flnote { font-size:12px; margin-top:10px; text-align:left; }
 /* v3.65: Your recipes | Library, and the library's filters and recipe sheet */
 .prsrc { margin:0 0 12px; }
 .prsrc button { flex:1 1 0; min-height:40px; }

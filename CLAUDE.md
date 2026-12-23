@@ -16,6 +16,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     `photos.js` (photos on items, built to be removable);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
+    `fill.js` (Fill my week: the choosing is pure and tested in Node, the sheet under it),
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`.
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
   `.claude/tools/lookmove.js` (moves a block; never overwrites a module). A block's start is the gather marker, never a

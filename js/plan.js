@@ -115,6 +115,14 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
 function planAddRecipeTo(k, rid){ const r=recipeById(rid); if(!r) return false;
   planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn()?"dinner":"", serves:0 }); return true; }
+/* v3.67: Fill my week plans its dinners in one write — each { day, rid } or { day, recipe } (a library recipe becoming yours) —
+   so one Undo takes them all back, the new recipes too. */
+function planFillDays(picks){ const P=planData(); P.days=Object.assign({},P.days); P.recipes=P.recipes.slice();
+  for(const x of picks){ if(x.recipe) P.recipes.push(x.recipe); const r = x.recipe || P.recipes.find(y=>y.id===x.rid); if(!r) continue;
+    P.days[x.day]=(P.days[x.day]||[]).concat([{ id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid:r.id, slot: mealSlotsOn()?"dinner":"", serves:0 }]); }
+  writePlan(P); }
+/* v3.67: whether a saved recipe can be cooked in 30 minutes, once the household has said so ("y" or "n") */
+function planSetQuick(rid, v){ const P=planData(); P.recipes=P.recipes.map(r=>r.id===rid ? Object.assign({}, r, { quick:v }) : r); writePlan(P); }
 function slotPicker(attr, cur){
   return `<div class="slotseg" role="group" aria-label="${A.t("Meal")}">${A.MEAL_SLOTS.map(([k,l])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k?'true':'false'}">${A.t(l)}</button>`).join("")}</div>`;
 }
@@ -886,6 +894,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      steps: (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
                      course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
+                     ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : prev),   // v3.66
                      ...(prev.lib ? { lib:prev.lib } : {}) });   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
@@ -941,4 +950,4 @@ export function boot(app){ A = app;
   document.addEventListener("click", e=>{ const b=e.target && e.target.closest ? e.target.closest("[data-ptimer]") : null; if(b) timerTap(b); });   // v3.66: one listener, so a redraw never loses it
 }
 
-export {planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planSearch, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
