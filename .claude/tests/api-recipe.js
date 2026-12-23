@@ -246,11 +246,12 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   tiktokOembed = { title: CAP };
   r = await call({ url: 'https://www.tiktok.com/@cook/video/123' });
   ok('a TikTok link is read', r.code === 200 && r.body.items.length === 1, JSON.stringify({ c: r.code, b: r.body }));
-  ok('…through the oEmbed endpoint, with the video URL percent-encoded into it',
-    calls[0].url.indexOf('https://www.tiktok.com/oembed?url=') === 0
-    && calls[0].url.indexOf(encodeURIComponent('https://www.tiktok.com/@cook/video/123')) > 0, calls[0].url);
-  ok('…and the TikTok page itself is never fetched',
-    !calls.some(c => c.url === 'https://www.tiktok.com/@cook/video/123'), JSON.stringify(calls.map(c => c.url)));
+  /* SUPERSEDED by v3.66: TikTok took the caption out of its oEmbed reply in October 2026, so the video page is read first and
+     oEmbed only when the pages gave nothing. Still protected: when oEmbed is asked, the video's address is percent-encoded. */
+  const oe = calls.find(c => c.url.indexOf('https://www.tiktok.com/oembed?url=') === 0) || { url: '' };
+  ok('…through the oEmbed endpoint when the video page gives nothing, with the video URL percent-encoded into it',
+    oe.url.indexOf(encodeURIComponent('https://www.tiktok.com/@cook/video/123')) > 0, oe.url);
+  ok('…the video page having been asked first', calls[0].url === 'https://www.tiktok.com/@cook/video/123', JSON.stringify(calls.map(c => c.url)));
   ok('…with the caption handed to the model as the text to parse',
     /beef chuck/.test(JSON.parse(calls[calls.length - 1].opts.body).messages[1].content),
     JSON.parse(calls[calls.length - 1].opts.body).messages[1].content.slice(0, 80));
@@ -261,7 +262,7 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   ok('a caption with no recipe in it says exactly that, rather than failing generically',
     r.code === 502 && r.body.code === 'no_caption', JSON.stringify({ c: r.code, b: r.body }));
   ok('…and the model is NOT called — parsing an empty caption invents a recipe',
-    calls.length === 1 && calls[0].url.indexOf('oembed') > 0, JSON.stringify(calls.map(c => c.url)));
+    !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)), JSON.stringify(calls.map(c => c.url)));   // SUPERSEDED by v3.66: the video page is asked before oEmbed, so there is more than one fetch
 
   /* The one that matters: a hostname that merely CONTAINS "tiktok.com" is not TikTok. */
   for (const host of ['tiktok.com.evil.example', 'evil-tiktok.com']) {
@@ -597,6 +598,85 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   r = await call({ url: 'http://169.254.169.254/latest/', picOnly: true });
   ok('v3.63: picOnly keeps the page guards (no private address)',
     r.code === 400 && !calls.some(c => /169\.254/.test(c.url)), JSON.stringify({ c: r.code, b: r.body, calls: calls.map(c => c.url) }));
+
+  /* ── v3.66: a TikTok is read from its public page; oEmbed no longer carries a caption ───────
+     WHAT THESE HAVE TO PROVE: a short share link is followed to the video, and only on TikTok's own hosts; the caption comes from
+     the page's data (line by line when it is there), then from the embed page; a caption without amounts is completed by the video's
+     own subtitles, never by a machine translation; a browser check is reported, not answered; nothing is invented. */
+  const BARE = { version: '1.0', type: 'video', html: '<iframe></iframe>', provider_name: 'TikTok', embed_type: 'video' };   // what oEmbed answers now
+  const VID = '7600000000000000001', VPAGE = 'https://www.tiktok.com/@baker/video/' + VID;
+  const LINES = ['Sunday flatbread', 'Ingredients', '* 400g bread flour (I use stoneground)', '* 300g warm water', '* 10g salt', 'Method', '1. Mix everything and rest for 30 minutes.', '2. Bake at 220C for 15 minutes.'];
+  const video = (over) => Object.assign({ id: VID, desc: LINES.join(' '), contents: LINES.map(desc => ({ desc })), video: { cover: 'https://p16-sign.tiktokcdn-us.com/c.jpeg', subtitleInfos: [] } }, over);
+  const ttPage = (item) => '<html><body><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">' + JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.app-context': { language: 'en' },
+    'webapp.video-detail': { statusCode: 0, itemInfo: { itemStruct: item } }, 'webapp.recommend': { items: [{ id: '999', desc: 'SOMEONE ELSE 500g sugar '.repeat(30), video: { cover: 'x' } }] } } }) + '<\/script></body></html>';
+  const sentText = () => { const c = calls.find(x => /api\.groq\.com|generativelanguage/.test(x.url)); return c ? JSON.parse(c.opts.body).messages[1].content : ''; };
+  const cover = () => { pages['https://p16-sign.tiktokcdn-us.com/c.jpeg'] = { body: JPG, type: 'image/jpeg' }; };
+
+  reset(); tiktokOembed = BARE; cover();
+  pages['https://vt.tiktok.com/ZSabc/'] = { redirect: VPAGE + '?_r=1&_t=xyz' };
+  pages[VPAGE + '?_r=1&_t=xyz'] = { body: ttPage(video()) };
+  r = await call({ url: 'https://vt.tiktok.com/ZSabc/' });
+  ok('v3.66: a short share link is followed to the video and its caption read from the page', r.code === 200 && /400g bread flour/.test(sentText()) && /Bake at 220C/.test(sentText()), JSON.stringify({ c: r.code, t: sentText().slice(0, 90) }));
+  ok('…line by line, as it was written', sentText().split('\n').length === LINES.length, sentText());
+  ok('…never another video\'s caption from the same page', !/SOMEONE ELSE/.test(sentText()), sentText().slice(0, 120));
+  ok('…with the video\'s cover as the picture', /^data:image\/jpeg;base64,/.test(r.body.pic || ''), String(r.body.pic).slice(0, 30));
+  ok('…and oEmbed is not asked when the page had it all', !calls.some(c => /oembed/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset(); tiktokOembed = BARE; cover();
+  pages[VPAGE] = { body: '<html><body>Please wait...<p id="cs" class="eyJ2Ijp7fX0="></p></body></html>' };
+  pages['https://www.tiktok.com/embed/v2/' + VID] = { body: '<html><body><script id="__FRONTITY_CONNECT_STATE__" type="application/json">' + JSON.stringify({ source: { data: { x: { videoData: { itemInfos: { id: VID, text: LINES.join(' '), covers: ['https://p16-sign.tiktokcdn-us.com/c.jpeg'] } } } } } }) + '<\/script></body></html>' };
+  r = await call({ url: VPAGE });
+  ok('v3.66: when the video page gives nothing, the public embed page is read', r.code === 200 && /400g bread flour/.test(sentText()) && /^data:image/.test(r.body.pic || ''), JSON.stringify({ c: r.code, calls: calls.map(c => c.url) }));
+
+  reset(); tiktokOembed = BARE;
+  pages[VPAGE] = { body: '<html><body>Please wait...<p id="cs" class="eyJ2Ijp7fX0="></p></body></html>' };
+  const tl = []; const err0 = console.error; console.error = (m) => tl.push(String(m));
+  r = await call({ url: VPAGE }); console.error = err0;
+  ok('v3.66: a page that asks for a browser check is a failure with its reason in the log, not "caption too short"',
+    r.code === 502 && r.body.code === 'fetch_failed' && tl.some(l => /page challenge/.test(l) && /oembed without a caption/.test(l)) && !tl.some(l => l.indexOf(VID) >= 0), JSON.stringify({ b: r.body, tl }));
+  ok('…asked for once and not again, with the model never called', calls.filter(c => c.url === VPAGE).length === 1 && !sentText(), JSON.stringify(calls.map(c => c.url)));
+
+  reset(); tiktokOembed = BARE; cover();
+  const subs = [{ Url: 'https://v16-webapp.tiktok.com/mt.vtt', LanguageCodeName: 'fra-FR', Format: 'webvtt', Source: 'MT' }, { Url: 'https://v16-webapp.tiktok.com/en.vtt', LanguageCodeName: 'eng-US', Format: 'webvtt', Source: 'ASR' }];
+  pages[VPAGE] = { body: ttPage(video({ desc: 'The best flatbread 🍞 #bread', contents: [], video: { cover: 'https://p16-sign.tiktokcdn-us.com/c.jpeg', subtitleInfos: subs } })) };
+  pages['https://v16-webapp.tiktok.com/en.vtt'] = { type: 'text/vtt', body: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nfour hundred grams of flour\n\n00:00:02.000 --> 00:00:04.000\nthree hundred of warm water\n\n00:00:04.000 --> 00:00:06.000\nrest it for half an hour' };
+  r = await call({ url: VPAGE });
+  ok('v3.66: a caption without the recipe is completed by what is said in the video', r.code === 200 && /four hundred grams of flour three hundred of warm water rest it/.test(sentText()) && !/-->|WEBVTT/.test(sentText()), sentText());
+  ok('…from the original subtitles, not a machine translation', !calls.some(c => /mt\.vtt/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset(); tiktokOembed = BARE;
+  pages[VPAGE] = { body: ttPage(video({ desc: 'yum', contents: [], video: { cover: '', subtitleInfos: [{ Url: 'http://169.254.169.254/latest/', Format: 'webvtt', Source: 'ASR' }, { Url: 'https://evil.example/x.vtt', Format: 'webvtt', Source: 'x' }] } })) };
+  r = await call({ url: VPAGE });
+  ok('v3.66: a subtitle address off TikTok\'s own hosts is never fetched', r.body.code === 'no_caption' && !calls.some(c => /169\.254|evil\.example/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset(); tiktokOembed = BARE;
+  pages['https://vt.tiktok.com/ZSaway/'] = { redirect: 'https://evil.example/' };
+  pages['https://evil.example/'] = { body: ttPage(video()) };
+  r = await call({ url: 'https://vt.tiktok.com/ZSaway/' });
+  ok('v3.66: a share link that leaves TikTok is not followed', r.code === 502 && !calls.some(c => /evil\.example/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+
+  reset(); tiktokOembed = BARE; cover();
+  const PHOTO = 'https://www.tiktok.com/@baker/photo/' + VID;
+  pages[PHOTO] = { body: ttPage({ id: VID, desc: LINES.join(' '), imagePost: { images: [{ imageURL: { urlList: ['https://p16-sign.tiktokcdn-us.com/c.jpeg'] } }] } }) };
+  r = await call({ url: PHOTO });
+  ok('v3.66: a photo post is read too, with its first photo', r.code === 200 && /400g bread flour/.test(sentText()) && /^data:image/.test(r.body.pic || ''), JSON.stringify({ c: r.code }));
+
+  /* ── v3.66: { full: true } — what a recipe page shows ─────────────────────── */
+  const FULLTEXT = LINES.join('\n');
+  const RICH = { title: 'Sunday flatbread', servings: 6, about: ' A crisp   flatbread. ', minutes: 75, minutesStated: false, diet: ['vegan', 'keto'],
+    items: [{ name: 'bread flour', qty: 1, weight: '400g', category: 'bulk', said: '* 400g bread flour (I use stoneground)' }, { name: 'salt', qty: 1, weight: '10g', category: 'bulk', said: 'a generous pinch of sea salt' }], steps: ['x'.repeat(350)] };
+  reset(); groqReply = RICH;
+  r = await call({ text: FULLTEXT, full: true });
+  ok('v3.66: full brings the line about the dish, its time and its diet', r.body.about === 'A crisp flatbread.' && r.body.minutes === 75 && r.body.minutesEst === true && JSON.stringify(r.body.diet) === '["vegan","vegetarian"]', JSON.stringify(r.body).slice(0, 300));
+  ok('…an ingredient\'s own words when the text really has them', r.body.items[0].said === '400g bread flour (I use stoneground)', JSON.stringify(r.body.items));
+  ok('…and not when the model made the quotation up', !('said' in r.body.items[1]), JSON.stringify(r.body.items[1]));
+  ok('…and longer steps, still capped', r.body.steps[0].length === 350, String(r.body.steps[0].length));
+  reset(); groqReply = RICH;
+  r = await call({ text: FULLTEXT });
+  ok('v3.66: without full the reply is what it always was (Smart add, an older app)', Object.keys(r.body).join() === 'title,servings,items,steps' && !('said' in r.body.items[0]) && r.body.steps[0].length === 200, Object.keys(r.body).join());
+  reset(); groqReply = Object.assign({}, RICH, { minutes: -5, diet: 'vegan', about: null });
+  r = await call({ text: FULLTEXT, full: true });
+  ok('v3.66: nonsense in the extra fields becomes nothing', r.body.minutes === 0 && r.body.minutesEst === false && r.body.diet.length === 0 && r.body.about === '', JSON.stringify(r.body).slice(0, 200));
 
   /* ── v3.64: YouTube, Instagram and Facebook read by the post's own words ── */
   reset();

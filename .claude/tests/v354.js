@@ -93,7 +93,8 @@ const seed = `(() => {
     const friday = await page.evaluate(k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long'}), w[4].key);
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===4 && !(await has('#pmSheet')), JSON.stringify(sheet));
+    /* SUPERSEDED by v3.66 (O's ask): From social media is a tile like the others, so five. */
+    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===5 && !(await has('#pmSheet')), JSON.stringify(sheet));
     ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
     ok('…with no Recipe | Just a food switch (v3.64)', sheet && sheet.kinds.length===0, JSON.stringify(sheet && sheet.kinds));
     /* SUPERSEDED by v3.62: O asked for the "Plan again in one tap" chips to go; Your recipes (folded) sits right under Recipe |
@@ -105,8 +106,11 @@ const seed = `(() => {
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prNew');
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===4 && !(await has('#paName')), '');
-    await tap('#paRecToggle'); await tap('[data-precipe="r2"]'); await tap('#paGo');
+    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
+    /* SUPERSEDED by v3.66 (O's ask): no Your recipes on the add sheet; the day's + lists them and a tap plans one */
+    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600);
+    await tap('#prList [data-prplan^="r2|"]');
     w = await week();
     ok('picking Pasta bake from Your recipes and adding it plans it on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));
     const pf = (await plan()).days[w[4].key] || [];

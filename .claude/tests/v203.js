@@ -22,6 +22,7 @@
    - v1.77: each page's nav carries its own ids.  v1.86: dismiss before opening the next thing.
    - v1.91: assert WHICH value appeared.  v2.00: the seed returns early once seeded. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -70,54 +71,41 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     ok('opening Add recipe focuses nothing, so no keyboard comes up', (await focusedField())===null, String(await focusedField()));
     /* SUPERSEDED by v3.62: the whole choice is measured as the sheet opens, with Your recipes folded (O's pick); the list is
        opened after, for the row checks. Still protected: nothing focused, and the ways in fit on one screen. */
-    const fits = await page.evaluate(()=>{ const w=document.querySelector('#paWrite'); if(!w) return null;
+    /* SUPERSEDED by v3.66 (O's ask): Write it yourself and the Your recipes fold are gone, so the choice ends with its last tile. */
+    const fits = await page.evaluate(()=>{ const w=[...document.querySelectorAll('#paSheet [data-pimp]')].pop(); if(!w) return null;
       const r=w.getBoundingClientRect(); return { bottom:Math.round(r.bottom), vh:innerHeight }; });
-    ok('the whole choice fits on one iPhone screen, down to "Write it yourself"', fits && fits.bottom<=fits.vh, JSON.stringify(fits));
-    await tap('#paRecToggle');
-    const rows = await page.evaluate(()=>[...document.querySelectorAll('.precrow')].map(b=>b.textContent.trim()));
-    /* SUPERSEDED by v2.05: recipes are now listed A–Z by default (the household asked for A–Z or by
-       course), so the first row is the alphabetically first, not the first saved. Still protected: rows,
-       and six before "Show all". */
-    ok('saved recipes are rows, six at first, A–Z', rows.length===6 && rows[0]==="40 cloves garlic chicken", JSON.stringify(rows));
-    ok('…with a way to see the rest', /Show all 9 recipes/.test(await page.locator('#paAllRec').textContent().catch(()=>'')), '');
+    ok('the whole choice fits on one iPhone screen, down to its last way in', fits && fits.bottom<=fits.vh, JSON.stringify(fits));
     ok('the choice step has no form in it — no name box, no meal slots, no commit',
        !(await has('#paName')) && !(await has('.slotseg')) && !(await has('#paGo')), '');
     ok('…and no button in the commit colour', JSON.stringify(await accentButtons())==='[]', JSON.stringify(await accentButtons()));
-    ok('no recipe carries a delete × until Edit is tapped', !(await has('[data-precdel]')), '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-choose.png') });
 
-    await tap('#paAllRec');
-    ok('"Show all" shows all nine', (await page.locator('.precrow').count())===9, String(await page.locator('.precrow').count()));
-    await tap('#paManage');
-    ok('Edit reveals a delete on each recipe', (await page.locator('[data-precdel]').count())===9, String(await page.locator('[data-precdel]').count()));
-    await tap('#paManage');
-    ok('…and Done hides them again', !(await has('[data-precdel]')), '');
-
-    /* ── B. a search replaces the list and has its own way back ──────── */
+    /* ── B. a search replaces the ways in and has its own way back ────── */
     await tap('[data-pimp="search"]');
-    ok('Search replaces the recipe list rather than stacking under it', !(await has('.precrow')) && (await has('#paImpVal')), '');
+    ok('Search replaces the ways in rather than stacking under them', !(await has('[data-pimp]')) && (await has('#paImpVal')), '');
     await page.fill('#paImpVal','mushroom pizza'); await tap('#paImpGo');
     ok('…results arrive', (await page.locator('[data-pres]').count())>0, '');
     await tap('#paBackChoose');
-    ok('"Back to your recipes" brings the list back', (await page.locator('.precrow').count())>0 && !(await has('#paImpVal')), '');
+    ok('Back brings the ways in back', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paImpVal')), '');
 
     /* ── C. pick a recipe → the form, filled, still no keyboard ───────── */
-    await page.locator('.precrow', { hasText:'Pad Thai' }).click(); await page.waitForTimeout(600);
-    ok('picking a recipe opens the form with its name', (await page.inputValue('#paName'))==='Pad Thai', await page.inputValue('#paName').catch(()=>''));
+    /* SUPERSEDED by v3.66: a saved recipe opens from the Recipes view, in the editor; a new one from an empty form. */
+    await RF.editRecipe(page, 'Pad Thai');
+    ok('opening a recipe shows the form with its name', (await page.inputValue('#paName'))==='Pad Thai', await page.inputValue('#paName').catch(()=>''));
     ok('…still with no field focused', (await focusedField())===null, String(await focusedField()));
     ok('…with its ingredients', (await page.locator('#paDyn .pchip').count())===2, String(await page.locator('#paDyn .pchip').count()));
-    ok('…and the choice is gone from this step', !(await has('.precrow')) && !(await has('[data-pimp]')), '');
-    ok('the form has exactly one commit-coloured button, and it is Add', JSON.stringify(await accentButtons())==='["paGo"]', JSON.stringify(await accentButtons()));
+    ok('the form has exactly one commit-coloured button, and it is Save', JSON.stringify(await accentButtons())==='["paGo"]', JSON.stringify(await accentButtons()));
     const from = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? s.textContent : ''; });
     ok('…and says where the recipe came from', /From example\.com/.test(from), '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-form.png') });
-
-    await page.fill('#paName','Pad Thai for six');
+    await RF.toWeek(page);
+    await tap('.pdmore'); await tap('#prNew');
+    await RF.blankRecipe(page);
+    ok('an empty form opens without raising the keyboard', (await focusedField())===null, String(await focusedField()));
     await tap('#paBack');
-    ok('Back returns to the choice', (await page.locator('.precrow').count())>0 && !(await has('#paName')), '');
-    await tap('#paWrite');
-    ok('…without losing what was typed', (await page.inputValue('#paName'))==='Pad Thai for six', await page.inputValue('#paName'));
-    ok('"Write it yourself" opens the form without raising the keyboard', (await focusedField())===null, String(await focusedField()));
+    ok('Back returns to the choice', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
+    await RF.blankRecipe(page);
+    await page.fill('#paName','Pad Thai for six');
 
     await tap('#paGo');
     const day = await page.evaluate(()=>[...document.querySelectorAll('[data-pchip]')].map(b=>b.textContent.trim()));

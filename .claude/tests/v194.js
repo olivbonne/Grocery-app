@@ -75,8 +75,8 @@ const SUGGESTED = { source:"model", results:[
     await page.waitForTimeout(1600);
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
-  const chips = ()=>page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')].map(c=>({
-    amt:(c.querySelector('.pcamt')||{}).textContent||'', name:(c.querySelector('.pcname')||{}).textContent||'' })));
+  const chips = ()=>page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip, #paSheet .pping')].map(c=>({   // v3.66: a recipe read in lists them in rows
+    amt:(c.querySelector('.pcamt, .ppingamt')||{}).textContent||'', name:(c.querySelector('.pcname, .ppingname')||{}).textContent||'' })));
   /* Drive the real setting, from the real Settings page — never write ml_units directly. */
   /* TEST BUG, v1.94: this first went back with '#planNav', which does not exist on the Settings
      page — its Plan tab is #planNavS (the v1.77 note at the top of this file is about exactly this,

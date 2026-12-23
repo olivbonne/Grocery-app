@@ -25,6 +25,7 @@
    returns early once seeded. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -146,8 +147,7 @@ const SEED = `(() => {
        recipe's link, method, servings and course, and the day follows a rename at once. */
     ok('the recipe sheet no longer offers editing', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paManage');
-    await page.locator('[data-precipe]', { hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
+    await RF.editRecipe(page, 'Pad Thai');   // SUPERSEDED by v3.66: from the Recipes view
     ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Pad Thai', '');
     await page.fill('#paName', 'Pad Thai for two'); await tap('#paGo');
     const r = await recipe();
@@ -155,34 +155,22 @@ const SEED = `(() => {
     ok('the recipe keeps its link, method, servings and course (nothing dropped by the save)',
        r.src==='https://www.recipetineats.com/pad-thai/' && (r.steps||[]).length===2 && r.servings===4 && r.course==='dessert', JSON.stringify({src:r.src,steps:r.steps,s:r.servings,c:r.course}));
     ok('…and its ingredients', JSON.stringify(r.ing)===JSON.stringify(PAD), JSON.stringify(r.ing));
+    await RF.toWeek(page);
     ok('the day shows the new name at once', await page.evaluate(()=>[...document.querySelectorAll('.pchip')].some(c=>/Pad Thai for two/.test(c.textContent))), '');
 
     /* ── D. Add recipe: the ways in first ──────────────────────────────── */
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     const ch = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
-      const btns=[...s.querySelectorAll('[data-pimp]')]; const firstRow=s.querySelector('.precrow'), write=s.querySelector('#paWrite');
-      const before=(a,b)=>!!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
-      return { labels:btns.map(b=>b.dataset.pimp), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight),
-        importsFirst: before(btns[btns.length-1], firstRow), writeBeforeList: before(write, firstRow), rows:s.querySelectorAll('.precrow').length }; });
+      const btns=[...s.querySelectorAll('[data-pimp]')];
+      return { labels:btns.map(b=>b.dataset.pimp), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight), rows:s.querySelectorAll('.precrow').length }; });
     /* SUPERSEDED by v3.64 (O's ask): Add recipe lists the ways in first (social apps, website, take or choose a photo, text, search), Write it yourself, then Your recipes, folded, last */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["link","photo","paste","search"]', JSON.stringify(ch.labels));
-    /* SUPERSEDED by v3.62: O asked for Your recipes (folded) right under Recipe | Just a food, above the ways in. Still protected:
-       the four ways in are on screen as the sheet opens, and opening the list shows all ten under the ways' heading row. */
-    ok('…with Your recipes folded as the sheet opens (v3.62)', ch.rows===0 && await page.getAttribute('#paRecToggle','aria-expanded')==='false', JSON.stringify(ch));
-    await tap('#paRecToggle');
-    ok('…and opened, it lists all ten under the ways in', await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), r=s.querySelectorAll('.precrow'), b=s.querySelector('[data-pimp="search"]');
-      return r.length===10 && !!(b.compareDocumentPosition(r[0]) & Node.DOCUMENT_POSITION_FOLLOWING); }), '');
+    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["social","link","photo","paste","search"]', JSON.stringify(ch.labels));
+    /* SUPERSEDED by v3.66 (O's ask): no Your recipes fold (nor its A–Z | Course sort) on the add sheet; saved recipes are in the
+       Recipes view. Still protected: every way in is on screen as the sheet opens. */
+    ok('…and lists no saved recipes', ch.rows===0, JSON.stringify(ch));
     ok('…the ways in on screen as the sheet opens, even with ten recipes', ch.onScreen, JSON.stringify(ch));
-
-    /* ── E. the sort switch is not clipped ─────────────────────────────── */
-    const clip = await page.evaluate(()=>{ const on=document.querySelector('[data-recsort].on'); if(!on) return null;
-      const r=on.getBoundingClientRect(); let el=on.parentElement, clipped=false;
-      while(el && el.id!=='paSheet'){ const cs=getComputedStyle(el); if(/hidden|clip/.test(cs.overflowX+cs.overflowY)){ const pr=el.getBoundingClientRect();
-          if(r.left<pr.left-0.5 || r.right>pr.right+0.5 || r.top<pr.top-0.5 || r.bottom>pr.bottom+0.5) clipped=true; if(el===on.parentElement) clipped=true; } el=el.parentElement; }
-      return { clipped, parentClass:on.parentElement.className }; });
-    ok('the selected A–Z / Course chip sits in no clipping box', clip && clip.clipped===false && !/\bseg\b/.test(clip.parentClass), JSON.stringify(clip));
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

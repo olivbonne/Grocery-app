@@ -132,9 +132,12 @@ const NO_CAPTION = { status:502, body:{ error:'That TikTok description has no in
     /* ── C. TikTok ──────────────────────────────────────────────────────── */
     await mk(SUGGESTED, NO_CAPTION);
     await openRecipe();
-    await tap('[data-pimp="link"]');
-    const ph = await page.evaluate(()=>{ const i=document.querySelector('#paImpVal'); return i?i.getAttribute('placeholder'):null; });
-    ok('the link field says a TikTok is something you can paste', ph && /tiktok/i.test(ph), JSON.stringify(ph));
+    /* SUPERSEDED by v3.66 (O's ask): TikTok has its own tile, From social media, so that panel names it, above the same link box.
+       Still protected: the page says a TikTok link can be pasted, and the website box reads one too. */
+    await tap('[data-pimp="social"]');
+    const ph = await page.evaluate(()=>({ apps:[...document.querySelectorAll('#paSheet [data-pvopen]')].map(a=>a.textContent.trim()), box:!!document.querySelector('#paImpVal') }));
+    ok('the social media panel names TikTok, over a box for its link', ph.apps.includes('TikTok') && ph.box, JSON.stringify(ph));
+    await tap('#paBackChoose'); await tap('[data-pimp="link"]');
 
     await page.fill('#paImpVal', 'https://www.tiktok.com/@cook/video/123');
     await tap('#paImpGo');

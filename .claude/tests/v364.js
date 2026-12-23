@@ -44,7 +44,7 @@ const seed = `(() => {
   const [port,out]=process.argv.slice(2);
   const errors=[], calls=[];
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('the new words have their French', ['"From social media":','"Paste a copied link":','"Import from {x}":','"Added {n} items to {x}":','"Add to":'].every(k=>fr.includes(k)), '');
+  ok('the new words have their French', ['"From social media":','"Added {n} items to {x}":','"Add to":'].every(k=>fr.includes(k)), '');
 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
@@ -97,26 +97,19 @@ const seed = `(() => {
     await tap('#prNew', 800);
     const d1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const y=e=>e ? Math.round(e.getBoundingClientRect().top) : null;
-      return { kind:!!s.querySelector('.pakind, #pmFood, #pmRecipe'), social:[...s.querySelectorAll('[data-pvia]')].map(b=>b.textContent.trim()),
-        ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), cam:(s.querySelector('#paCamera')||{getAttribute:()=>null}).getAttribute('capture'),
-        socialY:y(s.querySelector('.psocial')), waysY:y(s.querySelector('.pways')), recY:y(s.querySelector('#paRecToggle')) }; });
+      return { kind:!!s.querySelector('.pakind, #pmFood, #pmRecipe'),
+        ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), cam:(s.querySelector('#paCamera')||{getAttribute:()=>null}).getAttribute('capture') }; });
     ok('Add recipe has no Recipe | Just a food switch', d1 && !d1.kind, JSON.stringify(d1));
-    ok('…it offers Instagram, TikTok, Facebook and YouTube first', d1 && JSON.stringify(d1.social)==='["Instagram","TikTok","Facebook","YouTube"]' && d1.socialY < d1.waysY, JSON.stringify(d1));
-    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('…then a website, a photo, text and a search', d1 && JSON.stringify(d1.ways)==='["link","photo","paste","search"]', JSON.stringify(d1 && d1.ways));
+    /* SUPERSEDED by v3.65 (one From a photo) and v3.66 (O's ask): Instagram, TikTok, Facebook and YouTube are one tile, first in the
+       same list. v366.js drives it. */
+    ok('…it offers social media first, then a website, a photo, text and a search', d1 && JSON.stringify(d1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(d1 && d1.ways));
     ok('…the photo opens the phone\'s own menu (no camera-only input)', d1 && d1.cam===null, JSON.stringify(d1));
-    ok('…and Your recipes comes after them', d1 && d1.recY > d1.waysY, JSON.stringify(d1));
-    await tap('[data-pvia="tiktok"]');
-    const d2 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return { hd:((s.querySelector('.pvhd')||{}).textContent||'').trim(), steps:s.querySelectorAll('.pvsteps li').length,
-      open:(s.querySelector('a.pvopen')||{getAttribute:()=>null}).getAttribute('href'), paste:!!s.querySelector('#paPasteLink'), box:!!s.querySelector('#paImpVal') }; });
-    ok('TikTok explains how to bring a recipe in, and opens TikTok', d2.hd==='Import from TikTok' && d2.steps===3 && d2.open==='https://www.tiktok.com/' && d2.paste && d2.box, JSON.stringify(d2));
-    await page.evaluate(()=>navigator.clipboard.writeText('Look at this https://vt.tiktok.com/ZSnoodle/ so good')).catch(()=>{});
-    await tap('#paPasteLink', 1400);
+    /* SUPERSEDED by v3.66 (O's ask): "Paste a copied link" is gone and the link box stays. Still protected: a pasted sentence with a
+       link in it, or a bare link, is read in. */
+    await tap('[data-pimp="social"]');
+    await page.fill('#paImpVal', 'https://vt.tiktok.com/ZSnoodle/'); await tap('#paImpGo', 1400);
     const d3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value }));
-    ok('"Paste a copied link" reads the link from the clipboard and reads the recipe', calls.some(c=>c.url==='https://vt.tiktok.com/ZSnoodle/') && d3.name==='Garlic noodles', JSON.stringify({ d3, calls:calls.map(c=>c.url) }));
-    await closeSheet('#paBg');
-    await tap('.pdmore[data-pd="2026-12-26"]', 800); await tap('#prNew', 800); await tap('[data-pvia="instagram"]');
-    ok('Instagram says its captions are often hidden, and what to do then', /hides a post's caption/.test(await page.evaluate(()=>(document.querySelector('#paSheet .pvia')||{}).textContent||'')), '');
+    ok('a TikTok link put in the box is read', calls.some(c=>c.url==='https://vt.tiktok.com/ZSnoodle/') && d3.name==='Garlic noodles', JSON.stringify({ d3, calls:calls.map(c=>c.url) }));
     await closeSheet('#paBg');
 
     /* ── E. a list of your choice ──────────────────────────────────────── */

@@ -127,7 +127,8 @@ const seed = `(() => {
       imports:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), write:!!s.querySelector('#paWrite') } : null; });
     ok('Add recipe opens the add sheet on that day', c1 && /Saturday/.test(c1.head), JSON.stringify(c1));
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('…with Search, Link, Photo, Paste text and Write it yourself', c1 && JSON.stringify(c1.imports)==='["link","photo","paste","search"]' && c1.write, JSON.stringify(c1));
+    /* SUPERSEDED by v3.66 (O's ask): social media is a tile too, and Write it yourself is gone */
+    ok('…with social media, a website, a photo, text and a search', c1 && JSON.stringify(c1.imports)==='["social","link","photo","paste","search"]' && !c1.write, JSON.stringify(c1));
     await closeSheet('#paBg');
     ok('…and closing it leaves the week on screen', (await view()).week, '');
     await tap('.pdmore[data-pd="2026-12-27"]', 900);

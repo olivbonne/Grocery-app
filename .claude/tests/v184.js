@@ -26,6 +26,7 @@
    - v1.85 put a review sheet between "add the ingredients" and the list; the check below confirms it
      and then commits. See the SUPERSEDED note there. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -72,7 +73,9 @@ const SEED = (extra)=>`(() => {
     await ctx.clock.setFixedTime(new Date(2026, 11, 21, 12, 0, 0));
     await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
     page = await ctx.newPage(); page.setDefaultTimeout(9000);
-    page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160));});
+    /* v3.66: the empty form is reached through one stubbed 502 from /api/recipe (_recipe-form.js), which Chromium logs by itself.
+       Only that one address is let through; any other failed load still counts. */
+    page.on('console',m=>{if(m.type()==='error' && !/\/api\/recipe$/.test((m.location()||{}).url||''))errors.push(m.text().slice(0,160));});
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(FAKE_VV);
     await page.addInitScript(SEED(extra));
@@ -93,16 +96,13 @@ const SEED = (extra)=>`(() => {
      Your recipes › Edit › the recipe. Same editor, same guarantees. */
   const openEditor = async(name)=>{ await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
     await page.waitForTimeout(400);
-    await page.locator('.planday').first().locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('#paManage');
-    await page.locator('[data-precipe]', { hasText:name }).first().click(); await page.waitForTimeout(800); };
+    await RF.editRecipe(page, name); };   // SUPERSEDED by v3.66: the editor is reached from the Recipes view
   const openDay = async(i, which, write=true)=>{ await page.locator('.planday').nth(i).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator(which==='recipe' ? '#prNew' : '#prFood').click(); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(700); 
-    /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(which==='recipe' && write) await tap('#paWrite'); };
+    /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(which==='recipe' && write) await RF.blankRecipe(page); };
   const dayChips = (i)=>page.evaluate(n=>[...document.querySelectorAll('.planday')][n]
     ? [...[...document.querySelectorAll('.planday')][n].querySelectorAll('.pchip')].map(c=>c.textContent.trim()) : null, i);
   const addSheet = ()=>page.evaluate(()=>{
-    { const t=document.querySelector('#paRecToggle'); if(t && t.getAttribute('aria-expanded')==='false') t.click(); } /* opened before the sheet is read: a click redraws it */   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
     const s=document.querySelector('#paSheet'); if(!s) return { open:false };
     return { open:true, head:(s.querySelector('.disp')||{}).textContent,
              name:(document.querySelector('#paName')||{}).value,
@@ -110,7 +110,7 @@ const SEED = (extra)=>`(() => {
              go:(document.querySelector('#paGo')||{}).textContent,
              picks:[...s.querySelectorAll('[data-precipe]')].map(b=>b.textContent.trim()),
              sug:[...s.querySelectorAll('[data-psug]')].map(b=>b.textContent.trim()),
-             ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>b.textContent.replace(/×/g,'').trim()) };
+             ing:[...s.querySelectorAll('[data-pingrm]')].map(b=>(b.closest('.pping')||b).textContent.replace(/×/g,'').trim()) };
   });
 
   try{
@@ -200,19 +200,14 @@ const SEED = (extra)=>`(() => {
     ok('adding puts the recipe on the day', (chips||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(chips));
 
     /* ── 6. picking a saved recipe FILLS the form, and stays ────────────── */
-    await openDay(5,'recipe',false);   // v2.03: saved recipes are on the choice step, before the form
-    s = await addSheet();
-    ok('a saved recipe is offered on another day', s.picks.some(p=>/Bolognese/.test(p)), JSON.stringify(s.picks));
-    await tap('[data-precipe]');
-    s = await addSheet();
-    ok('picking it does NOT return to the plan', s.open===true, JSON.stringify({open:s.open}));
-    ok('…it fills the name', s.name==='Bolognese', JSON.stringify({name:s.name}));
-    ok('…and shows the ingredients it will add', s.ing.length===2, JSON.stringify(s.ing));
-    ok('precondition: it has not been added to the day yet', ((await dayChips(5))||[]).length===0,
-       JSON.stringify(await dayChips(5)));
-    await tap('#paGo');
-    ok('…and only then does it land on the day', ((await dayChips(5))||[]).some(c=>/Bolognese/.test(c)),
-       JSON.stringify(await dayChips(5)));
+    /* SUPERSEDED by v3.63 and v3.66: a day's + lists the saved recipes, and a tap plans one at once; the add sheet no longer
+       lists them. Still protected: a saved recipe is offered on another day and lands there, and only there. */
+    ok('precondition: it has not been added to the day yet', ((await dayChips(5))||[]).length===0, JSON.stringify(await dayChips(5)));
+    await page.locator('.planday').nth(5).locator('[data-pd]').click(); await page.waitForTimeout(600);
+    ok('a saved recipe is offered on another day', await page.locator('#prList .prname', { hasText:'Bolognese' }).count()===1, '');
+    await page.locator('#prList .prname', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700);
+    if(await page.locator('#pdPast[aria-expanded="false"]').count()){ await page.locator('#pdPast').click(); await page.waitForTimeout(300); }
+    ok('…and a tap lands it on the day', ((await dayChips(5))||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(await dayChips(5)));
 
     /* ── 7. the recipe opens for editing (a hold until v2.07, the tap sheet since) ── */
     await openEditor('Bolognese');
@@ -223,6 +218,7 @@ const SEED = (extra)=>`(() => {
     ok('…and it does not offer to pick a different recipe while editing one', s.picks.length===0, JSON.stringify(s.picks));
     await page.locator('#paName').fill('Spag bol');
     await tap('#paGo');
+    await RF.toWeek(page); await tap('#pvWeek');   // v3.66: the editor opens over the Recipes view; back to the days
     const d3 = await dayChips(3), d5 = await dayChips(5);
     ok('renaming the recipe renames it on EVERY day it is on',
        (d3||[]).some(c=>/Spag bol/.test(c)) && (d5||[]).some(c=>/Spag bol/.test(c)), JSON.stringify({d3,d5}));
@@ -260,12 +256,10 @@ const SEED = (extra)=>`(() => {
     await mk(`(()=>{ const c=JSON.parse(localStorage.getItem("ml_cache_v101"));
       c.plan={ days:{}, recipes:[{id:"old1",name:"Old stew",emoji:"",ing:["onion","stock"]}] };
       localStorage.setItem("ml_cache_v101", JSON.stringify(c)); })();`);
-    await openDay(0,'recipe',false);   // v2.03: pick from the choice step
-    await tap('#paRecToggle');   // v3.62: Your recipes starts folded each time the add sheet opens (O's pick), so the list is opened first
-    await tap('[data-precipe]');
-    s = await addSheet();
-    ok('a recipe saved with plain-string ingredients still opens', s.name==='Old stew' && s.ing.length===2, JSON.stringify(s));
-    await tap('#paGo');
+    await page.locator('.planday').nth(0).locator('[data-pd]').click(); await page.waitForTimeout(600);   // SUPERSEDED by v3.66: picked from the day's + itself
+    ok('a recipe saved with plain-string ingredients is still offered', await page.locator('#prList .prname', { hasText:'Old stew' }).count()===1, '');
+    await page.locator('#prList .prname', { hasText:'Old stew' }).first().click(); await page.waitForTimeout(700);
+    if(await page.locator('#pdPast[aria-expanded="false"]').count()){ await page.locator('#pdPast').click(); await page.waitForTimeout(300); }
     ok('…and still adds', ((await dayChips(0))||[]).some(c=>/Old stew/.test(c)), JSON.stringify(await dayChips(0)));
     await openEditor('Old stew');
     s = await addSheet();
@@ -274,6 +268,7 @@ const SEED = (extra)=>`(() => {
     await page.waitForTimeout(500);
 
     /* ── 11. the page itself is unchanged ───────────────────────────────── */
+    await RF.toWeek(page); await tap('#pvWeek');
     ok('the week is still seven days', (await page.locator('.planday').count())===7,
        String(await page.locator('.planday').count()));
     ok('no console errors anywhere in the run', errors.length===0, errors.slice(0,3).join(' | '));
