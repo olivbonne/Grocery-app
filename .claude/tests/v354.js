@@ -104,7 +104,8 @@ const seed = `(() => {
     ok('Just a food opens the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prNew');
-    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
+    /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
+    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===4 && !(await has('#paName')), '');
     await tap('#paRecToggle'); await tap('[data-precipe="r2"]'); await tap('#paGo');
     w = await week();
     ok('picking Pasta bake from Your recipes and adding it plans it on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));

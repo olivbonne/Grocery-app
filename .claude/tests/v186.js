@@ -235,7 +235,8 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
        and an import while editing appends to the recipe being edited rather than starting a new one.
        What must still NOT be offered while editing is the picker for a DIFFERENT saved recipe, which
        would change which recipe "Save recipe" then overwrites. That is the guard now. */
-    ok('…where the same ways in are offered (v1.89)', s.imports.length===4, JSON.stringify(s.imports));
+    /* SUPERSEDED by v3.65 (O's ask on the phone): Edit recipe no longer offers the ways in; the guard below still holds. */
+    ok('…where no ways in are offered any more (v3.65)', s.imports.length===0, JSON.stringify(s.imports));
     ok('…but not the picker for a different recipe',
        (await page.evaluate(()=>document.querySelectorAll('[data-precipe]').length))===0,
        String(await page.evaluate(()=>document.querySelectorAll('[data-precipe]').length)));
