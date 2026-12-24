@@ -149,8 +149,11 @@ const SEED = (extra)=>`(() => {
   const shopBar = await bar();
   await lists();
   const listBar = await bar();
-  ok('the Plan bar is the same height as every other page (v1.87: was Lists)', shopBar && listBar && shopBar.h===listBar.h,
-     JSON.stringify({shop:shopBar, plan:listBar}));
+  /* SUPERSEDED by v3.71 (O's ask): Plan's Week | Recipes switch is in the bar, on a row of its own under the title. Still protected: the
+     title row is the same as on every page, and the switch's row is all that is added. */
+  const seg = await page.evaluate(()=>{ const f=document.querySelector('.topfix').getBoundingClientRect(), b=document.querySelector('.topfix #pvWeek'); if(!b) return null; const r=b.parentElement.getBoundingClientRect(); return { top:Math.round(r.top-f.top), h:Math.round(r.height), left:Math.round(f.bottom-r.bottom) }; });
+  ok('the Plan bar is the title row every page has, and the Week | Recipes row (v3.71)', shopBar && listBar && seg && seg.top>=shopBar.h-10 && seg.top<=shopBar.h+4 && Math.abs(listBar.h-(seg.top+seg.h+seg.left))<=1 && seg.left<=12,
+     JSON.stringify({shop:shopBar, plan:listBar, seg}));
   ok('…and its title sits in the same place', shopBar.titleTop===listBar.titleTop,
      JSON.stringify({shop:shopBar.titleTop, plan:listBar.titleTop}));
   ok('the title is centred in the bar rather than sitting high in it',

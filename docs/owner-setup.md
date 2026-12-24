@@ -34,7 +34,7 @@ Until you switch it on, the app quietly carries on as before.
 2. **Sign-in method** tab → enable **Anonymous**. — **DONE by the owner (15–17 October 2026).**
 3. **Settings › Authorized domains** → check the app's Vercel domain is listed (add it if not).
 
-**Check:** open the app — Settings › Your data says "signed in quietly". Authentication › Users shows anonymous users.
+**Check:** open the app — Settings › Your account says "signed in quietly". Authentication › Users shows anonymous users.
 
 Then watch the Vercel logs (Functions) for a few days for lines `[guard] … unsigned`. When only old phones still show
 them, set the environment variable `API_AUTH=require` in Vercel (Settings › Environment Variables, Production) and

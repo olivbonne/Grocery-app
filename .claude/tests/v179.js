@@ -133,8 +133,10 @@ const SEED = (extra)=>`(() => {
      shopT.x===listT.x && shopT.x<40, JSON.stringify({shop:shopT.x, plan:listT.x}));
   ok('…and that is the tiles\' left edge, not an indent left over from the arrow',
      shopT.tile!==null && shopT.x===shopT.tile, JSON.stringify({title:shopT.x, tile:shopT.tile}));
-  ok('…and the bar is still the same height on all three',
-     shopT.h===setT.h && setT.h===listT.h, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
+  /* SUPERSEDED by v3.71 (O's ask): Plan's bar has the Week | Recipes switch on a second row, one tap high; v177.js measures that row.
+     Still protected: Shop and Settings match, and Plan adds that one row and nothing more. */
+  ok('…and the bar is still the same height on Shop and Settings, with one more row on Plan',
+     shopT.h===setT.h && listT.h>=shopT.h+36 && listT.h<=shopT.h+56, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
   ok('…without giving the root page something to go back to', listT.back===null,
      JSON.stringify(listT.back));
   /* SUPERSEDED by v2.13: the household asked for Settings' back arrow to go too ("remove the back arrow on
