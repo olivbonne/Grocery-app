@@ -119,8 +119,10 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     v = await view();
     /* SUPERSEDED by v3.56: a new phone opens Settings with every everyday section folded but Look (Settings proposal 2). Still
        protected: the new phone's default is known and named — Look open, the six others folded. */
-    ok('a new phone: every everyday section open, Tiles included', v.secs.length===7 && v.secs.every(s=>s.open===(s.name==='Look')), JSON.stringify(v.secs.map(s=>s.name+':'+s.open)));
-    await tap('#optLook');
+    /* SUPERSEDED by v3.72: a new phone opens on the seven sections alone, and each opens a page. Still protected: the new phone's
+       first screen is known and named. */
+    ok('a new phone: the seven sections, none unfolded', JSON.stringify(v.names)===JSON.stringify(EVERYDAY) && v.secs.every(s=>!s.open), JSON.stringify(v.secs.map(s=>s.name+':'+s.open)));
+    await tap('.optsect[data-sect="Look"]'); await tap('#optLook');
     v = await view();
     /* SUPERSEDED by v3.49: no folded index any more — the page opens on its first area, Page, with its two sections open.
        Still protects: the look page opens short, on known sections. */
