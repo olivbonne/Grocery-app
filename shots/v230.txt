@@ -1,0 +1,4 @@
+FAIL  (19) section names: no uppercase, 18px, the text colour   {"tt":"none","fs":"16px","col":"rgb(35, 32, 25)","text":"rgb(35, 32, 25)"}
+FAIL  (19) row labels are 15px and no hint is under 12.5px   {"lab":"16px","min":13}
+17/19 passed
+exit 1
