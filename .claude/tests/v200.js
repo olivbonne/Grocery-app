@@ -115,6 +115,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('a control inside a folded section is in the DOM but not on screen', hiddenFirst===true, '');
     /* SUPERSEDED by v2.18: the tile colours sit in "Tile colours and shape" on the look page — open that page, then
        tap the section's header. Still protects: one tap on a folded header shows what it holds. */
+    /* SUPERSEDED by v3.72: Advanced look is on Look's own page, one tap further */ await tap('.optsect[data-sect="Look"]');
     await tap('#optLook');
     /* SUPERSEDED by v3.49: the look page has no folds — its sections are chosen by the area picker at the top. Still protects:
        one tap brings the folded tile colours on screen (now the "Tiles" area). */
