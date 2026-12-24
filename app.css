@@ -3048,7 +3048,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(--ink); color:var(--paper); }
 .optpage .optic svg { margin:0; vertical-align:0; display:block; }
 /* which page */
-.optpage:not(.searching):not(.flat) .optoff { display:none !important; }
+.optpage:not(.searching):not(.flat) .optoff, .optpage:is(.look, .styles):not(.searching) > .optsect[data-layer="main"] { display:none; }
 .optpage:is(.searching, .flat) .optgrpbody > .optgo, .optpage:is(.searching, .look, .styles) > .optgo { display:none; }
 .optpage.optsec > :is(.optgo, .optlangtop, .optsearch, .optacts, .optnone) { display:none; }
 .optsubat, .optgap { display:none; }
@@ -3079,16 +3079,17 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage.searching > .optlangtop { border-radius:18px; }
 .optpage.flat > .optsect[data-layer="main"] { margin-top:14px; border-radius:18px; }
 /* a card */
-.optpage .optcell { box-sizing:border-box; width:100%; min-height:50px; margin:0 !important; padding:8px 14px; border:none; border-top:1px solid var(--line); border-radius:0; background:var(--card); }
-.optpage .optcell.cdtop { border-top:none; margin-top:12px !important; border-top-left-radius:18px; border-top-right-radius:18px; }
+.optpage .optcell { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 14px; border:none; border-top:1px solid var(--line); border-radius:0; background:var(--card); }
+.optpage .optcell.cdtop { border-top:none; margin-top:12px; border-top-left-radius:18px; border-top-right-radius:18px; }
 .optpage .optcell.cdend { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
-.optpage :is(.optsub, .snaphd) + .optcell.cdtop { margin-top:0 !important; }
+.optpage :is(.optsub, .snaphd) + .optcell.cdtop { margin-top:0; }
 .optpage .optgrpbody > :is(.optsub, .snaphd) { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
-.optpage .optgrpbody > .optnote { margin:7px 14px 0 !important; font-size:13px !important; font-weight:500 !important; line-height:1.45; color:var(--muted2); }
+.optpage .optgrpbody > .optnote { margin:7px 14px 0; font-size:13px; font-weight:500; line-height:1.45; color:var(--muted2); }
 .optpage .optcell.optrow { gap:10px; }
-.optpage .optcell.optrow > .optlabel { flex:1 1 auto; min-width:0; font-size:16px; font-weight:600; }
+.optpage .optcell.optrow > .optlabel { font-size:16px; font-weight:600; }
+.optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow > .optlabel { flex:1 1 auto; min-width:0; }
 .optpage .optcell.optrow > .optctrl { flex:none; max-width:100%; }
-.optpage .optcell.optrow-wide > .optlabel { flex:0 1 auto; }
+.optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow-wide > .optlabel { flex:0 1 auto; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) { flex-wrap:wrap; row-gap:9px; padding-top:12px; padding-bottom:13px; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) > :is(.optctrl, .optwide) { flex:1 0 100%; width:100%; }
 .optpage .optcell .storegrid { flex-wrap:wrap; }
@@ -3101,6 +3102,7 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optlookbtn .olb-s { font-size:13px; font-weight:500; }
 .optpage .optcell:is(.stylebox, .acctbox) { padding:14px; }
 .optpage .optcell.snaprow { font-size:14.5px; }
+.optpage .optcell.rpterr { padding-top:15px; }
 .optpage .optcell.membstat { font-size:14px; }
 .optpage .optcell.histlist { padding:6px 14px; }
 .optpage .optdanger.optcell { border:1.5px solid #C24A33; border-radius:18px; padding:4px 14px 10px; }
@@ -3119,8 +3121,9 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optsw:has(button:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
 /* a choice of a few words */
 .optpage .optcell .seg:not(.optsw):not(.seglook) { border:none; padding:3px; background:var(--chip); }
-.optpage .optcell .seg:not(.optsw):not(.seglook) button { border-radius:8px; background:transparent; color:var(--text); font-size:14px; padding:6px 10px; min-width:34px; }
-.optpage .optcell .seg.segfull:not(.optsw):not(.seglook) button { padding:8px 4px; }
+.optpage .optcell .seg:not(.optsw):not(.seglook) button { border-radius:8px; background:transparent; color:var(--text); }
+.optpage .optgrpbody:not([data-layer="look"]) .optcell .seg:not(.optsw):not(.seglook) button { font-size:14px; padding:6px 10px; min-width:34px; }
+.optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) button { padding:8px 4px; }
 .optpage .optcell .seg:not(.optsw):not(.seglook) button.on { background:var(--card); color:var(--text); font-weight:800; box-shadow:0 1px 3px rgba(0,0,0,.2); }
 .dark .optpage .optcell .seg:not(.optsw):not(.seglook) button.on { background:color-mix(in srgb, var(--ink) 22%, var(--card)); }
 .optpage .optlangtop .seg { border:none; padding:3px; background:var(--chip); }
@@ -3130,17 +3133,18 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optcell .seg.seglook { border:none; overflow:visible; }
 .optpage .optcell .seg.seglook button { border:none; background:var(--chip); border-radius:12px; padding:10px 0 8px; font-size:12.5px; }
 .optpage .optcell .seg.seglook button.on { background:var(--accent); color:var(--on-accent); --lkt:var(--on-accent); --lkh:color-mix(in srgb, var(--on-accent) 55%, transparent); }
-.optpage .optcell .seg.segfull:has(> .themebtn) { display:flex; gap:7px; width:auto; padding:0; background:transparent; overflow:visible; }
-.optpage .optcell .seg.segfull > .themebtn, .optpage .optcell .seg.segfull > .themebtn.on { flex:none; flex-direction:row; gap:7px; padding:7px 11px; background:var(--chip); border:2px solid transparent; border-radius:12px; box-shadow:none; font-weight:700; }
-.optpage .optcell .seg.segfull > .themebtn.on { border-color:var(--accent); }
+.optpage .optcell .seg.segfull:not(.optsw):not(.seglook):has(> .themebtn) { display:flex; gap:7px; width:auto; padding:0; background:transparent; overflow:visible; }
+.optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn { flex:none; flex-direction:row; gap:7px; padding:7px 11px; background:var(--chip); border:2px solid transparent; border-radius:12px; box-shadow:none; font-weight:700; }
+.optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn.on { border-color:var(--accent); }
 .optpage .themebtn .themesw { width:20px; height:20px; border-radius:50%; }
 /* a setting's own page: its name is the title, so the row's is not said twice; Sort and Fly to cart are a list to pick from */
 .optpage.optinsub .optsubat + .optrow > :is(.optlabel, .optic, .infobtn), .optpage.optinsub .optsubat + .optsub { display:none; }
-.optpage.optinsub .infobtn { display:none; }
+.optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd, .optpage.styles .optsect .optcaret { display:none; }
+.optpage.optinsub .optsubat + .optsub + .optcell.cdtop { margin-top:12px; }
 .optpage.optinsub .opthint { display:block; }
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow { padding:0 14px; }
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow > :is(.optctrl, .optwide) { flex:1 0 100%; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell .seg.seg { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell .seg.seg button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell .seg.seg button + button { border-top:1px solid var(--line); }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell .seg.seg button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
+.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
+.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
+.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
+.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }

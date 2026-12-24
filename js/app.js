@@ -6750,7 +6750,7 @@ function infoBubbles(){ const page=document.querySelector(".optpage"); if(!page)
       b.setAttribute("aria-expanded","false"); b.setAttribute("aria-label","What is this?"); b._hints=[];
       b.onclick=e=>{ e.stopPropagation(); const on=b.getAttribute("aria-expanded")!=="true";
         b._hints.forEach(x=>x.classList.toggle("opthint-open", on)); b.setAttribute("aria-expanded", on?"true":"false"); optCards(); };
-      lab.after(b); }
+      if(p.matches(".optrow-num, .optrow-wide, .optrow-col")) lab.appendChild(b); else lab.after(b); }
     b._hints.push(h); }); }
 function groupOptions(){
   const page=document.querySelector(".optpage"); if(!page) return;
@@ -6845,6 +6845,7 @@ function optCards(){ const page=document.querySelector(".optpage"); if(!page) re
         || (k.classList.contains("optdiagx") && !page.classList.contains("searching"))) continue;
       if(!all && OPT_SUB[page.dataset.pg] && k.classList.contains("opthint")){ k.classList.add("optnote"); end(); continue; }   // on its own page a setting's explanation is said, not folded
       if(k.classList.contains("opthint") && !k.classList.contains("optloose") && !k.classList.contains("opthint-open")) continue;
+      if(k.style.length){ k.style.margin=""; if(optNote(k)){ k.style.fontSize=""; k.style.fontWeight=""; } }   // spacing the rows carried from the one-page layout
       if(optNote(k)){ k.classList.add("optnote"); end(); continue; }
       k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; }
     end(); }); }
@@ -7534,7 +7535,7 @@ function optionsBody(){
     </div>
     ${accessHTML()}
     ` : ""}
-    ${catList().some(c=>c.id==="pantry") ? "" : `${row(t("Use the new categories"), `<button class="storechip" id="optCats13">${t("Use the new categories")}</button>`, SORT_SVG)}<div class="opthint">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
+    ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${optIc(SORT_SVG)}${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
     <button class="optgo" data-optgo="History">${optIc(CLOCK_SVG)}<span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
     ${(()=>{
       /* v1.51: the picker only appears with more than one list — a single-list user does not need to
@@ -7566,7 +7567,7 @@ function optionsBody(){
       return pick + grp + `<div class="histlist">${body}</div>`
         + (entries.length>400 ? `<div style="margin:4px 2px;font-size:12.5px;color:var(--muted2);font-weight:600">${tf("Showing the most recent 400 of {n}.", { n:entries.length })}</div>` : "")
         + `<div style="margin:4px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Kept on this device only — it is not shared with the rest of the household.")}</div>`
-        + `<button class="optaction" id="optHistClear" style="margin-top:2px">${BIN_SVG(16)} ${t("Clear this list’s history")}</button>`;
+        + `<button class="optaction" id="optHistClear" style="margin-top:2px">${optIc(BIN_SVG)}${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
     ${sectHR("Your data")}
     <a class="optaction" id="optPrivacy" href="/privacy.html" style="margin-top:2px">${optIc(LOCK_SVG)}${t("Privacy — what the app keeps, and where")}</a>
@@ -7574,7 +7575,7 @@ function optionsBody(){
     <button class="optaction" id="optBackup" style="margin-top:10px">${optIc(SAVE_SVG)}${t("Back up this list to a file")}</button>
     <button class="optaction" id="optRestoreFile" style="margin-top:10px">${optIc(RESTOCK_SVG)}${t("Restore from a backup file")}</button>
     ${snapsHTML()}${srvBakHTML()}
-    <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i>
+    <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i><i class="optgap"></i>
     <button class="optgo" data-optgo="Leave or erase">${optIc(BIN_SVG)}<span class="optsname">${t("Leave or erase")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
     ${/* v3.56 (Settings proposal 1): the four that leave or erase, together at the end of Your data in one red-bordered block, each
        with its own line saying what it does. What each button does is unchanged. Not .opthint: those fold behind a row's (i). */""}<div class="optdanger" role="group" aria-label="${t("Leave or erase")}">

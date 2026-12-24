@@ -43,7 +43,9 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
       pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
       await pg.addInitScript(seed(extra)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2500); };
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
-    const look = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(600); };
+    const look = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
+      /* SUPERSEDED by v3.72: Advanced look is on Look's own page, one tap further */ if(!(await pg.locator('#optLook').isVisible())){ await pg.click('.optsect[data-sect="Look"]'); await pg.waitForTimeout(500); }
+      await pg.click('#optLook'); await pg.waitForTimeout(600); };
     const area = async a => { await pg.click(`[data-lk-area="${a}"]`); await pg.waitForTimeout(400); };
     const shown = () => pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length > 0).map(e => ({ n:e.dataset.sect, open:e.getAttribute('aria-expanded') === 'true',
       body:!!e.nextElementSibling && getComputedStyle(e.nextElementSibling).display !== 'none' })));
