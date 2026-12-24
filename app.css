@@ -3083,7 +3083,8 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell.cdtop { border-top:none; margin-top:12px; border-top-left-radius:18px; border-top-right-radius:18px; }
 .optpage .optcell.cdend { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
 .optpage :is(.optsub, .snaphd) + .optcell.cdtop { margin-top:0; }
-.optpage .optgrpbody[data-layer="look"] > .optcell { min-height:42px; padding:5px 14px; }   /* Advanced look: many short rows, kept close */
+.optpage .optgrpbody[data-layer="look"] > .optcell { min-height:40px; padding:4px 14px; }   /* Advanced look: many short rows, kept close */
+.optpage .optgrpbody[data-layer="look"] > .optsub { margin-top:14px; }
 .optpage .optgrpbody > :is(.optsub, .snaphd) { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
 .optpage .optgrpbody > .optnote { margin:7px 14px 0; font-size:13px; font-weight:500; line-height:1.45; color:var(--muted2); }
 .optpage .optcell.optrow { gap:10px; }
