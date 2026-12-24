@@ -205,55 +205,74 @@ const SERPER_URL = 'https://google.serper.dev/search';
 const SERPER_IMAGES_URL = 'https://google.serper.dev/images';
 const NO_RECIPE_HOST = /(^|\.)(pinterest|shutterstock|istockphoto|alamy|dreamstime|gettyimages|depositphotos|123rf|freepik|adobe|vecteezy|unsplash|pexels|stocksy|wikipedia|wikimedia|facebook|instagram|threads|reddit|x|twitter|ebay|etsy|amazon)\.[a-z.]+$/i;
 const PIC_HOST = /^encrypted-tbn\d\.gstatic\.com$/;
-const PIC_MAX_BYTES = 40000, PIC_TIMEOUT_MS = 3500, MIN_WITH_PICS = 4;
+const PIC_MAX_BYTES = 120000, PIC_TIMEOUT_MS = 3500, MIN_WITH_PICS = 4, PIC_TRY = 20;
 
+/* one photo: { pic } or { why } it could not be had. v3.70: tried twice when the network was the reason. */
 async function smallPic(raw) {
   let u;
-  try { u = new URL(String(raw || '')); } catch (e) { return ''; }
-  if (u.protocol !== 'https:' || !PIC_HOST.test(u.hostname)) return '';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
-  try {
-    const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'error' });
-    const type = String((r.headers && r.headers.get('content-type')) || '').split(';')[0].trim().toLowerCase();
-    if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return '';
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (!buf.length || buf.length > PIC_MAX_BYTES) return '';
-    return 'data:' + type + ';base64,' + buf.toString('base64');
-  } catch (e) { return ''; } finally { clearTimeout(timer); }
+  try { u = new URL(String(raw || '')); } catch (e) { return { why: 'none' }; }
+  if (u.protocol !== 'https:' || !PIC_HOST.test(u.hostname)) return { why: 'host' };
+  let why = 'net';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
+    try {
+      const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'error' });
+      if (!r.ok) { why = 'status'; if (r.status >= 500 || r.status === 429) continue; return { why }; }
+      const type = String((r.headers && r.headers.get('content-type')) || '').split(';')[0].trim().toLowerCase();
+      if (!/^image\/(jpeg|png|webp)$/.test(type)) return { why: 'type' };
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > PIC_MAX_BYTES) return { why: 'size' };
+      return { pic: 'data:' + type + ';base64,' + buf.toString('base64') };
+    } catch (e) { why = 'net'; if (e && e.name === 'AbortError') return { why: 'slow' }; } finally { clearTimeout(timer); }
+  }
+  return { why };
 }
 
-async function serperPics(query, key, scope) {
+async function serperImages(query, key, pageNo) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
-  let raw = [];
   try {
     const r = await fetch(SERPER_IMAGES_URL, {
       method: 'POST',
       signal: ctl.signal,
       headers: { 'x-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ q: query, num: 20 }),
+      body: JSON.stringify(Object.assign({ q: query, num: PIC_TRY }, pageNo > 1 ? { page: pageNo } : {})),
     });
     if (!r.ok) return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed' };
     const data = await r.json();
-    raw = (data && Array.isArray(data.images)) ? data.images : [];
+    return { raw: (data && Array.isArray(data.images)) ? data.images : [] };
   } catch (e) { return { code: 'search_failed' }; } finally { clearTimeout(timer); }
-  const seen = new Set(), keep = [];
-  for (const x of raw) {
-    let h = '';
-    try { const u = new URL(String((x && x.link) || '')); h = u.hostname.replace(/^www\./, ''); if (seen.has(u.origin + u.pathname)) continue; seen.add(u.origin + u.pathname); } catch (e) { continue; }
-    if (scope === 'tiktok' ? !/(^|\.)tiktok\.com$/i.test(h) : NO_RECIPE_HOST.test(h)) continue;
-    keep.push(x);
+}
+
+/* v3.70 (O: "some photos, some is no photos, so it doesn't look that great"). Eight results used to be chosen BEFORE their photos were
+   fetched, so each photo that failed left a card without one. Now every page the search found is tried, and the eight shown are the
+   first eight that have their photo. Too few, and a second page of the photo search is asked for (one more credit). `rest` holds the
+   pages without a photo, used only when there is too little else. How many photos came, and why the others didn't, is logged: counts
+   only, never the search. */
+async function serperPics(query, key, scope) {
+  const seen = new Set(), withPic = [], rest = [], why = {};
+  for (let pageNo = 1; pageNo <= 2 && withPic.length < MIN_WITH_PICS; pageNo++) {
+    const got = await serperImages(query, key, pageNo);
+    if (got.code) { if (pageNo === 1) return got; break; }
+    const keep = [];
+    for (const x of got.raw) {
+      let h = '';
+      try { const u = new URL(String((x && x.link) || '')); h = u.hostname.replace(/^www\./, ''); if (seen.has(u.origin + u.pathname)) continue; seen.add(u.origin + u.pathname); } catch (e) { continue; }
+      if (scope === 'tiktok' ? !/(^|\.)tiktok\.com$/i.test(h) : NO_RECIPE_HOST.test(h)) continue;
+      keep.push(x);
+    }
+    const list = shapeResults(keep, (x) => ({ title: x.title, url: x.link, note: '', thumb: x.thumbnailUrl }), PIC_TRY).results;
+    const pics = await Promise.all(list.map((x) => smallPic(x.thumb)));
+    list.forEach((x, i) => { delete x.thumb; if (pics[i].pic) { x.pic = pics[i].pic; withPic.push(x); } else { why[pics[i].why] = (why[pics[i].why] || 0) + 1; rest.push(x); } });
   }
-  const got = shapeResults(keep, (x) => ({ title: x.title, url: x.link, note: '', thumb: x.thumbnailUrl }));
-  const pics = await Promise.all(got.results.map((x) => smallPic(x.thumb)));
-  got.results.forEach((x, i) => { delete x.thumb; if (pics[i]) x.pic = pics[i]; });
-  return got;
+  console.log('[recipe-search] photos: ' + withPic.length + ' with, ' + rest.length + ' without ' + JSON.stringify(why));
+  return { results: withPic.slice(0, MAX_RESULTS), rest };
 }
 
 /* Every URL a backend hands back is fetched later by /api/recipe, so each mapping path goes through
    publicUrl() — not just Brave's. One shaper, so that guard cannot be forgotten in a new backend. */
-function shapeResults(raw, pick) {
+function shapeResults(raw, pick, max) {
   const results = [];
   for (const x of raw) {
     const got = pick(x || {});
@@ -267,7 +286,7 @@ function shapeResults(raw, pick) {
       site: site.slice(0, 40),
       note: String(got.note || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120),
     }));
-    if (results.length >= MAX_RESULTS) break;
+    if (results.length >= (max || MAX_RESULTS)) break;
   }
   return { results };
 }
@@ -422,7 +441,8 @@ module.exports = async (req, res) => {
       let got = null;
       if (sp.name === 'serper' && body && body.pics === true) {
         got = await serperPics(scopedQuery(q, scope, sp.name), sp.key, scope);
-        if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: add the plain results after them
+        if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: the others follow them, then the plain results
+          got.results = got.results.concat(got.rest);
           const more = await webSearch(q, scope, sp), have = new Set(got.results.map((x) => x.url));
           if (!more.code) got.results = got.results.concat(more.results.filter((x) => !have.has(x.url))).slice(0, MAX_RESULTS);
         } else if (got.code === 'search_failed') got = null;

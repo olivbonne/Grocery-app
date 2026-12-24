@@ -106,8 +106,8 @@ const SEED = `(() => {
     const ingAmts = async()=>{ await RF.openRecipes(page);   // SUPERSEDED by v3.66: a saved recipe is opened from the Recipes view
       await page.locator('#prList .rwopen').first().click(); await page.waitForTimeout(400); await page.locator('#lbSheet [data-predit]').click();   // v3.68: the card opens the recipe's page, whose Edit opens the editor
       await page.waitForTimeout(500);
-      const a=await page.evaluate(()=>[...document.querySelectorAll('#paSheet .pchip')]
-        .map(c=>((c.querySelector('.pcamt')||{}).textContent||'').trim()));
+      const a=await page.evaluate(()=>[...document.querySelectorAll('#lbSheet.editing .pping')]   // v3.70: rows with fields, on the recipe's page
+        .map(c=>(c.querySelector('[data-pinamt]')||{value:''}).value.trim()));
       await RF.toWeek(page); await openPast();   // closes the sheet and goes back to the week, where the checks below work
       return a; };
 

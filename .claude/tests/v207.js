@@ -148,7 +148,7 @@ const SEED = `(() => {
     ok('the recipe sheet no longer offers editing', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await RF.editRecipe(page, 'Pad Thai');   // SUPERSEDED by v3.66: from the Recipes view
-    ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Pad Thai', '');
+    ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.getAttribute('#lbSheet.editing','aria-label').catch(()=>'')||'') && (await page.inputValue('#paName'))==='Pad Thai', '');
     await page.fill('#paName', 'Pad Thai for two'); await tap('#paGo');
     const r = await recipe();
     ok('Save writes the name', r.name==='Pad Thai for two', r.name);

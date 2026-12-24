@@ -7,6 +7,7 @@
      typed is not a web address, so no link is kept and the form is empty, as Write it yourself left it. The reader is stubbed for
      that one call only, over whatever stub the suite has.
    - editRecipe: Recipes view, a tap on the recipe's card, then Edit on its page (v3.68: O's photo wall; the tap opened the editor).
+     v3.70: that page itself becomes the form (#lbSheet.editing); it was the Edit recipe sheet (#paSheet).
    - webSearch / webCards: v3.68, Search the web is its own screen in Recipes, with a photo card for each result.
    - toWeek: back to the week. */
 const wait = (page, ms) => page.waitForTimeout(ms);
@@ -22,7 +23,7 @@ async function blankRecipe(page){
   await page.waitForSelector('#paName'); await wait(page, 400);
 }
 async function closeSheets(page){
-  await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
+  await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#edCancel','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
   await wait(page, 400);
 }
 async function openRecipes(page){
@@ -35,7 +36,7 @@ async function editRecipe(page, name){
   await page.locator('#prList .rwopen', { hasText:name }).first().click();
   await page.waitForSelector('#lbSheet'); await wait(page, 300);
   await page.locator('#lbSheet [data-predit]').click();
-  await page.waitForSelector('#paSheet'); await wait(page, 500);
+  await page.waitForSelector('#lbSheet.editing #paName'); await wait(page, 500);
 }
 async function webSearch(page, q){   // from the open Add recipe sheet, or on the search screen already
   const b = page.locator('[data-pimp="search"]'); if(await b.count()){ await b.first().click(); await wait(page, 400); }

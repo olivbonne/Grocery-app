@@ -50,6 +50,14 @@ export const FR = {
   "Save to my recipes": "Enregistrer dans mes recettes",
   "{x} saved to your recipes": "{x} enregistrée dans vos recettes",
   "Library": "Bibliothèque",
+  /* v3.70 editing on the recipe's own page */
+  "A recipe needs a name.": "Une recette a besoin d’un nom.",
+  "Add a step": "Ajouter une étape",
+  "Amount of {x}": "Quantité de {x}",
+  "Changes not saved": "Modifications non enregistrées",
+  "Ingredient {n}": "Ingrédient {n}",
+  "Remove step {n}": "Retirer l’étape {n}",
+  "Step {n}": "Étape {n}",
   /* v3.68 Recipes as a photo wall */
   "Add {x} to {d}": "Ajouter {x} à {d}",
   "Plan {x} on a day": "Prévoir {x} un jour",
@@ -1251,7 +1259,6 @@ export const FR = {
   "Ingredients": "Ingrédients",
   "Add an ingredient — “2 lb beef”": "Ajouter un ingrédient — « 500 g de bœuf »",
   "Add this ingredient": "Ajouter cet ingrédient",
-  "Save recipe": "Enregistrer la recette",
   "Where should + sit?": "Où placer le + ?",
   "Also in Settings › Bars and overlays, with size and colour.": "Aussi dans Réglages › Barres et superpositions, avec taille et couleur.",
   "as written it serves {n}": "la recette fait {n} portions",

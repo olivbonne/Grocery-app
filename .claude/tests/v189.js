@@ -107,9 +107,9 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(600); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
-    const s=document.querySelector('#paSheet'); if(!s) return { open:false };
+    const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return { open:false };   // v3.70: a recipe is edited on its own page
     return { open:true,
-      head:(s.querySelector('.disp')||{}).textContent,
+      head:s.id==='lbSheet' ? s.getAttribute('aria-label') : (s.querySelector('.disp')||{}).textContent,
       name:(document.querySelector('#paName')||{}).value,
       imports:[...s.querySelectorAll('[data-pimp]')].map(b=>b.textContent.trim()),
       picks:[...s.querySelectorAll('[data-precipe]')].map(b=>b.textContent.trim()),
@@ -177,7 +177,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v3.66: the add sheet lists no recipes, so deleting one sits at the end of its own Edit recipe sheet.
        Still protected: every saved recipe can be deleted, it asks first, no keeps it and yes removes it. */
     await RF.editRecipe(page, 'Old Stew');
-    ok('Edit recipe offers to delete it', await page.locator('#paSheet [data-precdel]').count()===1, '');
+    ok('Edit recipe offers to delete it', await page.locator('#lbSheet.editing [data-precdel]').count()===1, '');
 
     confirmAnswer=false; confirmSeen=null;
     await tap('[data-precdel]');
@@ -189,7 +189,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await tap('[data-precdel]');
     ok('…and saying yes removes it', !(await recipes()).some(r=>r.name==='Old Stew'),
        JSON.stringify((await recipes()).map(r=>r.name)));
-    ok('…and closes the sheet of the recipe that is gone', await page.locator('#paSheet').count()===0, '');
+    ok('…and closes the sheet of the recipe that is gone', await page.locator('#paSheet, #lbSheet').count()===0, '');
     await RF.toWeek(page); await openPast();
     await dismissAll(); await page.waitForTimeout(500);
     ok('a day already carrying it still reads properly', (await dayChips()||[]).some(c=>/Old Stew/.test(c)),

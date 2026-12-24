@@ -83,10 +83,11 @@ const seed = `(() => {
     ok('a time with a fraction is one timer, of the right length', JSON.stringify(T)===JSON.stringify(['6300 1 3/4 hours|1800 30 to 45 minutes','5400 1½ hours','2700 ¾ hour','5400 1 1/2 to 2 hours','300 5 minutes']), JSON.stringify(T));
     /* ── B. the wall ──────────────────────────────────────────────────── */
     await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await tap('[data-prsrc="library"]', 900);
-    const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=c.slice(0,8).map(x=>x.getBoundingClientRect());
-      return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, tall:b.every(r=>r.height>r.width) }; });
+    const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=[...document.querySelectorAll('#libList .rwc')].slice(0,8).map(x=>x.getBoundingClientRect());
+      return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, size:b[0].width, square:b.every(r=>Math.abs(r.height-r.width)<1 && Math.abs(r.width-b[0].width)<1), rows:b.every((r,i)=>Math.abs(r.top-b[i-i%2].top)<1) }; });
     ok('Library is a wall of sixty cards, two across, each a photo or a drawing', wall.n===60 && wall.cols===2 && wall.photo===E.length && wall.photo+wall.draw===60, JSON.stringify(wall));
-    ok('…taller than wide, and nothing runs off the side of the phone', wall.tall && wall.wide<=390, JSON.stringify(wall));
+    /* SUPERSEDED by v3.70 (O's ask): the cards were tall and stepped */
+    ok('…every tile the same square, Find one on the web too, in even rows, and nothing off the side of the phone', wall.square && wall.rows && wall.wide<=390, JSON.stringify(wall));
     await page.evaluate(async()=>{ for(let y=0; y<document.body.scrollHeight; y+=600){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } window.scrollTo(0,0); });
     await page.waitForTimeout(700);
     const loaded = await page.evaluate(()=>[...document.querySelectorAll('#libList img')].filter(i=>i.complete && i.naturalWidth>100).length);
@@ -126,6 +127,8 @@ const seed = `(() => {
     let cards = await RF.webCards(page);
     ok('the results are photo cards with the site each is on', cards.length===3 && cards[0].pic===JPG && cards[0].s==='recipes.example.com' && cards.every(c=>c.add), JSON.stringify(cards.map(c=>[c.t,c.s,c.add])));
     ok('…and a "picture" that is not one is never drawn', !cards[2].pic && !(await has('img[src^="javascript"]')), JSON.stringify(cards[2]));
+    const sq = await page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(x=>{ const r=x.getBoundingClientRect(); return [r.width,r.height,r.top]; }));
+    ok('…each the same square as a card in Library, in even rows (v3.70)', sq.length===3 && sq.every((r,i)=>Math.abs(r[0]-r[1])<1 && Math.abs(r[0]-wall.size)<1 && Math.abs(r[2]-sq[i-i%2][2])<1), JSON.stringify([sq, wall.size]));
     if(out) await page.screenshot({ path: out });
     const before = (await plan()).recipes.length; await tap('[data-webadd="0"]', 900);
     P = await plan(); const g = P.recipes.find(r=>r.src==='https://recipes.example.com/goulash');
@@ -139,7 +142,14 @@ const seed = `(() => {
     await tap('[data-webadd="1"]', 800); cards = await RF.webCards(page);
     ok('a page that can\'t be read says so on its card, and can be tried again', /Couldn't read/.test(cards[1].msg) && cards[1].add && (await plan()).recipes.length===before+1, JSON.stringify(cards[1]));
     await tap('[data-webin="2"]', 900);
+    const pgR = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return { page:s.classList.contains('rpage'), hero:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), tabs:[...s.querySelectorAll('.rptabs > *')].map(x=>x.querySelector('span').textContent), link:(s.querySelector('.rptabs a.ppsrc')||{getAttribute:()=>''}).getAttribute('href'),
+      foot:[...s.querySelectorAll('.rpfoot button')].map(b=>b.textContent), under:[!!s.querySelector('[data-paslot]'), !!s.querySelector('[data-pacourse]'), !!s.querySelector('[data-paserv]')], wide:s.scrollWidth<=s.clientWidth }; });
+    ok('…and it is laid out like a recipe\'s own page: photo, Ingredients | Method | Link, Save and Add at the foot (v3.70)', pgR.page && /^data:image/.test(pgR.hero) && pgR.tabs.join()==='Ingredients,Method,Link' && pgR.link==='https://c.example.com/3' && JSON.stringify(pgR.foot)==='["Save","Add to Thursday"]' && pgR.wide, JSON.stringify(pgR));
+    ok('…with the meal, course and servings still there, under the list', pgR.under.every(Boolean), JSON.stringify(pgR.under));
+    if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-read.png' });
     ok('the photo opens the same check-and-add sheet instead', (await has('#paSheet')) && imports[imports.length-1].url==='https://c.example.com/3' && (await plan()).recipes.length===before+1, JSON.stringify(imports.map(x=>x.url)));
+    await tap('#paBack', 400);
+    ok('…and Back returns to the results', !(await has('#paSheet')) && (await RF.webCards(page)).length===3, '');
     await RF.closeSheets(page);
 
     /* ── F. the ways out ──────────────────────────────────────────────── */

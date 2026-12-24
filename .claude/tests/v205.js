@@ -59,7 +59,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     await tap('.pdmore'); await tap('#prNew'); };
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
-  const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
+  const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;
     return [...s.querySelectorAll('button')].filter(b=>{ const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
       return m && Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).map(b=>b.id||b.textContent.trim().slice(0,16)); });
 

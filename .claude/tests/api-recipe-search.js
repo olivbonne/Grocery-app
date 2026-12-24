@@ -42,6 +42,7 @@ let serper = { status: 200, body: { organic: [
   { title: 'Serper Goulash', link: 'https://recipes.example.com/ser', snippet: 'A stew, from Serper' } ] } };
 let serperImg = { status: 200, body: { images: [] } };
 let thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
+let badThumb = null;   // v3.70: which photos Google's picture host does not have
 let groqErrBody = '{}';   /* v1.91: what a failing upstream SAYS decides which error the app shows */
 let groq = { status: 200, content: JSON.stringify({ results: [
   { title: 'Classic beef goulash', note: 'Paprika-heavy, slow cooked' },
@@ -63,9 +64,11 @@ globalThis.fetch = async (url, opts) => {
   }
   /* v3.68: Serper's image search, and Google's own small copy of each photo. */
   if (String(url).indexOf('google.serper.dev/images') >= 0) {
-    return new Response(JSON.stringify(serperImg.body), { status: serperImg.status, headers: { 'content-type': 'application/json' } });
+    const pg = (JSON.parse(opts.body) || {}).page || 1;   // v3.70: a second page, when a test has one
+    return new Response(JSON.stringify(pg > 1 ? (serperImg.page2 || { images: [] }) : serperImg.body), { status: serperImg.status, headers: { 'content-type': 'application/json' } });
   }
   if (/gstatic\.com|evil\.example/.test(String(url))) {
+    if (badThumb && badThumb.test(String(url))) return new Response('', { status: 404 });
     return new Response(thumb.bytes, { status: thumb.status, headers: { 'content-type': thumb.type } });
   }
   if (String(url).indexOf('google.serper.dev') >= 0) {
@@ -404,20 +407,34 @@ const reset = () => { calls = []; modelQueue = []; };
     { title: 'Goulash three', link: 'https://c.example.com/3', thumbnailUrl: 'https://evil.example/t.jpg' }, im('Goulash four', 'https://d.example.com/4', 3)];
   reset(); serperImg = { status: 200, body: { images: five } };
   r = await call({ q: 'beef goulash', pics: true });
-  ok('pics: one image search answers, labelled as the web', r.code === 200 && r.body.source === 'web' && r.body.provider === 'serper'
-    && calls.filter(c => c.url.indexOf('serper.dev') >= 0).length === 1 && /\/images$/.test(calls[0].url), JSON.stringify(calls.map(c => c.url.slice(0, 44))));
+  /* SUPERSEDED by v3.70: these four pages give three photos, so a second page and the plain search follow; one call is proved below, with enough photos */
+  ok('pics: the image search answers, labelled as the web', r.code === 200 && r.body.source === 'web' && r.body.provider === 'serper'
+    && /\/images$/.test(calls[0].url), JSON.stringify(calls.map(c => c.url.slice(0, 44))));
   ok('…asking for a recipe, with the key in a header only', /recipe/i.test(calls[0].opts.body) && calls[0].opts.headers['x-api-key'] === 'test-serper-key' && !/test-serper-key/.test(calls[0].url + calls[0].opts.body), calls[0].opts.body);
-  ok('…picture-only sites, repeats and addresses inside the network are left out', r.body.results.map(x => x.url).join() === 'https://a.example.com/1,https://b.example.com/2,https://c.example.com/3,https://d.example.com/4', JSON.stringify(r.body.results.map(x => x.url)));
+  ok('…picture-only sites, repeats and addresses inside the network are left out', r.body.results.map(x => x.url).join() === 'https://a.example.com/1,https://b.example.com/2,https://d.example.com/4,https://c.example.com/3,https://recipes.example.com/ser', JSON.stringify(r.body.results.map(x => x.url)));
   ok('…each photo arrives as a small data: URL, and no thumbnail address is passed on', /^data:image\/jpeg;base64,/.test(r.body.results[0].pic) && r.body.results.every(x => !('thumb' in x)), JSON.stringify(r.body.results[0]));
-  ok('…a photo that is not on Google\'s own picture host is never fetched', !r.body.results[2].pic && !calls.some(c => /evil\.example/.test(c.url)), JSON.stringify(r.body.results[2]));
+  ok('…a photo that is not on Google\'s own picture host is never fetched', !r.body.results[3].pic && !calls.some(c => /evil\.example/.test(c.url)), JSON.stringify(r.body.results[3]));
 
   thumb = { status: 200, type: 'image/svg+xml', bytes: Buffer.from('<svg/>') }; reset();
   r = await call({ q: 'beef goulash', pics: true });
-  ok('…something that is not a photo is dropped, and the result stays', r.body.results.length === 4 && r.body.results.every(x => !x.pic), JSON.stringify(r.body.results.map(x => !!x.pic)));
-  thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.alloc(50000, 1) }; reset();
+  ok('…something that is not a photo is dropped, and the result stays', r.body.results.length === 5 && r.body.results.every(x => !x.pic), JSON.stringify(r.body.results.map(x => !!x.pic)));
+  thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.alloc(130000, 1) }; reset();
   r = await call({ q: 'beef goulash', pics: true });
   ok('…so is one that is too big', r.body.results.every(x => !x.pic), '');
   thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
+
+  /* ── v3.70: O saw "some photos, some is no photos". Every page found is tried, and only those with their photo are shown. ── */
+  const many = Array.from({ length: 16 }, (_, i) => ({ title: 'Goulash ' + i, link: 'https://s' + i + '.example.com/r', thumbnailUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:n' + i + 'z' }));
+  reset(); serperImg = { status: 200, body: { images: many } }; badThumb = /tbn:n(1|3|4|6)z/;
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('a photo that fails is replaced by the next page that has one: eight results, eight photos', r.body.results.length === 8 && r.body.results.every(x => x.pic)
+    && r.body.results.map(x => x.title.slice(8)).join() === '0,2,5,7,8,9,10,11', JSON.stringify(r.body.results.map(x => [x.title, !!x.pic])));
+  ok('…for one search, and it asks for enough pages to choose from', calls.filter(c => c.url.indexOf('serper.dev') >= 0).length === 1 && JSON.parse(calls[0].opts.body).num === 20 && !('page' in JSON.parse(calls[0].opts.body)), calls[0].opts.body);
+  reset(); badThumb = /tbn:n(1?[0-9])z/; serperImg = { status: 200, body: { images: many.slice(0, 5) }, page2: { images: [0, 1, 2, 3, 4].map(i => im('More ' + i, 'https://m' + i + '.example.com/r', 1)) } };
+  r = await call({ q: 'beef goulash', pics: true });
+  ok('…too few, and the second page of the photo search fills in, still only pages with photos', r.body.results.length === 5 && r.body.results.every(x => x.pic && /^More/.test(x.title))
+    && calls.filter(c => /serper\.dev/.test(c.url)).map(c => c.url.split('/').pop()).join() === 'images,images', JSON.stringify(r.body.results.map(x => [x.title, !!x.pic])));
+  badThumb = null;
 
   reset(); serperImg = { status: 200, body: { images: five.slice(0, 1) } };
   r = await call({ q: 'beef goulash', pics: true });

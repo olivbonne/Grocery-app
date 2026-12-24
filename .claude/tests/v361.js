@@ -121,7 +121,7 @@ const seed = `(() => {
     await linkImport('2026-12-25', 'https://recipes.example.com/soup');
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
     const fm = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(),
-      pic:(document.querySelector('.pafrompic, .pahero')||{getAttribute:()=>''}).getAttribute('src')||'' }));
+      pic:(document.querySelector('.pafrompic, #paSheet .rphero img')||{getAttribute:()=>''}).getAttribute('src')||'' }));
     ok('a link whose reply has a picture lands in the form with the picture beside "From …"', fm.name==='Soup' && fm.from==='From recipes.example.com' && /^data:image\/jpeg;base64,/.test(fm.pic), JSON.stringify({ name:fm.name, from:fm.from, pic:fm.pic.slice(0,30) }));
     await tap('#paGo');
     const soup = await recipe('Soup');
@@ -139,7 +139,7 @@ const seed = `(() => {
     await tap('#paImpDish', 1200);
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
     ok('…which is read through the dish path', calls.length && calls[calls.length-1].dish==='Best pasta ever 🍝' && !calls[calls.length-1].url, JSON.stringify(calls[calls.length-1]));
-    const fm2 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, .pahero') }));
+    const fm2 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, #paSheet .rphero img') }));
     ok('…landing in the form with the TikTok as its source and its picture', fm2.name==='Pasta' && fm2.from==='From vm.tiktok.com' && fm2.pic, JSON.stringify(fm2));
     await tap('#paGo');
     const pasta = await recipe('Pasta');
@@ -156,7 +156,7 @@ const seed = `(() => {
     await page.fill('#paImpVal', 'Pasted soup: 1 onion, 2 cups of stock, salt and pepper, simmer for twenty minutes.');
     await tap('#paImpGo', 1000);
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
-    const fm3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, .pahero') }));
+    const fm3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, #paSheet .rphero img') }));
     ok('…the pasted recipe keeps the link as its source, with no picture', fm3.name==='Pasted' && fm3.from==='From blocky.example.com' && !fm3.pic && calls[calls.length-1].text, JSON.stringify(fm3));
     await tap('#paGo');
     const pasted = await recipe('Pasted');

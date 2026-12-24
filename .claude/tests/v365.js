@@ -177,9 +177,9 @@ const seed = `(() => {
     ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
     await closeSheet('#paBg');
     await tap('#prList .rwopen', 500); await tap('#lbSheet [data-predit]', 700);   // v3.68: Edit is on the recipe's page
-    const g2 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s && { head:(s.querySelector('.disp')||{}).textContent||'', ways:s.querySelectorAll('[data-pimp]').length }; });
+    const g2 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet.editing'); return s && { head:s.getAttribute('aria-label')||'', ways:s.querySelectorAll('[data-pimp]').length }; });
     ok('Edit recipe has no Search · Link · Photo · Paste text', g2 && /Edit recipe/.test(g2.head) && g2.ways===0, JSON.stringify(g2));
-    await closeSheet('#paBg'); await tap('#lbBack', 400);
+    await tap('#edCancel', 400); await tap('#lbBack', 400);
     await tap('#pvWeek', 700);
     await tap('.pchip[data-pchip^="2026-12-25|"]', 900);
     ok('in a browser, Link opens the page directly (no question)', await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc'); return !!a && a.target==='_blank'; }), '');
