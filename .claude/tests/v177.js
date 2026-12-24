@@ -196,51 +196,25 @@ const SEED = (extra)=>`(() => {
      leaves every other section's rows alone. */
   /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). The neighbour is Shopping now; the probe header is History. */
   /* SUPERSEDED by v3.23: six sections — Tiles is part of Look, and the far-down probe header is Lists & people (History is a subhead there). Still protects: a fold hides only its own rows, never rebuilds the page, and is remembered */
+  /* SUPERSEDED by v3.72: sections no longer fold; a tap opens a page of the section's own (v372.js walks them all). Still protects:
+     one section's rows never show another's, the header says where you are, a long page starts from its top, nothing you had
+     open is forced on the next launch, and the rows are the same rows. The one-page view this suite runs in is put off for it. */
   const tilesBefore = await rowsIn('Look');
-  const colourBefore = await rowsIn('Shopping');
-  await page.locator('.optsect[data-sect="Look"]').click(); await page.waitForTimeout(400);
+  await page.evaluate(()=>localStorage.removeItem('ml_optcoll'));
+  await page.locator('.optsect[data-sect="Lists & people"]').click(); await page.waitForTimeout(500);
+  const at = ()=>page.evaluate(()=>({ y:window.scrollY, title:document.querySelector('#topfix .title').textContent.trim() }));
+  const p1 = await at(), l1 = await rowsIn('Lists & people'), k1 = await rowsIn('Look');
+  ok('a tap on a section far down opens its page, from the top', p1.title==='Lists & people' && p1.y===0 && l1.vis===true, JSON.stringify({p1,l1}));
+  ok('…and only its own rows', k1.vis===false, JSON.stringify(k1));
+  await page.locator('#lookBack').click(); await page.waitForTimeout(500);
+  ok('back shows the sections, with no rows under them', (await at()).title==='Settings' && (await rowsIn('Look')).vis===false && (await rowsIn('Shopping')).vis===false, JSON.stringify(await at()));
+  await page.locator('.optsect[data-sect="Look"]').click(); await page.waitForTimeout(500);
   const tilesAfter = await rowsIn('Look');
-  const colourAfter = await rowsIn('Shopping');
-  ok('folding a section hides its rows',
-     tilesBefore.vis===true && tilesAfter.vis===false && tilesAfter.rows===tilesBefore.rows,
-     JSON.stringify({before:tilesBefore, after:tilesAfter}));
-  ok('…and only its own', colourAfter.vis===true && colourAfter.rows===colourBefore.rows,
-     JSON.stringify({before:colourBefore, after:colourAfter}));
-  ok('…the caret says which way it is', await page.evaluate(()=>{
-     const h=document.querySelector('.optsect[data-sect="Look"]');
-     return h.classList.contains('coll') && h.getAttribute('aria-expanded')==='false'; }), '');
-
-  /* the part that is easy to get wrong: folding must not rebuild the page */
-  /* TEST BUG (fixed): reading the offset before the click measured PLAYWRIGHT's scroll, not the app's
-     — it scrolls a control into view before clicking it, so a header far down the page moved the
-     window itself and the check blamed the app. Bring it into view first, THEN take the baseline. */
-  /* SUPERSEDED by v2.18: everyday Settings is shorter now that the look has its own page, and Sound sits in
-     the first screen — no scroll, so the check would be hollow. The probe header is Predictions, further down.
-     Still protects: folding never rebuilds the page or loses the scroll position. */
-  const soundHdr = page.locator('.optsect[data-sect="Lists & people"]');
-  await soundHdr.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
-  const yBefore = await page.evaluate(()=>window.scrollY);
-  ok('settings is long enough to scroll (the check would be hollow otherwise)', yBefore>200, String(yBefore));
-  await page.evaluate(()=>{ const h=document.querySelector('.optsect[data-sect="Lists & people"]'); h.dataset.probe="1"; });
-  await soundHdr.click(); await page.waitForTimeout(400);
-  const survived = await page.evaluate(()=>({
-    y:window.scrollY, sameNode:(document.querySelector('.optsect[data-sect="Lists & people"]')||{}).dataset?.probe==='1' }));
-  ok('folding does not rebuild the page — the marked header is the same element afterwards',
-     survived.sameNode===true, JSON.stringify(survived));
-  ok('…so the scroll position is not thrown away', Math.abs(survived.y-yBefore)<=40,
-     JSON.stringify({was:yBefore, now:survived.y}));
-
-  await page.locator('.optsect[data-sect="Look"]').click(); await page.waitForTimeout(400);
-  ok('unfolding brings the rows back', (await rowsIn('Look')).vis===true, '');
-
-  /* SUPERSEDED by v2.18: the section folded across a relaunch is Sort (Colour is on the look page now).
-     Still protects: a fold is remembered, and only that one. */
-  await page.locator('.optsect[data-sect="Shopping"]').click(); await page.waitForTimeout(400);
+  ok('a section holds the same rows on its page', tilesAfter.vis===true && tilesAfter.rows===tilesBefore.rows, JSON.stringify({before:tilesBefore, after:tilesAfter}));
+  await page.evaluate(()=>localStorage.setItem('ml_optcoll','[]'));
   await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1300);
   await settings();
-  const afterReload = await rowsIn('Shopping');
-  ok('a folded section is still folded after a relaunch', afterReload.vis===false, JSON.stringify(afterReload));
-  ok('…and the ones you left open are still open', (await rowsIn('Look')).vis===true, '');
+  ok('a relaunch opens Settings from the start', (await at()).title==='Settings', JSON.stringify(await at()));
 
   /* the rows inside a folded-then-opened section must still work */
   /* SUPERSEDED by v2.18: Colour lives behind "Customise the look", so open that page, then fold and open
