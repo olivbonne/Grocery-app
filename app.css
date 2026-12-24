@@ -3097,6 +3097,7 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell.opthint { border-top:none; min-height:0; padding:0 14px 13px; font-size:14px; font-weight:500; line-height:1.45; }
 .optpage .optrow:has(> .optic) + .optcell.opthint { padding-left:56px; }
 .optpage .infobtn { flex:none; position:relative; width:22px; height:22px; margin:0; font-size:13px; }
+.optpage .optlabel > .infobtn { margin-left:7px; }
 .optpage .infobtn::before { content:""; position:absolute; inset:-11px -9px; }
 .optpage .optaction.optcell { display:flex; align-items:center; gap:11px; text-align:left; font-size:16px; font-weight:600; }
 .optpage .optaction.optcell:active { transform:none; background:var(--chip); }
