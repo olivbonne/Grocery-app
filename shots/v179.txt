@@ -1,0 +1,5 @@
+FAIL  …and the bar is still the same height on all three   [{"shop":61,"set":61,"plan":111}]
+FAIL  every section after the first is separated the same way   [["Look","Layout & motion","Lists & people"]]
+FAIL  …which holds with every section folded, where it actually shows
+15/18 passed
+exit 0
