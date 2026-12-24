@@ -1,3 +1,0 @@
-FAIL  the blocks layer has plain selectors: no repeated class, no "html body", no !important
-9/10 passed
-exit 1
