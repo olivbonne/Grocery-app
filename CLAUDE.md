@@ -69,6 +69,12 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying an appearance slot wipes them.
+- **Settings is pages of cards (v3.72):** a first screen (search, Your account, Language, the seven sections) and a page per section;
+  `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
+  (`.optoff`), `optCards` rounds each card's first and last row. A label (`.optsub`), a loose note or `<i class="optgap">` ends a
+  card. A page inside a section is an `OPT_SUB` entry, a `.optgo` row and its rows between two `.optsubat` markers. An On/Off pair is
+  `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
+  every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
 - **Settings:** three layers — sections in `LOOK_SECTS` show only on the Advanced look page, `STYLE_SECTS` only on the Styles
   page (Look › Manage styles). Everyday Settings is seven sections (Look, Shopping, Adding & planning, Prices & cards,
   Lists & people, Your data, Help): a new row joins one of them. Advanced look is an extra: it is drawn only when
