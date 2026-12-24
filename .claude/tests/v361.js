@@ -93,11 +93,11 @@ const seed = `(() => {
 
     /* ── A. the meal sheet ─────────────────────────────────────────────── */
     await tap('.pchip[data-pchip^="2026-12-24|"]');
-    const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.pppic');
-      return { href:a && a.getAttribute('href'), text:a && a.textContent.replace(/\s+/g,' ').trim(), img:!!(a && a.querySelector('img[src^="data:image/jpeg;base64,"]')),
+    const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc');
+      return { href:a && a.getAttribute('href'), img:!!document.querySelector('#ppSheet .rphero img[src^="data:image/jpeg;base64,"]'),
         tab:!!document.querySelector('#ppSheet a.ppsrc[href="https://www.tiktok.com/@cook/video/123"]') }; });
-    ok('a recipe with a picture shows it at the top of its meal sheet, linking to the TikTok', ms.href==='https://www.tiktok.com/@cook/video/123' && ms.img, JSON.stringify(ms));
-    ok('…labelled "Watch on TikTok"', /^Watch on TikTok/.test(ms.text||''), JSON.stringify(ms));
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the picture is the page's own, across the top, and the Link box beside Ingredients and Method opens the TikTok (it was a link on the picture). */
+    ok('a planned recipe with a picture shows it at the top, with Link to the TikTok', ms.href==='https://www.tiktok.com/@cook/video/123' && ms.img, JSON.stringify(ms));
     /* SUPERSEDED by v3.63 (O's ask): Method, Ingredients and Link always show on a recipe, so Link sits beside the picture */
     ok('…and the Link tab shows too, opening the same place', ms.tab, JSON.stringify(ms));
     await closeSheet('#ppBg');

@@ -6,35 +6,35 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.70";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.70";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.70";
-import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.70";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.70";
-import { compareStores, worthIt } from "./compare.js?v=3.70";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.70";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.70";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.70";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.70";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.70";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.70";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.70";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.70";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.70";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.70";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.70";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.70";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.70";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.70";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.70";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe } from "./plan.js?v=3.70";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.70";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
-import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.70";
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.70";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.70";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.70";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.70";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.70";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.71";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.71";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.71";
+import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.71";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.71";
+import { compareStores, worthIt } from "./compare.js?v=3.71";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.71";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.71";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.71";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.71";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.71";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.71";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.71";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig } from "./merge.js?v=3.71";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.71";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.71";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.71";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.71";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.71";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.71";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.71";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, planReuseHas, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe } from "./plan.js?v=3.71";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.71";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.71";
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.71";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.71";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.71";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.71";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.71";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -60,7 +60,7 @@ cardsuiBoot(CARDSUI_APP);
 const PLAN_APP = { get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
-const RECIPES_APP = { get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get NOTE_SVG(){ return NOTE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
+const RECIPES_APP = { get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get NOTE_SVG(){ return NOTE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
 recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
 const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libMine; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
@@ -70,7 +70,7 @@ fillBoot(FILL_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.70";
+const APP_VERSION = "v3.71";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -5279,10 +5279,18 @@ var planView = "week";      // "week" | "recipes" — this visit only (var: rend
    Just a food at the top. "" when the view is browsed on its own. */
 var planForDay = "";
 /* v3.65's recipe library and the Recipes view's own state live in js/recipes.js since v3.68 */
+/* the recipe of the meal that is open, or null for a food or a meal whose recipe is gone */
+function planPickRecipe(){ if(!planPick) return null; const e=planEntries(planPick.day).find(x=>x.id===planPick.id); return (e && e.kind==="recipe" && recipeById(e.rid)) || null; }
 function planPickFor(day){ planForDay = day; planView = "recipes"; recipesReset(); render(); window.scrollTo(0,0); }
 function planPickDone(){ planForDay = ""; planView = "week"; recipesReset(); }
 function planSegHTML(){ const w = planView!=="recipes";
   return `<div class="pvseg" role="tablist" aria-label="${t("Plan")}"><button id="pvWeek" role="tab" aria-selected="${w}" class="${w?'on':''}">${t("Week")}</button><button id="pvRecipes" role="tab" aria-selected="${!w}" class="${w?'':'on'}">${t("Recipes")}</button></div>`; }
+/* v3.71 (O's ask): what can be done with the week on screen, together on the page — fill it, reuse another, save it for later */
+function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/></svg>`; }
+function weekToolsHTML(){ const fill=fillButtonHTML(), n=planWeekCount(planWeek);
+  const b=(id, l, s)=>`<button class="flbtn" id="${id}"><span>${l}</span><small>${s}</small></button>`;
+  const reuse=(planWeek>=0 && planReuseHas(planWeek)) ? b("pwReuseP", t("Reuse a week"), t("Saved or past")) : "", save=n ? b("pwSaveP", t("Save this week"), t("To reuse later")) : "";
+  return (fill||reuse||save) ? `<div class="wktools">${fill}${reuse}${save}</div>` : ""; }
 function planStatusHTML(WS){ if(!WS || !WS.meals) return "";
   const short = k => new Date(k+"T00:00:00").toLocaleDateString(dateLoc(),{weekday:"short"}).replace(/\.$/,"");
   const free = WS.free.length===0 ? "" : WS.free.length<=2 ? tf("{x} free", { x:WS.free.map(short).join(", ") }) : tf("{n} days free", { n:WS.free.length });
@@ -5358,14 +5366,15 @@ function renderPlanTab(){
         <div style="display:flex;align-items:center;gap:8px" role="heading" aria-level="1"><button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}">${esc(state.name || (getLists().find(l=>l.code===listCode)||{}).name || "Market List")}<span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span></button></div>
         <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}<button class="iconbtn hshare" id="shopMenuP" aria-label="${t("More")}" aria-haspopup="true" aria-expanded="${shopMenuOpen?"true":"false"}" title="${t("More")}">${MENU_SVG(19)}</button></div>${/* v3.55: the Shop page's ⋯, here too */""}
       </header>
+      ${planSegHTML()}${/* v3.71 (O's ask): Week | Recipes is in the banner, so it stays while the page scrolls */""}
     </div>
     <div class="wrap" role="main">
     <div class="zoomwrap"><div class="zoomer" id="zoomer">
-      ${pageBlocksHTML("plan", { "plan.week": `${planSegHTML()}${planView==="recipes" ? recipesHTML() : `<div class="planweek">
+      ${pageBlocksHTML("plan", { "plan.week": `${planView==="recipes" ? recipesHTML() : `<div class="planweek">
         <button class="pwarrow" id="pwPrev" aria-label="${t("Previous week")}">‹</button>
         <button class="pwlbl" id="pwNow">${esc(weekLabel(planWeek))}</button>
         <button class="pwarrow" id="pwNext" aria-label="${t("Next week")}">›</button>
-      </div>${planStatusHTML(WS)}${planTonightHTML(todayK)}${fillButtonHTML()}`}`,
+      </div>${planStatusHTML(WS)}${planTonightHTML(todayK)}${weekToolsHTML()}`}`,
       "plan.hint": (planView==="recipes" || planWeekCount(planWeek)) ? "" : `<div class="planhint" role="note"><p>${t("Plan your dinners here, then add every ingredient to the shopping list in one tap.")}</p><button class="newlist" id="pwHint" data-pd="${esc(hintK)}">${planWeek===0 ? t("Plan today") : t("Plan Monday")}</button></div>`,
       "plan.days": planView!=="recipes" ? days.join("") : "",
       "plan.tolist": (planView!=="recipes" && planWeekCount(planWeek)) ? `<div class="pwstickpad" aria-hidden="true"></div>` : "" })}
@@ -5373,8 +5382,8 @@ function renderPlanTab(){
   </div>
   ${planStickHTML(WS)}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,setId:"setNavP"})}${userTilesHTML()}
   ${planWeekOpen?planWeekSheet():""}
-  ${planView==="recipes"?recipePageHTML()+daySheetHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}
-  ${planPick?planPickSheet():""}${fillIsOpen()?fillSheet():""}
+  ${(planView==="recipes"||planPick)?recipePageHTML():""}${planView==="recipes"?daySheetHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}
+  ${(planPick && !planPickRecipe())?planPickSheet():""}${fillIsOpen()?fillSheet():""}
   ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}
   ${listActOpen?listActSheet():""}
@@ -6055,7 +6064,7 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
   /* v3.55: the same ⋯ on the Plan page, with the week's two actions at the top */
   const onPlan = view === "plan", wkN = onPlan ? planWeekCount(planWeek) : 0;
   return `<div class="smbg" id="smBg"><div class="smenu" id="shopMenuEl" role="menu" aria-label="${t("More")}">
-    ${onPlan ? `<div class="smgroup">${esc(weekLabel(planWeek))}</div>${wkN ? item("smPlanToList", CART_SVG, t("Add this week to the list")) : ""}${item("smPlanWeek", SAVE_SVG(18), t("Saved plans"))}` : ""}
+    ${onPlan ? `<div class="smgroup">${esc(weekLabel(planWeek))}</div>${wkN ? item("smPlanToList", CART_SVG, t("Add this week to the list")) : ""}${(planWeek>=0 && planReuseHas(planWeek)) ? item("smPlanReuse", REUSE_SVG(18), t("Reuse a week")) : ""}${item("smPlanWeek", SAVE_SVG(18), t("Save or clear this week"))}` : ""}
     ${/* v3.22 (the household): what is used in the shop first — the store, the look, the card, the receipt, undo; the rest folds under "At home" (closed each time the menu opens); Report a problem stays last */""}<div class="smgroup">${t("At the shop")}</div>
     ${/* v2.72: choose the shop here, as Settings › Shopping › Store does — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Store")}</span>${(!smStoreOpen && !smStoreAdding) ? `<div class="smcols smstores"><button class="colbtn on" data-sm-storecur aria-expanded="false">${esc(cur ? cur.name : t("Auto-detect"))}</button><button class="colbtn smchange" id="smStoreChange" aria-expanded="false">${t("Change")}</button></div>` : `<div class="smcols smstores">${shops.map(s=>`<button class="colbtn ${storeSel===s.id?'on':''}" data-sm-store="${esc(s.id)}">${esc(s.name)}</button>`).join("")}<button class="colbtn smadd" data-sm-storeadd>${t("＋ New shop")}</button></div>`}${smStoreAdding?`<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>`:""}</div>
     ${/* v3.55: Sort sits right under Store — it changes how you walk the shop (it was folded under More display options) */""}${(()=>{ const cs=(displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // as Settings reads it
@@ -6135,6 +6144,7 @@ function wireShopMenu(){
   on("smEditPage", () => { pageEdit = view === "plan" ? "plan" : "shop"; render(); });   // v2.95; v3.55: the page the menu was opened on
   on("smPlanToList", () => { render(); planWeekToList(); });   // v3.55: the Plan page's ⋯
   on("smPlanWeek", () => { planWeekOpen = true; render(); });
+  on("smPlanReuse", () => { planWeekOpen = "reuse"; render(); });
   app.querySelectorAll("[data-undo]").forEach(c => c.onclick = () => { const e = undoLog.find(u => u.id === c.dataset.undo); close(); if(e) undoApply(e); else render(); });   // v3.17
   const mo = app.querySelector("#smMore"); if(mo) mo.onclick = () => { smMoreOpen = !smMoreOpen; render();   // v3.08: the menu stays open
     if(smMoreOpen){ const m = app.querySelector("#shopMenuEl"), bx = app.querySelector("#smMoreBox");
@@ -6405,6 +6415,26 @@ function wirePlanRecipes(){
   app.querySelectorAll("[data-predit]").forEach(b=>b.onclick=()=>{ const r=recipeById(b.dataset.predit); if(!r) return;
     planAdd={ day:dayKey(weekStart(planWeek)), kind:"recipe", name:r.name, ing:(r.ing||[]).map(planIngNorm), rid:r.id, edit:true, step:"form", src:r.src||"", pic:r.pic||"", steps:Array.isArray(r.steps)?r.steps.slice():[], servings:+r.servings||0, q:"", imp:null, impVal:"", impBusy:false, impErr:"", slot:"", serves:0, course:r.course||"" };
     planAdd.was=recipeDraft(planAdd); render(); }); }
+/* v3.71: a recipe's ingredients go to the review sheet for the servings asked for, from a planned meal or straight from the recipe's page */
+function recipeToList(r, serves){ if(!r || !(r.ing||[]).length) return false;
+    /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
+       goes through the same review sheet Smart add uses, where each ingredient can be turned off before
+       anything is written. A single planned food is one item and needs no ceremony. */
+      const allowed=catList().map(c=>c.id);
+      smartItems = r.ing.map(planIngNorm).filter(x=>!planIsWater(x.name)).map(x=>{   // v3.66: a recipe lists its water; the shop doesn't
+        const known = knownEntry(x.name);
+        const ai = allowed.includes(x.cat) ? x.cat : ((known && known.cat) || "others"), mapped = newCat(ai, x.name);
+        const cat = allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others");
+        /* v1.94: the amount travels with the ingredient. It was hardcoded to one-of-each and no
+           weight, so a recipe asking for 2lb of beef and 3 onions arrived as "beef" and "onion". */
+        return markHave({ name:x.name, qty:x.qty, baseQty:x.qty, sub:"", category:cat, weight:x.weight, baseWeight:x.weight, sel:true });
+      });
+      /* v2.01: the entry's servings travel with it — the rows hold the recipe as written and the
+         factor is applied once, here, the same way the scaler applies it. */
+      smartTitle = r.name || ""; smartServings = { src: r.servings||4, target: serves||r.servings||4 };
+      applyServingsScale();
+      smartOpen = true; smartLoading = false; smartError = ""; smartEdit = null; smartWOpen = null; smartCOpen = null;
+      planPick = null; render(); return true; }
 function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list sheets render here too
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };   // v3.53: the Plan page draws the Undo message too, and its button was never wired
 
@@ -6433,17 +6463,19 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     const n=planWeekCount(planWeek); if(!n) return;
     const prev=snapState(); planClearWeek(planWeek); planWeekOpen=false;
     showUndo(prev, tf("Cleared {x}", { x:weekLabel(planWeek) })); };
-  const pwCL=app.querySelector("#pwCopyLast"); if(pwCL) pwCL.onclick=()=>{
-    if(planWeekCount(planWeek) || !planWeekCount(planWeek-1)) return;
-    const prev=snapState(); planCopyWeek(planWeek-1, planWeek); planWeekOpen=false;
-    showUndo(prev, t("Copied last week")); };
+  /* v3.71: Reuse a week, on the page and in the week sheet */
+  const reuse=(sel, v)=>{ const b=app.querySelector(sel); if(b) b.onclick=()=>{ planWeekOpen=v; render(); }; };
+  reuse("#pwReuseP","reuse"); reuse("#pwReuse","reuse"); reuse("#ruKeep","reuse"); reuse("#ruReplace","replace"); reuse("#ruCancel",false);
+  const pwSP=app.querySelector("#pwSaveP"); if(pwSP) pwSP.onclick=()=>{ planWeekOpen="name"; render(); const f=app.querySelector("#pwName"); if(f){ f.focus(); try{ f.select(); }catch(e){} } };
+  const reused=(f, nm)=>{ const prev=snapState(), n=f(planWeekOpen==="replace"); if(!n){ showToast("Every day already has a meal. Tap Replace the week to use this one instead."); return; }
+    planWeekOpen=false; showUndo(prev, tf("Reused {x}", { x:nm })); };
+  app.querySelectorAll("[data-pwcopy]").forEach(b=>b.onclick=()=>{ const w=+b.dataset.pwcopy; reused(rep=>planCopyWeek(w, planWeek, rep), weekLabel(w)); });
   /* v3.60: "Your recipes" opens the Recipes view beside Week (search, filters, Plan it, edit) — it used to open a list in a sheet */
   const pwR=app.querySelector("#pwRecipes"); if(pwR) pwR.onclick=()=>{ planWeekOpen=false; planView="recipes"; render(); window.scrollTo(0,0); };
   const ppf=app.querySelector("#pdPast"); if(ppf) ppf.onclick=()=>{ planPastOpen=!planPastOpen; render(); };
   app.querySelectorAll("[data-pwapply]").forEach(b=>b.onclick=()=>{
     const pl=planData().saved.find(x=>x.id===b.dataset.pwapply); if(!pl) return;
-    const prev=snapState(); planApplySaved(pl.id, planWeek); planWeekOpen=false;
-    showUndo(prev, tf("Applied {x}", { x:pl.name || t("Plan") })); });
+    reused(rep=>planApplySaved(pl.id, planWeek, rep), pl.name || t("Plan")); });
   app.querySelectorAll("[data-pwdel]").forEach(b=>b.onclick=()=>{
     const pl=planData().saved.find(x=>x.id===b.dataset.pwdel); if(!pl) return;
     const prev=snapState(); planDeleteSaved(pl.id); planWeekOpen=false;
@@ -6558,7 +6590,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   app.querySelectorAll("[data-precdel]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault();
     b.onclick=()=>{ const id=b.dataset.precdel; const r=recipeById(id); if(!r) return;
       if(!confirm(tf("Delete the recipe “{x}”?\n\nDays it is already on keep it.", { x:r.name }))) return;
-      planDeleteRecipe(id); planAdd=null; render(); }; });   // v3.66: from Edit recipe, which it closes
+      planDeleteRecipe(id); planAdd=null; planPick=null; render(); }; });   // v3.66: from Edit recipe, which it closes
   wirePlanDyn();
 
   const ppBg=app.querySelector("#ppBg"); if(ppBg) ppBg.onclick=e=>{ if(e.target===ppBg){ planPick=null; render(); } };
@@ -6571,14 +6603,13 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const ppMM=app.querySelector("#ppMcMove"); if(ppMM) ppMM.onclick=()=>{ if(!planPick) return; planPick.mcMode="move"; render(); };
   const ppMP=app.querySelector("#ppMcCopy"); if(ppMP) ppMP.onclick=()=>{ if(!planPick) return; planPick.mcMode="copy"; render(); };
   /* v2.07: the recipe sheet — course and ingredient order. (v2.08: no editing here; see [data-precipe].) */
-  const ppRecipe=()=>{ if(!planPick) return null; const e=planEntries(planPick.day).find(x=>x.id===planPick.id);
-    return (e && e.kind==="recipe") ? recipeById(e.rid) : null; };
+  const ppRecipe=planPickRecipe;
   app.querySelectorAll("[data-ppcourse]").forEach(b=>b.onclick=()=>{ const r=ppRecipe(); if(!r) return;
-    planSaveRecipe(Object.assign({}, r, { course:b.dataset.ppcourse })); render(); });   // Object.assign keeps every other field (the fixed-shape trap)
+    planSaveRecipe(Object.assign({}, r, { course:b.dataset.ppcourse })); planPick.set=""; render(); });   // Object.assign keeps every other field (the fixed-shape trap)
   app.querySelectorAll("[data-ppingsort]").forEach(b=>b.onclick=()=>{ setIngSort(b.dataset.ppingsort); render(); });
   app.querySelectorAll("[data-ppslot]").forEach(b=>b.onclick=()=>{ if(!planPick) return;
     const e=planEntries(planPick.day).find(x=>x.id===planPick.id); if(!e) return; const k=b.dataset.ppslot;
-    planUpdateEntry(planPick.day, planPick.id, { slot: e.slot===k ? "" : k }); render(); });
+    planUpdateEntry(planPick.day, planPick.id, { slot: e.slot===k ? "" : k }); planPick.set=""; render(); });
   app.querySelectorAll("[data-ppserv]").forEach(b=>b.onclick=()=>{ if(!planPick) return;
     const e=planEntries(planPick.day).find(x=>x.id===planPick.id); if(!e) return;
     const r=e.kind==="recipe" ? recipeById(e.rid) : null; if(!r) return;
@@ -6592,31 +6623,13 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     const prev=snapState(); if(!planMoveEntry(p.day, p.id, to, copy)) return; planPick=null;
     const dn=new Date(to+"T00:00:00").toLocaleDateString(dateLoc(),{weekday:"long"});
     showUndo(prev, copy ? tf("{x} copied to {d}", { x:nm, d:dn }) : tf("{x} moved to {d}", { x:nm, d:dn })); });
-  const ppD=app.querySelector("#ppDel"); if(ppD) ppD.onclick=()=>{ const p=planPick; planPick=null; planRemoveEntry(p.day,p.id); render(); };
+  const ppD=app.querySelector("#ppDel"); if(ppD) ppD.onclick=()=>{ const p=planPick, e=planEntries(p.day).find(x=>x.id===p.id), r=planPickRecipe(), prev=snapState(); planPick=null; planRemoveEntry(p.day,p.id);
+    showUndo(prev, tf("{x} removed", { x:(r && r.name) || (e && e.name) || t("Plan") })); };   // v3.71: with Undo, as move, copy and clear have
   const ppL=app.querySelector("#ppList"); if(ppL) ppL.onclick=()=>{
     const es=planEntries(planPick.day), e=es.find(x=>x.id===planPick.id);
     if(!e){ planPick=null; render(); return; }
     const r = e.kind==="recipe" ? recipeById(e.rid) : null;
-    /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
-       goes through the same review sheet Smart add uses, where each ingredient can be turned off before
-       anything is written. A single planned food is one item and needs no ceremony. */
-    if(r && (r.ing||[]).length){
-      const allowed=catList().map(c=>c.id);
-      smartItems = r.ing.map(planIngNorm).filter(x=>!planIsWater(x.name)).map(x=>{   // v3.66: a recipe lists its water; the shop doesn't
-        const known = knownEntry(x.name);
-        const ai = allowed.includes(x.cat) ? x.cat : ((known && known.cat) || "others"), mapped = newCat(ai, x.name);
-        const cat = allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others");
-        /* v1.94: the amount travels with the ingredient. It was hardcoded to one-of-each and no
-           weight, so a recipe asking for 2lb of beef and 3 onions arrived as "beef" and "onion". */
-        return markHave({ name:x.name, qty:x.qty, baseQty:x.qty, sub:"", category:cat, weight:x.weight, baseWeight:x.weight, sel:true });
-      });
-      /* v2.01: the entry's servings travel with it — the rows hold the recipe as written and the
-         factor is applied once, here, the same way the scaler applies it. */
-      smartTitle = r.name || ""; smartServings = { src: r.servings||4, target: e.serves||r.servings||4 };
-      applyServingsScale();
-      smartOpen = true; smartLoading = false; smartError = ""; smartEdit = null; smartWOpen = null; smartCOpen = null;
-      planPick = null; render(); return;
-    }
+    if(r && recipeToList(r, e.serves)){ return; }
     addEntries(e.name, e.cat || null); save();
     planPick=null; render(); showToast("Added to the list"); };
 

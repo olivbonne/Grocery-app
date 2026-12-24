@@ -31,6 +31,21 @@ const isVeg = L => L.protein==="vegetarian" || L.protein==="vegan";
 const saidVeg = r => Array.isArray(r.diet) && r.diet.some(k=>k==="vegetarian" || k==="vegan");   // v3.66: what the recipe reader found
 function dietOf(r, L){ const d = recipeDiet(r); if(d==="meat") return d; return L ? (isVeg(L) ? "veg" : "meat") : saidVeg(r) ? "veg" : d; }
 
+/* v3.71 (O's ask): what a recipe is mostly made of, for the Main ingredient menu: "veg", "chicken", "beef", "lamb", "pork", "fish" or
+   "other". A library recipe says it itself. Yours are read from the name, then from the ingredients in their order; a stock or a
+   sauce doesn't count, and bacon, ham, sausage and anchovies only when nothing else does. */
+const SEASONING = /\b(?:chicken|beef|veal|pork|lamb|fish|seafood|prawn|shrimp|oyster)(?: flavou?red)? (?:stock|broth|bouillon|consomme|sauce|paste|powder|seasoning|salt|gravy|cubes?|crackers?)\b|\b(?:bouillon|fond|sauce|cubes?)(?: de| d'| au)? ?(?:poulet|volaille|boeuf|veau|poisson|huitres?)\b/g;
+const MAIN_WORDS = [["lamb", /\b(?:lamb|mutton|merguez|agneau)\b/], ["chicken", /\b(?:chicken|poulet)\b/],
+  ["fish", /\b(?:fish|salmon|tuna|cod|snapper|bream|barramundi|trout|sole|flathead|ling|basa|hake|haddock|halibut|mackerel|sardines?|prawns?|shrimps?|crab|lobster|scallops?|mussels?|clams?|oysters?|squid|calamari|octopus|seafood|poissons?|saumon|thon|cabillaud|crevettes?|moules?|calamars?)\b/],
+  ["pork", /\b(?:pork|ribs|porc)\b/], ["beef", /\b(?:beef|veal|steaks?|mince|brisket|rump|sirloin|meatballs?|bolognese|boeuf|veau)\b/]];
+const MAIN_LAST = [["pork", /\b(?:ham|bacon|pancetta|prosciutto|guanciale|speck|salami|pepperoni|chorizo|nduja|sausages?|jambon|lardons?|saucisses?)\b/], ["fish", /\banchov(?:y|ies)\b|\banchois\b/]];
+export function mainOf(r, L){
+  if(L && dietOf(r, L)===(isVeg(L) ? "veg" : "meat")) return isVeg(L) ? "veg" : L.protein==="seafood" ? "fish" : L.protein;
+  const nm = x => plain(typeof x==="string" ? x : x && x.name).replace(NOT_MEAT, " ").replace(SEASONING, " "), find = (list, s) => (list.find(([,re])=>re.test(s))||[])[0];
+  const all = [nm(r), ...((r && r.ing)||[]).map(nm)];
+  for(const list of [MAIN_WORDS, MAIN_LAST]) for(const s of all){ const k = find(list, s); if(k) return k; }
+  return dietOf(r, null)==="veg" ? "veg" : "other"; }
+
 /* everything that could be suggested: main dishes only. quick: true, false, or null when nobody knows. A library recipe that is
    already one of yours (or has the same name as one) is offered once, as yours. */
 export function fillPool(recipes, lib, rules, courseOf){

@@ -93,18 +93,21 @@ const seed = `(() => {
     const tryFilter = async(label, sel, want)=>{ await tap(sel, 500); const got = await names();
       ok(label, sameSet(got, want.map(L=>L.name)), got.length+' vs '+want.length); };
     /* SUPERSEDED by v3.68 (O's photo wall): the cuisines open from one Cuisine chip, so all the filters are one row. */
-    await tap('#libCz', 400);
-    await tryFilter('Thai keeps the six Thai recipes', '[data-libcuisine="Thai"]', LIBRARY.filter(L=>L.cuisine==='Thai'));
-    await tap('#libCz', 400);
-    await tryFilter('All brings them all back', '[data-libcuisine=""]', LIBRARY);
-    await tryFilter('Vegetarian keeps vegetarian and vegan recipes', '[data-libdiet="veg"]', LIBRARY.filter(L=>L.protein==='vegetarian'||L.protein==='vegan'));
+    /* SUPERSEDED by v3.71 (O's ask): the filters are three menus, Cuisine, Course and Main ingredient. Still protected: what each choice keeps, and that they combine. */
+    const menu = k => tap(`[data-rfm="${k}"]`, 400);
+    await menu('cuisine');
+    await tryFilter('Thai keeps the six Thai recipes', '[data-rf="Thai"]', LIBRARY.filter(L=>L.cuisine==='Thai'));
+    await menu('cuisine');
+    await tryFilter('All brings them all back', '[data-rf=""]', LIBRARY);
+    await menu('main');
+    await tryFilter('Vegetarian keeps vegetarian and vegan recipes', '[data-rf="veg"]', LIBRARY.filter(L=>L.protein==='vegetarian'||L.protein==='vegan'));
     await tryFilter('…with Under 30 min, only the quick ones', '[data-libquick]', LIBRARY.filter(L=>(L.protein==='vegetarian'||L.protein==='vegan') && L.minutes<=30));
-    await tap('[data-libquick]', 300); await tap('[data-libdiet="veg"]', 300);
-    await tryFilter('Fish & seafood keeps fish and seafood', '[data-libdiet="fish"]', LIBRARY.filter(L=>L.protein==='fish'||L.protein==='seafood'));
-    await tap('[data-libdiet="fish"]', 300);
-    await tryFilter('Chicken with Under 600 kcal combines', '[data-libdiet="chicken"]', LIBRARY.filter(L=>L.protein==='chicken'));
+    await tap('[data-libquick]', 300); await menu('main');
+    await tryFilter('Fish & seafood keeps fish and seafood', '[data-rf="fish"]', LIBRARY.filter(L=>L.protein==='fish'||L.protein==='seafood'));
+    await menu('main');
+    await tryFilter('Chicken with Under 600 kcal combines', '[data-rf="chicken"]', LIBRARY.filter(L=>L.protein==='chicken'));
     await tryFilter('…', '[data-liblight]', LIBRARY.filter(L=>L.protein==='chicken' && L.kcal<600));
-    await tap('[data-liblight]', 300); await tap('[data-libdiet="chicken"]', 300);
+    await tap('[data-liblight]', 300); await menu('main'); await tap('[data-rf=""]', 300);
     const ingWord = LIBRARY[0].ing[LIBRARY[0].ing.length-1].name.split(/\s+/).pop().toLowerCase();
     await page.fill('#libSearch', ingWord); await page.waitForTimeout(400);
     const s1 = await names();
@@ -120,10 +123,10 @@ const seed = `(() => {
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'); if(!s) return null;
       const a=s.querySelector('.rptabs a.ppsrc');
       return { m:(s.querySelector('#lbMethod')||{}).getAttribute && s.querySelector('#lbMethod').getAttribute('aria-selected'), steps:s.querySelectorAll('.ppsteps li').length,
-               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
+               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, serves:+(s.querySelector('.rpset .qstep2 span')||{}).textContent, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
     ok('a library recipe\'s page has its method', c1 && c1.m==='true' && c1.steps===L.steps.length, JSON.stringify(c1));
     ok('…Link opens the original page in a new tab', c1 && c1.href===L.src && c1.target==='_blank', JSON.stringify(c1));
-    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===4 && c1.plan, JSON.stringify(c1));
+    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===3 && c1.serves===L.servings && c1.plan /* v3.71: the servings are a − 4 + beside the meal and course */, JSON.stringify(c1));
     await tap('#lbIng', 500);
     ok('Ingredients lists them all', (await page.locator('#lbSheet .pping').count())===L.ing.length, '');
 
@@ -162,7 +165,7 @@ const seed = `(() => {
     await tap('#lbSave', 800);
     g = await cache('v101');
     ok('Save to my recipes saves it once', g.plan.recipes.filter(r=>r.lib===L3.id).length===1, g.plan.recipes.length+'');
-    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=[...document.querySelectorAll('#lbSheet .optaction')].pop(); return !!b && b.disabled && /In your recipes/.test(b.textContent); }), '');
+    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=document.querySelector('#lbSheet .rpfoot button:disabled'); return !!b && b.textContent.trim()==='Saved' && b.getAttribute('aria-label')==='In your recipes'; }   /* v3.71: the button is shorter */), '');
     await tap('#lbBack', 400);
     await tap('[data-prsrc="mine"]', 600);
     ok('Your recipes now lists the library ones too', /^Yours · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');

@@ -145,28 +145,32 @@ const seed = `(() => {
     /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
        header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
     const openWeekSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
+    /* SUPERSEDED by v3.71 (O's ask): the saved weeks, and Copy last week here, are now Reuse a week: saved and past weeks in one list, filling
+       the free days or replacing the week. Still protected: everything they did, checked below through it. */
+    const openReuse = async()=>{ await tap('#shopMenuP'); await tap('#smPlanReuse'); };
+    const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
     await openWeekSheet();
-    ok('a week with meals is not offered "Copy last week here"', !(await has('#pwCopyLast')), '');
     await tap('#pwSave');
     const nameVal = await page.evaluate(()=>{ const f=document.querySelector('#pwName'); return f ? f.value : null; });
     ok('Save asks for the name inside the sheet, filled with the week\'s label', nameVal==='This week', String(nameVal));
     await page.fill('#pwName', 'Pasta week');
     await tap('#pwNameGo');
-    await openWeekSheet();
-    let saved = await page.evaluate(()=>[...document.querySelectorAll('[data-pwapply]')].map(b=>b.textContent.trim()));
+    await openReuse();
+    let saved = await savedNames();
     ok('…and the week is saved under that name', saved.includes('Pasta week') && saved.includes('Old week'), JSON.stringify(saved));
+    await tap('#ruCancel'); await openWeekSheet();
     await tap('#pwClear');
     ok('Clear empties the week at once', (await meals()).length===0, JSON.stringify(await meals()));
     await tap('#undoBtn');
     ok('…and Undo brings both meals back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
-    await openWeekSheet();
+    await openReuse(); await tap('#ruReplace');
     await page.locator('[data-pwapply]', { hasText:'Old week' }).first().click(); await page.waitForTimeout(700);
     w = await week();
-    ok('Apply replaces the week at once: Soup on Friday, nothing else', JSON.stringify(w.map(d=>d.meals))==='[[],[],[],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
+    ok('Replace the week puts it there at once: Soup on Friday, nothing else', JSON.stringify(w.map(d=>d.meals))==='[[],[],[],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
     await tap('#undoBtn');
     ok('…and Undo puts the week back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
-    await openWeekSheet();
-    await page.locator('.precwrap', { hasText:'Old week' }).locator('[data-pwdel]').click(); await page.waitForTimeout(700);
+    await openReuse();
+    await page.locator('.rurow', { hasText:'Old week' }).locator('[data-pwdel]').click(); await page.waitForTimeout(700);
     saved = ((await plan()).saved||[]).map(x=>x.name);
     ok('Delete removes the saved plan at once', JSON.stringify(saved)==='["Pasta week"]', JSON.stringify(saved));
     await tap('#undoBtn');
@@ -177,10 +181,10 @@ const seed = `(() => {
     /* ── D. copy last week ─────────────────────────────────────────────── */
     await tap('#pwNext');
     ok('next week starts empty', (await meals()).length===0, JSON.stringify(await meals()));
-    await openWeekSheet();
-    const cl = await page.evaluate(()=>{ const b=document.querySelector('#pwCopyLast'); return b ? b.textContent.trim() : null; });
-    ok('an empty week offers "Copy last week here", counting its meals', cl==='Copy last week here (2 meals)', String(cl));
-    await tap('#pwCopyLast');
+    await openReuse();
+    const cl = await page.evaluate(()=>{ const b=document.querySelector('[data-pwcopy="0"]'); return b ? b.textContent.trim() : null; });
+    ok('an empty week offers the week before it, counting its meals', /^This week2 meals · /.test(cl||''), String(cl));
+    await tap('[data-pwcopy="0"]');
     w = await week();
     ok('…which copies them onto the same weekdays', w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos' && (await meals()).length===2, JSON.stringify(w.map(d=>d.meals)));
     const ids = Object.values((await plan()).days).flat().map(e=>e.id);

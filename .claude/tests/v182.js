@@ -220,11 +220,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.locator('.planday').nth(4).locator('.pchip').first().click(); await page.waitForTimeout(700);
     const pick = await page.evaluate(()=>{
       const s=document.querySelector('#ppSheet'); if(!s) return null;
-      return { actions:[...s.querySelectorAll('.optaction')].map(b=>b.textContent.trim()) }; });
+      return { actions:[...s.querySelectorAll('.optaction, .newlist')].map(b=>b.textContent.trim()) }; });
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): a planned recipe opens the recipe's own page, where the button reads "Add to list". Still protected: both actions are on it. */
     /* SUPERSEDED by v2.08: a recipe's sheet also has an "Ingredients" fold now, and the list button reads
        "Add to shopping list". Still protected: the two ACTIONS — to the list, and off the day — are there. */
     ok('tapping what you planned offers the list and the day',
-       pick && pick.actions.includes('Add to shopping list') && pick.actions.some(a=>/^Remove/i.test(a)),
+       pick && pick.actions.includes('Add to list') && pick.actions.some(a=>/^Remove/i.test(a)),
        JSON.stringify(pick));
     /* SUPERSEDED by v1.85: this used to write the ingredients straight to the list. They now go through
        the review sheet first, where each one can be turned off — some of a recipe is usually already in
