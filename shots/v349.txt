@@ -1,0 +1,3 @@
+FAIL …and every area is short (under 1,700px; all the sections open were about 4,500px)  → {"page":905,"bars":1714,"heads":1117,"tiles":1180,"sheets":1532}
+1 FAILED of 16
+exit 1
