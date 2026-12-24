@@ -73,7 +73,9 @@ const seed = `(() => {
     await tap('#lbSheet [data-predit="r1"]', 500);
     const b1 = await box(); if(out) await page.screenshot({ path:shot('edit') });
     ok('Edit opens no other screen', await has('#lbSheet.editing') && !(await has('#paSheet')) && (await page.locator('.sheet').count())===1, '');
-    ok('…the photo, the back button and the bottom bar stay exactly where they were', JSON.stringify([b0.hero,b0.back,b0.foot])===JSON.stringify([b1.hero,b1.back,b1.foot]) && Math.abs(b0.tabs[1]-b1.tabs[1])<=12, JSON.stringify([b0,b1]));
+    /* SUPERSEDED by v3.71: the meal, course and servings have a row of their own above the three boxes, which Edit takes away, so the
+       boxes move up by that row (about 50 px). Still protected: everything else stays put, and the boxes never move down. */
+    ok('…the photo, the back button and the bottom bar stay exactly where they were', JSON.stringify([b0.hero,b0.back,b0.foot])===JSON.stringify([b1.hero,b1.back,b1.foot]) && b1.tabs[1]<=b0.tabs[1]+12 && b0.tabs[1]-b1.tabs[1]<=60, JSON.stringify([b0,b1]));
     ok('…its picture, line and Ingredients, Method and Link too', await has('.rphero img') && await text('.paabout')==='Slow and rich.' && await page.locator('.rptabs > *').count()===3 && await has('a.ppsrc'), '');
     ok('the name and each ingredient are fields holding what was shown', (await page.inputValue('#paName'))==='Beef stew' && JSON.stringify(await vals('[data-pining]'))==='["Beef chuck","Onion","Stock"]', JSON.stringify([await vals('[data-pining]'), await vals('[data-pinamt]')]));
     ok('…with their amounts', JSON.stringify(await vals('[data-pinamt]'))==='["900 g","2×","500 ml"]', JSON.stringify(await vals('[data-pinamt]')));
