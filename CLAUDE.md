@@ -60,6 +60,9 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   default: `CATMARK` for categories, `DRAWN` for items (`js/data/drawings.js`, `docs/icon-catalogue.md`); name → drawing is
   `DRAW_EXACT`, then `DRAW_HINTS`, first match wins — a hint matches anywhere in the name, so phrases that hide a short stem
   go at the START and new broad stems at the END (`v206.js`). `itemIcon()` is for display; anything stored uses `itemEmoji()`.
+- **One window at a time (v3.73):** the newest window signs `ml_dbwin` and owns the database; an older one steps aside
+  (`winCheck`). A Firestore client that has stopped is replaced (`dbRecover`): a listener or `db` kept outside `subscribe()`
+  does not survive that, so take them fresh.
 - **Every wait is visible and every wait ends:** a spinner and the step in a `role="status"` element, then the result or a
   plain message (AbortController timeouts, error codes in words). The suite for a new wait checks the busy state AND the
   failure message. On iOS a file `<input>` must be attached to the DOM.
