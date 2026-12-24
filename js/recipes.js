@@ -219,7 +219,7 @@ export function webOpen(q){ W = { q:String(q||""), scope:"web", busy:false, err:
    is the web search itself, inside the app; under the results, small logo buttons open each site's own search (OUT). A site here has its logo in VIA (js/plan.js) and its rules in SITES (api/recipe-search.js). */
 const SCOPES = [["web","Google"],["tiktok","TikTok"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["saved","Saved"]];
 const OUT = [["web","Google","https://www.google.com/","search?q="],["tiktok","TikTok","https://www.tiktok.com/","search?q="],["youtube","YouTube","https://www.youtube.com/","results?search_query="],
-  ["instagram","Instagram","https://www.instagram.com/","explore/search/keyword/?q="],["facebook","Facebook","https://www.facebook.com/","search/top/?q="]];
+  ["instagram","Instagram","https://www.instagram.com/","explore/search/keyword/?q="],["facebook","Facebook","https://www.facebook.com/","watch/search/?q="]];
 const SITE_OF = { tiktok:/(^|\.)tiktok\.com$/, youtube:/(^|\.)(youtube\.com|youtu\.be)$/, instagram:/(^|\.)instagram\.com$/, facebook:/(^|\.)(facebook\.com|fb\.watch)$/ };
 const siteKey = u => { const h = hostOf(u).toLowerCase(); return h ? Object.keys(SITE_OF).find(k=>SITE_OF[k].test(h)) || "" : ""; };
 const sameUrl = u => String(u||"").replace(/^https?:\/\/(www\.)?/i,"").replace(/[?#].*$/,"").replace(/\/+$/,"").toLowerCase();
