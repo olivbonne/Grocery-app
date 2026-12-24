@@ -276,8 +276,8 @@ Whichever it is, the key travels in a **header** — `Authorization: Bearer` for
 for Serper, `X-Subscription-Token` for Brave — never in a URL. The endpoint asks for the top 8
 results and appends "recipe" to the query.
 
-**From v3.70** the search has one row of filters (Google, TikTok, YouTube, Instagram, Facebook, Saved). The two links out, Browse
-Google and Look on TikTok, are gone, so the paragraphs below about 🌐 and 🎵 describe versions before it. A site filter sends its
+**From v3.70** the search has one row of filters (Google, TikTok, YouTube, Instagram, Facebook, Saved). Under the
+results, five small links open Google, TikTok, YouTube, Instagram and Facebook's own search, in place of the 🌐 and 🎵 below. A site filter sends its
 `scope`, adds `site:` to the words, and then checks every result's address (`SITES` in `api/recipe-search.js`), because `site:` is
 only a request. With Serper every page found is tried for a photo, and the ones that have it are shown first.
 

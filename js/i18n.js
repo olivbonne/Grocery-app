@@ -50,6 +50,10 @@ export const FR = {
   "Save to my recipes": "Enregistrer dans mes recettes",
   "{x} saved to your recipes": "{x} enregistrée dans vos recettes",
   "Library": "Bibliothèque",
+  "Browse {x}": "Parcourir {x}",
+  "Or look on the site itself": "Ou cherchez sur le site",
+  "Found one there? Tap Share, then Market List recipe, and it's read in here.": "Trouvé ? Touchez Partager, puis Market List recipe, et la recette est lue ici.",
+  "Copied “{x}” — paste it into TikTok's search": "« {x} » copié — collez-le dans la recherche TikTok",
   /* v3.70 editing on the recipe's own page */
   "A recipe needs a name.": "Une recette a besoin d’un nom.",
   "Add a step": "Ajouter une étape",

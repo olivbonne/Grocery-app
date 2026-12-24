@@ -155,10 +155,14 @@ const seed = `(() => {
     /* ── F. the ways out ──────────────────────────────────────────────── */
     if(!(await has('#webQ'))) await tap('[data-webq]', 500);
     await RF.webSearch(page, 'mushroom pie');
-    /* SUPERSEDED by v3.70 (O's ask): "instead of showing Browse Google, Look on TikTok ... a filter that shows Google first, then TikTok, YouTube, and then the rest" */
-    ok('the big buttons are gone', (await RF.webOut(page)).every(x=>x===null) && !(await has('.rwout')), '');
+    /* SUPERSEDED by v3.70 (O, on a call): two big buttons became a row of small logos, one for each site, each opening that site's own search */
+    const doors = await page.evaluate(()=>[...document.querySelectorAll('[data-webout]')].map(a=>{ const r=a.getBoundingClientRect(), i=a.querySelector('img'); return { k:a.dataset.webout, t:a.textContent.trim(), href:a.getAttribute('href'), target:a.target, rel:a.rel, logo:i ? i.naturalWidth>0 : !!a.querySelector('svg'), w:r.width, h:r.height, top:Math.round(r.top) }; }));
+    ok('under the results, Google, TikTok, YouTube, Instagram and Facebook open their own search for the words', JSON.stringify(doors.map(d=>d.href))===JSON.stringify(['https://www.google.com/search?q=','https://www.tiktok.com/search?q=','https://www.youtube.com/results?search_query=','https://www.instagram.com/explore/search/keyword/?q=','https://www.facebook.com/search/top/?q='].map(u=>u+'mushroom%20pie%20recipe')), JSON.stringify(doors.map(d=>d.href)));
+    ok('…as plain links the phone opens in the app or the browser, handing over no reference', doors.every(d=>/^https:/.test(d.href) && d.target==='_blank' && /noopener/.test(d.rel) && /noreferrer/.test(d.rel)), '');
+    ok('…small, on one line, each with its logo and name', new Set(doors.map(d=>d.top)).size===1 && doors.every(d=>d.logo && d.h>=44 && d.h<=84 && d.w>=44) && doors.map(d=>d.t).join()==='Google,TikTok,YouTube,Instagram,Facebook', JSON.stringify(doors.map(d=>[d.t,d.logo,d.w,d.h])));
+    ok('…under them, how to bring one back, and the set-up for it', /Market List recipe/.test(await page.locator('.rwout').textContent()) && await has('#webShare'), '');
     const F = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>{ const i=b.querySelector('img'), r=b.getBoundingClientRect(); return [b.textContent.trim(), i ? i.getAttribute('src').split('/').pop() : '', i ? i.complete && i.naturalWidth>0 : true, r.height>=44]; }));
-    ok('one row of filters instead: Google, TikTok, YouTube, Instagram, Facebook, Saved', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook,Saved', JSON.stringify(F));
+    ok('one row of filters: Google, TikTok, YouTube, Instagram, Facebook, Saved', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook,Saved', JSON.stringify(F));
     ok('…each site with its own logo, and big enough to tap', F.map(f=>f[1]).join()===',tiktok.svg,youtube.svg,instagram.svg,facebook.svg,' && F.every(f=>f[2] && f[3]), JSON.stringify(F));
     ok('…on one line that slides, with nothing off the side of the page', await page.evaluate(()=>{ const t=[...document.querySelectorAll('[data-webscope]')].map(b=>Math.round(b.getBoundingClientRect().top)); return new Set(t).size===1 && document.documentElement.scrollWidth<=innerWidth; }), '');
     const was = reply;
@@ -169,6 +173,8 @@ const seed = `(() => {
       if(out && k==='tiktok') await page.screenshot({ path: out.replace(/\.png$/,'')+'-tiktok.png' }); }
     ok('a filter searches that site, and its results wear that site\'s logo; Instagram and Facebook say what to do when a caption is hidden', sent.slice(-4).map(x=>x.scope).join()==='tiktok,youtube,instagram,facebook'
       && JSON.stringify(seen)===JSON.stringify(['tiktok,tiktok.svg,,','youtube,youtube.svg,,','instagram,instagram.svg,,hint','facebook,facebook.svg,,hint']), JSON.stringify(seen));
+    const onRow = await page.evaluate(()=>{ const r=document.querySelector('.prfilt.sites').getBoundingClientRect(), b=document.querySelector('[data-webscope].on').getBoundingClientRect(); return b.left>=r.left-1 && b.right<=r.right+1; });
+    ok('the filter in use stays in view on its sliding row', onRow, '');
     reply = was; await tap('[data-webscope="web"]', 600);
 
     /* ── G. Saved ─────────────────────────────────────────────────────── */

@@ -77,20 +77,49 @@ const VIDEO = { source:"web", provider:"tavily", results:[
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await RF.webSearch(page, q); };
   const RF = require('./_recipe-form.js');   // v3.68: the search screen, with one Google and one TikTok button under the results
   const copied = ()=>page.evaluate(()=>window.__copied||[]);
+  /* The handler is bound at render; neutralising href/target AFTER that leaves the handler intact
+     while stopping the suite from actually sailing off to tiktok.com. */
+  const defuse = ()=>page.evaluate(()=>[...document.querySelectorAll('#webGoogle, #webTok')]
+    .forEach(a=>{ a.removeAttribute('target'); a.setAttribute('href','#'); }));
+
   try{
-    /* SUPERSEDED by v3.70 (O's ask). This suite protected the words that Look on TikTok put on the clipboard, because TikTok's app dropped them. That
-       button is gone: TikTok is a filter that searches inside Market List. What is left to protect: a search copies nothing, opens nothing, and says nothing about pasting. */
+    /* ── A. a search link copies the dish ──────────────────────────────── */
     await mk(IDEAS);
     await search('mushroom pizza');
-    ok('the buttons that left for Google and TikTok are gone', (await RF.webOut(page)).every(x=>x===null) && await page.evaluate(()=>!document.querySelector('[data-tkq]')), '');
-    await tap('[data-webscope="tiktok"]');
-    ok('the TikTok filter searches again, inside the app', (await RF.webCards(page)).length>0 && page.context().pages().length===1, '');
-    ok('…and copies nothing', (await copied()).length===0 && !/copied/i.test(await page.evaluate(()=>document.body.textContent)), JSON.stringify(await copied()));
+    const outs = await RF.webOut(page), hasQ = { web:outs[0].tkq, tk:outs[1].tkq };
+    ok('the TikTok search link carries the words to copy', hasQ.tk==='mushroom pizza recipe', JSON.stringify(hasQ));
+    ok('…and the web link carries none, because this is TikTok\'s problem alone', !hasQ.web, JSON.stringify(hasQ));
 
-    /* a refused clipboard is no longer anything to a search */
+    await defuse();
+    await page.evaluate(()=>document.querySelector('#webTok').click());
+    await page.waitForTimeout(500);
+    let c = await copied();
+    ok('tapping 🎵 puts the dish on the clipboard', c.length===1 && c[0]==='mushroom pizza recipe', JSON.stringify(c));
+    /* Pasting a URL into a search box would be useless — it has to be the words. */
+    ok('…the words, not the link', !/https?:\/\//.test(c[0]||''), JSON.stringify(c));
+    const toast = await page.evaluate(()=>document.body.textContent);
+    ok('…and the app says so, so nobody wonders why they are pasting',
+       /copied/i.test(toast) && /paste/i.test(toast), (toast.match(/Copied[^"]{0,60}/)||[''])[0]);
+
+    /* ── B. nothing to paste on a real video ───────────────────────────── */
+    await search('goulash');
+    await defuse(); await page.evaluate(()=>{ window.__copied=[]; });
+    await page.evaluate(()=>document.querySelector('#webGoogle').click());
+    await page.waitForTimeout(500);
+    ok('Browse Google copies nothing', (await copied()).length===0, JSON.stringify(await copied()));
+
+    /* ── C. a refused clipboard must not swallow the link ──────────────── */
+    /* This is the case that matters most: a denied permission that also broke navigation would be
+       strictly worse than never having copied at all. */
     await mk(IDEAS, true);
-    await search('mushroom pizza'); await tap('[data-webscope="tiktok"]');
-    ok('a phone that refuses the clipboard searches just the same', (await RF.webCards(page)).length>0 && errors.length===0, errors.join(' | '));
+    await search('mushroom pizza');
+    const href = await page.evaluate(()=>document.querySelector('#webTok').getAttribute('href'));
+    await defuse();
+    await page.evaluate(()=>document.querySelector('#webTok').click());
+    await page.waitForTimeout(600);
+    ok('a refused clipboard is survivable — the link is still a link',
+       /^https:\/\/www\.tiktok\.com\/search\?q=/.test(href||''), JSON.stringify(href));
+    ok('…and the refusal does not take the page down with it', errors.length===0, errors.join(' | '));
 
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

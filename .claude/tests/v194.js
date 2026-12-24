@@ -198,8 +198,9 @@ const SUGGESTED = { source:"model", results:[
        a reference, a web result reads THAT page, and an idea is never given a made-up page. */
     const RF = require('./_recipe-form.js');
     await RF.webSearch(page, 'beef goulash');
-    /* SUPERSEDED by v3.70 (O's ask): the big Browse Google and Look on TikTok buttons are gone; one row of filters looks inside each site instead. */ 
-    ok('nothing under the results leaves the app', (await RF.webOut(page)).every(x=>x===null) && await page.evaluate(()=>!document.querySelector('.rwall.web a, #webBody a')), '');
+    const link = await RF.webOut(page);
+    ok('the results have a way out to the web and to TikTok', link.every(Boolean) && /^https:\/\/www\.google\.com\/search\?q=/.test(link[0].href) && /goulash/.test(link[0].href), JSON.stringify(link));
+    ok('…in a new context, and without handing it a reference back', link.every(l=>l && l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(link));
     await tap('[data-webadd="0"]'); await page.waitForTimeout(700);
     /* picked for a day, so + put it there and went back to the week */ await RF.openRecipes(page); await page.locator('#prList .rwopen', { hasText:'Beef Goulash' }).first().click(); await page.waitForTimeout(500);
     ok('a result that was added opens its own page from Link', await page.evaluate(()=>(document.querySelector('#lbSheet a.ppsrc')||{getAttribute:()=>null}).getAttribute('href'))==='https://recipes.example.com/goulash', '');

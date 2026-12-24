@@ -83,8 +83,10 @@ const NO_CAPTION = { status:502, body:{ error:'That TikTok description has no in
     /* SUPERSEDED by v3.68 (O's photo wall): the ways out are two buttons under the results, for the words searched, in place of two on every row. Still protected:
        with no key there is a way out, it goes looking for the dish and says so, and ideas are called ideas. */
     ok('ideas arrive', (await RF.webCards(page)).length===2, JSON.stringify(await RF.webCards(page)));
-    /* SUPERSEDED by v3.70 (O's ask): the big Browse Google and Look on TikTok buttons are gone; one row of filters looks inside each site instead. */ 
-    ok('…with no made-up page behind them, and each can be written out with +', (await RF.webOut(page)).every(x=>x===null) && (await RF.webCards(page)).every(c=>c.add) && await page.evaluate(()=>!document.querySelector('.rwall.web a')), '');
+    const ls = await RF.webOut(page);
+    ok('…with a web SEARCH for the dish, not an invented page', ls[0] && /^https:\/\/www\.google\.com\/search\?q=/.test(ls[0].href) && /mushroom pizza recipe/i.test(decodeURIComponent(ls[0].href)), JSON.stringify(ls[0]));
+    ok('…that says where it goes', ls[0] && /google/i.test(ls[0].txt) && ls[1] && /tiktok/i.test(ls[1].txt), JSON.stringify(ls));
+    ok('…opening it without handing the page a reference back', ls.every(l=>l && l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(ls));
     ok('…and the line above them explains why they are suggestions', /idea/i.test(await RF.webNote(page)||''), await RF.webNote(page));
 
     /* ── B. a real web result is read from ITS page ─────────────────────── */

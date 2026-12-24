@@ -177,7 +177,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('…and it steps aside once results answer, so two pickers never stack', after.saved===0 && after.res>0, JSON.stringify(after));
 
     /* ── F. icons are drawn marks, emoji stay content ──────────────────── */
-    const icons = { chrome:ways.concat(await page.evaluate(()=>[...document.querySelectorAll('.rwpin, #webBack')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })))) };   // v3.68
+    const icons = { chrome:ways.concat(await page.evaluate(()=>[...document.querySelectorAll('.rwpin, #webGoogle, #webBack')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })))) };   // v3.68
     ok('every interface control draws its icon rather than spelling it',
        icons.chrome.length>0 && icons.chrome.every(c=>c.svg===true), JSON.stringify(icons.chrome.map(c=>c.svg)));
     ok('…and none of them still carries an emoji glyph',

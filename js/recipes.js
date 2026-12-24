@@ -215,9 +215,11 @@ function planIt(kind, v){ const i = v.lastIndexOf("|"), id = v.slice(0,i), day =
 
 /* ── the web search ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 export function webOpen(q){ W = { q:String(q||""), scope:"web", busy:false, err:"", from:"", asked:"", res:null, run:0 }; page = daySheet = null; if(W.q) webSearch(); else A.render(); window.scrollTo(0,0); }
-/* v3.70 (O's ask): one row of filters, the ones that read best first; the big Browse Google and Look on TikTok buttons are gone. Google
-   is the web search itself. A site here has its logo in VIA (js/plan.js) and its rules in SITES (api/recipe-search.js). */
+/* v3.70 (O's ask): one row of filters, the ones that read best first. Google
+   is the web search itself, inside the app; under the results, small logo buttons open each site's own search (OUT). A site here has its logo in VIA (js/plan.js) and its rules in SITES (api/recipe-search.js). */
 const SCOPES = [["web","Google"],["tiktok","TikTok"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["saved","Saved"]];
+const OUT = [["web","Google","https://www.google.com/","search?q="],["tiktok","TikTok","https://www.tiktok.com/","search?q="],["youtube","YouTube","https://www.youtube.com/","results?search_query="],
+  ["instagram","Instagram","https://www.instagram.com/","explore/search/keyword/?q="],["facebook","Facebook","https://www.facebook.com/","search/top/?q="]];
 const SITE_OF = { tiktok:/(^|\.)tiktok\.com$/, youtube:/(^|\.)(youtube\.com|youtu\.be)$/, instagram:/(^|\.)instagram\.com$/, facebook:/(^|\.)(facebook\.com|fb\.watch)$/ };
 const siteKey = u => { const h = hostOf(u).toLowerCase(); return h ? Object.keys(SITE_OF).find(k=>SITE_OF[k].test(h)) || "" : ""; };
 const sameUrl = u => String(u||"").replace(/^https?:\/\/(www\.)?/i,"").replace(/[?#].*$/,"").replace(/\/+$/,"").toLowerCase();
@@ -237,7 +239,11 @@ function webHTML(){ const q = W.q.trim();
       <div class="rwall web">${W.res.map(webCard).join("")}</div>`;
   /* v3.70: a caption is often missing from what Instagram and Facebook show other apps, so say what to do when one can't be read */
   if((W.scope==="instagram" || W.scope==="facebook") && W.res && W.res.length && W.from==="web") body += `<p class="hint" style="text-align:left">${A.t("Instagram and Facebook often hide a post's caption from other apps. If it can't be read, use From a photo with a screenshot of it.")}</p>`;
-  return `<form class="rwfindrow" id="webForm" role="search"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><label class="rwq">${A.SEARCH_SVG}<input id="webQ" type="search" enterkeyhint="search" placeholder="${A.t("What do you want to cook?")}" value="${A.esc(W.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("Search the web for a recipe")}" /></label><button class="rwadd" id="webGo">${A.t("Find")}</button></form>${seg}<div id="webBody">${body}</div>`; }
+  /* ordinary links a finger follows, not fetches: the phone opens the site's app when it has it, and the browser when it doesn't */
+  const words = (W.asked || W.q.trim()), dish = words ? words+" recipe" : "";
+  const out = W.scope==="saved" ? "" : `<div class="rwout"><p class="palabel">${A.t("Or look on the site itself")}</p><div class="rwouts">${OUT.map(([k,n,home,find])=>`<a class="psoc" data-webout="${k}"${k==="web"?' id="webGoogle"':k==="tiktok"?' id="webTok"':""} href="${A.esc(dish ? home+find+encodeURIComponent(dish) : home)}" target="_blank" rel="noopener noreferrer" aria-label="${A.esc(A.tf("Browse {x}", { x:n }))}"${k==="tiktok" && dish ? ` data-tkq="${A.esc(dish)}"` : ""}>${VIA[k] ? socialIcon(k) : `<span class="psocic">${A.SEARCH_SVG}</span>`}<span>${n}</span></a>`).join("")}</div>
+      <p class="hint">${A.t("Found one there? Tap Share, then Market List recipe, and it's read in here.")} <button class="patext" id="webShare">${A.t("Set up sharing")}</button></p></div>`;
+  return `<form class="rwfindrow" id="webForm" role="search"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><label class="rwq">${A.SEARCH_SVG}<input id="webQ" type="search" enterkeyhint="search" placeholder="${A.t("What do you want to cook?")}" value="${A.esc(W.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("Search the web for a recipe")}" /></label><button class="rwadd" id="webGo">${A.t("Find")}</button></form>${seg}<div id="webBody">${body}</div>${out}`; }
 async function webSearch(){ if(!W) return; const q = W.q.trim();
   if(!q){ W.err = A.t("Type what you want to cook."); W.res = null; A.render(); return; }
   if(W.scope==="saved"){ A.render(); return; }
@@ -301,6 +307,8 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("#webBack", ()=>{ W = null; A.render(); });
   const f = $("#webForm"), wq = $("#webQ"); if(f) f.onsubmit = e=>{ e.preventDefault(); W.q = wq.value; wq.blur(); webSearch(); };
   if(wq){ wq.oninput = ()=>{ W.q = wq.value; }; if(!W.q && !W.asked && document.activeElement!==wq) wq.focus(); }
+  on("#webShare", ()=>{ A.shareInOpen = true; A.render(); });
+  { const row = $(".prfilt.sites"), b = row && row.querySelector(".on"); if(b) row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth)/2); }   // the filter in use stays in view on the sliding row
   all("[data-webscope]", b=>{ if(W.scope===b.dataset.webscope) return; W.scope = b.dataset.webscope; W.run++; W.busy = false; W.err = ""; W.res = null; if(W.q.trim()) webSearch(); else A.render(); });
   /* v3.63: a recipe with a link but no picture (v3.68: or only the small one) gets one in the background */
   if(A.planView==="recipes") setTimeout(()=>planPicBackfill(), 0); }

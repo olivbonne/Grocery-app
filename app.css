@@ -2639,6 +2639,11 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .prfilt .psocic { width:24px; height:24px; margin:0 6px 0 -4px; border-radius:7px; flex:none; }
 .prfilt .psocic img { width:15px; height:15px; }
 .prfilt.sites button { display:inline-flex; align-items:center; flex:none; min-height:44px; }
+.rwout { margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--line); }
+.rwouts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.rwouts .psocic svg { width:20px; height:20px; color:#222; }
+.rwout .hint { margin:4px 2px 0; font-size:12.5px; line-height:1.45; text-align:left; }
+.rwout .patext { display:inline; padding:0; font-size:inherit; text-decoration:underline; }
 .rwnone .hint { text-align:left; }
 /* a recipe's page fills the screen; Save and Plan on a day stay at its foot */
 .rpage { height:100dvh; max-height:100dvh; padding:0; border-radius:0; border:none; background:var(--paper); display:flex; flex-direction:column; }
