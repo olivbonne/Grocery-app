@@ -1,0 +1,6 @@
+FAIL  a new phone opens Settings with Look open and the six others folded   [{"name":"Look","open":false},{"name":"Shopping","open":false},{"name":"Adding & planning","open":false},{"name":"Prices & cards","open":false},{"name":"Lists & people","open":false},{"name":"Your data","open":false},{"name":"Help","open":false}]
+FAIL  one tap on Shopping opens it   [{"name":"Look","open":false},{"name":"Shopping","open":false},{"name":"Adding & planning","open":false},{"name":"Prices & cards","open":false},{"name":"Lists & people","open":false},{"name":"Your data","open":false},{"name":"Help","open":false}]
+FAIL  …and the choice is written down, so the default never applies again   null
+FAIL  the four sit together in one block at the end of Your data   {"sect":"Your data","last":false,"ids":["optLeave","optEmpty","optForget","acctDel"],"pairs":"optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint","border":"solid 1px","priceIn":"Prices & cards"}
+12/16 passed
+exit 1

@@ -1,0 +1,3 @@
+FAIL "Manage styles" opens the Styles page: titled so, ‹ back, only the Styles section, no search box  → {"t":"Styles","b":true,"n":["Look","Styles","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"],"s":false}
+1 FAILED of 22
+exit 1
