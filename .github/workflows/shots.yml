@@ -1,0 +1,33 @@
+name: shots
+on: { push: { branches: [settings-cards-shots] } }
+permissions: { contents: write }
+concurrency: { group: shots, cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { shard: [0,1,2,3,4,5,6,7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 espree@11.2.0
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - run: |
+          python3 -m http.server 8971 >/dev/null 2>&1 &
+          sleep 2; mkdir -p shots
+          run(){ v=$(basename $1 .js); png=""; [ $v = v372 ] && png=shots/v372.png; timeout 280 node $1 8971 $png > /tmp/$v.txt 2>&1; c=$?
+            { grep -v '^PASS' /tmp/$v.txt | grep -v '^$' ; echo "exit $c"; } > shots/$v.txt; if [ $c = 0 ] && ! grep -q '^FAIL' /tmp/$v.txt; then rm shots/$v.txt; fi; }
+          export -f run
+          L=.claude/tests/shots.list; if [ -s $L ]; then F=$(sed 's#^#.claude/tests/#;s#$#.js#' $L); else F=$(ls .claude/tests/v*.js); fi
+          i=0; M=""; for f in $F; do [ $((i % 8)) = ${{ matrix.shard }} ] && M="$M $f"; i=$((i+1)); done
+          [ -n "$M" ] && printf '%s\n' $M | xargs -P2 -I{} bash -c 'run {}' || true
+          echo done > shots/shard${{ matrix.shard }}.txt
+          [ ${{ matrix.shard }} = 0 ] && timeout 250 node .claude/tests/perf.js 8971 > shots/perf.txt 2>&1 || true
+      - run: |
+          git config user.name shots; git config user.email shots@users.noreply.github.com
+          git add -f shots; git commit -q -m "shots ${{ matrix.shard }} [skip ci]"
+          for n in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase origin settings-cards-shots && git push -q && break; sleep $((RANDOM % 6 + 1)); done
