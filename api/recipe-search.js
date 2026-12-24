@@ -3,7 +3,7 @@
 // Finds candidate recipes for a dish typed in the app, so a recipe can be started
 // without leaving to a browser, copying a link and coming back.
 //
-// Contract:  POST /api/recipe-search  { q, scope?: "web" | "tiktok", pics?: true }
+// Contract:  POST /api/recipe-search  { q, scope?: "web" | "tiktok" | "youtube" | "instagram" | "facebook", pics?: true }
 //            ->  { source: "web" | "model", provider, results: [ { title, url, site, note, pic? } ] }
 //            pics (v3.68): with Serper, each result also carries its photo as a small data: URL, because
 //            the app's own page may not load pictures from other sites.
@@ -203,57 +203,104 @@ const SERPER_URL = 'https://google.serper.dev/search';
    call (one credit) gives both. Pages that only keep pictures (stock photos, Pinterest) are left out: there is no recipe there
    to read. The photo is Google's own small copy, fetched here and sent as a data: URL. */
 const SERPER_IMAGES_URL = 'https://google.serper.dev/images';
-const NO_RECIPE_HOST = /(^|\.)(pinterest|shutterstock|istockphoto|alamy|dreamstime|gettyimages|depositphotos|123rf|freepik|adobe|vecteezy|unsplash|pexels|stocksy|wikipedia|wikimedia|facebook|instagram|threads|reddit|x|twitter|ebay|etsy|amazon)\.[a-z.]+$/i;
-const PIC_HOST = /^encrypted-tbn\d\.gstatic\.com$/;
-const PIC_MAX_BYTES = 40000, PIC_TIMEOUT_MS = 3500, MIN_WITH_PICS = 4;
+const NO_RECIPE_HOST = /(^|\.)(pinterest|shutterstock|istockphoto|alamy|dreamstime|gettyimages|depositphotos|123rf|freepik|adobe|vecteezy|unsplash|pexels|stocksy|wikipedia|wikimedia|google|facebook|instagram|threads|reddit|x|twitter|ebay|etsy|amazon)\.[a-z.]+$/i;
+const PIC_HOST = /^(encrypted-tbn\d\.gstatic\.com|i\.ytimg\.com)$/;
+/* v3.70 (O, on a call: with TikTok picked, "the first three results TikTok, the rest is google.com"). A filter shows that site and
+   nothing else: `host` is checked on every result, whichever search gave it, because site: in the words is only a request. `post`
+   keeps the pages that can hold a recipe (a video or a post) and drops a site's own search, tag and profile pages. */
+const SITES = {
+  tiktok: { site: 'tiktok.com', host: /(^|\.)tiktok\.com$/i, post: /\/(video|photo)\/\d|^\/t\/|^\/[A-Za-z0-9]{6,}\/?$/ },
+  youtube: { site: 'youtube.com', host: /(^|\.)(youtube\.com|youtu\.be)$/i, post: /^\/(watch|shorts\/|live\/)|^\/[\w-]{11}$/ },
+  instagram: { site: 'instagram.com', host: /(^|\.)instagram\.com$/i, post: /\/(p|reel|reels|tv)\/[\w-]+/ },
+  facebook: { site: 'facebook.com', host: /(^|\.)(facebook\.com|fb\.watch)$/i, post: /\/(posts|videos|reel|share|photos?|permalink|groups|watch)\b|story\.php|photo\.php/ },
+};
+const OWN = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+function fits(raw, scope) {
+  let u;
+  try { u = new URL(String(raw || '')); } catch (e) { return false; }
+  const h = u.hostname.replace(/^www\./, '');
+  if (OWN(SITES, scope)) return SITES[scope].host.test(h) && SITES[scope].post.test(u.pathname);
+  return !NO_RECIPE_HOST.test(h);
+}
+/* a YouTube video's own picture, for one the search gave none for */
+function ytThumb(raw) {
+  try { const u = new URL(raw); if (!SITES.youtube.host.test(u.hostname)) return ''; const m = /^\/(?:shorts\/|live\/)?([\w-]{11})$/.exec(u.pathname), id = u.searchParams.get('v') || (m && m[1]) || '';
+    return /^[\w-]{11}$/.test(id) ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ''; } catch (e) { return ''; }
+}
+const PIC_MAX_BYTES = 120000, PIC_TIMEOUT_MS = 3500, MIN_WITH_PICS = 4, PIC_TRY = 20;
 
+/* one photo: { pic } or { why } it could not be had. v3.70: tried twice when the network was the reason. */
 async function smallPic(raw) {
   let u;
-  try { u = new URL(String(raw || '')); } catch (e) { return ''; }
-  if (u.protocol !== 'https:' || !PIC_HOST.test(u.hostname)) return '';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
-  try {
-    const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'error' });
-    const type = String((r.headers && r.headers.get('content-type')) || '').split(';')[0].trim().toLowerCase();
-    if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return '';
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (!buf.length || buf.length > PIC_MAX_BYTES) return '';
-    return 'data:' + type + ';base64,' + buf.toString('base64');
-  } catch (e) { return ''; } finally { clearTimeout(timer); }
+  try { u = new URL(String(raw || '')); } catch (e) { return { why: 'none' }; }
+  if (u.protocol !== 'https:' || !PIC_HOST.test(u.hostname)) return { why: 'host' };
+  let why = 'net';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), PIC_TIMEOUT_MS);
+    try {
+      const r = await fetch(u.toString(), { signal: ctl.signal, redirect: 'error' });
+      if (!r.ok) { why = 'status'; if (r.status >= 500 || r.status === 429) continue; return { why }; }
+      const type = String((r.headers && r.headers.get('content-type')) || '').split(';')[0].trim().toLowerCase();
+      if (!/^image\/(jpeg|png|webp)$/.test(type)) return { why: 'type' };
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length || buf.length > PIC_MAX_BYTES) return { why: 'size' };
+      return { pic: 'data:' + type + ';base64,' + buf.toString('base64') };
+    } catch (e) { why = 'net'; if (e && e.name === 'AbortError') return { why: 'slow' }; } finally { clearTimeout(timer); }
+  }
+  return { why };
 }
 
-async function serperPics(query, key, scope) {
+async function withThumb(thumb, url) {
+  const got = await smallPic(thumb), yt = got.pic ? '' : ytThumb(url);
+  if (!yt) return got;
+  const own = await smallPic(yt);
+  return own.pic ? own : got;
+}
+
+async function serperImages(query, key, pageNo) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
-  let raw = [];
   try {
     const r = await fetch(SERPER_IMAGES_URL, {
       method: 'POST',
       signal: ctl.signal,
       headers: { 'x-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({ q: query, num: 20 }),
+      body: JSON.stringify(Object.assign({ q: query, num: PIC_TRY }, pageNo > 1 ? { page: pageNo } : {})),
     });
     if (!r.ok) return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed' };
     const data = await r.json();
-    raw = (data && Array.isArray(data.images)) ? data.images : [];
+    return { raw: (data && Array.isArray(data.images)) ? data.images : [] };
   } catch (e) { return { code: 'search_failed' }; } finally { clearTimeout(timer); }
-  const seen = new Set(), keep = [];
-  for (const x of raw) {
-    let h = '';
-    try { const u = new URL(String((x && x.link) || '')); h = u.hostname.replace(/^www\./, ''); if (seen.has(u.origin + u.pathname)) continue; seen.add(u.origin + u.pathname); } catch (e) { continue; }
-    if (scope === 'tiktok' ? !/(^|\.)tiktok\.com$/i.test(h) : NO_RECIPE_HOST.test(h)) continue;
-    keep.push(x);
+}
+
+/* v3.70 (O: "some photos, some is no photos, so it doesn't look that great"). Eight results used to be chosen BEFORE their photos were
+   fetched, so each photo that failed left a card without one. Now every page the search found is tried, and the eight shown are the
+   first eight that have their photo. Too few, and a second page of the photo search is asked for (one more credit). `rest` holds the
+   pages without a photo, used only when there is too little else. How many photos came, and why the others didn't, is logged: counts
+   only, never the search. */
+async function serperPics(query, key, scope) {
+  const seen = new Set(), withPic = [], rest = [], why = {};
+  for (let pageNo = 1; pageNo <= 2 && withPic.length < MIN_WITH_PICS; pageNo++) {
+    const got = await serperImages(query, key, pageNo);
+    if (got.code) { if (pageNo === 1) return got; break; }
+    const keep = [];
+    for (const x of got.raw) {
+      try { const u = new URL(String((x && x.link) || '')), k = u.origin + u.pathname + (u.searchParams.get('v') || ''); if (seen.has(k)) continue; seen.add(k); } catch (e) { continue; }
+      if (!fits(x.link, scope)) continue;
+      keep.push(x);
+    }
+    const list = shapeResults(keep, (x) => ({ title: x.title, url: x.link, note: '', thumb: x.thumbnailUrl }), PIC_TRY).results;
+    const pics = await Promise.all(list.map((x) => withThumb(x.thumb, x.url)));
+    list.forEach((x, i) => { delete x.thumb; if (pics[i].pic) { x.pic = pics[i].pic; withPic.push(x); } else { why[pics[i].why] = (why[pics[i].why] || 0) + 1; rest.push(x); } });
   }
-  const got = shapeResults(keep, (x) => ({ title: x.title, url: x.link, note: '', thumb: x.thumbnailUrl }));
-  const pics = await Promise.all(got.results.map((x) => smallPic(x.thumb)));
-  got.results.forEach((x, i) => { delete x.thumb; if (pics[i]) x.pic = pics[i]; });
-  return got;
+  console.log('[recipe-search] photos: ' + withPic.length + ' with, ' + rest.length + ' without ' + JSON.stringify(why));
+  return { results: withPic.slice(0, MAX_RESULTS), rest };
 }
 
 /* Every URL a backend hands back is fetched later by /api/recipe, so each mapping path goes through
    publicUrl() — not just Brave's. One shaper, so that guard cannot be forgotten in a new backend. */
-function shapeResults(raw, pick) {
+function shapeResults(raw, pick, max) {
   const results = [];
   for (const x of raw) {
     const got = pick(x || {});
@@ -267,7 +314,7 @@ function shapeResults(raw, pick) {
       site: site.slice(0, 40),
       note: String(got.note || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120),
     }));
-    if (results.length >= MAX_RESULTS) break;
+    if (results.length >= (max || MAX_RESULTS)) break;
   }
   return { results };
 }
@@ -277,7 +324,7 @@ function shapeResults(raw, pick) {
    the same intent live here, in one place, so a new scope is one edit rather than three. */
 function scopedQuery(q, scope, provider) {
   const base = q + ' recipe';
-  if (scope === 'tiktok' && provider !== 'tavily') return base + ' site:tiktok.com';
+  if (OWN(SITES, scope) && provider !== 'tavily') return base + ' site:' + SITES[scope].site;
   return base;
 }
 
@@ -295,7 +342,7 @@ async function webSearch(q, scope, provider) {
         body: JSON.stringify({
           query: query,
           max_results: MAX_RESULTS,
-          include_domains: scope === 'tiktok' ? ['tiktok.com'] : undefined,
+          include_domains: OWN(SITES, scope) ? [SITES[scope].site] : undefined,
         }),
       });
     } else if (provider.name === 'serper') {
@@ -316,14 +363,14 @@ async function webSearch(q, scope, provider) {
     if (!r.ok) return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed' };
     const data = await r.json();
     if (provider.name === 'tavily') {
-      const raw = (data && Array.isArray(data.results)) ? data.results : [];
+      const raw = ((data && Array.isArray(data.results)) ? data.results : []).filter((x) => !OWN(SITES, scope) || fits(x && x.url, scope));
       return shapeResults(raw, (x) => ({ title: x.title, url: x.url, note: x.content }));
     }
     if (provider.name === 'serper') {
-      const raw = (data && Array.isArray(data.organic)) ? data.organic : [];
+      const raw = ((data && Array.isArray(data.organic)) ? data.organic : []).filter((x) => fits(x && x.link, scope));
       return shapeResults(raw, (x) => ({ title: x.title, url: x.link, note: x.snippet }));
     }
-    const raw = (data && data.web && Array.isArray(data.web.results)) ? data.web.results : [];
+    const raw = ((data && data.web && Array.isArray(data.web.results)) ? data.web.results : []).filter((x) => !OWN(SITES, scope) || fits(x && x.url, scope));
     return shapeResults(raw, (x) => ({ title: x.title, url: x.url, note: x.description }));
   } catch (e) {
     return { code: 'search_failed' };
@@ -415,16 +462,22 @@ module.exports = async (req, res) => {
     if (q.length > MAX_Q) return fail(res, 400, 'too_long', 'That is a very long search');
 
     /* v1.96: an optional scope, validated to a known one — anything else is a plain web search. */
-    const scope = (body && body.scope === 'tiktok') ? 'tiktok' : 'web';
+    const scope = (body && OWN(SITES, body.scope)) ? body.scope : 'web';
 
     const sp = searchProvider();
     if (sp) {
       let got = null;
       if (sp.name === 'serper' && body && body.pics === true) {
         got = await serperPics(scopedQuery(q, scope, sp.name), sp.key, scope);
-        if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: add the plain results after them
+        if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: the others follow them, then the plain results
+          got.results = got.results.concat(got.rest);
           const more = await webSearch(q, scope, sp), have = new Set(got.results.map((x) => x.url));
-          if (!more.code) got.results = got.results.concat(more.results.filter((x) => !have.has(x.url))).slice(0, MAX_RESULTS);
+          if (!more.code) {
+            const add = more.results.filter((x) => !have.has(x.url));
+            if (scope === 'youtube') await Promise.all(add.map(async (x) => { const p = await smallPic(ytThumb(x.url)); if (p.pic) x.pic = p.pic; }));
+            got.results = got.results.concat(add);
+          }
+          got.results = got.results.filter((x) => x.pic).concat(got.results.filter((x) => !x.pic)).slice(0, MAX_RESULTS);
         } else if (got.code === 'search_failed') got = null;
       }
       if (!got) got = await webSearch(q, scope, sp);
@@ -440,6 +493,7 @@ module.exports = async (req, res) => {
         console.error(sp.name + ' rejected its key');
         return fail(res, 502, 'search_key', 'Web search rejected its key');
       }
+      if (OWN(SITES, scope)) return fail(res, 502, 'upstream', 'Search failed');   // v3.70: made-up dish ideas are not that site's posts
     }
 
     /* v1.98: v1.96 refused the TikTok scope here rather than offer model ideas, because an invented
@@ -449,7 +503,7 @@ module.exports = async (req, res) => {
        uses, and keep no_video_search only for when there is no model either — nothing to show at all. */
     const ai = aiProvider();
     if (!ai) {
-      if (scope === 'tiktok') return fail(res, 404, 'no_video_search', 'Nothing is set up to search with');
+      if (OWN(SITES, scope)) return fail(res, 404, 'no_video_search', 'Nothing is set up to search with');
       return fail(res, 500, 'not_configured', 'Server not configured');
     }
 

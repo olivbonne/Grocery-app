@@ -103,8 +103,8 @@ const SEED = (extra)=>`(() => {
   const dayChips = (i)=>page.evaluate(n=>[...document.querySelectorAll('.planday')][n]
     ? [...[...document.querySelectorAll('.planday')][n].querySelectorAll('.pchip')].map(c=>c.textContent.trim()) : null, i);
   const addSheet = ()=>page.evaluate(()=>{
-    const s=document.querySelector('#paSheet'); if(!s) return { open:false };
-    return { open:true, head:(s.querySelector('.disp')||{}).textContent,
+    const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return { open:false };   // v3.70: a recipe is edited on its own page
+    return { open:true, head:s.id==='lbSheet' ? s.getAttribute('aria-label') : (s.querySelector('.disp')||{}).textContent,
              name:(document.querySelector('#paName')||{}).value,
              hasIng:!!document.querySelector('#paIngIn'),
              go:(document.querySelector('#paGo')||{}).textContent,
@@ -264,8 +264,7 @@ const SEED = (extra)=>`(() => {
     await openEditor('Old stew');
     s = await addSheet();
     ok('…and still edits', /Edit recipe/.test(s.head||'') && s.ing.length===2, JSON.stringify({h:s.head,i:s.ing}));
-    await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); });
-    await page.waitForTimeout(500);
+    await RF.closeSheets(page);
 
     /* ── 11. the page itself is unchanged ───────────────────────────────── */
     await RF.toWeek(page); await tap('#pvWeek');

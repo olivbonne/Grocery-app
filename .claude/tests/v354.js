@@ -199,7 +199,7 @@ const seed = `(() => {
     ok('…the Recipes view listing both', rs.view && !rs.sheet && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]', JSON.stringify(rs));
     ok('…and nothing for adding to a day until the calendar button is tapped', (await page.locator('[data-prplan]').count())===0, '');
     await RF.editRecipe(page, 'Pasta bake');   // v3.68: a tap opens the recipe's page, whose Edit opens the editor
-    const ed = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), name:(document.querySelector('#paName')||{}).value }));
+    const ed = await page.evaluate(()=>({ head:(document.querySelector('#lbSheet.editing')||{getAttribute:()=>''}).getAttribute('aria-label'), name:(document.querySelector('#paName')||{}).value }));
     ok('Edit on the recipe\'s page opens its editor', /^Edit recipe/.test(ed.head) && ed.name==='Pasta bake', JSON.stringify(ed));
     if(out) await page.screenshot({ path: out });
     await dismiss();

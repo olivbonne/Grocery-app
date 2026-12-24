@@ -97,7 +97,8 @@ const SUGGESTED = { source:"model", provider:"", results:[
     await openSearch();
     /* SUPERSEDED by v3.68 (O's photo wall): the approved design has All sites | TikTok | Saved. Still protected: it starts on the whole web, and the box asks what to cook. */
     const toggle = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>b.dataset.webscope+(b.classList.contains('on')?'*':'')));
-    ok('the search has All sites, TikTok and Saved, starting on All sites', toggle.join()==='web*,tiktok,saved', JSON.stringify(toggle));
+    /* SUPERSEDED by v3.70 (O's ask): Google, TikTok, YouTube, Instagram, Facebook, Saved, in that order */
+    ok('the search has Google, the four sites and Saved, in that order, starting on Google', toggle.join()==='web*,tiktok,youtube,instagram,facebook,saved', JSON.stringify(toggle));
     ok('…and the box asks what to cook, not where to look',
        /what do you want to cook/i.test(await page.getAttribute('#webQ','placeholder')||''), String(await page.getAttribute('#webQ','placeholder')));
 

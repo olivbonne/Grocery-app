@@ -83,10 +83,11 @@ const seed = `(() => {
     ok('a time with a fraction is one timer, of the right length', JSON.stringify(T)===JSON.stringify(['6300 1 3/4 hours|1800 30 to 45 minutes','5400 1½ hours','2700 ¾ hour','5400 1 1/2 to 2 hours','300 5 minutes']), JSON.stringify(T));
     /* ── B. the wall ──────────────────────────────────────────────────── */
     await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await tap('[data-prsrc="library"]', 900);
-    const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=c.slice(0,8).map(x=>x.getBoundingClientRect());
-      return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, tall:b.every(r=>r.height>r.width) }; });
+    const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=[...document.querySelectorAll('#libList .rwc')].slice(0,8).map(x=>x.getBoundingClientRect());
+      return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, size:b[0].width, square:b.every(r=>Math.abs(r.height-r.width)<1 && Math.abs(r.width-b[0].width)<1), rows:b.every((r,i)=>Math.abs(r.top-b[i-i%2].top)<1) }; });
     ok('Library is a wall of sixty cards, two across, each a photo or a drawing', wall.n===60 && wall.cols===2 && wall.photo===E.length && wall.photo+wall.draw===60, JSON.stringify(wall));
-    ok('…taller than wide, and nothing runs off the side of the phone', wall.tall && wall.wide<=390, JSON.stringify(wall));
+    /* SUPERSEDED by v3.70 (O's ask): the cards were tall and stepped */
+    ok('…every tile the same square, Find one on the web too, in even rows, and nothing off the side of the phone', wall.square && wall.rows && wall.wide<=390, JSON.stringify(wall));
     await page.evaluate(async()=>{ for(let y=0; y<document.body.scrollHeight; y+=600){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } window.scrollTo(0,0); });
     await page.waitForTimeout(700);
     const loaded = await page.evaluate(()=>[...document.querySelectorAll('#libList img')].filter(i=>i.complete && i.naturalWidth>100).length);
@@ -126,6 +127,8 @@ const seed = `(() => {
     let cards = await RF.webCards(page);
     ok('the results are photo cards with the site each is on', cards.length===3 && cards[0].pic===JPG && cards[0].s==='recipes.example.com' && cards.every(c=>c.add), JSON.stringify(cards.map(c=>[c.t,c.s,c.add])));
     ok('…and a "picture" that is not one is never drawn', !cards[2].pic && !(await has('img[src^="javascript"]')), JSON.stringify(cards[2]));
+    const sq = await page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(x=>{ const r=x.getBoundingClientRect(); return [r.width,r.height,r.top]; }));
+    ok('…each the same square as a card in Library, in even rows (v3.70)', sq.length===3 && sq.every((r,i)=>Math.abs(r[0]-r[1])<1 && Math.abs(r[0]-wall.size)<1 && Math.abs(r[2]-sq[i-i%2][2])<1), JSON.stringify([sq, wall.size]));
     if(out) await page.screenshot({ path: out });
     const before = (await plan()).recipes.length; await tap('[data-webadd="0"]', 900);
     P = await plan(); const g = P.recipes.find(r=>r.src==='https://recipes.example.com/goulash');
@@ -139,16 +142,40 @@ const seed = `(() => {
     await tap('[data-webadd="1"]', 800); cards = await RF.webCards(page);
     ok('a page that can\'t be read says so on its card, and can be tried again', /Couldn't read/.test(cards[1].msg) && cards[1].add && (await plan()).recipes.length===before+1, JSON.stringify(cards[1]));
     await tap('[data-webin="2"]', 900);
+    const pgR = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return { page:s.classList.contains('rpage'), hero:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), tabs:[...s.querySelectorAll('.rptabs > *')].map(x=>x.querySelector('span').textContent), link:(s.querySelector('.rptabs a.ppsrc')||{getAttribute:()=>''}).getAttribute('href'),
+      foot:[...s.querySelectorAll('.rpfoot button')].map(b=>b.textContent), under:[!!s.querySelector('[data-paslot]'), !!s.querySelector('[data-pacourse]'), !!s.querySelector('[data-paserv]')], wide:s.scrollWidth<=s.clientWidth }; });
+    ok('…and it is laid out like a recipe\'s own page: photo, Ingredients | Method | Link, Save and Add at the foot (v3.70)', pgR.page && /^data:image/.test(pgR.hero) && pgR.tabs.join()==='Ingredients,Method,Link' && pgR.link==='https://c.example.com/3' && JSON.stringify(pgR.foot)==='["Save","Add to Thursday"]' && pgR.wide, JSON.stringify(pgR));
+    ok('…with the meal, course and servings still there, under the list', pgR.under.every(Boolean), JSON.stringify(pgR.under));
+    if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-read.png' });
     ok('the photo opens the same check-and-add sheet instead', (await has('#paSheet')) && imports[imports.length-1].url==='https://c.example.com/3' && (await plan()).recipes.length===before+1, JSON.stringify(imports.map(x=>x.url)));
+    await tap('#paBack', 400);
+    ok('…and Back returns to the results', !(await has('#paSheet')) && (await RF.webCards(page)).length===3, '');
     await RF.closeSheets(page);
 
     /* ── F. the ways out ──────────────────────────────────────────────── */
     if(!(await has('#webQ'))) await tap('[data-webq]', 500);
     await RF.webSearch(page, 'mushroom pie');
-    const doors = await RF.webOut(page);
-    ok('Browse Google and Look on TikTok are links for the words searched', doors[0].href==='https://www.google.com/search?q=mushroom%20pie%20recipe' && doors[1].href==='https://www.tiktok.com/search?q=mushroom%20pie%20recipe'
-       && doors.every(d=>d.target==='_blank' && /noopener/.test(d.rel) && /noreferrer/.test(d.rel)), JSON.stringify(doors));
+    /* SUPERSEDED by v3.70 (O, on a call): two big buttons became a row of small logos, one for each site, each opening that site's own search */
+    const doors = await page.evaluate(()=>[...document.querySelectorAll('[data-webout]')].map(a=>{ const r=a.getBoundingClientRect(), i=a.querySelector('img'); return { k:a.dataset.webout, t:a.textContent.trim(), href:a.getAttribute('href'), target:a.target, rel:a.rel, logo:i ? i.naturalWidth>0 : !!a.querySelector('svg'), w:r.width, h:r.height, top:Math.round(r.top) }; }));
+    ok('under the results, Google, TikTok, YouTube, Instagram and Facebook open their own search for the words', JSON.stringify(doors.map(d=>d.href))===JSON.stringify(['https://www.google.com/search?q=','https://www.tiktok.com/search?q=','https://www.youtube.com/results?search_query=','https://www.instagram.com/explore/search/keyword/?q=','https://www.facebook.com/watch/search/?q='].map(u=>u+'mushroom%20pie%20recipe')), JSON.stringify(doors.map(d=>d.href)));
+    ok('…as plain links the phone opens in the app or the browser, handing over no reference', doors.every(d=>/^https:/.test(d.href) && d.target==='_blank' && /noopener/.test(d.rel) && /noreferrer/.test(d.rel)), '');
+    ok('…small, on one line, each with its logo and name', new Set(doors.map(d=>d.top)).size===1 && doors.every(d=>d.logo && d.h>=44 && d.h<=84 && d.w>=44) && doors.map(d=>d.t).join()==='Google,TikTok,YouTube,Instagram,Facebook', JSON.stringify(doors.map(d=>[d.t,d.logo,d.w,d.h])));
     ok('…under them, how to bring one back, and the set-up for it', /Market List recipe/.test(await page.locator('.rwout').textContent()) && await has('#webShare'), '');
+    const F = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>{ const i=b.querySelector('img'), r=b.getBoundingClientRect(); return [b.textContent.trim(), i ? i.getAttribute('src').split('/').pop() : '', i ? i.complete && i.naturalWidth>0 : true, r.height>=44]; }));
+    ok('one row of filters: Google, TikTok, YouTube, Instagram, Facebook, Saved', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook,Saved', JSON.stringify(F));
+    ok('…each site with its own logo, and big enough to tap', F.map(f=>f[1]).join()===',tiktok.svg,youtube.svg,instagram.svg,facebook.svg,' && F.every(f=>f[2] && f[3]), JSON.stringify(F));
+    ok('…on one line that slides, with nothing off the side of the page', await page.evaluate(()=>{ const t=[...document.querySelectorAll('[data-webscope]')].map(b=>Math.round(b.getBoundingClientRect().top)); return new Set(t).size===1 && document.documentElement.scrollWidth<=innerWidth; }), '');
+    const was = reply;
+    reply = b => ({ status:200, body:{ source:'web', provider:'serper', results:[ { title:'On '+b.scope, url:{ tiktok:'https://www.tiktok.com/@c/video/1', youtube:'https://www.youtube.com/watch?v=abcdefghijk', instagram:'https://www.instagram.com/reel/A1/', facebook:'https://www.facebook.com/c/videos/1' }[b.scope]||'https://recipes.example.com/x', site:'', note:'', pic:JPG }, { title:'Elsewhere', url:'https://recipes.example.com/y', site:'', note:'', pic:JPG } ] } });
+    const seen = [];
+    for(const k of ['tiktok','youtube','instagram','facebook']){ await tap(`[data-webscope="${k}"]`, 600);
+      seen.push(await page.evaluate(()=>[document.querySelector('[data-webscope].on').dataset.webscope, ...[...document.querySelectorAll('.rwall.web .rwc')].map(c=>((c.querySelector('.rwlogo img')||{getAttribute:()=>''}).getAttribute('src')||'').split('/').pop()), /screenshot/.test(document.querySelector('#webBody').textContent) ? 'hint' : ''].join())); 
+      if(out && k==='tiktok') await page.screenshot({ path: out.replace(/\.png$/,'')+'-tiktok.png' }); }
+    ok('a filter searches that site, and its results wear that site\'s logo; Instagram and Facebook say what to do when a caption is hidden', sent.slice(-4).map(x=>x.scope).join()==='tiktok,youtube,instagram,facebook'
+      && JSON.stringify(seen)===JSON.stringify(['tiktok,tiktok.svg,,','youtube,youtube.svg,,','instagram,instagram.svg,,hint','facebook,facebook.svg,,hint']), JSON.stringify(seen));
+    const onRow = await page.evaluate(()=>{ const r=document.querySelector('.prfilt.sites').getBoundingClientRect(), b=document.querySelector('[data-webscope].on').getBoundingClientRect(); return b.left>=r.left-1 && b.right<=r.right+1; });
+    ok('the filter in use stays in view on its sliding row', onRow, '');
+    reply = was; await tap('[data-webscope="web"]', 600);
 
     /* ── G. Saved ─────────────────────────────────────────────────────── */
     await page.fill('#webQ', 'cheese'); const n0 = sent.length; await tap('[data-webscope="saved"]', 500);
@@ -169,7 +196,7 @@ const seed = `(() => {
     await RF.webSearch(page, 'quick'); if(hold) hold(); await page.waitForTimeout(500);
     ok('a newer search wins over an older one that answers late', (await RF.webCards(page)).every(c=>c.t!=='Old answer') && (await RF.webCards(page)).length===3, '');
     reply = () => ({ status:502, body:{ code:'search_key' } }); await RF.webSearch(page, 'goulash');
-    ok('a search that fails says why, and the ways out stay', !!(await RF.webNote(page)) && await has('#webGoogle') && !(await has('.rcbusy')), await RF.webNote(page));
+    ok('a search that fails says why, and the other filters stay', !!(await RF.webNote(page)) && await has('[data-webscope="tiktok"]') && !(await has('.rcbusy')), await RF.webNote(page));
 
     /* ── E. picking for a day ─────────────────────────────────────────── */
     reply = () => ({ status:200, body:{ source:'web', results:[{ title:'Friday pie', url:'https://recipes.example.com/pie', site:'recipes.example.com', pic:JPG }] } });

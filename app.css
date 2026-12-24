@@ -2605,25 +2605,24 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prfilt.rwcz { margin:0 0 6px; padding:8px; border-radius:14px; background:var(--chip); }
 .prfilt.rwcz button { background:var(--card); }
 .prfilt.rwcz button.on { background:var(--ink); color:var(--paper); }
-/* the wall: a grid whose cards span rows of 8px, tall ones more, so the two columns step like the design and the reading order stays */
-.rwall { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:8px; column-gap:9px; margin:8px 0 14px; }
-.rwc { position:relative; grid-row:span 30; margin-bottom:9px; overflow:hidden; border-radius:18px; background:var(--chip); isolation:isolate; }
-.rwc:nth-child(odd) { grid-column:1; }
-.rwc:nth-child(even) { grid-column:2; }
-.rwc:nth-child(4n+2), .rwc:nth-child(4n+3) { grid-row:span 34; }
-.rwall > .rwfind { grid-row:span 19; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px; border:1.5px dashed var(--muted2); background:transparent; color:var(--text); font-family:inherit; text-align:center; }
-.rwfind b { font-size:14.5px; font-weight:800; line-height:1.2; }
+/* the wall: v3.70 (O's ask), every tile is the same square, Find one on the web too, in even rows; they were tall and stepped */
+.rwall { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px; margin:8px 0 14px; }
+.rwc { position:relative; aspect-ratio:1; min-width:0; box-sizing:border-box; overflow:hidden; border-radius:18px; background:var(--chip); isolation:isolate; }
+.rwall > .rwfind { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px; border:1.5px dashed var(--muted2); background:transparent; color:var(--text); font-family:inherit; text-align:center; }
+.rwfind svg { width:36px; height:36px; }
+.rwfind b { font-size:15.5px; font-weight:800; line-height:1.2; }
 .rwfind span { padding:5px 14px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:13px; font-weight:800; }
 .rwopen { position:absolute; inset:0; width:100%; height:100%; padding:0; border:none; background:transparent; color:inherit; font-family:inherit; text-align:left; }
 .rwopen img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.rwt { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; gap:2px; padding:44px 12px 11px; color:#fff; background:linear-gradient(to top, rgba(12,14,10,.86), rgba(12,14,10,.62) 45%, rgba(12,14,10,0)); }
-.rwt b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.16; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.rwt { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; gap:2px; padding:34px 12px 10px; color:#fff; background:linear-gradient(to top, rgba(12,14,10,.86), rgba(12,14,10,.62) 45%, rgba(12,14,10,0)); }
+.rwt b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.16; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .rwt small { font-size:12.5px; font-weight:700; line-height:1.25; }
 .rwt .rwmsg { font-weight:800; }
-.rwart { position:absolute; inset:0 0 78px; display:flex; align-items:center; justify-content:center; color:var(--ink); --illbg:var(--card); }
-.rwart .ill { width:92px; height:92px; }
+.rwart { position:absolute; inset:0 0 58px; display:flex; align-items:center; justify-content:center; color:var(--ink); --illbg:var(--card); }
+.rwart .ill { width:76px; height:76px; }
 .rwc.none { background:color-mix(in srgb, var(--accent) 16%, var(--card)); }
 .rwc.none .rwt { color:var(--text); background:none; }
+.rwc.err .rwt b { -webkit-line-clamp:1; }
 .rwc.err { outline:2px solid var(--accent); outline-offset:-2px; }
 .rwpin { position:absolute; top:4px; right:4px; width:48px; height:48px; display:flex; align-items:center; justify-content:center; padding:0; border:none; background:transparent; color:var(--ink); z-index:1; }
 .rwpin::before { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--paper); box-shadow:0 1px 4px rgba(0,0,0,.28); z-index:-1; }
@@ -2634,11 +2633,18 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 html[data-theme="ink"] .rwpin.ok, html[data-theme="noir"] .rwpin.ok { color:var(--paper); }
 html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::before { background:var(--ink); }
 .rwtag { position:absolute; top:13px; left:11px; padding:3px 9px; border-radius:999px; background:var(--paper); color:var(--text); font-size:11.5px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,.22); pointer-events:none; }
-.rwnone .hint { text-align:left; }
-.rwout { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 0; }
-.rwout .optaction { flex:1 1 0; min-width:0; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:6px 8px; box-sizing:border-box; text-align:center; text-decoration:none; }
-.rwout .hint { flex:1 0 100%; margin:2px 2px 0; font-size:12.5px; line-height:1.45; }
+.rwlogo { position:absolute; top:10px; left:10px; pointer-events:none; }
+.rwlogo .psocic { width:32px; height:32px; border-radius:9px; box-shadow:0 1px 4px rgba(0,0,0,.28); }
+.rwlogo .psocic img { width:19px; height:19px; }
+.prfilt .psocic { width:24px; height:24px; margin:0 6px 0 -4px; border-radius:7px; flex:none; }
+.prfilt .psocic img { width:15px; height:15px; }
+.prfilt.sites button { display:inline-flex; align-items:center; flex:none; min-height:44px; }
+.rwout { margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--line); }
+.rwouts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.rwouts .psocic svg { width:20px; height:20px; color:#222; }
+.rwout .hint { margin:4px 2px 0; font-size:12.5px; line-height:1.45; text-align:left; }
 .rwout .patext { display:inline; padding:0; font-size:inherit; text-decoration:underline; }
+.rwnone .hint { text-align:left; }
 /* a recipe's page fills the screen; Save and Plan on a day stay at its foot */
 .rpage { height:100dvh; max-height:100dvh; padding:0; border-radius:0; border:none; background:var(--paper); display:flex; flex-direction:column; }
 .rphero { position:relative; flex:none; width:100%; aspect-ratio:4/3; max-height:46dvh; overflow:hidden; background:var(--chip); }
@@ -2660,6 +2666,25 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody .ppsteps { margin-top:12px; }
 .rpnote { margin:14px 0 0; font-size:12.5px; line-height:1.45; font-weight:600; color:var(--muted2); }
 .rpnote a { color:inherit; }
+/* v3.70: the same page while it is edited: fields where the words were, a thin line under each */
+.rpin { flex:1; min-width:0; width:100%; box-sizing:border-box; margin:0; padding:6px 2px; border:none; border-bottom:1.5px solid var(--line); border-radius:0; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; line-height:1.35; -webkit-appearance:none; appearance:none; }
+.rpin:focus { border-bottom-color:var(--ink); }
+.rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
+.rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
+.rpin.amt { flex:0 0 82px; width:82px; text-align:right; color:var(--muted2); font-size:16px; }
+.rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
+.ppings.rpedit .pping { padding:6px 2px; border-bottom:none; }
+.ppings.rpedit .ppingico { flex:none; width:34px; text-align:center; }
+.rpage.editing .ppingx { width:44px; height:44px; margin:0 -10px 0 -4px; }
+.rpaddrow { margin:10px 0 4px; }
+.rpstepsed li { position:relative; padding-right:36px; }
+.rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
+.rpstepsed .ppingx { position:absolute; top:3px; right:0; }
+.rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
+.rpcourse { margin-top:20px; }
+.rpwhen { margin-top:20px; }
+.rpwhen .palabel { margin:12px 0 6px; }
+.rpwhen .servrow { margin:14px 0 0; }
 .rpfoot { position:sticky; bottom:0; display:flex; gap:9px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
 .rpfoot > button { flex:1 1 0; min-width:0; min-height:50px; margin:0; font-size:15px; font-weight:800; }
 .rpfoot > .newlist { flex-grow:1.5; }
@@ -2962,7 +2987,6 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
   .pill.aeglow { box-shadow:0 0 0 3px var(--accent), 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); position:relative; z-index:2; }
 }
 /* v3.66: a recipe read in, shown as a recipe to check; the original's wording; the times in a step */
-.pahero { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; margin:0 0 12px; }
 .paabout { margin:8px 2px 4px; font-size:14px; line-height:1.45; color:var(--muted); }
 .ppsaid { display:block; margin-top:2px; font-size:12.5px; line-height:1.35; font-weight:500; color:var(--muted2); }
 .ppingx { flex:none; width:36px; height:36px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--muted2); font-size:18px; }
