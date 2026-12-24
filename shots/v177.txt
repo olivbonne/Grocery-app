@@ -1,0 +1,3 @@
+FAIL  the Plan bar is the same height as every other page (v1.87: was Lists)   [{"shop":{"h":61,"titleTop":15,"gapTop":15,"gapBot":16},"plan":{"h":111,"titleTop":15,"gapTop":15,"gapBot":66}}]
+25/26 passed
+exit 0
