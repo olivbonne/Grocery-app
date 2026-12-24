@@ -1,0 +1,21 @@
+FAIL no console error  → SUITE page.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for locator('#optLook')
+    - locator resolved to <button id="optLook" class="optaction optlookbtn optcell cdend">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    17 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+    at look (/home/runner/work/Grocery-app/Grocery-app/.claude/tests/v349.js:46:157)
+    at async /home/runner/work/Grocery-app/Grocery-app/.claude/tests/v349.js:54:5
+1 FAILED of 1
+exit 1

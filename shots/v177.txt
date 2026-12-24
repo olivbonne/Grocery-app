@@ -1,0 +1,8 @@
+FAIL  the Plan bar is the same height as every other page (v1.87: was Lists)   [{"shop":{"h":61,"titleTop":15,"gapTop":15,"gapBot":16},"plan":{"h":111,"titleTop":15,"gapTop":15,"gapBot":66}}]
+FAIL  folding a section hides its rows   [{"before":{"vis":true,"rows":10},"after":{"vis":true,"rows":10}}]
+FAIL  …the caret says which way it is
+FAIL  folding does not rebuild the page — the marked header is the same element afterwards   [{"y":0,"sameNode":false}]
+FAIL  …so the scroll position is not thrown away   [{"was":3127,"now":0}]
+FAIL  a folded section is still folded after a relaunch   [{"vis":true,"rows":6}]
+24/30 passed
+exit 0
