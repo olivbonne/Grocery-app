@@ -151,15 +151,20 @@ const seed = (units) => `(() => {
     ok('…in a new tab with no opener', link && link.target==='_blank' && /noopener/.test(link.rel), JSON.stringify(link));
     ok('…with a drawn icon, not an emoji', link && link.svg && !/[\u{1F300}-\u{1FAFF}]/u.test(link.text), JSON.stringify(link));
     /* SUPERSEDED by v3.59: Method is the sheet's first tab and opens with it (that is what you want at the stove). */
-    ok('the method opens first, as a tab', await page.locator('.ppsteps').count()===1 && (await page.getAttribute('#ppMethod','aria-selected'))==='true', '');
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the ingredients are first here too, as on the recipe's page. Still protected: the method is a tab, one tap away. */
+    ok('the ingredients open first, as a tab', await page.locator('.ppsteps').count()===0 && (await page.getAttribute('#ppIng','aria-selected'))==='true', '');
     await tap('#ppMethod');
+    ok('…and the method is one tap away', await page.locator('.ppsteps').count()===1 && (await page.getAttribute('#ppMethod','aria-selected'))==='true', '');
     /* SUPERSEDED by v3.66 (O's ask): a time in the method is a timer to tap, so "20 minutes" is a button with a small ▶ before it.
        Still protected: every step, word for word and in order. */
     const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent.replace(/\u25B6\uFE0E?\s*/g,'')));
     ok('…and shows every step, in order', steps.length===3 && steps[2]==='Simmer for 20 minutes.', JSON.stringify(steps));
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the meal is a button that says it, and opens the choices. */
+    ok('the meal it is planned for is on the page', /^Dinner/.test((await page.textContent('[data-rpset="meal"]')).trim()), '');
+    await tap('[data-rpset="meal"]');
     const slotOn = await page.evaluate(()=>[...document.querySelectorAll('[data-ppslot].on')].map(b=>b.dataset.ppslot));
     ok('the slot picker shows the meal it is planned for', JSON.stringify(slotOn)==='["dinner"]', JSON.stringify(slotOn));
-    const pickFilled = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet button')].filter(b=>{
+    const pickFilled = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .rpset button, #ppSheet .slotseg button')].filter(b=>{
       const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); if(!m) return false;
       return Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).length);
     ok('…drawn as a state, never in the commit colour', pickFilled===0, String(pickFilled));
@@ -180,7 +185,7 @@ const seed = (units) => `(() => {
     await dismiss();
 
     await tap('[data-pchip$="|e1"]');
-    await tap('[data-ppslot="breakfast"]');
+    await tap('[data-rpset="meal"]'); await tap('[data-ppslot="breakfast"]');
     await dismiss();
     const moved = await mondayChips();
     ok('changing the slot relabels the chip and it stays put', moved.find(c=>c.id==='e1').slot.toLowerCase()==='breakfast', JSON.stringify(moved));

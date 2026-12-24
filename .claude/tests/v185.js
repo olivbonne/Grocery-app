@@ -174,11 +174,12 @@ const PARSE_STUB = JSON.stringify({ items:[
     await page.locator('.pchip').filter({ hasText:'Goulash' }).first().click();
     await page.waitForTimeout(800);
     const btn = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return s ? [...s.querySelectorAll('.optaction')].map(b=>b.textContent.trim()) : null; });
+      return s ? [...s.querySelectorAll('.optaction, .newlist')].map(b=>b.textContent.trim()) : null; });
     ok('precondition: a planned recipe offers its ingredients', !!btn, JSON.stringify(btn));
     /* SUPERSEDED by v2.08: the household renamed it "Add to shopping list". Still protected, and checked
        right below: pressing it opens the review, not a straight add. */
-    ok('…and the button is there, under its v2.08 name', (btn||[]).includes('Add to shopping list'),
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): it reads "Add to list" on the recipe's page. Still protected: the button is there. */
+    ok('…and the button is there', (btn||[]).includes('Add to list'),
        JSON.stringify(btn));
     await tap('#ppList');
     r = await review();

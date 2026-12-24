@@ -75,15 +75,15 @@ const SEED = `(() => {
        "Remove from <day>". Still protected: every one of them is there, in a set order, and the link goes to the recipe. */
     const seq = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
       return [...s.querySelectorAll('#ppMethod, #ppIng, a.ppsrc, #ppList, #ppDel')].map(e=>e.matches('a.ppsrc')?'link:'+e.textContent.trim() : e.id+':'+e.textContent.trim()); });
-    ok('top to bottom: Method, Ingredients, Link, Add to shopping list, Remove from the day',
-       seq.length===5 && JSON.stringify(seq.slice(0,4))===JSON.stringify(["ppMethod:Method · 2","ppIng:Ingredients · 5","link:Link","ppList:Add to shopping list"]) && /^ppDel:Remove from [A-Z][a-z]+day$/.test(seq[4]),
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the order is the recipe page's, with Add to list at the bottom. */
+    ok('top to bottom: Ingredients, Method, Link, Remove from the day, Add to list',
+       seq.length===5 && JSON.stringify(seq.slice(0,3))===JSON.stringify(["ppIng:5Ingredients","ppMethod:2 stepsMethod","link:Link"]) && /^ppDel:Remove from [A-Z][a-z]+day$/.test(seq[3]) && seq[4]==='ppList:Add to list',
        JSON.stringify(seq));
     ok('…Link goes to the recipe', await page.getAttribute('a.ppsrc','href')==='https://www.recipetineats.com/pad-thai/', '');
-    ok('there is no Edit and no input in the sheet', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
-    ok('the ingredients start folded', (await page.locator('#ppSheet .pping').count())===0 && await page.getAttribute('#ppIng','aria-expanded')==='false', '');
+    ok('there is an Edit (v3.71), and no field until it is tapped', await has('#ppSheet [data-predit]') && (await page.locator('#ppSheet input').count())===0, '');
     await tap('#ppIng');
     const ing = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .ppingpanel .pping .ppingname')].map(x=>x.textContent.trim()));
-    ok('…and open under their button, in recipe order', JSON.stringify(ing)==='["Rice noodles","Prawns","Eggs","Bean sprouts","Lime"]' && await page.getAttribute('#ppIng','aria-expanded')==='true', JSON.stringify(ing));
+    ok('the ingredients are under their button, in recipe order', JSON.stringify(ing)==='["Rice noodles","Prawns","Eggs","Bean sprouts","Lime"]' && await page.getAttribute('#ppIng','aria-selected')==='true', JSON.stringify(ing));
     ok('…with the order choice inside the fold', (await page.locator('#ppSheet .ppingpanel [data-ppingsort]').count())===2, '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-sheet.png') });
 

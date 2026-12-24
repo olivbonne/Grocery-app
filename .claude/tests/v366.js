@@ -120,6 +120,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     /* ── D. the meal sheet, its timers, and the list ───────────────────── */
     await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-25"]', 800); await page.locator('#prList .rwopen', { hasText:'Flatbread' }).first().click(); await page.waitForTimeout(800);
     await tap('.pchip[data-pchip^="2026-12-25|"]', 800);
+    await tap('#ppMethod');   // v3.71: the ingredients are first, as on the recipe's page
     const d = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); return { about:(s.querySelector('.paabout')||{}).textContent, t:[...s.querySelectorAll('.ptimer')].map(b=>[b.dataset.ptimer, b.dataset.ptlabel]), plain:[...s.querySelectorAll('.ptime')].map(x=>x.textContent) }; });
     ok('a planned meal shows the line and its method\'s times as timers', d.about===BREAD.about && JSON.stringify(d.t)==='[["1800","30 minutes"],["600","10 minutes"],["5400","1 h 30 min"]]', JSON.stringify(d));
     ok('…a day in the fridge is marked, not a button', JSON.stringify(d.plain)==='["24–48 hours"]', JSON.stringify(d.plain));

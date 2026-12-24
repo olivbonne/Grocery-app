@@ -153,8 +153,8 @@ const seed = `(() => {
     await closeSheet('#ppBg');
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);
     const f2 = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); const m=s && s.querySelector('#ppMethod'), l=s && s.querySelector('a.ppsrc');
-      return { m:m && !m.disabled && m.textContent.trim(), href:l && l.getAttribute('href'), pic:!!(s && s.querySelector('a.pppic')) }; });
-    ok('a recipe with both shows them working, Link beside its picture', f2.m==='Method · 1' && f2.href==='https://www.tiktok.com/@cook/video/123' && f2.pic, JSON.stringify(f2));
+      return { m:m && !m.disabled && m.textContent.trim(), href:l && l.getAttribute('href'), pic:!!(s && s.querySelector('.rphero img')) }; });
+    ok('a recipe with both shows them working, Link beside its picture', f2.m==='1 stepMethod' && /* v3.71: the recipe page's boxes */ f2.href==='https://www.tiktok.com/@cook/video/123' && f2.pic, JSON.stringify(f2));
     await closeSheet('#ppBg');
 
     ok('no page errors', errors.length===0, errors.join(' | '));

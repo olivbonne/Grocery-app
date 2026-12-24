@@ -91,6 +91,10 @@ const SEED = `(() => {
   /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
      header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
   const openSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
+  /* SUPERSEDED by v3.71 (O's ask): the saved weeks are under Reuse a week, on the page and in the ⋯, no longer in that sheet. They fill
+     the free days unless Replace the week is picked. Still protected: they are listed by name, survive edits and land weekday for weekday. */
+  const openReuse = async()=>{ await tap('#shopMenuP'); await tap('#smPlanReuse'); };
+  const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
   const closeSheet = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); });
     await page.waitForTimeout(500); };
   const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS');
@@ -141,10 +145,8 @@ const SEED = `(() => {
     /* TEST BUG, v1.97: this asserted the list without reopening. Saving CLOSES the sheet — the
        action is finished, so leaving it up would be the odd choice — and the app was right while
        the check was wrong, which is the direction that wastes the most time. Reopen, then look. */
-    await openSheet();
-    ok('…and the saved plan is listed by name',
-       (await page.evaluate(()=>[...document.querySelectorAll('[data-pwapply]')].map(b=>b.textContent.trim())))
-         .includes('My usual week'), '');
+    await openReuse();
+    ok('…and the saved plan is listed by name', (await savedNames()).includes('My usual week'), JSON.stringify(await savedNames()));
     await closeSheet();
 
     /* THE TRAP: writePlan rebuilds state.plan, so a later edit is what would destroy `saved` —
@@ -154,8 +156,8 @@ const SEED = `(() => {
     await page.fill('#paName, #paIngIn, input', 'Tacos');
     await page.evaluate(()=>{ const g=document.querySelector('#paGo'); if(g) g.click(); });
     await page.waitForTimeout(700);
-    await openSheet();
-    const stillThere = await page.evaluate(()=>[...document.querySelectorAll('[data-pwapply]')].map(b=>b.textContent.trim()));
+    await openReuse();
+    const stillThere = await savedNames();
     ok('a saved plan survives the next edit to the plan (writePlan carries it)',
        stillThere.includes('My usual week'), JSON.stringify(stillThere));
     await closeSheet();
@@ -163,7 +165,7 @@ const SEED = `(() => {
     /* ── C. apply to another week, on the matching weekdays ────────────── */
     await tap('#pwNext');
     ok('next week starts empty', (await mealsOf()).length===0, JSON.stringify(await mealsOf()));
-    await openSheet();
+    await openReuse();
     await page.evaluate(()=>{ const b=document.querySelector('[data-pwapply]'); if(b) b.click(); });
     await page.waitForTimeout(800);
     const applied = await week();
@@ -186,7 +188,7 @@ const SEED = `(() => {
 
     /* Applying REPLACES: the same plan twice must not double the week.
        SUPERSEDED by v3.54: no confirm() any more — Apply acts at once and offers Undo. */
-    await openSheet();
+    await openReuse(); await tap('#ruReplace');
     await page.evaluate(()=>{ const b=document.querySelector('[data-pwapply]'); if(b) b.click(); });
     await page.waitForTimeout(900);
     ok('applying the same plan again replaces rather than doubles it',

@@ -81,7 +81,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
        listed, and older recipes are placed in a course by a guess from their name. */
     await RF.openRecipes(page);
     ok('the Recipes view lists every saved recipe', JSON.stringify((await rows()).sort())===JSON.stringify(NAMES.slice().sort()), JSON.stringify(await rows()));
-    const inCourse = async k=>{ await tap(`[data-prcourse="${k}"]`); const r=await rows(); await tap('[data-prcourse=""]'); return r; };
+    const inCourse = async k=>{ await tap('[data-rfm="course"]'); await tap(`[data-rf="${k}"]`); const r=await rows(); await tap('[data-rfm="course"]'); await tap('[data-rf=""]'); return r; };   // SUPERSEDED by v3.71: Course is a menu beside Cuisine and Main ingredient
     const placed = { dessert:await inCourse('dessert'), entree:await inCourse('entree'), drinks:await inCourse('drinks'), main:await inCourse('main') };
     ok('older recipes are placed by a guess from their name',
        placed.dessert.includes('Traditional Basque Burnt Cheesecake') && placed.entree.includes('onion soup')

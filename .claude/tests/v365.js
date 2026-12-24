@@ -93,18 +93,21 @@ const seed = `(() => {
     const tryFilter = async(label, sel, want)=>{ await tap(sel, 500); const got = await names();
       ok(label, sameSet(got, want.map(L=>L.name)), got.length+' vs '+want.length); };
     /* SUPERSEDED by v3.68 (O's photo wall): the cuisines open from one Cuisine chip, so all the filters are one row. */
-    await tap('#libCz', 400);
-    await tryFilter('Thai keeps the six Thai recipes', '[data-libcuisine="Thai"]', LIBRARY.filter(L=>L.cuisine==='Thai'));
-    await tap('#libCz', 400);
-    await tryFilter('All brings them all back', '[data-libcuisine=""]', LIBRARY);
-    await tryFilter('Vegetarian keeps vegetarian and vegan recipes', '[data-libdiet="veg"]', LIBRARY.filter(L=>L.protein==='vegetarian'||L.protein==='vegan'));
+    /* SUPERSEDED by v3.71 (O's ask): the filters are three menus, Cuisine, Course and Main ingredient. Still protected: what each choice keeps, and that they combine. */
+    const menu = k => tap(`[data-rfm="${k}"]`, 400);
+    await menu('cuisine');
+    await tryFilter('Thai keeps the six Thai recipes', '[data-rf="Thai"]', LIBRARY.filter(L=>L.cuisine==='Thai'));
+    await menu('cuisine');
+    await tryFilter('All brings them all back', '[data-rf=""]', LIBRARY);
+    await menu('main');
+    await tryFilter('Vegetarian keeps vegetarian and vegan recipes', '[data-rf="veg"]', LIBRARY.filter(L=>L.protein==='vegetarian'||L.protein==='vegan'));
     await tryFilter('…with Under 30 min, only the quick ones', '[data-libquick]', LIBRARY.filter(L=>(L.protein==='vegetarian'||L.protein==='vegan') && L.minutes<=30));
-    await tap('[data-libquick]', 300); await tap('[data-libdiet="veg"]', 300);
-    await tryFilter('Fish & seafood keeps fish and seafood', '[data-libdiet="fish"]', LIBRARY.filter(L=>L.protein==='fish'||L.protein==='seafood'));
-    await tap('[data-libdiet="fish"]', 300);
-    await tryFilter('Chicken with Under 600 kcal combines', '[data-libdiet="chicken"]', LIBRARY.filter(L=>L.protein==='chicken'));
+    await tap('[data-libquick]', 300); await menu('main');
+    await tryFilter('Fish & seafood keeps fish and seafood', '[data-rf="fish"]', LIBRARY.filter(L=>L.protein==='fish'||L.protein==='seafood'));
+    await menu('main');
+    await tryFilter('Chicken with Under 600 kcal combines', '[data-rf="chicken"]', LIBRARY.filter(L=>L.protein==='chicken'));
     await tryFilter('…', '[data-liblight]', LIBRARY.filter(L=>L.protein==='chicken' && L.kcal<600));
-    await tap('[data-liblight]', 300); await tap('[data-libdiet="chicken"]', 300);
+    await tap('[data-liblight]', 300); await menu('main'); await tap('[data-rf=""]', 300);
     const ingWord = LIBRARY[0].ing[LIBRARY[0].ing.length-1].name.split(/\s+/).pop().toLowerCase();
     await page.fill('#libSearch', ingWord); await page.waitForTimeout(400);
     const s1 = await names();

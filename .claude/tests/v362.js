@@ -118,8 +118,8 @@ const seed = `(() => {
     const entry = ((await plan()).days['2026-12-25']||[]).find(e=>e.rid===(r1||{}).id);
     ok('…and planned on Friday', !!entry, JSON.stringify((await plan()).days['2026-12-25']));
     if(entry){ await tap(`.pchip[data-pchip="2026-12-25|${entry.id}"]`);
-      const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.pppic'); return { href:a && a.getAttribute('href'), text:a && a.textContent.replace(/\s+/g,' ').trim() }; });
-      ok('…whose meal sheet shows the picture as a link to the TikTok', ms.href==='https://vt.tiktok.com/ZSGv/' && /^Watch on TikTok/.test(ms.text||''), JSON.stringify(ms));
+      const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc'); return { href:a && a.getAttribute('href'), img:!!document.querySelector('#ppSheet .rphero img') }; });   // SUPERSEDED by v3.71: the picture is at the top of the recipe's page, and Link opens the TikTok
+      ok('…whose page shows the picture and links to the TikTok', ms.href==='https://vt.tiktok.com/ZSGv/' && ms.img, JSON.stringify(ms));
       await closeSheet('#ppBg'); }
 
     /* ── B. a caption starts the name, without hashtags ────────────────── */
