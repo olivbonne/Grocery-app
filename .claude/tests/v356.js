@@ -59,13 +59,12 @@ const seed = (lang, coll) => `(() => {
     await mk(undefined, undefined);
     await tap('#setNav, #setNavP, #setNavS');
     let v = await secs();
-    ok('a new phone opens Settings with Look open and the six others folded',
-       v.length===7 && v.every(s=>s.open===(s.name==='Look')), JSON.stringify(v));
-    await page.locator('.optsect[data-sect="Shopping"]').click(); await page.waitForTimeout(400);
-    v = await secs();
-    const coll = await page.evaluate(()=>localStorage.getItem('ml_optcoll'));
-    ok('one tap on Shopping opens it', (v.find(s=>s.name==='Shopping')||{}).open===true, JSON.stringify(v));
-    ok('…and the choice is written down, so the default never applies again', coll!==null && !JSON.parse(coll).includes('Shopping') && JSON.parse(coll).includes('Help'), String(coll));
+    /* SUPERSEDED by v3.72: nothing folds; a new phone sees the seven sections and nothing unfolded, and one tap opens a section's
+       page. Still protects: a new phone gets a short first screen, and one tap reaches a section. */
+    const vis = ()=>page.evaluate(()=>[...document.querySelectorAll('.optgrpbody')].filter(b=>b.getClientRects().length).map(b=>b.dataset.sc));
+    ok('a new phone opens Settings on the seven sections, none unfolded', v.length===7 && (await vis()).length===0, JSON.stringify([v, await vis()]));
+    await page.locator('.optsect[data-sect="Shopping"]').click(); await page.waitForTimeout(500);
+    ok('one tap on Shopping opens it, and only it', (await vis()).join()==='Shopping', JSON.stringify(await vis()));
 
     /* ── B. the red block ──────────────────────────────────────────────── */
     await mk(undefined, []);
@@ -73,7 +72,7 @@ const seed = (lang, coll) => `(() => {
     const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
-      return { sect: head && head.dataset.sect, last: body && body.lastElementChild===d,
+      return { sect: head && head.dataset.sect, last: body && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
         ids:[...d.querySelectorAll('button.optaction')].map(b=>b.id),
         pairs: kids.map(k=>k.id || k.className).join(' '),
         border:getComputedStyle(d).borderTopStyle+' '+getComputedStyle(d).borderTopWidth,

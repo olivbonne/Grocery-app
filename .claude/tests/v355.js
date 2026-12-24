@@ -92,9 +92,9 @@ const seed = `(() => {
       return { first:(el.querySelector('.smgroup')||{}).textContent.trim(), items:[...el.querySelectorAll('.smitem')].slice(0,2).map(b=>b.id),
         store:!!el.querySelector('[data-sm-storecur], [data-sm-store]') }; });
     ok('it opens the same menu, starting with the week\'s name', p && p.first==='This week' && p.store, JSON.stringify(p));
-    ok('…and its two actions first: Add this week to the list, then Saved plans', p && p.items.join()==='smPlanToList,smPlanWeek', JSON.stringify(p && p.items));
+    ok('…and its two actions first: Add this week to the list, then Save or clear this week (Saved plans until v3.71)', p && p.items.join()==='smPlanToList,smPlanWeek', JSON.stringify(p && p.items));
     await tap('#smPlanWeek');
-    ok('Saved plans opens the week sheet', (await has('#pwSheet')) && !(await has('#shopMenuEl')), '');
+    ok('…which opens the week sheet', (await has('#pwSheet')) && !(await has('#shopMenuEl')), '');
     await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await tap('#shopMenuP');
     await tap('#smPlanToList');
@@ -104,7 +104,7 @@ const seed = `(() => {
     await tap('#pwNext');
     await tap('#shopMenuP');
     const e = await page.evaluate(()=>({ first:((document.querySelector('#shopMenuEl .smgroup')||{}).textContent||'').trim(), toList:!!document.getElementById('smPlanToList'), week:!!document.getElementById('smPlanWeek') }));
-    ok('on an empty week only Saved plans is offered', e.first==='Next week' && !e.toList && e.week, JSON.stringify(e));
+    ok('on an empty week there is nothing to add to the list', e.first==='Next week' && !e.toList && e.week, JSON.stringify(e));
     await tap('#smHome');
     await tap('#smEditPage');
     const ed = await page.evaluate(()=>({ bar:!!document.getElementById('pageEditBar'), plan:!!document.querySelector('.pblocks.editing[data-page="plan"]'), days:document.querySelectorAll('.planday').length }));

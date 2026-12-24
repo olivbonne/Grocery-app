@@ -80,25 +80,22 @@ function planSaveWeek(off, name){
 function planDeleteSaved(id){ const P=planData(); P.saved=P.saved.filter(x=>x.id!==id); writePlan(P); }
 function planClearWeek(off){ const P=planData(); P.days=Object.assign({},P.days);
   planWeekKeys(off).forEach(k=>{ delete P.days[k]; }); writePlan(P); }
-/* Applying REPLACES the week rather than merging — merging silently doubles a plan applied twice. */
-function planApplySaved(id, off){
-  const P=planData(), pl=P.saved.find(x=>x.id===id); if(!pl) return;
-  P.days=Object.assign({},P.days);
-  const ks=planWeekKeys(off);
-  ks.forEach((k,i)=>{ const es=(pl.days&&pl.days[String(i)])||[];
-    if(es.length) P.days[k]=es.map(e=>Object.assign({id:planEntryId()}, planSavedStrip(e)));
-    else delete P.days[k]; });
-  writePlan(P);
-}
-/* v3.54: "Copy last week here" — the week before the one on screen, weekday for weekday, with fresh ids (the same strip
-   a saved plan uses). Only offered on an empty week, so it never mixes into meals already planned. */
-function planCopyWeek(fromOff, toOff){
-  const P=planData(), from=planWeekKeys(fromOff), to=planWeekKeys(toOff);
-  P.days=Object.assign({},P.days);
-  to.forEach((k,i)=>{ const es=(P.days[from[i]]||[]);
-    if(es.length) P.days[k]=es.map(e=>Object.assign({id:planEntryId()}, planSavedStrip(e))); });
-  writePlan(P);
-}
+/* v3.71 (O's ask, "reuse a past week"): a saved week, or any week with meals, put on another one, weekday for weekday, with fresh ids and
+   the same strip as a saved one. Days that already have something keep it, unless the week is being replaced (then the week becomes the
+   copy, never the two added together). Returns how many meals it put down. */
+function planPutWeek(get, off, replace){ const P=planData(); P.days=Object.assign({},P.days); let n=0;
+  planWeekKeys(off).forEach((k,i)=>{ const es=get(i)||[]; if(!replace && (P.days[k]||[]).length) return;
+    if(es.length){ P.days[k]=es.map(e=>Object.assign({id:planEntryId()}, planSavedStrip(e))); n+=es.length; } else if(replace) delete P.days[k]; });
+  if(n) writePlan(P); return n; }
+function planApplySaved(id, off, replace){ const pl=planData().saved.find(x=>x.id===id); return pl ? planPutWeek(i=>pl.days && pl.days[String(i)], off, replace) : 0; }
+function planCopyWeek(fromOff, toOff, replace){ const D=planData().days, from=planWeekKeys(fromOff); return planPutWeek(i=>D[from[i]], toOff, replace); }
+/* the weeks there are to reuse: the saved ones, newest first, then the last eight weeks that have meals (and this week, from a later one) */
+const REUSE_BACK=8;
+function planReuseList(off){ const P=planData(), names=es=>es.map(e=>{ const r=e.kind==="recipe" ? recipeById(e.rid) : null; return A.cap((r && r.name) || e.name || ""); }).filter(Boolean);
+  const saved=(P.saved||[]).slice().reverse().map(pl=>({ id:pl.id, name:pl.name||A.t("Plan"), meals:names([0,1,2,3,4,5,6].reduce((a,i)=>a.concat((pl.days && pl.days[String(i)])||[]),[])) }));
+  const past=[]; for(let w=Math.max(0, off-1); w>=-REUSE_BACK; w--){ if(w===off) continue; const m=names(planWeekKeys(w).reduce((a,k)=>a.concat(P.days[k]||[]),[])); if(m.length) past.push({ off:w, name:weekLabel(w), meals:m }); }
+  return { saved:saved.filter(x=>x.meals.length), past }; }
+function planReuseHas(off){ const l=planReuseList(off); return !!(l.saved.length || l.past.length); }
 /* v3.54: move or copy a meal to another day. A move keeps the entry as it is (its id too); a copy is a fresh entry. */
 function planMoveEntry(fromK, id, toK, copy){
   const P=planData(), e=(P.days[fromK]||[]).find(x=>x.id===id); if(!e || (!copy && fromK===toK)) return false;
@@ -113,8 +110,9 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
 /* v3.54: the recipes planned most often (2 times or more, across every week kept), most used first — one-tap chips on a
    day's add sheet. */
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
-function planAddRecipeTo(k, rid){ const r=recipeById(rid); if(!r) return false;
-  planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn()?"dinner":"", serves:0 }); return true; }
+/* v3.71: `o` carries the meal and the servings picked on the recipe's page or on Plan on a day; without it, dinner as written */
+function planAddRecipeTo(k, rid, o){ const r=recipeById(rid); if(!r) return false;
+  planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn() ? ((o && o.slot) || "dinner") : "", serves:(o && +o.serves) || 0 }); return true; }
 /* v3.67: Fill my week plans its dinners in one write — each { day, rid } or { day, recipe } (a library recipe becoming yours) —
    so one Undo takes them all back, the new recipes too. */
 function planFillDays(picks){ const P=planData(); P.days=Object.assign({},P.days); P.recipes=P.recipes.slice();
@@ -167,6 +165,12 @@ function planSaidHTML(x){ const n=planIngNorm(x); if(!n.said) return "";
   return `<span class="ppsaid">${A.t("The original said:")} “${A.esc(n.said)}”</span>`; }
 function planIngRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
   return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(n.name))}${planSaidHTML(x)}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
+/* v3.70: the same row while its recipe is being edited: the name and the amount are typed where they stand. The amount shows as
+   it does on the page, and is only kept in those words when it is changed. */
+function planIngEditRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid);
+  return `<li class="pping"><span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em||""}</span><input class="rpin" data-pining="${i}" value="${A.esc(A.cap(n.name))}" aria-label="${A.tf("Ingredient {n}", { n:i+1 })}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" /><input class="rpin amt" data-pinamt="${i}" value="${A.esc(A.showAmt(planIngAmt(x)))}" placeholder="${A.t("Amount")}" aria-label="${A.esc(A.tf("Amount of {x}", { x:n.name }))}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" /><button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button></li>`; }
+/* what was typed as an amount: "3" or "3×" is a count, anything else is kept as written, nothing is no amount */
+function planAmtTyped(v){ v=String(v||"").trim(); const m=/^(\d{1,2})\s*[x×]?$/i.exec(v); return m ? { qty:Math.max(1, +m[1]), weight:"" } : { qty:1, weight:v.slice(0,24) }; }
 /* v3.66: a recipe's facts — its time, how many it serves, and vegan or vegetarian when the reader found every ingredient fits */
 function planMins(m){ m=Math.round(+m||0); if(m<60) return A.tf("{n} min", { n:m }); const h=Math.floor(m/60), r=m%60; return r ? A.tf("{h} h {n} min", { h, n:r }) : A.tf("{h} h", { h }); }
 const DIET_LABEL = { vegan:"Vegan", vegetarian:"Vegetarian" };
@@ -234,11 +238,23 @@ function planIngFromText(t){
    the week being acted on — the sheet can be opened on any week, so "Clear this week" must never be
    ambiguous about which. */
 /* v3.54: no browser pop-ups here any more. Save asks for the name in the sheet itself (planWeekOpen === "name"); Clear,
-   Apply and Delete act at once and offer Undo. "Copy last week here" shows on an empty week when last week had meals;
+   Apply and Delete act at once and offer Undo. v3.71: the saved weeks and Copy last week here are now Reuse a week (planReuseSheet);
    "Your recipes" opens the recipe list to edit or delete one without picking a day. */
-function planWeekSheet(){
+/* v3.71: Reuse a week — beside Fill my week on the page, and in the ⋯ menu */
+function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReuseList(off), rep=A.planWeekOpen==="replace";
+  const row=(x, attr, del)=>`<div class="rurow"><button class="rugo" ${attr}><b>${A.esc(x.name)}</b><small>${x.meals.length===1 ? A.t("1 meal") : A.tf("{n} meals", { n:x.meals.length })} · ${A.esc(x.meals.join(", "))}</small></button>${del||""}</div>`;
+  return `<div class="sheet-bg" id="pwBg"><div class="sheet" id="ruSheet" role="dialog" aria-modal="true" aria-label="${A.t("Reuse a week")}">
+    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${A.t("Reuse a week")}</div>
+    <p class="ppsub">${A.tf("Tap one to put its meals on {x}.", { x:A.esc(off===0 ? A.t("this week") : weekLabel(off)) })}</p>
+    ${n ? `<div class="slotseg" role="group" aria-label="${A.t("Meals already planned")}"><button id="ruKeep" class="${rep?'':'on'}" aria-pressed="${!rep}">${A.t("Fill the free days")}</button><button id="ruReplace" class="${rep?'on':''}" aria-pressed="${rep}">${A.t("Replace the week")}</button></div>` : ""}
+    ${L.saved.length ? `<p class="palabel">${A.t("Saved weeks")}</p>${L.saved.map(x=>row(x, `data-pwapply="${A.esc(x.id)}"`, `<button class="precdel" data-pwdel="${A.esc(x.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(x.name) })}">×</button>`)).join("")}` : ""}
+    ${L.past.length ? `<p class="palabel">${A.t("Past weeks")}</p>${L.past.map(x=>row(x, `data-pwcopy="${x.off}"`)).join("")}` : ""}
+    ${L.saved.length ? "" : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it and tap Save this week.")}</p>`}
+    <button class="optaction" id="ruCancel">${A.t("Cancel")}</button>
+  </div></div>`; }
+function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="replace") return planReuseSheet();
   const P=planData(), lbl=weekLabel(A.planWeek), n=planWeekCount(A.planWeek);
-  const saved=P.saved||[], prevN=n ? 0 : planWeekCount(A.planWeek-1), nRec=P.recipes.length;
+  const reuse=A.planWeek>=0 && planReuseHas(A.planWeek), nRec=P.recipes.length;   // v3.71: the saved weeks moved to Reuse a week
   const naming = A.planWeekOpen==="name" && n;
   const nameCSS = "flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   return `<div class="sheet-bg" id="pwBg"><div class="sheet" id="pwSheet">
@@ -247,12 +263,10 @@ function planWeekSheet(){
     ${naming ? `<p class="palabel">${A.t("Name this plan")}</p>
       <div class="pingrow" style="margin-bottom:12px"><input id="pwName" value="${A.esc(lbl)}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Name this plan")}" style="${nameCSS}" /><button class="pimpgo" id="pwNameGo">${A.t("Save")}</button></div>`
       : `<button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>`}
-    ${(!n && prevN) ? `<button class="optaction" id="pwCopyLast">${(prevN===1 ? A.t("Copy last week here (1 meal)") : A.tf("Copy last week here ({n} meals)", { n:prevN }))}</button>` : ""}
+    ${reuse ? `<button class="optaction" id="pwReuse">${A.t("Reuse a week")}</button>` : ""}
     ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Your recipes")} · ${nRec}</button>` : ""}
     <button class="optaction" id="pwClear"${n?"":" disabled"} style="border-color:#C24A33;color:#C24A33">${A.BROOM_SVG(16)} ${A.t("Clear this week")}</button>
     <button class="optaction" id="pwEdit">${A.PAGE_EDIT_SVG(16)} ${A.t("Edit this page")}</button>${/* v2.95 */""}
-    ${saved.length?`<p class="palabel" style="margin-top:14px">${A.t("Saved plans")}</p>
-      <div class="pills">${saved.map(pl=>`<span class="precwrap"><button class="sugchip" data-pwapply="${A.esc(pl.id)}">${pl.name?A.esc(pl.name):A.t("Plan")}</button><button class="precdel" data-pwdel="${A.esc(pl.id)}" aria-label="${A.tf("Delete {x}", { x:pl.name?A.esc(pl.name):A.t("Plan") })}">×</button></span>`).join("")}</div>`:""}
   </div></div>`;
 }
 /* v1.84: what you type is matched against the app's own items — the same addMatches() the add sheet
@@ -267,7 +281,8 @@ function planDynHTML(){
       const em=A.itemIcon(m.name,m.cat);
       return `<button class="catsugchip" data-psug="${A.esc(m.name)}|${A.esc(m.cat)}" style="border-color:${c.color}">${em?`<span class="pcem" aria-hidden="true" style="color:${c.color}">${em}</span> `:""}${A.esc(A.cap(m.name))}</button>`;
     }).join("")}</div>` : "";
-  if(isR && A.planAdd.read && !A.planAdd.edit) return `<ul class="ppings">${A.planAdd.ing.map(planIngRow).join("")}</ul>${sug}`;   // v3.66
+  if(A.planAdd.edit) return `<ul class="ppings rpedit">${A.planAdd.ing.map(planIngEditRow).join("")}</ul>${sug}`;
+  if(isR && A.planAdd.read) return `<ul class="ppings">${A.planAdd.ing.map(planIngRow).join("")}</ul>${sug}`;   // v3.66
   const chips = (isR && A.planAdd.ing.length)
     ? `<div class="pdchips" style="margin-top:10px">${A.planAdd.ing.map((x,i)=>{ const n=planIngNorm(x);
         const em=A.itemIcon(n.name,n.cat); const amt=A.showAmt(planIngAmt(x));
@@ -277,7 +292,8 @@ function planDynHTML(){
 }
 function refreshPlanDyn(){ const d=document.querySelector("#paDyn"); if(!d || !A.planAdd) return;
   d.innerHTML = planDynHTML(); wirePlanDyn();
-  const h=document.querySelector("#paIngHd"); if(h) h.textContent = A.t("Ingredients")+" · "+A.planAdd.ing.length; }   // v3.66: the count follows
+  const h=document.querySelector("#paIngHd"); if(h) h.textContent = A.t("Ingredients")+" · "+A.planAdd.ing.length;   // v3.66: the count follows
+  const n=document.querySelector(A.planAdd.edit ? "#lbIng b" : "#paTabIng b"); if(n) n.textContent = A.planAdd.ing.length; }   // v3.70: and on the recipe's page
 /* Wired separately because #paDyn is rebuilt on its own as you type — a full render would take the
    focused field with it (v1.45). */
 function wirePlanDyn(){
@@ -295,6 +311,10 @@ function wirePlanDyn(){
   document.querySelectorAll("[data-pingrm]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault();
     b.onclick=()=>{ if(!A.planAdd) return;
       A.planAdd.ing.splice(parseInt(b.dataset.pingrm,10),1); refreshPlanDyn(); }; });
+  const each=(sel, f)=>document.querySelectorAll(sel).forEach(b=>{ b.oninput=()=>{ if(A.planAdd) f(b); }; b.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); b.blur(); } }; });
+  /* the original's words for it no longer fit once it is changed, and a new name finds its own category */
+  each("[data-pining]", b=>{ const i=+b.dataset.pining, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]={ name:b.value.trim(), cat:"", qty:x.qty, weight:x.weight }; });
+  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value)); });
 }
 /* v1.86: a photo from a phone is several megabytes and the request body is capped well below that, so
    the picture is scaled down and re-encoded here before it is ever sent. It also makes the round trip
@@ -487,14 +507,14 @@ async function planQuickAdd(payload, shown){
   return { rid:id };
 }
 async function planImport(payload){
-  if(!A.planAdd) return;
+  if(!A.planAdd) return; const me=A.planAdd;   // v3.70: an answer belongs to the sheet that asked; Back, then another recipe, must not be filled by the first
   const isUrl = !!(payload && typeof payload.url==="string");
   A.planAdd.impBusy=true; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
   let res=null, data=null;
   try{
     res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true }, payload)) });   // v3.66: full asks for what a recipe page shows (about, time, diet, the original wording)
   }catch(e){ res=null; }
-  if(!A.planAdd) return;
+  if(A.planAdd!==me) return;
   if(!res){ A.planAdd.impBusy=false; A.planAdd.impErr="Couldn't reach the reader. Check your connection — you can still type ingredients."; A.render(); return; }
   try{ data=await res.json(); }catch(e){ data=null; }
   if(!res.ok){
@@ -502,7 +522,7 @@ async function planImport(payload){
     /* v3.61: what the link still gave — its picture, and a TikTok's short caption — waits for the next step. */
     if(isUrl && (code==="fetch_failed" || code==="no_caption")){
       const pic = (code==="no_caption" && data && data.pic) ? await planThumb(data.pic) : "";
-      if(!A.planAdd) return;
+      if(A.planAdd!==me) return;
       A.planAdd.pic = pic;
       A.planAdd.impFail = { code, src:/^https?:\/\//i.test(payload.url.trim()) ? payload.url.trim() : "",
                             cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
@@ -512,9 +532,9 @@ async function planImport(payload){
     A.render(); return;
   }
   /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */
-  const pic = (isUrl && data && data.pic) ? await planThumb(data.pic) : "";
-  const hero = pic ? await planHero(data.pic) : "";   // v3.66
-  if(!A.planAdd) return;
+  const got = isUrl ? ((data && data.pic) || me.webPic || "") : "", pic = got ? await planThumb(got) : "";   // v3.70: opened from the web search, the photo that was tapped when the page gives none
+  const hero = pic ? await planHero(got) : "";   // v3.66
+  if(A.planAdd!==me) return;
   const ing=planReadIng(data);
   A.planAdd.impBusy=false;
   if(!ing.length){ A.planAdd.impErr="No ingredients found in that."; A.render(); return; }
@@ -528,7 +548,7 @@ async function planImport(payload){
   if(payload && typeof payload.url==="string" && /^https?:\/\//i.test(payload.url.trim())) A.planAdd.src=payload.url.trim();
   if(isUrl) A.planAdd.pic = pic;
   /* v3.66: a recipe read in is shown as a recipe to check, not as a form to fill */
-  A.planAdd.read=true; A.planAdd.hero=hero; A.planAdd.big = pic ? data.pic : ""; Object.assign(A.planAdd, planExtras(data));
+  A.planAdd.read=true; A.planAdd.hero=hero; A.planAdd.big = pic ? got : ""; Object.assign(A.planAdd, planExtras(data));
   A.planAdd.imp=null; A.planAdd.impVal=""; A.planAdd.impErr="";
   A.planAdd.step="form";   // v2.03: a successful import moves on to the check-and-add step
   A.render();
@@ -536,19 +556,19 @@ async function planImport(payload){
 /* v3.66 (O's ask): the services' own logos (img/brand/, unchanged), each on a small white tile so they read on any theme */
 const VIA = { instagram:["Instagram","https://www.instagram.com/"], tiktok:["TikTok","https://www.tiktok.com/"], facebook:["Facebook","https://www.facebook.com/"], youtube:["YouTube","https://www.youtube.com/"] };
 function socialIcon(k){ return `<span class="psocic"><img src="/img/brand/${k}.svg" alt="" /></span>`; }
-function planAddSheet(){
+function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recipe is edited on its own page (js/recipes.js)
   const isR = A.planAdd.kind==="recipe";
   const dayName = new Date(A.planAdd.day+"T00:00:00").toLocaleDateString(A.dateLoc(),{weekday:"long"});
-  const head = A.planAdd.edit ? A.t("Edit recipe") : (isR ? A.t("Add recipe") : A.t("Add food"));
+  const head = isR ? A.t("Add recipe") : A.t("Add food");
   const fieldCSS = "width:100%;height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   const ingCSS   = "width:100%;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   /* v2.03: two steps. The one-screen sheet had eleven things on it — four import buttons, a search panel,
      every saved recipe, the meal, the name, servings, ingredients and Add — and focused the name field on
      open, so the keyboard came up over all of it. "choose" picks where the recipe comes from; "form" checks
      it and adds it. Food and edit mode go straight to the form, as before. Nothing is focused on open. */
-  const step = (isR && !A.planAdd.edit) ? (A.planAdd.step || "choose") : "form";
+  const step = isR ? (A.planAdd.step || "choose") : "form";
   const CHEV = pts => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${pts}"/></svg>`;
-  const title = `<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${step==="form" && isR && !A.planAdd.edit ? `<button class="paback" id="paBack" aria-label="${A.t("Back")}">${CHEV("10,3 5,8 10,13")}</button>` : ""}${A.esc(head)}${A.planAdd.edit?"":` · ${A.esc(dayName)}`}</div>`;
+  const title = `<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${step==="form" && isR ? `<button class="paback" id="paBack" aria-label="${A.t("Back")}">${CHEV("10,3 5,8 10,13")}</button>` : ""}${A.esc(head)} · ${A.esc(dayName)}</div>`;
   /* v3.54: a day's + opens this sheet straight away (the Add recipe / Add food menu is gone). Recipe or Just a food is
      chosen here, and the recipes planned most often are one tap away. The two ids are the menu's old ones. */
   /* v3.64 (O's ask): no Recipe | Just a food switch here any more — Add recipe is for recipes; Just a food is its own button
@@ -605,31 +625,11 @@ function planAddSheet(){
   }
   let srcHost = "";
   if(/^https?:\/\//i.test(A.planAdd.src||"")){ try{ srcHost = new URL(A.planAdd.src).hostname.replace(/^www\./,""); }catch(e){} }
-  const servRow = (isR && !A.planAdd.edit) ? `<div class="servrow" style="margin:12px 0 0"><span class="servlbl">${A.t("Serves")}</span>
+  const servRow = isR ? `<div class="servrow" style="margin:12px 0 0"><span class="servlbl">${A.t("Serves")}</span>
       <div class="qstep2"><button data-paserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${A.planAdd.serves||A.planAdd.servings||4}</span><button data-paserv="1" aria-label="${A.t("More servings")}">+</button></div></div>` : "";
   const ingRow = isR ? `<div class="pingrow"><input id="paIngIn" placeholder="${A.t("Add an ingredient — “2 lb beef”")}" value="${A.esc(A.planAdd.q||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="${ingCSS}" /><button class="pimpgo" id="paIngAdd" aria-label="${A.t("Add this ingredient")}">${A.t("Add")}</button></div>` : "";
   const nameIn = `<input id="paName" placeholder="${isR?A.t('Recipe name'):A.t('What are you eating?')}" value="${A.esc(A.planAdd.name||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="${fieldCSS}" />`;
-  /* v3.66 (O's ask, after another app's import): a recipe just read in shows as a recipe — picture, name, a line about it, its
-     time, servings and diet, each ingredient with its amount and the original's wording, and the numbered method. */
-  if(isR && A.planAdd.read && !A.planAdd.edit){
-    const st=(A.planAdd.steps||[]).filter(x=>String(x||"").trim());
-    return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
-    ${title}
-    ${A.planAdd.hero ? `<img class="pahero" src="${A.esc(A.planAdd.hero)}" alt="" />` : ""}
-    ${nameIn}
-    ${srcHost ? `<p class="pimpnote pafrom">${(!A.planAdd.hero && planPicOk(A.planAdd.pic)) ? `<img class="pafrompic" src="${A.esc(A.planAdd.pic)}" alt="" />` : ""}<span>${A.tf("From {x}", { x:A.esc(srcHost) })}</span></p>` : ""}
-    ${A.planAdd.about ? `<p class="paabout">${A.esc(A.planAdd.about)}</p>` : ""}
-    ${planFactsHTML(A.planAdd, A.planAdd.servings||0)}
-    <p class="palabel" id="paIngHd" style="margin-top:14px">${A.t("Ingredients")} · ${A.planAdd.ing.length}</p>
-    <div id="paDyn">${planDynHTML()}</div>
-    ${ingRow}
-    ${st.length ? `<p class="palabel" style="margin-top:16px">${A.t("Method")} · ${st.length}</p><ol class="ppsteps pasteps">${st.map(x=>`<li>${planStepHTML(x)}</li>`).join("")}</ol>` : ""}
-    ${mealSlotsOn() ? slotPicker("paslot", A.planAdd.slot||"") : ""}
-    ${coursePicker("pacourse", A.planAdd.course || guessCourse(A.planAdd.name))}
-    ${servRow}
-    <button class="newlist" id="paGo">${A.tf("Add to {x}", { x:A.esc(dayName) })}</button>
-    <button class="optaction" id="paSaveOnly">${A.t("Save to my recipes")}</button>
-  </div></div>`; }
+  /* v3.70: a recipe just read in is shown by readPageHTML (js/recipes.js), laid out like a saved recipe's own page */
   return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
     ${kindSeg}
@@ -641,69 +641,40 @@ function planAddSheet(){
     ${isR?`<p class="palabel" style="margin-top:14px">${A.t("Ingredients")}</p>
       ${ingRow}`:""}
     <div id="paDyn">${planDynHTML()}</div>
-    <button class="newlist" id="paGo">${A.planAdd.edit ? A.t("Save recipe") : A.tf("Add to {x}", { x:A.esc(dayName) })}</button>
-    ${(A.planAdd.edit && A.planAdd.rid) ? `<button class="optaction ppdel" data-precdel="${A.esc(A.planAdd.rid)}">${A.t("Delete recipe")}</button>` : ""}
+    <button class="newlist" id="paGo">${A.tf("Add to {x}", { x:A.esc(dayName) })}</button>
   </div></div>`;
 }
-/* v3.59 (the Plan redesign): the meal sheet is shorter. Day and meal under the name; servings; then Method, Ingredients and Link as
-   tabs (Method open when there are steps); one "Move or copy" row that opens the days; Add to shopping list; Remove. The course
-   is the recipe's own, so it is set in Edit recipe (Plan › Recipes), not on one day's meal. */
+/* v3.71 (O's ask: "one integrated view basically that I like, coming from the recipe, and on when I go into the week"). A planned recipe
+   opens the recipe's own page (recipePageHTML, js/recipes.js). This small sheet is left for a planned food, and for a meal whose recipe
+   was deleted. */
+function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), li=x=>planIngRow(x), ids=A.catList().map(c=>c.id), cat=ingSort()==="cat";
+  const group=(h, g)=>g.length ? `<p class="palabel recgroup">${h} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : "";
+  const body = cat ? A.catList().map(c=>group(A.esc(A.catLabel(c)), list.filter(x=>ingCatId(x)===c.id))).join("") + group(A.t("Others"), list.filter(x=>!ids.includes(ingCatId(x))))
+                   : `<ul class="ppings">${list.map(li).join("")}</ul>`;
+  const b=(k, l)=>`<button data-ppingsort="${k}" class="${cat===(k==="cat")?'on':''}" aria-pressed="${cat===(k==="cat")}">${A.t(l)}</button>`;
+  return `<div class="ppingpanel">${body}${list.length>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}">${b("recipe","Recipe order")}${b("cat","Category")}</div>` : ""}</div>`; }
+/* an ingredient for another number of servings, by the rule Add to list uses: an amount is scaled, and a row without one scales its count */
+function planIngScaled(x, f){ const n=planIngNorm(x); if(!(f>0) || f===1) return n;
+  return Object.assign({}, n, n.weight ? { weight:A.scaleAmt(n.weight, f) } : { qty:Math.max(1, Math.round(n.qty*f)) }); }
+/* v3.54: Move | Copy, then the days of the meal's week */
+function planMoveHTML(){ const copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
+  const dayBtns=weekKeysOf(A.planPick.day).map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
+    return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
+  return `<div class="ppmc"><div class="slotseg" role="group" aria-label="${A.t("Move or copy")}"><button id="ppMcMove" class="${copy?'':'on'}" aria-pressed="${!copy}">${A.t("Move")}</button><button id="ppMcCopy" class="${copy?'on':''}" aria-pressed="${copy}">${A.t("Copy")}</button></div>
+    <div class="slotseg ppdays" role="group" aria-label="${copy?A.t("Copy to"):A.t("Move to")}">${dayBtns}</div></div>`; }
+const planRemoveHTML = k => `<button class="optaction ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(new Date(k+"T00:00:00").toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>`;
 function planPickSheet(){
-  const es = planEntries(A.planPick.day), e = es.find(x=>x.id===A.planPick.id);
-  if(!e) return "";
-  const r = e.kind==="recipe" ? recipeById(e.rid) : null;
-  const n = r ? (r.ing||[]).length : 0;
-  const src = (r && /^https?:\/\//i.test(String(r.src||""))) ? String(r.src) : "";
-  let host = ""; if(src){ try{ host = new URL(src).hostname.replace(/^www\./,""); }catch(err){} }
-  const steps = (r && Array.isArray(r.steps)) ? r.steps.filter(x=>String(x||"").trim()) : [];
-  const ns = steps.length;
-  /* v3.64 (O's ask): a recipe with ingredients but no method opens with its ingredient list already open */
-  const tab = (A.planPick.tab==="method" && ns) ? "method" : (A.planPick.tab==="ing" && n) ? "ing" : (ns ? "method" : (n ? "ing" : ""));
+  const e = planEntries(A.planPick.day).find(x=>x.id===A.planPick.id); if(!e) return "";
   const day = new Date(A.planPick.day+"T00:00:00");
   const slotL = (mealSlotsOn() && A.SLOT_LABEL && A.SLOT_LABEL[e.slot]) ? " · " + A.t(A.SLOT_LABEL[e.slot]) : "";
-  let ingHTML = "";
-  if(r && n && tab==="ing"){
-    const list = (r.ing||[]).map(planIngNorm);
-    const li = x=>planIngRow(x);
-    const ids = A.catList().map(c=>c.id);
-    const body = ingSort()==="cat"
-        ? A.catList().map(c=>{ const g=list.filter(x=>ingCatId(x)===c.id); return g.length ? `<p class="palabel recgroup">${A.esc(A.catLabel(c))} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : ""; }).join("")
-          + (()=>{ const g=list.filter(x=>!ids.includes(ingCatId(x))); return g.length ? `<p class="palabel recgroup">${A.t("Others")} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : ""; })()
-        : `<ul class="ppings">${list.map(li).join("")}</ul>`;
-    ingHTML = `<div class="ppingpanel">${n>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}"><button data-ppingsort="recipe" class="${ingSort()==='recipe'?'on':''}" aria-pressed="${ingSort()==='recipe'?'true':'false'}">${A.t("Recipe order")}</button><button data-ppingsort="cat" class="${ingSort()==='cat'?'on':''}" aria-pressed="${ingSort()==='cat'?'true':'false'}">${A.t("Category")}</button></div>` : ""}${body}</div>`;
-  }
-  /* v3.61: a recipe with a picture shows it as a link to the video or page it came from — and then the Link tab, which
-     would open the same place, is not drawn. */
-  const pic = (r && planPicOk(r.pic)) ? r.pic : "";
-  const isTk = /(^|\.)tiktok\.com$/i.test(host);
-  const picHTML = pic ? (src
-      ? `<a class="pppic" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer"><img src="${A.esc(pic)}" alt="" /><span>${isTk ? A.t("Watch on TikTok") : A.tf("Open on {x}", { x:A.esc(host) })}</span><span class="pppicgo" aria-hidden="true">›</span></a>`
-      : `<div class="pppic"><img src="${A.esc(pic)}" alt="" /></div>`) : "";
-  /* v3.63 (O's ask): a recipe always shows Method, Ingredients and Link, so they stay in the same place; one it does not have
-     is greyed out and does nothing. Link shows even beside the picture (both open the same page). A food has no tabs. */
-  const tabs = r ? `<div class="pptabs" role="tablist">${ns ? `<button id="ppMethod" role="tab" aria-selected="${tab==='method'}" class="${tab==='method'?'on':''}">${A.t("Method")} · ${ns}</button>` : `<button id="ppMethod" class="ppoff" disabled aria-disabled="true" title="${A.t("No method yet")}">${A.t("Method")}</button>`}${n ? `<button id="ppIng" role="tab" aria-selected="${tab==='ing'}" aria-expanded="${tab==='ing'}" class="${tab==='ing'?'on':''}">${A.t("Ingredients")} · ${n}</button>` : `<button id="ppIng" class="ppoff" disabled aria-disabled="true">${A.t("Ingredients")}</button>`}${src ? `<a class="ppsrc" href="${A.esc(src)}" target="_blank" rel="noopener noreferrer" title="${A.esc(host||src)}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></a>` : `<span class="ppsrc ppoff" aria-disabled="true" title="${A.t("No link saved")}">${A.GLOBE_SVG(15)}<span>${A.t("Link")}</span></span>`}</div>
-    ${tab==="method" ? `<ol class="ppsteps">${steps.map(x=>`<li>${planStepHTML(x)}</li>`).join("")}</ol>` : ""}${ingHTML}` : "";
-  const mc = (()=>{ const wk=weekKeysOf(A.planPick.day), copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
-    const dayBtns=wk.map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
-      return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
-    return `<button class="pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
-      ${A.planPick.mc ? `<div class="ppmc"><div class="slotseg" role="group" aria-label="${A.t("Move or copy")}"><button id="ppMcMove" class="${copy?'':'on'}" aria-pressed="${!copy}">${A.t("Move")}</button><button id="ppMcCopy" class="${copy?'on':''}" aria-pressed="${copy}">${A.t("Copy")}</button></div>
-        <div class="slotseg ppdays" role="group" aria-label="${copy?A.t("Copy to"):A.t("Move to")}">${dayBtns}</div></div>` : ""}`; })();
   return `<div class="sheet-bg" id="ppBg"><div class="sheet" id="ppSheet">
-    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${e.emoji?A.esc(e.emoji)+" ":""}${A.esc(r ? (r.name||e.name) : e.name)}</div>
+    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${e.emoji?A.esc(e.emoji)+" ":""}${A.esc(e.name)}</div>
     <p class="ppsub">${A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"short",day:"numeric",month:"short"}))}${A.esc(slotL)}</p>
     ${mealSlotsOn() ? slotPicker("ppslot", e.slot||"") : ""}
-    ${r ? `<div class="servrow"><span class="servlbl">${A.t("Serves")}</span>
-      <div class="qstep2"><button data-ppserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${e.serves||r.servings||4}</span><button data-ppserv="1" aria-label="${A.t("More servings")}">+</button></div></div>
-    <div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(r.servings||4)) })}</div>` : ""}
-    ${picHTML}
-    ${r && r.about ? `<p class="paabout">${A.esc(r.about)}</p>` : ""}
-    ${planFactsHTML(r, 0)}
-    ${tabs}
-    ${mc}
-    ${r && n ? `<button class="optaction" id="ppList">${A.t("Add to shopping list")}</button>`
-             : `<button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>`}
-    <button class="optaction ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>
+    <button class="pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
+    ${A.planPick.mc ? planMoveHTML() : ""}
+    <button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>
+    ${planRemoveHTML(A.planPick.day)}
   </div></div>`;
 }
 /* v2.01: the whole week's shopping in one review — every planned meal, scaled to its servings,
@@ -838,11 +809,15 @@ function planImpGo(){
   const m = v.match(/https?:\/\/[^\s"'<>]+/i);   // v3.66: some apps copy a sentence with the link in it
   planImport({ url: m ? m[0] : v });
 }
+/* v3.70: "Vegan" and "Vegetarian" were read from the ingredients, so they go when an ingredient is added or renamed */
+function planDietStill(prev, ing){ const had=new Set((prev.ing||[]).map(x=>planIngNorm(x).name.toLowerCase()));
+  return ing.every(x=>had.has(x.name.toLowerCase())) ? prev : Object.assign({}, prev, { diet:[] }); }
 function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe without planning it (the button's click event is not that)
   if(!A.planAdd) return;
   const nm=(A.planAdd.name||"").trim();
-  const ing=(A.planAdd.ing||[]).map(planIngNorm);
-  if(!nm){ A.planAdd=null; A.render(); return; }
+  const ing=(A.planAdd.ing||[]).map(planIngNorm).filter(x=>x.name);
+  if(!nm){ if(A.planAdd.edit){ A.showToast("A recipe needs a name."); return; }   // v3.70: nothing typed is lost over an empty name
+    A.planAdd=null; A.render(); return; }
   const day=A.planAdd.day;
   if(A.planAdd.kind==="recipe"){
     /* v1.84: editing writes back to the recipe and stops — the days that reference it show its name
@@ -856,10 +831,10 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      src: A.planAdd.src || prev.src || "",
                      pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      ...(prev.ph && !(A.planAdd.src && A.planAdd.src!==prev.src) ? { ph:prev.ph } : {}),   // v3.68: its bigger picture, while the link is the same
-                     steps: (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
+                     steps: A.planAdd.edit ? (A.planAdd.steps||[]).map(x=>String(x||"").trim()).filter(Boolean) : (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
                      course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
-                     ...planExtrasKept(A.planAdd.read ? A.planAdd : prev),   // v3.66
+                     ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
                      ...(prev.lib ? { lib:prev.lib } : {}) });   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
@@ -915,4 +890,4 @@ export function boot(app){ A = app;
   document.addEventListener("click", e=>{ const b=e.target && e.target.closest ? e.target.closest("[data-ptimer]") : null; if(b) timerTap(b); });   // v3.66: one listener, so a redraw never loses it
 }
 
-export {planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};

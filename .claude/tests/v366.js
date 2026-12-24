@@ -90,18 +90,19 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await page.fill('#paImpVal', 'Look at this '+LINK+' so good'); await tap('#paImpGo', 1600);
     await page.waitForSelector('#paSaveOnly');
     ok('the link is found in a pasted sentence, and the full recipe asked for', calls.some(c=>c.url===LINK && c.full===true), JSON.stringify(calls));
-    const r = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), h=s.querySelector('.pahero'), rows=[...s.querySelectorAll('#paDyn .pping')];
+    const r = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), h=s.querySelector('.rphero img')   /* SUPERSEDED by v3.70: laid out like a recipe's own page */, rows=[...s.querySelectorAll('#paDyn .pping')];
       return { hero:h && h.complete && h.naturalWidth, wide:h && Math.round(h.getBoundingClientRect().width), name:s.querySelector('#paName').value, about:(s.querySelector('.paabout')||{}).textContent, facts:[...s.querySelectorAll('.libfacts span')].map(x=>x.textContent),
-        ing:rows.map(x=>[x.querySelector('.ppingname').firstChild.textContent, (x.querySelector('.ppingamt')||{}).textContent||'', (x.querySelector('.ppsaid')||{}).textContent||'']), steps:s.querySelectorAll('.pasteps li').length, over:s.scrollWidth-s.clientWidth }; });
+        ing:rows.map(x=>[x.querySelector('.ppingname').firstChild.textContent, (x.querySelector('.ppingamt')||{}).textContent||'', (x.querySelector('.ppsaid')||{}).textContent||'']), over:s.scrollWidth-s.clientWidth }; });
     ok('it opens on a wide picture and its name', r.hero>=400 && r.wide>300 && r.name==='Sunday flatbread', JSON.stringify(r));
     ok('…a line about it, then its time, servings and diet', r.about===BREAD.about && JSON.stringify(r.facts)==='["about 31 h 30 min","serves 8","Vegan","Vegetarian"]', JSON.stringify(r.facts));
     ok('…each ingredient with its amount and the original\'s words', r.ing.length===4 && r.ing[0][1]==='500 g' && /The original said: “500g strong bread flour \(I use stoneground\)”/.test(r.ing[0][2]) && /435/.test(r.ing[1][1]), JSON.stringify(r.ing));
     ok('…but not where they only repeat the row (10g salt)', r.ing[2][2]==='', JSON.stringify(r.ing[2]));
-    ok('…and its numbered method, nothing running off the side', r.steps===3 && r.over<=0, JSON.stringify({ s:r.steps, o:r.over }));
-    if(out){ await page.screenshot({ path:shot('read1') }); await page.evaluate(()=>document.querySelector('#paIngHd').scrollIntoView()); await page.waitForTimeout(200); await page.screenshot({ path:shot('read2') });
-      await page.evaluate(()=>document.querySelector('.pasteps').scrollIntoView()); await page.waitForTimeout(200); await page.screenshot({ path:shot('read3') }); }
+    if(out) await page.screenshot({ path:shot('read1') });
+    /* SUPERSEDED by v3.70 (O's ask, the same presentation as a saved recipe): the method is behind its box, not under the list */
+    await tap('#paTabMethod'); const m1 = await page.locator('#paSheet .pasteps li').count(); if(out) await page.screenshot({ path:shot('read2') }); await tap('#paTabIng');
+    ok('…and its numbered method, nothing running off the side', m1===3 && r.over<=0, JSON.stringify({ s:m1, o:r.over }));
     await tap('#paDyn .pping:nth-child(4) [data-pingrm]');
-    ok('an ingredient can be taken off, and the count follows', await page.locator('#paDyn .pping').count()===3 && (await text('#paIngHd'))==='Ingredients · 3', await text('#paIngHd'));
+    ok('an ingredient can be taken off, and the count follows', await page.locator('#paDyn .pping').count()===3 && (await text('#paTabIng b'))==='3', await text('#paTabIng b'));
 
     /* ── C. saved without planning, whole ──────────────────────────────── */
     await tap('#paSaveOnly', 900);
@@ -119,6 +120,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     /* ── D. the meal sheet, its timers, and the list ───────────────────── */
     await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-25"]', 800); await page.locator('#prList .rwopen', { hasText:'Flatbread' }).first().click(); await page.waitForTimeout(800);
     await tap('.pchip[data-pchip^="2026-12-25|"]', 800);
+    await tap('#ppMethod');   // v3.71: the ingredients are first, as on the recipe's page
     const d = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); return { about:(s.querySelector('.paabout')||{}).textContent, t:[...s.querySelectorAll('.ptimer')].map(b=>[b.dataset.ptimer, b.dataset.ptlabel]), plain:[...s.querySelectorAll('.ptime')].map(x=>x.textContent) }; });
     ok('a planned meal shows the line and its method\'s times as timers', d.about===BREAD.about && JSON.stringify(d.t)==='[["1800","30 minutes"],["600","10 minutes"],["5400","1 h 30 min"]]', JSON.stringify(d));
     ok('…a day in the fridge is marked, not a button', JSON.stringify(d.plain)==='["24–48 hours"]', JSON.stringify(d.plain));
@@ -142,8 +144,8 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
 
     /* ── E. deleting, now in Edit recipe ───────────────────────────────── */
     page.on('dialog', x=>x.accept());
-    await RF.editRecipe(page, 'Curry'); await tap('#paSheet [data-precdel="r1"]');
-    ok('a recipe is deleted from its own Edit recipe sheet', !(await plan()).recipes.some(x=>x.id==='r1') && !(await has('#paSheet')), '');
+    await RF.editRecipe(page, 'Curry'); await tap('#lbSheet.editing [data-precdel="r1"]');
+    ok('a recipe is deleted from its own Edit recipe sheet', !(await plan()).recipes.some(x=>x.id==='r1') && !(await has('#lbSheet')), '');
     await RF.toWeek(page);
 
     /* ── F. a TikTok that shows nothing ────────────────────────────────── */

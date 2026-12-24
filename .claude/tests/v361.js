@@ -93,11 +93,11 @@ const seed = `(() => {
 
     /* ── A. the meal sheet ─────────────────────────────────────────────── */
     await tap('.pchip[data-pchip^="2026-12-24|"]');
-    const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.pppic');
-      return { href:a && a.getAttribute('href'), text:a && a.textContent.replace(/\s+/g,' ').trim(), img:!!(a && a.querySelector('img[src^="data:image/jpeg;base64,"]')),
+    const ms = await page.evaluate(()=>{ const a=document.querySelector('#ppSheet a.ppsrc');
+      return { href:a && a.getAttribute('href'), img:!!document.querySelector('#ppSheet .rphero img[src^="data:image/jpeg;base64,"]'),
         tab:!!document.querySelector('#ppSheet a.ppsrc[href="https://www.tiktok.com/@cook/video/123"]') }; });
-    ok('a recipe with a picture shows it at the top of its meal sheet, linking to the TikTok', ms.href==='https://www.tiktok.com/@cook/video/123' && ms.img, JSON.stringify(ms));
-    ok('…labelled "Watch on TikTok"', /^Watch on TikTok/.test(ms.text||''), JSON.stringify(ms));
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the picture is the page's own, across the top, and the Link box beside Ingredients and Method opens the TikTok (it was a link on the picture). */
+    ok('a planned recipe with a picture shows it at the top, with Link to the TikTok', ms.href==='https://www.tiktok.com/@cook/video/123' && ms.img, JSON.stringify(ms));
     /* SUPERSEDED by v3.63 (O's ask): Method, Ingredients and Link always show on a recipe, so Link sits beside the picture */
     ok('…and the Link tab shows too, opening the same place', ms.tab, JSON.stringify(ms));
     await closeSheet('#ppBg');
@@ -121,7 +121,7 @@ const seed = `(() => {
     await linkImport('2026-12-25', 'https://recipes.example.com/soup');
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
     const fm = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(),
-      pic:(document.querySelector('.pafrompic, .pahero')||{getAttribute:()=>''}).getAttribute('src')||'' }));
+      pic:(document.querySelector('.pafrompic, #paSheet .rphero img')||{getAttribute:()=>''}).getAttribute('src')||'' }));
     ok('a link whose reply has a picture lands in the form with the picture beside "From …"', fm.name==='Soup' && fm.from==='From recipes.example.com' && /^data:image\/jpeg;base64,/.test(fm.pic), JSON.stringify({ name:fm.name, from:fm.from, pic:fm.pic.slice(0,30) }));
     await tap('#paGo');
     const soup = await recipe('Soup');
@@ -139,7 +139,7 @@ const seed = `(() => {
     await tap('#paImpDish', 1200);
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
     ok('…which is read through the dish path', calls.length && calls[calls.length-1].dish==='Best pasta ever 🍝' && !calls[calls.length-1].url, JSON.stringify(calls[calls.length-1]));
-    const fm2 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, .pahero') }));
+    const fm2 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, #paSheet .rphero img') }));
     ok('…landing in the form with the TikTok as its source and its picture', fm2.name==='Pasta' && fm2.from==='From vm.tiktok.com' && fm2.pic, JSON.stringify(fm2));
     await tap('#paGo');
     const pasta = await recipe('Pasta');
@@ -156,7 +156,7 @@ const seed = `(() => {
     await page.fill('#paImpVal', 'Pasted soup: 1 onion, 2 cups of stock, salt and pepper, simmer for twenty minutes.');
     await tap('#paImpGo', 1000);
     await page.waitForSelector('#paName', { timeout:6000 }).catch(()=>{});
-    const fm3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, .pahero') }));
+    const fm3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), pic:!!document.querySelector('.pafrompic, #paSheet .rphero img') }));
     ok('…the pasted recipe keeps the link as its source, with no picture', fm3.name==='Pasted' && fm3.from==='From blocky.example.com' && !fm3.pic && calls[calls.length-1].text, JSON.stringify(fm3));
     await tap('#paGo');
     const pasted = await recipe('Pasted');

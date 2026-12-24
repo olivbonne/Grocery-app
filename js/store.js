@@ -8,7 +8,7 @@
 let _fs = null, _db = null;
 
 export function storeInit(fs, db){ _fs = fs; _db = db; }
-/* v3.69: when Firestore meets an error it does not expect, its client stops for good ("INTERNAL ASSERTION FAILED"): every later
+/* v3.73: when Firestore meets an error it does not expect, its client stops for good ("INTERNAL ASSERTION FAILED"): every later
    read and write throws. storeAlive() asks it, storeStop() lets it go, and storeInit() with a new one carries on. */
 export function isAssertion(e){ return /INTERNAL ASSERTION FAILED/.test(String((e && e.message) || e || "")); }
 export function storeAlive(){ if(!storeReady() || !has("onSnapshotsInSync")) return true;

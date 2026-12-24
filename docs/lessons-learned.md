@@ -495,6 +495,6 @@ the household asked for is not a lesson.*
     and its client refuses every read and write until the app is reopened (two reports from an iPhone's Shop page, 24 December
     2026; the same two errors came back when two windows were run by hand on SDK 10.12.2 with a fake server. The phone's own cause
     is inferred: other faults in the SDK end in the same message). *Rule:* one window at a time owns the offline copy, and a
-    client that has stopped is replaced, never waited for. *Guard:* v3.69 `winCheck()` and `dbRecover()` in app.js; the crash
-    report carries six stack lines for this error, enough to name the cause next time; v369 stops the stub's client, plans a meal
+    client that has stopped is replaced, never waited for. *Guard:* v3.73 `winCheck()` and `dbRecover()` in app.js; the crash
+    report carries six stack lines for this error, enough to name the cause next time; v373 stops the stub's client, plans a meal
     on it, and opens two windows.

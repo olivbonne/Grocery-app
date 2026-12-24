@@ -115,6 +115,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('a control inside a folded section is in the DOM but not on screen', hiddenFirst===true, '');
     /* SUPERSEDED by v2.18: the tile colours sit in "Tile colours and shape" on the look page — open that page, then
        tap the section's header. Still protects: one tap on a folded header shows what it holds. */
+    /* SUPERSEDED by v3.72: Advanced look is on Look's own page, one tap further */ await tap('.optsect[data-sect="Look"]');
     await tap('#optLook');
     /* SUPERSEDED by v3.49: the look page has no folds — its sections are chosen by the area picker at the top. Still protects:
        one tap brings the folded tile colours on screen (now the "Tiles" area). */
@@ -177,7 +178,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('…and it steps aside once results answer, so two pickers never stack', after.saved===0 && after.res>0, JSON.stringify(after));
 
     /* ── F. icons are drawn marks, emoji stay content ──────────────────── */
-    const icons = { chrome:ways.concat(await page.evaluate(()=>[...document.querySelectorAll('.rwpin, #webGoogle, #webTok, #webBack')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })))) };   // v3.68
+    const icons = { chrome:ways.concat(await page.evaluate(()=>[...document.querySelectorAll('.rwpin, #webGoogle, #webBack')].map(b=>({ svg:!!b.querySelector('svg'), txt:b.textContent.trim() })))) };   // v3.68
     ok('every interface control draws its icon rather than spelling it',
        icons.chrome.length>0 && icons.chrome.every(c=>c.svg===true), JSON.stringify(icons.chrome.map(c=>c.svg)));
     ok('…and none of them still carries an emoji glyph',

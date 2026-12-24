@@ -1,4 +1,4 @@
-/* v3.69 — two crash reports from an iPhone's Shop page (24 December 2026): Firestore's client had stopped for good ("INTERNAL
+/* v3.73 — two crash reports from an iPhone's Shop page (24 December 2026): Firestore's client had stopped for good ("INTERNAL
    ASSERTION FAILED"), and until the app was closed and opened again nothing more was saved or received.
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -69,7 +69,7 @@ const seed = `(() => { if(localStorage.getItem("ml_me")) return;
   } else ok('js/merge.js carries over what was not sent', false, 'no unsentFields');
 
   const [port, out] = process.argv.slice(2); const errors = [], posts = []; let browser;
-  const known = t => /Failed to load resource|Content Security Policy|INTERNAL ASSERTION|plain v369/i.test(t);
+  const known = t => /Failed to load resource|Content Security Policy|INTERNAL ASSERTION|plain v373/i.test(t);
   try {
     browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const open = async () => {
@@ -142,9 +142,9 @@ const seed = `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── 6. what the report says ─────────────────────────────────────── */
     ctx = await open(); p = await win(ctx); posts.length = 0;
     await p.evaluate(() => { const er = (msg, n) => { const e = new Error(msg); e.stack = Array.from({ length: n }, (_, i) => 'fn' + i + '@https://x.example/a.js?list=secret:1:' + i).join('\n'); return e; };
-      setTimeout(() => { throw er('FIRESTORE INTERNAL ASSERTION FAILED: test', 9); }, 0); setTimeout(() => { throw er('plain v369', 9); }, 50); }); await p.waitForTimeout(900);
+      setTimeout(() => { throw er('FIRESTORE INTERNAL ASSERTION FAILED: test', 9); }, 0); setTimeout(() => { throw er('plain v373', 9); }, 50); }); await p.waitForTimeout(900);
     const lines = re => { const x = posts.find(b => b.kind === 'crash' && re.test(b.text)); return x ? x.text.split('\n').slice(1) : []; };
-    const l1 = lines(/ASSERTION/), l2 = lines(/plain v369/);
+    const l1 = lines(/ASSERTION/), l2 = lines(/plain v373/);
     ok('the report of such an error carries its first six stack lines, any other its first, never the list code or a host', l1.length === 6 && l2.length === 1 && !/secret|example/.test(JSON.stringify(posts)), JSON.stringify({ l1, l2 }));
     await ctx.close();
   } catch (e) { ok('browser part ran to the end', false, e.message.slice(0, 400)); }

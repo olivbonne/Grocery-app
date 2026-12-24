@@ -113,13 +113,14 @@ const SEED = `(() => {
     await tap('#ppIng');
     const sh = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
       const a=s.querySelector('a.ppsrc');
-      return { course:[...s.querySelectorAll('[data-ppcourse]')].map(b=>b.dataset.ppcourse+(b.classList.contains('on')?'*':'')),
+      return { course:((s.querySelector('[data-rpset="course"]')||{}).textContent||'').trim(),
         srcText:a?a.textContent.replace(/\s+/g,' ').trim()+' | '+((s.querySelector('.ppsrcname')||{}).textContent||''):null, href:a?a.getAttribute('href'):null,
         ing:[...s.querySelectorAll('.pping .ppingname')].map(x=>x.textContent.trim()),
         amt:[...s.querySelectorAll('.pping')].map(x=>(x.querySelector('.ppingamt')||{textContent:''}).textContent.trim()) }; });
     /* SUPERSEDED by v3.59: the course is the recipe's own and is set in Edit recipe (Plan › Recipes), not on a day's meal; the
        link is the sheet's "Link" tab, with the site's name as its title. Still protected: no course here, the link goes to the page. */
-    ok('the meal sheet no longer carries the course (it is set in Edit recipe)', sh.course.length===0, JSON.stringify(sh.course));
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): O asked for the course on it again, as one button that says it. */
+    ok('the planned meal shows its course', /^Main/.test(sh.course), JSON.stringify(sh.course));
     ok('it links to where the recipe came from', /^Link \|/.test(sh.srcText||'') && sh.href==='https://www.recipetineats.com/pad-thai/'
        && (await page.getAttribute('#ppSheet a.ppsrc','title'))==='recipetineats.com', JSON.stringify(sh));
     ok('its ingredients are listed in recipe order, with amounts', JSON.stringify(sh.ing)==='["Rice noodles","Prawns","Eggs","Bean sprouts","Lime"]' && sh.amt[0]==='200 g' && sh.amt[2]==='2×',
@@ -145,10 +146,11 @@ const SEED = `(() => {
     /* SUPERSEDED by v2.08: the household asked for the recipe sheet's Edit to go. A saved recipe is edited
        from Add recipe › Your recipes › Edit instead (the v1.89 editor). Still protected: the save keeps the
        recipe's link, method, servings and course, and the day follows a rename at once. */
-    ok('the recipe sheet no longer offers editing', !(await has('#ppEdit')) && (await page.locator('#ppSheet input').count())===0, '');
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): Edit is on it, as on every recipe of yours; nothing is a field until it is tapped. */
+    ok('the planned meal offers Edit, and has no field until then', await has('#ppSheet [data-predit]') && (await page.locator('#ppSheet input').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#ppBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await RF.editRecipe(page, 'Pad Thai');   // SUPERSEDED by v3.66: from the Recipes view
-    ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.locator('#paSheet .disp').first().textContent().catch(()=>'')) && (await page.inputValue('#paName'))==='Pad Thai', '');
+    ok('Your recipes › Edit › tap opens the recipe for editing', /Edit recipe/.test(await page.getAttribute('#lbSheet.editing','aria-label').catch(()=>'')||'') && (await page.inputValue('#paName'))==='Pad Thai', '');
     await page.fill('#paName', 'Pad Thai for two'); await tap('#paGo');
     const r = await recipe();
     ok('Save writes the name', r.name==='Pad Thai for two', r.name);

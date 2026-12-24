@@ -76,17 +76,16 @@ const seed = `(() => {
 
     /* ── A. the meal's three buttons ───────────────────────────────────── */
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);
-    const a1 = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); const kids=[...s.querySelectorAll('.pptabs > *')];
-      const mc=s.querySelector('#ppMoveCopy'), lab=mc && mc.querySelector('span');
+    const a1 = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet'); const kids=[...s.querySelectorAll('.rptabs > *')];
+      const foot=[...s.querySelectorAll('.rpfoot > button')].map(b=>{ const r=b.getBoundingClientRect(); return { t:b.textContent.trim(), h:Math.round(r.height), y:Math.round(r.top), over:b.scrollWidth>b.clientWidth+1 }; });
       return { n:kids.length, w:kids.map(k=>Math.round(k.getBoundingClientRect().width)), h:kids.map(k=>Math.round(k.getBoundingClientRect().height)),
         bord:kids.map(k=>getComputedStyle(k).borderTopWidth), linkTag:kids[2] && kids[2].tagName, linkOp:kids[2] && +getComputedStyle(kids[2]).opacity,
-        ing:s.querySelectorAll('.pping').length, ingOn:(s.querySelector('#ppIng')||{}).getAttribute && s.querySelector('#ppIng').getAttribute('aria-expanded'),
-        mcJust: mc && getComputedStyle(mc).justifyContent,
-        mcOff: mc && lab ? Math.abs((lab.getBoundingClientRect().left+lab.getBoundingClientRect().right)/2 - (mc.getBoundingClientRect().left+mc.getBoundingClientRect().right)/2) : 999 }; });
+        ing:s.querySelectorAll('.pping').length, ingOn:(s.querySelector('#ppIng')||{}).getAttribute && s.querySelector('#ppIng').getAttribute('aria-selected'), foot }; });
     ok('Method, Ingredients and Link are three boxes of the same size', a1.n===3 && Math.max(...a1.w)-Math.min(...a1.w)<=2 && Math.max(...a1.h)-Math.min(...a1.h)<=2 && a1.bord.every(b=>parseFloat(b)>0), JSON.stringify(a1));
     ok('…the Link with no link is a greyed box, not a link', a1.linkTag!=='A' && a1.linkOp<0.6, JSON.stringify(a1));
     ok('a recipe with only ingredients opens with them listed', a1.ing===2 && a1.ingOn==='true', JSON.stringify(a1));
-    ok('"Move or copy to another day" is centred', a1.mcJust==='center' && a1.mcOff<30, JSON.stringify(a1));
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): Move or copy sits between Edit and Add to list at the bottom of the page. */
+    ok('Edit, Move or copy and Add to list are one row of buttons, words whole', a1.foot.map(b=>b.t).join()==='Edit,Move or copy,Add to list' && a1.foot.every(b=>b.y===a1.foot[0].y && b.h===a1.foot[0].h && b.h>=44 && !b.over), JSON.stringify(a1.foot));
     await closeSheet('#ppBg');
     const t1 = await page.evaluate(()=>{ const c=document.querySelector('.ptonight'); if(!c) return null; const b=[...c.querySelectorAll('.ptbtns > .ptb')];
       return { t:b.map(x=>x.textContent.trim()), w:b.map(x=>Math.round(x.getBoundingClientRect().width)), off:b.map(x=>x.classList.contains('ppoff')) }; });

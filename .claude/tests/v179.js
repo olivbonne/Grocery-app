@@ -133,8 +133,10 @@ const SEED = (extra)=>`(() => {
      shopT.x===listT.x && shopT.x<40, JSON.stringify({shop:shopT.x, plan:listT.x}));
   ok('…and that is the tiles\' left edge, not an indent left over from the arrow',
      shopT.tile!==null && shopT.x===shopT.tile, JSON.stringify({title:shopT.x, tile:shopT.tile}));
-  ok('…and the bar is still the same height on all three',
-     shopT.h===setT.h && setT.h===listT.h, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
+  /* SUPERSEDED by v3.71 (O's ask): Plan's bar has the Week | Recipes switch on a second row, one tap high; v177.js measures that row.
+     Still protected: Shop and Settings match, and Plan adds that one row and nothing more. */
+  ok('…and the bar is still the same height on Shop and Settings, with one more row on Plan',
+     shopT.h===setT.h && listT.h>=shopT.h+36 && listT.h<=shopT.h+56, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
   ok('…without giving the root page something to go back to', listT.back===null,
      JSON.stringify(listT.back));
   /* SUPERSEDED by v2.13: the household asked for Settings' back arrow to go too ("remove the back arrow on
@@ -199,21 +201,15 @@ const SEED = (extra)=>`(() => {
   const rules = await page.evaluate(()=>{ const all=[...document.querySelectorAll('.optsect')];
     return all.map(s=>({ name:s.dataset.sect, top:getComputedStyle(s).borderTopWidth,
                first:s===all.find(x=>x.dataset.layer===s.dataset.layer) })); });
-  ok('every section after the first is separated the same way',
-     rules.filter(r=>!r.first).every(r=>parseFloat(r.top)>0),
+  /* SUPERSEDED by v3.72: the seven sections are rows of two cards on Settings' first screen, so Lists & people starts the second
+     card and has a gap above it, not a line. Still protects: every row is set apart from the one above it, the same way. */
+  const CARD=['Look','Lists & people'];
+  ok('every section after the first of its card is separated the same way',
+     rules.filter(r=>!r.first && !CARD.includes(r.name)).every(r=>parseFloat(r.top)>0),
      JSON.stringify(rules.filter(r=>parseFloat(r.top)===0).map(r=>r.name)));
   ok('…and the first has nothing above it to separate from',
      rules.length>0 && parseFloat(rules[0].top)===0, JSON.stringify(rules[0]));
-  ok('…which holds with every section folded, where it actually shows',
-     await (async()=>{
-       for(const n of ['Look','Adding & planning','Shopping','Lists & people','Your data']){   // SUPERSEDED by v3.48: Smart features split; Adding & planning stands in   // SUPERSEDED by v3.23: the six sections. Still protects: every folded section keeps its rule.   // SUPERSEDED by v2.18: Colour is on the look page; Smart add stands in. SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help).
-         const h=page.locator(`.optsect[data-sect="${n}"]`);
-         await h.scrollIntoViewIfNeeded(); await h.click(); await page.waitForTimeout(250);
-       }
-       return page.evaluate(()=>{ const all=[...document.querySelectorAll('.optsect')];
-         return all.filter(s=>s!==all.find(x=>x.dataset.layer===s.dataset.layer))
-           .every(s=>parseFloat(getComputedStyle(s).borderTopWidth)>0); });
-     })(), '');
+  ok('…and the second card has a gap above it', await page.evaluate(()=>{ const h=document.querySelector('.optsect[data-sect="Lists & people"]'); return parseFloat(getComputedStyle(h).marginTop)>=12; }), '');
 
   // ═══════════════════════════════════════════════════════════════════
   // NOT CHANGED

@@ -51,7 +51,7 @@ export function mergeItems(remote, remoteTomb, local, localTomb, keepLocal){
 /* a short fingerprint of a list of items and removals, to tell whether the server already holds the merged list */
 export function itemsSig(items, tomb){ return JSON.stringify([(items || []).map(i => [String(i.id), +(i.ts) || 0, itemSig(i)]), Object.keys(tomb || {}).sort().map(k => [k, tomb[k]])]); }
 
-/* v3.69: the list's other fields (the plan, shops, members…) have no per-entry stamps: a snapshot replaces them. When the
+/* v3.73: the list's other fields (the plan, shops, members…) have no per-entry stamps: a snapshot replaces them. When the
    database client stopped before a change to them was sent, the change is carried over the reconnection: unsentFields keeps
    each field that differs from the server's last copy (`base`), unsentPut puts it back — unless the server's copy has moved on
    since, when the other phone's change stands. Items, Regulars and purchases merge by their own rules. */

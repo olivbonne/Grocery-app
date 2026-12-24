@@ -114,7 +114,8 @@ const seed = `(() => {
     ok('Method opens the meal sheet on its steps', d2.length===2 && d2[0]==='Chop the leeks.', JSON.stringify(d2));
 
     /* ── E. the meal sheet ─────────────────────────────────────────────── */
-    ok('the meal sheet has no course picker and one Move or copy row', !(await has('#ppSheet [data-ppcourse]')) && !(await has('#ppSheet [data-ppmove]')) && (await has('#ppMoveCopy')), '');
+    /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the course is a button on it now; its choices show only when it is tapped. */
+    ok('a planned meal shows no picker until one is asked for, and one Move or copy button', !(await has('#ppSheet [data-ppcourse]')) && !(await has('#ppSheet [data-ppmove]')) && (await has('#ppMoveCopy')), '');
     await tap('#ppMoveCopy');
     const e1 = await page.evaluate(()=>document.querySelectorAll('#ppSheet [data-ppmove]').length);
     await tap('#ppMcCopy');
@@ -140,9 +141,9 @@ const seed = `(() => {
     await tap('[data-propen="r1"]');
     ok('a recipe\'s page says how often and how lately it was planned', /Main · planned 1× · this week/.test(await page.locator('#lbSheet').textContent()), '');
     await page.locator('#lbSheet [data-predit="r1"]').click(); await page.waitForTimeout(700);
-    const f4 = await page.evaluate(()=>({ head:((document.querySelector('#paSheet .disp')||{}).textContent||'').trim(), course:document.querySelectorAll('#paSheet [data-pacourse]').length, name:(document.getElementById('paName')||{}).value }));
+    const f4 = await page.evaluate(()=>({ head:(document.querySelector('#lbSheet.editing')||{getAttribute:()=>''}).getAttribute('aria-label'), course:document.querySelectorAll('#lbSheet.editing [data-pacourse]').length, name:(document.getElementById('paName')||{}).value }));
     ok('Edit on a recipe\'s page opens Edit recipe, where its course is chosen', /Edit recipe/.test(f4.head) && f4.course===4 && f4.name==='Leek stew', JSON.stringify(f4));
-    await closeSheet('#paBg'); await tap('#lbBack');
+    await tap('#edCancel'); await tap('#lbBack');
     await tap('#pvWeek');
     ok('…and Week comes back', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await page.locator('.planday').count())===7, '');
   }catch(e){ ok('the suite ran to the end', false, e.message); }

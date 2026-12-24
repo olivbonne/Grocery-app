@@ -59,7 +59,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     await tap('.pdmore'); await tap('#prNew'); };
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
-  const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
+  const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;
     return [...s.querySelectorAll('button')].filter(b=>{ const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
       return m && Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).map(b=>b.id||b.textContent.trim().slice(0,16)); });
 
@@ -70,7 +70,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen, and the approved design has All sites | TikTok | Saved on it. Still protected:
        it starts on the whole web, and a web search and TikTok are both one tap away. */
     await RF.webSearch(page, 'pizza');
-    ok('the search starts on All sites, and asks for the web scope', calls.length===1 && calls[0].scope==='web' && await page.evaluate(()=>(document.querySelector('[data-webscope].on')||{dataset:{}}).dataset.webscope)==='web', JSON.stringify(calls));
+    ok('the search starts on Google (All sites until v3.70), and asks for the web scope', calls.length===1 && calls[0].scope==='web' && await page.evaluate(()=>(document.querySelector('[data-webscope].on')||{dataset:{}}).dataset.webscope)==='web', JSON.stringify(calls));
     const doors = await RF.webOut(page);
     ok('…with Google and TikTok one tap away', doors.every(Boolean) && /google\.com\/search/.test(doors[0].href) && /tiktok\.com\/search/.test(doors[1].href), JSON.stringify(doors));
     await tap('#webBack');
@@ -81,7 +81,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
        listed, and older recipes are placed in a course by a guess from their name. */
     await RF.openRecipes(page);
     ok('the Recipes view lists every saved recipe', JSON.stringify((await rows()).sort())===JSON.stringify(NAMES.slice().sort()), JSON.stringify(await rows()));
-    const inCourse = async k=>{ await tap(`[data-prcourse="${k}"]`); const r=await rows(); await tap('[data-prcourse=""]'); return r; };
+    const inCourse = async k=>{ await tap('[data-rfm="course"]'); await tap(`[data-rf="${k}"]`); const r=await rows(); await tap('[data-rfm="course"]'); await tap('[data-rf=""]'); return r; };   // SUPERSEDED by v3.71: Course is a menu beside Cuisine and Main ingredient
     const placed = { dessert:await inCourse('dessert'), entree:await inCourse('entree'), drinks:await inCourse('drinks'), main:await inCourse('main') };
     ok('older recipes are placed by a guess from their name',
        placed.dessert.includes('Traditional Basque Burnt Cheesecake') && placed.entree.includes('onion soup')
