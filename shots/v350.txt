@@ -1,0 +1,3 @@
+FAIL the area is "Sliders": its button, its section, "Every slider", the "Slider" picker and "Other sliders"  → {"btn":"Sliders","sect":["Look","Sliders","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"],"subs":["Every slider","Buttons and tiles","Shape and layout","Layout"],"picker":true,"other":"Other sliders","sheetWord":false}
+1 FAILED of 8
+exit 1
