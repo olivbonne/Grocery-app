@@ -98,7 +98,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     /* ── C. changing the planned meal, on the page ────────────────────── */
     await tap('[data-ppserv="1"]'); await tap('[data-ppserv="1"]');
     const c1 = await texts('#ppSheet .pping');
-    ok('two more servings change the amounts on the page', (await text('.rpset .qstep2 span'))==='6' && /1\.2 kg/.test(c1[0]) && /\b3\b/.test(c1[1]) && /750 ml/.test(c1[2]) && /serves 4/.test(await text('.ppserves-note')), JSON.stringify(c1));
+    ok('two more servings change the amounts on the page', (await text('.rpset .qstep2 span'))==='6' && /1200 g/.test(c1[0]) && /3×/.test(c1[1]) && /750 ml/.test(c1[2]) && /serves 4/.test(await text('.ppserves-note')), JSON.stringify(c1));
     ok('…and the day, not the recipe', (await day('2026-12-24')).join()==='Beef stew:dinner:6' && (await rec('r1')).servings===4, JSON.stringify(await day('2026-12-24')));
     await tap('[data-rpset="meal"]'); if(out) await page.screenshot({ path:shot('meal') });
     ok('the meal opens its four choices', (await texts('[data-ppslot]')).join()==='Breakfast,Lunch,Dinner,Snack', JSON.stringify(await texts('[data-ppslot]')));
@@ -108,7 +108,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     await tap('[data-ppcourse="entree"]'); ok('…and the choice is kept on the recipe', (await rec('r1')).course==='entree' && /^Entrée/.test(await text('[data-rpset="course"]')), '');
     await tap('[data-rpset="course"]'); await tap('[data-ppcourse="main"]');
     await tap('#ppList', 900);
-    ok('Add to list opens the review for six', (await texts('.smartchip-name')).some(x=>/1\.2 kg beef chuck/i.test(x)), JSON.stringify(await texts('.smartchip-name')));
+    ok('Add to list opens the review for six', (await texts('.smartchip-name')).some(x=>/1200 g beef chuck/i.test(x)), JSON.stringify(await texts('.smartchip-name')));
     await RF.closeSheets(page);
     await chip('2026-12-24'); await tap('#ppSheet [data-predit]', 500);
     ok('Edit stays on the page opened from the week', await has('#ppSheet.editing #paName') && (await page.locator('.sheet').count())===1, '');

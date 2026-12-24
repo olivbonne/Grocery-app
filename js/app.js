@@ -6623,7 +6623,8 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     const prev=snapState(); if(!planMoveEntry(p.day, p.id, to, copy)) return; planPick=null;
     const dn=new Date(to+"T00:00:00").toLocaleDateString(dateLoc(),{weekday:"long"});
     showUndo(prev, copy ? tf("{x} copied to {d}", { x:nm, d:dn }) : tf("{x} moved to {d}", { x:nm, d:dn })); });
-  const ppD=app.querySelector("#ppDel"); if(ppD) ppD.onclick=()=>{ const p=planPick; planPick=null; planRemoveEntry(p.day,p.id); render(); };
+  const ppD=app.querySelector("#ppDel"); if(ppD) ppD.onclick=()=>{ const p=planPick, e=planEntries(p.day).find(x=>x.id===p.id), r=planPickRecipe(), prev=snapState(); planPick=null; planRemoveEntry(p.day,p.id);
+    showUndo(prev, tf("Removed {x}", { x:(r && r.name) || (e && e.name) || t("Plan") })); };   // v3.71: with Undo, as move, copy and clear have
   const ppL=app.querySelector("#ppList"); if(ppL) ppL.onclick=()=>{
     const es=planEntries(planPick.day), e=es.find(x=>x.id===planPick.id);
     if(!e){ planPick=null; render(); return; }

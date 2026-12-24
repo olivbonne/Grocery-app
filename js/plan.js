@@ -238,7 +238,7 @@ function planIngFromText(t){
    the week being acted on — the sheet can be opened on any week, so "Clear this week" must never be
    ambiguous about which. */
 /* v3.54: no browser pop-ups here any more. Save asks for the name in the sheet itself (planWeekOpen === "name"); Clear,
-   Apply and Delete act at once and offer Undo. "Copy last week here" shows on an empty week when last week had meals;
+   Apply and Delete act at once and offer Undo. v3.71: the saved weeks and Copy last week here are now Reuse a week (planReuseSheet);
    "Your recipes" opens the recipe list to edit or delete one without picking a day. */
 /* v3.71: Reuse a week — beside Fill my week on the page, and in the ⋯ menu */
 function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReuseList(off), rep=A.planWeekOpen==="replace";

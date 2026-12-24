@@ -123,10 +123,10 @@ const seed = `(() => {
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'); if(!s) return null;
       const a=s.querySelector('.rptabs a.ppsrc');
       return { m:(s.querySelector('#lbMethod')||{}).getAttribute && s.querySelector('#lbMethod').getAttribute('aria-selected'), steps:s.querySelectorAll('.ppsteps li').length,
-               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
+               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, serves:+(s.querySelector('.rpset .qstep2 span')||{}).textContent, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
     ok('a library recipe\'s page has its method', c1 && c1.m==='true' && c1.steps===L.steps.length, JSON.stringify(c1));
     ok('…Link opens the original page in a new tab', c1 && c1.href===L.src && c1.target==='_blank', JSON.stringify(c1));
-    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===4 && c1.plan, JSON.stringify(c1));
+    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===3 && c1.serves===L.servings && c1.plan /* v3.71: the servings are a − 4 + beside the meal and course */, JSON.stringify(c1));
     await tap('#lbIng', 500);
     ok('Ingredients lists them all', (await page.locator('#lbSheet .pping').count())===L.ing.length, '');
 
@@ -165,7 +165,7 @@ const seed = `(() => {
     await tap('#lbSave', 800);
     g = await cache('v101');
     ok('Save to my recipes saves it once', g.plan.recipes.filter(r=>r.lib===L3.id).length===1, g.plan.recipes.length+'');
-    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=[...document.querySelectorAll('#lbSheet .optaction')].pop(); return !!b && b.disabled && /In your recipes/.test(b.textContent); }), '');
+    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=document.querySelector('#lbSheet .rpfoot button:disabled'); return !!b && b.textContent.trim()==='Saved' && b.getAttribute('aria-label')==='In your recipes'; }   /* v3.71: the button is shorter */), '');
     await tap('#lbBack', 400);
     await tap('[data-prsrc="mine"]', 600);
     ok('Your recipes now lists the library ones too', /^Yours · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
