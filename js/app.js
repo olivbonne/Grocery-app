@@ -6533,24 +6533,6 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     paIV.onkeydown=e=>{ if(e.key==="Enter" && (planAdd.imp==="link" || planAdd.imp==="social")){ e.preventDefault(); planImpGo(); } }; }
   const paIG=app.querySelector("#paImpGo"); if(paIG){ paIG.onpointerdown=e=>e.preventDefault();
     paIG.onclick=planImpGo; }
-  /* v1.99: TikTok drops the query when a tiktok.com/search link hands off to the installed app —
-     it opens its search screen with an empty box, so the dish has to be typed again. No URL shape
-     survives that handoff reliably, and a custom app scheme fails with nothing to fall back to when
-     the app is absent. Copying is the move that works either way: the link still opens TikTok, and
-     the dish is already on the clipboard for one paste. Only on the SEARCH links — a real video has
-     nothing to paste. */
-  app.querySelectorAll("[data-tkq]").forEach(a=>a.addEventListener("click", ()=>{
-    const q=a.dataset.tkq||""; if(!q) return;
-    const said=()=>showToast(tf("Copied “{x}” — paste it into TikTok's search", { x:q }));
-    try{
-      if(hasClipboard()){ copyText(q).then(said, ()=>{}); return; }
-      const t=document.createElement("textarea"); t.value=q;
-      t.setAttribute("readonly",""); t.style.position="fixed"; t.style.opacity="0";
-      document.body.appendChild(t); t.select();
-      const okc=document.execCommand("copy"); document.body.removeChild(t);
-      if(okc) said();
-    }catch(e){}   // the link still opens; a failed copy just means typing it, as before
-  }));
   const paBk=app.querySelector("#paBack"); if(paBk) paBk.onclick=()=>{ if(!planAdd) return;
     if(planAdd.web){ planAdd=null; render(); return; }   // v3.70: opened from the web search, Back is the results
     const slot=planAdd.slot; planAdd=newPlanAdd(planAdd.day, "recipe"); planAdd.slot=slot; render(); };   // v3.66: back to the ways in with a clean sheet, or a second recipe read in would pile onto the first

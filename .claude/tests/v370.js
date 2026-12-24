@@ -143,7 +143,9 @@ const seed = `(() => {
     ok('every step can be removed', (await rec('r2')).steps.length===0, JSON.stringify((await rec('r2')).steps));
 
     /* ── F. the keyboard ──────────────────────────────────────────────── */
-    await tap('[data-predit="r2"]'); await page.locator('#paIngIn').click();
+    await tap('[data-predit="r2"]');
+    ok('…and Edit then opens on the ingredients, the list being shown', await has('#paIngIn'), '');
+    await page.locator('#paIngIn').click();
     await page.evaluate(()=>{ const vv=window.visualViewport; Object.defineProperty(vv,'height',{ value:500, configurable:true }); vv.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(500);
     const kb = await page.evaluate(()=>{ const f=document.querySelector('.rpfoot').getBoundingClientRect(), s=document.querySelector('#lbSheet').getBoundingClientRect(); return { foot:Math.round(f.bottom), top:Math.round(s.top) }; });
     ok('Save sits above the keyboard', kb.foot<=501 && kb.top>=0, JSON.stringify(kb));

@@ -97,7 +97,8 @@ const SUGGESTED = { source:"model", provider:"", results:[
     await openSearch();
     /* SUPERSEDED by v3.68 (O's photo wall): the approved design has All sites | TikTok | Saved. Still protected: it starts on the whole web, and the box asks what to cook. */
     const toggle = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>b.dataset.webscope+(b.classList.contains('on')?'*':'')));
-    ok('the search has All sites, TikTok and Saved, starting on All sites', toggle.join()==='web*,tiktok,saved', JSON.stringify(toggle));
+    /* SUPERSEDED by v3.70 (O's ask): Google, TikTok, YouTube, Instagram, Facebook, Saved, in that order */
+    ok('the search has Google, the four sites and Saved, in that order, starting on Google', toggle.join()==='web*,tiktok,youtube,instagram,facebook,saved', JSON.stringify(toggle));
     ok('…and the box asks what to cook, not where to look',
        /what do you want to cook/i.test(await page.getAttribute('#webQ','placeholder')||''), String(await page.getAttribute('#webQ','placeholder')));
 
@@ -146,10 +147,8 @@ const SUGGESTED = { source:"model", provider:"", results:[
     ok('…and says plainly that they are ideas, not search results',
        msg && /idea/i.test(msg), JSON.stringify(msg));
     /* SUPERSEDED by v3.68 (O's photo wall): the ways out are two buttons under the results, for the words searched. */
-    let hrefs = (await RF.webOut(page)).map(l=>l && l.href);
-    ok('…with a tap through to Google and to TikTok\'s own search, no key needed',
-       /^https:\/\/www\.google\.com\/search\?q=/.test(hrefs[0]||'') && /^https:\/\/www\.tiktok\.com\/search\?q=/.test(hrefs[1]||'')
-       && /goulash/i.test(decodeURIComponent(hrefs[1]||'')), JSON.stringify(hrefs));
+    /* SUPERSEDED by v3.70 (O's ask): the big Browse Google and Look on TikTok buttons are gone; one row of filters looks inside each site instead. */ 
+    ok('…and none of them claims a page', (await RF.webOut(page)).every(x=>x===null) && (await RF.webCards(page)).every(c=>!/\.com/.test(c.s)), '');
 
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

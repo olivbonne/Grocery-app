@@ -2,7 +2,7 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepHTML, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.70";
+import { VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepHTML, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.70";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
@@ -47,7 +47,7 @@ const CALPLUS = SVG("M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.500v5M9.500 15h5",
 
 /* a card: a photo with the name and one line on it. The whole card is the button; the round one on the corner is the second. */
 function cardHTML(o){ const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
-  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt"><b>${A.esc(o.name)}</b>${o.sub?`<small>${A.esc(o.sub)}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.tag?`<span class="rwtag">${o.tag}</span>`:""}${o.pin||""}</div>`; }
+  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt"><b>${A.esc(o.name)}</b>${o.sub?`<small>${A.esc(o.sub)}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.tag?`<span class="rwtag">${o.tag}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
 function pinHTML(attr, icon, label, cls){ return `<button class="rwpin${cls?" "+cls:""}" ${attr} aria-label="${A.esc(label)}">${icon}</button>`; }
 
 /* ── your recipes ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -165,6 +165,7 @@ export function recipePageHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) 
   const L = isLib ? r : (r.lib ? libById(r.lib) : null), pic = isLib ? libPic(r.id) : minePic(r), link = httpUrl(r.src), host = hostOf(link);
   const steps = ed ? ed.steps : (Array.isArray(r.steps) ? r.steps : []).filter(x=>String(x||"").trim()), ing = ed ? ed.ing : r.ing || [], ns = steps.length, n = ing.length, serves = r.servings || 4;
   const tab = ed ? (page.tab==="method" || (!page.tab && !n && ns) ? "method" : "ing") : page.tab==="method" && ns ? "method" : page.tab==="ing" && n ? "ing" : n ? "ing" : ns ? "method" : "";
+  if(!ed && tab!==page.tab) page.tab = tab;   // v3.70: Edit opens on the list being looked at, even after the last step was removed
   const facts = [], min = L ? L.minutes : Math.round(+r.minutes||0);
   if(min) facts.push(!L && r.minutesEst ? A.tf("about {x}", { x:planMins(min) }) : planMins(min));
   if(L) facts.push(libKcal(L)+" "+A.t("per serving"));
@@ -214,27 +215,29 @@ function planIt(kind, v){ const i = v.lastIndexOf("|"), id = v.slice(0,i), day =
 
 /* ── the web search ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 export function webOpen(q){ W = { q:String(q||""), scope:"web", busy:false, err:"", from:"", asked:"", res:null, run:0 }; page = daySheet = null; if(W.q) webSearch(); else A.render(); window.scrollTo(0,0); }
-const SCOPES = [["web","All sites"],["tiktok","TikTok"],["saved","Saved"]];
+/* v3.70 (O's ask): one row of filters, the ones that read best first; the big Browse Google and Look on TikTok buttons are gone. Google
+   is the web search itself. A site here has its logo in VIA (js/plan.js) and its rules in SITES (api/recipe-search.js). */
+const SCOPES = [["web","Google"],["tiktok","TikTok"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["saved","Saved"]];
+const SITE_OF = { tiktok:/(^|\.)tiktok\.com$/, youtube:/(^|\.)(youtube\.com|youtu\.be)$/, instagram:/(^|\.)instagram\.com$/, facebook:/(^|\.)(facebook\.com|fb\.watch)$/ };
+const siteKey = u => { const h = hostOf(u).toLowerCase(); return h ? Object.keys(SITE_OF).find(k=>SITE_OF[k].test(h)) || "" : ""; };
 const sameUrl = u => String(u||"").replace(/^https?:\/\/(www\.)?/i,"").replace(/[?#].*$/,"").replace(/\/+$/,"").toLowerCase();
 function savedAs(url){ const k = sameUrl(url); return k ? planData().recipes.find(r=>sameUrl(r.src)===k) || null : null; }
 function webCard(x, i){ const mine = x.rid ? recipeById(x.rid) : (x.url && savedAs(x.url)), done = !!mine, add = `data-webadd="${i}"`;
   const pin = x.st==="busy" ? `<span class="rwpin" role="status" aria-label="${A.esc(A.tf("Adding {x}…", { x:x.title }))}"><span class="spin" aria-hidden="true"></span></span>`
     : done ? `<span class="rwpin ok" role="img" aria-label="${A.t("In your recipes")}">${TICK}</span>` : pinHTML(add, PLUS, A.tf("Add {x} to your recipes", { x:x.title }), "add");
-  return cardHTML({ name:x.title, sub:x.site || x.note, msg: x.st==="busy" ? A.t("Reading the recipe…") : x.st==="err" ? x.msg : "", pic:x.pic, open: done ? `data-propen="${A.esc(mine.id)}"` : `data-webin="${i}"`, pin, cls: x.st==="err" ? "err" : "" }); }
-function webHTML(){ const q = W.q.trim(), asked = W.asked || q;
-  const seg = `<div class="prfilt libscroll" role="group" aria-label="${A.t("Where to look")}">${SCOPES.map(([k,l])=>`<button data-webscope="${k}" class="${W.scope===k?'on':''}" aria-pressed="${W.scope===k}">${A.t(l)}</button>`).join("")}</div>`;
+  const via = siteKey(x.url);
+  return cardHTML({ name:x.title, sub:x.site || x.note, logo: via ? socialIcon(via) : "", msg: x.st==="busy" ? A.t("Reading the recipe…") : x.st==="err" ? x.msg : "", pic:x.pic, open: done ? `data-propen="${A.esc(mine.id)}"` : `data-webin="${i}"`, pin, cls: x.st==="err" ? "err" : "" }); }
+function webHTML(){ const q = W.q.trim();
+  const seg = `<div class="prfilt libscroll sites" role="group" aria-label="${A.t("Where to look")}">${SCOPES.map(([k,l])=>`<button data-webscope="${k}" class="${W.scope===k?'on':''}" aria-pressed="${W.scope===k}">${VIA[k] ? socialIcon(k) : ""}${A.t(l)}</button>`).join("")}</div>`;
   let body = "";
   if(W.scope==="saved"){ const st = planRecipeStats(), list = mineList(q, ""); body = list.length ? `<div class="rwall">${list.map(r=>mineCard(r, st)).join("")}</div>` : `<p class="hint" style="text-align:left">${A.t("None of your recipes match that.")}</p>`; }
   else if(W.busy) body = `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Searching…")}</div>`;
   else if(W.err) body = `<p class="pimpnote err" role="alert">${A.esc(W.err)}</p>`;
   else if(W.res) body = `<p class="pimpnote" role="status">${W.from==="web" ? A.t("Tap + to add one, or the photo to look inside first.") : A.t("These are ideas from the AI, not web pages, because web search isn't set up yet. + writes the recipe out and adds it.")}</p>
       <div class="rwall web">${W.res.map(webCard).join("")}</div>`;
-  /* links a finger follows, not fetches: Google and TikTok's own search open over the app (or in TikTok) */
-  const g = asked ? "https://www.google.com/search?q="+encodeURIComponent(asked+" recipe") : "https://www.google.com/", tq = asked ? asked+" recipe" : "";
-  const out = W.scope==="saved" ? "" : `<div class="rwout"><a class="optaction" id="webGoogle" href="${A.esc(g)}" target="_blank" rel="noopener noreferrer">${A.GLOBE_SVG(17)} ${A.t("Browse Google")}</a>
-      <a class="optaction" id="webTok" href="${A.esc(tq ? "https://www.tiktok.com/search?q="+encodeURIComponent(tq) : "https://www.tiktok.com/")}" target="_blank" rel="noopener noreferrer"${tq?` data-tkq="${A.esc(tq)}"`:""}>${A.NOTE_SVG(17)} ${A.t("Look on TikTok")}</a>
-      <p class="hint" style="text-align:left">${A.t("Found one there? Tap Share, then Market List recipe, and it's read in here.")} <button class="patext" id="webShare">${A.t("Set up sharing")}</button></p></div>`;
-  return `<form class="rwfindrow" id="webForm" role="search"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><label class="rwq">${A.SEARCH_SVG}<input id="webQ" type="search" enterkeyhint="search" placeholder="${A.t("What do you want to cook?")}" value="${A.esc(W.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("Search the web for a recipe")}" /></label><button class="rwadd" id="webGo">${A.t("Find")}</button></form>${seg}<div id="webBody">${body}</div>${out}`; }
+  /* v3.70: a caption is often missing from what Instagram and Facebook show other apps, so say what to do when one can't be read */
+  if((W.scope==="instagram" || W.scope==="facebook") && W.res && W.res.length && W.from==="web") body += `<p class="hint" style="text-align:left">${A.t("Instagram and Facebook often hide a post's caption from other apps. If it can't be read, use From a photo with a screenshot of it.")}</p>`;
+  return `<form class="rwfindrow" id="webForm" role="search"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><label class="rwq">${A.SEARCH_SVG}<input id="webQ" type="search" enterkeyhint="search" placeholder="${A.t("What do you want to cook?")}" value="${A.esc(W.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("Search the web for a recipe")}" /></label><button class="rwadd" id="webGo">${A.t("Find")}</button></form>${seg}<div id="webBody">${body}</div>`; }
 async function webSearch(){ if(!W) return; const q = W.q.trim();
   if(!q){ W.err = A.t("Type what you want to cook."); W.res = null; A.render(); return; }
   if(W.scope==="saved"){ A.render(); return; }
@@ -299,7 +302,6 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   const f = $("#webForm"), wq = $("#webQ"); if(f) f.onsubmit = e=>{ e.preventDefault(); W.q = wq.value; wq.blur(); webSearch(); };
   if(wq){ wq.oninput = ()=>{ W.q = wq.value; }; if(!W.q && !W.asked && document.activeElement!==wq) wq.focus(); }
   all("[data-webscope]", b=>{ if(W.scope===b.dataset.webscope) return; W.scope = b.dataset.webscope; W.run++; W.busy = false; W.err = ""; W.res = null; if(W.q.trim()) webSearch(); else A.render(); });
-  on("#webShare", ()=>{ A.shareInOpen = true; A.render(); });
   /* v3.63: a recipe with a link but no picture (v3.68: or only the small one) gets one in the background */
   if(A.planView==="recipes") setTimeout(()=>planPicBackfill(), 0); }
 function wireCards(){ const all = (s, f) => A.app.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>f(b); });

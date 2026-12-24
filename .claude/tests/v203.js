@@ -59,7 +59,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   await page.waitForTimeout(1600);
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const focusedField = ()=>page.evaluate(()=>{ const a=document.activeElement; return (a && /INPUT|TEXTAREA/.test(a.tagName)) ? (a.id||a.tagName) : null; });
-  const accentButtons = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
+  const accentButtons = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;
     return [...s.querySelectorAll('button')].filter(b=>{ const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
       return m && Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).map(b=>b.id||b.textContent.trim().slice(0,20)); });
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
@@ -93,10 +93,10 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     await RF.editRecipe(page, 'Pad Thai');
     ok('opening a recipe shows the form with its name', (await page.inputValue('#paName'))==='Pad Thai', await page.inputValue('#paName').catch(()=>''));
     ok('…still with no field focused', (await focusedField())===null, String(await focusedField()));
-    ok('…with its ingredients', (await page.locator('#paDyn .pchip').count())===2, String(await page.locator('#paDyn .pchip').count()));
+    ok('…with its ingredients', (await page.locator('#lbSheet.editing [data-pining]').count())===2, String(await page.locator('#lbSheet.editing [data-pining]').count()));
     ok('the form has exactly one commit-coloured button, and it is Save', JSON.stringify(await accentButtons())==='["paGo"]', JSON.stringify(await accentButtons()));
-    const from = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? s.textContent : ''; });
-    ok('…and says where the recipe came from', /From example\.com/.test(from), '');
+    const from = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet.editing'); return s ? s.textContent : ''; });   // v3.70: on the recipe's own page
+    ok('…and says where the recipe came from', /example\.com/.test(from), '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-form.png') });
     await RF.toWeek(page);
     await tap('.pdmore'); await tap('#prNew');

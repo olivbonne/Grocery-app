@@ -155,10 +155,21 @@ const seed = `(() => {
     /* ── F. the ways out ──────────────────────────────────────────────── */
     if(!(await has('#webQ'))) await tap('[data-webq]', 500);
     await RF.webSearch(page, 'mushroom pie');
-    const doors = await RF.webOut(page);
-    ok('Browse Google and Look on TikTok are links for the words searched', doors[0].href==='https://www.google.com/search?q=mushroom%20pie%20recipe' && doors[1].href==='https://www.tiktok.com/search?q=mushroom%20pie%20recipe'
-       && doors.every(d=>d.target==='_blank' && /noopener/.test(d.rel) && /noreferrer/.test(d.rel)), JSON.stringify(doors));
-    ok('…under them, how to bring one back, and the set-up for it', /Market List recipe/.test(await page.locator('.rwout').textContent()) && await has('#webShare'), '');
+    /* SUPERSEDED by v3.70 (O's ask): "instead of showing Browse Google, Look on TikTok ... a filter that shows Google first, then TikTok, YouTube, and then the rest" */
+    ok('the big buttons are gone', (await RF.webOut(page)).every(x=>x===null) && !(await has('.rwout')), '');
+    const F = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>{ const i=b.querySelector('img'), r=b.getBoundingClientRect(); return [b.textContent.trim(), i ? i.getAttribute('src').split('/').pop() : '', i ? i.complete && i.naturalWidth>0 : true, r.height>=44]; }));
+    ok('one row of filters instead: Google, TikTok, YouTube, Instagram, Facebook, Saved', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook,Saved', JSON.stringify(F));
+    ok('…each site with its own logo, and big enough to tap', F.map(f=>f[1]).join()===',tiktok.svg,youtube.svg,instagram.svg,facebook.svg,' && F.every(f=>f[2] && f[3]), JSON.stringify(F));
+    ok('…on one line that slides, with nothing off the side of the page', await page.evaluate(()=>{ const t=[...document.querySelectorAll('[data-webscope]')].map(b=>Math.round(b.getBoundingClientRect().top)); return new Set(t).size===1 && document.documentElement.scrollWidth<=innerWidth; }), '');
+    const was = reply;
+    reply = b => ({ status:200, body:{ source:'web', provider:'serper', results:[ { title:'On '+b.scope, url:{ tiktok:'https://www.tiktok.com/@c/video/1', youtube:'https://www.youtube.com/watch?v=abcdefghijk', instagram:'https://www.instagram.com/reel/A1/', facebook:'https://www.facebook.com/c/videos/1' }[b.scope]||'https://recipes.example.com/x', site:'', note:'', pic:JPG }, { title:'Elsewhere', url:'https://recipes.example.com/y', site:'', note:'', pic:JPG } ] } });
+    const seen = [];
+    for(const k of ['tiktok','youtube','instagram','facebook']){ await tap(`[data-webscope="${k}"]`, 600);
+      seen.push(await page.evaluate(()=>[document.querySelector('[data-webscope].on').dataset.webscope, ...[...document.querySelectorAll('.rwall.web .rwc')].map(c=>((c.querySelector('.rwlogo img')||{getAttribute:()=>''}).getAttribute('src')||'').split('/').pop()), /screenshot/.test(document.querySelector('#webBody').textContent) ? 'hint' : ''].join())); 
+      if(out && k==='tiktok') await page.screenshot({ path: out.replace(/\.png$/,'')+'-tiktok.png' }); }
+    ok('a filter searches that site, and its results wear that site\'s logo; Instagram and Facebook say what to do when a caption is hidden', sent.slice(-4).map(x=>x.scope).join()==='tiktok,youtube,instagram,facebook'
+      && JSON.stringify(seen)===JSON.stringify(['tiktok,tiktok.svg,,','youtube,youtube.svg,,','instagram,instagram.svg,,hint','facebook,facebook.svg,,hint']), JSON.stringify(seen));
+    reply = was; await tap('[data-webscope="web"]', 600);
 
     /* ── G. Saved ─────────────────────────────────────────────────────── */
     await page.fill('#webQ', 'cheese'); const n0 = sent.length; await tap('[data-webscope="saved"]', 500);
@@ -179,7 +190,7 @@ const seed = `(() => {
     await RF.webSearch(page, 'quick'); if(hold) hold(); await page.waitForTimeout(500);
     ok('a newer search wins over an older one that answers late', (await RF.webCards(page)).every(c=>c.t!=='Old answer') && (await RF.webCards(page)).length===3, '');
     reply = () => ({ status:502, body:{ code:'search_key' } }); await RF.webSearch(page, 'goulash');
-    ok('a search that fails says why, and the ways out stay', !!(await RF.webNote(page)) && await has('#webGoogle') && !(await has('.rcbusy')), await RF.webNote(page));
+    ok('a search that fails says why, and the other filters stay', !!(await RF.webNote(page)) && await has('[data-webscope="tiktok"]') && !(await has('.rcbusy')), await RF.webNote(page));
 
     /* ── E. picking for a day ─────────────────────────────────────────── */
     reply = () => ({ status:200, body:{ source:'web', results:[{ title:'Friday pie', url:'https://recipes.example.com/pie', site:'recipes.example.com', pic:JPG }] } });

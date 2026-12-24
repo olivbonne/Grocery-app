@@ -86,13 +86,14 @@ const IDEAS = { source:"model", provider:"", results:[
     const r = await RF.webCards(page);
     ok('every result is a card with the site it is on', r.length===5 && r.map(x=>x.s).join()==='recipes.example.com,tiktok.com,vm.tiktok.com,tiktok.com.evil.example,evil-tiktok.com', JSON.stringify(r.map(x=>x.s)));
     ok('…each with a + to add it', r.every(x=>x.add), JSON.stringify(r.map(x=>x.add)));
-    const doors = await RF.webOut(page);
-    ok('Google first, then TikTok, both searching for the dish', doors.every(Boolean) && /^https:\/\/www\.google\.com\/search\?q=beef%20goulash/.test(doors[0].href) && /^https:\/\/www\.tiktok\.com\/search\?q=beef%20goulash/.test(doors[1].href), JSON.stringify(doors));
-    ok('both open away from the app without handing it a reference back', doors.every(l=>l.target==='_blank' && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), JSON.stringify(doors.map(l=>l.rel)));
+    /* SUPERSEDED by v3.70 (O's ask): the big Browse Google and Look on TikTok buttons are gone; one row of filters looks inside each site instead. */ 
+    ok('the big buttons out are gone', (await RF.webOut(page)).every(x=>x===null), '');
+    const logos = await page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(c=>((c.querySelector('.rwlogo img')||{getAttribute:()=>''}).getAttribute('src')||'').split('/').pop()));
+    ok('only a result really on TikTok wears its logo, never a lookalike (v3.70)', logos.join()===',tiktok.svg,tiktok.svg,,', JSON.stringify(logos));
 
     await mk(IDEAS);
     await search('beef goulash');
-    ok('with no key an idea still has both ways out', (await RF.webCards(page)).length===1 && (await RF.webOut(page)).every(Boolean), '');
+    ok('with no key an idea can still be written out with +, and wears no logo', (await RF.webCards(page)).length===1 && (await RF.webCards(page))[0].add && await page.locator('.rwlogo').count()===0, '');
     ok('…and the app says these are ideas rather than passing them off as results', /idea/i.test(await RF.webNote(page)||''), await RF.webNote(page));
 
     if(out) await page.screenshot({ path: out });

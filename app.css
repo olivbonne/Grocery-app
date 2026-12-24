@@ -2633,11 +2633,13 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 html[data-theme="ink"] .rwpin.ok, html[data-theme="noir"] .rwpin.ok { color:var(--paper); }
 html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::before { background:var(--ink); }
 .rwtag { position:absolute; top:13px; left:11px; padding:3px 9px; border-radius:999px; background:var(--paper); color:var(--text); font-size:11.5px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,.22); pointer-events:none; }
+.rwlogo { position:absolute; top:10px; left:10px; pointer-events:none; }
+.rwlogo .psocic { width:32px; height:32px; border-radius:9px; box-shadow:0 1px 4px rgba(0,0,0,.28); }
+.rwlogo .psocic img { width:19px; height:19px; }
+.prfilt .psocic { width:24px; height:24px; margin:0 6px 0 -4px; border-radius:7px; flex:none; }
+.prfilt .psocic img { width:15px; height:15px; }
+.prfilt.sites button { display:inline-flex; align-items:center; flex:none; min-height:44px; }
 .rwnone .hint { text-align:left; }
-.rwout { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 0; }
-.rwout .optaction { flex:1 1 0; min-width:0; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:6px 8px; box-sizing:border-box; text-align:center; text-decoration:none; }
-.rwout .hint { flex:1 0 100%; margin:2px 2px 0; font-size:12.5px; line-height:1.45; }
-.rwout .patext { display:inline; padding:0; font-size:inherit; text-decoration:underline; }
 /* a recipe's page fills the screen; Save and Plan on a day stay at its foot */
 .rpage { height:100dvh; max-height:100dvh; padding:0; border-radius:0; border:none; background:var(--paper); display:flex; flex-direction:column; }
 .rphero { position:relative; flex:none; width:100%; aspect-ratio:4/3; max-height:46dvh; overflow:hidden; background:var(--chip); }
@@ -2663,7 +2665,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpin { flex:1; min-width:0; width:100%; box-sizing:border-box; margin:0; padding:6px 2px; border:none; border-bottom:1.5px solid var(--line); border-radius:0; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; line-height:1.35; -webkit-appearance:none; appearance:none; }
 .rpin:focus { border-bottom-color:var(--ink); }
 .rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
-.rpin.rpname { padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
+.rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
 .rpin.amt { flex:0 0 82px; width:82px; text-align:right; color:var(--muted2); font-size:16px; }
 .rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
 .ppings.rpedit .pping { padding:6px 2px; border-bottom:none; }
@@ -2672,7 +2674,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpaddrow { margin:10px 0 4px; }
 .rpstepsed li { position:relative; padding-right:36px; }
 .rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
-.rpstepsed .ppingx { position:absolute; top:-3px; right:0; }
+.rpstepsed .ppingx { position:absolute; top:3px; right:0; }
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
 .rpcourse { margin-top:20px; }
 .rpwhen { margin-top:20px; }

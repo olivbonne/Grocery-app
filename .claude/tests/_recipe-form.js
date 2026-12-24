@@ -45,6 +45,7 @@ async function webSearch(page, q){   // from the open Add recipe sheet, or on th
 const webCards = page => page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(c=>({ t:(c.querySelector('.rwt b')||{}).textContent||'', s:(c.querySelector('.rwt small')||{}).textContent||'',
   add:!!c.querySelector('[data-webadd]'), done:!!c.querySelector('.rwpin.ok'), msg:(c.querySelector('.rwmsg')||{}).textContent||'', pic:(c.querySelector('img')||{getAttribute:()=>''}).getAttribute('src') })));
 const webNote = page => page.evaluate(()=>{ const p=document.querySelector('#webBody .pimpnote'); return p ? p.textContent.trim() : null; });
+/* v3.70: Browse Google and Look on TikTok are gone (O's ask), so both read as null; the older suites check that they stay gone */
 const webOut = page => page.evaluate(()=>['#webGoogle','#webTok'].map(s=>{ const a=document.querySelector(s); return a ? { href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel')||'', tkq:a.dataset.tkq||'', svg:!!a.querySelector('svg'), txt:a.textContent.trim() } : null; }));
 async function toWeek(page){
   await closeSheets(page);

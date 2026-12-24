@@ -67,7 +67,7 @@ globalThis.fetch = async (url, opts) => {
     const pg = (JSON.parse(opts.body) || {}).page || 1;   // v3.70: a second page, when a test has one
     return new Response(JSON.stringify(pg > 1 ? (serperImg.page2 || { images: [] }) : serperImg.body), { status: serperImg.status, headers: { 'content-type': 'application/json' } });
   }
-  if (/gstatic\.com|evil\.example/.test(String(url))) {
+  if (/gstatic\.com|ytimg\.com|evil\.example/.test(String(url))) {
     if (badThumb && badThumb.test(String(url))) return new Response('', { status: 404 });
     return new Response(thumb.bytes, { status: thumb.status, headers: { 'content-type': thumb.type } });
   }
@@ -351,7 +351,10 @@ const reset = () => { calls = []; modelQueue = []; };
   delete process.env.SERPER_API_KEY;
   process.env.SEARCH_API_KEY = 'test-search-key';
   reset();
+  const braveWas = brave; brave = { status: 200, body: { web: { results: [{ title: 'A video', url: 'https://www.tiktok.com/@cook/video/9', description: '' }, { title: 'Not one', url: 'https://www.google.com/search?q=goulash', description: '' }] } } };
   r = await call({ q: 'goulash', scope: 'tiktok' });
+  ok('…and drops what is not TikTok, since site: is only a request (v3.70)', r.body.results.length === 1 && /tiktok\.com/.test(r.body.results[0].url), JSON.stringify(r.body.results));
+  brave = braveWas;
   const bcall = calls.find(c => c.url.indexOf('brave') >= 0);
   ok('Brave takes it as site: too, and still names itself',
     r.body.provider === 'brave' && /site%3Atiktok.com/i.test(bcall.url), bcall && bcall.url.slice(0, 120));
@@ -443,6 +446,34 @@ const reset = () => { calls = []; modelQueue = []; };
   reset(); serperImg = { status: 200, body: { images: [im('A video', 'https://www.tiktok.com/@cook/video/1', 0), im('A page', 'https://a.example.com/1', 1), im('Look-alike', 'https://tiktok.com.evil.example/1', 1)] } };
   r = await call({ q: 'beef goulash', scope: 'tiktok', pics: true });
   ok('…TikTok keeps only TikTok\'s own pages from the photo search', r.body.results.filter(x => x.pic).map(x => x.url).join() === 'https://www.tiktok.com/@cook/video/1', JSON.stringify(r.body.results.map(x => x.url)));
+
+  /* ── v3.70: O picked TikTok and got three TikToks and then google.com. A filter shows that site alone, whichever search the result came from. ── */
+  const serperWas = serper;
+  serper = { status: 200, body: { organic: [{ title: 'Google page', link: 'https://www.google.com/search?q=quiche', snippet: '' }, { title: 'Plain TikTok', link: 'https://www.tiktok.com/@b/video/22', snippet: '' }, { title: 'A tag page', link: 'https://www.tiktok.com/tag/quiche', snippet: '' }] } };
+  reset(); serperImg = { status: 200, body: { images: [im('T1', 'https://www.tiktok.com/@a/video/11', 0), im('T2', 'https://www.tiktok.com/@a/photo/12', 1), im('T3', 'https://vm.tiktok.com/ZSabc123/', 1), im('Discover', 'https://www.tiktok.com/discover/quiche', 1)] } };
+  r = await call({ q: 'mushroom quiche', scope: 'tiktok', pics: true });
+  ok('the TikTok filter gives TikTok videos and nothing else, the ones with photos first', r.body.results.map(x => x.title + (x.pic ? '+' : '')).join() === 'T1+,T2+,T3+,Plain TikTok', JSON.stringify(r.body.results.map(x => [x.title, x.url, !!x.pic])));
+  const SITE = {
+    youtube: [['https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/shorts/abcdefghij2', 'https://youtu.be/abcdefghij3', 'https://m.youtube.com/watch?v=abcdefghij4'], ['https://www.youtube.com/@cook', 'https://www.youtube.com/results?search_query=q', 'https://youtube.com.evil.example/watch?v=abcdefghijk']],
+    instagram: [['https://www.instagram.com/p/Abc_1/', 'https://www.instagram.com/reel/Abc_2/', 'https://www.instagram.com/cook/reel/Abc_3/', 'https://instagram.com/tv/Abc_4/'], ['https://www.instagram.com/cook/', 'https://www.instagram.com/explore/tags/quiche/', 'https://notinstagram.com/p/1/']],
+    facebook: [['https://www.facebook.com/cook/posts/1', 'https://www.facebook.com/cook/videos/2', 'https://m.facebook.com/reel/3', 'https://www.facebook.com/photo.php?fbid=4'], ['https://www.facebook.com/cook', 'https://l.google.com/facebook.com/posts/1']] };
+  for (const k of Object.keys(SITE)) {
+    reset(); serperImg = { status: 200, body: { images: SITE[k][1].concat(SITE[k][0]).map((u, i) => im('r' + i, u, 1)) } };
+    r = await call({ q: 'quiche', scope: k, pics: true });
+    ok('the ' + k + ' filter asks for that site and keeps only its posts, each with a photo', new RegExp('site:' + k + '\\.com').test(JSON.parse(calls[0].opts.body).q) && r.body.results.map(x => x.url).join() === SITE[k][0].map(u => new URL(u).toString()).join() && r.body.results.every(x => x.pic), JSON.stringify(r.body.results.map(x => x.url)));
+  }
+  reset(); badThumb = /tbn:/; serperImg = { status: 200, body: { images: [im('Y', 'https://www.youtube.com/watch?v=abcdefghijk', 1)] } };
+  serper = { status: 200, body: { organic: [{ title: 'Y2', link: 'https://www.youtube.com/watch?v=abcdefghij2', snippet: '' }] } };
+  r = await call({ q: 'quiche', scope: 'youtube', pics: true });
+  ok('a YouTube video the search has no photo for shows its own picture', r.body.results.length === 2 && r.body.results.every(x => x.pic) && calls.some(c => c.url === 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg'), JSON.stringify(r.body.results.map(x => [x.url, !!x.pic])));
+  badThumb = null;
+  reset(); serperImg = { status: 200, body: { images: [im('G', 'https://www.google.com/search?q=quiche', 1), im('W', 'https://w.example.com/r', 1)] } }; serper = { status: 200, body: { organic: [{ title: 'G2', link: 'https://www.google.com/maps', snippet: '' }, { title: 'W2', link: 'https://w2.example.com/r', snippet: '' }] } };
+  r = await call({ q: 'quiche', pics: true });
+  ok('Google\'s own pages are never offered as recipes', r.body.results.map(x => x.title).join() === 'W,W2', JSON.stringify(r.body.results.map(x => x.url)));
+  reset(); serperImg = { status: 500, body: {} }; serper = { status: 500, body: {} };
+  r = await call({ q: 'quiche', scope: 'instagram', pics: true });
+  ok('a site search that fails says so, rather than showing made-up dish ideas under that site', r.code === 502 && r.body.code === 'upstream', JSON.stringify(r.body));
+  serper = serperWas;
 
   reset(); serperImg = { status: 500, body: {} };
   r = await call({ q: 'beef goulash', pics: true });
