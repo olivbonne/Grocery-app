@@ -1,5 +1,0 @@
-FAIL Settings › Look has one Icons row: Items, Categories, Style, with their two buttons each; the three old rows are gone  → {"found":false,"old":[]}
-FAIL …its buttons sit inside the screen  → null
-FAIL …and Edit item is back to the classic layout: More is a row, no arrow  → {"more":false,"arrow":true,"disp":"flex"}
-3 FAILED of 13
-exit 1
