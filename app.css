@@ -841,11 +841,8 @@
   .pchip .pcslot { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted2); font-weight:800; margin-right:5px; }
   .slotseg { display:flex; gap:6px; margin:0 0 12px; }
   /* v2.13 Report a problem */
-  .slotseg.rptkinds { flex-wrap:wrap; margin-top:10px; }
   .rpttext { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:2px solid var(--ink); background:var(--card); color:var(--text);
     font:inherit; font-size:15px; line-height:1.4; resize:vertical; outline:none; }
-  .rptdiag { display:flex; align-items:center; gap:10px; margin:10px 2px 4px; font-size:13px; color:var(--muted); font-weight:600; line-height:1.35; }
-  .rptdiag .smartcheck { flex:none; }
   .rpterr { margin:8px 2px 2px; color:#C24A33; font-weight:700; font-size:13.5px; line-height:1.4; }
   .rpterr .linkbtn { border:none; background:none; padding:0; color:var(--text); text-decoration:underline; font:inherit; font-weight:800; }
   /* v2.15 the install card, and Settings › Other's backups */
@@ -870,7 +867,6 @@
   .onbsteps li.done .onbtick { background:var(--accent); border-color:var(--accent); }
   .onbstep { flex:1; min-width:0; }
   .onbsteps .colbtn2 { flex:none; }
-  .snaphd { margin:16px 2px 4px; font-size:15px; font-weight:800; color:var(--text); }   /* v2.30: sentence case, like the section headings */
   .snaprow { display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:600; color:var(--text); }
   .snaprow span { flex:1; min-width:0; }
   .snaprow button { flex:none; }
@@ -3080,24 +3076,25 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 14px; border:none; border-top:1px solid var(--line); border-radius:0; background:var(--card); }
 .optpage .optcell.cdtop { border-top:none; margin-top:12px; border-top-left-radius:18px; border-top-right-radius:18px; }
 .optpage .optcell.cdend { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
-.optpage :is(.optsub, .snaphd) + .optcell.cdtop { margin-top:0; }
 .optpage .optgrpbody[data-layer="look"] > .optcell { min-height:40px; padding:4px 14px; }   /* Advanced look: many short rows, kept close */
 .optpage .optgrpbody[data-layer="look"] > .optsub { margin-top:14px; }
-.optpage .optgrpbody > :is(.optsub, .snaphd) { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
+.optpage .optgrpbody > .optsub { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
 .optpage .optgrpbody > .optnote { margin:7px 14px 0; font-size:13px; font-weight:500; line-height:1.45; color:var(--muted2); }
-/* v3.74: a group's name is the top of its card, the same on every page; a list inside a group has a small one */
+/* v3.74: a group's name is the top of its card, the same on every page */
 .optpage .optgrpbody > .optsub.optcell { min-height:0; margin-bottom:0; padding:13px 14px 5px; font-size:16px; font-weight:800; color:var(--text); }
 .optpage .optgrpbody > .optsub.optcell:not(.cdtop) { margin:0; } .optpage .optgrpbody > .optsub.optcell.cdtop { margin:12px 0 0; }
 .optpage .optsub.optcell + .optcell, .optpage .optsub.optcell + .optsubat + .optcell { border-top:none; }
-.optpage .optcell.optttl > .optlabel { font-weight:800; }
-.optpage .optgrpbody > .snaphd.optcell { min-height:0; margin:0; padding:12px 14px 2px; }
-.optpage .snaphd.optcell + .optcell { border-top:none; }
+.optpage .optcell.optrow.optttl > .optlabel { font-weight:800; }
+.optpage .optsub:has(> .infobtn) { display:flex; align-items:center; justify-content:space-between; }
+.optpage .optsub.optcell + .opthint + .optgo { border-top:none; }
+.optpage .optgo.optdel { color:#C24A33; } .dark .optpage .optgo.optdel { color:#E8735C; }
 .optpage .optgrpbody > .optnote.optcell { min-height:0; margin:0; padding:0 14px 12px; border-top:none; }
 .optpage .optcell.optrow { gap:10px; }
 .optpage .optcell.optrow > .optlabel { font-size:16px; font-weight:600; }
 .optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow > .optlabel { flex:1 1 auto; min-width:0; }
 .optpage .optcell.optrow > .optctrl { flex:none; max-width:100%; }
 .optpage .optgrpbody[data-layer="look"] > .optcell.optrow:not(.optrow-wide) { flex-wrap:wrap; }   /* v3.74: a control too wide to stand beside its name goes under it, inside the card */
+.optpage .optgrpbody[data-layer="look"] .seg.segfull.seg5:not(.seglook) button { flex:1 1 auto; }   /* five words of different lengths: each takes what it needs */
 .optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow-wide > .optlabel { flex:0 1 auto; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) { flex-wrap:wrap; row-gap:9px; padding-top:12px; padding-bottom:13px; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) > :is(.optctrl, .optwide) { flex:1 0 100%; width:100%; }
@@ -3157,7 +3154,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd { display:none; }
 .optpage.optinsub .optsubat + .optsub + .optcell.cdtop { margin-top:12px; }
 .optpage.optinsub .opthint { display:block; }
-.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) { padding:0 14px; }
+.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) { padding:0 14px 0 26px; }
 .optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) > :is(.optctrl, .optwide) { flex:1 0 100%; }
 .optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
 .optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
@@ -3167,7 +3164,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optfold .optcaret::after { transition:transform .15s ease; }
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
 .optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn, .optsub.optinfold) { display:none; }
-.optpage:not(.flat):not(.searching) .optinfold { border-top:none; }
+/* what a row opened: tucked in and shaded, so it reads as the row's own */
+.optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--chip) 45%, var(--card)); }
 .optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }
-.optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction) { min-height:0; padding:4px 14px 13px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }
+.optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction, .snaprow) { min-height:0; padding:9px 14px 13px 26px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }
 .optpage .optcell.optrow #styleReset { margin:4px 0 0; }

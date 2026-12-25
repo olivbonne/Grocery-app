@@ -72,13 +72,13 @@ const seed = (lang, coll) => `(() => {
     const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
-      return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Your data' && [...body.children].filter(k=>!k.matches('.optsubat, .optgap')).slice(-3)[0]===d /* v3.74: only Siri & Shortcuts, a row of its own with its line, comes after it; v3.72: its own page's end marker follows it */,
+      return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Leave or erase' && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
         ids:[...d.querySelectorAll('button.optaction')].map(b=>b.id),
         pairs: kids.map(k=>k.id || k.className).join(' '),
         border:getComputedStyle(d).borderTopStyle+' '+getComputedStyle(d).borderTopWidth,
         priceIn:(()=>{ const b=document.querySelector('#optPriceClear'); if(!b) return null; const bd=b.closest('.optgrpbody'); return bd && bd.previousElementSibling.dataset.sect; })() }; });
     ok('the four sit together in one block at the end of Your data',
-       blk && blk.sect==='Account' /* SUPERSEDED by v3.74: Your data is a group of Account */ && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
+       blk && blk.sect==='Account' /* SUPERSEDED by v3.74: Leave or erase is the last group of Account */ && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
     ok('…each with its own line under it', blk && blk.pairs==='optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint', blk && blk.pairs);
     ok('…in a bordered block', blk && /^solid /.test(blk.border) && parseFloat(blk.border.split(' ')[1])>=1, blk && blk.border);
     ok('"Clear prices and spending" is under Prices & cards now', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));

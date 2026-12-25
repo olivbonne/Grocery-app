@@ -131,7 +131,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('(7) the four edit sheets follow the keyboard', (src.match(/sheet-bg kbpin" id="sheetBg"/g)||[]).length===4 && /_kbSheetBot/.test(src), '');
     ok('(9) a page lock or keyboard offset that outlived its sheet is undone on the next touch and after every render (source: the stuck state cannot be made from outside the app)',
        /function healStuck\(\)\{/.test(src) && /if\(_locked && !addOpen && !_addClosing\)/.test(src) && /addEventListener\("touchstart", \(\) => \{ try\{ healStuck\(\); \}/.test(src) && /queueMicrotask\(\(\)=>\{ try\{ healStuck\(\); \}/.test(src), '');
-    ok('(16) Export says it is the full list', /Export the full list — to buy and Regulars/.test(src), '');
+    ok('(16) Export says it is the full list', /Share the list as text[\s\S]{0,60}To buy and Regulars/.test(src) /* SUPERSEDED by v3.74: the household's words; still says it is both halves */, '');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   await browser.close();
