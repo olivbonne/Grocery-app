@@ -1,0 +1,3 @@
+FAIL  …"Set location here" has the drawn pin, AI diagnostics the drawn flask   {"home":{"svg":true,"text":"Home"},"pin":true,"diag":false,"swatches":["cmark","ill"]}
+16/17 passed
+exit 1
