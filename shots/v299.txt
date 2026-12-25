@@ -1,0 +1,3 @@
+FAIL  Settings › Your data lists the database backup (date, who) with Restore, which asks before replacing the list   {"sb":{"head":false,"btn":2,"by":true},"conf":"Restore this list? The backup from Friday, December 25: 2 items, 0 regulars, 0 recipes. This replaces the list's items, plan and prices for everyone on it. Regulars in the backup are added back; none "}
+9/10 passed
+exit 1
