@@ -112,7 +112,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     /* 5. the source */
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), fr = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
     ok('ml_noextras is in both exclude lists', ['APP_EXCLUDE_BOOT', 'APP_EXCLUDE'].every(n => { const x = src.match(new RegExp('const ' + n + ' = (/.*/);')); return x && x[1].includes('ml_noextras'); }), '');
-    const words = ['Manage styles', 'An extra — coming later', 'Adding & planning', 'Prices & cards', 'While shopping', 'Offer to read the receipt after a shop', 'Tiles'];
+    const words = ['Manage styles', 'An extra — coming later', 'Adding & planning', 'Prices & cards', 'Offer to read the receipt after a shop', 'Tiles'];
     ok('the new words have their French', words.every(w => fr.includes(JSON.stringify(w) + ':')), words.filter(w => !fr.includes(JSON.stringify(w) + ':')).join());
     ok('the on-phone styles code is gone', !/function (localStyles|localStylesSet|slotsToStyles)\b|styleSaveLocal|LOCAL_MAX/.test(src), '');
   } catch (e) { errors.push('SUITE ' + (e && e.stack || e)); }

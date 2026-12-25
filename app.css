@@ -3153,7 +3153,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 /* v3.74 a row that opens in place (data-optfold): the arrow turns down, and what it opens drops the name the row already gave */
 .optpage .optfold .optcaret::after { transition:transform .15s ease; }
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
-.optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn) { display:none; }
+.optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn, .optsub.optinfold) { display:none; }
 .optpage:not(.flat):not(.searching) .optinfold { border-top:none; }
 .optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }
 .optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction) { min-height:0; padding:4px 14px 13px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }

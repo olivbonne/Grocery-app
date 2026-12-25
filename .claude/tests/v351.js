@@ -60,7 +60,7 @@ async function openEdit(pg) {
 
     /* 2. Settings › Look: one Icons row */
     await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP,#setNavS').click()); await pg.waitForTimeout(800);
-    const iconsRow = () => pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => ((x.querySelector('.optlabel') || {}).textContent || '').trim() === 'Icons');
+    const iconsRow = () => pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => /^Icons\s*i?$/.test(((x.querySelector('.optlabel') || {}).textContent || '').trim()));
       const labels = [...document.querySelectorAll('.optlabel')].map(l => l.textContent.trim());
       if (!r) return { found: false, old: labels.filter(l => /^(Item icons|Category icons|Icon style)$/.test(l)) };
       if (!r.getClientRects().length) { const h = r.closest('.optgrpbody') && r.closest('.optgrpbody').previousElementSibling; if (h) h.click(); }
@@ -68,10 +68,10 @@ async function openEdit(pg) {
         st: r.querySelectorAll('[data-opt-iconstyle]').length, old: labels.filter(l => /^(Item icons|Category icons|Icon style)$/.test(l)) }; });
     const ic = await iconsRow(); await pg.waitForTimeout(400);
     ok('Settings › Look has one Icons row: Items, Categories, Style, with their two buttons each; the three old rows are gone', ic.found && JSON.stringify(ic.caps) === '["Items","Categories","Style"]' && ic.it === 2 && ic.ca === 2 && ic.st === 2 && ic.old.length === 0, JSON.stringify(ic));
-    const fit = await pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => ((x.querySelector('.optlabel') || {}).textContent || '').trim() === 'Icons'); if (!r || !r.getClientRects().length) return null;
+    const fit = await pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => /^Icons\s*i?$/.test(((x.querySelector('.optlabel') || {}).textContent || '').trim())); if (!r || !r.getClientRects().length) return null;
       return { right: Math.max(...[...r.querySelectorAll('button')].map(b => b.getBoundingClientRect().right)), page: document.documentElement.scrollWidth }; });
     ok('…its buttons sit inside the screen', fit && fit.right <= 390 && fit.page <= 390, JSON.stringify(fit));
-    if (out) { await pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => ((x.querySelector('.optlabel') || {}).textContent || '').trim() === 'Icons'); if (r) r.scrollIntoView({ block: 'center' }); }); await pg.screenshot({ path: out.replace(/\.png$/, '-icons.png') }); }
+    if (out) { await pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => /^Icons\s*i?$/.test(((x.querySelector('.optlabel') || {}).textContent || '').trim())); if (r) r.scrollIntoView({ block: 'center' }); }); await pg.screenshot({ path: out.replace(/\.png$/, '-icons.png') }); }
     await pg.click('[data-opt-itememoji="0"]'); await pg.waitForTimeout(400);
     const off = await pg.evaluate(() => document.querySelector('[data-opt-itememoji="0"]').classList.contains('on') && document.querySelectorAll('#app .optrow').length > 0);
     await pg.click('[data-opt-itememoji="1"]'); await pg.waitForTimeout(400);
@@ -94,14 +94,14 @@ async function openEdit(pg) {
     /* SUPERSEDED by v3.74 (the household: "remove classic and default because it does nothing"): Variable is the first button, lit untouched; a phone or a style that kept "d" shows Variable. */
     ok('Sliders › Rows starts with Variable, lit untouched, and has no Classic', JSON.stringify(r1.v) === '["v","1","2","3","4","5"]' && r1.lit.join() === 'v', JSON.stringify(r1));
     await pg.evaluate(() => localStorage.setItem('ml_lk_edit_rows', 'd')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
-    const st2 = await pg.evaluate(() => document.documentElement.getAttribute('data-lk-edit-rows')); await pg.evaluate(() => localStorage.removeItem('ml_lk_edit_rows'));
+    const st2 = await pg.evaluate(() => document.documentElement.getAttribute('data-lk-edit-rows')); await pg.evaluate(() => localStorage.setItem('ml_lk_edit_rows', '1'));
     ok('…a phone that kept Classic shows Variable', st2 === 'v', String(st2));
     await pg.evaluate(() => sessionStorage.clear());   /* Settings would reopen where it was */
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
     await pg.evaluate(() => { const b = document.querySelector('[id^="cartNav"]'); if (b) b.click(); }); await pg.waitForTimeout(900);   /* the reload reopens Settings */
     await openEdit(pg);
     const e2 = await pg.evaluate(() => ({ more: !!document.querySelector('#sheet .edcell[data-row="more"] #edMore'), arrow: !!document.querySelector('#sheet .edarrow'), disp: getComputedStyle(document.querySelector('#sheet .edrows')).display }));
-    ok('…and Edit item is back to the classic layout: More is a row, no arrow', e2.more && !e2.arrow && e2.disp === 'block', JSON.stringify(e2));
+    ok('…and Rows 1 still puts one row to a line: More is a row, no arrow (SUPERSEDED by v3.74: it was Classic)', e2.more && !e2.arrow && e2.disp === 'grid', JSON.stringify(e2));
     await pg.context().close();
 
     /* 5. the + sheet redraws only the item's tile */

@@ -25,7 +25,8 @@
      Icons, Convert amounts), then Advanced look on its own; the icon choices always show;
    - Wallpaper is one line: None, purple, teal, peach, green, any colour; a phone that wears a dropped one keeps it, shown as chosen; a colour
      of your own has Darker and Lighter on a row of their own;
-   - on Shopping, Store, Sort and Fly to cart drop down below their row and fold away again: no page opens, nothing scrolls away when something is
+   - Shopping is one group, "Your shop"; Adding & planning keeps Siri and recipes from other apps for last;
+   - on Shopping, Store, Sort and Fly to cart (and History, in Lists & people) drop down below their row and fold away again: no page opens, nothing scrolls away when something is
      picked, the row says the pick, and the search still finds what is inside;
    - Rows and Choices: Variable first, no Default or Classic, on every slider;
    - nothing in Settings or Advanced look runs past its frame: 360 and 390 px, French, text at 130%.
@@ -52,7 +53,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     pg.on('pageerror', e => errors.push('PAGEERR ' + e.message)); pg.on('dialog', d => d.accept());
     await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
       localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"i1",name:"Milk",cat:"fresh",qty:1,weight:"",checked:false,tags:[]}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","P"], name:"Groceries", v:2, mv:2, looks:${JSON.stringify(LOOKS)} }));
-      localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+      localStorage.setItem("ml_hist_v101", JSON.stringify([{t:Date.now()-60000,a:"add",n:"milk"}])); localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(3000);
     const shot = async n => { if (out) await pg.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
@@ -104,10 +105,12 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       await pg.evaluate(() => { window.__old = 1; const real = Date.now; let hid = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
         document.dispatchEvent(new Event('visibilitychange')); Date.now = () => real() + 61000; hid = false; document.dispatchEvent(new Event('visibilitychange')); });
       await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(1500); await ctx.unroute(isIdx); };
-    await home(); await tap('.optsect[data-sect="Shopping"]'); await tap('.optgo[data-optgo="Sort"]'); const c0 = await at();
+    await home(); await tap('.optsect[data-sect="Shopping"]'); await tap('[data-optfold="Sort"]'); const c0 = await at(), sortOpen = () => pg.evaluate(() => [...document.querySelectorAll('[data-opt-sort]')].some(e => e.getClientRects().length));
     await update(); const c1 = await at();
-    ok('an update taken on Shopping › Sort comes back to Sort', c0.title === c1.title && c1.title !== 'Settings' && c1.back, JSON.stringify([c0.title, c1.title]));
-    await tap('#lookBack'); ok('…whose Back goes to Shopping', (await at()).title === 'Shopping', '');
+    ok('an update taken on Shopping with Sort open comes back to it, still open', c0.title === 'Shopping' && c1.title === 'Shopping' && c1.back && await sortOpen(), JSON.stringify([c0.title, c1.title]));
+    await home(); await tap('.optsect[data-sect="Your data"]'); await tap('.optgo[data-optgo="Leave or erase"]'); await update(); const c2 = await at();
+    ok('…and on a page inside a page, that page', c2.title === 'Leave or erase', c2.title);
+    await tap('#lookBack'); ok('…whose Back goes to its section', (await at()).title === 'Your data', '');
 
     /* ── D. an ordinary start, and the ⋯ menu ── */
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); const d1 = await at();
@@ -210,7 +213,15 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       ok(`${n} drops down below its row, on Shopping`, !h0.open && !h0.n && h1.open && h1.n > 1 && h1.below && h1.title === 'Shopping', JSON.stringify([h0, h1]));
       const y = await pg.evaluate(() => { scrollTo(0, 90); return Math.round(scrollY); }); await pg.evaluate(s => document.querySelector(s).click(), pick); await pg.waitForTimeout(500); const h2 = await fold(n);
       ok('…a pick shows on the row, stays open and stays in place', h2.val === says && h2.open && h2.n > 1 && Math.abs(h2.y - y) <= 2 && h2.title === 'Shopping', JSON.stringify({ y, h2 })); }
-    await tap('[data-optfold="Sort"]'); const h3 = await fold('Sort'); ok('another tap folds it away', !h3.open && !h3.n, JSON.stringify(h3));
+    const groups = async sect => { await home(); await tap(`.optsect[data-sect="${sect}"]`); return pg.evaluate(sect => { const g = []; for (const k of document.querySelector(`.optgrpbody[data-sc="${sect}"]`).children) { if (!k.getClientRects().length) continue; if (k.matches('.optsub')) g.push([k.textContent.trim()]); else if (k.matches('.optrow, .optgo')) (g[g.length - 1] || g[g.push([]) - 1]).push(k.querySelector('.optlabel, .optsname').textContent.trim().replace(/i$/, '')); } return g.map(x => x.join(', ')); }, sect); };
+    const gs = await groups('Shopping'); await shot('shopping');
+    ok('Shopping is one group, titled Your shop, in the order they asked for', JSON.stringify(gs) === '["Your shop, Store, Sort, Fly to cart, Sound, Keep screen on, Say when I\'m shopping"]', JSON.stringify(gs));
+    const ga = await groups('Adding & planning'); await shot('adding');
+    ok('Adding & planning: Siri and recipes from other apps come last', ga.length === 4 && ga[0] === 'Adding, Smart add, New items in Regulars, Ideas for each category' && /^Restock suggestions/.test(ga[1]) && /^Plan & recipes/.test(ga[2]) && ga[3] === 'From other apps, Siri & Shortcuts, Recipes from other apps', JSON.stringify(ga));
+    await home(); await tap('.optsect[data-sect="Lists & people"]'); const his = () => pg.evaluate(() => ({ t: document.querySelector('#topfix .title').textContent.trim(), on: [...document.querySelectorAll('#optHistClear, .histlist')].some(e => e.getClientRects().length) })); const hh = [await his()]; await tap('[data-optfold="History"]'); hh.push(await his()); await shot('history');
+    const hd = await pg.evaluate(() => { const e = document.querySelector('.histhead'); if (e) e.click(); return !!e; }); await pg.waitForTimeout(400); hh.push(await his()); await tap('[data-optfold="History"]'); hh.push(await his());
+    ok('History drops down inside Lists & people, stays open while a day is opened, and folds away', hd && hh.every(x => x.t === 'Lists & people') && hh.map(x => x.on).join() === 'false,true,true,false', JSON.stringify(hh));
+    await home(); await tap('.optsect[data-sect="Shopping"]'); await tap('[data-optfold="Sort"]'); await tap('[data-optfold="Sort"]'); const h3 = await fold('Sort'); ok('another tap folds it away', !h3.open && !h3.n, JSON.stringify(h3));
     await home(); await pg.fill('#optSearch', 'fly to cart'); await pg.waitForTimeout(300); ok('the search finds what is inside', (await fold('Fly to cart')).n === 4, '');
     await pg.fill('#optSearch', 'emoji'); await pg.waitForTimeout(300); ok('…and the icon choices', await pg.evaluate(() => [...document.querySelectorAll('[data-opt-iconstyle="emoji"]')].some(e => e.getClientRects().length)), '');
     for (const q of ['make default', 'save as a new style', 'reset look']) { await pg.fill('#optSearch', q); await pg.waitForTimeout(300); ok(`…and the styles, by "${q}"`, await pg.evaluate(() => [...document.querySelectorAll('#styleReset')].some(e => e.getClientRects().length)), ''); }
