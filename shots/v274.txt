@@ -1,0 +1,5 @@
+FAIL  untouched, Edit item is laid out as before: no layout attribute, the rows a plain block   {"attrs":["data-lk-edit-rows","data-lk-edit-chcols"],"disp":"flex","cells":["note","qty","unit","cat","where","photo"],"sug":"none"}
+FAIL  …its rows are cells: note, quantity, unit, category, where to buy   ["note","qty","unit","cat","where","photo"]
+FAIL  the look page has Rows (Default, 1–6, variable), Choices, Row names and Row gap for Edit item   {"rows":["v","1","2","3","4","5"],"ch":6,"names":2,"gap":true}
+7/10 passed
+exit 1
