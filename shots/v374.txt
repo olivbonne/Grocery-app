@@ -1,6 +1,0 @@
-FAIL  Reset look from another style: the ★ style, followed, still on Manage styles   {"w1":{"theme":"light","fill":"empty","lw":null,"acc":null,"id":"","own":false},"r1":{"title":"Styles","back":true,"y":0,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"rows":["★ Market","Paper","Airy","Dark"]}}
-FAIL  Reset look from a look changed by hand: the ★ style, nothing of the old look left   {"theme":"light","fill":"empty","lw":null,"acc":null,"id":"","own":false}
-FAIL  …wearing it already, it says so and nothing reloads
-FAIL  a list with no ★ style: Reset look says it gives the look the app came with, and does   true
-23/27 passed
-exit 1
