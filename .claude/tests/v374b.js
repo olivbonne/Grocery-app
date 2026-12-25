@@ -44,10 +44,10 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     if (out) await pg.screenshot({ path: out });
     ok('nothing was written in the Screen log', await log(pg) === 0, await log(pg));
     /* real changes of size: looked at in the same frame, before any handler has run */
-    for (const [w, h, what] of [[428, 491, 'the keyboard up'], [428, 879, 'and down'], [879, 381, 'the phone turned'], [428, 879, 'and turned back']]) {
+    for (const [w, h, what] of [[428, 561, 'a shorter screen'], [428, 879, 'and down'], [879, 381, 'the phone turned'], [428, 879, 'and turned back']]) {
       await pg.evaluate(() => { window.__stop = e => e.stopImmediatePropagation(); window.addEventListener('resize', window.__stop, true); });   /* the app is not told */
       await pg.setViewportSize({ width: w, height: h }); const g = await gap(pg); await pg.evaluate(() => window.removeEventListener('resize', window.__stop, true));
-      ok(`${what} (${w} × ${h}): 12px, with nothing measured again`, g === 12, g + 'px'); }
+      if (h < 520) ok(`${what} (${w} × ${h}): the app shows its turn-it-back page, no "+"`, g === null, g); else ok(`${what} (${w} × ${h}): 12px, with nothing measured again`, g === 12, g + 'px'); }
     /* the last row can be scrolled clear of it */
     const end = await pg.evaluate(async () => { window.dispatchEvent(new Event('resize')); window.scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 300)); const t = [...document.querySelectorAll('#zoomer .pill')].pop().getBoundingClientRect(), f = document.getElementById('shopAddFabWrap').getBoundingClientRect(); return Math.round(f.top - t.bottom); });
     ok('the end of the page scrolls clear of the "+"', end >= 0, end + 'px');

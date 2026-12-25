@@ -3167,7 +3167,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optcell.optconn { flex-direction:column; align-items:flex-start; gap:3px; } .optpage .optconn .optdiag { font-size:14px; font-weight:500; color:var(--muted2); text-align:left; }
 .optpage #verFoot { padding-bottom:6px; }
 /* what a row opened: tucked in and shaded, so it reads as the row's own */
-.optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--chip) 45%, var(--card)); }
-.optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }
+.optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--ink) 8%, var(--card)); }
+.optpage:not(.flat):not(.searching) .optinfold.opthint:not(.optoff, .optdiagx) { display:block; }
 .optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction, .snaprow) { min-height:0; padding:9px 14px 13px 26px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }
 .optpage .optcell.optrow #styleReset { margin:4px 0 0; }

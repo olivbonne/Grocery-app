@@ -229,6 +229,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const gs = await cards('Shopping'); await shot('shopping');
     ok('Shopping: Tiles, Your shop, Adding, Restock suggestions, Prices & cards, each one card', gs.length === 5 && /^Tiles, Group by category, (Group by subcategory, )?Show all info, Icons, Convert amounts$/.test(gs[0]) && gs[1] === "Your shop, Store, Sort, Fly to cart, Sound, Keep screen on, Say when I'm shopping, First-time questions" && gs[2] === 'Adding, Smart add, New items in Regulars, Ideas for each category' && /^Restock suggestions/.test(gs[3])
       && gs[4] === "Prices & cards, Offer to read the receipt after a shop, Share prices with other households, Shelf prices from the supermarkets' websites, Memberships, Cards at the till", JSON.stringify(gs));
+    const spill = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0; return [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .opthint, .optgrpbody[data-sc="Shopping"] > .optinfold')].filter(v).map(e => e.textContent.trim().slice(0, 40)); });
+    ok('…and with every row folded, nothing of what they open shows', spill.length === 0, JSON.stringify(spill));
     const gp = await cards('Planning'); await shot('planning'); ok('Planning: Meal slots, then Recipes from other apps', JSON.stringify(gp) === '["Plan & recipes, Meal slots, Recipes from other apps"]', JSON.stringify(gp));
     const ga = await cards('Account'); await shot('account');
 ok('Account: Your account, Lists & people with History, Siri with New versions first, then Save a copy, Restore, Privacy, and Leave or erase last', JSON.stringify(ga.map(x => x.replace(/, Use the new categories/, ''))) === JSON.stringify(['Your account', 'Lists & people, Share link, History', 'Siri & Shortcuts, New versions first (tester)', 'Save a copy, Share the list as text, Save a backup file', 'Restore, From this phone, From online, From a backup file', 'Privacy, What the app keeps, and where', 'Leave or erase, Leave this list, empty it, or delete my account']), JSON.stringify(ga));
@@ -246,7 +248,7 @@ ok('Account: Your account, Lists & people with History, Siri with New versions f
     const gh = await cards('Help'); const dx = () => pg.evaluate(() => { const v = e => !!e && e.getClientRects().length > 0, bg = e => getComputedStyle(e).backgroundColor, f = document.querySelector('#optDiagFold'), k = ['#optDiag', '#optPriceDiag', '#optLocDiag', '#optConnDiag'].map(s => document.querySelector(s)).filter(v).map(e => e.closest('.optcell'));
       const left = e => e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingLeft); const c = document.querySelector('.optconn'), l = c && v(c) && c.querySelector('.optlabel').getBoundingClientRect(), d = c && v(c) && c.querySelector('.optdiag').getBoundingClientRect();
       return { n: k.length, tucked: k.every(e => left(e) > left(f) + 8 && bg(e) !== bg(f)), icons: k.filter(e => e.querySelector('svg')).length, below: l && d ? d.top >= l.bottom - 1 : null, ver: v(document.querySelector('#verFoot')) && !document.querySelector('#verFoot').classList.contains('optcell') }; });
-    const x0 = await dx(); await tap('#optDiagFold'); const x1 = await dx(); await shot('help');
+    await tap('#optReport'); await shot('feedback'); await tap('#rptCancel'); const x0 = await dx(); await tap('#optDiagFold'); const x1 = await dx(); await shot('help');
     ok('Help is Send feedback and Diagnostics', JSON.stringify(gh) === '["Send feedback, Diagnostics"]', JSON.stringify(gh));
     ok('…closed, none of the checks show; open, they sit in under Diagnostics, shaded, with no icons', x0.n === 0 && x1.n === 4 && x1.tucked && !x1.icons && x1.ver, JSON.stringify([x0, x1]));
     ok('…and the connection check says its result under its name', x1.below === true, '');
@@ -278,6 +280,9 @@ ok('Account: Your account, Lists & people with History, Siri with New versions f
     await pg.fill('#optSearch', 'emoji'); await pg.waitForTimeout(300); ok('…and the icon choices', await pg.evaluate(() => [...document.querySelectorAll('[data-opt-iconstyle="emoji"]')].some(e => e.getClientRects().length)), '');
     for (const q of ['make default', 'save as a new style', 'reset look']) { await pg.fill('#optSearch', q); await pg.waitForTimeout(300); ok(`…and the styles, by "${q}"`, await pg.evaluate(() => [...document.querySelectorAll('#styleReset')].some(e => e.getClientRects().length)), ''); }
     await pg.fill('#optSearch', '');
+
+    await pg.evaluate(() => { localStorage.setItem('ml_wall', 'wall-4'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await cards('Help'); await tap('#optDiagFold'); await shot('help-purple'); await cards('Account'); await tap('[data-optfold="From this phone"]'); await shot('account-purple');
+    await pg.evaluate(() => { localStorage.setItem('ml_wall', ''); localStorage.setItem('ml_theme', 'dark'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await cards('Help'); await tap('#optDiagFold'); await shot('help-dark'); await cards('Shopping'); await tap('[data-optfold="Sort"]'); await shot('sort-dark'); await pg.evaluate(() => localStorage.setItem('ml_theme', 'light')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
 
     /* ── S. Rows and Choices ── */
     await look(); await tap('#optLook'); await tap('[data-lk-area="sheets"]'); const lay = {};
