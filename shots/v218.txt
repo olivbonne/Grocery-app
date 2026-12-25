@@ -1,4 +1,0 @@
-FAIL  the search reaches the look page: "roundness" finds Tile roundness, its section marked "Advanced look"   [{"name":"Sliders","open":true,"tag":true,"rows":["Shape and layout","Roundness"]},{"name":"Tile colours and shape","open":true,"tag":true,"rows":["Shape","Tile roundness"]}]
-FAIL  a subhead shows with all its rows, and no more ("in regulars": the Regulars heading and tile colours)   [{"name":"Shopping","open":true,"tag":false,"rows":["Adding","New items in Regulars"]},{"name":"Tile colours and shape","open":true,"tag":true,"rows":["Unselected tiles · in Regulars","Text","Background","Border"]},{"name":"Category headings","open":true,"tag":true,"rows":["In Regulars","Text","Background","Border","Shape"]}]
-25/27 passed
-exit 1

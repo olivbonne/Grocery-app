@@ -1,3 +1,0 @@
-FAIL  Back goes to Shopping, at the same place   29 → 282 Shopping
-20/21 passed
-exit 1
