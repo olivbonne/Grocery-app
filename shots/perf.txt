@@ -1,2 +1,0 @@
-start-up: 1764 KB of our scripts and styles in 31 files before the first tile; 797 ms to the first tile (CPU 4× slower; runs 753, 797, 802 ms)
-PERF_OK — within 1824042 bytes and 3000 ms
