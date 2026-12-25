@@ -161,8 +161,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${/* v2.74: the layout — Rows and Choices in two levels, the row names, the gap between rows (Choices only for sheets without rows) */""}
     ${subhead("Layout")}
     ${(()=>{ const hasRows = lookSheet==="edit" || lookSheet==="smart";
-      const seg=k=>{ const first = (lookSheet==="edit" && k==="rows") ? ["d","Classic"] : ["","Default"];   /* v3.51: Variable is Edit item's default rows; "d" is the classic layout */
-        return `<div class="smcols lklay">${[first,["1"],["2"],["3"],["4"],["5"],["v"]].map(([v,l])=>`<button class="colbtn ${lkLay(lookSheet,k)===v?'on':''}" data-lk-${k}="${lookSheet}|${v}"${v==="v"?` aria-label="${A.t("Variable width")}"`:""}${v===first[0]?' style="width:auto;padding:0 10px"':""}>${v===first[0]?A.t(l):v==="v"?arrowSVG():v}</button>`).join("")}</div>`; };
+      const seg=k=>`<div class="smcols lklay">${["v","1","2","3","4","5"].map(v=>{ const on=lkLay(lookSheet,k)===v; return `<button class="colbtn ${on?'on':''}" aria-pressed="${on}" data-lk-${k}="${lookSheet}|${v}"${v==="v"?` aria-label="${A.t("Variable width")}"`:""}>${v==="v"?arrowSVG():v}</button>`; }).join("")}</div>`;   // v3.74: Variable first; Default and Classic are gone
       const wide=(l,c)=>`<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${l}</span><div class="optwide">${c}</div></div>`;   // the label above (v3.50: optrow-num puts it there), so the buttons sit on one line
       return `${hasRows ? wide(A.t("Rows"), seg("rows")) : ""}
     ${wide(A.t("Choices"), seg("chcols"))}

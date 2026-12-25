@@ -19,8 +19,8 @@ Kept here so they are not lost between sessions (the household: "add the previou
 - **The + sheet's one-tile redraw** (v3.51) leaves the rest of the page as it was until the sheet closes: a count or a total that
   depends on the amount (the in-cart bar, an estimate) catches up at the close, and the swapped tile is not wired (the sheet's
   backdrop covers it). A change that can move the tile (category, name, shop, flags) still redraws the whole list.
-- **Variable rows are Edit item's default** (v3.51): "Classic" (stored `d`) is the old layout. A phone that had picked Default
-  before now gets Variable too — there was no stored value to tell "picked Default" from "never touched".
+- **Rows and Choices are Variable unless a number is picked** (v3.74): on every slider. Classic (`d`, v3.51) and Default are gone; a phone or a
+  style that holds `d`, or nothing, shows Variable.
 - **Styles reach a list through the phones** (v3.52): each phone keeps a library of every style it has seen (`ml_stylelib`) and
   copies it into each list it opens. A list gets a new style when a phone that has it opens that list; every list the phone is
   on gets them — for strangers that would include a list shared with a friend (fine for one household; a person's styles kept on
