@@ -1,14 +1,19 @@
 /* v3.74 (the household, trying the new Settings on a phone, 25 December 2026): "when I change the style, it goes back to the
-   setting page instead of staying inside the look page"; "the star one should be the first".
+   setting page instead of staying inside the look page"; "the star one should be the first"; the ready looks under Start from removed; "I want to make the market the factory
+   default, across everything" (Market is their ★ style).
 
    WHAT THESE CHECKS HAVE TO PROVE:
    - a style picked on Look leaves the person on Look, at the same place on the page, wearing the style; Back still goes back;
-   - on Manage styles a style, a ready look and Factory default stay on Manage styles; its Back returns to Look;
+   - on Manage styles a style and Reset look stay on Manage styles; its Back returns to Look;
    - an update the app takes by itself while a section (or a page inside one) is open comes back to that page too;
    - a style picked in the ⋯ menu stays in Shop, and Settings opened after it starts on its first screen;
    - closing and opening the app still opens Settings on its first screen (only the app's own reloads keep the page);
    - the ★ style comes first in the buttons and in the list on Manage styles, the others keep their order; moving the ★ moves it;
      the order the lists share is not rewritten by looking at it.
+   - Start from, its ready looks and Factory default are gone; Reset look puts the ★ style on whatever the phone wears (its own
+     look, another style), takes away what was set by hand, and the phone follows the ★ again; wearing it already, it says so;
+   - a new phone takes the ★ style by itself; when the ★ moves, a reset gives the new one; a list with no ★ gets the app's own
+     look, and says so beforehand.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets: the check v3.72 lacked. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -67,8 +72,19 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('.optsect[data-sect="Look"]'); await tap('#optStyles'); const b0 = await at(); await shot('styles');
     ok('Manage styles: the ★ style first in the buttons', JSON.stringify(b0.chips) === '["★ Market*","Paper","Airy","Dark"]', JSON.stringify(b0.chips));
     ok('…and first in the list under them', JSON.stringify(b0.rows) === '["★ Market","Paper","Airy","Dark"]', JSON.stringify(b0.rows));
-    for (const [n, sel, text] of [['a style', '[data-style-use="d"]'], ['a ready look', '[data-preset]', 'Paper'], ['Factory default', '#optAppFactory']]) {
-      await tapReload(sel, text); const b = await at(); ok(`${n} on Manage styles leaves the person there`, b.title === b0.title && b.back && b.rows.length === 4, JSON.stringify(b)); }
+    ok('Start from, its ready looks and Factory default are gone', await pg.evaluate(() => !document.querySelector('[data-preset],#optAppFactory,.optrow-slots') && !/Start from/.test(document.querySelector('.optpage').textContent)), '');
+    await tapReload('[data-style-use="d"]'); const b1 = await at(); ok('a style on Manage styles leaves the person there', b1.title === b0.title && b1.back && b1.rows.length === 4, JSON.stringify(b1));
+    /* ── B2. Reset look ── */
+    const worn = () => pg.evaluate(() => { const g = k => localStorage.getItem(k), m = JSON.parse(g('ml_mystyle') || '{}'); return { theme:g('ml_theme'), fill:g('ml_fill'), lw:g('ml_linew'), acc:g('ml_accent'), id:m.id, own:!!document.querySelector('.styleown') }; });
+    const isMarket = w => w.theme === null && w.fill === 'empty' && w.lw === null && w.acc === null && w.id === '' && !w.own;
+    await tapReload('#styleReset'); const r1 = await at(), w1 = await worn(); await shot('styles-reset');
+    ok('Reset look from another style: the ★ style, followed, still on Manage styles', isMarket(w1) && r1.title === b0.title && r1.chips[0] === '★ Market*', JSON.stringify({ w1, r1 }));
+    await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); localStorage.setItem('ml_linew', 'bold'); });
+    await tapReload('#styleReset'); const w2 = await worn();
+    ok('Reset look from a look changed by hand: the ★ style, nothing of the old look left', isMarket(w2), JSON.stringify(w2));
+    await pg.evaluate(() => { window.__old = 1; document.querySelector('#styleReset').click(); }); await pg.waitForTimeout(500);
+    ok('…wearing it already, it says so and nothing reloads', await pg.evaluate(() => window.__old === 1 && /already wears “Market”/.test(document.body.textContent)), '');
+    await pg.evaluate(() => { delete window.__old; });
     await tap('#lookBack'); const b2 = await at();
     ok('…and its Back still goes to Look', b2.title === 'Look' && b2.back, JSON.stringify(b2));
 
@@ -99,6 +115,22 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('.optsect[data-sect="Look"]'); await tap('#optStyles'); await pg.evaluate(() => document.querySelector('[data-style-def="d"]').click()); await pg.waitForTimeout(2800);
     const e = await at();
     ok('another style made the default comes first, in the buttons and the list, still on Manage styles', e.title === b0.title && e.chips[0].startsWith('★ Dark') && e.rows.join() === '★ Dark,Paper,Airy,Market', JSON.stringify(e));
+    await tapReload('[data-style-use="m"]'); await tapReload('#styleReset'); const w3 = await worn();
+    ok('…and Reset look gives the new ★ style', w3.theme === 'dark' && w3.fill === null && w3.id === '', JSON.stringify(w3));
+
+    /* ── F. a new phone, and a list with no ★ ── */
+    const other = async looks => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+      await c.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB })); const p = await c.newPage(); p.setDefaultTimeout(9000);
+      p.on('pageerror', e => errors.push('PAGEERR ' + e.message));
+      await p.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return; localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","P"], name:"Groceries", v:2, mv:2${looks ? `, looks:${JSON.stringify(looks)}` : ''} }));
+        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","P"); localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); })()`);
+      await p.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500); return p; };
+    const n = await other(LOOKS); const nw = await n.evaluate(() => [localStorage.getItem('ml_fill'), document.querySelector('.optpage') === null]);
+    ok('a new phone on the list wears the ★ style without being asked', nw[0] === 'empty', JSON.stringify(nw)); await n.context().close();
+    const q = await other(null); await q.evaluate(() => { localStorage.setItem('ml_theme', 'dark'); document.querySelector('#setNav,#setNavP,#setNavS').click(); }); await q.waitForTimeout(500);
+    await q.locator('.optsect[data-sect="Look"]').click(); await q.waitForTimeout(400); await q.locator('#optStyles').click(); await q.waitForTimeout(400);
+    const says = await q.evaluate(() => /Puts back the look the app came with/.test(document.querySelector('.optpage').textContent)); await q.evaluate(() => document.querySelector('#styleReset').click()); await q.waitForTimeout(3000);
+    ok('a list with no ★ style: Reset look says it gives the look the app came with, and does', says && await q.evaluate(() => localStorage.getItem('ml_theme')) === null, String(says)); await q.context().close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

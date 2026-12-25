@@ -1268,11 +1268,6 @@
      one label sized to its text while its siblings fill the row. */
   .optrow-wide.optrow-top { align-items:flex-start; }
   .optrow-wide.optrow-top > .optlabel { padding-top:9px; }
-  /* v1.66 item 2: "My appearance" is the label for the whole block, but centred against it, it sat
-     beside the Save-to row. Line it up with the "Use" caption on the first row instead. (v3.51: now the
-     "Start from" row — the label sits level with its first line of chips.) */
-  .optrow-wide.optrow-slots { align-items:flex-start; }
-  .optrow-wide.optrow-slots > .optlabel { padding-top:7px; }
   /* v1.59 item 2: a settings row is never allowed to push the page sideways. */
   .optrow, .optrow-wide { max-width:100%; }
   .optwide { flex:1 1 auto; min-width:0; max-width:100%; }
@@ -1315,10 +1310,6 @@
      full-width rows would have pushed everything below Appearance off the first screen. */
   /* v1.55 item 2: three short buttons — they wrap rather than shrink to unreadable stubs. */
   .numbtns { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; margin-top:9px; }
-  /* v3.51: the slots (v1.57–v1.66) are gone; their buttons' shape lives on in the "Start from" chips */
-  .slotbtn { min-width:38px; text-align:center; }
-  .presetchips { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }   /* v3.47 the starting points */
-  .presetchips .slotbtn { width:auto; padding:0 10px; }
   /* v1.59 item 2: two columns only while two columns fit. The Settings page is rendered at
      transform:scale(dens()) with width:calc(100%/dens()), so a bigger Text size gives the layout LESS
      css width, not more — at 130% these rows had ~278px for something that needs ~320px, which is why

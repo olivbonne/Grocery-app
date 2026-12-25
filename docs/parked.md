@@ -13,7 +13,6 @@ Kept here so they are not lost between sessions (the household: "add the previou
 - **The page-change direction is automatic for everyone** (v3.49): an old Left/Right/Up/Down choice (`ml_transdir`) is ignored.
 - **One colour setting for every sheet** (v3.49): the other sheets' old colours stay stored, unused. Bringing back per-sheet
   colours would read them again.
-- **The `.optrow-slots` rules in app.css** are still used by the Styles page's "Start from" row; the name is from the slots era.
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
   NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the
   developer account, a few weeks to wrap the app, App Store review for each update.

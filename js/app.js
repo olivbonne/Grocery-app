@@ -5796,8 +5796,6 @@ function lookSig(){ const o = lookKeys(), ks = Object.keys(o).filter(k => !LOOK_
   for(let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h >>> 0); }
 function lookOwn(){ const m = myStyleGet(); return !!m.h && !m.pend && lookSig() !== m.h; }   // v3.46: this phone wears its own look
 function styleWear(keys){ const m = myStyleGet(); m.pend = 1; myStyleSet(m); applyStoredAppearance(keys); }   // reloads; the signature is taken at the next start
-/* v3.47: put a look on as this phone's own (a starting point): no style followed, and the fingerprint never matches */
-function lookWearOwn(keys){ myStyleSet({ id:"", at:0, h:"own", pend:0 }); applyStoredAppearance(keys); }
 /* v3.46 (the household: "rethink how to store looks vs styles — remove looks and call it styles"): v2.26's "Send this look to my
    other phones" (state.looks[name]) is gone — a style does it. A look someone sent before becomes their style, named after them,
    once (if the list has room), and the sent copy is taken out. */
@@ -5982,6 +5980,13 @@ function styleUse(id){ const S = stylesGet(), D = styleDefault();
   if(id && s && id !== S.def){ if(!sameLook(s.keys)){ myStyleSet({ id, at:+s.at, h:"", pend:1 }); applyStoredAppearance(s.keys); } else { myStyleFollow(id, +s.at); render(); } return; }
   const keys = D && D.keys;
   if(keys && !sameLook(keys)){ myStyleSet({ id:"", at:0, h:"", pend:1 }); applyStoredAppearance(keys); } else { myStyleFollow("", 0); render(); } }
+/* v3.74 (the household: "I want to make the market the factory default, across everything"; Market is their ★ style): "Reset look"
+   puts the ★ style back on, and the phone follows it again. By the star, not a copy of its settings: a change to the style, or
+   another style made the default, is what a reset gives from then on. A list with no default style: the look the app came with. */
+function styleReset(){ if(_styMode === "wait"){ showToast("Your styles are still loading. Try again in a moment."); return; }
+  const S = stylesGet(), D = styleDefault(), d = S.def ? styleFind(S.def) : null;
+  if(D){ const same = sameLook(D.keys); styleUse(""); if(same) showToast(d ? tf("This phone already wears “{x}”", { x:d.name }) : t("This phone already wears the default style")); return; }
+  myStyleSet({ id:"", at:0, h:"", pend:1 }); factoryAppearance(); }
 /* v3.46: the style chips — every style on the list (★ the default), the one this phone follows lit; "Your own" lit instead when
    the look here was changed by hand; and, with save, a "+ Save mine" chip. cls: the chip class (storechip in Settings, colbtn in
    the ⋯ menu). */
@@ -5995,8 +6000,7 @@ function wireLook(){
   app.querySelectorAll("[data-style-del]").forEach(b => b.onclick = () => styleDelete(b.dataset.styleDel));
   const ss = app.querySelector("#styleSave"); if(ss) ss.onclick = () => styleSaveMine();
   app.querySelectorAll("[data-style-save]").forEach(b => b.onclick = () => styleSaveMine());   // v3.46
-  app.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { const p = APP_PRESETS[+b.dataset.preset]; if(p) lookWearOwn(p.keys); });   // v3.47: a starting point, worn as this phone's own
-  const oaf = app.querySelector("#optAppFactory"); if(oaf) oaf.onclick = () => factoryAppearance();   // v3.48: on the Styles page (was Advanced look's)
+  const srs = app.querySelector("#styleReset"); if(srs) srs.onclick = () => styleReset();   // v3.74: one button in place of the ready looks and Factory default
   const pu = app.querySelector("#prefsUse"); if(pu) pu.onclick = () => { const P = _prefsOffer; if(!P) return; prefsSeenSet(P.at); _prefsOffer = null; prefsApply(P.keys); };   // v2.71, reloads
   const pn = app.querySelector("#prefsNo"); if(pn) pn.onclick = () => { const P = _prefsOffer; prefsSeenSet((P && P.at) || Date.now()); _prefsOffer = null; render(); };
 }
@@ -6771,7 +6775,7 @@ const OPT_SUB = { "Your account":{ sect:"Your data", back:"" }, "Icons":{ sect:"
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Adding & planning":()=>CALP_SVG, "Prices & cards":()=>RECEIPT_SVG, "Lists & people":()=>PEOPLE_SVG, "Your data":()=>LOCK_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
 /* v3.74 (the household: "when I change the style, it goes back to the setting page instead of staying inside the look page"): a
-   style, a ready look, Factory default and an update all reload the app. When the app reloads ITSELF while Settings is open it
+   style, Reset look and an update all reload the app. When the app reloads ITSELF while Settings is open it
    comes back to the same page, at the same place: written down just before, read once here. Closing the app and opening it again
    still starts on the first screen. Every reload the app makes goes through reloadHere(), never location.reload(). */
 var _optY = null;   // where the page was scrolled to, until the first draw has put it back
@@ -7291,24 +7295,6 @@ function histPeriod(ts){
   return { k:d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(),
     label:d.toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"}) };
 }
-/* v3.47: the five curated looks are "Starting points" on the Advanced look page: tapping one wears it as this phone's own look,
-   to change as you like. Keys only. */
-const APP_PRESETS = [
-  { name:"Market", keys:{ ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v141:"1", ml_accent:"orange",
-      ml_tilerad:"12", ml_gapx:"8", ml_gapy:"8", ml_caton:"1", ml_catemoji:"1", ml_itememoji:"1" } },
-  { name:"Paper",  keys:{ ml_theme:"light", ml_wall:"", ml_fill:"empty", ml_fill_v141:"1", ml_accent:"black",
-      ml_tilerad:"4", ml_gapx:"6", ml_gapy:"6", ml_caton:"1", ml_catemoji:"0", ml_itememoji:"0" } },
-  { name:"Night",  keys:{ ml_theme:"dark", ml_wall:"", ml_fill:"full", ml_fill_v141:"1", ml_accent:"white",
-      ml_tilerad:"18", ml_gapx:"8", ml_gapy:"8", ml_tilebgcalm:"1", ml_caton:"1", ml_catemoji:"1", ml_itememoji:"1" } },
-  { name:"Compact",keys:{ ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v141:"1", ml_accent:"green",
-      ml_tilerad:"8", ml_gapx:"2", ml_gapy:"2", ml_padt:"2", ml_largecols:"2",
-      ml_displays:JSON.stringify({cat:"large",flat:"large"}), ml_densities:JSON.stringify({cat:0.9,flat:0.9}),
-      ml_caton:"1", ml_catemoji:"1", ml_itememoji:"0" } },
-  { name:"Airy",   keys:{ ml_theme:"light", ml_wall:"wall-3", ml_wallpos:"bottom", ml_fill:"empty", ml_fill_v141:"1",
-      ml_accent:"sand", ml_tilerad:"22", ml_gapx:"14", ml_gapy:"14", ml_padl:"20", ml_padr:"20", ml_padt:"14",
-      ml_largecols:"1", ml_displays:JSON.stringify({cat:"large",flat:"large"}),
-      ml_densities:JSON.stringify({cat:1.1,flat:1.1}), ml_caton:"1", ml_catemoji:"1", ml_itememoji:"1" } }
-];
 /* v1.62 item 4: "record all settings" — an explicit include list kept missing whatever was added
    last, which is exactly what the user hit. The definition is inverted: a slot captures every ml_*
    key EXCEPT the ones that are data, identity or per-session state. Anything new is therefore
@@ -7343,7 +7329,7 @@ function applyStoredAppearance(o){
   try{ reloadHere(); }catch(e){ render(); }   // v3.74: back to the Settings page it was tapped on
 }
 /* v1.57 item 2: a factory reset resets the LOOK and nothing else. Since v3.47 there are no slots; the styles kept on this
-   phone (ml_mystyles) survive it, since APP_EXCLUDE excludes them. */
+   phone (ml_mystyles) survive it, since APP_EXCLUDE excludes them. v3.74: only where the list has no ★ style (styleReset). */
 function factoryAppearance(){ try{ localStorage.removeItem("ml_appsel"); }catch(e){} applyStoredAppearance(null); }
 /* the Advanced look page (v3.26): its sections' markup and its handlers lives in js/lookpage.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
@@ -7508,7 +7494,7 @@ function optionsBody(){
           in front of Sort and Smart add. Their own section, folded by default. */""}
     ${/* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): an extra — today every
           phone has it (hasExtra); without it the button says so, the page is not drawn, and styles keep working */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars, headings and tiles")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : `<button class="optaction optlookbtn optlocked" id="optLookLocked" aria-disabled="true"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("An extra — coming later")}</span></span><span class="olb-c" aria-hidden="true">${LOCK_SVG(16)}</span></button>`}
-    ${sect("Styles")}${/* v3.48: its own page (STYLE_SECTS) — the list's styles, the ready looks, Factory default */""}
+    ${sect("Styles")}${/* v3.48: its own page (STYLE_SECTS) — the list's styles, Reset look (v3.74) */""}
     ${me ? `<div class="stylebox" id="styleBox">
       ${styleChipsHTML() || `<div class="hint" style="text-align:left;margin:0 2px 6px">${t("No styles yet.")}</div>`}
       <button class="optaction" id="styleSave" style="margin:2px 0 6px">${t("Save my look as a style")}</button>
@@ -7518,10 +7504,8 @@ function optionsBody(){
       ${lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${tf("Only {x} chooses the default style.", { x:esc(lookOwner()) })}</div>`}
       <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Anyone can save a style; the one who made it can change or delete it.")}</div>
     </div>` : ""}
-    <div class="optrow optrow-wide optnl optrow-slots"><span class="optlabel">${t("Start from")}</span><div class="optwide">
-      <div class="presetchips">${APP_PRESETS.map((p, i) => `<button class="colbtn2 slotbtn" data-preset="${i}">${esc(t(p.name))}</button>`).join("")}</div>
-      <div class="numbtns"><button id="optAppFactory" class="colbtn2">${t("Factory default")}</button></div></div></div>
-    <div class="opthint">${t("A ready look, or the app as it came, becomes your own look on this phone — change it as you like, and save it as a style to share it.")}</div>
+    <button class="optaction" id="styleReset" style="margin:2px 0 6px">${t("Reset look")}</button>
+    <div class="opthint">${stylesGet().def ? t("Puts the ★ style back on this phone. To keep the look you have now, save it as a style first.") : t("Puts back the look the app came with. To keep the look you have now, save it as a style first.")}</div>
     ${hasExtra("look") ? lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR }) : ""}
     ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
     <button class="optgo" data-optgo="Store">${optIc(PIN_SVG)}<span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>

@@ -110,9 +110,11 @@ const seed = (o) => `(() => {
 
     /* 2. the Styles page */
     await stylesPage();
-    const lp = await pg.evaluate(() => { const r = document.querySelector('.optrow-slots'); return r ? { label:r.querySelector('.optlabel').textContent.trim(), rows:[...document.querySelectorAll('.stylerow')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'),
-      presets:[...r.querySelectorAll('[data-preset]')].map(b => b.textContent.trim()), slots:document.querySelectorAll('[data-app-use],[data-app-save],[data-app-starthere]').length, factory:!!r.querySelector('#optAppFactory') } : null; });
-    ok('the Styles page: "Start from" offers the starting points and Factory default; the slot style is listed; nothing "on this phone only"; no slot grid', lp && /^Start from/.test(lp.label) && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.presets.join() === 'Market,Paper,Night,Compact,Airy' && lp.slots === 0 && lp.factory, JSON.stringify(lp));
+    /* SUPERSEDED by v3.74 (the household had the ready looks removed): "Start from" and its five starting points, and Factory
+       default, became one "Reset look" button. Still protects: the slot style is listed, nothing is "on this phone only", no slot grid. */
+    const lp = await pg.evaluate(() => ({ rows:[...document.querySelectorAll('.stylerow')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'), reset:!!document.querySelector('#styleReset'),
+      gone:!document.querySelector('[data-preset],#optAppFactory,.optrow-slots'), slots:document.querySelectorAll('[data-app-use],[data-app-save],[data-app-starthere]').length }));
+    ok('the Styles page: Reset look, no starting points; the slot style is listed; nothing "on this phone only"; no slot grid', lp.reset && lp.gone && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.slots === 0, JSON.stringify(lp));
     answer = 'Phone look';
     await pg.evaluate(() => document.getElementById('styleSave').click()); await pg.waitForTimeout(800);
     const pl = (await listStyles()).find(x => x.name === 'Phone look');
@@ -127,11 +129,10 @@ const seed = (o) => `(() => {
     await pg.evaluate(id => document.querySelector(`#shopMenuEl [data-style-use="${id}"]`).click(), slotId); await pg.waitForTimeout(2800);
     ok('tapping it wears it (and the phone follows it)', await ls('ml_theme') === 'dark' && await ls('ml_linew') === 'bold' && JSON.parse(await ls('ml_mystyle')).id === slotId, JSON.stringify({ th:await ls('ml_theme'), my:await ls('ml_mystyle') }));
 
-    /* 4. a starting point, then a delete */
-    await stylesPage();
-    await pg.evaluate(() => [...document.querySelectorAll('[data-preset]')].find(b => b.textContent.trim() === 'Paper').click()); await pg.waitForTimeout(2800);
-    const my = JSON.parse(await ls('ml_mystyle'));
-    ok('a starting point is worn as this phone\'s own look: no style followed', await ls('ml_accent') === 'black' && await ls('ml_linew') === null && my.id === '' && my.h === 'own', JSON.stringify({ acc:await ls('ml_accent'), my }));
+    /* 4. a look of its own, then a delete. SUPERSEDED by v3.74: a starting point used to make the own look; a setting changed by
+       hand does it now. Still protects: a phone's own look follows no style, and the menu says so. */
+    await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); localStorage.setItem('ml_accent', 'black'); }); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2800);
+    ok('a look changed by hand is kept as this phone\'s own', await ls('ml_accent') === 'black' && await ls('ml_linew') === 'bold', JSON.stringify({ acc:await ls('ml_accent'), lw:await ls('ml_linew') }));
     await menu();
     const own = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow .colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('…and the menu lights "Your own"', own.includes('Your own*'), JSON.stringify(own));
@@ -155,7 +156,7 @@ const seed = (o) => `(() => {
     ok('a new style is one record, made by the saver\'s account; the list record\'s styles are left alone', nw && nw[1].uid === 'uO' && nw[0] === 'lists/v101/styles/' + nw[1].id && !JSON.stringify((L.looks || {})['#styles'] || {}).includes('Owner new'), JSON.stringify(nw));
 
     await advanced();
-    const orow = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].filter(r => !r.closest('.optrow-slots')).map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()).join() })));
+    const orow = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()).join() })));
     ok('…the owner\'s phone (its account owns _list) can change anyone\'s style and make any one the default', orow.length === 3 && orow.find(r => /^Bold/.test(r.n)).b === 'Make default,Update,Delete' && orow.find(r => /Market/.test(r.n)).b === 'Update,Delete' && !(await pg.$('#lookAllWho')), JSON.stringify(orow));
 
     /* 6. records: another member's phone */
@@ -169,7 +170,7 @@ const seed = (o) => `(() => {
     const pw = s.writes.slice(n0).filter(w => /\/styles\//.test(w.path));
     ok('another member\'s phone moves nothing and claims nothing; its new style is a record with its own account', pw.length === 1 && pw[0].data.name === 'P style' && pw[0].data.uid === 'uP', JSON.stringify(pw.map(w => [w.path, w.data.uid])));
     await advanced();
-    const rows = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].filter(r => !r.closest('.optrow-slots')).map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()) })));
+    const rows = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()) })));
     const rowOf = n => (rows.find(r => r.n.indexOf(n) >= 0) || { b:['?'] }).b.join();
     ok('…it can change its own style only: not Bold (made by "P" before v3.47, no account) nor the owner\'s, and never Make default', rowOf('P style') === 'Update,Delete' && rowOf('Bold') === '' && rowOf('Owner new') === '' && rows.every(r => !r.b.includes('Make default')) && !!(await pg.$('#lookAllWho')), JSON.stringify(rows));
 
