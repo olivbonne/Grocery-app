@@ -6,8 +6,8 @@
      Your data, Help — and the Styles section is not among them;
    - Look holds "Tiles" (was Quick look), Convert amounts, "Manage styles" and "Advanced look"; there is no Location row
      (Auto-detect in Store turns location on) and the receipt row is "Offer to read the receipt after a shop" and works;
-   - "Manage styles" opens its own page, titled Styles, with ‹ back, only the Styles section and no search box; ‹ returns to
-     the seven sections; a ready look ("Start from") is worn as this phone's own look, and the reload that puts it on comes
+   - (until v3.74, when the page went) "Manage styles" opens its own page, titled Styles, with ‹ back, only the Styles section and no search box; ‹ returns to
+     the seven sections; Reset look (v3.74; was a ready look) puts the default style on, and the reload that puts it on comes
      back to the Styles page (it used to drop the person on the list);
    - styles kept on this phone (ml_mystyles, v3.47) become the list's styles, once: a look the list already has is not
      doubled, a clashing name gets a number, the phone that followed one follows the list's, the old keys are removed;
@@ -18,6 +18,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const ROOT = path.resolve(__dirname, '..', '..');
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const BSTUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -34,7 +35,7 @@ const seed = (extra) => `(() => {
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1");
   ${extra || ''}
 })()`;
-const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
+const SEVEN = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */
 
 (async () => {
   const [port] = process.argv.slice(2); const errors = []; let browser;
@@ -63,7 +64,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     await settings();
     let v = await view();
     ok('everyday Settings is seven sections, in order, the Styles section not among them', JSON.stringify(v.names) === JSON.stringify(SEVEN), JSON.stringify(v.names));
-    ok('Look holds Tiles, Convert amounts, Manage styles and Advanced look; no "Quick look"', ['Tiles', 'Convert amounts', 'Manage styles', 'Advanced look'].every(l => v.look.some(r => r.startsWith(l))) && !v.look.some(r => /^Quick look/.test(r)), JSON.stringify(v.look));
+    ok('Look holds the styles and Advanced look, Shopping the Tiles and Convert amounts (SUPERSEDED by v3.74: they were on Look); no "Quick look"', ['Style', 'Advanced look'].every(l => v.look.some(r => r.startsWith(l))) && ['Tiles', 'Convert amounts'].every(l => v.labels.some(r => r.startsWith(l)) && !v.look.some(r => r.startsWith(l))) && !v.look.some(r => /^Quick look/.test(r)), JSON.stringify(v.look));
     ok('no Location row; the receipt row is "Offer to read the receipt after a shop"', !v.labels.some(l => /^Location/.test(l)) && v.labels.some(l => /^Offer to read the receipt after a shop/.test(l)), JSON.stringify(v.labels.filter(l => /Location|receipt/i.test(l))));
     await pg.evaluate(() => localStorage.setItem('ml_useloc', '0')); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200); await settings();
     if(!(await pg.$('[data-opt-store="auto"]'))) await settings();
@@ -74,20 +75,14 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     const r0 = await ls('ml_rcptask'); await tap('[data-opt-rcptask="1"]');
     ok('the receipt row works (Off, then On)', r0 === '0' && await ls('ml_rcptask') === '1', JSON.stringify({ r0, r1:await ls('ml_rcptask') }));
 
-    /* 2. the Styles page */
-    await tap('#optStyles');
-    v = await view();
-    ok('"Manage styles" opens the Styles page: titled so, ‹ back, only the Styles section, no search box', v.title === 'Styles' && v.back && JSON.stringify(v.names) === '["Styles"]' && !v.search, JSON.stringify({ t:v.title, b:v.back, n:v.names, s:v.search }));
-    const sp = await pg.evaluate(() => ({ save:!!document.querySelector('#styleSave'), chips:[...document.querySelectorAll('[data-preset]')].map(b => b.textContent.trim()), factory:!!document.querySelector('#optAppFactory') }));
-    ok('…with the styles\' save button, the ready looks and Factory default', sp.save && sp.chips.join() === 'Market,Paper,Night,Compact,Airy' && sp.factory, JSON.stringify(sp));
-    await pg.evaluate(() => [...document.querySelectorAll('[data-preset]')].find(b => b.textContent.trim() === 'Paper').click()); await pg.waitForTimeout(2800);
+    /* 2. the styles, on Look. SUPERSEDED by v3.74 (the household: "For style, why do we need another screen?"): the Manage styles page is gone, with its title, its
+       Back and its "Save my look as a style". Still protects: what puts a look on brings the person back to where they tapped it. */
+    ok('no Manage styles page: the chips and Reset look are on Look', await pg.evaluate(() => !document.querySelector('#optStyles,#styleSave,#styleBox,[data-preset],#optAppFactory') && !!document.querySelector('.optgrpbody[data-sc="Look"] #styleReset') && !!document.querySelector('.optgrpbody[data-sc="Look"] .stylechips')), '');
+    await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); document.querySelector('#styleReset').click(); }); await pg.waitForTimeout(2800);
     const my = JSON.parse(await ls('ml_mystyle') || '{}');
-    ok('a ready look is worn as this phone\'s own look (no style followed)', my.id === '' && my.h === 'own' && await ls('ml_accent') === 'black', JSON.stringify({ my, acc:await ls('ml_accent') }));
+    ok('Reset look takes a change made by hand away: the default style, followed', my.id === '' && my.h !== 'own' && await ls('ml_accent') === null, JSON.stringify({ my, acc:await ls('ml_accent') }));
     v = await view();
-    ok('…and the page comes back on the Styles page after the look is put on', v.title === 'Styles' && v.back, JSON.stringify({ t:v.title, n:v.names }));
-    await tap('#lookBack');
-    v = await view();
-    ok('‹ returns to the seven sections', v.title === 'Settings' && JSON.stringify(v.names) === JSON.stringify(SEVEN), JSON.stringify({ t:v.title, n:v.names }));
+    ok('…and Settings is still open after the look is put on', v.title === 'Settings' && JSON.stringify(v.names) === JSON.stringify(SEVEN), JSON.stringify({ t:v.title, n:v.names }));
 
     /* 3. styles kept on this phone become the list's */
     const MINE = [{ id:'l:a', name:'Mine', keys:BOLD, at:T }, { id:'l:b', name:'Bold', keys:{ ml_fill_v141:'1', ml_theme:'dark' }, at:T }];
@@ -109,9 +104,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     await tap('#optLookLocked');
     const toast = await pg.evaluate(() => { const t = document.getElementById('toast'); return t ? t.textContent.trim() : ''; });
     ok('…tapping it says why', /Advanced look will be an extra/.test(toast), toast);
-    await tap('#optStyles');
-    v = await view();
-    ok('…and Manage styles still works', v.title === 'Styles' && !!(await pg.$('#styleSave')), JSON.stringify(v));
+    ok('…and the styles still work', (await ST.menuOf(pg, '.optpage', 'm')).acts === 'updown,del' && !!(await pg.$('#styleReset')), '');
     await pg.evaluate(() => { localStorage.removeItem('ml_noextras'); }); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
     await settings();
     ok('extras on (the default): the Advanced look button opens', !!(await pg.$('#optLook')) && !(await pg.$('#optLookLocked')), '');
@@ -119,7 +112,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     /* 5. the source */
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), fr = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
     ok('ml_noextras is in both exclude lists', ['APP_EXCLUDE_BOOT', 'APP_EXCLUDE'].every(n => { const x = src.match(new RegExp('const ' + n + ' = (/.*/);')); return x && x[1].includes('ml_noextras'); }), '');
-    const words = ['Manage styles', 'An extra — coming later', 'Adding & planning', 'Prices & cards', 'While shopping', 'Offer to read the receipt after a shop', 'Styles', 'Tiles'];
+    const words = ['Manage styles', 'An extra — coming later', 'Planning', 'Account', 'Adding', 'Prices & cards', 'Offer to read the receipt after a shop', 'Tiles'];
     ok('the new words have their French', words.every(w => fr.includes(JSON.stringify(w) + ':')), words.filter(w => !fr.includes(JSON.stringify(w) + ':')).join());
     ok('the on-phone styles code is gone', !/function (localStyles|localStylesSet|slotsToStyles)\b|styleSaveLocal|LOCAL_MAX/.test(src), '');
   } catch (e) { errors.push('SUITE ' + (e && e.stack || e)); }

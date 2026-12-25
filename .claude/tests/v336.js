@@ -71,12 +71,12 @@ async function openEdit(pg) {
     ok('the arrow opens Take a photo / Choose a photo under the flags; Where to buy stays on the line', m.box && m.photo.join('|') === 'Take a photo|Choose a photo' && m.exp === 'true' && m.where, JSON.stringify(m));
     await pg.close();
     /* 2. the default layout is unchanged */
-    pg = await page(browser, port, 'd', errors);   /* SUPERSEDED by v3.51: Variable rows are the default now; "d" (Classic) is the old untouched layout, which this still protects */ 
+    pg = await page(browser, port, '1', errors);   /* SUPERSEDED by v3.74: Classic ("d") is gone; Rows 1 has the same cells, one to a line, which this still protects */ 
     await openEdit(pg);
     const d = await pg.evaluate(() => ({ more: !!document.querySelector('#sheet .edcell[data-row="more"] #edMore'), where: !!document.querySelector('#sheet .edcell[data-row="where"]'), arrow: !!document.querySelector('#sheet .edarrow') }));
     await pg.click('#edMore'); await pg.waitForTimeout(400);
     const d2 = await pg.evaluate(() => !!document.querySelector('#sheet .edcell[data-row="where"]'));
-    ok('the default layout is unchanged: More is a row, Where to buy is under it, no arrow', d.more && !d.where && !d.arrow && d2, JSON.stringify(d) + ' ' + d2);
+    ok('in rows by number: More is a row, Where to buy is under it, no arrow', d.more && !d.where && !d.arrow && d2, JSON.stringify(d) + ' ' + d2);
     await pg.close();
     /* 3. the + sheet */
     pg = await page(browser, port, 'v', errors);

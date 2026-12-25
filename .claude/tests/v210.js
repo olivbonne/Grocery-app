@@ -161,7 +161,7 @@ const seed = (extra, checkedStore) => `(() => {
     ok('content that grows after layout is never clipped (Settings could not scroll to the bottom)', grown.after>=grown.before+850 && grown.wrapBottom>=grown.zoomerBottom-1, JSON.stringify(grown));
     /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). Share link and Export are under Lists & sharing, AI diagnostics under Help. Still protects: all three are in Settings, each where it is filed. */
     const other = await page.evaluate(()=>{ const at=(n,s)=>{ const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect===n); const b=h&&h.nextElementSibling; return !!(b && b.querySelector(s)); };
-      return [at('Lists & people','#optShare'), at('Your data','#optExport'), at('Help','#optDiagFold')]; });   // SUPERSEDED by v3.48: Export is with the backups in Your data   // SUPERSEDED by v3.23: Lists & people holds Share and Export, Help folds the diagnostics. Still protects: each is in its section
+      return [at('Account','#optShare'), at('Account','#optExport') /* SUPERSEDED by v3.74: both groups are in Account */, at('Help','#optDiagFold')]; });   // SUPERSEDED by v3.48: Export is with the backups in Your data   // SUPERSEDED by v3.23: Lists & people holds Share and Export, Help folds the diagnostics. Still protects: each is in its section
     ok('Settings › Other holds Share link, Export and AI diagnostics', JSON.stringify(other)==='[true,true,true]', JSON.stringify(other));
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

@@ -66,7 +66,7 @@ and it will read the ingredients for you.
 **Android** — it just works. Share the page and pick **Market List** from the share sheet.
 
 **iPhone** — iOS doesn't let a web app appear in the share sheet on its own, so make a Shortcut once. The app writes out the
-steps and gives you the link: **Add recipe → From social media → Skip the copying**, or **Settings → Adding & planning → Set up
+steps and gives you the link: **Add recipe → From social media → Skip the copying**, or **Settings → Planning → Set up
 sharing** (v3.66). The shortcut opens Safari, which keeps its data apart from the Home Screen app, so the link names your list: what
 you save in Safari lands on the same shared list. Treat that link like a share link: whoever has it can open the list.
 

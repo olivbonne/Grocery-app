@@ -62,7 +62,7 @@ const seed = (lang, coll) => `(() => {
     /* SUPERSEDED by v3.72: nothing folds; a new phone sees the seven sections and nothing unfolded, and one tap opens a section's
        page. Still protects: a new phone gets a short first screen, and one tap reaches a section. */
     const vis = ()=>page.evaluate(()=>[...document.querySelectorAll('.optgrpbody')].filter(b=>b.getClientRects().length).map(b=>b.dataset.sc));
-    ok('a new phone opens Settings on the seven sections, none unfolded', v.length===7 && (await vis()).length===0, JSON.stringify([v, await vis()]));
+    ok('a new phone opens Settings on the seven sections, none unfolded', v.length===5 /* SUPERSEDED by v3.74: five */ && (await vis()).length===0, JSON.stringify([v, await vis()]));
     await page.locator('.optsect[data-sect="Shopping"]').click(); await page.waitForTimeout(500);
     ok('one tap on Shopping opens it, and only it', (await vis()).join()==='Shopping', JSON.stringify(await vis()));
 
@@ -72,16 +72,16 @@ const seed = (lang, coll) => `(() => {
     const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
-      return { sect: head && head.dataset.sect, last: body && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
+      return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Leave or erase' && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
         ids:[...d.querySelectorAll('button.optaction')].map(b=>b.id),
         pairs: kids.map(k=>k.id || k.className).join(' '),
         border:getComputedStyle(d).borderTopStyle+' '+getComputedStyle(d).borderTopWidth,
         priceIn:(()=>{ const b=document.querySelector('#optPriceClear'); if(!b) return null; const bd=b.closest('.optgrpbody'); return bd && bd.previousElementSibling.dataset.sect; })() }; });
     ok('the four sit together in one block at the end of Your data',
-       blk && blk.sect==='Your data' && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
+       blk && blk.sect==='Account' /* SUPERSEDED by v3.74: Leave or erase is the last group of Account */ && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
     ok('…each with its own line under it', blk && blk.pairs==='optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint', blk && blk.pairs);
     ok('…in a bordered block', blk && /^solid /.test(blk.border) && parseFloat(blk.border.split(' ')[1])>=1, blk && blk.border);
-    ok('"Clear prices and spending" is under Prices & cards now', blk && blk.priceIn==='Prices & cards', JSON.stringify(blk && blk.priceIn));
+    ok('"Clear prices and spending" is under Prices & cards now', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));
     await page.fill('#optSearch', 'forget everything'); await page.waitForTimeout(400);
     const sr = await page.evaluate(()=>[...document.querySelectorAll('.optdanger > *')].filter(e=>e.offsetParent!==null).map(e=>e.id||e.className));
     ok('the Settings search finds one of the four on its own, with its line', JSON.stringify(sr)==='["optForget","optdhint"]', JSON.stringify(sr));

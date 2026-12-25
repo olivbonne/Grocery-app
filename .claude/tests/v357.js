@@ -64,7 +64,7 @@ const seed = `(() => {
       .map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():(e.dataset && e.dataset.smCaton!==undefined)?'group':(e.id||e.textContent.trim())).join(' '));
     const s0 = await seq();
     ok('the menu reads At the shop (Store, Sort, card, receipt), then Display, then At home, then Report a problem',
-       s0==='#At the shop Store Sort smCard smRcpt #Display Style Tiles group smMore smHome smReport', s0);
+       s0==='#At the shop Store Sort smCard smRcpt #Display Tiles group smMore smHome smReport' /* SUPERSEDED by v3.74: no Style row on a list with no style and no look of your own */, s0);
     await tap('#smHome');
     ok('…with every At home row still there', /smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(await seq()), await seq());
     await page.mouse.click(20, 820); await page.waitForTimeout(400);

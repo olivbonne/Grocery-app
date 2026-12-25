@@ -498,3 +498,21 @@ the household asked for is not a lesson.*
     client that has stopped is replaced, never waited for. *Guard:* v3.73 `winCheck()` and `dbRecover()` in app.js; the crash
     report carries six stack lines for this error, enough to name the cause next time; v373 stops the stub's client, plans a meal
     on it, and opens two windows.
+102. **A control that reloads the app loses everything kept only in memory.** v3.72 kept the open Settings page in a variable. A style is put
+    on by reloading, so picking one on Look came back to the first screen (the household, the same day). v372 opened every page and
+    pressed switches, never a control that reloads. *Rule:* before keeping "where the person is" in memory, list what reloads the app
+    (`location.reload`), and try one of each kind. *Guard:* v3.74 `reloadHere()` is the only way the app reloads itself; it writes the
+    page, the open folds and the scroll place down and the next start puts them back. v374 puts styles on, takes an update and compares.
+103. **A width check that looks only at the screen's edge, on only some pages, passes what the person sees cut.** v3.72's cards gave every
+    control a fixed width, and the slider picker in Advanced look ran 38px past its card. v372 looked at the everyday pages only, and
+    only for things past the screen. *Rule:* a change to a shared row style is looked at on every page that has such rows, against the
+    card and not the screen. *Guard:* `.claude/tests/_wide.js` walks every page of Settings and every part of Advanced look, at 360 and
+    390px, in French and with text at 130%.
+104. **Two readings of the screen taken together can belong to two different screens.** The "+" on Shop was given a height worked out as the
+    window's height less the bottom bar's place. While the keyboard, the app switcher or a turn of the phone changes the screen, an iPhone
+    has already changed one and not the other; the difference became the height, and stayed. v2.32 and v2.59 found it out of place
+    and put it back, by measuring the same way, sometimes wrongly again. The phone's Screen log gave it away: 510px is 12 and the difference
+    between its two view heights, 879 and 381. *Rule:* what can be tied together in the stylesheet is never placed from a measurement; a
+    number that must be read comes from layout (offsetHeight, the CSS value), not from where something is on the screen (lesson from v3.29,
+    for the header). *Guard:* the "+", the Plan page's button and your own tiles stand on the bar in app.css (`--navh`); v374b feeds the app the
+    log's numbers, and v3.73 fails it with exactly 510, 96 and 59px. The cause on the phone is inferred from the log until its Screen log stays empty.

@@ -296,10 +296,23 @@
   .storechip.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   /* v3.44 the list's styles */
   .stylechips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
-  .stylerow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px; }
-  .styleown { cursor:default; }   /* v3.46 */
-  .styleby { font-size:11.5px; color:var(--muted2); font-weight:600; margin-left:4px; }
-  .stylerow .stylename { flex:1 1 auto; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* v3.74 the chip that is on has an arrow; its menu opens under the chips */
+  .stylechips > button[aria-expanded] { display:inline-flex; align-items:center; gap:6px; }
+  .stylechips > button svg { flex:none; transition:transform .15s ease; }
+  .stylechips > button[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .chipmenu { display:flex; flex-direction:column; margin:8px 0 6px; border:1.5px solid var(--line); border-radius:13px; overflow:hidden; }
+  .chipmenu > :is(button, div) { display:flex; align-items:center; gap:10px; min-height:46px; padding:0 13px; border:none; background:transparent; color:var(--text); font:inherit; font-size:15px; font-weight:600; text-align:left; }
+  .chipmenu > * + * { border-top:1px solid var(--line); }
+  .chipmenu > div { color:var(--muted); }
+  .chipmenu > .red { color:#C24A33; }
+  .chipmenu > .chipnote { min-height:0; padding:10px 13px; font-size:13px; font-weight:500; line-height:1.4; }
+  .chipmenu > button:active { background:var(--chip); }
+  .chipname { border:none; border-radius:0; overflow:visible; }
+  .chipname > .smaddrow { padding:0; min-height:0; gap:6px; }
+  .chipname > * + * { border:none; }
+  .chipname .smaddrow input { height:44px; }
+  .chipname .smaddrow button { height:44px; padding:0 16px; }
+  .chipname > .chiperr { min-height:18px; margin:5px 2px 0; padding:0; font-size:13px; font-weight:600; color:#C24A33; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
   /* v2.10: the cart sits under the header, in the page, folded by default — at the household's request.
@@ -828,11 +841,8 @@
   .pchip .pcslot { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted2); font-weight:800; margin-right:5px; }
   .slotseg { display:flex; gap:6px; margin:0 0 12px; }
   /* v2.13 Report a problem */
-  .slotseg.rptkinds { flex-wrap:wrap; margin-top:10px; }
   .rpttext { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:2px solid var(--ink); background:var(--card); color:var(--text);
     font:inherit; font-size:15px; line-height:1.4; resize:vertical; outline:none; }
-  .rptdiag { display:flex; align-items:center; gap:10px; margin:10px 2px 4px; font-size:13px; color:var(--muted); font-weight:600; line-height:1.35; }
-  .rptdiag .smartcheck { flex:none; }
   .rpterr { margin:8px 2px 2px; color:#C24A33; font-weight:700; font-size:13.5px; line-height:1.4; }
   .rpterr .linkbtn { border:none; background:none; padding:0; color:var(--text); text-decoration:underline; font:inherit; font-weight:800; }
   /* v2.15 the install card, and Settings › Other's backups */
@@ -857,7 +867,6 @@
   .onbsteps li.done .onbtick { background:var(--accent); border-color:var(--accent); }
   .onbstep { flex:1; min-width:0; }
   .onbsteps .colbtn2 { flex:none; }
-  .snaphd { margin:16px 2px 4px; font-size:15px; font-weight:800; color:var(--text); }   /* v2.30: sentence case, like the section headings */
   .snaprow { display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--line); font-size:13.5px; font-weight:600; color:var(--text); }
   .snaprow span { flex:1; min-width:0; }
   .snaprow button { flex:none; }
@@ -1268,11 +1277,6 @@
      one label sized to its text while its siblings fill the row. */
   .optrow-wide.optrow-top { align-items:flex-start; }
   .optrow-wide.optrow-top > .optlabel { padding-top:9px; }
-  /* v1.66 item 2: "My appearance" is the label for the whole block, but centred against it, it sat
-     beside the Save-to row. Line it up with the "Use" caption on the first row instead. (v3.51: now the
-     "Start from" row — the label sits level with its first line of chips.) */
-  .optrow-wide.optrow-slots { align-items:flex-start; }
-  .optrow-wide.optrow-slots > .optlabel { padding-top:7px; }
   /* v1.59 item 2: a settings row is never allowed to push the page sideways. */
   .optrow, .optrow-wide { max-width:100%; }
   .optwide { flex:1 1 auto; min-width:0; max-width:100%; }
@@ -1296,9 +1300,8 @@
   /* v1.71: the wash exists to soften a PHOTOGRAPH behind text. A flat colour the user chose is not a
      photograph, and washing a third of the paper colour over it is exactly why "black" came out grey. */
   body.flatwall::after { display:none; }
-  .wallrow { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
-  /* v1.52: ten wallpapers now — five per row rather than one ever-thinner strip each. */
-  .wallbtn { flex:1 1 calc(20% - 6px); min-width:46px; height:40px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .wallrow { display:flex; gap:6px; width:100%; }   /* v3.74: one line (six of them, seven where a dropped one is still worn) */
+  .wallbtn { flex:1 1 0; min-width:0; padding:0; height:36px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
   .wallbtn.on { border-color:var(--accent); border-width:2px; }
   /* v1.67 item 2: the "any colour" wallpaper swatch — same trick as .colcustom. */
   .wallcustom { position:relative; overflow:hidden; padding:0;
@@ -1306,7 +1309,7 @@
     background-image:conic-gradient(#E2502C,#D9A404,#2F9E44,#1E6FD9,#7B4FBF,#D6478A,#E2502C); }
   .wallcustom.on { background-image:none; }
   /* v1.73: labelled, and still wearing the colour it would produce. */
-  .wallstep { font-size:11px; font-weight:800; }
+  .wallsteps { display:flex; gap:7px; }
   .wallcustom input { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px);
     opacity:0; border:none; padding:0; background:transparent; }
   /* v1.42 items 5/8 — colour swatch pickers. Wraps to two rows on a narrow phone. */
@@ -1315,10 +1318,6 @@
      full-width rows would have pushed everything below Appearance off the first screen. */
   /* v1.55 item 2: three short buttons — they wrap rather than shrink to unreadable stubs. */
   .numbtns { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; margin-top:9px; }
-  /* v3.51: the slots (v1.57–v1.66) are gone; their buttons' shape lives on in the "Start from" chips */
-  .slotbtn { min-width:38px; text-align:center; }
-  .presetchips { display:flex; flex-wrap:wrap; gap:4px; flex:1; min-width:0; }   /* v3.47 the starting points */
-  .presetchips .slotbtn { width:auto; padding:0 10px; }
   /* v1.59 item 2: two columns only while two columns fit. The Settings page is rendered at
      transform:scale(dens()) with width:calc(100%/dens()), so a bigger Text size gives the layout LESS
      css width, not more — at 130% these rows had ~278px for something that needs ~320px, which is why
@@ -1338,7 +1337,7 @@
   .numcell .seg { flex:0 0 auto; }
   .numcell .seg button { min-width:30px; }
   /* v3.51: the Icons row (Items, Categories, Style) — each caption above its two buttons, two groups a line */
-  .icongrid { grid-template-columns:repeat(2, max-content); gap:8px 18px; }
+  .icongrid { grid-template-columns:repeat(auto-fit, minmax(min(100%, 142px), max-content)); gap:8px 18px; }
   .icongrid .numcell { flex-direction:column; align-items:flex-start; gap:4px; }
   .numval { min-width:34px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
   /* v1.58 item 2: the grid starts at a fixed column rather than after each label, so the swatches all
@@ -1387,9 +1386,6 @@
      everyday Settings shows "main", the look page shows "look", a search shows both. */
   .optpage:not(.look):not(.searching) [data-layer="look"] { display:none; }
   .optpage.look [data-layer="main"], .optpage.look .optsearch, .optpage.look .optnone { display:none; }
-  /* v3.48: a third layer, the Styles page (Settings › Look › Manage styles) */
-  .optpage:not(.styles):not(.searching) [data-layer="styles"] { display:none; }
-  .optpage.styles [data-layer="main"], .optpage.styles .optsearch, .optpage.styles .optnone, .optpage.styles .optacts { display:none; }
   /* v3.49: the Advanced look page shows one area at a time, chosen at its top; a search still reaches every area */
   .optpage.look:not(.searching) .areaoff { display:none; }
   .optpage.look:not(.searching) .optsect[data-layer="look"] .optcaret { visibility:hidden; }
@@ -1580,7 +1576,7 @@
   .zoomer.linelist .pills { flex-direction:column; align-items:stretch; }
   .zoomer.linelist .pills .pill, .zoomer.linelist .pills .bapill { width:100%; justify-content:flex-start; }
   /* v1.08 quantity + weight banner (planning page), fixed above the bottom nav */
-  .qbanner { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; z-index:38;
+  .qbanner { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px)); max-width:480px; margin:0 auto; z-index:38;
     background:var(--paper); border-top:1px solid var(--line); box-shadow:0 -7px 16px -10px rgba(20,30,22,.45);
     padding:8px 14px calc(8px + env(safe-area-inset-bottom)); box-sizing:border-box; animation:rise .14s ease; }
   .qbanner-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
@@ -1855,16 +1851,16 @@
   .qbanner-rm { border:1.5px solid #C24A33; color:#C24A33; background:transparent; font-weight:800; font-size:13px; padding:6px 14px; border-radius:999px; }
   /* v1.10 bottom-first add — floating pill + full-screen add sheet */
   /* v1.78: this is the .addpill-wrap that wins (the v1.27 one above is overridden here by source
-     order), so the search tile's geometry is written on it. Position is a transform because
-     syncZoomHeight() writes `style.bottom` inline on both wraps on every pass — a `bottom` here could
-     never win, and a transform does not have to. Width is only honoured when set, and `margin:0 auto`
+     order), so the search tile's geometry is written on it. v3.74: everything that floats above the bottom bar is placed
+     HERE, on the bar itself: the bar's own bottom (10px and the safe area), its height (--navh, told by syncZoomHeight) and its
+     shift (--navy). No reading of the screen goes into it, so nothing can go stale. Width is only honoured when set, and `margin:0 auto`
      keeps an explicit width centred inside `left:0;right:0`. */
-  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:0; margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
+  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 12px); margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
     transform:translate(var(--srchx, 0px), var(--srchy, 0px)); width:var(--srchw, auto); }
   /* v1.80: the tile strip is a fixed, non-interactive column above the nav — only the tiles inside it
      take taps, so it can span the screen without swallowing anything behind it. Bottom-right by
      default because that is where a thumb rests; every tile's own Across/Down moves it from there. */
-  .utiles { position:fixed; left:0; right:0; bottom:0; margin:0 auto; max-width:480px; z-index:41;
+  .utiles { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + var(--over, 10px)); margin:0 auto; max-width:480px; z-index:41;
     display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:0 14px;
     pointer-events:none; }
   .utile { pointer-events:auto; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--glass-brd);
@@ -2171,7 +2167,7 @@
   .smstylerow .stylechips { display:flex; flex-wrap:wrap; gap:4px; row-gap:4px; margin:0; }   /* v3.46 the styles in the ⋯ menu */
   .smstylerow .stylechips .colbtn { width:auto; flex:0 0 auto; white-space:nowrap; height:34px; padding:0 10px; font-size:13px; border-radius:10px; border:1.5px solid var(--line); }
   .smstylerow .stylechips .colbtn.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
-  .smstylerow .stylechips .colbtn.styleadd { border-style:dashed; }
+  .smstylerow .chipname .colbtn { flex:none; width:auto; border:1.5px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--on-accent, #fff); font-size:14px; font-weight:700; }
   /* v2.76: .smstores lists every shop — the menu itself scrolls (v2.72's max-height:132px removed) */
   .smtext .smcols .colbtn.smadd { border-style:dashed; }
   .smaddrow { display:flex; gap:6px; }
@@ -2307,8 +2303,6 @@ html[data-lk-edit-rows="v"] :is(#sheet, .addedit) .ednotesel .ednotex { font-siz
 [data-look="edit"] .edmorebox { margin-top:var(--epillgapy, 6px); }
 [data-look="edit"] .edmorebox .edcell[data-row="photo"] .edphoto { justify-content:flex-start; }
 html[data-lk-edit-names="0"] [data-look="edit"] .edmorebox .editsec-l { display:none; }
-html[data-lk-edit-rgap]:not([data-lk-edit-rows]) [data-look="edit"] .edrows > .edcell + .edcell { margin-top:var(--lk-edit-rgapy, 10px); }
-html[data-lk-edit-rgap]:not([data-lk-edit-rows]) [data-look="edit"] .edrows > .edcell + .edcell .editsec { margin-top:0 !important; }
 html[data-lk-smart-rows="1"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(1, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
 html[data-lk-smart-rows="2"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
 html[data-lk-smart-rows="3"] [data-look="smart"] .edrows { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--lk-smart-rgapx, 8px); row-gap:var(--lk-smart-rgapy, 10px); align-items:start; }
@@ -2341,8 +2335,6 @@ html[data-lk-smart-rows="v"] [data-look="smart"] .edrows { row-gap:0; margin-bot
 html[data-lk-smart-rows="v"] [data-look="smart"] .edrows > .edcell:not([data-open="1"]), html[data-lk-smart-rows="v"] [data-look="smart"] .edrows > .edcell[data-open="1"] > * { margin-bottom:var(--lk-smart-rgapy, 10px); }
 html[data-lk-smart-names="0"] [data-look="smart"] .edrows .editsec-l { display:none; }
 html[data-lk-smart-names="0"] [data-look="smart"] .edrows .editsec { justify-content:flex-start; }
-html[data-lk-smart-rgap]:not([data-lk-smart-rows]) [data-look="smart"] .edrows > .edcell + .edcell { margin-top:var(--lk-smart-rgapy, 10px); }
-html[data-lk-smart-rgap]:not([data-lk-smart-rows]) [data-look="smart"] .edrows > .edcell + .edcell .editsec { margin-top:0 !important; }
 html[data-lk-edit-chcols="1"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="1"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="1"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(1, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols="2"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="2"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="2"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
 html[data-lk-edit-chcols="3"] [data-look="edit"] .wgrid, html[data-lk-edit-chcols="3"] [data-look="edit"] .edchips:not(.edflags):not(.ednotesel):not(.ednotechips), html[data-lk-edit-chcols="3"] [data-look="edit"] .storegrid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:var(--epillgap, 6px); row-gap:var(--epillgapy, 6px); }
@@ -2543,7 +2535,7 @@ html[data-theme="ink"] .plansum .psbar i, html[data-theme="noir"] .plansum .psba
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
 .pghost { display:inline-flex; align-items:center; min-height:44px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
 .pwstickpad { height:78px; }
-.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
+.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
 .pwstickbtn { pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:10px 14px; border:none; border-radius:16px; background:var(--accent); color:var(--on-accent); text-align:left; font-family:inherit; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
 .pwstickbtn .pwsh { font-weight:800; font-size:15px; }
 .pwstickbtn .pwss { font-weight:600; font-size:12.5px; opacity:.88; }
@@ -3038,21 +3030,20 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 /* v3.72: Settings in cards (the household's pick of three designs). A short first screen — search, Your account, Language and the
    seven sections — and a page per section; js/app.js (groupOptions, optCards) says which row shows and where a card starts and
    ends, this says how it looks. Unlayered on purpose: it dresses the rows @layer app draws, for .optpage only. */
-:root { --sc-look:#C44A22; --sc-shop:#3B7F3B; --sc-plan:#2F6FB5; --sc-price:#9A6A10; --sc-people:#7A55AE; --sc-data:#5B6472; --sc-help:#1F7F7C; }
+:root { --sc-look:#C44A22; --sc-shop:#3B7F3B; --sc-plan:#2F6FB5; --sc-people:#7A55AE; --sc-data:#5B6472; --sc-help:#1F7F7C; }
 .optpage { --sc:var(--sc-data); }
 .optpage :is(.optsect, .optgrpbody)[data-sect="Look"], .optgrpbody[data-sc="Look"] { --sc:var(--sc-look); }
 .optsect[data-sect="Shopping"], .optgrpbody[data-sc="Shopping"] { --sc:var(--sc-shop); }
-.optsect[data-sect="Adding & planning"], .optgrpbody[data-sc="Adding & planning"] { --sc:var(--sc-plan); }
-.optsect[data-sect="Prices & cards"], .optgrpbody[data-sc="Prices & cards"] { --sc:var(--sc-price); }
-.optsect[data-sect="Lists & people"], .optgrpbody[data-sc="Lists & people"], .optlangtop { --sc:var(--sc-people); }
+.optsect[data-sect="Planning"], .optgrpbody[data-sc="Planning"] { --sc:var(--sc-plan); }
+.optsect[data-sect="Account"], .optgrpbody[data-sc="Account"], .optlangtop { --sc:var(--sc-people); }
 .optsect[data-sect="Help"], .optgrpbody[data-sc="Help"] { --sc:var(--sc-help); }
 .optic { flex:none; display:inline-flex; align-items:center; justify-content:center; width:31px; height:31px; border-radius:9px; background:var(--sc); color:#fff; }
 html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(--ink); color:var(--paper); }
 .optpage .optic svg { margin:0; vertical-align:0; display:block; }
 /* which page */
-.optpage:not(.searching):not(.flat) .optoff, .optpage:is(.look, .styles):not(.searching) > .optsect[data-layer="main"] { display:none; }
-.optpage:is(.searching, .flat) .optgrpbody > .optgo, .optpage:is(.searching, .look, .styles) > .optgo { display:none; }
-.optpage.optsec > :is(.optgo, .optlangtop, .optsearch, .optacts, .optnone) { display:none; }
+.optpage:not(.searching):not(.flat) .optoff, .optpage.look:not(.searching) > .optsect[data-layer="main"] { display:none; }
+.optpage:is(.searching, .flat) .optgrpbody > .optgo { display:none; }
+.optpage.optsec > :is(.optlangtop, .optsearch, .optacts, .optnone) { display:none; }
 .optsubat, .optgap { display:none; }
 @keyframes optin { from { transform:translateX(26px); opacity:.35; } to { transform:none; opacity:1; } }
 @keyframes optback { from { transform:translateX(-26px); opacity:.35; } to { transform:none; opacity:1; } }
@@ -3066,9 +3057,10 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage > .optlangtop { cursor:default; }
 .optpage .optsname, .optpage > .optlangtop .optlabel { flex:1; min-width:0; font-size:16px; font-weight:600; letter-spacing:0; }
 .optpage .optval { color:var(--muted); font-weight:500; font-size:15px; text-align:right; }
-.optpage > .optgo-acct, .optpage > .optsect:is([data-sect="Look"], [data-sect="Lists & people"])[data-layer="main"], .optpage > .optlangtop:not(.optgo-acct + .optlangtop) { border-top:none; border-top-left-radius:18px; border-top-right-radius:18px; }
-.optpage > .optsect:is([data-sect="Look"], [data-sect="Lists & people"])[data-layer="main"] { margin-top:12px; }
-.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Prices & cards"], [data-sect="Help"])[data-layer="main"] { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
+/* the first screen's three cards: Language, the four sections that follow the app, Help */
+.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Look"], [data-sect="Help"])[data-layer="main"] { border-top:none; border-top-left-radius:18px; border-top-right-radius:18px; }
+.optpage > .optsect:is([data-sect="Look"], [data-sect="Help"])[data-layer="main"] { margin-top:12px; }
+.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Account"], [data-sect="Help"])[data-layer="main"] { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
 .optpage :is(.optsect[data-layer="main"], .optgo) .optcaret::after, .optpage .optaction.optcell::after { content:""; flex:none; display:block; width:8px; height:8px; margin-left:auto; border:solid var(--muted2);
   border-width:2.4px 2.4px 0 0; border-radius:1px; transform:rotate(45deg); }
 .optpage .optaction.optcell[aria-expanded="true"]::after { transform:rotate(135deg); }
@@ -3084,28 +3076,43 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 14px; border:none; border-top:1px solid var(--line); border-radius:0; background:var(--card); }
 .optpage .optcell.cdtop { border-top:none; margin-top:12px; border-top-left-radius:18px; border-top-right-radius:18px; }
 .optpage .optcell.cdend { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
-.optpage :is(.optsub, .snaphd) + .optcell.cdtop { margin-top:0; }
 .optpage .optgrpbody[data-layer="look"] > .optcell { min-height:40px; padding:4px 14px; }   /* Advanced look: many short rows, kept close */
 .optpage .optgrpbody[data-layer="look"] > .optsub { margin-top:14px; }
-.optpage .optgrpbody > :is(.optsub, .snaphd) { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
+.optpage .optgrpbody > .optsub { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
 .optpage .optgrpbody > .optnote { margin:7px 14px 0; font-size:13px; font-weight:500; line-height:1.45; color:var(--muted2); }
+/* v3.74: a group's name is the top of its card, the same on every page */
+.optpage .optgrpbody > .optsub.optcell { min-height:0; margin-bottom:0; padding:13px 14px 5px; font-size:16px; font-weight:800; color:var(--text); }
+.optpage .optgrpbody > .optsub.optcell:not(.cdtop) { margin:0; } .optpage .optgrpbody > .optsub.optcell.cdtop { margin:12px 0 0; }
+.optpage .optsub.optcell + .optcell, .optpage .optsub.optcell + .optsubat + .optcell { border-top:none; }
+.optpage .optcell.optrow.optttl > .optlabel { font-weight:800; }
+.optpage .optsub:has(> .infobtn) { display:flex; align-items:center; justify-content:space-between; }
+.optpage .optsub.optcell + .opthint + .optgo { border-top:none; }
+.optpage .optgo.optdel { color:#C24A33; } .dark .optpage .optgo.optdel { color:#E8735C; }
+.optpage .optgrpbody > .optnote.optcell { min-height:0; margin:0; padding:0 14px 12px; border-top:none; }
 .optpage .optcell.optrow { gap:10px; }
 .optpage .optcell.optrow > .optlabel { font-size:16px; font-weight:600; }
 .optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow > .optlabel { flex:1 1 auto; min-width:0; }
 .optpage .optcell.optrow > .optctrl { flex:none; max-width:100%; }
+.optpage .optgrpbody[data-layer="look"] > .optcell.optrow:not(.optrow-wide) { flex-wrap:wrap; }   /* v3.74: a control too wide to stand beside its name goes under it, inside the card */
+.optpage .optgrpbody[data-layer="look"] .seg.segfull.seg5:not(.seglook) button { flex:1 1 auto; }   /* five words of different lengths: each takes what it needs */
 .optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow-wide > .optlabel { flex:0 1 auto; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) { flex-wrap:wrap; row-gap:9px; padding-top:12px; padding-bottom:13px; }
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) > :is(.optctrl, .optwide) { flex:1 0 100%; width:100%; }
 .optpage .optcell .storegrid { flex-wrap:wrap; }
 .optpage .optcell.opthint { border-top:none; min-height:0; padding:0 14px 13px; font-size:14px; font-weight:500; line-height:1.45; }
-.optpage .optrow:has(> .optic) + .optcell.opthint { padding-left:56px; }
 .optpage .infobtn { flex:none; position:relative; width:22px; height:22px; margin:0; font-size:13px; }
 .optpage .optlabel > .infobtn { margin-left:7px; }
 .optpage .infobtn::before { content:""; position:absolute; inset:-11px -9px; }
 .optpage .optaction.optcell { display:flex; align-items:center; gap:11px; text-align:left; font-size:16px; font-weight:600; }
 .optpage .optaction.optcell:active { transform:none; background:var(--chip); }
 .optpage .optlookbtn .olb-s { font-size:13px; font-weight:500; }
-.optpage .optcell:is(.stylebox, .acctbox) { padding:14px; }
+.optpage .optcell.acctbox { padding:14px; }
+/* the privacy text (read from privacy.html), in the page's own colours */
+.optpage .optcell.privbox { padding:4px 16px 14px; font-size:15px; font-weight:500; line-height:1.5; }
+.privbox h1 { font-size:20px; line-height:1.2; font-weight:800; margin:12px 0 6px; } .privbox h2 { font-size:16px; font-weight:800; margin:22px 0 6px; }
+.privbox :is(p, li) { margin:0 0 8px; } .privbox ul { margin:0 0 8px; padding-left:20px; } .privbox b { font-weight:800; }
+.privbox :is(.lede, .pvmuted) { color:var(--muted2); } .privbox .pvmuted { font-size:13.5px; }
+.privbox .pvcard { margin:12px 0; padding:12px 14px 4px; border-radius:14px; background:var(--chip); }
 .optpage .optcell.snaprow { font-size:14.5px; }
 .optpage .optcell.rpterr { padding-top:15px; }
 .optpage .optcell.membstat { font-size:14px; }
@@ -3142,14 +3149,25 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn { flex:none; flex-direction:row; gap:7px; padding:7px 11px; background:var(--chip); border:2px solid transparent; border-radius:12px; box-shadow:none; font-weight:700; }
 .optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn.on { border-color:var(--accent); }
 .optpage .themebtn .themesw { width:20px; height:20px; border-radius:50%; }
-/* a setting's own page: its name is the title, so the row's is not said twice; Sort and Fly to cart are a list to pick from */
+/* a setting's own page: its name is the title, so the row's is not said twice. v3.74: the same for a row that opens in place; Sort and Fly to cart are a list to pick from */
 .optpage.optinsub .optsubat + .optrow > :is(.optlabel, .optic, .infobtn), .optpage.optinsub .optsubat + .optsub { display:none; }
-.optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd, .optpage.styles .optsect .optcaret { display:none; }
+.optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd { display:none; }
 .optpage.optinsub .optsubat + .optsub + .optcell.cdtop { margin-top:12px; }
 .optpage.optinsub .opthint { display:block; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow { padding:0 14px; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow > :is(.optctrl, .optwide) { flex:1 0 100%; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
+.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) { padding:0 14px 0 26px; }
+.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) > :is(.optctrl, .optwide) { flex:1 0 100%; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
+/* v3.74 a row that opens in place (data-optfold): the arrow turns down, and what it opens drops the name the row already gave */
+.optpage .optfold .optcaret::after { transition:transform .15s ease; }
+.optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
+.optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn, .optsub.optinfold) { display:none; }
+.optpage .optcell.optconn { flex-direction:column; align-items:flex-start; gap:3px; } .optpage .optconn .optdiag { font-size:14px; font-weight:500; color:var(--muted2); text-align:left; }
+.optpage #verFoot { padding-bottom:6px; }
+/* what a row opened: tucked in and shaded, so it reads as the row's own */
+.optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--ink) 8%, var(--card)); }
+.optpage:not(.flat):not(.searching) .optinfold.opthint:not(.optoff, .optdiagx) { display:block; }
+.optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction, .snaprow) { min-height:0; padding:9px 14px 13px 26px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }
+.optpage .optcell.optrow #styleReset { margin:4px 0 0; }

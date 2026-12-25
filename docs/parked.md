@@ -13,15 +13,14 @@ Kept here so they are not lost between sessions (the household: "add the previou
 - **The page-change direction is automatic for everyone** (v3.49): an old Left/Right/Up/Down choice (`ml_transdir`) is ignored.
 - **One colour setting for every sheet** (v3.49): the other sheets' old colours stay stored, unused. Bringing back per-sheet
   colours would read them again.
-- **The `.optrow-slots` rules in app.css** are still used by the Styles page's "Start from" row; the name is from the slots era.
 - **A native iPhone app** — better location (Apple's own positioning, arriving at a shop in the background, Bluetooth beacons or
   NFC stickers at each stall to tell two stalls metres apart), live scanning of several barcodes. Cost: US$99 a year for the
   developer account, a few weeks to wrap the app, App Store review for each update.
 - **The + sheet's one-tile redraw** (v3.51) leaves the rest of the page as it was until the sheet closes: a count or a total that
   depends on the amount (the in-cart bar, an estimate) catches up at the close, and the swapped tile is not wired (the sheet's
   backdrop covers it). A change that can move the tile (category, name, shop, flags) still redraws the whole list.
-- **Variable rows are Edit item's default** (v3.51): "Classic" (stored `d`) is the old layout. A phone that had picked Default
-  before now gets Variable too — there was no stored value to tell "picked Default" from "never touched".
+- **Rows and Choices are Variable unless a number is picked** (v3.74): on every slider. Classic (`d`, v3.51) and Default are gone; a phone or a
+  style that holds `d`, or nothing, shows Variable.
 - **Styles reach a list through the phones** (v3.52): each phone keeps a library of every style it has seen (`ml_stylelib`) and
   copies it into each list it opens. A list gets a new style when a phone that has it opens that list; every list the phone is
   on gets them — for strangers that would include a list shared with a friend (fine for one household; a person's styles kept on
@@ -66,7 +65,7 @@ Kept here so they are not lost between sessions (the household: "add the previou
 
 ## A real error service (December 2026)
 "Do later: switch to a real error service if the app ever has users beyond the household."
-- Today crash reports (index.html, since v2.15), Report a problem and server failures become GitHub issues, once the owner
+- Today crash reports (index.html, since v2.15), Send feedback and server failures become GitHub issues, once the owner
   adds the token (docs/owner-setup.md §6c); repeats of one crash are grouped into one issue.
 - A service such as Sentry adds full stack traces mapped to the source, the taps before a crash, counts per version and
   per phone, alerts, and scrubbing before sending. Cost: its script (≈20–30 KB, self-hosted for offline), a key in

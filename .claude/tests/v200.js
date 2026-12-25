@@ -88,7 +88,7 @@ const IDEAS = { source:"model", provider:"", results:[
     const offScreen = await page.evaluate(()=>[...document.querySelectorAll('.optsect')].filter(h=>h.getClientRects().length===0).map(h=>h.dataset.sect));
     /* SUPERSEDED by v3.56: a new phone also folds the everyday sections but Look (Settings proposal 2), so they are left out of
        this list; v218 checks them. Still protected: the six heavy sections are kept off everyday Settings. */
-    const EVERY = ["Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
+    const EVERY = ["Shopping","Planning","Account","Help"] /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */;
     const folded = s.filter(x=>x.folded || offScreen.includes(x.name)).filter(x=>x.name!=='Styles' && !EVERY.includes(x.name)).map(x=>x.name).sort();
     /* SUPERSEDED by v2.18: the five heavy sections are the "Customise the look" page's — the tiles' colours and shape
        are "Tile colours and shape" there, and everyday Tiles (display, grouping, icons) starts open. Still protects:

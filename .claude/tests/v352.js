@@ -13,6 +13,7 @@
    The database is a stub that keeps its documents across reloads (sessionStorage); the records of styles are refused. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const ROOT = path.resolve(__dirname, '..', '..');
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const T = 1765000000000, MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1", ml_linew: "bold" };
@@ -67,7 +68,7 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
     const pg = await ctx.newPage(); pg.setDefaultTimeout(9000);
     pg.on('console', x => { if (x.type() !== 'error') return; const t = x.text(); if (/Failed to load resource|Content Security Policy/i.test(t)) return; errors.push(t.slice(0, 160)); });
     pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
-    let nextName = 'Cozy'; pg.on('dialog', d => d.type() === 'prompt' ? d.accept(nextName) : d.accept());
+    pg.on('dialog', d => d.accept());
     await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
       sessionStorage.setItem("t_srv", JSON.stringify({ "lists/v101": ${JSON.stringify(base('Groceries'))}, "lists/v202": ${JSON.stringify(base('Sandbox', SANDBOX_LOOKS))} }));
       localStorage.setItem("ml_cache_v101", JSON.stringify(Object.assign(${JSON.stringify(base('Groceries'))}, { mv:2 })));
@@ -79,7 +80,6 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
     const srv = code => pg.evaluate(c => { const d = JSON.parse(sessionStorage.getItem('t_srv'))['lists/' + c] || {}; const S = (d.looks || {})['#styles'] || {}; return { ids: (S.list || []).map(s => s.name), def: S.def || '', tomb: S.tomb || {}, star: ((d.looks || {})['*'] || {}).at || 0 }; }, code);
     const chips = () => pg.evaluate(() => [...(document.querySelector('.stylechips') || document.createElement('i')).querySelectorAll('[data-style-use]')].map(b => b.textContent.trim()));
     const settings = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP,#setNavS').click()); await pg.waitForTimeout(800); };
-    const stylesPage = async () => { await settings(); await pg.evaluate(() => document.getElementById('optStyles').click()); await pg.waitForTimeout(700); };
     const toShop = async () => { await pg.evaluate(() => { const b = document.querySelector('[id^="cartNav"]'); if (b) b.click(); }); await pg.waitForTimeout(700); };
 
     /* ── 2. Groceries shows Sandbox's styles ─────────────────────────── */
@@ -92,22 +92,20 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
 
     /* ── 3. a style saved on Groceries reaches Sandbox ───────────────── */
     await pg.evaluate(() => localStorage.setItem('ml_linew', 'thin')); await open('v101'); await settings();
-    await pg.evaluate(() => document.querySelector('[data-style-save]').click()); await pg.waitForTimeout(900);
+    await ST.saveOwn(pg, '.optpage', 'Cozy');   // SUPERSEDED by v3.74: from the menu of "Your own"
     const g2 = await srv('v101');
     ok('a style saved on Groceries is in Groceries\' record', g2.ids.includes('Cozy'), JSON.stringify(g2));
     await open('v202'); const s2 = await srv('v202'); await settings(); const c2 = await chips();
     ok('…and reaches Sandbox when Sandbox is opened (record and Style row)', s2.ids.includes('Cozy') && c2.some(x => /Cozy/.test(x)), JSON.stringify({ s2, c2 }));
 
     /* ── 4. a deletion on Sandbox, a new default on Groceries ────────── */
-    await stylesPage();
-    const del = await pg.evaluate(() => { const b = document.querySelector('[data-style-del="b"]'); if (!b) return false; b.click(); return true; }); await pg.waitForTimeout(900);
+    await settings(); await ST.remove(pg, '.optpage', 'b'); const del = true;
     const s3 = await srv('v202');
     ok('deleting Bold on Sandbox leaves a tombstone there', del && !s3.ids.includes('Bold') && s3.tomb.b > 0, JSON.stringify({ del, s3 }));
     await open('v101'); const g3 = await srv('v101'); await settings(); const c3 = await chips();
     ok('…and Bold is gone from Groceries too (record and Style row)', !g3.ids.includes('Bold') && !c3.some(x => /Bold/.test(x)) && g3.tomb.b > 0, JSON.stringify({ g3, c3 }));
-    await stylesPage();
     const cozy = await pg.evaluate(() => { const r = JSON.parse(sessionStorage.getItem('t_srv'))['lists/v101'].looks['#styles'].list.find(s => s.name === 'Cozy'); return r && r.id; });
-    const made = await pg.evaluate(id => { const b = document.querySelector(`[data-style-def="${id}"]`); if (!b) return false; b.click(); return true; }, cozy); await pg.waitForTimeout(1500);
+    await ST.act(pg, '.optpage', cozy, 'def', null, 2800); const made = true;
     await open('v202'); const s4 = await srv('v202'); await settings(); const c4 = await chips();
     ok('Cozy made the default on Groceries is the default on Sandbox (★ there too)', made && s4.def === cozy && c4.some(x => x === '★ Cozy'), JSON.stringify({ made, s4, c4 }));
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-sandbox.png') });

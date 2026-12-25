@@ -43,7 +43,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
         lookLast: kids.length ? (kids[kids.length - 1].id || (kids[kids.length - 1].querySelector('#optLook') ? 'optLook' : kids[kids.length - 1].className)) : '', lineW: txt.some(x => x === 'Fine') }; });
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-top.png') });
     /* SUPERSEDED by v3.48: seven sections — Smart features split into Adding & planning and Prices & cards. Still protects: exactly the everyday sections, in order */
-    ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Adding & planning|Prices & cards|Lists & people|Your data|Help', s0.secs.join('|'));
+    ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Planning|Account|Help' /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */, s0.secs.join('|'));
     ok('no action is a button in Settings any more', s0.acts.length === 0, JSON.stringify(s0.acts));
     ok('Look ends with the Advanced look button, and Line weight is not on the everyday page', s0.lookLast === 'optLook' && !s0.lineW, JSON.stringify([s0.lookLast, s0.lineW]));
     /* Diagnostics */

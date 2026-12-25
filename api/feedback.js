@@ -1,10 +1,12 @@
 // api/feedback.js — Vercel Node serverless function (CommonJS). v2.13.
 //
-// "Report a problem": a short note from the household, sent to the developer as a GitHub issue when
+// "Send feedback" (until v3.73 "Report a problem"): a short note from the household, sent to the developer as a GitHub issue when
 // a token is configured, and written to the server log otherwise.
 //
 // Contract:  POST /api/feedback  { kind, text, diag }
-//            kind  one of "broken", "looks", "idea", "complaint", "crash"
+//            kind  one of "feedback", "broken", "looks", "idea", "complaint", "crash"
+//                  "feedback" is what the app sends since v3.74 (no kinds to pick); "broken", "looks", "idea" and
+//                  "complaint" still come from phones on an older version.
 //                  "crash" is sent by the app itself when it hits an error (v2.15) — version, page, the
 //                  error's first line — never the list.
 //            text  1–2000 characters after trimming
@@ -17,8 +19,8 @@
 // note itself is meant for the developer, so the log path writes it — and nothing else from the request.
 
 const { guard, cors } = require('../lib/guard.js');
-const KINDS = ['broken', 'looks', 'idea', 'complaint', 'crash'];
-const LABELS = { broken: 'Broken', looks: 'Looks wrong', idea: 'Idea', complaint: 'Complaint', crash: 'Crash' };
+const KINDS = ['feedback', 'broken', 'looks', 'idea', 'complaint', 'crash'];
+const LABELS = { feedback: 'Feedback', broken: 'Broken', looks: 'Looks wrong', idea: 'Idea', complaint: 'Complaint', crash: 'Crash' };
 const DIAG_KEYS = ['version', 'page', 'layout', 'icons', 'theme', 'screen', 'ua'];
 const MAX_TEXT = 2000;
 const GITHUB_TIMEOUT_MS = 10000;
