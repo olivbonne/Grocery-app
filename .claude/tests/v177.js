@@ -202,12 +202,13 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v3.72: sections no longer fold; a tap opens a page of the section's own (v372.js walks them all). Still protects:
      one section's rows never show another's, the header says where you are, a long page starts from its top, nothing you had
      open is forced on the next launch, and the rows are the same rows. The one-page view this suite runs in is put off for it. */
+  /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same; the far-down section is Account */
   const tilesBefore = await rowsIn('Look');
   await page.evaluate(()=>localStorage.removeItem('ml_optcoll'));
-  await page.locator('.optsect[data-sect="Lists & people"]').click(); await page.waitForTimeout(500);
+  await page.locator('.optsect[data-sect="Account"]').click(); await page.waitForTimeout(500);
   const at = ()=>page.evaluate(()=>({ y:window.scrollY, title:document.querySelector('#topfix .title').textContent.trim() }));
-  const p1 = await at(), l1 = await rowsIn('Lists & people'), k1 = await rowsIn('Look');
-  ok('a tap on a section far down opens its page, from the top', p1.title==='Lists & people' && p1.y===0 && l1.vis===true, JSON.stringify({p1,l1}));
+  const p1 = await at(), l1 = await rowsIn('Account'), k1 = await rowsIn('Look');
+  ok('a tap on a section far down opens its page, from the top', p1.title==='Account' && p1.y===0 && l1.vis===true, JSON.stringify({p1,l1}));
   ok('…and only its own rows', k1.vis===false, JSON.stringify(k1));
   await page.locator('#lookBack').click(); await page.waitForTimeout(500);
   ok('back shows the sections, with no rows under them', (await at()).title==='Settings' && (await rowsIn('Look')).vis===false && (await rowsIn('Shopping')).vis===false, JSON.stringify(await at()));

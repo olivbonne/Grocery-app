@@ -215,7 +215,7 @@ const seed = (units) => `(() => {
     /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). */
     /* SUPERSEDED by v3.23: Plan & recipes is a subhead of Smart features. Still protects: Settings has it, with Meal slots */
     /* SUPERSEDED by v3.48: Plan & recipes is a subhead of Adding & planning (Smart features is gone). Still protects: the plan's settings have their place */
-    ok('Settings has a Plan section', await page.evaluate(()=>[...document.querySelectorAll('.optsect[data-sect="Adding & planning"] + .optgrpbody .optsub')].some(h=>h.textContent==='Plan & recipes')), '');
+    ok('Settings has a Plan section', await page.evaluate(()=>/* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same: it is the Planning section */ [...document.querySelectorAll('.optsect[data-sect="Planning"] + .optgrpbody .optsub')].some(h=>h.textContent==='Plan & recipes') && !!document.querySelector('.optgrpbody[data-sc="Planning"] [data-opt-mealslots]')), '');
     await tap('[data-opt-mealslots="0"]');
     ok('…whose switch is remembered on this device', await page.evaluate(()=>localStorage.getItem('ml_mealslots'))==='0', '');
     await tap('#planNavS, #planNav, #planNavP');

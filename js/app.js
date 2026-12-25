@@ -3293,7 +3293,6 @@ const PASTE_SVG  = sz => ICO('<path d="M9 4.5H7a2 2 0 00-2 2V19a2 2 0 002 2h10a2
 const GLOBE_SVG  = sz => ICO('<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4a13 13 0 010 17.2a13 13 0 010-17.2z"/>', sz);
 const HOME_SVG    = sz => ICO('<path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5.5h4V20"/>', sz);
 const PIN_SVG     = sz => ICO('<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>', sz);
-const RESTOCK_SVG = sz => ICO('<path d="M19.5 8.5A8 8 0 005.2 7.4"/><path d="M5 3.8v3.9h3.9"/><path d="M4.5 15.5a8 8 0 0014.3 1.1"/><path d="M19 20.2v-3.9h-3.9"/>', sz);
 const FLASK_SVG   = sz => ICO('<path d="M9.5 3.5h5"/><path d="M10.5 3.5v5.2L5.3 18a1.8 1.8 0 001.6 2.5h10.2a1.8 1.8 0 001.6-2.5l-5.2-9.3V3.5"/><path d="M7.6 14.5h8.8"/>', sz);
 /* v2.70: the Edit item sheet's Delete and the note entry — line-drawn in currentColor, stroke 1.8 */
 const TRASH_SVG   = sz => ICO('<path d="M4 6.5h16"/><path d="M9.5 6.5V4.5h5v2"/><path d="M6.2 6.5l.9 13a1.6 1.6 0 001.6 1.5h6.6a1.6 1.6 0 001.6-1.5l.9-13"/><path d="M10 10.5v6.5M14 10.5v6.5"/>', sz).replace('stroke-width="2.2"','stroke-width="1.8"');
@@ -3303,20 +3302,9 @@ const BIN_SVG     = sz => ICO('<path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.2h5v2.
 const PALETTE_SVG = sz => ICO('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.6-2.2-.5-1.5.3-2.8 1.9-2.8h2a3 3 0 0 0 3-3c0-5-3.900-9-8.500-9z"/><path d="M8 10h.01M12 7.5h.01M16 10h.01M7.500 14h.01"/>', sz);
 const CART2_SVG   = sz => ICO('<path d="M3 4h2l2.500 11h10l2-8H6"/><path d="M9 19.500h.01M16.500 19.500h.01"/>', sz);
 const CALP_SVG    = sz => ICO('<path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4M12 13v4M10 15h4"/>', sz);
-const PEOPLE_SVG  = sz => ICO('<circle cx="9" cy="8" r="3.500"/><path d="M2.800 20c.4-3.500 2.900-5.500 6.200-5.500s5.800 2 6.200 5.500"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.800c2.100.7 3.400 2.500 3.700 5.200"/>', sz);
 const HELP_SVG    = sz => ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.400c-.7.3-1 .8-1 1.600M12 16.500h.01"/>', sz);
 const ME_SVG      = sz => ICO('<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/>', sz);
-const SOUND_SVG   = sz => ICO('<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>', sz);
-const FLY_SVG     = sz => ICO('<path d="M4 12l16-8-6 16-3-7z"/>', sz);
-const SUN_SVG     = sz => ICO('<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', sz);
-const SAY_SVG     = sz => ICO('<path d="M4 5h16v11h-8l-4.500 4v-4H4z"/>', sz);
-const SORT_SVG    = sz => ICO('<path d="M8 5v14M5 16l3 3 3-3M13 6h7M13 11h5M13 16h3"/>', sz);
-const SPARK_SVG   = sz => ICO('<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.500 6.500l2.500 2.500M15 15l2.500 2.500M17.500 6.500L15 9M9 15l-2.500 2.500"/>', sz);
 const STAR_SVG    = sz => ICO('<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', sz);
-const BULB_SVG    = sz => ICO('<path d="M9 17.500h6M10 20.500h4M12 3.500a5.800 5.800 0 0 0-3.500 10.400c.4.4.5.900.5 1.600h6c0-.7.1-1.200.5-1.600A5.800 5.800 0 0 0 12 3.500z"/>', sz);
-const FORK_SVG    = sz => ICO('<path d="M7 3.500v6a2 2 0 0 0 4 0v-6M9 11.500v9M16.500 3.500c-2 1.500-2.500 4-2.500 7h2.500zM16.500 3.500v17"/>', sz);
-const TAG_SVG     = sz => ICO('<path d="M4 4.500h7l9 9-7 7-9-9z"/><path d="M8 8.500h.01"/>', sz);
-const CLOCK_SVG   = sz => ICO('<circle cx="12" cy="12" r="8.600"/><path d="M12 7.400V12l3.300 2"/>', sz);
 const LOCK_SVG    = sz => ICO('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3"/>', sz);   // v3.48: an extra not on this phone
 /* v2.13: Report a problem — a speech bubble with an exclamation mark, for the top banner's right-hand button */
 const REPORT_SVG  = sz => ICO('<path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M12 8.2v3.8"/><path d="M12 15h.01"/>', sz);
@@ -6779,6 +6767,8 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
   const oc=app.querySelector("#optSearchClear"); if(oc) oc.onclick=()=>{ optQuery=""; const i=app.querySelector("#optSearch");
     if(i){ i.value=""; i.parentElement.classList.remove("has"); i.focus(); } filterOptions(); };
   app.querySelectorAll("[data-optgo]").forEach(b=>b.onclick=()=>optGo(b.dataset.optgo));   // v3.72
+  const opv=app.querySelector("#optPrivacy"); if(opv) opv.onclick=e=>{ e.preventDefault(); privErr=false; optGo("Privacy"); };   // v3.74: inside Settings; the address stays, for a long press
+  if(optPg==="Privacy") privLoad(); const opa=app.querySelector("#privAgain"); if(opa) opa.onclick=()=>{ privErr=false; render(); };
   app.querySelectorAll("[data-optfold]").forEach(b=>b.onclick=()=>{ const k=b.dataset.optfold, on=!optFolds.has(k); if(on) optFolds.add(k); else optFolds.delete(k);   // v3.74: classes only, never render()
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
@@ -6812,20 +6802,21 @@ function hasExtra(k){ if(!EXTRAS[k]) return false; try{ return localStorage.getI
 var optDiagOpen = false;   // v3.23: Settings › Help › Diagnostics folded; memory only, closed each launch. var: boot-order rule
 const LOOK_SECTS = new Set(["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sliders"]);   // v3.50: "Sheets" is called "Sliders" (the household). v2.85: Count and unit (v3.24: gone)
 const LOOK_AREA = { "Layout & motion":"page", "Colour":"page", "Bars and overlays":"bars", "Category headings":"heads", "Tile colours and shape":"tiles", "Sliders":"sheets" };   // v3.49 (v3.50: Sheets → Sliders)
-/* v3.72 (the household picked "Cards"): Settings is a short first screen — the search, Your account, Language and the seven
-   sections — and each section opens a page of its own, in cards. Nothing folds any more (ml_optcoll, the folded sections, is no
+/* v3.72 (the household picked "Cards"): Settings is a short first screen — the search, Language and the sections — and each
+   section opens a page of its own, in cards. v3.74 (the household): five sections that follow the app — Look, Shopping, Planning,
+   Account, and Help on its own; in each, a group is one card with its name at its top, as on Look. Nothing folds any more (ml_optcoll, the folded sections, is no
    longer read or written). A few settings have a page inside their section (OPT_SUB): in the template they sit between two
    .optsubat markers, after the row (data-optgo) that opens them. One page's rows at a time is done with classes in groupOptions,
    so every row is always in the page and the search still finds it. var: boot-order rule. */
 var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen (v3.74: kept over the app's own reloads, see reloadHere)
-const OPT_SUB = { "Your account":{ sect:"Your data", back:"" },
-  "Leave or erase":{ sect:"Your data", back:"Your data" } };
+const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{ sect:"Account", back:"Account" },
+  "Leave or erase":{ sect:"Account", back:"Account" } };
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "History":"Lists & people" };
+const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards at the till":"Shopping", "History":"Account" };
 var optFolds = new Set();
-const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Adding & planning":()=>CALP_SVG, "Prices & cards":()=>RECEIPT_SVG, "Lists & people":()=>PEOPLE_SVG, "Your data":()=>LOCK_SVG, "Help":()=>HELP_SVG };
+const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
 /* v3.74 (the household: "when I change the style, it goes back to the setting page instead of staying inside the look page"): a
    style, Reset look and an update all reload the app. When the app reloads ITSELF while Settings is open it
@@ -6843,6 +6834,17 @@ try{ const b = sessionStorage.getItem("ml_backto"); sessionStorage.removeItem("m
 function optBackTo(){ if(typeof _optY !== "number") return; const y = _optY, at = Date.now(), go = () => { if(typeof _optY === "number" && Math.abs((window.scrollY||0) - y) > 1) window.scrollTo(0, y); };
   if(!_optYAt){ _optYAt = at; const off = () => { _optY = null; }; ["pointerdown", "wheel", "keydown"].forEach(e => addEventListener(e, off, { once:true, passive:true, capture:true })); setTimeout(off, 1200); [60, 250, 600, 1100].forEach(ms => setTimeout(go, ms)); }
   go(); requestAnimationFrame(go); }   // for a second, or until the person touches the page: the list and its styles can still redraw it shorter, then longer
+/* v3.74 (the household: privacy "opens a page, it's a different background"): Settings › Account › Privacy shows the text of
+   /privacy.html, read from that file, so the page for links from outside and this one can never say two things. Kept with the
+   version's other files, so it opens offline after the first time. */
+var privTxt = "", privBusy = false, privErr = false;   // var: boot-order rule
+function privLoad(){ if(privTxt || privBusy || privErr) return; privBusy = true;
+  fetch("/privacy.html?v=" + APP_VERSION.slice(1)).then(r => { if(!r.ok) throw 0; return r.text(); }).then(h => {
+    const m = new DOMParser().parseFromString(h, "text/html").querySelector("main"); if(!m) throw 0;
+    m.querySelectorAll(".back, script, style").forEach(e => e.remove());   // its own ways back: this page has Settings'
+    m.querySelectorAll(".card, .muted").forEach(e => { e.className = e.className === "card" ? "pvcard" : "pvmuted"; });
+    privTxt = m.innerHTML; }).catch(() => { privErr = true; }).then(() => { privBusy = false; if(optOpen && optPg === "Privacy") render(); }); }
+function privHTML(){ return `<div class="privbox" lang="en">${privTxt || (privErr ? `<p role="alert">${t("Couldn't load this page. Check the signal and try again.")}</p><button class="storechip" id="privAgain">${t("Try again")}</button>` : `<p role="status"><span class="spin" aria-hidden="true"></span> ${t("Loading…")}</p>`)}</div>`; }
 const optIc = svg => `<span class="optic" aria-hidden="true">${svg(19)}</span>`;
 function optStoreVal(){ return storeSel==="auto" ? t("Auto-detect") : storeSel==="home" ? t("Home") : storeSel==="other" ? t("Other") : (storeName(storeById(storeSel)) || t("Other")); }
 /* Every section on one page: only for the test suites that drive a control and not the way to it (they store ml_optcoll "[]").
@@ -6931,7 +6933,7 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
   page.querySelectorAll(".optsect").forEach(h=>{ const body=h.nextElementSibling;
     if(!body || !body.classList.contains("optgrpbody")) return;
     const secHit=hit(h.dataset.sect||"") || (appLang!=="en" && hit(t(h.dataset.sect||"")));   // v2.45 the shown name too
-    let shown=0, sub=null, subHit=false, subShown=0, lastShown=false;
+    let shown=0, sub=null, subHit=false, grpHit=false, subShown=0, lastShown=false;
     const closeSub=()=>{ if(sub && !subHit && !subShown) sub.classList.add("optnomatch"); };
     for(const k of [...body.children]){
       if(k.classList.contains("optdanger")){   // v3.56: the leave-or-erase block — each button is a row of its own, its line goes with it
@@ -6942,7 +6944,8 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
           if(!note) dLast=sh; }
         if(dShown){ shown++; subShown++; lastShown=true; } else { k.classList.add("optnomatch"); lastShown=false; }
         continue; }
-      if(k.classList.contains("optsub")){ closeSub(); sub=k; subHit=!secHit && hit(k.textContent); subShown=0; lastShown=false; continue; }
+      if(k.classList.contains("optgap")){ closeSub(); sub=null; subHit=grpHit=false; lastShown=false; continue; }   // v3.74: a group with no title after one with
+      if(k.classList.contains("optsub")){ closeSub(); sub=k; const h1=!secHit && hit(k.textContent), inF=k.classList.contains("optinfold"); subHit = h1 || (inF && grpHit); if(!inF) grpHit=h1; subShown=0; lastShown=false; continue; }
       const isNote=(k.tagName==="P" || k.tagName==="DIV") && !k.classList.contains("optrow") && !k.querySelector("button,input,select,textarea");
       const show = secHit || subHit ? true : (isNote ? lastShown : hit(k.textContent+" "+(k.dataset.find||"")));
       if(show){ shown++; subShown++; } else k.classList.add("optnomatch");
@@ -6955,24 +6958,27 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
   optCards();
 }
 /* v3.72: the cards. The rows stay flat siblings (the search and the page both walk them); a card is only its first and last row
-   getting the round corners. A label (.optsub, .snaphd), a loose note and a gap end a card. Classes only, never render(). */
-function optNote(k){ return (k.tagName==="P" || k.tagName==="DIV") && !k.matches(".optrow, .optsub, .snaphd, .snaprow, .rcbusy, .rpterr, .optdanger, .stylebox, .acctbox, .membstat, .histlist")
+   getting the round corners. A gap and a group's name (.optsub) start a new one; in Advanced look, and on a page inside a section, so
+   does a loose note. Classes only, never render(). */
+function optNote(k){ return (k.tagName==="P" || k.tagName==="DIV") && !k.matches(".optrow, .optsub, .snaphd, .snaprow, .rcbusy, .rpterr, .optdanger, .stylebox, .acctbox, .privbox, .membstat, .histlist")
   && !k.querySelector("button,input,select,textarea") && (!k.classList.contains("opthint") || k.classList.contains("optloose")); }
 function optCards(){ const page=document.querySelector(".optpage"); if(!page) return;
   const all=page.classList.contains("flat") || page.classList.contains("searching");
-  page.querySelectorAll(".optgrpbody").forEach(b=>{ let prev=null;
+  page.querySelectorAll(".optgrpbody").forEach(b=>{ let prev=null; const main=b.dataset.layer!=="look", own=!all && OPT_SUB[page.dataset.pg];
     const end=()=>{ if(prev) prev.classList.add("cdend"); prev=null; };
     for(const k of b.children){ k.classList.remove("cdtop","cdend");
       if(!all && k.matches(".optsub.optinfold")) continue;   // v3.74: the name of what a fold opens is on its row
-      if(k.matches(".optgap, .optsub, .snaphd")){ if(k.matches(".optgap") || !k.classList.contains("optnomatch")) end(); continue; }
+      if(k.matches(".optgap")){ end(); continue; }
+      if(k.matches(".optsub, .snaphd")){ if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff"))) continue; if(!main || k.matches(".optsub")) end();
+        if(main){ k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; } continue; }   // v3.74 (the household: the other pages "presented a bit differently to the looks"): a group's name is the top of its card
       if(k.matches(".optsubat")) continue;
       if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff")) || (all && k.classList.contains("optgo"))
         || (k.classList.contains("optdiagx") && !page.classList.contains("searching"))) continue;
       const inFold=!all && k.classList.contains("optinfold");   // v3.74: what a fold opens stays in its card, its explanation said
-      if(!all && !inFold && OPT_SUB[page.dataset.pg] && k.classList.contains("opthint")){ k.classList.add("optnote"); end(); continue; }   // on its own page a setting's explanation is said, not folded
+      if(own && !inFold && k.classList.contains("opthint")){ k.classList.add("optnote"); end(); continue; }   // on its own page a setting's explanation is said, not folded
       if(!inFold && k.classList.contains("opthint") && !k.classList.contains("optloose") && !k.classList.contains("opthint-open")) continue;
       if(k.style.length){ k.style.margin=""; if(optNote(k)){ k.style.fontSize=""; k.style.fontWeight=""; } }   // spacing the rows carried from the one-page layout
-      if(!inFold && optNote(k)){ k.classList.add("optnote"); end(); continue; }
+      if(!inFold && optNote(k)){ k.classList.add("optnote"); if(!main || own){ end(); continue; } }   // v3.74: inside a group a note stays in its card
       k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; }
     end(); }); }
 function wireOptions(){
@@ -7102,7 +7108,7 @@ function wireOptions(){
     if(!L || typeof L!=="object"){ showToast("That backup can't be read."); return; }
     rst={ list:L, label:tf("The backup from {x}", { x:new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"long",day:"numeric",month:"long"}) }) }; render(); });
   const osl=app.querySelector("#optSendList"); if(osl) osl.onclick=shareListText;   // v2.13: was the Shop page's top-right button
-  const oc13=app.querySelector("#optCats13"); if(oc13) oc13.onclick=()=>{ if(confirm(t("Move this list to the new categories? A backup is kept in Settings › Backups."))) switchToCats13(); };   // v2.57 item 4
+  const oc13=app.querySelector("#optCats13"); if(oc13) oc13.onclick=()=>{ if(confirm(t("Move this list to the new categories? A backup is kept in Settings › Account."))) switchToCats13(); };   // v2.57 item 4
   const orp=app.querySelector("#optReport"); if(orp) orp.onclick=()=>{ rpt={ kind:"broken", text:"", diag:true }; render(); };
   const vf=app.querySelector("#verFoot"); if(vf){ let _dt; const _cancel=()=>clearTimeout(_dt);
     vf.onpointerdown=()=>{ _dt=setTimeout(()=>{ diagOpen=true; render(); }, 550); };
@@ -7324,7 +7330,7 @@ function diagSheet(){ const hd=x=>`<div style="font-size:11px;font-weight:800;te
       <b>${tf("~{n}d", { n:5 })}</b> — ${t("estimated restock interval: the typical gap between your buys (median of your last purchases). Needs 2+ buys to estimate.")}<br>
       <b>${tf("{n} buys", { n:3 })}</b> — ${t("shown <i>instead</i> of an interval when there's too little history yet (fewer than 2 buys to compare).")}<br>
       <b>· ${tf("{n}d ago", { n:3 })}</b> — ${t("days since you last bought it.")}<br>
-      ${t("An item is suggested to restock once “days ago” reaches about its interval (≈85%), on your reminder day (Settings › Predictions).")}
+      ${t("An item is suggested to restock once “days ago” reaches about its interval (≈85%), on your reminder day (Settings › Shopping).")}
     </div>
     <div style="font-size:13px">${diagPredictHTML()}</div>
     ${Object.keys(purch||{}).length ? `<button class="optaction" id="diagResetPredict" style="margin-top:10px">♻︎ ${t("Reset restock history")}${configured?' — '+t('everyone on this list'):''}</button>` : ""}
@@ -7394,8 +7400,8 @@ function applyStoredAppearance(o){
 const LOOKPAGE_APP = { get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get iconStyle(){ return iconStyle; }, get render(){ return render; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transSpd(){ return transSpd; } };
 lookpageBoot(LOOKPAGE_APP);
 function optionsBody(){
-  const row=(label,control,ic)=>`<div class="optrow">${ic?optIc(ic):""}<span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
-  const rowNL=(label,control,ic)=>`<div class="optrow optnl">${ic?optIc(ic):""}<span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;   // v1.29 no dividing line
+  const row=(label,control)=>`<div class="optrow"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
+  const rowNL=(label,control,ttl)=>`<div class="optrow optnl${ttl?" optttl":""}"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;   // v1.29 no dividing line
   /* v1.54 item 1: one stepper, driven by the NUMOPT table so the label, bounds and units all come
      from a single place. */
   const numCtl=k=>`<div class="seg"><button data-opt-num="${k}" data-opt-delta="-1" aria-label="${t("Less")}">−</button><span class="numval">${numVal(k)}</span><button data-opt-num="${k}" data-opt-delta="1" aria-label="${t("More")}">+</button></div>`;
@@ -7486,16 +7492,15 @@ function optionsBody(){
           inside Appearance and nobody found it). Outside any section, so filterOptions matches it on its own
           — by "Language" and "Langue" whichever language is showing. */""}
     ${/* v3.49: the Advanced look page's area picker — one area at a time */""}${(setLook && hasExtra("look")) ? `<div class="optrow optnl lkarea" data-layer="look"><div class="seg segfull lkareaseg">${[["page","Page"],["bars","Bars"],["heads","Headings"],["tiles","Tiles"],["sheets","Sliders"]].map(([k,l])=>`<button data-lk-area="${k}" class="${lookArea===k?'on':''}">${t(l)}</button>`).join("")}</div></div>` : ""}
-    ${configured ? `<button class="optgo optgo-acct" data-optgo="Your account" data-layer="main">${optIc(ME_SVG)}<span class="optsname">${t("Your account")}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
     <div class="optrow optnl optlangtop" data-layer="main" data-find="Language Langue">${optIc(GLOBE_SVG)}<span class="optlabel">${t("Language")}</span><span class="optctrl"><div class="seg">${LANGS.map(l=>`<button data-opt-lang="${l.code}" lang="${l.code}" class="${appLang===l.code?'on':''}">${l.name}</button>`).join("")}</div></span></div>
     ${sect("Look")}${/* v3.23: Appearance and Tiles in one section; the Advanced look button last */""}
-    ${/* v3.74 (the household: "it should be style, theme, tile"): the styles first, the theme with the wallpaper and the text size, then the tiles */""}
-    ${me ? `${rowNL(t("Style"), `${styleChipsHTML() || `<div class="stylechips"><span class="hint">${t("No styles yet.")}</span></div>`}<button class="optaction" id="styleReset">${t("Reset look")}</button>`).replace("<div ", `<div data-find="${t("Manage styles")} ${t("Make default")} ${t("Save as a new style")} ${t("Update with Your own")} ${t("Delete")}" `)}<div class="opthint">${t("Tap a style to use it on this phone, and tap it again for its menu. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. A look you change by hand keeps itself as “Your own”, and its menu saves it as a style for everyone on the list. Reset look goes back to ★ and keeps “Your own”.")}</div>` : ""}${/* v3.44; v3.46: for everyone; v3.74: all there is to do with styles, on Look */""}
+    ${/* v3.74 (the household): the styles first, then the theme with the wallpaper and the text size, then Advanced look; the tiles are in Shopping */""}
+    ${me ? `${rowNL(t("Style"), `${styleChipsHTML() || `<div class="stylechips"><span class="hint">${t("No styles yet.")}</span></div>`}<button class="optaction" id="styleReset">${t("Reset look")}</button>`, 1).replace("<div ", `<div data-find="${t("Manage styles")} ${t("Make default")} ${t("Save as a new style")} ${t("Update with Your own")} ${t("Delete")}" `)}<div class="opthint">${t("Tap a style to use it on this phone, and tap it again for its menu. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. A look you change by hand keeps itself as “Your own”, and its menu saves it as a style for everyone on the list. Reset look goes back to ★ and keeps “Your own”.")}</div>` : ""}${/* v3.44; v3.46: for everyone; v3.74: all there is to do with styles, on Look */""}
     <i class="optgap"></i>${rowNL(t("Theme"), `<div class="seg segfull" style="flex-wrap:wrap">${
       [{k:"light",label:"Light",bg:"#F6F2E7",br:"#DAD3C0",dot:"#D2542B"},
        {k:"dark", label:"Dark", bg:"#141C18",br:"#33433B",dot:"#E2502C"}]
       .map(th=>`<button data-opt-theme="${th.k}" class="themebtn ${theme===th.k?'on':''}"><span class="themesw" style="background:${th.bg};border-color:${th.br}"><i style="background:${accentHex()||th.dot}"></i></span>${t(th.label)}</button>`).join("")
-    }</div>`)}
+    }</div>`, 1)}
     ${/* v1.57 item 2: no rule after Wallpaper in either case. Theme, Wallpaper and Text size are the
           three controls that change the whole page at once, so they read as one group and nothing
           separates them — including when there is no wallpaper and Text size follows directly. */""}
@@ -7520,8 +7525,15 @@ function optionsBody(){
     ${/* v1.57 item 2: Text size sits with the wallpaper and the theme — the three things that change
           the whole page at once — and with no rule between them, because they are one group. */""}
     ${rowNL(t("Text size"), `<div class="seg"><button id="optZoomMinus">−</button><span style="min-width:46px;display:flex;align-items:center;justify-content:center;font-weight:800">${Math.round(dens()*100)}%</span><button id="optZoomPlus">+</button></div>`)}
+    ${/* v2.00 item 2: the appearance slots, the margin steppers and the page-transition controls
+          are real preferences, but they are not what someone opens Settings to find — and they sat
+          in front of Sort and Smart add. Their own section, folded by default. */""}
     <i class="optgap"></i>
-    ${rowNL(t("Tiles"), '<div class="seg segfull seg4 seg5 seglook">' + QUICK_LOOKS.map(q => `<button data-opt-qlook="${q.id}" class="${quickLookNow()===q.id?'on':''}" aria-label="${t(q.label)}">${lookPic(q.id, catOn)}<span>${t(q.short)}</span></button>`).join("") + '</div>')}
+    ${/* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): an extra — today every
+          phone has it (hasExtra); without it the button says so, the page is not drawn, and styles keep working */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars, headings and tiles")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : `<button class="optaction optlookbtn optlocked" id="optLookLocked" aria-disabled="true"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("An extra — coming later")}</span></span><span class="olb-c" aria-hidden="true">${LOCK_SVG(16)}</span></button>`}
+    ${hasExtra("look") ? lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR }) : ""}
+    ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
+    ${rowNL(t("Tiles"), '<div class="seg segfull seg4 seg5 seglook">' + QUICK_LOOKS.map(q => `<button data-opt-qlook="${q.id}" class="${quickLookNow()===q.id?'on':''}" aria-label="${t(q.label)}">${lookPic(q.id, catOn)}<span>${t(q.short)}</span></button>`).join("") + '</div>', 1)}
     <div class="opthint">${t("Sets how many tiles sit across: List (one per row), Simple (2), Comfortable (3), Compact (4), Variable (each as wide as its words). Colours and everything else stay as they are — Advanced look has every detail.")}</div>
     ${/* v3.35 (the household): Group by category right under Quick look; Tiles across and the Preview are gone (the looks set and show them) */""}${view!=="lists" ? `
     ${rowNL(t("Group by category"), `<div class="seg optsw"><button data-opt-caton="1" class="${catOn?'on':''}">${t("On")}</button><button data-opt-caton="0" class="${!catOn?'on':''}">${t("Off")}</button></div>`)}
@@ -7538,16 +7550,8 @@ function optionsBody(){
     <div class="opthint">${t("Drawn uses line drawings for items and the nine standard categories; categories you made keep their emoji.")}</div>
     ${(view!=="lists") ? `${rowNL(t("Convert amounts"), `<div class="seg"><button data-opt-units="off" class="${unitsMode()==='off'?'on':''}">${t("Off")}</button><button data-opt-units="metric" class="${unitsMode()==='metric'?'on':''}">${t("Metric")}</button><button data-opt-units="imperial" class="${unitsMode()==='imperial'?'on':''}">${t("Imperial")}</button></div>`)}
     <div class="opthint">${t("Changes how amounts are shown on the list, in recipes and in Smart add, not what is stored — a recipe\'s own wording comes back if you turn this off. Amounts it can\'t read, like “a pinch”, are left alone.")}</div>` : ""}
-    ${/* v2.00 item 2: the appearance slots, the margin steppers and the page-transition controls
-          are real preferences, but they are not what someone opens Settings to find — and they sat
-          in front of Sort and Smart add. Their own section, folded by default. */""}
-    <i class="optgap"></i>
-    ${/* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): an extra — today every
-          phone has it (hasExtra); without it the button says so, the page is not drawn, and styles keep working */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars, headings and tiles")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : `<button class="optaction optlookbtn optlocked" id="optLookLocked" aria-disabled="true"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("An extra — coming later")}</span></span><span class="olb-c" aria-hidden="true">${LOCK_SVG(16)}</span></button>`}
-    ${hasExtra("look") ? lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR }) : ""}
-    ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
     ${/* v3.74 (the household: "It should be maybe one group … it should be a title for it") */""}${subhead("Your shop")}
-    <button class="optgo optfold" data-optfold="Store" aria-expanded="${optFolds.has("Store")}">${optIc(PIN_SVG)}<span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
+    <button class="optgo optfold" data-optfold="Store" aria-expanded="${optFolds.has("Store")}"><span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
     <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Store")}</span><div class="optwide">
       <div class="storegrid">${[{id:"auto",name:t("Auto-detect")},{id:"home",name:t("Home")},...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)),...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden),{id:"other",name:t("Other")}].map(s=>`<button data-opt-store="${s.id}" class="storechip ${storeSel===s.id?'on':''}">${s.id==="home"?HOME_SVG(14)+" ":""}${esc(s.name)}</button>`).join("")}<button data-store-add class="storechip" style="border-style:dashed">${t("＋ Add store")}</button></div>
       ${isRealStore(storeSel) ? `<div class="optrow" style="gap:7px"><input id="storeName" value="${esc((storeById(storeSel)||{}).name||"")}" placeholder="${t("Store name")}" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px;font-weight:600" /><button id="storeRemove" style="padding:10px 12px;border-radius:12px;border:2px solid #C24A33;background:transparent;color:#C24A33;font-weight:700;font-size:13px">${t("Remove")}</button></div>` : ""}
@@ -7555,7 +7559,7 @@ function optionsBody(){
     ${(storeSel==="home" || isRealStore(storeSel)) ? `<button class="optaction" id="optSetStore" style="margin-top:2px">${PIN_SVG(14)} ${tf("Set {x} location here", { x:esc(storeName(storeById(storeSel))||t("store")) })}</button>` : ""}
     ${(()=>{ const hid=[...STORES,...(state.stores||[])].filter(s=>{ const o=storeOverride(s.id); return o.hidden && !o.removed; }); return hid.length ? `<div class="optrow" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:6px"><span class="optlabel" style="font-size:12.5px;color:var(--muted2)">${t("Hidden stores")}</span>${hid.map(s=>`<div style="display:flex;gap:7px;align-items:center"><span style="flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600">${esc((storeById(s.id)||s).name||s.id)}</span><button class="storechip" data-store-restore="${s.id}" style="flex:0 0 auto">${t("Restore")}</button><button class="storechip" data-store-delete="${s.id}" aria-label="Delete" style="flex:0 0 auto;border-color:#C24A33;color:#C24A33">✕</button></div>`).join("")}</div>` : ""; })()}
     <div style="margin:-2px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const nid=storeSel==="auto"?(useLoc&&!locState.busy&&locState.checked&&!locState.err&&locState.nearId):storeSel; return nid==="home"?HOME_SVG(14)+" ":(storeSel==="auto"&&nid&&storeById(nid))?PIN_SVG(14)+" ":""; })()}${esc(storeLabel())}</div>
-    <i class="optsubat" data-optsub=""></i>${view!=="lists" ? `<button class="optgo optfold" data-optfold="Sort" aria-expanded="${optFolds.has("Sort")}">${optIc(SORT_SVG)}<span class="optsname">${t("Sort")}</span><span class="optval">${t(OPT_SORT_NAME[curSort]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Sort"></i>` : ""}
+    <i class="optsubat" data-optsub=""></i>${view!=="lists" ? `<button class="optgo optfold" data-optfold="Sort" aria-expanded="${optFolds.has("Sort")}"><span class="optsname">${t("Sort")}</span><span class="optval">${t(OPT_SORT_NAME[curSort]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Sort"></i>` : ""}
     ${view!=="lists" ? `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Sort")}</span><div class="optwide">
       <div class="seg segfull">${(displayFor()==="flat" && shopMode && aiSortOK())?`<button data-opt-sort="ai" class="${curSort==='ai'?'on':''}">${t("✨ AI")}</button>`:""}${displayFor()==="flat"?`<button data-opt-sort="location" class="${curSort==='location'?'on':''}">${t("Location")}</button>`:""}<button data-opt-sort="cat" class="${curSort==='cat'?'on':''}">${t("Category")}</button><button data-opt-sort="alpha" class="${curSort==='alpha'?'on':''}">${t("A–Z")}</button></div>
     </div></div>
@@ -7563,42 +7567,38 @@ function optionsBody(){
     ${(displayFor()==="flat" && curSort==="ai") ? `<div class="opthint">✨ AI learns the order you check things off at ${esc((activeStore()||{}).name||"each store")} and reorders your next trip. Pick the store in Location so it learns per shop.</div>` : ""}
     ` : ""}
     <i class="optsubat" data-optsub=""></i>
-    <button class="optgo optfold" data-optfold="Fly to cart" aria-expanded="${optFolds.has("Fly to cart")}">${optIc(FLY_SVG)}<span class="optsname">${t("Fly to cart")}</span><span class="optval">${t(OPT_FLY_NAME[flyPref()||"normal"]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Fly to cart"></i>
+    <button class="optgo optfold" data-optfold="Fly to cart" aria-expanded="${optFolds.has("Fly to cart")}"><span class="optsname">${t("Fly to cart")}</span><span class="optval">${t(OPT_FLY_NAME[flyPref()||"normal"]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Fly to cart"></i>
     ${(()=>{ const fp=flyPref()||"normal"; const fb=(v,l)=>`<button data-opt-fly="${v}" class="${fp===v?'on':''}">${t(l)}</button>`;   /* v3.58 */
-      return row(t("Fly to cart"), `<div class="seg">${fb("off","Off")}${fb("fast","Fast")}${fb("normal","Normal")}${fb("slow","Slow")}</div>`, FLY_SVG); })()}
+      return row(t("Fly to cart"), `<div class="seg">${fb("off","Off")}${fb("fast","Fast")}${fb("normal","Normal")}${fb("slow","Slow")}</div>`); })()}
     <div class="opthint">${t("A ticked item flies into the cart. Until you pick a speed here, it follows your phone's Reduce Motion setting.")}</div><i class="optsubat" data-optsub=""></i>
-    ${row(t("Sound"), `<div class="seg optsw"><button data-opt-sound="1" class="${soundOn?'on':''}">${t("On")}</button><button data-opt-sound="0" class="${!soundOn?'on':''}">${t("Off")}</button></div>`, SOUND_SVG)}
-    ${row(t("Keep screen on"), `<div class="seg optsw"><button data-opt-wake="1" class="${wakePref()?'on':''}">${t("On")}</button><button data-opt-wake="0" class="${!wakePref()?'on':''}">${t("Off")}</button></div>`, SUN_SVG)}
+    ${row(t("Sound"), `<div class="seg optsw"><button data-opt-sound="1" class="${soundOn?'on':''}">${t("On")}</button><button data-opt-sound="0" class="${!soundOn?'on':''}">${t("Off")}</button></div>`)}
+    ${row(t("Keep screen on"), `<div class="seg optsw"><button data-opt-wake="1" class="${wakePref()?'on':''}">${t("On")}</button><button data-opt-wake="0" class="${!wakePref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("While the cart has something in it, so the phone does not dim and lock mid-aisle.")}</div>
-    ${state.members.length ? `${row(t("Say when I'm shopping"), `<div class="seg optsw"><button data-opt-sayshop="1" class="${sayShopOn()?'on':''}">${t("On")}</button><button data-opt-sayshop="0" class="${!sayShopOn()?'on':''}">${t("Off")}</button></div>`, SAY_SVG)}${/* v3.23: from People */""}
+    ${state.members.length ? `${row(t("Say when I'm shopping"), `<div class="seg optsw"><button data-opt-sayshop="1" class="${sayShopOn()?'on':''}">${t("On")}</button><button data-opt-sayshop="0" class="${!sayShopOn()?'on':''}">${t("Off")}</button></div>`)}${/* v3.23: from People */""}
     <div class="opthint">${t("While you tick things off at a shop, the others see which shop — only its name, for an hour and a half, gone when you finish.")}</div>` : ""}
-    ${sect("Adding & planning")}${/* v3.48: adding (Smart add, Siri), Regulars, restocks and the plan — were spread over Shopping and Smart features */""}
-    ${/* v3.74 (the household does not use Siri and sharing: "I don't want to make it number two and three on the list"): they come last */""}${subhead("Adding")}
-    ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`, SPARK_SVG)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
-    ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`, STAR_SVG)}
+    ${subhead("Adding")}
+    ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
+    ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("What you add with + is kept in Regulars straight away, not only after a shop.")}</div>
-    ${row(t("Ideas for each category"), `<div class="seg optsw"><button data-opt-ideas="1" class="${ideasOn()?'on':''}">${t("On")}</button><button data-opt-ideas="0" class="${!ideasOn()?'on':''}">${t("Off")}</button></div>`, BULB_SVG)}
+    ${row(t("Ideas for each category"), `<div class="seg optsw"><button data-opt-ideas="1" class="${ideasOn()?'on':''}">${t("On")}</button><button data-opt-ideas="0" class="${!ideasOn()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("Suggests typical items at the end of each Regulars category, until it has 8 of its own. Turning it on again brings back the ones you hid.")}</div>
-    ${(view!=="lists") ? `<div class="optsub">${t("Restock suggestions")}</div>${rowNL(t("Suggest restocks"), `<div class="seg optsw"><button data-pred-on="1" class="${predictCfg.on?'on':''}">${t("On")}</button><button data-pred-on="0" class="${!predictCfg.on?'on':''}">${t("Off")}</button></div>`, RESTOCK_SVG)}
+    ${(view!=="lists") ? `<i class="optgap"></i>${rowNL(t("Restock suggestions"), `<div class="seg optsw"><button data-pred-on="1" class="${predictCfg.on?'on':''}">${t("On")}</button><button data-pred-on="0" class="${!predictCfg.on?'on':''}">${t("Off")}</button></div>`, 1).replace("<div ", `<div data-find="${t("Suggest restocks")}" `)}
     ${predictCfg.on ? `${rowNL(t("Remind me"), `<div class="seg"><button data-pred-freq="weekly" class="${predictCfg.freq==='weekly'?'on':''}">${t("Weekly")}</button><button data-pred-freq="monthly" class="${predictCfg.freq==='monthly'?'on':''}">${t("Monthly")}</button></div>`)}
     ${predictCfg.freq==='weekly' ? `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Day")}</span><div class="optwide">
       <div class="daychips">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>{ const dv=(i+1)%7; return `<button class="daychip ${predictCfg.day===dv?'on':''}" data-pred-day="${dv}">${d}</button>`; }).join("")}</div></div></div>` : ""}
     <div class="opthint">${t("Suggests restocking items on your schedule, from how often you buy them — on your device. Adds only when you tap.")}</div>` : ""}` : ""}
-    ${(view!=="lists") ? `<div class="optsub">${t("Plan & recipes")}</div>${/* v3.23: a subhead of Smart features */""}${row(t("Meal slots"), `<div class="seg optsw"><button data-opt-mealslots="1" class="${mealSlotsOn()?'on':''}">${t("On")}</button><button data-opt-mealslots="0" class="${!mealSlotsOn()?'on':''}">${t("Off")}</button></div>`, FORK_SVG)}
-    <div class="opthint">${t("Breakfast, lunch, dinner or snack on each planned meal.")}</div>` : ""}
-    ${(view!=="lists") ? `${subhead("From other apps")}${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`, MIC_SVG)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>${row(t("Recipes from other apps"), `<button class="storechip" id="optShareIn">${t("Set up sharing")}</button>`, SHARE_SVG)}<div class="opthint">${t("Send a recipe from TikTok, Instagram or a website to Market List with the Share button.")}</div>` : ""}
-    ${sect("Prices & cards")}${/* v3.48: receipts, prices, memberships and cards together (were under Smart features and Your data) */""}
+    ${subhead("Prices & cards")}${/* v3.48: receipts, prices, memberships and cards together (were under Smart features and Your data) */""}
     ${(view!=="lists") ? `
-      ${row(t("Offer to read the receipt after a shop"), `<div class="seg optsw"><button data-opt-rcptask="1" class="${rcptAskOn()?'on':''}">${t("On")}</button><button data-opt-rcptask="0" class="${!rcptAskOn()?'on':''}">${t("Off")}</button></div>`, RECEIPT_SVG)}
-      ${row(t("Share prices with other households"), `<div class="seg optsw"><button data-opt-sharepx="1" class="${sharePxOn()?'on':''}">${t("On")}</button><button data-opt-sharepx="0" class="${!sharePxOn()?'on':''}">${t("Off")}</button></div>`, PEOPLE_SVG)}<div class="opthint">${t("Off unless you turn it on. When on, the prices you confirm from receipts at Coles, Woolworths and ALDI are pooled with other households that also turned it on — the chain, the item, the price and the day, never your list, your shop or your card — and “Which store is cheaper” fills its gaps with the middle price from at least two households. Sharing yours needs your email in Your account; seeing others' does not.")}</div>
+      ${row(t("Offer to read the receipt after a shop"), `<div class="seg optsw"><button data-opt-rcptask="1" class="${rcptAskOn()?'on':''}">${t("On")}</button><button data-opt-rcptask="0" class="${!rcptAskOn()?'on':''}">${t("Off")}</button></div>`)}
+      ${row(t("Share prices with other households"), `<div class="seg optsw"><button data-opt-sharepx="1" class="${sharePxOn()?'on':''}">${t("On")}</button><button data-opt-sharepx="0" class="${!sharePxOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Off unless you turn it on. When on, the prices you confirm from receipts at Coles, Woolworths and ALDI are pooled with other households that also turned it on — the chain, the item, the price and the day, never your list, your shop or your card — and “Which store is cheaper” fills its gaps with the middle price from at least two households. Sharing yours needs your email in Your account; seeing others' does not.")}</div>
       ${(sharePxOn() && !shareEmailAcct()) ? `<div style="margin:0 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Add your email in Your account to share yours — you can already see others'.")}</div>` : ""}
-      ${row(t("Shelf prices from the supermarkets' websites"), `<div class="seg optsw"><button data-opt-feed="1" class="${feedOn()?'on':''}">${t("On")}</button><button data-opt-feed="0" class="${!feedOn()?'on':''}">${t("Off")}</button></div>`, TAG_SVG)}<div class="opthint">${/* v3.19 */""}${t("Once a week the app asks a price service (Apify) for the shelf prices of the products you pinned in Edit item › More › Shelf prices. Product names and ids are sent, nothing about you. Household use only — the supermarkets' terms do not allow scraping.")}</div>
+      ${row(t("Shelf prices from the supermarkets' websites"), `<div class="seg optsw"><button data-opt-feed="1" class="${feedOn()?'on':''}">${t("On")}</button><button data-opt-feed="0" class="${!feedOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.19 */""}${t("Once a week the app asks a price service (Apify) for the shelf prices of the products you pinned in Edit item › More › Shelf prices. Product names and ids are sent, nothing about you. Household use only — the supermarkets' terms do not allow scraping.")}</div>
       <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const pc=Object.keys(state.prices||{}).length; return pc ? (pc===1 ? tf("{n} item with a remembered price. Kept in this list, shared only with the people on it.", { n:pc }) : tf("{n} items with a remembered price. Kept in this list, shared only with the people on it.", { n:pc })) : t("Read a receipt after a shop and the app remembers what you paid at each store. Free."); })()}</div>
-      ${/* v3.56: moved here from Your data — it is about prices */""}${(view!=="lists" && (Object.keys(state.prices||{}).length || (state.spend||[]).length)) ? `<button class="optaction" id="optPriceClear" style="margin-top:10px">${optIc(BIN_SVG)}${t("Clear prices and spending")}</button>` : ""}
+      ${/* v3.56: moved here from Your data — it is about prices */""}${(view!=="lists" && (Object.keys(state.prices||{}).length || (state.spend||[]).length)) ? `<button class="optaction" id="optPriceClear" style="margin-top:10px">${t("Clear prices and spending")}</button>` : ""}
       ` : ""}
-    ${(view!=="lists") ? `<div class="optsub">${t("Memberships")}</div>${/* v2.20 the 10% shop: which memberships the household has, the rules (they change), this month */""}
+    ${(view!=="lists") ? `<button class="optgo optfold" data-optfold="Memberships" aria-expanded="${optFolds.has("Memberships")}"><span class="optsname">${t("Memberships")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Memberships"></i>${subhead("Memberships")}${/* v2.20 the 10% shop: which memberships the household has, the rules (they change), this month */""}
       ${Object.keys(CHAINS).map(k=>{ const c=memb()[k], p=periodOf(new Date(), c.day), u=c.used[p.key];
-        return `${row(esc(CHAINS[k].name), `<div class="seg optsw"><button data-memb-on="${k}|1" class="${c.on?'on':''}">${t("On")}</button><button data-memb-on="${k}|0" class="${!c.on?'on':''}">${t("Off")}</button></div>`, STAR_SVG)}
+        return `${row(esc(CHAINS[k].name), `<div class="seg optsw"><button data-memb-on="${k}|1" class="${c.on?'on':''}">${t("On")}</button><button data-memb-on="${k}|0" class="${!c.on?'on':''}">${t("Off")}</button></div>`)}
         ${c.on ? `<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Its rules")}</span><div class="optwide"><div class="numgrid">
           <div class="numcell"><span>${t("Off")}</span><div class="seg"><button data-memb-num="${k}|pct|-1" aria-label="Less">−</button><span class="numval">${c.pct}%</span><button data-memb-num="${k}|pct|1" aria-label="More">+</button></div></div>
           <div class="numcell"><span>${t("Up to")}</span><div class="seg"><button data-memb-num="${k}|cap|-5" aria-label="Less">−</button><span class="numval">$${c.cap}</span><button data-memb-num="${k}|cap|5" aria-label="More">+</button></div></div>
@@ -7608,22 +7608,30 @@ function optionsBody(){
           <button class="storechip" data-memb-used="${k}|${u?0:1}">${u?t("Not used yet"):t("Used it")}</button></div>
         ` : ""}`; }).join("")}
       <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Each takes 10% off one shop a month, up to $50, as of October 2026 — set the rules to what your membership says. A receipt that shows the member discount marks the month as used.")}</div>
-      <div class="optsub">${t("Cards at the till")}</div>${/* v2.31 item 5: kept on this phone only */""}
-      ${cardsGet().map(c=>row(esc(c.name), `<div class="seg"><button data-card-open="${esc(c.id)}">${t("Show")}</button><button data-card-edit="${esc(c.id)}">${t("Edit")}</button></div>`, CARD_SVG)).join("")}
-      ${row(t("Ask for a card after a shop"), `<div class="seg optsw"><button data-opt-cardask="1" class="${cardAskOn()?'on':''}">${t("On")}</button><button data-opt-cardask="0" class="${!cardAskOn()?'on':''}">${t("Off")}</button></div>`, CARD_SVG)}
+      <i class="optsubat" data-optsub=""></i><button class="optgo optfold" data-optfold="Cards at the till" aria-expanded="${optFolds.has("Cards at the till")}"><span class="optsname">${t("Cards at the till")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Cards at the till"></i>${subhead("Cards at the till")}${/* v2.31 item 5: kept on this phone only */""}
+      ${cardsGet().map(c=>row(esc(c.name), `<div class="seg"><button data-card-open="${esc(c.id)}">${t("Show")}</button><button data-card-edit="${esc(c.id)}">${t("Edit")}</button></div>`)).join("")}
+      ${row(t("Ask for a card after a shop"), `<div class="seg optsw"><button data-opt-cardask="1" class="${cardAskOn()?'on':''}">${t("On")}</button><button data-opt-cardask="0" class="${!cardAskOn()?'on':''}">${t("Off")}</button></div>`)}
       <div class="snapnote">${t("On this phone only. A card comes up when you finish a shop at its store, and from the Shop page's menu.")}</div>` : ""}
-    ${cardsGet().length ? `<button class="optaction" id="optCardsCopy" style="margin-top:10px">${optIc(SAVE_SVG)}${t("Save a copy of my cards")}</button>` : ""}
-    <button class="optaction" id="optCardsBack" style="margin-top:10px">${optIc(CARD_SVG)}${t("Bring back cards from a copy")}</button>
+    ${cardsGet().length ? `<button class="optaction" id="optCardsCopy" style="margin-top:10px">${t("Save a copy of my cards")}</button>` : ""}
+    <button class="optaction" id="optCardsBack" style="margin-top:10px">${t("Bring back cards from a copy")}</button>
     <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${/* under buttons, not a row: not an .opthint (v232) */""}${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")}</div>
-    ${sectHR("Lists & people")}${/* v3.23: Lists & sharing, People and History */""}
-    <button class="optaction" id="optShare" style="margin-top:2px">${optIc(LINK_SVG)}${t("Share link")}</button>
+    <i class="optsubat" data-optsub=""></i>
+    ${sect("Planning")}${/* v3.74 (the household): what the Plan tab has to set */""}
+    ${(view!=="lists") ? `<div class="optsub">${t("Plan & recipes")}</div>${/* v3.23: a subhead of Smart features */""}${row(t("Meal slots"), `<div class="seg optsw"><button data-opt-mealslots="1" class="${mealSlotsOn()?'on':''}">${t("On")}</button><button data-opt-mealslots="0" class="${!mealSlotsOn()?'on':''}">${t("Off")}</button></div>`)}
+    <div class="opthint">${t("Breakfast, lunch, dinner or snack on each planned meal.")}</div>
+    ${row(t("Recipes from other apps"), `<button class="storechip" id="optShareIn">${t("Set up sharing")}</button>`)}<div class="opthint">${t("Send a recipe from TikTok, Instagram or a website to Market List with the Share button.")}</div>` : ""}
+    ${sect("Account")}${/* v3.74 (the household): your account, the lists and their people, your data */""}
+    ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
+    <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i>
+    ${subhead("Lists & people")}${/* v3.23: Lists & sharing, People and History */""}
+    <button class="optaction" id="optShare" style="margin-top:2px">${t("Share link")}</button>
     ${state.members.length ? `<div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
       <div class="userlist">${state.members.map(m=>`<button class="userchip ${m===me?'on':''}" data-switch-user="${esc(m)}">${esc(m)}${m===me?`<span class="ucur">${t("you")}</span>`:""}</button>`).join("")}</div>
     </div>
     ${accessHTML()}
     ` : ""}
-    ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${optIc(SORT_SVG)}${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
-    <button class="optgo optfold" data-optfold="History" aria-expanded="${optFolds.has("History")}">${optIc(CLOCK_SVG)}<span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
+    ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
+    <button class="optgo optfold" data-optfold="History" aria-expanded="${optFolds.has("History")}"><span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
     ${(()=>{
       /* v1.51: the picker only appears with more than one list — a single-list user does not need to
          be told which one they are looking at. */
@@ -7654,16 +7662,15 @@ function optionsBody(){
       return pick + grp + `<div class="histlist">${body}</div>`
         + (entries.length>400 ? `<div style="margin:4px 2px;font-size:12.5px;color:var(--muted2);font-weight:600">${tf("Showing the most recent 400 of {n}.", { n:entries.length })}</div>` : "")
         + `<div style="margin:4px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Kept on this device only — it is not shared with the rest of the household.")}</div>`
-        + `<button class="optaction" id="optHistClear" style="margin-top:2px">${optIc(BIN_SVG)}${t("Clear this list’s history")}</button>`;
+        + `<button class="optaction" id="optHistClear" style="margin-top:2px">${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
-    ${sectHR("Your data")}
-    <a class="optaction" id="optPrivacy" href="/privacy.html" style="margin-top:2px">${optIc(LOCK_SVG)}${t("Privacy — what the app keeps, and where")}</a>
-    <button class="optaction" id="optExport" style="margin-top:10px">${optIc(SHARE_SVG)}${t("Export the full list — to buy and Regulars")}</button>
-    <button class="optaction" id="optBackup" style="margin-top:10px">${optIc(SAVE_SVG)}${t("Back up this list to a file")}</button>
-    <button class="optaction" id="optRestoreFile" style="margin-top:10px">${optIc(RESTOCK_SVG)}${t("Restore from a backup file")}</button>
+    ${subhead("Your data")}
+    <a class="optaction" id="optPrivacy" href="/privacy.html" style="margin-top:2px">${t("Privacy — what the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
+    <button class="optaction" id="optExport" style="margin-top:10px">${t("Export the full list — to buy and Regulars")}</button>
+    <button class="optaction" id="optBackup" style="margin-top:10px">${t("Back up this list to a file")}</button>
+    <button class="optaction" id="optRestoreFile" style="margin-top:10px">${t("Restore from a backup file")}</button>
     ${snapsHTML()}${srvBakHTML()}
-    <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i><i class="optgap"></i>
-    <button class="optgo" data-optgo="Leave or erase">${optIc(BIN_SVG)}<span class="optsname">${t("Leave or erase")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
+    <button class="optgo" data-optgo="Leave or erase"><span class="optsname">${t("Leave or erase")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
     ${/* v3.56 (Settings proposal 1): the four that leave or erase, together at the end of Your data in one red-bordered block, each
        with its own line saying what it does. What each button does is unchanged. Not .opthint: those fold behind a row's (i). */""}<div class="optdanger" role="group" aria-label="${t("Leave or erase")}">
     ${(me && (state.members||[]).includes(me)) ? `<button class="optaction" id="optLeave">${t("Leave this list")}</button><div class="optdhint">${t("Takes your name off this list, and this phone forgets it. The others keep it.")}</div>` : ""}
@@ -7672,19 +7679,20 @@ function optionsBody(){
     <button class="optaction" id="acctDel" ${(acct&&acct.busy)?"disabled":""}>${t("Delete my account")}</button><div class="optdhint">${t("Takes your name off every list on this phone, deletes your sign-in, and this phone forgets everything. Lists shared with others stay for them.")}</div>
     ${(acct && acct.del && acct.busy) ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(acct.step||"")}</div>` : (acct && acct.del && acct.err) ? `<div class="rpterr" role="alert">${esc(acct.err)}</div>` : ""}
     </div>
-    <i class="optsubat" data-optsub=""></i>${sectHR("Help")}
-    <button class="optaction" id="optReport" style="margin-top:10px">${optIc(REPORT_SVG)}${t("Report a problem")}</button>
-    ${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`, SPARK_SVG)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
+    <i class="optsubat" data-optsub=""></i><i class="optgap"></i>${/* the household does not use it: last */""}${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    ${sect("Help")}
+    <button class="optaction" id="optReport" style="margin-top:10px">${t("Report a problem")}</button>
+    ${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
-    <button class="optaction" id="optDiagFold" aria-expanded="${optDiagOpen?"true":"false"}" style="margin-top:10px">${optIc(FLASK_SVG)}${t("Diagnostics")}</button>${/* v3.23: the diagnostics, folded */""}
+    <button class="optaction" id="optDiagFold" aria-expanded="${optDiagOpen?"true":"false"}" style="margin-top:10px">${t("Diagnostics")}</button>${/* v3.23: the diagnostics, folded */""}
     ${/* always drawn, so the Settings search finds them; folded = hidden by .optdiagx (wireOptions) unless searching */""}
-    <button class="optaction" id="optDiag" style="margin-top:10px">${optIc(FLASK_SVG)}${t("AI diagnostics")}</button>
-    <button class="optaction" id="optPriceDiag" style="margin-top:10px">${optIc(TAG_SVG)}${t("Price diagnostics")}</button>
-    <button class="optaction" id="optLocDiag" style="margin-top:10px">${optIc(PIN_SVG)}${t("Location diagnostics")}</button>
-    ${row(t("Connection check"), `<span class="optdiag" id="optConnDiag">${connDiagHTML()}</span>`, GLOBE_SVG)}<div class="opthint">${t("If saving is slow, a screenshot of this helps find why.")}</div>
+    <button class="optaction" id="optDiag" style="margin-top:10px">${t("AI diagnostics")}</button>
+    <button class="optaction" id="optPriceDiag" style="margin-top:10px">${t("Price diagnostics")}</button>
+    <button class="optaction" id="optLocDiag" style="margin-top:10px">${t("Location diagnostics")}</button>
+    ${row(t("Connection check"), `<span class="optdiag" id="optConnDiag">${connDiagHTML()}</span>`)}<div class="opthint">${t("If saving is slow, a screenshot of this helps find why.")}</div>
     ${stuckLog().length ? `<button class="optaction" id="optStuck" style="margin-top:10px">${tf("Screen log · {n}", { n:stuckLog().length })}</button>` : ""}
     ${(view!=="lists" && displayFor()==="flat" && curSort==="ai" && aiSeenCount()>0) ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("♻︎ Reset AI — restart from category")}</button>` : ""}
-    ${row(t("First-time questions"), `<button class="storechip" id="optOnbReset">${t("Ask again")}</button>`, SAY_SVG)}<div class="opthint">${t("Your shops, pinning a shop, the aisle map and the how-it-works tip each ask once. This brings back any you answered with Skip or Never.")}</div>
+    ${row(t("First-time questions"), `<button class="storechip" id="optOnbReset">${t("Ask again")}</button>`)}<div class="opthint">${t("Your shops, pinning a shop, the aisle map and the how-it-works tip each ask once. This brings back any you answered with Skip or Never.")}</div>
     <div id="verFoot" style="text-align:center;margin-top:12px;font-size:12.5px;color:var(--muted2);font-weight:600" title="Build: ${APP_BUILD_DATE} · hold for diagnostics">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</div>`;
 }
 function renderSettingsPage(){

@@ -3034,21 +3034,20 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 /* v3.72: Settings in cards (the household's pick of three designs). A short first screen — search, Your account, Language and the
    seven sections — and a page per section; js/app.js (groupOptions, optCards) says which row shows and where a card starts and
    ends, this says how it looks. Unlayered on purpose: it dresses the rows @layer app draws, for .optpage only. */
-:root { --sc-look:#C44A22; --sc-shop:#3B7F3B; --sc-plan:#2F6FB5; --sc-price:#9A6A10; --sc-people:#7A55AE; --sc-data:#5B6472; --sc-help:#1F7F7C; }
+:root { --sc-look:#C44A22; --sc-shop:#3B7F3B; --sc-plan:#2F6FB5; --sc-people:#7A55AE; --sc-data:#5B6472; --sc-help:#1F7F7C; }
 .optpage { --sc:var(--sc-data); }
 .optpage :is(.optsect, .optgrpbody)[data-sect="Look"], .optgrpbody[data-sc="Look"] { --sc:var(--sc-look); }
 .optsect[data-sect="Shopping"], .optgrpbody[data-sc="Shopping"] { --sc:var(--sc-shop); }
-.optsect[data-sect="Adding & planning"], .optgrpbody[data-sc="Adding & planning"] { --sc:var(--sc-plan); }
-.optsect[data-sect="Prices & cards"], .optgrpbody[data-sc="Prices & cards"] { --sc:var(--sc-price); }
-.optsect[data-sect="Lists & people"], .optgrpbody[data-sc="Lists & people"], .optlangtop { --sc:var(--sc-people); }
+.optsect[data-sect="Planning"], .optgrpbody[data-sc="Planning"] { --sc:var(--sc-plan); }
+.optsect[data-sect="Account"], .optgrpbody[data-sc="Account"], .optlangtop { --sc:var(--sc-people); }
 .optsect[data-sect="Help"], .optgrpbody[data-sc="Help"] { --sc:var(--sc-help); }
 .optic { flex:none; display:inline-flex; align-items:center; justify-content:center; width:31px; height:31px; border-radius:9px; background:var(--sc); color:#fff; }
 html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(--ink); color:var(--paper); }
 .optpage .optic svg { margin:0; vertical-align:0; display:block; }
 /* which page */
 .optpage:not(.searching):not(.flat) .optoff, .optpage.look:not(.searching) > .optsect[data-layer="main"] { display:none; }
-.optpage:is(.searching, .flat) .optgrpbody > .optgo, .optpage:is(.searching, .look) > .optgo { display:none; }
-.optpage.optsec > :is(.optgo, .optlangtop, .optsearch, .optacts, .optnone) { display:none; }
+.optpage:is(.searching, .flat) .optgrpbody > .optgo { display:none; }
+.optpage.optsec > :is(.optlangtop, .optsearch, .optacts, .optnone) { display:none; }
 .optsubat, .optgap { display:none; }
 @keyframes optin { from { transform:translateX(26px); opacity:.35; } to { transform:none; opacity:1; } }
 @keyframes optback { from { transform:translateX(-26px); opacity:.35; } to { transform:none; opacity:1; } }
@@ -3062,9 +3061,10 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage > .optlangtop { cursor:default; }
 .optpage .optsname, .optpage > .optlangtop .optlabel { flex:1; min-width:0; font-size:16px; font-weight:600; letter-spacing:0; }
 .optpage .optval { color:var(--muted); font-weight:500; font-size:15px; text-align:right; }
-.optpage > .optgo-acct, .optpage > .optsect:is([data-sect="Look"], [data-sect="Lists & people"])[data-layer="main"], .optpage > .optlangtop:not(.optgo-acct + .optlangtop) { border-top:none; border-top-left-radius:18px; border-top-right-radius:18px; }
-.optpage > .optsect:is([data-sect="Look"], [data-sect="Lists & people"])[data-layer="main"] { margin-top:12px; }
-.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Prices & cards"], [data-sect="Help"])[data-layer="main"] { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
+/* the first screen's three cards: Language, the four sections that follow the app, Help */
+.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Look"], [data-sect="Help"])[data-layer="main"] { border-top:none; border-top-left-radius:18px; border-top-right-radius:18px; }
+.optpage > .optsect:is([data-sect="Look"], [data-sect="Help"])[data-layer="main"] { margin-top:12px; }
+.optpage > .optlangtop, .optpage > .optsect:is([data-sect="Account"], [data-sect="Help"])[data-layer="main"] { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
 .optpage :is(.optsect[data-layer="main"], .optgo) .optcaret::after, .optpage .optaction.optcell::after { content:""; flex:none; display:block; width:8px; height:8px; margin-left:auto; border:solid var(--muted2);
   border-width:2.4px 2.4px 0 0; border-radius:1px; transform:rotate(45deg); }
 .optpage .optaction.optcell[aria-expanded="true"]::after { transform:rotate(135deg); }
@@ -3085,6 +3085,14 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optgrpbody[data-layer="look"] > .optsub { margin-top:14px; }
 .optpage .optgrpbody > :is(.optsub, .snaphd) { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
 .optpage .optgrpbody > .optnote { margin:7px 14px 0; font-size:13px; font-weight:500; line-height:1.45; color:var(--muted2); }
+/* v3.74: a group's name is the top of its card, the same on every page; a list inside a group has a small one */
+.optpage .optgrpbody > .optsub.optcell { min-height:0; margin-bottom:0; padding:13px 14px 5px; font-size:16px; font-weight:800; color:var(--text); }
+.optpage .optgrpbody > .optsub.optcell:not(.cdtop) { margin:0; } .optpage .optgrpbody > .optsub.optcell.cdtop { margin:12px 0 0; }
+.optpage .optsub.optcell + .optcell, .optpage .optsub.optcell + .optsubat + .optcell { border-top:none; }
+.optpage .optcell.optttl > .optlabel { font-weight:800; }
+.optpage .optgrpbody > .snaphd.optcell { min-height:0; margin:0; padding:12px 14px 2px; }
+.optpage .snaphd.optcell + .optcell { border-top:none; }
+.optpage .optgrpbody > .optnote.optcell { min-height:0; margin:0; padding:0 14px 12px; border-top:none; }
 .optpage .optcell.optrow { gap:10px; }
 .optpage .optcell.optrow > .optlabel { font-size:16px; font-weight:600; }
 .optpage .optgrpbody:not([data-layer="look"]) > .optcell.optrow > .optlabel { flex:1 1 auto; min-width:0; }
@@ -3095,7 +3103,6 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell.optrow:has(.wallrow, .stylechips, .seglook, .storegrid, .daychips) > :is(.optctrl, .optwide) { flex:1 0 100%; width:100%; }
 .optpage .optcell .storegrid { flex-wrap:wrap; }
 .optpage .optcell.opthint { border-top:none; min-height:0; padding:0 14px 13px; font-size:14px; font-weight:500; line-height:1.45; }
-.optpage .optrow:has(> .optic) + .optcell.opthint { padding-left:56px; }
 .optpage .infobtn { flex:none; position:relative; width:22px; height:22px; margin:0; font-size:13px; }
 .optpage .optlabel > .infobtn { margin-left:7px; }
 .optpage .infobtn::before { content:""; position:absolute; inset:-11px -9px; }
@@ -3103,6 +3110,12 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optaction.optcell:active { transform:none; background:var(--chip); }
 .optpage .optlookbtn .olb-s { font-size:13px; font-weight:500; }
 .optpage .optcell.acctbox { padding:14px; }
+/* the privacy text (read from privacy.html), in the page's own colours */
+.optpage .optcell.privbox { padding:4px 16px 14px; font-size:15px; font-weight:500; line-height:1.5; }
+.privbox h1 { font-size:20px; line-height:1.2; font-weight:800; margin:12px 0 6px; } .privbox h2 { font-size:16px; font-weight:800; margin:22px 0 6px; }
+.privbox :is(p, li) { margin:0 0 8px; } .privbox ul { margin:0 0 8px; padding-left:20px; } .privbox b { font-weight:800; }
+.privbox :is(.lede, .pvmuted) { color:var(--muted2); } .privbox .pvmuted { font-size:13.5px; }
+.privbox .pvcard { margin:12px 0; padding:12px 14px 4px; border-radius:14px; background:var(--chip); }
 .optpage .optcell.snaprow { font-size:14.5px; }
 .optpage .optcell.rpterr { padding-top:15px; }
 .optpage .optcell.membstat { font-size:14px; }

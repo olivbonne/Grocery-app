@@ -39,7 +39,7 @@ const seed = (coll, extra) => `(() => {
 /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). */
 /* SUPERSEDED by v3.23: six everyday sections (Appearance + Tiles → Look; Plan & recipes a subhead of Smart features; People, Lists & sharing and History → Lists & people). Still protects the order and that no look section is among them. */
 /* SUPERSEDED by v3.48: seven everyday sections (Smart features split into "Adding & planning" and "Prices & cards"). Still protects the order and that no look section is among them. */
-const EVERYDAY = ["Look","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
+const EVERYDAY = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */
 /* SUPERSEDED by v2.63: the look page has a sixth section, "Edit item" (the editor's pill colours and shape). Still protected:
    exactly the look sections, in order, folded as an index. */
 /* SUPERSEDED by v2.69: v2.63's "Edit item" look section became "Sheets" (every sliding sheet, chosen at its top). */
@@ -80,7 +80,8 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     ok('Settings opens on the everyday sections, in order, and none of the look ones', JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify(v.names));
     ok('…with the search box at the top', v.search && await page.evaluate(()=>{ const s=document.querySelector('.optsearch'), h=document.querySelector('.optpage .optsect');
       return s.getBoundingClientRect().bottom <= h.getBoundingClientRect().top; }), '');
-    const tiles = v.secs.find(x=>x.name==='Look')||{rows:[]};   // SUPERSEDED by v3.23: everyday Tiles is part of Look
+    const tiles = v.secs.find(x=>x.name==='Shopping')||{rows:[]};   // SUPERSEDED by v3.74: the tiles are the first group of Shopping
+      // SUPERSEDED by v3.23: everyday Tiles is part of Look
     /* SUPERSEDED by v2.80: the display row is called "Tiles across". Still protected: everyday Tiles holds what a tile shows. */
     ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ /* SUPERSEDED by v3.48: Quick look is called Tiles */ /* SUPERSEDED by v3.51: Item icons, Category icons and Icon style are one Icons row */ ['Tiles','Group by category','Icons'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
     ok('…and none of the tiles\' colours or shape', !tiles.rows.some(r=>/^(Tile appearance|Selected tiles|Unselected tiles|Tile roundness|Tile gap)/.test(r)), JSON.stringify(tiles.rows));
@@ -144,7 +145,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
           look subheads show with exactly their rows, and the one other match is that single Shopping row.
           SUPERSEDED by v3.37: the Regulars heading now has a Shape row after its three colours; still protects: each subhead shows
           exactly its own rows */
-       /* SUPERSEDED by v3.48: New items in Regulars is under "Adding & planning"; still protects the same */ JSON.stringify(v.names.filter(n=>n!=='Adding & planning'))==='["Category headings","Tile colours and shape"]' && v.secs.filter(s=>s.name!=='Adding & planning').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Adding & planning').every(s=>s.rows.length===1 && /^New items in Regulars/.test(s.rows[0])), JSON.stringify(v.secs));
+       /* SUPERSEDED by v3.48: New items in Regulars is under "Adding & planning"; still protects the same. SUPERSEDED by v3.74: in Shopping, under its group's name, Adding */ JSON.stringify(v.names.filter(n=>n!=='Shopping'))==='["Category headings","Tile colours and shape"]' && v.secs.filter(s=>s.name!=='Shopping').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Shopping').every(s=>s.rows.length===2 && s.rows[0]==='Adding' && /^New items in Regulars/.test(s.rows[1])), JSON.stringify(v.secs));
     const cu = (await search('colour')).secs.reduce((n,s)=>n+s.rows.length,0), co = (await search('color')).secs.reduce((n,s)=>n+s.rows.length,0);
     ok('"color" and "colour" find the same rows', cu>0 && cu===co, JSON.stringify({cu,co}));
     v = await search('xyzzy');

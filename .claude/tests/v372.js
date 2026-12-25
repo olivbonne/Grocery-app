@@ -1,7 +1,7 @@
 /* v3.72 — Settings in cards: a short first screen, a page per section, On/Off as one switch.
 
    WHAT THESE CHECKS HAVE TO PROVE:
-   - Settings opens on the first screen: search, Your account, Language and the seven sections, on one screen with no scrolling;
+   - Settings opens on the first screen: search, Language and the sections (v3.74: five, Your account is in Account), on one screen with no scrolling;
    - a tap on a section opens its page, with its name and a way back; Back returns, and the Settings tab returns from anywhere;
    - NOTHING WAS LOST: every control in the everyday sections can be reached on exactly one page (walked as a person does);
    - a switch turns on and off wherever it is tapped, and says so; the value is the one that is stored;
@@ -17,7 +17,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Adding & planning','Prices & cards','Lists & people','Your data','Help'];
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Store','Sort','Fly to cart','Memberships','Cards at the till'], Account:['History'] };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
@@ -45,7 +45,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   const shot = async(n)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
   const title = ()=>page.evaluate(()=>document.querySelector('#topfix .title').textContent.trim());
   const open = async(n)=>{ await tap(`.optsect[data-sect="${n}"]`); };
-  const go = async(n)=>{ await tap(`.optgo:is([data-optgo="${n}"], [data-optfold="${n}"])`); };
+  const go = async(n)=>{ await tap(n==='Privacy' ? '#optPrivacy' : `.optgo:is([data-optgo="${n}"], [data-optfold="${n}"])`); };
   const back = async()=>{ await tap('#lookBack'); };
   const home = async()=>{ await tap('#setNav'); };
   const vis = `(e=>!!e && e.getClientRects().length>0 && getComputedStyle(e).visibility!=='hidden')`;
@@ -54,46 +54,46 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     return [...document.querySelectorAll('.optgrpbody[data-layer="main"] :is(button,input,a)')].filter(e=>!e.matches('.infobtn,.optgo')).filter(e=>!only||v(e))
       .map(e=>e.id || [...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' ') || e.className); }, {only,vis});
   const wide = ()=>page.evaluate(()=>{ const w=innerWidth; return [...document.querySelectorAll('.optpage *')].filter(e=>e.getClientRects().length && e.getBoundingClientRect().right>w+0.5 && !e.closest('.storegrid,.stylechips')).map(e=>e.className||e.tagName).slice(0,4); });
-  const PAGES=[...SECTS.map(s=>[s]), ['Your data','Leave or erase'],['','Your account']];
-  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Shopping' && !sub) for(const n of ['Store','Sort','Fly to cart']) await go(n); if(s==='Lists & people') await go('History'); /* SUPERSEDED by v3.74: these drop down in place on Shopping, no page of their own */ if(sub) await go(sub); };
+  const PAGES=[...SECTS.map(s=>[s]), ['Account','Leave or erase'],['Account','Your account'],['Account','Privacy']];
+  const goPage = async([s,sub])=>{ await home(); await open(s); if(!sub) for(const n of FOLDS[s]||[]) await go(n); /* SUPERSEDED by v3.74: these drop down in place, no page of their own */ if(sub) await go(sub); };
 
   try{
     /* ── A. the first screen ── */
     await mk(); await shot('home');
     const h = await page.evaluate(vis=>{ const v=eval(vis); return { sects:[...document.querySelectorAll('.optsect')].filter(v).map(e=>e.dataset.sect), search:v(document.querySelector('#optSearch')), lang:v(document.querySelector('.optlangtop')),
-      acct:v(document.querySelector('.optgo-acct')), rows:[...document.querySelectorAll('.optgrpbody *')].filter(v).length,
+      rows:[...document.querySelectorAll('.optgrpbody *')].filter(v).length,
       last:document.querySelector('.optsect[data-sect="Help"]').getBoundingClientRect().bottom, nav:document.querySelector('.bottomnav').getBoundingClientRect().top }; }, vis);
-    ok('Settings opens on the seven sections, in order', JSON.stringify(h.sects)===JSON.stringify(SECTS), JSON.stringify(h.sects));
-    ok('…with the search, Your account and Language above them', h.search && h.lang && h.acct, JSON.stringify(h));
+    ok('Settings opens on its sections, in order', JSON.stringify(h.sects)===JSON.stringify(SECTS), JSON.stringify(h.sects));
+    ok('…with the search and Language above them', h.search && h.lang, JSON.stringify(h));
     ok('…no setting unfolded under them, and Help clear of the tabs without scrolling', h.rows===0 && h.last<=h.nav, `${h.rows} ${h.last} ${h.nav}`);
     ok('…titled Settings, with no way back', await title()==='Settings' && await page.locator('#lookBack').count()===0, await title());
 
     /* ── B. a page per section, and back ── */
     for(const s of SECTS){ await open(s);
       const p = await page.evaluate(({vis,s})=>{ const v=eval(vis); return { b:[...document.querySelectorAll('.optgrpbody')].filter(v).map(e=>e.dataset.sc), heads:[...document.querySelectorAll('.optsect')].filter(v).length,
-        top:[...document.querySelectorAll('.optsearch,.optlangtop,.optgo-acct')].filter(v).length, y:scrollY, corner:(()=>{ const c=[...document.querySelectorAll('.optcell.cdtop')].filter(v)[0]; return c?getComputedStyle(c).borderTopLeftRadius:''; })() }; }, {vis,s});
+        top:[...document.querySelectorAll('.optsearch,.optlangtop')].filter(v).length, y:scrollY, corner:(()=>{ const c=[...document.querySelectorAll('.optcell.cdtop')].filter(v)[0]; return c?getComputedStyle(c).borderTopLeftRadius:''; })() }; }, {vis,s});
       ok(`${s} opens a page of its own, from the top`, await title()===s && JSON.stringify(p.b)===JSON.stringify([s]) && p.heads===0 && p.top===0 && p.y===0 && p.corner==='18px', JSON.stringify(p));
       await shot(s.toLowerCase().replace(/[^a-z]+/g,'-')); await back();
-      ok(`…and Back returns to the first screen`, await title()==='Settings' && await page.locator('.optsect:visible').count()===7, await title()); }
-    await open('Your data'); await go('Leave or erase'); await home();
+      ok(`…and Back returns to the first screen`, await title()==='Settings' && await page.locator('.optsect:visible').count()===SECTS.length, await title()); }
+    await open('Account'); await go('Leave or erase'); await home();
     ok('The Settings tab goes to the first screen from a page inside a page', await title()==='Settings', await title());
 
     /* ── C. nothing was lost ── */
-    await open('Adding & planning'); if(await page.locator('[data-pred-on="1"]:not(.on)').count()) await tap('[data-pred-on="1"]'); await home();
-    await open('Prices & cards'); await tap('[data-memb-on="coles|1"]'); await home();
+    await open('Shopping'); if(await page.locator('[data-pred-on="1"]:not(.on)').count()) await tap('[data-pred-on="1"]'); await home();
+    await open('Shopping'); await go('Memberships'); await tap('[data-memb-on="coles|1"]'); await home();
     await open('Help'); await tap('#optDiagFold');
     const all = await controls(false), seen = {};
     for(const p of PAGES){ await goPage(p); for(const c of await controls(true)) (seen[c]=seen[c]||[]).push(p.join('/')); }
     const lost = all.filter(c=>!seen[c]), twice = Object.entries(seen).filter(([c,p])=>new Set(p).size>1).map(([c,p])=>c+' '+p.join(' + '));
     ok('Every control of the everyday sections is on a page', all.length>70 && lost.length===0, `${all.length} controls; lost: ${lost.join(' | ')}`);
     ok('…and on one page only', twice.length===0, twice.join(' | '));
-    await home(); await go('Your account'); await shot('account'); ok('Your account opens from the first screen, and Back returns there', await title()==='Your account' && await page.locator('#acctBox').isVisible(), await title());
-    await back(); ok('…(back)', await title()==='Settings', await title());
-    await open('Your data'); await go('Leave or erase'); await shot('erase'); const er=await page.evaluate(()=>[...document.querySelectorAll('.optdanger .optaction')].filter(e=>e.getClientRects().length).map(e=>e.id));
+    await home(); await open('Account'); await go('Your account'); await shot('account'); ok('Your account opens from Account, and Back returns there (SUPERSEDED by v3.74: was on the first screen)', await title()==='Your account' && await page.locator('#acctBox').isVisible(), await title());
+    await back(); ok('…(back)', await title()==='Account', await title());
+    await go('Leave or erase'); await shot('erase'); const er=await page.evaluate(()=>[...document.querySelectorAll('.optdanger .optaction')].filter(e=>e.getClientRects().length).map(e=>e.id));
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
-    ok('…whose Back is Your data', await title()==='Your data', await title()); await home();
-    await open('Lists & people'); await go('History'); await shot('history'); ok('History drops down inside Lists & people (SUPERSEDED by v3.74: it was a page)', await title()==='Lists & people' && await page.locator('.histlist').isVisible(), await title()); await home();
-    await open('Look'); ok('The icon choices are on Look, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
+    ok('…whose Back is Account', await title()==='Account', await title()); await home();
+    await open('Account'); await go('History'); await shot('history'); ok('History drops down inside Account (SUPERSEDED by v3.74: it was a page)', await title()==='Account' && await page.locator('.histlist').isVisible(), await title()); await home();
+    await open('Shopping'); ok('The icon choices are in Shopping, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Shopping' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
     await open('Shopping');
@@ -123,10 +123,10 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── G. the search ── */
     await home(); await page.fill('#optSearch','meal slots'); await page.waitForTimeout(350); await shot('search');
     const f = await page.evaluate(vis=>{ const v=eval(vis); return { heads:[...document.querySelectorAll('.optsect')].filter(v).map(e=>e.dataset.sect), slots:v(document.querySelector('.optsw:has([data-opt-mealslots])')), smart:v(document.querySelector('.optsw:has([data-opt-smart])')), rows:[...document.querySelectorAll('.optgo')].filter(v).length }; }, vis);
-    ok('The search finds Meal slots from the first screen, under its section', f.slots && !f.smart && f.rows===0 && f.heads.join()==='Adding & planning', JSON.stringify(f));
+    ok('The search finds Meal slots from the first screen, under its section', f.slots && !f.smart && f.rows===0 && f.heads.join()==='Planning', JSON.stringify(f));
     await page.fill('#optSearch','history'); await page.waitForTimeout(300); ok('…and a setting on a page inside a page', await page.locator('.histlist').isVisible(), '');
-    await page.fill('#optSearch','meal slots'); await page.waitForTimeout(300); await tap('.optsect[data-sect="Adding & planning"]');
-    ok('A found section opens its page, with the search over', await title()==='Adding & planning' && await page.locator('.optsw:has([data-opt-smart])').isVisible(), await title());
+    await page.fill('#optSearch','meal slots'); await page.waitForTimeout(300); await tap('.optsect[data-sect="Planning"]');
+    ok('A found section opens its page, with the search over', await title()==='Planning' && await page.locator('#optShareIn').isVisible(), await title());
 
     /* ── H. the styles and Advanced look belong to Look ── */
     await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
@@ -135,10 +135,10 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
 
     /* ── I. a phone that had folded sections, dark, French, narrow ── */
     await mk(`localStorage.setItem("ml_optcoll", JSON.stringify(["Look","Help"])); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_lang","fr");`, 360); await shot('fr-home');
-    ok('A phone with sections folded before opens the same first screen, in French', await title()==='Réglages' && await page.locator('.optsect:visible').count()===7, await title());
+    ok('A phone with sections folded before opens the same first screen, in French', await title()==='Réglages' && await page.locator('.optsect:visible').count()===SECTS.length, await title());
     const fr=[]; for(const p of PAGES){ await goPage(p); const x=await wide(); if(x.length) fr.push(p.join('/')+': '+x.join()); await shot('fr-'+p.join('-').toLowerCase().replace(/[^a-z]+/g,'-')); }
     ok('No page is wider than a 360px phone', fr.length===0, fr.join(' | '));
-    await goPage(['Lists & people','History']); ok('A page inside a page is titled in French', await title()==='Historique', await title());
+    await goPage(['Account','Leave or erase']); ok('A page inside a page is titled in French', await title()==='Quitter ou effacer', await title());
   }catch(e){ ok('the run got to the end', false, e.message.slice(0,300)); }
   ok('no console or page errors', errors.length===0, errors.slice(0,3).join(' | '));
   if(out){ try{ await page.screenshot({ path: out }); }catch(e){} }
