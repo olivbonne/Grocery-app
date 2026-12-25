@@ -132,6 +132,11 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     const msg = await page.evaluate(()=>document.body.textContent.replace(/\s+/g,' '));
     ok('refused for good, the phone says so in plain words', /not on this list any more/.test(msg) && !/publish Firestore rules/.test(msg), (msg.match(/.{0,40}not on this list.{0,60}/)||[''])[0]);
 
+    await page.evaluate(()=>{ localStorage.removeItem('ml_optcoll'); const b=document.querySelector('#setNav,#setNavP,#setNavS'); if(b) b.click(); }); await page.waitForTimeout(500);
+    const lk = await page.evaluate(async()=>{ const s=document.querySelector('.optsect[data-sect="Account"]'); if(!s) return null; s.click(); await new Promise(r=>setTimeout(r,500));
+      const a=[...document.querySelectorAll('.optgrpbody[data-sc="Account"] [role="alert"]')].find(e=>/not on this list any more/.test(e.textContent)); return !!a && a.getClientRects().length>0; });
+    ok('…and Settings › Account says it too, without anything to open (v3.75)', lk===true, String(lk));
+
     /* ── People ──────────────────────────────────────────────────────── */
     await mk({ access:{ acl:{ anon1:true, u2:true, u3:false }, names:{ anon1:'O', u2:'Sam', u3:'Gone' }, joinKey:KEY, openUntil:Date.now()+5*864e5 } });
     await page.waitForTimeout(700);
@@ -140,7 +145,12 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     ok('Settings › People shows who is on the list (not who was removed), with Remove for the others', /Sam/.test(p1) && !/Gone/.test(p1) && await page.evaluate(()=>document.querySelectorAll('[data-access-rm]').length===1 && !!document.querySelector('[data-access-rm="u2"]')), p1);
     ok('…and says the list is still open to its code for now, with Close now', /anyone with the list's code can still join/.test(p1) && await page.evaluate(()=>!!document.querySelector('#accessClose')), p1);
     await shot('people');
-    await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
+    /* v3.75: People folds under This list. As a person sees it (not the suites' one-page view): folded, it says how many; open, everything in the box is there */
+    await page.evaluate(()=>localStorage.removeItem('ml_optcoll')); await tap('#setNav'); await tap('.optsect[data-sect="Account"]');
+    const fold = ()=>page.evaluate(()=>{ const v=e=>!!e && e.getClientRects().length>0, r=document.querySelector('[data-optfold="People"]'); return { row:v(r) && r.textContent.trim(), box:v(document.querySelector('#accessBox')), rm:v(document.querySelector('[data-access-rm="u2"]')), close:v(document.querySelector('#accessClose')), key:v(document.querySelector('#accessNewKey')), names:v(document.querySelector('[data-switch-user]')) }; });
+    const f0 = await fold(); await tap('[data-optfold="People"]'); const f1 = await fold(); await shot('people-open');
+    ok('People is folded until tapped, then shows the names, Remove, Close now and Make a new link', /^People\s*\d+$/.test(f0.row) && !f0.box && !f0.names && f1.box && f1.rm && f1.close && f1.key && f1.names, JSON.stringify([f0,f1]));
+    await page.evaluate(()=>{ localStorage.setItem('ml_optcoll','[]'); window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
     await tap('[data-access-rm="u2"]'); await page.waitForTimeout(500);
     const r = (await aw()).find(w=>w.d.acl);
     ok('Remove takes the person off AND changes the link', r && r.d.acl.u2===false && r.d.joinKey && r.d.joinKey!==KEY && r.d.openUntil===0 && (await ls('ml_jk_v101'))===r.d.joinKey, JSON.stringify(r));

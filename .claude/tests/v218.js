@@ -44,7 +44,8 @@ const EVERYDAY = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED 
    exactly the look sections, in order, folded as an index. */
 /* SUPERSEDED by v2.69: v2.63's "Edit item" look section became "Sheets" (every sliding sheet, chosen at its top). */
 /* SUPERSEDED by v3.50: "Sheets" is called "Sliders" (the household). Still protects the same sections, in order. */
-const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings","Tile colours and shape","Sliders"];   // SUPERSEDED by v2.85: "Count and unit" is a look section (still protects: exactly the look sections, folded, in order). SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects the same
+const LOOK = ["Layout & motion","Colour","Bars and overlays","Sliders"];   // SUPERSEDED by v3.75: the headings and the tiles are on Advanced tile look, from Shopping; still protects: exactly its sections, in order
+//   // SUPERSEDED by v2.85: "Count and unit" is a look section (still protects: exactly the look sections, folded, in order). SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects the same
 
 (async () => {
   const [port,out]=process.argv.slice(2);
@@ -98,8 +99,11 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
        shows exactly the look sections, in order, and no search box; Category headings is colours only. */
     const area = async a=>{ await tap(`[data-lk-area="${a}"]`); return view(); };
     const byArea = []; let headsV = null;
-    for(const a of ['page','bars','heads','tiles','sheets']){ const w = await area(a); byArea.push(...w.names); if(a==='heads') headsV = w; if(w.search) byArea.push('SEARCH'); }
+    for(const a of ['page','bars','sheets']){ const w = await area(a); byArea.push(...w.names); if(w.search) byArea.push('SEARCH'); }
     ok('…showing exactly the look sections, and no search box', JSON.stringify(byArea)===JSON.stringify(LOOK), JSON.stringify(byArea));
+    /* v3.75: the tiles' own page, reached from Shopping */
+    await tap('#lookBack'); await tap('#optTileLook'); headsV = await area('heads');
+    ok('Advanced tile look opens its own page from Shopping', headsV.title==='Advanced tile look' && headsV.back, headsV.title);
     const heads = headsV.secs.find(x=>x.name==='Category headings')||{rows:[]};
     ok('Category headings is colours only now', !heads.rows.some(r=>/^(Category icons|Icon style)/.test(r)) && heads.rows.length>=6, JSON.stringify(heads.rows));
     await shot('look');
@@ -108,7 +112,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     await tap('[data-opt-num="rad"][data-opt-delta="1"]');
     const rad1 = await page.evaluate(()=>{ const b=document.querySelector('[data-opt-num="rad"][data-opt-delta="1"]'); return b ? b.parentElement.querySelector('.numval').textContent : null; });
     v = await view();
-    ok('a look control still works there (Tile roundness +), and the page stays the look page', rad0!==null && rad1!==rad0 && v.title==='Advanced look', JSON.stringify({rad0,rad1,t:v.title}));
+    ok('a look control still works there (Tile roundness +), and the page stays the look page', rad0!==null && rad1!==rad0 && v.title==='Advanced tile look', JSON.stringify({rad0,rad1,t:v.title}));
     await tap('#lookBack');
     v = await view();
     ok('‹ goes back to Settings', v.title==='Settings' && JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify({t:v.title,n:v.names}));
@@ -134,9 +138,9 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
     v = await search('wallpaper');
     ok('"wallpaper" leaves the Wallpaper row under Appearance, and nothing else', JSON.stringify(v.names)==='["Look"]' /* SUPERSEDED by v3.23: Appearance is Look */ && v.secs[0].rows.length>=1 && v.secs[0].rows.every(r=>/^Wallpaper/.test(r)), JSON.stringify(v.secs));
     v = await search('roundness');
-    ok('the search reaches the look page: "roundness" finds Tile roundness, its section marked "Advanced look"',
+    ok('the search reaches the look page: "roundness" finds Tile roundness, its section marked',
        /* SUPERSEDED by v2.63: "roundness" also finds Edit item's Roundness. Still protected: Tile roundness is found, tagged. */
-       v.names[0]==='Tile colours and shape' && v.secs[0].tag && JSON.stringify(v.secs[0].rows)==='["Shape","Tile roundness"]' && v.names.every(n=>["Tile colours and shape","Sliders"].includes(n)) /* v3.50: Sheets → Sliders */   /* v2.69: Edit item → Sheets */, JSON.stringify(v.secs));
+       /* SUPERSEDED by v3.75: the tiles come after Advanced look's own sections; found and tagged the same */ (x=>x.tag && JSON.stringify(x.rows)==='["Shape","Tile roundness"]')(v.secs.find(x=>x.name==='Tile colours and shape')||{}) && v.names.every(n=>["Tile colours and shape","Sliders"].includes(n)) /* v3.50: Sheets → Sliders */   /* v2.69: Edit item → Sheets */, JSON.stringify(v.secs));
     v = await search('shopping');   // v2.30: Sort is Shopping
     ok('a section\'s name shows the whole section ("shopping")', v.names.includes('Shopping') && ((v.secs.find(s=>s.name==='Shopping')||{}).rows||[]).length>=3, JSON.stringify(v.secs.map(s=>s.name+':'+s.rows.length)));
     v = await search('in regulars');
@@ -145,7 +149,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Category headings"
           look subheads show with exactly their rows, and the one other match is that single Shopping row.
           SUPERSEDED by v3.37: the Regulars heading now has a Shape row after its three colours; still protects: each subhead shows
           exactly its own rows */
-       /* SUPERSEDED by v3.48: New items in Regulars is under "Adding & planning"; still protects the same. SUPERSEDED by v3.74: in Shopping, under its group's name, Adding */ JSON.stringify(v.names.filter(n=>n!=='Shopping'))==='["Category headings","Tile colours and shape"]' && v.secs.filter(s=>s.name!=='Shopping').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Shopping').every(s=>s.rows.length===2 && s.rows[0]==='Adding' && /^New items in Regulars/.test(s.rows[1])), JSON.stringify(v.secs));
+       /* SUPERSEDED by v3.48: New items in Regulars is under "Adding & planning"; still protects the same. SUPERSEDED by v3.74: in Shopping, under its group's name, Adding */ JSON.stringify(v.names.filter(n=>n!=='Shopping'))==='["Tile colours and shape","Category headings"]' /* v3.75: in the order of their page */ && v.secs.filter(s=>s.name!=='Shopping').every(s=>JSON.stringify(s.rows.slice(1))===(s.name==='Category headings' ? '["Text","Background","Border","Shape"]' : '["Text","Background","Border"]')) && v.secs.filter(s=>s.name==='Shopping').every(s=>s.rows.length===2 && s.rows[0]==='Adding' && /^New items in Regulars/.test(s.rows[1])), JSON.stringify(v.secs));
     const cu = (await search('colour')).secs.reduce((n,s)=>n+s.rows.length,0), co = (await search('color')).secs.reduce((n,s)=>n+s.rows.length,0);
     ok('"color" and "colour" find the same rows', cu>0 && cu===co, JSON.stringify({cu,co}));
     v = await search('xyzzy');

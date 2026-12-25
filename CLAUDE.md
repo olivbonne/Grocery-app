@@ -76,17 +76,17 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
   (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts
   it, `<i class="optgap">` ends it, notes stay inside; rows have no icons. A page inside a section is an `OPT_SUB` entry, a `.optgo` row
-  and its rows between two `.optsubat` markers; an `OPT_FOLD` entry with a `data-optfold` row drops down in place instead. The app
+  and its rows between two `.optsubat` markers; an `OPT_FOLD` entry with a `data-optfold` row drops down in place instead (`OPT_FOLD_IN`: a fold inside a fold). The app
   reloads itself only through `reloadHere()`, which brings Settings back where it was. An On/Off pair is
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
-- **Settings:** sections in `LOOK_SECTS` show only on the Advanced look page (reached from Look). Everyday Settings is five sections that
-  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles, Your shop, Adding, Restock suggestions, Prices & cards), Planning,
-  Account (Your account, Lists & people, Siri and New versions first, Save a copy, Restore, Privacy, Leave or erase), Help: a new row
+- **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look (from Look) and Advanced tile look (from Shopping › Tiles, v3.75). Everyday Settings is five sections that
+  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles, Your shop, Adding, Restock suggestions, Prices & cards), Planning (Meal slots, Convert amounts, Recipes from other apps),
+  Account (You, This list, Backup, Privacy; v3.75), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
-  The Advanced look page shows one area at a time (Page, Bars, Headings, Tiles, Sliders — `LOOK_AREA`; the sliding sheets are "Sliders" to the household): a new look section
-  names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
+  A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
+  section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
   they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a
   look control opens the Advanced look page first.

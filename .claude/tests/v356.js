@@ -72,7 +72,7 @@ const seed = (lang, coll) => `(() => {
     const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
-      return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Leave or erase' && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
+      return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Privacy' /* SUPERSEDED by v3.75: it is the end of Privacy, the last group; it had a group of its own */ && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
         ids:[...d.querySelectorAll('button.optaction')].map(b=>b.id),
         pairs: kids.map(k=>k.id || k.className).join(' '),
         border:getComputedStyle(d).borderTopStyle+' '+getComputedStyle(d).borderTopWidth,

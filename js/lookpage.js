@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.74";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.75";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -100,45 +100,6 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     <button class="optaction" data-tile-del="${A.esc(ut.id)}" style="border-color:#C24A33;color:#C24A33">${A.t("Delete this tile")}</button>`).join("")}
     <button class="optaction" id="addUserTile">＋ ${A.t("Add a tile")}</button>
 
-    ${sectHR("Category headings")}
-    ${/* v1.76 items 2 & 3: the heading's three colours, twice — the list and Regulars head different
-          kinds of thing and someone who wants them to differ has no other way to say so. Category
-          text moved out of Colour to sit with the surface it paints on, and Category icons moved up
-          from the bottom of Tiles: it is a heading control, not a tile one. */""}
-    ${/* v2.18: Category icons and Icon style moved again, into everyday Tiles — this section is colours only now, on the look page. */""}
-    ${subhead("On the list")}
-    ${colRow(A.t("Text"), "opt-cattext", catTxt, "cat", {pal:TEXTCOLS, page:true})}
-    ${colRow(A.t("Background"), "opt-cathdbg", catHdBg, "cathdbg", {page:true})}
-    ${colRow(A.t("Border"), "opt-cathdbrd", catHdBrd, "cathdbrd", {page:true})}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Shape")}</span><div class="optwide">${/* v3.37 */""}
-      <div class="numgrid">${numCell("chdr")}${numCell("chdx")}${numCell("chdy")}${numCell("chdg")}</div></div></div>
-    ${subhead("In Regulars")}
-    ${colRow(A.t("Text"), "opt-reghdtext", regHdTxt, "reghdtext", {pal:TEXTCOLS, page:true})}
-    ${colRow(A.t("Background"), "opt-reghdbg", regHdBg, "reghdbg", {page:true})}
-    ${colRow(A.t("Border"), "opt-reghdbrd", regHdBrd, "reghdbrd", {page:true})}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Shape")}</span><div class="optwide">${/* v3.37 */""}
-      <div class="numgrid">${numCell("rhdr")}${numCell("rhdx")}${numCell("rhdy")}${numCell("rhdg")}</div></div></div>
-
-    ${/* v2.18 (R12): the tiles' colours and shape are the look page's; what a tile shows stays in everyday Tiles. */""}
-    ${sectHR("Tile colours and shape")}
-    ${/* v3.23: moved here from everyday Tiles */""}${A.iconStyle()==="drawn" ? row(A.t("Line weight"), `<div class="seg">${[["fine","Fine"],["thin","Thin"],["regular","Regular"],["bold","Bold"]].map(([k,l])=>`<button data-opt-linew="${k}" class="${lineW()===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`) : ""}
-    ${rowNL(A.t("Tile appearance"), `<div class="seg"><button data-opt-fill="full" class="${fillMode()==='full'?'on':''}"><span class="tdswatch" data-sw="full" style="background:var(--accent)"></span>${A.t("Full")}</button><button data-opt-fill="accent" class="${fillMode()==='accent'?'on':''}"><span class="tdswatch" data-sw="accent" style="border:1.5px solid var(--muted2);border-left:4px solid var(--accent)"></span>${A.t("Accent")}</button><button data-opt-fill="empty" class="${fillMode()==='empty'?'on':''}"><span class="tdswatch" data-sw="empty" style="border:1.5px solid var(--muted2)"></span>${A.t("Empty")}</button></div>`)}
-    ${/* v1.57 item 2: the two tile states, each with the same three colours in the same order, so the
-          two blocks can be read against each other. */""}
-    ${subhead("Selected tiles · on the list")}
-    ${colRow(A.t("Text"), "opt-tiletext", tileTxt, "tiletext", {pal:TEXTCOLS, page:true})}
-    ${colRow(A.t("Background"), "opt-tilebg", tileBg, "tilebg", {page:true})}
-    ${colRow(A.t("Border"), "opt-tilebrd", tileBrd, "tilebrd", {page:true})}
-    ${subhead("Unselected tiles · in Regulars")}
-    ${colRow(A.t("Text"), "opt-utiletext", uTileTxt, "utiletext", {pal:TEXTCOLS, page:true})}
-    ${colRow(A.t("Background"), "opt-utilebg", uTileBg, "utilebg", {page:true})}
-    ${colRow(A.t("Border"), "opt-utilebrd", uTileBrd, "utilebrd", {page:true})}
-    ${/* v2.18: roundness and gap are the tiles' shape, not part of "Unselected tiles" above them — their own subhead */""}
-    ${subhead("Shape")}
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Tile roundness")}</span><div class="optwide">
-      <div class="numgrid">${numCell("rad")}</div></div></div>
-    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Tile gap")}</span><div class="optwide">
-      <div class="numgrid">${numCell("gapx")}${numCell("gapy")}</div></div></div>
     ${/* v2.63 item D: the Edit item pills — the same three colours as a tile state, and their shape */""}
     ${/* v2.69: one section for every sliding sheet — pick the sheet, then its surface, its pills and their shape */""}
     ${sectHR("Sliders")}${/* v3.50: the household calls the sliding sheets "sliders" */""}
@@ -168,6 +129,47 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${hasRows ? rowNL(A.t("Row names"), `<div class="seg"><button data-lk-names="${lookSheet}|" class="${lkLay(lookSheet,"names")!=="0"?'on':''}">${A.t("On")}</button><button data-lk-names="${lookSheet}|0" class="${lkLay(lookSheet,"names")==="0"?'on':''}">${A.t("Off")}</button></div>`) : ""}
     ${hasRows ? `<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Row gap")}</span><div class="optwide">
       <div class="numgrid">${numCell("lk_"+lookSheet+"_rgapx")}${numCell("lk_"+lookSheet+"_rgapy")}${numCell("lk_"+lookSheet+"_l2gap")}</div></div></div>` : ""}`; })()}`; }
+/* v3.75 (the household): the tiles' and the category headings' colours and shape are the Advanced tile look page, opened from Shopping › Tiles */
+function tileLookHTML(L){ const { colRow, row, rowNL, numCell, subhead, sectHR } = L;
+  return `${/* v2.18 (R12): the tiles' colours and shape are the look page's; what a tile shows stays in everyday Tiles. */""}
+    ${sectHR("Tile colours and shape")}
+    ${/* v3.23: moved here from everyday Tiles */""}${A.iconStyle()==="drawn" ? row(A.t("Line weight"), `<div class="seg">${[["fine","Fine"],["thin","Thin"],["regular","Regular"],["bold","Bold"]].map(([k,l])=>`<button data-opt-linew="${k}" class="${lineW()===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`) : ""}
+    ${rowNL(A.t("Tile appearance"), `<div class="seg"><button data-opt-fill="full" class="${fillMode()==='full'?'on':''}"><span class="tdswatch" data-sw="full" style="background:var(--accent)"></span>${A.t("Full")}</button><button data-opt-fill="accent" class="${fillMode()==='accent'?'on':''}"><span class="tdswatch" data-sw="accent" style="border:1.5px solid var(--muted2);border-left:4px solid var(--accent)"></span>${A.t("Accent")}</button><button data-opt-fill="empty" class="${fillMode()==='empty'?'on':''}"><span class="tdswatch" data-sw="empty" style="border:1.5px solid var(--muted2)"></span>${A.t("Empty")}</button></div>`)}
+    ${/* v1.57 item 2: the two tile states, each with the same three colours in the same order, so the
+          two blocks can be read against each other. */""}
+    ${subhead("Selected tiles · on the list")}
+    ${colRow(A.t("Text"), "opt-tiletext", tileTxt, "tiletext", {pal:TEXTCOLS, page:true})}
+    ${colRow(A.t("Background"), "opt-tilebg", tileBg, "tilebg", {page:true})}
+    ${colRow(A.t("Border"), "opt-tilebrd", tileBrd, "tilebrd", {page:true})}
+    ${subhead("Unselected tiles · in Regulars")}
+    ${colRow(A.t("Text"), "opt-utiletext", uTileTxt, "utiletext", {pal:TEXTCOLS, page:true})}
+    ${colRow(A.t("Background"), "opt-utilebg", uTileBg, "utilebg", {page:true})}
+    ${colRow(A.t("Border"), "opt-utilebrd", uTileBrd, "utilebrd", {page:true})}
+    ${/* v2.18: roundness and gap are the tiles' shape, not part of "Unselected tiles" above them — their own subhead */""}
+    ${subhead("Shape")}
+    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Tile roundness")}</span><div class="optwide">
+      <div class="numgrid">${numCell("rad")}</div></div></div>
+    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Tile gap")}</span><div class="optwide">
+      <div class="numgrid">${numCell("gapx")}${numCell("gapy")}</div></div></div>
+
+    ${sectHR("Category headings")}
+    ${/* v1.76 items 2 & 3: the heading's three colours, twice — the list and Regulars head different
+          kinds of thing and someone who wants them to differ has no other way to say so. Category
+          text moved out of Colour to sit with the surface it paints on, and Category icons moved up
+          from the bottom of Tiles: it is a heading control, not a tile one. */""}
+    ${/* v2.18: Category icons and Icon style moved again, into everyday Tiles — this section is colours only now, on the look page. */""}
+    ${subhead("On the list")}
+    ${colRow(A.t("Text"), "opt-cattext", catTxt, "cat", {pal:TEXTCOLS, page:true})}
+    ${colRow(A.t("Background"), "opt-cathdbg", catHdBg, "cathdbg", {page:true})}
+    ${colRow(A.t("Border"), "opt-cathdbrd", catHdBrd, "cathdbrd", {page:true})}
+    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Shape")}</span><div class="optwide">${/* v3.37 */""}
+      <div class="numgrid">${numCell("chdr")}${numCell("chdx")}${numCell("chdy")}${numCell("chdg")}</div></div></div>
+    ${subhead("In Regulars")}
+    ${colRow(A.t("Text"), "opt-reghdtext", regHdTxt, "reghdtext", {pal:TEXTCOLS, page:true})}
+    ${colRow(A.t("Background"), "opt-reghdbg", regHdBg, "reghdbg", {page:true})}
+    ${colRow(A.t("Border"), "opt-reghdbrd", regHdBrd, "reghdbrd", {page:true})}
+    <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Shape")}</span><div class="optwide">${/* v3.37 */""}
+      <div class="numgrid">${numCell("rhdr")}${numCell("rhdx")}${numCell("rhdy")}${numCell("rhdg")}</div></div></div>`; }
 /* v3.26: the Advanced look page's handlers, moved from wireOptions in their original order */
 function wireLookPage(){
   A.app.querySelectorAll("[data-opt-fill]").forEach(b=>b.onclick=()=>{ if(fillMode()!==b.dataset.optFill) setFill(b.dataset.optFill); });
@@ -284,4 +286,4 @@ function wireLookPage(){
 export function boot(app){ A = app;
 }
 
-export { lookPageHTML, wireLookPage };
+export { lookPageHTML, tileLookHTML, wireLookPage };
