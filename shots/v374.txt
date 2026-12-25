@@ -1,0 +1,9 @@
+FAIL  Group by category changed (with Tiles, as before): "Your own" is there and lit   {"o1":{"there":false,"on":false,"lit":"★ Market","menu":"","save":false},"cat0":null,"cat1":"0"}
+FAIL  another style put on: "Your own" stays, not lit; still on Look   {"there":false,"on":false,"lit":"Airy","menu":"","save":false}
+FAIL  …also after the app is closed and opened
+FAIL  suite ran to the end   page.evaluate: TypeError: Cannot read properties of undefined (reading 'click')
+    at eval (eval at evaluate (:290:30), <anonymous>:1:183)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+23/27 passed
+exit 1
