@@ -282,7 +282,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     for (const q of ['make default', 'save as a new style', 'reset look']) { await pg.fill('#optSearch', q); await pg.waitForTimeout(300); ok(`…and the styles, by "${q}"`, await pg.evaluate(() => [...document.querySelectorAll('#styleReset')].some(e => e.getClientRects().length)), ''); }
     await pg.fill('#optSearch', '');
 
-    await pg.evaluate(() => { localStorage.setItem('ml_wall', 'wall-4'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await cards('Help'); await tap('#optDiagFold'); await shot('help-purple'); await cards('Account'); await tap('[data-optfold="From this phone"]'); await shot('account-purple');
+    await pg.evaluate(() => { localStorage.setItem('ml_wall', 'wall-4'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await cards('Help'); await tap('#optDiagFold'); await shot('help-purple'); await cards('Account'); await tap('[data-optfold="Restore"]'); await tap('[data-optfold="From this phone"]'); await shot('account-purple');
     await pg.evaluate(() => { localStorage.setItem('ml_wall', ''); localStorage.setItem('ml_theme', 'dark'); }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await cards('Help'); await tap('#optDiagFold'); await shot('help-dark'); await cards('Shopping'); await tap('[data-optfold="Sort"]'); await shot('sort-dark'); await pg.evaluate(() => localStorage.setItem('ml_theme', 'light')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
 
     /* ── S. Rows and Choices ── */

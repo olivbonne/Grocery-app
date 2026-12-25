@@ -150,7 +150,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     const fold = ()=>page.evaluate(()=>{ const v=e=>!!e && e.getClientRects().length>0, r=document.querySelector('[data-optfold="People"]'); return { row:v(r) && r.textContent.trim(), box:v(document.querySelector('#accessBox')), rm:v(document.querySelector('[data-access-rm="u2"]')), close:v(document.querySelector('#accessClose')), key:v(document.querySelector('#accessNewKey')), names:v(document.querySelector('[data-switch-user]')) }; });
     const f0 = await fold(); await tap('[data-optfold="People"]'); const f1 = await fold(); await shot('people-open');
     ok('People is folded until tapped, then shows the names, Remove, Close now and Make a new link', /^People\s*\d+$/.test(f0.row) && !f0.box && !f0.names && f1.box && f1.rm && f1.close && f1.key && f1.names, JSON.stringify([f0,f1]));
-    await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
+    await page.evaluate(()=>{ localStorage.setItem('ml_optcoll','[]'); window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
     await tap('[data-access-rm="u2"]'); await page.waitForTimeout(500);
     const r = (await aw()).find(w=>w.d.acl);
     ok('Remove takes the person off AND changes the link', r && r.d.acl.u2===false && r.d.joinKey && r.d.joinKey!==KEY && r.d.openUntil===0 && (await ls('ml_jk_v101'))===r.d.joinKey, JSON.stringify(r));
