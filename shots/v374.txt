@@ -1,3 +1,0 @@
-FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 130%   Advanced look › page: hides 5px .seg.segfull.seg5 "InstantFastNormalSlowSlowe"
-72/73 passed
-exit 1

@@ -1,3 +1,0 @@
-FAIL  A page inside a page is titled in French  → Listes et personnes
-50/51 passed
-exit 1

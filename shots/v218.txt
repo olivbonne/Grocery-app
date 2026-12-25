@@ -1,3 +1,0 @@
-FAIL  a subhead shows with all its rows, and no more ("in regulars": the Regulars heading and tile colours)   [{"name":"Category headings","open":true,"tag":true,"rows":["In Regulars","Text","Background","Border","Shape"]},{"name":"Tile colours and shape","open":true,"tag":true,"rows":["Unselected tiles · in Regulars","Text","Background","Border"]},{"name":"Adding & planning","open":true,"tag":false,"rows":["Adding","New items in Regulars"]}]
-25/26 passed
-exit 1
