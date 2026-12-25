@@ -1,4 +1,0 @@
-FAIL  another member has it too (v3.46), and is told who chooses the default   {"btn":false,"hint":"Only O chooses the default style."}
-FAIL  …and then the first member is told P chooses the default (SUPERSEDED by v3.46: they keep the button)   {"btn":false,"hint":"Only P chooses the default style."}
-8/10 passed
-exit 1
