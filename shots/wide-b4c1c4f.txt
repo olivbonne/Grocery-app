@@ -1,9 +1,0 @@
-360 wide
-  Advanced look › sheets: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px . "Other sliders"
-  Advanced look › Sliders › smart: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px . "Other sliders"
-  Advanced look › Sliders › add: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px . "Other sliders"
-  Advanced look › Sliders › card: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px . "Other sliders"
-  Advanced look › Sliders › other: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px .on "Other sliders"
-  Advanced look › Sliders › edit: past 4px .optctrl "Edit itemSmart addAdd item", past 4px .seg "Edit itemSmart addAdd item", past 3px . "Other sliders"
-390 wide
-  nothing past its frame
