@@ -5779,7 +5779,7 @@ function lookAllCheck(){ if(addOpen || editing || typingNow() || optOpen) return
      changes are marked seen, never put on. Picking a style (Settings › Look, the ⋯ menu) follows again.
      v3.48: there are no styles kept only on this phone any more (they became the list's). */
   const S = stylesGet(), m = myStyleGet();
-  if(m.pend || !m.h){ m.pend = 0; m.h = lookSig(); myStyleSet(m); }   // just put a style on (this is the start after the reload), or the first start of v3.46
+  if(m.pend || !m.h){ m.pend = 0; m.h = lookSig(); myStyleSet(m); }   // the first start of v3.46 (a style just put on: taken as the app starts, v3.74)
   const own = lookSig() !== m.h, D = styleDefault();
   if(m.id){ const s = styleFind(m.id);
     if(s && s.id !== S.def){ if(D && +D.at > lookAllSeen()) lookAllSeenSet(+D.at);   // the default's changes are not for this phone
@@ -8317,6 +8317,7 @@ window.addEventListener("resize", syncZoomHeight);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ try{ syncZoomHeight(); }catch(e){} });
 render();
 cardPhotosLoad();   // v3.16: the card photos, from IndexedDB (and the inline ones moved there)
+{ const m = myStyleGet(); if(m.pend){ m.pend = 0; m.h = lookSig(); myStyleSet(m); } }   // v3.74: the fingerprint of the style just put on, taken before anything can be changed. lookAllCheck took it only once Settings was closed, so a change made at once on Look was taken for the style
 _booted=true; if(_pendingFinish){ const n=_pendingFinish; _pendingFinish=null; autoFinishAt(n); }   // v2.10
 { const o = takeOutsideText(); if(o){ params.delete("add"); if(o.source==="share"){ params.delete("text"); params.delete("title"); }
     if(_outsideNoList && o.source==="shortcut"){ try{ sessionStorage.removeItem("ml_pendingoutside"); }catch(e){} if(me){ noListOpen=true; render(); } }   // v2.62: a browser that knows no list — nothing added, and nothing kept for later
