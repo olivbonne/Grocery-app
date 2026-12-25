@@ -1,0 +1,9 @@
+FAIL  suite ran to the end   locator.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for locator('#accessNewKey').first()
+    - locator resolved to <button class="optaction" id="accessNewKey">Make a new link</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element 
+13/14 passed
+exit 1
