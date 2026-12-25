@@ -38,7 +38,7 @@
   and deploy; the next time each phone opens the app with signal, the worker removes itself and
   its caches.
 
-  Staged releases (v3.20): a new version reaches the phone marked as the tester (Settings › Help › New versions
+  Staged releases (v3.20): a new version reaches the phone marked as the tester (Settings › Account › New versions
   first) at once; every other phone keeps the page it has for HOLD_MS (24 hours) after it first sees a newer one (a release on top
   of a waiting one keeps that clock),
   so a bad release shows on one phone first. The new versioned files are precached meanwhile, so the switch is

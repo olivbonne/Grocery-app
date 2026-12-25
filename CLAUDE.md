@@ -72,15 +72,18 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying an appearance slot wipes them.
-- **Settings is pages of cards (v3.72):** a first screen (search, Your account, Language, the seven sections) and a page per section;
+- **Settings is pages of cards (v3.72):** a first screen (search, Language, the five sections) and a page per section;
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
-  (`.optoff`), `optCards` rounds each card's first and last row. A label (`.optsub`), a loose note or `<i class="optgap">` ends a
-  card. A page inside a section is an `OPT_SUB` entry, a `.optgo` row and its rows between two `.optsubat` markers. An On/Off pair is
+  (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts
+  it, `<i class="optgap">` ends it, notes stay inside; rows have no icons. A page inside a section is an `OPT_SUB` entry, a `.optgo` row
+  and its rows between two `.optsubat` markers; an `OPT_FOLD` entry with a `data-optfold` row drops down in place instead. The app
+  reloads itself only through `reloadHere()`, which brings Settings back where it was. An On/Off pair is
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
-- **Settings:** three layers — sections in `LOOK_SECTS` show only on the Advanced look page, `STYLE_SECTS` only on the Styles
-  page (Look › Manage styles). Everyday Settings is seven sections (Look, Shopping, Adding & planning, Prices & cards,
-  Lists & people, Your data, Help): a new row joins one of them. Advanced look is an extra: it is drawn only when
+- **Settings:** sections in `LOOK_SECTS` show only on the Advanced look page (reached from Look). Everyday Settings is five sections that
+  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles, Your shop, Adding, Restock suggestions, Prices & cards), Planning,
+  Account (Your account, Lists & people, Siri and New versions first, Save a copy, Restore, Privacy, Leave or erase), Help: a new row
+  joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
   The Advanced look page shows one area at a time (Page, Bars, Headings, Tiles, Sliders — `LOOK_AREA`; the sliding sheets are "Sliders" to the household): a new look section
   names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:

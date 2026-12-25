@@ -1576,7 +1576,7 @@
   .zoomer.linelist .pills { flex-direction:column; align-items:stretch; }
   .zoomer.linelist .pills .pill, .zoomer.linelist .pills .bapill { width:100%; justify-content:flex-start; }
   /* v1.08 quantity + weight banner (planning page), fixed above the bottom nav */
-  .qbanner { position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; z-index:38;
+  .qbanner { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px)); max-width:480px; margin:0 auto; z-index:38;
     background:var(--paper); border-top:1px solid var(--line); box-shadow:0 -7px 16px -10px rgba(20,30,22,.45);
     padding:8px 14px calc(8px + env(safe-area-inset-bottom)); box-sizing:border-box; animation:rise .14s ease; }
   .qbanner-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
@@ -1851,16 +1851,16 @@
   .qbanner-rm { border:1.5px solid #C24A33; color:#C24A33; background:transparent; font-weight:800; font-size:13px; padding:6px 14px; border-radius:999px; }
   /* v1.10 bottom-first add — floating pill + full-screen add sheet */
   /* v1.78: this is the .addpill-wrap that wins (the v1.27 one above is overridden here by source
-     order), so the search tile's geometry is written on it. Position is a transform because
-     syncZoomHeight() writes `style.bottom` inline on both wraps on every pass — a `bottom` here could
-     never win, and a transform does not have to. Width is only honoured when set, and `margin:0 auto`
+     order), so the search tile's geometry is written on it. v3.74: everything that floats above the bottom bar is placed
+     HERE, on the bar itself: the bar's own bottom (10px and the safe area), its height (--navh, told by syncZoomHeight) and its
+     shift (--navy). No reading of the screen goes into it, so nothing can go stale. Width is only honoured when set, and `margin:0 auto`
      keeps an explicit width centred inside `left:0;right:0`. */
-  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:0; margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
+  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 12px); margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
     transform:translate(var(--srchx, 0px), var(--srchy, 0px)); width:var(--srchw, auto); }
   /* v1.80: the tile strip is a fixed, non-interactive column above the nav — only the tiles inside it
      take taps, so it can span the screen without swallowing anything behind it. Bottom-right by
      default because that is where a thumb rests; every tile's own Across/Down moves it from there. */
-  .utiles { position:fixed; left:0; right:0; bottom:0; margin:0 auto; max-width:480px; z-index:41;
+  .utiles { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + var(--over, 10px)); margin:0 auto; max-width:480px; z-index:41;
     display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:0 14px;
     pointer-events:none; }
   .utile { pointer-events:auto; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--glass-brd);
@@ -2535,7 +2535,7 @@ html[data-theme="ink"] .plansum .psbar i, html[data-theme="noir"] .plansum .psba
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
 .pghost { display:inline-flex; align-items:center; min-height:44px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
 .pwstickpad { height:78px; }
-.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(86px + env(safe-area-inset-bottom)); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
+.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
 .pwstickbtn { pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:10px 14px; border:none; border-radius:16px; background:var(--accent); color:var(--on-accent); text-align:left; font-family:inherit; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
 .pwstickbtn .pwsh { font-weight:800; font-size:15px; }
 .pwstickbtn .pwss { font-weight:600; font-size:12.5px; opacity:.88; }
@@ -3164,6 +3164,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optfold .optcaret::after { transition:transform .15s ease; }
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
 .optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn, .optsub.optinfold) { display:none; }
+.optpage .optcell.optconn { flex-direction:column; align-items:flex-start; gap:3px; } .optpage .optconn .optdiag { font-size:14px; font-weight:500; color:var(--muted2); text-align:left; }
+.optpage #verFoot { padding-bottom:6px; }
 /* what a row opened: tucked in and shaded, so it reads as the row's own */
 .optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--chip) 45%, var(--card)); }
 .optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }

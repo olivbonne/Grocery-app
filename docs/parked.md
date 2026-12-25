@@ -65,7 +65,7 @@ Kept here so they are not lost between sessions (the household: "add the previou
 
 ## A real error service (December 2026)
 "Do later: switch to a real error service if the app ever has users beyond the household."
-- Today crash reports (index.html, since v2.15), Report a problem and server failures become GitHub issues, once the owner
+- Today crash reports (index.html, since v2.15), Send feedback and server failures become GitHub issues, once the owner
   adds the token (docs/owner-setup.md §6c); repeats of one crash are grouped into one issue.
 - A service such as Sentry adds full stack traces mapped to the source, the taps before a crash, counts per version and
   per phone, alerts, and scrubbing before sending. Cost: its script (≈20–30 KB, self-hosted for offline), a key in

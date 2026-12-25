@@ -97,6 +97,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
 
     /* ── D. one switch ── */
     await open('Shopping');
+    const mid = sel=>page.evaluate(sel=>document.querySelector(sel).scrollIntoView({ block:'center' }), sel); await mid('[data-opt-sound]'); await page.waitForTimeout(200);   /* v3.74: Shopping is longer than the screen */
     const sw = ()=>page.evaluate(()=>{ const g=document.querySelector('.optsw:has([data-opt-sound])'), r=g.getBoundingClientRect(); return { w:r.width, h:r.height, x:r.x, y:r.y, bg:getComputedStyle(g).backgroundColor, knob:getComputedStyle(g,'::after').left, label:g.getAttribute('aria-label'), pressed:[...g.querySelectorAll('button')].map(b=>b.getAttribute('aria-pressed')).join() }; });
     const s0 = await sw();
     for(const [i,fx] of [[1,0.2],[2,0.2],[3,0.8],[4,0.8]]){ const b=await sw(); await page.mouse.click(b.x+b.w*fx, b.y+b.h/2); await page.waitForTimeout(450); const a=await sw();

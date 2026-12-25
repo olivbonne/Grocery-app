@@ -1061,8 +1061,9 @@ if(typeof document !== "undefined") document.addEventListener("touchstart", () =
    set when the page is measured (syncZoomHeight); measured while the keyboard or a sheet had moved things, and not measured
    again after, it stays up there until another page is opened — which is what fixed it. So: the page is measured again
    when the keyboard closes and when the visible area changes size, a check puts the "+" back if it is out of place, and
-   each time that happens it is written down with what led up to it (ml_stucklog, on this phone: Settings › Help › Screen
-   log, and Report a problem can send it). */
+   each time that happens it is written down with what led up to it (v3.74: the cause is gone, see syncZoomHeight; the checks
+   and the log stay until the phone has shown it) (ml_stucklog, on this phone: Settings › Help › Screen
+   log, and Send feedback can send it). */
 var _uiTrail = [];   // the last few things that happened to the screen. var: boot-order rule
 function uiTrail(e){ try{ _uiTrail.push((Math.round(performance.now()/100)/10) + "s " + e); if(_uiTrail.length > 12) _uiTrail.shift(); }catch(x){} }
 function stuckLog(){ try{ const a=JSON.parse(localStorage.getItem("ml_stucklog")||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
@@ -1071,9 +1072,8 @@ function fabCheck(src){ const fw=document.getElementById("shopAddFabWrap"), bb=d
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const f=fw.getBoundingClientRect(), b=bb.getBoundingClientRect();
   if(!f.height || !b.height || b.top >= window.innerHeight) return;
-  const gap=Math.round(b.top - f.bottom);
-  if(gap <= 40) return;   // where it belongs: about 12px above the bar
-  const vv=window.visualViewport;
+  const gap=Math.round(b.top - f.bottom), vv=window.visualViewport;
+  if(gap <= 40 || (vv && vv.height <= 0)) return;   // where it belongs: about 12px above the bar; v3.74: and a view with no height (0, -47) is the app being put away, nobody is looking
   const entry={ t:Date.now(), v:APP_VERSION, src, gap, fab:Math.round(f.bottom), bar:Math.round(b.top), ih:window.innerHeight,
     vvh:vv?Math.round(vv.height):0, vvt:vv?Math.round(vv.offsetTop):0, sy:Math.round(window.scrollY), kb:Math.round(kbOffset||0),
     lock:!!_locked, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) };
@@ -1087,7 +1087,7 @@ function barCheck(src){ const bb=document.getElementById("bottomnav"); if(!bb) r
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const vv=window.visualViewport, b=bb.getBoundingClientRect(); if(!b.height) return;
   const off = vv ? Math.round(vv.offsetTop) : 0, high = Math.round(window.innerHeight - b.bottom);
-  if(off <= 0 && high <= 120) return;   // where it belongs: about 44px above the foot of the screen
+  if((off <= 0 && high <= 120) || (vv && vv.height <= 0)) return;   // where it belongs: about 44px above the foot of the screen
   const y = window.scrollY; try{ window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); }catch(e){}
   try{ const a=stuckLog(); a.unshift({ t:Date.now(), v:APP_VERSION, src:"bar "+src, gap:high, bar:Math.round(b.top), ih:window.innerHeight,
     vvh:vv?Math.round(vv.height):0, vvt:off, sy:Math.round(y), page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) });
@@ -1859,7 +1859,7 @@ function accessHTML(){
 /* v2.39 (architecture review A1): a quiet sign-in. Each phone gets an anonymous Firebase account — no name, no email — so
    the server can tell one phone from another and, later, the list can know its people by account. Loaded on its own, after
    the list, so it never slows the start; until the owner turns on Anonymous sign-in in Firebase it fails quietly and
-   everything works as before (authNote() says why, in Settings › Your data). */
+   everything works as before (authNote() says why, in Settings › Account › Your account). */
 var _auth = null, _authErr = "";   // var: Settings reads them at any time
 /* v2.50 App Check (architecture review S3): proves a request comes from this app, not a script holding the public web config.
    v2.52: ON, with Google's Fraud Defense (formerly reCAPTCHA Enterprise — the classic reCAPTCHA is no longer offered for new
@@ -1922,7 +1922,7 @@ async function apiFetch(url, opts){ const o = Object.assign({}, opts || {}); con
   if(ac) o.headers = Object.assign({}, o.headers || {}, { "x-firebase-appcheck": ac });
   else if(acDiag.code) o.headers = Object.assign({}, o.headers || {}, { "x-appcheck-err": acDiag.code });   // v2.57: a code, never a token
   return fetch(apiUrl(url), o); }
-/* v2.57 item 2: Settings › Help › Connection check — the security check's state and how long saves wait */
+/* v2.57 item 2: Settings › Help › Diagnostics › Connection check — the security check's state and how long saves wait */
 function connDiagHTML(){
   const ac = acDiag.code ? tf("Security check: not working ({code})", { code:esc(acDiag.code) })
     : acDiag.ok ? tf("Security check: working ({s} s)", { s:(acDiag.ms/1000).toFixed(1) })
@@ -2012,7 +2012,7 @@ async function acctComplete(url){ if(!_authM || !_auth) return;
 function acctSignOut(){ if(!_authM || !_auth) return; if(!confirm(t("Sign out on this phone? Its lists stay on it; your account keeps them too."))) return;
   _authM.signOut(_auth).catch(()=>{}).then(()=>{ acct=null; _acctSyncedUid=""; render(); }); }   // onAuthStateChanged then signs the phone in quietly again
 /* v2.46 (the household's item A; an App Store rule, S16): the account can be deleted from inside the app. v3.18: for every
-   account (the quiet anonymous one too), one button in Settings › Your data. In order, each failure collected and the rest
+   account (the quiet anonymous one too), one button in Settings › Account › Leave or erase. In order, each failure collected and the rest
    carrying on: the OPEN list loses this person (emptied when they are its only member); this account comes off every list
    this phone knows — its access entry set to false and its name cleared (deleteField is not available through js/store.js, so
    the record keeps the uid with false, which grants nothing); an email account's users/{uid} record is deleted (overwritten
@@ -3310,7 +3310,7 @@ const HELP_SVG    = sz => ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9.50
 const ME_SVG      = sz => ICO('<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6"/>', sz);
 const STAR_SVG    = sz => ICO('<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>', sz);
 const LOCK_SVG    = sz => ICO('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3"/>', sz);   // v3.48: an extra not on this phone
-/* v2.13: Report a problem — a speech bubble with an exclamation mark, for the top banner's right-hand button */
+/* v2.13: Send feedback (then Report a problem) — a speech bubble with an exclamation mark, for the top banner's right-hand button */
 const REPORT_SVG  = sz => ICO('<path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M12 8.2v3.8"/><path d="M12 15h.01"/>', sz);
 /* v2.56: a microphone, a picture, and the empty basket (the Others category's drawn mark, shown large) */
 /* v2.67: the iOS keyboard's dictation key, so the dictation sheet points at the very mark the person must tap */
@@ -4005,7 +4005,6 @@ function mountAddSheet(){
    with `!addOpen`, but we are deliberately not re-rendering them any more. */
 function syncAddChrome(){
   const fab=document.getElementById("shopAddFabWrap"); if(fab) fab.style.display = addOpen ? "none" : "";
-  const apw=document.getElementById("addPillWrap");    if(apw) apw.style.display = addOpen ? "none" : "";
   /* v1.80: your own tiles are floating chrome like the pill, so they go with it — a shortcut sitting
      on top of an open add sheet would be tappable through the scrim. */
   const ut=document.getElementById("utiles");           if(ut) ut.style.display = addOpen ? "none" : "";
@@ -4322,6 +4321,10 @@ function watchZoomer(z){ if(!z || typeof ResizeObserver==="undefined" || _zoomEl
 function fixedBottom(el){ const cs=getComputedStyle(el), tr=cs.transform;
   let ty=0; try{ if(tr && tr!=="none") ty=new DOMMatrixReadOnly(tr).m42; }catch(e){}
   return Math.max(0, (parseFloat(cs.top)||0) + el.offsetHeight + ty); }
+/* v3.74: how far a bar fixed to the foot of the screen reaches up, from layout only: its CSS bottom, its height, its own shift */
+function navTopUp(el){ if(!el.offsetHeight) return 0; const cs=getComputedStyle(el), tr=cs.transform;
+  let ty=0; try{ if(tr && tr!=="none") ty=new DOMMatrixReadOnly(tr).m42; }catch(e){}
+  return Math.max(0, Math.ceil((parseFloat(cs.bottom)||0) + el.offsetHeight - ty)); }
 var _toastTopFor = null;   // v3.43: the message --toasttop was set for (var: syncZoomHeight can run at boot)
 function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=document.getElementById("bottomnav"); const tf=document.getElementById("topfix");
   const zw=z?z.parentElement:null;
@@ -4347,24 +4350,27 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
     document.querySelectorAll(".installcard, .shopnow, #tillTop").forEach(c=>{   /* v3.39: and the till panel's own box (its padding sat 3px under the message) */ const r=c.getBoundingClientRect(); if(r.height && r.top < tt + 70 && r.bottom > tt - 4) tt = Math.max(tt, Math.ceil(r.bottom) + 8); });
     if(!(toast && _toastTopFor === toast)) document.documentElement.style.setProperty("--toasttop", tt + "px");   // v3.43: the same message keeps its place
     _toastTopFor = toast || null; }
-  const navH = bb ? Math.max(0, Math.ceil(window.innerHeight - bb.getBoundingClientRect().top)) : 0;   // v1.12 floating nav: stack everything above its top edge
-  const qb=document.getElementById("qbanner"); if(qb) qb.style.bottom = Math.ceil(navH) + "px";   // quantity banner sits on top of the nav
+  /* v3.74 (the household's Screen log: the "+" 47, 84 or 498px too high). What floats above the bottom bar used to be given a
+     place worked out from two readings, the window's height and where the bar was on the screen. An iPhone does not change
+     both at once: while the keyboard, the app switcher or a turn of the phone changes the screen, one is already new and the
+     other still old, and the difference was written down as a height, which stayed. Now the stylesheet puts each of them on
+     the bar (see --navh in app.css), from the bar's own height, which none of those change; only that height is told here. */
+  const navH = bb ? navTopUp(bb) : 0;   // v1.12 floating nav: how far its top edge is above the foot of the screen
+  if(bb && bb.offsetHeight) document.documentElement.style.setProperty("--navh", bb.offsetHeight + "px");
+  const qb=document.getElementById("qbanner");
   const qbH = qb ? qb.getBoundingClientRect().height : 0;
   /* v1.43 item 1: the search pill used to be pushed up whenever the in-cart bar appeared, so the one
      control you aim at while shopping jumped under your thumb. Invert the stack — the pill is anchored
      just above the nav and never moves; the in-cart bar stacks ABOVE it instead. Hence the fab is
      positioned and measured FIRST, and the checked bar's bottom is derived from it. */
-  const fabw=document.getElementById("shopAddFabWrap"); if(fabw) fabw.style.bottom = Math.ceil(navH + 12) + "px";
-  const pws=document.getElementById("pwStick"); if(pws) pws.style.bottom = Math.ceil(navH + 10) + "px";   // v3.59: the Plan page's sticky add button sits on the nav
+  const fabw=document.getElementById("shopAddFabWrap"); if(fabw) fabw.style.bottom = "";   // v3.74: its place is the stylesheet's
   const fabH = fabw ? fabw.getBoundingClientRect().height + 12 : 0;   // v1.29 reserve room so the last rows clear the shop search pill
   /* v2.10: the cart is in the page now, under the header — nothing to position, nothing to clear */
   const cbH = 0;
-  const apw=document.getElementById("addPillWrap"); if(apw) apw.style.bottom = Math.ceil(navH + 10) + "px";   // floating add pill above the nav
-  const apH = apw ? apw.getBoundingClientRect().height + 10 : 0;
   /* v1.80: the strip of your own tiles stacks ABOVE the search pill, positioned the same way every
      other piece of floating chrome is — measured after the pill so the two can never overlap, and its
      height added into the trailing clearance so the last row can still be scrolled clear of it. */
-  const utw=document.getElementById("utiles"); if(utw) utw.style.bottom = Math.ceil(navH + fabH + apH + 10) + "px";
+  const utw=document.getElementById("utiles"); if(utw) utw.style.setProperty("--over", Math.ceil(fabH + 10) + "px");
   const utH = utw ? utw.getBoundingClientRect().height + 10 : 0;
   /* v1.43 item 2: the toast's CSS bottom is a fixed 92px, which lands it on top of the search pill.
      Once the real heights are known, lift it above everything that floats. CSS keeps the fallback. */
@@ -4372,7 +4378,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
   /* v1.54 item 1: the trailing constant was a flat 24px of breathing room under the last row. It is
      the "Bottom" page margin now — everything before it is clearance the floating chrome genuinely
      needs, which is why the setting is added rather than substituted. */
-  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + apH + fabH + utH)/dens() + numVal("padb")) + "px";
+  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + fabH + utH)/dens() + numVal("padb")) + "px";
     if(zw) zw.style.height = zoomWrapH(z, zw) + "px";
     watchZoomer(z); }
   nudgeHeaderCount();   // v1.81 keep the centred count clear of the switcher's chevron
@@ -6071,7 +6077,7 @@ function wireAisleMap(){
   const tx = app.querySelector("#amText"); if(tx) tx.oninput = () => { amDraft = tx.value; };
 }
 /* v2.30 the Shop page's menu (item 17): what you reach for in the shop — read the receipt, which store is cheaper, what we
-   spend, this shop's aisle map, send the list, add an occasion — and Report a problem, which the button used to be. */
+   spend, this shop's aisle map, send the list, add an occasion — and Send feedback, which the button used to be. */
 var shopMenuOpen = false;   // var: render() reads it at boot
 var smHomeOpen = false;   // v3.22: the ⋯ menu's "At home" part — closed each time the menu opens
 var smMoreOpen = false;   // v3.08: the display options under "More display options" — open for this session only
@@ -6174,7 +6180,7 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
   const onPlan = view === "plan", wkN = onPlan ? planWeekCount(planWeek) : 0;
   return `<div class="smbg" id="smBg"><div class="smenu" id="shopMenuEl" role="menu" aria-label="${t("More")}">
     ${onPlan ? `<div class="smgroup">${esc(weekLabel(planWeek))}</div>${wkN ? item("smPlanToList", CART_SVG, t("Add this week to the list")) : ""}${(planWeek>=0 && planReuseHas(planWeek)) ? item("smPlanReuse", REUSE_SVG(18), t("Reuse a week")) : ""}${item("smPlanWeek", SAVE_SVG(18), t("Save or clear this week"))}` : ""}
-    ${/* v3.22 (the household): what is used in the shop first — the store, the look, the card, the receipt, undo; the rest folds under "At home" (closed each time the menu opens); Report a problem stays last */""}<div class="smgroup">${t("At the shop")}</div>
+    ${/* v3.22 (the household): what is used in the shop first — the store, the look, the card, the receipt, undo; the rest folds under "At home" (closed each time the menu opens); Send feedback stays last */""}<div class="smgroup">${t("At the shop")}</div>
     ${/* v2.72: choose the shop here, as Settings › Shopping › Store does — the menu stays open */""}<div class="smtiles smtext"><span class="smtlabel">${t("Store")}</span>${(!smStoreOpen && !smStoreAdding) ? `<div class="smcols smstores"><button class="colbtn on" data-sm-storecur aria-expanded="false">${esc(cur ? cur.name : t("Auto-detect"))}</button><button class="colbtn smchange" id="smStoreChange" aria-expanded="false">${t("Change")}</button></div>` : `<div class="smcols smstores">${shops.map(s=>`<button class="colbtn ${storeSel===s.id?'on':''}" data-sm-store="${esc(s.id)}">${esc(s.name)}</button>`).join("")}<button class="colbtn smadd" data-sm-storeadd>${t("＋ New shop")}</button></div>`}${smStoreAdding?`<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>`:""}</div>
     ${/* v3.55: Sort sits right under Store — it changes how you walk the shop (it was folded under More display options) */""}${(()=>{ const cs=(displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // as Settings reads it
       const sb=(v,l)=>`<button class="colbtn ${cs===v?'on':''}" data-sm-sort="${v}">${l}</button>`;
@@ -6483,6 +6489,9 @@ function wireBaNew(){
    can be detected, which aisle order it walks (its own map, a built-in layout, or none yet) and how much of a route the
    AI has learned there. Read-only. */
 var locDiagOpen = false;   // var: render() reads it at boot
+/* v3.74: how far the phone is from a shop's pin: metres, then kilometres; "" when the phone's place is not known */
+function awayFrom(co){ if(!co || !useLoc || !locState.checked || locState.err || !locState.here) return "";
+  const m=distM(locState.here, co); return m<1000 ? tf("{n} m away", { n:Math.round(m) }) : tf("{n} km away", { n:(m/1000).toLocaleString(dateLoc(), { maximumFractionDigits: m<10000 ? 1 : 0 }) }); }
 function locDiagHTML(){ const nm=id=>esc((storeById(id)||{}).name||id);
   const here = !useLoc ? t("Location is off — tap Auto-detect in Settings › Shopping › Store") : !locState.checked ? t("Not checked yet") : locState.err ? t("Location unavailable — permission or signal")
     : locState.nearId ? `${tf("At {x}", { x:nm(locState.nearId) })}${isFinite(locState.dist)?` · ${tf("{n} m from its pin", { n:Math.round(locState.dist) })}`:""}` : `${t("Not at a saved shop")}${isFinite(locState.dist)?` · ${tf("nearest is {n} m away", { n:Math.round(locState.dist) })}`:""}`;
@@ -6490,7 +6499,7 @@ function locDiagHTML(){ const nm=id=>esc((storeById(id)||{}).name||id);
   const shops=[...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)), ...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden)].filter(Boolean);
   const rows=shops.map(s=>{ const co=storeCoord(s), m=(state.aislemap||{})[s.id], na=(m && Array.isArray(m.aisles)) ? m.aisles.length : 0, ai=Object.keys((aiItems||{})[s.id]||{}).length;
     const src = na ? `${t("Its own aisle map")} · ${na===1 ? t("1 aisle") : tf("{n} aisles", { n:na })}` : s.market ? t("A market — fresh counters only") : s.aisles ? `${t("Built-in layout")}${s.naisles?` · ${tf("{n} aisles", { n:s.naisles })}`:""}` : t("No aisle order yet — sorted by category");
-    return `<details class="pdrow"><summary><span class="pd-n">${esc(s.name)}</span><span class="pd-s">${co?t("can be detected"):t("no location pin")}</span></summary>
+    return `<details class="pdrow"><summary><span class="pd-n">${esc(s.name)}</span><span class="pd-s">${co ? (awayFrom(co) || t("can be detected")) : t("no location pin")}</span></summary>
       <div class="ldrec">${src}</div>
       <div class="ldrec">${co ? tf("Pinned at {lat}, {lng} — detected within {r} m", { lat:(+co.lat).toFixed(4), lng:(+co.lng).toFixed(4), r:LOC_RADIUS_M }) : t("Pin it with “Set … location here” while you are at the shop.")}</div>
       <div class="ldrec">${t("AI route learned:")} ${ai ? (ai===1 ? t("1 item (AI diagnostics lists them)") : tf("{n} items (AI diagnostics lists them)", { n:ai })) : t("nothing yet")}</div>
@@ -6903,8 +6912,9 @@ function groupOptions(){
     h.setAttribute("aria-expanded", "true"); if(layer==="main" && !flat) h.removeAttribute("aria-expanded");
     body.dataset.sc=name; if(layer==="main") h.onclick=()=>optGo(name);   // v3.72: a section is a page; the look page's are chosen by the area picker
     if(layer==="main"){ h.classList.toggle("optoff", !flat && !!optPg); body.classList.toggle("optoff", !flat && sec!==name);
-      let sub=""; [...body.children].forEach(k=>{ if(k.classList.contains("optsubat")){ sub=k.dataset.optsub; return; }
-        k.classList.toggle("optinfold", !!OPT_FOLD[sub]); if(OPT_FOLD[sub]) k.dataset.fold=sub;
+      let sub="", diag=false; [...body.children].forEach(k=>{ if(k.classList.contains("optsubat")){ sub=k.dataset.optsub; return; }
+        if(k.id==="verFoot") diag=false;
+        k.classList.toggle("optinfold", !!OPT_FOLD[sub] || diag); if(k.id==="optDiagFold") diag=true;   // v3.74 (the household: "it doesn't tell me that's the main menu … and all the sub menu below"): the diagnostics look like what the other rows open if(OPT_FOLD[sub]) k.dataset.fold=sub;
         if(OPT_FOLD[sub]) k.classList.toggle("optoff", !flat && (!!OPT_SUB[optPg] || !optFolds.has(sub)));
         else k.classList.toggle("optoff", !flat && sub!==(OPT_SUB[optPg] ? optPg : "")); }); }
   });
@@ -6970,6 +6980,7 @@ function optCards(){ const page=document.querySelector(".optpage"); if(!page) re
       if(k.matches(".optsub")){ if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff"))) continue; end();
         if(main){ k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; } continue; }   // v3.74 (the household: the other pages "presented a bit differently to the looks"): a group's name is the top of its card
       if(k.matches(".optsubat")) continue;
+      if(k.id==="verFoot"){ end(); continue; }
       if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff")) || (all && k.classList.contains("optgo"))
         || (k.classList.contains("optdiagx") && !page.classList.contains("searching"))) continue;
       const inFold=!all && k.classList.contains("optinfold");   // v3.74: what a fold opens stays in its card, its explanation said
@@ -7575,6 +7586,7 @@ function optionsBody(){
     <div class="opthint">${t("While the cart has something in it, so the phone does not dim and lock mid-aisle.")}</div>
     ${state.members.length ? `${row(t("Say when I'm shopping"), `<div class="seg optsw"><button data-opt-sayshop="1" class="${sayShopOn()?'on':''}">${t("On")}</button><button data-opt-sayshop="0" class="${!sayShopOn()?'on':''}">${t("Off")}</button></div>`)}${/* v3.23: from People */""}
     <div class="opthint">${t("While you tick things off at a shop, the others see which shop — only its name, for an hour and a half, gone when you finish.")}</div>` : ""}
+    ${/* v3.74 (the household): the questions come up while shopping, so their row is here, not in Help */""}${row(t("First-time questions"), `<button class="storechip" id="optOnbReset">${t("Ask again")}</button>`)}<div class="opthint">${t("Your shops, pinning a shop, the aisle map and the how-it-works tip each ask once. This brings back any you answered with Skip or Never.")}</div>
     ${subhead("Adding")}
     ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
     ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
@@ -7664,6 +7676,8 @@ function optionsBody(){
         + `<button class="optaction" id="optHistClear" style="margin-top:2px">${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
     <i class="optgap"></i>${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
+    ${(swStatusMaybe(), swPendHTML())}
     ${/* v3.74 (the household, from the mock-up they picked): what was one list, Your data, is four groups; the backups fold, and Leave or erase stands out */""}${yd("Save a copy")}
     <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
     <button class="optaction optlookbtn" id="optBackup"><span class="olb-t"><span>${t("Save a backup file")}</span><span class="olb-s">${t("The whole list, to keep outside this phone")}</span></span></button>
@@ -7688,18 +7702,15 @@ function optionsBody(){
     <i class="optsubat" data-optsub=""></i>
     ${sect("Help")}
     <button class="optaction" id="optReport" style="margin-top:10px">${t("Send feedback")}</button>
-    ${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
-    ${(swStatusMaybe(), swPendHTML())}
     <button class="optaction" id="optDiagFold" aria-expanded="${optDiagOpen?"true":"false"}" style="margin-top:10px">${t("Diagnostics")}</button>${/* v3.23: the diagnostics, folded */""}
     ${/* always drawn, so the Settings search finds them; folded = hidden by .optdiagx (wireOptions) unless searching */""}
     <button class="optaction" id="optDiag" style="margin-top:10px">${t("AI diagnostics")}</button>
     <button class="optaction" id="optPriceDiag" style="margin-top:10px">${t("Price diagnostics")}</button>
     <button class="optaction" id="optLocDiag" style="margin-top:10px">${t("Location diagnostics")}</button>
-    ${row(t("Connection check"), `<span class="optdiag" id="optConnDiag">${connDiagHTML()}</span>`)}<div class="opthint">${t("If saving is slow, a screenshot of this helps find why.")}</div>
+    <div class="optrow optconn"><span class="optlabel">${t("Connection check")}</span><span class="optdiag" id="optConnDiag">${connDiagHTML()}</span></div>${/* v3.74: the result on a line of its own; beside the name, the (i) sat on it */""}<div class="opthint">${t("If saving is slow, a screenshot of this helps find why.")}</div>
     ${stuckLog().length ? `<button class="optaction" id="optStuck" style="margin-top:10px">${tf("Screen log · {n}", { n:stuckLog().length })}</button>` : ""}
     ${(view!=="lists" && displayFor()==="flat" && curSort==="ai" && aiSeenCount()>0) ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("♻︎ Reset AI — restart from category")}</button>` : ""}
-    ${row(t("First-time questions"), `<button class="storechip" id="optOnbReset">${t("Ask again")}</button>`)}<div class="opthint">${t("Your shops, pinning a shop, the aisle map and the how-it-works tip each ask once. This brings back any you answered with Skip or Never.")}</div>
-    <div id="verFoot" style="text-align:center;margin-top:12px;font-size:12.5px;color:var(--muted2);font-weight:600" title="Build: ${APP_BUILD_DATE} · hold for diagnostics">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</div>`;
+    <i class="optgap"></i><div id="verFoot" style="text-align:center;margin-top:12px;font-size:12.5px;color:var(--muted2);font-weight:600" title="Build: ${APP_BUILD_DATE} · hold for diagnostics">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</div>`;
 }
 function renderSettingsPage(){
   app.innerHTML = `

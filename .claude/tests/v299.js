@@ -143,7 +143,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.waitForTimeout(1200);
     await page.locator('#bottomnav .navbtn').nth(2).click(); await page.waitForTimeout(2000);
     const sb = await page.evaluate(()=>{ const t=document.body.textContent; const b=document.querySelector('[data-srvrestore]'); if(b) b.scrollIntoView({ block:'center' });
-      return { head:/From online/.test(t) && /1 weekly backup/.test(t) /* SUPERSEDED by v3.74: Restore › From online, with how many */, btn:document.querySelectorAll('[data-srvrestore]').length, by:/by Sam/.test(t) }; });
+      return { head:/From online/.test(t) && /2 weekly backups/.test(t) /* SUPERSEDED by v3.74: Restore › From online, with how many */, btn:document.querySelectorAll('[data-srvrestore]').length, by:/by Sam/.test(t) }; });
     await page.locator('[data-srvrestore]').first().click(); await page.waitForTimeout(600);
     const conf = await page.evaluate(()=>{ const s=document.querySelector('#rstSheet, .sheet'); return s ? s.textContent.replace(/\s+/g,' ').trim().slice(0,200) : ''; });
     ok('Settings › Your data lists the database backup (date, who) with Restore, which asks before replacing the list', sb.head && sb.btn>=1 && sb.by && /restore|replace/i.test(conf), JSON.stringify({ sb, conf }));
