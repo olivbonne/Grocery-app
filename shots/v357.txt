@@ -1,0 +1,3 @@
+FAIL  the menu reads At the shop (Store, Sort, card, receipt), then Display, then At home, then Report a problem   #At the shop Store Sort smCard smRcpt #Display Tiles group smMore smHome smReport
+4/5 passed
+exit 1

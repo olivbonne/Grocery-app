@@ -1,0 +1,7 @@
+FAIL  …at the same place on the page   60 → 0
+FAIL  the ⋯ menu does the same: back on with a tap, its menu with the next   {"there":true,"on":true,"lit":"Your own","menu":"Save as a new style|Update Cosy with this look|Discard my changes","save":false}
+FAIL  nothing in Settings or Advanced look runs past its frame: 360 px, fr, text 100%   Look: hides 4px .wallbtn.wallcustom ""
+FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 100%   Look: hides 4px .wallbtn.wallcustom ""
+FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 130%   Look: hides 4px .wallbtn.wallcustom "", hides 54px .numgrid.icongrid "ItemsOnOff CategoriesOnOff", past 52px .numcell "CategoriesOnOff", past 52px .seg "OnOff", past 48px . "Off" | Advanced look › page: hides 5px .seg.segfull.seg5 "InstantFastNormalSlowSlowe"
+53/58 passed
+exit 1
