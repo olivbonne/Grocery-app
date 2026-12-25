@@ -7,7 +7,7 @@
    - Look holds "Tiles" (was Quick look), Convert amounts, "Manage styles" and "Advanced look"; there is no Location row
      (Auto-detect in Store turns location on) and the receipt row is "Offer to read the receipt after a shop" and works;
    - "Manage styles" opens its own page, titled Styles, with ‹ back, only the Styles section and no search box; ‹ returns to
-     the seven sections; a ready look ("Start from") is worn as this phone's own look, and the reload that puts it on comes
+     the seven sections; Reset look (v3.74; was a ready look) puts the default style on, and the reload that puts it on comes
      back to the Styles page (it used to drop the person on the list);
    - styles kept on this phone (ml_mystyles, v3.47) become the list's styles, once: a look the list already has is not
      doubled, a clashing name gets a number, the phone that followed one follows the list's, the old keys are removed;
@@ -78,11 +78,12 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     await tap('#optStyles');
     v = await view();
     ok('"Manage styles" opens the Styles page: titled so, ‹ back, only the Styles section, no search box', v.title === 'Styles' && v.back && JSON.stringify(v.names) === '["Styles"]' && !v.search, JSON.stringify({ t:v.title, b:v.back, n:v.names, s:v.search }));
-    const sp = await pg.evaluate(() => ({ save:!!document.querySelector('#styleSave'), chips:[...document.querySelectorAll('[data-preset]')].map(b => b.textContent.trim()), factory:!!document.querySelector('#optAppFactory') }));
-    ok('…with the styles\' save button, the ready looks and Factory default', sp.save && sp.chips.join() === 'Market,Paper,Night,Compact,Airy' && sp.factory, JSON.stringify(sp));
-    await pg.evaluate(() => [...document.querySelectorAll('[data-preset]')].find(b => b.textContent.trim() === 'Paper').click()); await pg.waitForTimeout(2800);
+    /* SUPERSEDED by v3.74 (the household had the ready looks removed): one "Reset look" button, which follows the ★ style. */
+    const sp = await pg.evaluate(() => ({ save:!!document.querySelector('#styleSave'), reset:!!document.querySelector('#styleReset'), gone:!document.querySelector('[data-preset],#optAppFactory') }));
+    ok('…with the styles\' save button and Reset look, no ready looks', sp.save && sp.reset && sp.gone, JSON.stringify(sp));
+    await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); document.querySelector('#styleReset').click(); }); await pg.waitForTimeout(2800);
     const my = JSON.parse(await ls('ml_mystyle') || '{}');
-    ok('a ready look is worn as this phone\'s own look (no style followed)', my.id === '' && my.h === 'own' && await ls('ml_accent') === 'black', JSON.stringify({ my, acc:await ls('ml_accent') }));
+    ok('Reset look takes a change made by hand away: the default style, followed', my.id === '' && my.h !== 'own' && await ls('ml_accent') === null, JSON.stringify({ my, acc:await ls('ml_accent') }));
     v = await view();
     ok('…and the page comes back on the Styles page after the look is put on', v.title === 'Styles' && v.back, JSON.stringify({ t:v.title, n:v.names }));
     await tap('#lookBack');
