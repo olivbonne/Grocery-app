@@ -1,0 +1,18 @@
+PASS  the "+" sits 12px above the bar   12
+FAIL  measured with a bar laid out for 381 and a screen of 879 (the log's 510): still 12px   510px
+FAIL  measured with the log's 96: still 12px   96px
+FAIL  measured with the safe area at the top (the log's 59): still 12px   59px
+FAIL  measured with the keyboard, 491 and 879: still 12px   400px
+PASS  nothing was written in the Screen log   0
+FAIL  the keyboard up (428 × 491): 12px, with nothing measured again   400px
+FAIL  and down (428 × 879): 12px, with nothing measured again   400px
+FAIL  the phone turned (879 × 381): 12px, with nothing measured again   nullpx
+PASS  and turned back (428 × 879): 12px, with nothing measured again   12px
+PASS  the end of the page scrolls clear of the "+"   24px
+FAIL  a view of -47 (the app put away) is not logged; back on screen, a "+" out of place is put back and logged   [[1,1],12]
+FAIL  the Plan page's button sits 10px above the bar, and stays   [10,508]
+FAIL  a bar moved up and made taller carries the "+" with it   [12,50,510]
+PASS  …and your own tiles sit 10px above the "+"   10
+PASS  no page errors   []
+
+6/16 passed
