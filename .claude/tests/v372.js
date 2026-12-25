@@ -6,7 +6,7 @@
    - NOTHING WAS LOST: every control in the everyday sections can be reached on exactly one page (walked as a person does);
    - a switch turns on and off wherever it is tapped, and says so; the value is the one that is stored;
    - an explanation opens from its (i) and closes again; the card's corners follow it;
-   - Store, Sort and Fly to cart show their value on the row, and picking another one changes it;
+   - Store, Sort and Fly to cart show their value on the row (v3.74: and open in place, below it), and picking another one changes it;
    - the search still finds a row in any section, and a found section's heading opens its page;
    - Advanced look goes back to Look, and the styles are on it (v3.74); in French the titles are in French; nothing is wider than a 360px phone.
 
@@ -45,7 +45,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   const shot = async(n)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
   const title = ()=>page.evaluate(()=>document.querySelector('#topfix .title').textContent.trim());
   const open = async(n)=>{ await tap(`.optsect[data-sect="${n}"]`); };
-  const go = async(n)=>{ await tap(`.optgo[data-optgo="${n}"]`); };
+  const go = async(n)=>{ await tap(`.optgo:is([data-optgo="${n}"], [data-optfold="${n}"])`); };
   const back = async()=>{ await tap('#lookBack'); };
   const home = async()=>{ await tap('#setNav'); };
   const vis = `(e=>!!e && e.getClientRects().length>0 && getComputedStyle(e).visibility!=='hidden')`;
@@ -54,8 +54,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     return [...document.querySelectorAll('.optgrpbody[data-layer="main"] :is(button,input,a)')].filter(e=>!e.matches('.infobtn,.optgo')).filter(e=>!only||v(e))
       .map(e=>e.id || [...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' ') || e.className); }, {only,vis});
   const wide = ()=>page.evaluate(()=>{ const w=innerWidth; return [...document.querySelectorAll('.optpage *')].filter(e=>e.getClientRects().length && e.getBoundingClientRect().right>w+0.5 && !e.closest('.storegrid,.stylechips')).map(e=>e.className||e.tagName).slice(0,4); });
-  const PAGES=[...SECTS.map(s=>[s]), ['Shopping','Store'],['Shopping','Sort'],['Shopping','Fly to cart'],['Lists & people','History'],['Your data','Leave or erase'],['','Your account']];
-  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Look') await tap('.optfold[data-optfold="Icons"]'); /* SUPERSEDED by v3.74: Icons folds open on Look, no page of its own */ if(sub) await go(sub); };
+  const PAGES=[...SECTS.map(s=>[s]), ['Lists & people','History'],['Your data','Leave or erase'],['','Your account']];
+  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Shopping' && !sub) for(const n of ['Store','Sort','Fly to cart']) await go(n); /* SUPERSEDED by v3.74: these drop down in place on Shopping, no page of their own */ if(sub) await go(sub); };
 
   try{
     /* ── A. the first screen ── */
@@ -75,7 +75,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
       ok(`${s} opens a page of its own, from the top`, await title()===s && JSON.stringify(p.b)===JSON.stringify([s]) && p.heads===0 && p.top===0 && p.y===0 && p.corner==='18px', JSON.stringify(p));
       await shot(s.toLowerCase().replace(/[^a-z]+/g,'-')); await back();
       ok(`…and Back returns to the first screen`, await title()==='Settings' && await page.locator('.optsect:visible').count()===7, await title()); }
-    await open('Shopping'); await go('Sort'); await home();
+    await open('Lists & people'); await go('History'); await home();
     ok('The Settings tab goes to the first screen from a page inside a page', await title()==='Settings', await title());
 
     /* ── C. nothing was lost ── */
@@ -93,7 +93,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
     ok('…whose Back is Your data', await title()==='Your data', await title()); await home();
     await open('Lists & people'); await go('History'); await shot('history'); ok('History opens inside Lists & people', await title()==='History' && await page.locator('.histlist').isVisible(), await title()); await home();
-    await open('Look'); await tap('.optfold[data-optfold="Icons"]'); await shot('icons'); ok('Icons opens in place, inside Look (v3.74; it was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
+    await open('Look'); ok('The icon choices are on Look, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
     await open('Shopping');
@@ -114,11 +114,11 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('…and closes again', !(await page.getByText('so the phone does not dim and lock', { exact:false }).isVisible()));
 
     /* ── F. the rows with a value ── */
-    const val = n=>page.evaluate(n=>document.querySelector(`.optgo[data-optgo="${n}"] .optval`).textContent.trim(), n);
+    const val = n=>page.evaluate(n=>document.querySelector(`.optgo[data-optfold="${n}"] .optval`).textContent.trim(), n);
     ok('Store and Sort say what is chosen', await val('Store')==='Auto-detect' && !!(await val('Sort')), `${await val('Store')} ${await val('Sort')}`);
-    await go('Sort'); await shot('sort'); await tap('[data-opt-sort="alpha"]'); await back(); ok('Picking A–Z shows on the Sort row', await title()==='Shopping' && await val('Sort')==='A–Z', await val('Sort'));
-    await go('Fly to cart'); await shot('fly'); await tap('[data-opt-fly="slow"]'); await back(); ok('Picking Slow shows on the Fly to cart row', await val('Fly to cart')==='Slow', await val('Fly to cart'));
-    await go('Store'); await shot('store'); await tap('[data-opt-store="home"]'); await back(); ok('Picking Home shows on the Store row', await val('Store')==='Home', await val('Store'));
+    await go('Sort'); await shot('sort'); await tap('[data-opt-sort="alpha"]'); await go('Sort'); /* v3.74: folds it away again */ ok('Picking A–Z shows on the Sort row', await title()==='Shopping' && await val('Sort')==='A–Z', await val('Sort'));
+    await go('Fly to cart'); await shot('fly'); await tap('[data-opt-fly="slow"]'); await go('Fly to cart'); /* v3.74: folds it away again */ ok('Picking Slow shows on the Fly to cart row', await val('Fly to cart')==='Slow', await val('Fly to cart'));
+    await go('Store'); await shot('store'); await tap('[data-opt-store="home"]'); await go('Store'); /* v3.74: folds it away again */ ok('Picking Home shows on the Store row', await val('Store')==='Home', await val('Store'));
 
     /* ── G. the search ── */
     await home(); await page.fill('#optSearch','meal slots'); await page.waitForTimeout(350); await shot('search');

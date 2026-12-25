@@ -87,14 +87,15 @@ async function openEdit(pg) {
     const bl = await labs();
     ok('Advanced look › Bars: the three bars\' colour rows say Background, none says Colour', bl.filter(l => l === 'Background').length === 3 && !bl.includes('Colour'), JSON.stringify(bl));
 
-    /* 4. Sliders › Rows: Classic, Variable lit */
+    /* 4. Sliders › Rows: Variable first and lit */
     await pg.click('[data-lk-area="sheets"]'); await pg.waitForTimeout(500);
     const rows = () => pg.evaluate(() => { const b = [...document.querySelectorAll('[data-lk-rows^="edit|"]')]; return { v: b.map(x => x.dataset.lkRows.split('|')[1]), lit: b.filter(x => x.classList.contains('on')).map(x => x.dataset.lkRows.split('|')[1]), first: b[0] ? b[0].textContent.trim() : '' }; });
     const r1 = await rows();
-    ok('Sliders › Rows starts with Classic, and Variable is lit untouched', JSON.stringify(r1.v) === '["d","1","2","3","4","5","v"]' && r1.first === 'Classic' && r1.lit.join() === 'v', JSON.stringify(r1));
-    await pg.click('[data-lk-rows="edit|d"]'); await pg.waitForTimeout(500);
-    const r2 = await rows(), st2 = await pg.evaluate(() => ({ ls: localStorage.getItem('ml_lk_edit_rows'), attr: document.documentElement.getAttribute('data-lk-edit-rows') }));
-    ok('…Classic is stored, lit, and sets no layout attribute', st2.ls === 'd' && st2.attr === null && r2.lit.join() === 'd', JSON.stringify({ r2, st2 }));
+    /* SUPERSEDED by v3.74 (the household: "remove classic and default because it does nothing"): Variable is the first button, lit untouched; a phone or a style that kept "d" shows Variable. */
+    ok('Sliders › Rows starts with Variable, lit untouched, and has no Classic', JSON.stringify(r1.v) === '["v","1","2","3","4","5"]' && r1.lit.join() === 'v', JSON.stringify(r1));
+    await pg.evaluate(() => localStorage.setItem('ml_lk_edit_rows', 'd')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
+    const st2 = await pg.evaluate(() => document.documentElement.getAttribute('data-lk-edit-rows')); await pg.evaluate(() => localStorage.removeItem('ml_lk_edit_rows'));
+    ok('…a phone that kept Classic shows Variable', st2 === 'v', String(st2));
     await pg.evaluate(() => sessionStorage.clear());   /* Settings would reopen where it was */
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
     await pg.evaluate(() => { const b = document.querySelector('[id^="cartNav"]'); if (b) b.click(); }); await pg.waitForTimeout(900);   /* the reload reopens Settings */
@@ -120,7 +121,7 @@ async function openEdit(pg) {
     ok('…a new category redraws the list (the tile moves), and it still glows', moved && c.glow && c.kept === 0, JSON.stringify({ moved, c }));
 
     const fr = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
-    ok('the new words have their French', ['Icons', 'Items', 'Classic'].every(k => fr.includes(JSON.stringify(k) + ':')), '');
+    ok('the new words have their French', ['Icons', 'Items'].every(k => fr.includes(JSON.stringify(k) + ':')), '');
   } catch (e) { errors.push('SUITE ' + (e && e.stack || e)); }
   finally { if (browser) await browser.close(); }
   ok('no console error', errors.length === 0, errors.slice(0, 4).join(' | '));

@@ -1304,9 +1304,8 @@
   /* v1.71: the wash exists to soften a PHOTOGRAPH behind text. A flat colour the user chose is not a
      photograph, and washing a third of the paper colour over it is exactly why "black" came out grey. */
   body.flatwall::after { display:none; }
-  .wallrow { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
-  /* v1.52: ten wallpapers now — five per row rather than one ever-thinner strip each. */
-  .wallbtn { flex:1 1 calc(20% - 6px); min-width:46px; height:40px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .wallrow { display:flex; gap:6px; width:100%; }   /* v3.74: one line (six of them, seven where a dropped one is still worn) */
+  .wallbtn { flex:1 1 0; min-width:0; padding:0; height:36px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
   .wallbtn.on { border-color:var(--accent); border-width:2px; }
   /* v1.67 item 2: the "any colour" wallpaper swatch — same trick as .colcustom. */
   .wallcustom { position:relative; overflow:hidden; padding:0;
@@ -1314,7 +1313,7 @@
     background-image:conic-gradient(#E2502C,#D9A404,#2F9E44,#1E6FD9,#7B4FBF,#D6478A,#E2502C); }
   .wallcustom.on { background-image:none; }
   /* v1.73: labelled, and still wearing the colour it would produce. */
-  .wallstep { font-size:11px; font-weight:800; }
+  .wallsteps { display:flex; gap:7px; }
   .wallcustom input { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px);
     opacity:0; border:none; padding:0; background:transparent; }
   /* v1.42 items 5/8 — colour swatch pickers. Wraps to two rows on a narrow phone. */
@@ -1342,7 +1341,7 @@
   .numcell .seg { flex:0 0 auto; }
   .numcell .seg button { min-width:30px; }
   /* v3.51: the Icons row (Items, Categories, Style) — each caption above its two buttons, two groups a line */
-  .icongrid { grid-template-columns:repeat(2, max-content); gap:8px 18px; }
+  .icongrid { grid-template-columns:repeat(auto-fit, minmax(min(100%, 142px), max-content)); gap:8px 18px; }
   .icongrid .numcell { flex-direction:column; align-items:flex-start; gap:4px; }
   .numval { min-width:34px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
   /* v1.58 item 2: the grid starts at a fixed column rather than after each label, so the swatches all
@@ -3140,19 +3139,22 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn { flex:none; flex-direction:row; gap:7px; padding:7px 11px; background:var(--chip); border:2px solid transparent; border-radius:12px; box-shadow:none; font-weight:700; }
 .optpage .optgrpbody:not([data-layer="look"]) .optcell .seg.segfull:not(.optsw):not(.seglook) > .themebtn.on { border-color:var(--accent); }
 .optpage .themebtn .themesw { width:20px; height:20px; border-radius:50%; }
-/* a setting's own page: its name is the title, so the row's is not said twice; Sort and Fly to cart are a list to pick from */
+/* a setting's own page: its name is the title, so the row's is not said twice. v3.74: the same for a row that opens in place; Sort and Fly to cart are a list to pick from */
 .optpage.optinsub .optsubat + .optrow > :is(.optlabel, .optic, .infobtn), .optpage.optinsub .optsubat + .optsub { display:none; }
 .optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd { display:none; }
 .optpage.optinsub .optsubat + .optsub + .optcell.cdtop { margin-top:12px; }
 .optpage.optinsub .opthint { display:block; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow { padding:0 14px; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow > :is(.optctrl, .optwide) { flex:1 0 100%; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
-.optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
+.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) { padding:0 14px; }
+.optpage:not(.flat):not(.searching) .optcell.optrow.optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) > :is(.optctrl, .optwide) { flex:1 0 100%; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) { display:flex; flex-direction:column; width:100%; padding:0; background:transparent; border-radius:0; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
+.optpage:not(.flat):not(.searching) .optinfold:is([data-fold="Sort"], [data-fold="Fly to cart"]) .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
 /* v3.74 a row that opens in place (data-optfold): the arrow turns down, and what it opens drops the name the row already gave */
 .optpage .optfold .optcaret::after { transition:transform .15s ease; }
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
-.optpage:not(.flat):not(.searching) .optfoldrow > .optlabel { display:none; }
+.optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn) { display:none; }
+.optpage:not(.flat):not(.searching) .optinfold { border-top:none; }
+.optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }
+.optpage:not(.flat):not(.searching) .optcell.optinfold:not(.optrow, .optaction) { min-height:0; padding:4px 14px 13px; font-size:13.5px; font-weight:500; line-height:1.45; color:var(--muted2); }
 .optpage .optcell.optrow #styleReset { margin:4px 0 0; }

@@ -56,7 +56,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const val = (u)=>page.evaluate(u=>{ const r=[...document.querySelectorAll('#sheet .wcount')].find(r=>r.querySelector('[data-wstep$="|'+u+'|+1"]')); return r ? r.querySelector('.wcount-v').textContent.trim() : null; }, u);
 
     /* 1. the Unit choices */
-    await mk({ doc:D(), extra:'localStorage.setItem("ml_lk_edit_rows","d");' /* SUPERSEDED by v3.51: Variable rows are the default now; "d" (Classic) is the old untouched layout, which this still protects */ });
+    await mk({ doc:D(), extra:'localStorage.setItem("ml_lk_edit_rows","1");' /* SUPERSEDED by v3.74: Classic ("d") is gone; Rows 1 has the same cells, one to a line, which this still protects */ });
     await hold(page.locator('.pill[data-pill="1"]').first()); await OPEN_MORE(page);
     await page.locator('#sheet [data-w-open]').click(); await page.waitForTimeout(400);
     const ch = await page.evaluate(()=>({ chips:[...document.querySelectorAll('#sheet .wgrid [data-w-set]')].map(b=>b.textContent.trim()), counters:[...document.querySelectorAll('#sheet .wcount')].map(r=>r.querySelector('.wcount-v').textContent.trim()) }));   // SUPERSEDED by v2.77: no separate label — an empty counter reads its unit, in the order g, kg, L, Pack

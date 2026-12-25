@@ -72,7 +72,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const STORES = ["Coles","Woolworths","ALDI","IGA","Harris Farm","Costco","Spudshed","Fruit Shop"].map((n,k) => ({ id:"c"+(k+1), name:n, aisles:[] }));
     const D = DOC({ stores:STORES, items:[ it("1","Yogurt","dairy",{ note:"Greek", qty:3, weight:"1kg", tags:["urgent"], where:"c1" }), it("2","Bread","bakery"), it("3","Milk","dairy",{ qty:2 }) ],
       buyAgain:[{ name:"Butter", cat:"dairy", qty:1, ts:1 }] });
-    const BASE = 'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_store","c1"); localStorage.setItem("ml_lk_edit_rows","d");';   /* SUPERSEDED by v3.51: Variable rows are the default now; "d" (Classic) is the old untouched layout, which this still protects */ 
+    const BASE = 'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_store","c1"); localStorage.setItem("ml_lk_edit_rows","1");';   /* SUPERSEDED by v3.74: Classic ("d") is gone; Rows 1 has the same cells, one to a line, which this still protects */ 
     const hold = async sel => { const t = page.locator(sel).first(); await t.dispatchEvent('pointerdown'); await page.waitForTimeout(700); await t.dispatchEvent('pointerup'); await page.waitForTimeout(700); };
     const sheet = () => page.evaluate(() => { const s = document.querySelector('#sheet[data-look="edit"]'); if(!s) return null; const m = s.querySelector('#edMore');
       return { rows:[...s.querySelectorAll('.edrows > .edcell')].map(c => c.dataset.row), more:m ? { exp:m.getAttribute('aria-expanded'), val:(m.querySelector('.edval')||{}).textContent.trim() } : null,

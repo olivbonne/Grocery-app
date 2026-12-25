@@ -50,11 +50,11 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const D = ()=>DOC({ items:[it("1","Yogurt","dairy",{ qty:3, note:"high protein" })] });
 
     /* 1. untouched */
-    await mk({ doc:D(), extra:'localStorage.setItem("ml_lk_edit_rows","d");' /* SUPERSEDED by v3.51: Variable rows are the default now; "d" (Classic) is the old untouched layout, which this still protects */ });
+    await mk({ doc:D(), extra:'localStorage.setItem("ml_lk_edit_rows","1");' /* SUPERSEDED by v3.74: Classic ("d") is gone; Rows 1 has the same cells, one to a line, which this still protects */ });
     await hold(page.locator('.pill[data-pill="1"]').first()); await OPEN_MORE(page);
     const u = await page.evaluate(()=>({ attrs:[...document.documentElement.attributes].map(a=>a.name).filter(n=>/^data-lk-edit-(rows|chcols|names|rgap)/.test(n)), disp:getComputedStyle(document.querySelector('#sheet .edrows')).display,
       cells:[...document.querySelectorAll('#sheet .edcell')].map(c=>c.dataset.row), sug:(()=>{ const s=document.querySelector('#sheet .ednotechips'); return s ? getComputedStyle(s).display : 'none'; })() }));
-    ok('untouched, Edit item is laid out as before: no layout attribute, the rows a plain block', u.attrs.length===0 && u.disp==='block', JSON.stringify(u));
+    ok('Rows 1: one row to a line (SUPERSEDED by v3.74: it was the untouched layout, a plain block with no attribute)', u.attrs.join()==='data-lk-edit-rows,data-lk-edit-chcols' && u.disp==='grid', JSON.stringify(u));
     ok('…its rows are cells: note, quantity, unit, category, where to buy', JSON.stringify(u.cells)==='["note","qty","unit","cat","more","photo","where"]'   /* SUPERSEDED by v3.10: More after Category, the photo and Where to buy under it (opened) */   /* SUPERSEDED by v2.96: the Photo row is a cell after the note; still protects: every row is a cell, in this order */, JSON.stringify(u.cells));
 
     /* 2. the look page */
@@ -63,7 +63,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     const ctl = await page.evaluate(()=>({ rows:[...document.querySelectorAll('[data-lk-rows^="edit|"]')].map(b=>b.dataset.lkRows.split('|')[1]), ch:document.querySelectorAll('[data-lk-chcols^="edit|"]').length, names:document.querySelectorAll('[data-lk-names^="edit|"]').length,
       gap:!!document.querySelector('[data-num="lk_edit_rgapx"], [data-numkey="lk_edit_rgapx"], #num_lk_edit_rgapx') || /Row gap/.test(document.body.innerText) }));
-    ok('the look page has Rows (Default, 1–6, variable), Choices, Row names and Row gap for Edit item', /* SUPERSEDED by v3.50: no 6 any more (so the buttons sit on one line); still protects Default, the numbers, variable */ /* SUPERSEDED by v3.51: Edit item's first Rows button is Classic ("d"); Variable is the default */ JSON.stringify(ctl.rows)==='["d","1","2","3","4","5","v"]' && ctl.ch===7 && ctl.names===2 && ctl.gap, JSON.stringify(ctl));
+    ok('the look page has Rows (Default, 1–6, variable), Choices, Row names and Row gap for Edit item', /* SUPERSEDED by v3.50: no 6 any more (so the buttons sit on one line); still protects Default, the numbers, variable */ /* SUPERSEDED by v3.51: Edit item's first Rows button is Classic ("d"); Variable is the default */ /* SUPERSEDED by v3.74: Variable first, no Default or Classic */ JSON.stringify(ctl.rows)==='["v","1","2","3","4","5"]' && ctl.ch===6 && ctl.names===2 && ctl.gap, JSON.stringify(ctl));
     await page.locator('[data-lk-rows="edit|2"]').click(); await page.waitForTimeout(400);
     ok('…and a tap stores the choice', await page.evaluate(()=>localStorage.getItem('ml_lk_edit_rows'))==='2', '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-look.png') });

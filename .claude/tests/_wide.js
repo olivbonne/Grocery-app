@@ -3,7 +3,7 @@
    the everyday pages, and only at the edge of the screen.
    walk(page, note): goes through the pages; returns ["page: element"]. Run alone: node _wide.js <port> (any version since v3.49). */
 const over = page => page.evaluate(() => { const out = new Set(), P = document.querySelector('.optpage'); if (!P) return ['no page'];
-  for (const e of P.querySelectorAll('*')) { if (!e.getClientRects().length || e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(); if (r.width < 1 || e.matches('.colcustom')) continue;   /* the colour picker's swatch hides its own field on purpose */
+  for (const e of P.querySelectorAll('*')) { if (!e.getClientRects().length || e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(); if (r.width < 1 || e.matches('.colcustom, .wallcustom')) continue;   /* the colour picker's swatch hides its own field on purpose */
     const c = e.parentElement.closest('.optcell, .optrow, .optpage'), cr = c.getBoundingClientRect(), s = getComputedStyle(e);
     const name = () => (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().replace(/\s+/g, '.') + ' "' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 26) + '"';
     if (r.right > Math.min(cr.right, innerWidth) + 1) out.add('past ' + Math.round(r.right - Math.min(cr.right, innerWidth)) + 'px ' + name());
@@ -13,7 +13,7 @@ async function walk(page, o) { const bad = [], shot = (o && o.shot) || (async ()
   const see = async n => { const x = await over(page); if (x.length) bad.push(n + ': ' + x.join(', ')); await shot(n); };
   const home = () => go('#setNav, #setNavP, #setNavS');
   if (!(o && o.advanced)) for (const s of ['Look', 'Shopping', 'Adding & planning', 'Prices & cards', 'Lists & people', 'Your data', 'Help']) { await home(); await go(`.optsect[data-sect="${s}"]`);
-    if (s === 'Look') await go('[data-optfold="Icons"]'); await see(s);
+    for (const f of await page.evaluate(() => [...document.querySelectorAll('[data-optfold]')].filter(e => e.getClientRects().length).map(e => e.dataset.optfold))) await go(`[data-optfold="${f}"]`); await see(s);
     for (const sub of await page.evaluate(() => [...document.querySelectorAll('.optgrpbody .optgo[data-optgo]')].filter(e => e.getClientRects().length).map(e => e.dataset.optgo))) { await go(`.optgo[data-optgo="${sub}"]`); await see(s + ' › ' + sub); await go('#lookBack'); } }
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optLook');
   for (const a of ['page', 'bars', 'heads', 'tiles', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
