@@ -54,8 +54,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     return [...document.querySelectorAll('.optgrpbody[data-layer="main"] :is(button,input,a)')].filter(e=>!e.matches('.infobtn,.optgo')).filter(e=>!only||v(e))
       .map(e=>e.id || [...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' ') || e.className); }, {only,vis});
   const wide = ()=>page.evaluate(()=>{ const w=innerWidth; return [...document.querySelectorAll('.optpage *')].filter(e=>e.getClientRects().length && e.getBoundingClientRect().right>w+0.5 && !e.closest('.storegrid,.stylechips')).map(e=>e.className||e.tagName).slice(0,4); });
-  const PAGES=[...SECTS.map(s=>[s]), ['Lists & people','History'],['Your data','Leave or erase'],['','Your account']];
-  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Shopping' && !sub) for(const n of ['Store','Sort','Fly to cart']) await go(n); /* SUPERSEDED by v3.74: these drop down in place on Shopping, no page of their own */ if(sub) await go(sub); };
+  const PAGES=[...SECTS.map(s=>[s]), ['Your data','Leave or erase'],['','Your account']];
+  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Shopping' && !sub) for(const n of ['Store','Sort','Fly to cart']) await go(n); if(s==='Lists & people') await go('History'); /* SUPERSEDED by v3.74: these drop down in place on Shopping, no page of their own */ if(sub) await go(sub); };
 
   try{
     /* ── A. the first screen ── */
@@ -75,7 +75,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
       ok(`${s} opens a page of its own, from the top`, await title()===s && JSON.stringify(p.b)===JSON.stringify([s]) && p.heads===0 && p.top===0 && p.y===0 && p.corner==='18px', JSON.stringify(p));
       await shot(s.toLowerCase().replace(/[^a-z]+/g,'-')); await back();
       ok(`…and Back returns to the first screen`, await title()==='Settings' && await page.locator('.optsect:visible').count()===7, await title()); }
-    await open('Lists & people'); await go('History'); await home();
+    await open('Your data'); await go('Leave or erase'); await home();
     ok('The Settings tab goes to the first screen from a page inside a page', await title()==='Settings', await title());
 
     /* ── C. nothing was lost ── */
@@ -92,7 +92,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     await open('Your data'); await go('Leave or erase'); await shot('erase'); const er=await page.evaluate(()=>[...document.querySelectorAll('.optdanger .optaction')].filter(e=>e.getClientRects().length).map(e=>e.id));
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
     ok('…whose Back is Your data', await title()==='Your data', await title()); await home();
-    await open('Lists & people'); await go('History'); await shot('history'); ok('History opens inside Lists & people', await title()==='History' && await page.locator('.histlist').isVisible(), await title()); await home();
+    await open('Lists & people'); await go('History'); await shot('history'); ok('History drops down inside Lists & people (SUPERSEDED by v3.74: it was a page)', await title()==='Lists & people' && await page.locator('.histlist').isVisible(), await title()); await home();
     await open('Look'); ok('The icon choices are on Look, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
