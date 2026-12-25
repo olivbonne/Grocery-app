@@ -90,7 +90,8 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
     await pg.click('#setNav'); await pg.waitForTimeout(600); await pg.click('#optLook'); await pg.waitForTimeout(600);
     /* SUPERSEDED by v3.49: one area at a time — the six sections are gathered across the five areas. Still protects: the page draws them all, and a control works. */
     const secs = [];
-    for (const ar of ['page', 'bars', 'heads', 'tiles', 'sheets']) { await pg.click(`[data-lk-area="${ar}"]`); await pg.waitForTimeout(300);
+    for (const ar of ['page', 'bars', 'sheets', 'heads', 'tiles']) { if (ar === 'heads') { /* SUPERSEDED by v3.75: Headings and Tiles are on Advanced tile look, from Shopping */ await pg.click('#lookBack'); await pg.waitForTimeout(300); await pg.click('#optTileLook'); await pg.waitForTimeout(400); }
+      await pg.click(`[data-lk-area="${ar}"]`); await pg.waitForTimeout(300);
       secs.push(...await pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.offsetParent !== null).map(e => e.dataset.sect))); }
     await pg.click('[data-lk-area="tiles"]'); await pg.waitForTimeout(300);
     ok('the Advanced look page shows its six sections', ['Layout & motion', 'Colour', 'Bars and overlays', 'Category headings', 'Tile colours and shape', 'Sliders' /* SUPERSEDED by v3.50: Sheets → Sliders */].every(s => secs.includes(s)), JSON.stringify(secs));

@@ -26,7 +26,7 @@ import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, ca
 import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.74";   /* v3.05 (H2): previews use their own database */
 import { tileCols, amtText, tileFit } from "./tile.js?v=3.74";   /* v3.24: the one tile — docs/tile-spec.md */
 import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.74";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, wireLookPage } from "./lookpage.js?v=3.74";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.74";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import { boot as planBoot, planReuseHas, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe } from "./plan.js?v=3.74";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
 import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.74";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
 import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.74";
@@ -6763,7 +6763,8 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
   const pns=app.querySelector("#planNavS"); if(pns) pns.onclick=()=>{ optQuery=""; gotoPage(0); };   // Plan tab
   const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>{ optQuery=""; gotoPage(1); };   // Shop lies to the left → slides in from the left
   const stn=app.querySelector("#setNav"); if(stn) stn.onclick=()=>{ if(setLook || optPg || optQuery){ setLook=false; optQuery=""; optGo(""); } };   // already on Settings; v2.18: from the look page, back to everyday Settings
-  const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
+  const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ if(tileLook()) lookArea="page"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
+  const otl=app.querySelector("#optTileLook"); if(otl) otl.onclick=()=>{ if(!tileLook()) lookArea="tiles"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.75: Shopping › Tiles › Advanced tile look
   app.querySelectorAll("[data-lk-area]").forEach(b=>b.onclick=()=>{ if(lookArea!==b.dataset.lkArea){ lookArea=b.dataset.lkArea; render(); window.scrollTo(0,0); } });   // v3.49
   const oll=app.querySelector("#optLookLocked"); if(oll) oll.onclick=()=>showToast("Advanced look will be an extra. Your styles, and everything on this page, keep working.");   // v3.48
   const lb=app.querySelector("#lookBack"); if(lb) lb.onclick=()=>{ if(!setLook){ optGo(OPT_SUB[optPg] ? OPT_SUB[optPg].back : ""); return; }
@@ -6809,6 +6810,12 @@ function hasExtra(k){ if(!EXTRAS[k]) return false; try{ return localStorage.getI
 var optDiagOpen = false;   // v3.23: Settings › Help › Diagnostics folded; memory only, closed each launch. var: boot-order rule
 const LOOK_SECTS = new Set(["Layout & motion", "Colour", "Bars and overlays", "Category headings", "Tile colours and shape", "Sliders"]);   // v3.50: "Sheets" is called "Sliders" (the household). v2.85: Count and unit (v3.24: gone)
 const LOOK_AREA = { "Layout & motion":"page", "Colour":"page", "Bars and overlays":"bars", "Category headings":"heads", "Tile colours and shape":"tiles", "Sliders":"sheets" };   // v3.49 (v3.50: Sheets → Sliders)
+/* v3.75 (the household: "move the headings and tiles into shopping as an advanced tile setting … in the tile section"): two pages share the
+   one machinery. Look › Advanced look has Page, Bars and Sliders; Shopping › Tiles › Advanced tile look has Tiles and Headings. Which one shows
+   follows from the area, so going back, the app's own reloads and the search need nothing more. */
+const LOOK_PAGES = { app:[["page","Page"],["bars","Bars"],["sheets","Sliders"]], tile:[["tiles","Tiles"],["heads","Headings"]] };
+function tileLook(){ return lookArea==="tiles" || lookArea==="heads"; }
+const lookName = area => area==="tiles" || area==="heads" ? "Advanced tile look" : "Advanced look";
 /* v3.72 (the household picked "Cards"): Settings is a short first screen — the search, Language and the sections — and each
    section opens a page of its own, in cards. v3.74 (the household): five sections that follow the app — Look, Shopping, Planning,
    Account, and Help on its own; in each, a group is one card with its name at its top, as on Look. Nothing folds any more (ml_optcoll, the folded sections, is no
@@ -6907,7 +6914,7 @@ function groupOptions(){
     h.classList.toggle("layerfirst", layer==="look" ? (firstLook && !off) : firstMain);   // v3.49: the first VISIBLE look section
     if(layer==="look"){ if(!off) firstLook=false; } else firstMain=false;
     if(layer==="look" && !h.querySelector(".optlayertag")){ const c=h.querySelector(".optcaret");
-      const tag=document.createElement("span"); tag.className="optlayertag"; tag.textContent=t("Advanced look");
+      const tag=document.createElement("span"); tag.className="optlayertag"; tag.textContent=t(lookName(LOOK_AREA[name]));
       if(c) h.insertBefore(tag, c); else h.appendChild(tag); }
     h.setAttribute("aria-expanded", "true"); if(layer==="main" && !flat) h.removeAttribute("aria-expanded");
     body.dataset.sc=name; if(layer==="main") h.onclick=()=>optGo(name);   // v3.72: a section is a page; the look page's are chosen by the area picker
@@ -7501,7 +7508,7 @@ function optionsBody(){
     ${/* v2.56 item 1: Language sits above every section, where the household looks first (it was folded
           inside Appearance and nobody found it). Outside any section, so filterOptions matches it on its own
           — by "Language" and "Langue" whichever language is showing. */""}
-    ${/* v3.49: the Advanced look page's area picker — one area at a time */""}${(setLook && hasExtra("look")) ? `<div class="optrow optnl lkarea" data-layer="look"><div class="seg segfull lkareaseg">${[["page","Page"],["bars","Bars"],["heads","Headings"],["tiles","Tiles"],["sheets","Sliders"]].map(([k,l])=>`<button data-lk-area="${k}" class="${lookArea===k?'on':''}">${t(l)}</button>`).join("")}</div></div>` : ""}
+    ${/* v3.49: the Advanced look page's area picker — one area at a time */""}${(setLook && hasExtra("look")) ? `<div class="optrow optnl lkarea" data-layer="look"><div class="seg segfull lkareaseg">${LOOK_PAGES[tileLook()?"tile":"app"].map(([k,l])=>`<button data-lk-area="${k}" class="${lookArea===k?'on':''}">${t(l)}</button>`).join("")}</div></div>` : ""}
     <div class="optrow optnl optlangtop" data-layer="main" data-find="Language Langue">${optIc(GLOBE_SVG)}<span class="optlabel">${t("Language")}</span><span class="optctrl"><div class="seg">${LANGS.map(l=>`<button data-opt-lang="${l.code}" lang="${l.code}" class="${appLang===l.code?'on':''}">${l.name}</button>`).join("")}</div></span></div>
     ${sect("Look")}${/* v3.23: Appearance and Tiles in one section; the Advanced look button last */""}
     ${/* v3.74 (the household): the styles first, then the theme with the wallpaper and the text size, then Advanced look; the tiles are in Shopping */""}
@@ -7540,11 +7547,11 @@ function optionsBody(){
           in front of Sort and Smart add. Their own section, folded by default. */""}
     <i class="optgap"></i>
     ${/* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): an extra — today every
-          phone has it (hasExtra); without it the button says so, the page is not drawn, and styles keep working */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars, headings and tiles")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : `<button class="optaction optlookbtn optlocked" id="optLookLocked" aria-disabled="true"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("An extra — coming later")}</span></span><span class="olb-c" aria-hidden="true">${LOCK_SVG(16)}</span></button>`}
+          phone has it (hasExtra); without it the button says so, the page is not drawn, and styles keep working */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optLook"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("Layout, colours, bars and sliders")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : `<button class="optaction optlookbtn optlocked" id="optLookLocked" aria-disabled="true"><span class="olb-t"><span>${t("Advanced look")}</span><span class="olb-s">${t("An extra — coming later")}</span></span><span class="olb-c" aria-hidden="true">${LOCK_SVG(16)}</span></button>`}
     ${hasExtra("look") ? lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR }) : ""}
     ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
     ${rowNL(t("Tiles"), '<div class="seg segfull seg4 seg5 seglook">' + QUICK_LOOKS.map(q => `<button data-opt-qlook="${q.id}" class="${quickLookNow()===q.id?'on':''}" aria-label="${t(q.label)}">${lookPic(q.id, catOn)}<span>${t(q.short)}</span></button>`).join("") + '</div>', 1)}
-    <div class="opthint">${t("Sets how many tiles sit across: List (one per row), Simple (2), Comfortable (3), Compact (4), Variable (each as wide as its words). Colours and everything else stay as they are — Advanced look has every detail.")}</div>
+    <div class="opthint">${t("Sets how many tiles sit across: List (one per row), Simple (2), Comfortable (3), Compact (4), Variable (each as wide as its words). Colours and everything else stay as they are — Advanced tile look, below, has every detail.")}</div>
     ${/* v3.35 (the household): Group by category right under Quick look; Tiles across and the Preview are gone (the looks set and show them) */""}${view!=="lists" ? `
     ${rowNL(t("Group by category"), `<div class="seg optsw"><button data-opt-caton="1" class="${catOn?'on':''}">${t("On")}</button><button data-opt-caton="0" class="${!catOn?'on':''}">${t("Off")}</button></div>`)}
     ${catOn ? rowNL(t("Group by subcategory"), `<div class="seg optsw"><button data-opt-subon="1" class="${subOn?'on':''}">${t("On")}</button><button data-opt-subon="0" class="${!subOn?'on':''}">${t("Off")}</button></div>`) : ""}` : ""}
@@ -7558,8 +7565,7 @@ function optionsBody(){
       <div class="numcell"><span>${t("Style")}</span><div class="seg"><button data-opt-iconstyle="drawn" class="${iconStyle()==='drawn'?'on':''}"><span class="tdswatch tdswatch-ico">${catMarkSVG("vegetable")}</span>${t("Drawn")}</button><button data-opt-iconstyle="emoji" class="${iconStyle()==='emoji'?'on':''}">${t("Emoji")}</button></div></div>
     </div></div></div>
     <div class="opthint">${t("Drawn uses line drawings for items and the nine standard categories; categories you made keep their emoji.")}</div>
-    ${(view!=="lists") ? `${rowNL(t("Convert amounts"), `<div class="seg"><button data-opt-units="off" class="${unitsMode()==='off'?'on':''}">${t("Off")}</button><button data-opt-units="metric" class="${unitsMode()==='metric'?'on':''}">${t("Metric")}</button><button data-opt-units="imperial" class="${unitsMode()==='imperial'?'on':''}">${t("Imperial")}</button></div>`)}
-    <div class="opthint">${t("Changes how amounts are shown on the list, in recipes and in Smart add, not what is stored — a recipe\'s own wording comes back if you turn this off. Amounts it can\'t read, like “a pinch”, are left alone.")}</div>` : ""}
+    ${/* v3.75: the tiles' and the category headings' colours and shape, part of the same extra as Advanced look */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optTileLook"><span class="olb-t"><span>${t("Advanced tile look")}</span><span class="olb-s">${t("Colours and shape of tiles and category headings")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : ""}
     ${/* v3.74 (the household: "It should be maybe one group … it should be a title for it") */""}${subhead("Your shop")}
     <button class="optgo optfold" data-optfold="Store" aria-expanded="${optFolds.has("Store")}"><span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
     <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Store")}</span><div class="optwide">
@@ -7627,9 +7633,12 @@ function optionsBody(){
     <button class="optaction" id="optCardsBack" style="margin-top:10px">${t("Bring back cards from a copy")}</button>
     <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${/* under buttons, not a row: not an .opthint (v232) */""}${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")}</div>
     <i class="optsubat" data-optsub=""></i>
+    ${hasExtra("look") ? tileLookHTML({ colRow, row, rowNL, numCell, subhead, sectHR }) : ""}
     ${sect("Planning")}${/* v3.74 (the household): what the Plan tab has to set */""}
     ${(view!=="lists") ? `<div class="optsub">${t("Plan & recipes")}</div>${/* v3.23: a subhead of Smart features */""}${row(t("Meal slots"), `<div class="seg optsw"><button data-opt-mealslots="1" class="${mealSlotsOn()?'on':''}">${t("On")}</button><button data-opt-mealslots="0" class="${!mealSlotsOn()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("Breakfast, lunch, dinner or snack on each planned meal.")}</div>
+    ${/* v3.75 (the household: "move it to planning then"): from Shopping › Tiles */""}${rowNL(t("Convert amounts"), `<div class="seg"><button data-opt-units="off" class="${unitsMode()==='off'?'on':''}">${t("Off")}</button><button data-opt-units="metric" class="${unitsMode()==='metric'?'on':''}">${t("Metric")}</button><button data-opt-units="imperial" class="${unitsMode()==='imperial'?'on':''}">${t("Imperial")}</button></div>`)}
+    <div class="opthint">${t("Changes how amounts are shown on the list, in recipes and in Smart add, not what is stored — a recipe\'s own wording comes back if you turn this off. Amounts it can\'t read, like “a pinch”, are left alone.")}</div>
     ${row(t("Recipes from other apps"), `<button class="storechip" id="optShareIn">${t("Set up sharing")}</button>`)}<div class="opthint">${t("Send a recipe from TikTok, Instagram or a website to Market List with the Share button.")}</div>` : ""}
     ${sect("Account")}${/* v3.74 (the household): your account, the lists and their people, your data */""}
     ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
@@ -7717,7 +7726,7 @@ function renderSettingsPage(){
     <div class="topfix" id="topfix">
       <header>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${(setLook || optPg) ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">‹</button><span class="title disp" role="heading" aria-level="1">${t(setLook ? "Advanced look" : optPg)}</span>`
+          ${(setLook || optPg) ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">‹</button><span class="title disp" role="heading" aria-level="1">${t(setLook ? lookName(lookArea) : optPg)}</span>`
                     : `<span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
         </div>
         <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}</div>
