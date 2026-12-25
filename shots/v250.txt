@@ -1,3 +1,0 @@
-FAIL  the CSP lets reCAPTCHA and App Check through (both full policies), and frames only reCAPTCHA
-16/17 passed
-exit 1
