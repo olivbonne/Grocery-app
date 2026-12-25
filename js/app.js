@@ -1623,7 +1623,7 @@ function updCheck(){
   if(_updBusy || (typeof navigator !== "undefined" && navigator.onLine === false)) return; _updBusy = true;
   fetch("/index.html", { cache:"no-store" }).then(r => r.ok ? r.text() : "").then(txt => {
     const v = (String(txt).match(/js\/app\.js\?v=([0-9.]+)/) || [])[1] || "";
-    if(v && "v"+v !== APP_VERSION){ _updReady = "v"+v; if(updSafe()) location.reload(); else softRender(); } })
+    if(v && "v"+v !== APP_VERSION){ _updReady = "v"+v; if(updSafe()) reloadHere(); else softRender(); } })
   .catch(()=>{}).then(()=>{ _updBusy = false; }); }
 if(typeof document !== "undefined"){
   document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ _updHidAt = Date.now(); return; }
@@ -4671,7 +4671,7 @@ function renderInner(){
   if(!configured){ renderSetupNotice(); window.__mlRendered=true; return; }
   if(!me){ renderOnboarding(); window.__mlRendered=true; return; }
   try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); }catch(e){}   // v1.21 remember the page across restarts (item 5)
-  if(optOpen){ renderSettingsPage(); wireSettingsPage(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
+  if(optOpen){ renderSettingsPage(); wireSettingsPage(); optBackTo(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(view==="plan"){ renderPlanTab(); wirePlanTab(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(!shopMode) shopMode=true;   // v1.15 Plan and Shop are one page now — the detail page is always the combined, shoppable list
   renderMain(); wire(); window.__mlRendered=true; syncZoomHeight();
@@ -5895,6 +5895,9 @@ function stylesGet(){
     return { def: (M && list.some(s => s.id === M.def)) ? M.def : "", list }; }
   const S = state.looks && state.looks["#styles"]; const list = (S && Array.isArray(S.list)) ? S.list.filter(s => s && s.id && s.name && s.keys && typeof s.keys === "object") : [];
   return { def: (S && list.some(s => s.id === S.def)) ? S.def : "", list }; }
+/* v3.74 (the household: "the star one should be the first"): the styles as they are shown — the default first, the others in the
+   order they are kept. Only for showing: the kept order is what the lists share, and it does not change. */
+function stylesShown(){ const S = stylesGet(); return S.list.filter(s => s.id === S.def).concat(S.list.filter(s => s.id !== S.def)); }
 function styleFind(id){ return stylesGet().list.find(s => s.id === id) || null; }
 /* the default: its look and its version (when it, or the choice of it, last changed) */
 function styleDefault(){ if(_styMode === "recs"){ const S = stylesGet(), M = styMeta(), s = S.def ? S.list.find(x => x.id === S.def) : null;
@@ -5982,7 +5985,7 @@ function styleUse(id){ const S = stylesGet(), D = styleDefault();
 /* v3.46: the style chips — every style on the list (★ the default), the one this phone follows lit; "Your own" lit instead when
    the look here was changed by hand; and, with save, a "+ Save mine" chip. cls: the chip class (storechip in Settings, colbtn in
    the ⋯ menu). */
-function styleChipsHTML(save, cls){ const S = stylesGet(), c = cls || "storechip", all = S.list; if(!all.length && !save) return "";
+function styleChipsHTML(save, cls){ const S = stylesGet(), c = cls || "storechip", all = stylesShown(); if(!all.length && !save) return "";
   const mine = myStyleGet(), own = lookOwn(), cur = own ? "" : ((mine.id && all.some(s => s.id === mine.id)) ? mine.id : S.def);
   return `<div class="stylechips" role="group" aria-label="${t("Styles")}">${all.map(s => `<button class="${c} ${s.id === cur ? "on" : ""}" data-style-use="${esc(s.id)}" aria-pressed="${s.id === cur}">${s.id === S.def ? "★ " : ""}${esc(s.name)}</button>`).join("")}${own ? `<span class="${c} on styleown" aria-current="true">${t("Your own")}</span>` : ""}${save && me ? `<button class="${c} styleadd" data-style-save="1">${t("＋ Save mine")}</button>` : ""}</div>`; }
 function wireLook(){
@@ -6747,8 +6750,6 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
 var setLook = false, optQuery = "", _lookY = 0;
 var setStyles = false;   // v3.48: Settings › Look › Manage styles, its own page like Advanced look. var: boot-order rule
 var lookArea = "page";   // v3.49: which area the Advanced look page shows — memory only. var: boot-order rule
-/* a ready look and Factory default reload the page (applyStoredAppearance): come back to the Styles page they were tapped on */
-try{ if(sessionStorage.getItem("ml_backto") === "styles"){ sessionStorage.removeItem("ml_backto"); setStyles = true; } }catch(e){}
 const STYLE_SECTS = new Set(["Styles"]);
 /* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): the extras — what may one day
    be paid for — are asked for here and only here. Today every phone has them; ml_noextras = "1" takes them away (the tests, and
@@ -6763,12 +6764,26 @@ const LOOK_AREA = { "Layout & motion":"page", "Colour":"page", "Bars and overlay
    longer read or written). A few settings have a page inside their section (OPT_SUB): in the template they sit between two
    .optsubat markers, after the row (data-optgo) that opens them. One page's rows at a time is done with classes in groupOptions,
    so every row is always in the page and the search still finds it. var: boot-order rule. */
-var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen
+var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen (v3.74: kept over the app's own reloads, see reloadHere)
 const OPT_SUB = { "Your account":{ sect:"Your data", back:"" }, "Icons":{ sect:"Look", back:"Look" }, "Store":{ sect:"Shopping", back:"Shopping" },
   "Sort":{ sect:"Shopping", back:"Shopping" }, "Fly to cart":{ sect:"Shopping", back:"Shopping" }, "History":{ sect:"Lists & people", back:"Lists & people" },
   "Leave or erase":{ sect:"Your data", back:"Your data" } };
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Adding & planning":()=>CALP_SVG, "Prices & cards":()=>RECEIPT_SVG, "Lists & people":()=>PEOPLE_SVG, "Your data":()=>LOCK_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
+/* v3.74 (the household: "when I change the style, it goes back to the setting page instead of staying inside the look page"): a
+   style, a ready look, Factory default and an update all reload the app. When the app reloads ITSELF while Settings is open it
+   comes back to the same page, at the same place: written down just before, read once here. Closing the app and opening it again
+   still starts on the first screen. Every reload the app makes goes through reloadHere(), never location.reload(). */
+var _optY = null;   // where the page was scrolled to, until the first draw has put it back
+function reloadHere(){
+  try{ if(optOpen) sessionStorage.setItem("ml_backto", JSON.stringify({ pg:optPg, look:setLook, area:lookArea, styles:setStyles, y:Math.round(window.scrollY||0), ly:_lookY })); else sessionStorage.removeItem("ml_backto"); }catch(e){}
+  location.reload(); }
+try{ const b = sessionStorage.getItem("ml_backto"); sessionStorage.removeItem("ml_backto");
+  const o = b === "styles" ? { pg:"Look", styles:true } : JSON.parse(b || "null");   // "styles": written by v3.73 or older, just before it updated to this one
+  if(o && optOpen){ if(OPT_SECT_IC[o.pg] || OPT_SUB[o.pg]) optPg = o.pg;
+    setStyles = !!o.styles; setLook = !!o.look && !setStyles; if(Object.values(LOOK_AREA).includes(o.area)) lookArea = o.area;
+    _lookY = +o.ly || 0; _optY = +o.y || 0; } }catch(e){}
+function optBackTo(){ if(typeof _optY !== "number") return; const y = _optY; _optY = null; window.scrollTo(0, y); requestAnimationFrame(()=>window.scrollTo(0, y)); }
 const optIc = svg => `<span class="optic" aria-hidden="true">${svg(19)}</span>`;
 function optStoreVal(){ return storeSel==="auto" ? t("Auto-detect") : storeSel==="home" ? t("Home") : storeSel==="other" ? t("Other") : (storeName(storeById(storeSel)) || t("Other")); }
 /* Every section on one page: only for the test suites that drive a control and not the way to it (they store ml_optcoll "[]").
@@ -6925,7 +6940,7 @@ function wireOptions(){
   const hc=app.querySelector("#optHistClear"); if(hc) hc.onclick=()=>{ histClear(histView||listCode); render(); };
   const orc=app.querySelector("#optRcpt"); if(orc) orc.onclick=()=>rcPick();   // v2.09
   app.querySelectorAll("[data-opt-tester]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_tester", b.dataset.optTester); }catch(e){} swMsg({ t:"cfg", tester:testerOn() }); render(); });   // v3.20
-  { const g=app.querySelector("#optSwGet"); if(g) g.onclick=()=>{ if(_swGetBusy) return; _swGetBusy=true; render(); swMsg({ t:"release" }).then(()=>location.reload()); }; }
+  { const g=app.querySelector("#optSwGet"); if(g) g.onclick=()=>{ if(_swGetBusy) return; _swGetBusy=true; render(); swMsg({ t:"release" }).then(()=>reloadHere()); }; }
   app.querySelectorAll("[data-opt-feed]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_feed", b.dataset.optFeed); }catch(e){} render(); if(feedOn()) feedRefreshMaybe(); });   // v3.19
   app.querySelectorAll("[data-opt-sharepx]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_sharepx", b.dataset.optSharepx); }catch(e){} render(); });   // v2.47
   app.querySelectorAll("[data-opt-rcptask]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_rcptask", b.dataset.optRcptask); }catch(e){} render(); });   // v2.17
@@ -7321,12 +7336,11 @@ function appearanceSnapshot(){ const o={};
 /* v1.62 item 4: the clear uses the same exclusion rule as the snapshot, so what a look replaces and
    what it captures can never drift apart. */
 function applyStoredAppearance(o){
-  try{ if(setStyles) sessionStorage.setItem("ml_backto", "styles"); }catch(e){}   // v3.48: back to the Styles page after the reload
   const kill=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) kill.push(k); }
   kill.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
   if(o) Object.keys(o).forEach(k=>{ if(k!=="__preset" && !APP_EXCLUDE.test(k)){ try{ localStorage.setItem(k, o[k]); }catch(e){} } });
-  try{ location.reload(); }catch(e){ render(); }
+  try{ reloadHere(); }catch(e){ render(); }   // v3.74: back to the Settings page it was tapped on
 }
 /* v1.57 item 2: a factory reset resets the LOOK and nothing else. Since v3.47 there are no slots; the styles kept on this
    phone (ml_mystyles) survive it, since APP_EXCLUDE excludes them. */
@@ -7498,7 +7512,7 @@ function optionsBody(){
     ${me ? `<div class="stylebox" id="styleBox">
       ${styleChipsHTML() || `<div class="hint" style="text-align:left;margin:0 2px 6px">${t("No styles yet.")}</div>`}
       <button class="optaction" id="styleSave" style="margin:2px 0 6px">${t("Save my look as a style")}</button>
-      ${stylesGet().list.map(s => { const isDef = s.id === stylesGet().def, ed = styleCanEdit(s);
+      ${stylesShown().map(s => { const isDef = s.id === stylesGet().def, ed = styleCanEdit(s);
         const btns = `${lookAllMine() && !isDef ? `<button class="storechip" data-style-def="${esc(s.id)}">${t("Make default")}</button>` : ""}${ed ? `<button class="storechip" data-style-upd="${esc(s.id)}">${t("Update")}</button><button class="storechip" data-style-del="${esc(s.id)}">${t("Delete")}</button>` : ""}`;
         return `<div class="stylerow"><span class="stylename">${isDef ? "★ " : ""}${esc(s.name)}<span class="styleby">${tf("by {x}", { x:esc(styleBy(s)) })}</span></span>${btns}</div>`; }).join("")}
       ${lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${tf("Only {x} chooses the default style.", { x:esc(lookOwner()) })}</div>`}
@@ -7951,7 +7965,7 @@ function wire(){
   const aiAp=app.querySelector("[data-ai-apply]"); if(aiAp) aiAp.onclick=aiApplyProposal;   // B7 accept the proposed aisle order
   const aiKp=app.querySelector("[data-ai-keep]"); if(aiKp) aiKp.onclick=aiDismissProposal;   // B7 revert / keep current
   const lsw=app.querySelector("#listSwitch"); if(lsw) lsw.onclick=()=>{ listsOpen=true; render(); };   // v1.81 title opens the switcher
-  const nrl=app.querySelector("#newerReload"); if(nrl) nrl.onclick=()=>swMsg({ t:"release" }).then(()=>location.reload());   // v2.49 S9 newer-data card
+  const nrl=app.querySelector("#newerReload"); if(nrl) nrl.onclick=()=>swMsg({ t:"release" }).then(()=>reloadHere());   // v2.49 S9 newer-data card
   const icd=app.querySelector("#installDone"); if(icd) icd.onclick=installDismiss;   // v2.15 install card
   const nxn=app.querySelector("#noticeNext"); if(nxn) nxn.onclick=()=>{ _noticeAt++; render(); };   // v3.01 (U2) the next message
   /* v3.39 (the household: "the read receipt and card is very disturbing when shopping"): Card and Receipt beside the shop's name.
@@ -7964,7 +7978,7 @@ function wire(){
   const cws=app.querySelector("#cardWrongShop"); if(cws) cws.onclick=()=>{ cardWrongOpen=false; shopMenuOpen=true; smStoreOpen=true; render(); };
   if(cardWrongOpen) app.querySelectorAll("#cardNudge [data-card-use], #cardNudge #cardNudgeNone, #cardNudge #cardNudgeAdd").forEach(b=>{ if(b._w) return; b._w=1; b.addEventListener("click", ()=>{ cardWrongOpen=false; }, { capture:true }); });
   const sw=app.querySelector("#syncWarn"); if(sw) sw.onclick=()=>showToast("Your changes are kept on this phone and are sent as soon as the app can reach your list. If this stays, close the app and open it again.");   // v3.39
-  const upr=app.querySelector("#updReady"); if(upr) upr.onclick=()=>location.reload();   // v3.39
+  const upr=app.querySelector("#updReady"); if(upr) upr.onclick=()=>reloadHere();   // v3.39
   const tcr=app.querySelector("#tcRcpt"); if(tcr) tcr.onclick=()=>{ rcptNudgeClear(); render(); rcPick(); };
   /* v3.58: the finished-trip card and the folded Regulars */
   const fd=app.querySelector("#finDone"); if(fd) fd.onclick=()=>sweep();
