@@ -75,9 +75,9 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
          in the menu of a style (here one just saved from this phone's look). Still protects who the owner is and that others are told who can. */
       p.on('dialog', d => d.accept());
       await ST.saveOwn(p, '.optpage', 'Look 1'); const id = await p.evaluate(() => document.querySelector('.optpage [data-style-use]').dataset.styleUse), m = await ST.menuOf(p, '.optpage', id);
-      return { btn: /\bdef\b/.test(m.acts), hint: m.note.trim() }; };
+      return { btn: !!id, def: /\bdef\b/.test(m.acts), hint: m.note.trim() }; };
     const a = await look(pg);
-    ok('the list\'s first member (nobody has sent a look to every phone yet) sees the button', a.btn && !a.hint, JSON.stringify(a));
+    ok('the list\'s first member (nobody has sent a look to every phone yet) sees the button', a.btn && a.def && !a.hint, JSON.stringify(a));
     await ctx.close();
     const P = await phone('P', ['O', 'P']); const b = await look(P.pg);
     /* SUPERSEDED by v3.46 (anyone can save a style; the owner alone picks the default): another member has the button too and

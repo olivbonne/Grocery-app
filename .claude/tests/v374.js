@@ -154,30 +154,30 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── E. the menu of a style, and the ★ ── */
     const kept = () => pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.map(s => s.id).join());
     ok('the order the lists share is as it was', await kept() === 'p,a,m,d', await kept());
-    await look(); await pg.evaluate(() => { localStorage.removeItem('ml_myown'); }); await look(); await tap('[data-style-use="m"]'); const e0 = await at(); await shot('style-menu');
-    ok('a tap on the style that is on opens its menu; the ★ one says it is the default', e0.menu === 'This is the default|Update with Your own|Delete' && e0.title === 'Look', JSON.stringify(e0));
+    await look(); await pg.evaluate(() => { localStorage.removeItem('ml_myown'); }); await look(); await tap('[data-style-use="m"]'); const k0 = await at(); await shot('style-menu');
+    ok('a tap on the style that is on opens its menu; the ★ one says it is the default', k0.menu === 'This is the default|Update with Your own|Delete' && k0.title === 'Look', JSON.stringify(k0));
     await tap('[data-chip="updown"]'); ok('Update with nothing of your own: it says so, and changes nothing', await pg.evaluate(() => /Nothing to update with yet/.test(document.body.textContent)), '');
     await tap('[data-style-use="m"]'); ok('another tap closes it', (await at()).menu === '', '');
-    await tapReload('[data-style-use="d"]'); await tap('[data-style-use="d"]'); const e1 = await at();
-    ok('another style\'s menu has Make default', e1.menu === 'Make default|Update with Your own|Delete', JSON.stringify(e1));
-    await tap('[data-chip="def"]'); await pg.waitForTimeout(500); const e2 = await at();
-    ok('…which moves the ★: that style first, still on Look', e2.title === 'Look' && e2.chips.join() === '★ Dark*,Paper,Airy,Market' && await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['*'].keys.ml_theme) === 'dark', JSON.stringify(e2));
+    await tapReload('[data-style-use="d"]'); await tap('[data-style-use="d"]'); const k1 = await at();
+    ok('another style\'s menu has Make default', k1.menu === 'Make default|Update with Your own|Delete', JSON.stringify(k1));
+    await tap('[data-chip="def"]'); await pg.waitForTimeout(500); const k2 = await at();
+    ok('…which moves the ★: that style first, still on Look', k2.title === 'Look' && k2.chips.join() === '★ Dark*,Paper,Airy,Market' && await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['*'].keys.ml_theme) === 'dark', JSON.stringify(k2));
     await tapReload('[data-style-use="m"]'); await tapReload('#styleReset'); const w3 = await worn();
     ok('…and Reset look gives the new ★ style', w3.theme === 'dark' && w3.lw === null && w3.id === '', JSON.stringify(w3));
     /* an own look made from Paper: into Paper from its menu, then into Airy from Airy's */
     const keyOf = (id, k) => pg.evaluate(({ id, k }) => (JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.find(s => s.id === id) || { keys: {} }).keys[k], { id, k });
-    await tapReload('[data-style-use="p"]'); await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tap('[data-style-own]'); await tap('[data-chip="upd"]'); await pg.waitForTimeout(500); const e3 = await own(CH);
-    ok('Update Paper with this look: the style has it, worn; "Your own" is gone', await keyOf('p', 'ml_accent') === 'green' && e3.lit === 'Paper' && !e3.there, JSON.stringify(e3));
-    await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look(); await tapReload('[data-style-use="a"]'); await tap('[data-style-use="a"]'); await tapReload('[data-chip="updown"]'); const e4 = await own(CH);
-    ok('Update with Your own, from another style\'s menu: that style has it, worn; Paper is as it was', await keyOf('a', 'ml_accent') === 'black' && await ls('ml_accent') === 'black' && await keyOf('p', 'ml_accent') === 'green' && e4.lit === 'Airy' && !e4.there, JSON.stringify(e4));
-    await tap('[data-style-use="a"]'); await tap('[data-chip="del"]'); const e5 = await at();
-    ok('Delete asks once more, on its own line', /Tap again to delete Airy$/.test(e5.menu) && await kept() === 'p,a,m,d', JSON.stringify(e5));
-    await tapReload('[data-chip="delgo"]'); const e6 = await at();
-    ok('…then it is gone, and the phone wears the ★ style, on Look', await kept() === 'p,m,d' && e6.title === 'Look' && e6.chips.join() === '★ Dark*,Paper,Market', JSON.stringify(e6));
-    await tap('[data-style-use="d"]'); await tap('[data-chip="del"]'); const e7 = await at(); await shot('style-delete');
-    ok('deleting the ★ style: it says which one takes the ★', /Tap again to delete Dark\. Paper becomes the default\./.test(e7.menu), JSON.stringify(e7));
-    await tapReload('[data-chip="delgo"]'); const e8 = await at();
-    ok('…and it does', await kept() === 'p,m' && e8.chips.join() === '★ Paper*,Market' && await ls('ml_accent') === 'green', JSON.stringify(e8));
+    await tapReload('[data-style-use="p"]'); await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tap('[data-style-own]'); await tap('[data-chip="upd"]'); await pg.waitForTimeout(500); const k3 = await own(CH);
+    ok('Update Paper with this look: the style has it, worn; "Your own" is gone', await keyOf('p', 'ml_accent') === 'green' && k3.lit === 'Paper' && !k3.there, JSON.stringify(k3));
+    await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look(); await tapReload('[data-style-use="a"]'); await tap('[data-style-use="a"]'); await tapReload('[data-chip="updown"]'); const k4 = await own(CH);
+    ok('Update with Your own, from another style\'s menu: that style has it, worn; Paper is as it was', await keyOf('a', 'ml_accent') === 'black' && await ls('ml_accent') === 'black' && await keyOf('p', 'ml_accent') === 'green' && k4.lit === 'Airy' && !k4.there, JSON.stringify(k4));
+    await tap('[data-style-use="a"]'); await tap('[data-chip="del"]'); const k5 = await at();
+    ok('Delete asks once more, on its own line', /Tap again to delete Airy$/.test(k5.menu) && await kept() === 'p,a,m,d', JSON.stringify(k5));
+    await tapReload('[data-chip="delgo"]'); const k6 = await at();
+    ok('…then it is gone, and the phone wears the ★ style, on Look', await kept() === 'p,m,d' && k6.title === 'Look' && k6.chips.join() === '★ Dark*,Paper,Market', JSON.stringify(k6));
+    await tap('[data-style-use="d"]'); await tap('[data-chip="del"]'); const k7 = await at(); await shot('style-delete');
+    ok('deleting the ★ style: it says which one takes the ★', /Tap again to delete Dark\. Paper becomes the default\./.test(k7.menu), JSON.stringify(k7));
+    await tapReload('[data-chip="delgo"]'); const k8 = await at();
+    ok('…and it does', await kept() === 'p,m' && k8.chips.join() === '★ Paper*,Market' && await ls('ml_accent') === 'green', JSON.stringify(k8));
     await tapReload('[data-style-use="m"]'); await tap('[data-style-use="m"]'); await tap('[data-chip="del"]'); await tapReload('[data-chip="delgo"]'); await tap('[data-style-use="p"]'); await tap('[data-chip="del"]'); await tap('[data-chip="delgo"]');
     ok('the last style is kept, and it says so', await kept() === 'p' && await pg.evaluate(() => /Keep at least one style/.test(document.body.textContent)), await kept());
 

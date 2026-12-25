@@ -3,7 +3,7 @@
    the everyday pages, and only at the edge of the screen.
    walk(page, note): goes through the pages; returns ["page: element"]. Run alone: node _wide.js <port> (any version since v3.49). */
 const over = page => page.evaluate(() => { const out = new Set(), P = document.querySelector('.optpage'); if (!P) return ['no page'];
-  for (const e of P.querySelectorAll('*')) { if (!e.getClientRects().length || e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(); if (r.width < 1) continue;
+  for (const e of P.querySelectorAll('*')) { if (!e.getClientRects().length || e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(); if (r.width < 1 || e.matches('.colcustom')) continue;   /* the colour picker's swatch hides its own field on purpose */
     const c = e.parentElement.closest('.optcell, .optrow, .optpage'), cr = c.getBoundingClientRect(), s = getComputedStyle(e);
     const name = () => (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').trim().replace(/\s+/g, '.') + ' "' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 26) + '"';
     if (r.right > Math.min(cr.right, innerWidth) + 1) out.add('past ' + Math.round(r.right - Math.min(cr.right, innerWidth)) + 'px ' + name());
