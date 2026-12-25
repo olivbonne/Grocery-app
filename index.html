@@ -67,7 +67,7 @@ setTimeout(function(){ if(!window.__mlRendered){ var el=document.getElementById(
 /* v2.15: the app reports its own crashes to /api/feedback (kind "crash") so a phone that breaks is not invisible
    until someone mentions it. At most 3 a day per phone, each message once per session, and never the list:
    query strings (the list code is one) and hosts are stripped, and only the message and the first line of the
-   stack are sent. Network failures, aborts, ResizeObserver noise and opaque "Script error." are not crashes. */
+   stack are sent (v3.73: the first six for "INTERNAL ASSERTION", whose first line never says what went wrong). Network failures, aborts, ResizeObserver noise and opaque "Script error." are not crashes. */
 (function(){
   var KEY='ml_crashday', CAP=3, seen={};
   function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
@@ -80,7 +80,7 @@ setTimeout(function(){ if(!window.__mlRendered){ var el=document.getElementById(
     msg=clean(msg); if(noise(msg) || seen[msg]) return; seen[msg]=1;
     if(navigator.onLine===false || count()>=CAP) return; bump();
     var bare=msg.replace(/^Uncaught (\w*Error: )?/,'');   // the stack's own first line repeats the message as "Error: …"
-    var first=String(stack||'').split('\n').map(function(l){ return clean(l.trim()); }).filter(function(l){ return l && l.indexOf(bare)<0; })[0]||'';
+    var first=String(stack||'').split('\n').map(function(l){ return clean(l.trim()); }).filter(function(l){ return l && l.indexOf(bare)<0; }).slice(0, /INTERNAL ASSERTION/.test(bare)?6:1).join('\n');
     var page=''; try{ page=typeof window.__mlPageName==='function' ? window.__mlPageName() : ''; }catch(e){}
     var body={ kind:'crash', text:(msg+(first?'\n'+first:'')).slice(0,2000),
       diag:{ version:String(window.__mlVersion||'unknown'), page:String(page||''), screen:innerWidth+'x'+innerHeight, ua:String(navigator.userAgent||'').slice(0,120) } };
@@ -93,11 +93,11 @@ setTimeout(function(){ if(!window.__mlRendered){ var el=document.getElementById(
 })();
 </script>
 <link rel="preload" as="font" type="font/woff2" href="outfit-latin.woff2" crossorigin>
-<link rel="stylesheet" href="/app.css?v=3.72">
+<link rel="stylesheet" href="/app.css?v=3.73">
 </head>
 <body>
 <div id="app"><div class="center">Opening the list…</div></div>
 <div id="rotate-lock"><div class="rl-emoji">📱</div><div class="rl-title">Rotate to portrait</div><div class="rl-sub">Market List works best upright — turn your phone back to portrait to continue.</div></div>
-<script type="module" src="/js/app.js?v=3.72"></script>
+<script type="module" src="/js/app.js?v=3.73"></script>
 </body>
 </html>

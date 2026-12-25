@@ -50,3 +50,17 @@ export function mergeItems(remote, remoteTomb, local, localTomb, keepLocal){
 
 /* a short fingerprint of a list of items and removals, to tell whether the server already holds the merged list */
 export function itemsSig(items, tomb){ return JSON.stringify([(items || []).map(i => [String(i.id), +(i.ts) || 0, itemSig(i)]), Object.keys(tomb || {}).sort().map(k => [k, tomb[k]])]); }
+
+/* v3.73: the list's other fields (the plan, shops, members…) have no per-entry stamps: a snapshot replaces them. When the
+   database client stopped before a change to them was sent, the change is carried over the reconnection: unsentFields keeps
+   each field that differs from the server's last copy (`base`), unsentPut puts it back — unless the server's copy has moved on
+   since, when the other phone's change stands. Items, Regulars and purchases merge by their own rules. */
+const UNSENT_KEYS = ["plan","stores","storeMeta","members","categories","name","baMeta","aisle","memb","templates","looks","aislemap","feedPins","predictReset"];
+const canon = v => JSON.stringify(v === undefined ? null : v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((a, y) => { a[y] = x[y]; return a; }, {}) : x);
+export function unsentPick(doc){ const o = {}; UNSENT_KEYS.forEach(k => { if(doc && doc[k] !== undefined) o[k] = doc[k]; }); return o; }
+export function unsentFields(base, doc, was){ const out = Object.assign({}, was || {}), now = unsentPick(doc);
+  Object.keys(now).forEach(k => { const b = canon((base || {})[k]); if(canon(now[k]) !== b) out[k] = { base:(out[k] && out[k].base) || b, val:JSON.parse(JSON.stringify(now[k])) }; });
+  return Object.keys(out).length ? out : null; }
+export function unsentPut(state, base, fields){ let n = 0;
+  Object.keys(fields || {}).forEach(k => { if(!UNSENT_KEYS.includes(k)) return; if(canon((base || {})[k]) === fields[k].base){ state[k] = fields[k].val; n++; } });
+  return n; }

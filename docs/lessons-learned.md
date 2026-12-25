@@ -489,3 +489,12 @@ the household asked for is not a lesson.*
     field that is empty: name them apart in the log and to the person, and before blaming the content, open one real example and
     compare. *Guard:* v3.66 reads the video page first and logs each source's own reason ("oembed without a caption"); api-recipe.js
     feeds it the reply TikTok sends today.
+101. **Taking the database by force means two windows can both hold it.** Since v2.59 the app opens Firestore's offline copy with
+    `forceOwnership`, on the belief that a second window would do without it. It does not: both own it. The second window sends the
+    first one's waiting change; when the first hears it was saved, the record is gone, Firestore raises "INTERNAL ASSERTION FAILED"
+    and its client refuses every read and write until the app is reopened (two reports from an iPhone's Shop page, 24 December
+    2026; the same two errors came back when two windows were run by hand on SDK 10.12.2 with a fake server. The phone's own cause
+    is inferred: other faults in the SDK end in the same message). *Rule:* one window at a time owns the offline copy, and a
+    client that has stopped is replaced, never waited for. *Guard:* v3.73 `winCheck()` and `dbRecover()` in app.js; the crash
+    report carries six stack lines for this error, enough to name the cause next time; v373 stops the stub's client, plans a meal
+    on it, and opens two windows.

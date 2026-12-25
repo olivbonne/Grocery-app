@@ -609,6 +609,8 @@
   /* the count keeps its muted fallback — only an explicit "Category text" pick should recolour it,
      otherwise this rule would promote it from --muted2 to full ink. */
   .cnum, .catheadchip .cnum, .catheadchip.catcalm .cnum { color:var(--cattext, var(--muted2)); }
+  .asidenote { position:fixed; inset:0; z-index:9998; display:flex; align-items:center; justify-content:center; padding:22px; background:var(--paper); }   /* v3.73: open in another window */
+  .asidenote .installcard { max-width:340px; margin:0; }
   #rotate-lock { display:none; }
   @media (orientation:landscape) and (max-height:520px){
     #app { display:none !important; }
