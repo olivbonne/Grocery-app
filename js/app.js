@@ -1061,7 +1061,8 @@ if(typeof document !== "undefined") document.addEventListener("touchstart", () =
    set when the page is measured (syncZoomHeight); measured while the keyboard or a sheet had moved things, and not measured
    again after, it stays up there until another page is opened — which is what fixed it. So: the page is measured again
    when the keyboard closes and when the visible area changes size, a check puts the "+" back if it is out of place, and
-   each time that happens it is written down with what led up to it (ml_stucklog, on this phone: Settings › Help › Screen
+   each time that happens it is written down with what led up to it (v3.74: the cause is gone, see syncZoomHeight; the checks
+   and the log stay until the phone has shown it) (ml_stucklog, on this phone: Settings › Help › Screen
    log, and Report a problem can send it). */
 var _uiTrail = [];   // the last few things that happened to the screen. var: boot-order rule
 function uiTrail(e){ try{ _uiTrail.push((Math.round(performance.now()/100)/10) + "s " + e); if(_uiTrail.length > 12) _uiTrail.shift(); }catch(x){} }
@@ -1071,9 +1072,8 @@ function fabCheck(src){ const fw=document.getElementById("shopAddFabWrap"), bb=d
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const f=fw.getBoundingClientRect(), b=bb.getBoundingClientRect();
   if(!f.height || !b.height || b.top >= window.innerHeight) return;
-  const gap=Math.round(b.top - f.bottom);
-  if(gap <= 40) return;   // where it belongs: about 12px above the bar
-  const vv=window.visualViewport;
+  const gap=Math.round(b.top - f.bottom), vv=window.visualViewport;
+  if(gap <= 40 || (vv && vv.height <= 0)) return;   // where it belongs: about 12px above the bar; v3.74: and a view with no height (0, -47) is the app being put away, nobody is looking
   const entry={ t:Date.now(), v:APP_VERSION, src, gap, fab:Math.round(f.bottom), bar:Math.round(b.top), ih:window.innerHeight,
     vvh:vv?Math.round(vv.height):0, vvt:vv?Math.round(vv.offsetTop):0, sy:Math.round(window.scrollY), kb:Math.round(kbOffset||0),
     lock:!!_locked, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) };
@@ -1087,7 +1087,7 @@ function barCheck(src){ const bb=document.getElementById("bottomnav"); if(!bb) r
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const vv=window.visualViewport, b=bb.getBoundingClientRect(); if(!b.height) return;
   const off = vv ? Math.round(vv.offsetTop) : 0, high = Math.round(window.innerHeight - b.bottom);
-  if(off <= 0 && high <= 120) return;   // where it belongs: about 44px above the foot of the screen
+  if((off <= 0 && high <= 120) || (vv && vv.height <= 0)) return;   // where it belongs: about 44px above the foot of the screen
   const y = window.scrollY; try{ window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y); }catch(e){}
   try{ const a=stuckLog(); a.unshift({ t:Date.now(), v:APP_VERSION, src:"bar "+src, gap:high, bar:Math.round(b.top), ih:window.innerHeight,
     vvh:vv?Math.round(vv.height):0, vvt:off, sy:Math.round(y), page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) });
@@ -4005,7 +4005,6 @@ function mountAddSheet(){
    with `!addOpen`, but we are deliberately not re-rendering them any more. */
 function syncAddChrome(){
   const fab=document.getElementById("shopAddFabWrap"); if(fab) fab.style.display = addOpen ? "none" : "";
-  const apw=document.getElementById("addPillWrap");    if(apw) apw.style.display = addOpen ? "none" : "";
   /* v1.80: your own tiles are floating chrome like the pill, so they go with it — a shortcut sitting
      on top of an open add sheet would be tappable through the scrim. */
   const ut=document.getElementById("utiles");           if(ut) ut.style.display = addOpen ? "none" : "";
@@ -4322,6 +4321,10 @@ function watchZoomer(z){ if(!z || typeof ResizeObserver==="undefined" || _zoomEl
 function fixedBottom(el){ const cs=getComputedStyle(el), tr=cs.transform;
   let ty=0; try{ if(tr && tr!=="none") ty=new DOMMatrixReadOnly(tr).m42; }catch(e){}
   return Math.max(0, (parseFloat(cs.top)||0) + el.offsetHeight + ty); }
+/* v3.74: how far a bar fixed to the foot of the screen reaches up, from layout only: its CSS bottom, its height, its own shift */
+function navTopUp(el){ if(!el.offsetHeight) return 0; const cs=getComputedStyle(el), tr=cs.transform;
+  let ty=0; try{ if(tr && tr!=="none") ty=new DOMMatrixReadOnly(tr).m42; }catch(e){}
+  return Math.max(0, Math.ceil((parseFloat(cs.bottom)||0) + el.offsetHeight - ty)); }
 var _toastTopFor = null;   // v3.43: the message --toasttop was set for (var: syncZoomHeight can run at boot)
 function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=document.getElementById("bottomnav"); const tf=document.getElementById("topfix");
   const zw=z?z.parentElement:null;
@@ -4347,24 +4350,27 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
     document.querySelectorAll(".installcard, .shopnow, #tillTop").forEach(c=>{   /* v3.39: and the till panel's own box (its padding sat 3px under the message) */ const r=c.getBoundingClientRect(); if(r.height && r.top < tt + 70 && r.bottom > tt - 4) tt = Math.max(tt, Math.ceil(r.bottom) + 8); });
     if(!(toast && _toastTopFor === toast)) document.documentElement.style.setProperty("--toasttop", tt + "px");   // v3.43: the same message keeps its place
     _toastTopFor = toast || null; }
-  const navH = bb ? Math.max(0, Math.ceil(window.innerHeight - bb.getBoundingClientRect().top)) : 0;   // v1.12 floating nav: stack everything above its top edge
-  const qb=document.getElementById("qbanner"); if(qb) qb.style.bottom = Math.ceil(navH) + "px";   // quantity banner sits on top of the nav
+  /* v3.74 (the household's Screen log: the "+" 47, 84 or 498px too high). What floats above the bottom bar used to be given a
+     place worked out from two readings, the window's height and where the bar was on the screen. An iPhone does not change
+     both at once: while the keyboard, the app switcher or a turn of the phone changes the screen, one is already new and the
+     other still old, and the difference was written down as a height, which stayed. Now the stylesheet puts each of them on
+     the bar (see --navh in app.css), from the bar's own height, which none of those change; only that height is told here. */
+  const navH = bb ? navTopUp(bb) : 0;   // v1.12 floating nav: how far its top edge is above the foot of the screen
+  if(bb && bb.offsetHeight) document.documentElement.style.setProperty("--navh", bb.offsetHeight + "px");
+  const qb=document.getElementById("qbanner");
   const qbH = qb ? qb.getBoundingClientRect().height : 0;
   /* v1.43 item 1: the search pill used to be pushed up whenever the in-cart bar appeared, so the one
      control you aim at while shopping jumped under your thumb. Invert the stack — the pill is anchored
      just above the nav and never moves; the in-cart bar stacks ABOVE it instead. Hence the fab is
      positioned and measured FIRST, and the checked bar's bottom is derived from it. */
-  const fabw=document.getElementById("shopAddFabWrap"); if(fabw) fabw.style.bottom = Math.ceil(navH + 12) + "px";
-  const pws=document.getElementById("pwStick"); if(pws) pws.style.bottom = Math.ceil(navH + 10) + "px";   // v3.59: the Plan page's sticky add button sits on the nav
+  const fabw=document.getElementById("shopAddFabWrap"); if(fabw) fabw.style.bottom = "";   // v3.74: its place is the stylesheet's
   const fabH = fabw ? fabw.getBoundingClientRect().height + 12 : 0;   // v1.29 reserve room so the last rows clear the shop search pill
   /* v2.10: the cart is in the page now, under the header — nothing to position, nothing to clear */
   const cbH = 0;
-  const apw=document.getElementById("addPillWrap"); if(apw) apw.style.bottom = Math.ceil(navH + 10) + "px";   // floating add pill above the nav
-  const apH = apw ? apw.getBoundingClientRect().height + 10 : 0;
   /* v1.80: the strip of your own tiles stacks ABOVE the search pill, positioned the same way every
      other piece of floating chrome is — measured after the pill so the two can never overlap, and its
      height added into the trailing clearance so the last row can still be scrolled clear of it. */
-  const utw=document.getElementById("utiles"); if(utw) utw.style.bottom = Math.ceil(navH + fabH + apH + 10) + "px";
+  const utw=document.getElementById("utiles"); if(utw) utw.style.setProperty("--over", Math.ceil(fabH + 10) + "px");
   const utH = utw ? utw.getBoundingClientRect().height + 10 : 0;
   /* v1.43 item 2: the toast's CSS bottom is a fixed 92px, which lands it on top of the search pill.
      Once the real heights are known, lift it above everything that floats. CSS keeps the fallback. */
@@ -4372,7 +4378,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
   /* v1.54 item 1: the trailing constant was a flat 24px of breathing room under the last row. It is
      the "Bottom" page margin now — everything before it is clearance the floating chrome genuinely
      needs, which is why the setting is added rather than substituted. */
-  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + apH + fabH + utH)/dens() + numVal("padb")) + "px";
+  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + fabH + utH)/dens() + numVal("padb")) + "px";
     if(zw) zw.style.height = zoomWrapH(z, zw) + "px";
     watchZoomer(z); }
   nudgeHeaderCount();   // v1.81 keep the centred count clear of the switcher's chevron
