@@ -1,5 +1,6 @@
 /* v3.75 (the household's second review of Settings, 26 December 2026): "Can we keep the advanced look on for page, bar and sliders?";
-   "Move the headings and tiles into shopping as an advanced tile setting … In the tile section"; Convert amounts: "Move it to planning then".
+   "Move the headings and tiles into shopping as an advanced tile setting … In the tile section"; Convert amounts: "Move it to planning then";
+   Leave or erase "under Privacy"; saving a backup file is "the action before restoring", so the two are one group, with Share the list as text.
 
    WHAT THESE CHECKS HAVE TO PROVE:
    - Look › Advanced look has Page, Bars and Sliders, and no heading or tile setting shows on any of them;
@@ -8,6 +9,8 @@
    - what is set there is worn by the tiles, counts as part of the look ("Your own"), and Reset look takes it away;
    - the app's own reload (an update) comes back to it; the search finds what is on it and says where it is;
    - Convert amounts is in Planning, between Meal slots and Recipes from other apps, nowhere else, and still converts;
+   - Account has five groups: Backup holds Share the list as text, Save a backup file and the three ways to restore; Leave or erase is a red row under
+     Privacy, opens the same page, and the search still finds it by its name;
    - with the extra off, neither page is offered; French has the new words.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -64,7 +67,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('#lookBack'); ok('…and Back goes to Look', await title() === 'Look', await title());
 
     /* ── B. Shopping › Tiles › Advanced tile look ── */
-    await open('Shopping'); await pg.locator('#optTileLook').scrollIntoViewIfNeeded(); await pg.waitForTimeout(200); await shot('shopping');
+    await open('Shopping'); await pg.evaluate(() => document.querySelector('#optTileLook').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200); await shot('shopping');
     const near = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > *')].filter(v), i = k.findIndex(e => e.id === 'optTileLook'); return { i, last: k[i].classList.contains('cdend'), next: k[i + 1].textContent.trim(), card: k.slice(0, i).every((e, j) => !j || !e.classList.contains('cdtop')) }; });
     ok('Advanced tile look is the last row of the Tiles card', near.i > 0 && near.last && near.card && near.next === 'Your shop', JSON.stringify(near));
     const y0 = (await at()).y; await tap('#optTileLook'); const b1 = await at(); await shot('tile-tiles');
@@ -100,10 +103,23 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('[data-opt-units="imperial"]'); const u = await pg.evaluate(() => document.querySelector('[data-opt-units="imperial"]').classList.contains('on')); await open('Shopping');
     ok('…a pick is kept, and it is not in Shopping any more', u && await seen('[data-opt-units]') === 0 && await pg.evaluate(() => document.querySelectorAll('[data-opt-units]').length) === 3, String(u)); 
 
+    /* ── E2. Account ── */
+    await open('Account'); await pg.evaluate(() => document.querySelector('#optBackup').scrollIntoView({ block: 'center' })); await shot('account');
+    const ac = await pg.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')) { if (!k.getClientRects().length) continue; const n = (k.querySelector('.optsname, .optlabel, .olb-t > span') || k).childNodes[0].textContent.trim(); if (k.classList.contains('cdtop')) g.push([n]); else g[g.length - 1].push(n); } return g; });
+    ok('Account: Backup is one card, sharing and saving first, then the ways to restore', JSON.stringify(ac[ac.length - 2]) === '["Backup","Share the list as text","Save a backup file","Restore from this phone","Restore from online","Restore from a file"]', JSON.stringify(ac));
+    ok('…and Privacy is the last, ending with Leave or erase', JSON.stringify(ac[ac.length - 1]) === '["Privacy","What the app keeps, and where","Leave or erase"]' && ac.length === 5, JSON.stringify(ac[ac.length - 1]));
+    await pg.evaluate(() => scrollTo(0, 9999)); await pg.waitForTimeout(200); await shot('account-end');
+    await tap('.optgo[data-optgo="Leave or erase"]'); await shot('erase'); const er = await pg.evaluate(() => [...document.querySelectorAll('.optdanger .optaction')].filter(e => e.getClientRects().length).map(e => e.id).join());
+    ok('Leave or erase opens its page, with its four buttons, and Back is Account', await title() === 'Leave or erase' && er === 'optLeave,optEmpty,optForget,acctDel', er); await tap('#lookBack'); ok('…', await title() === 'Account', await title());
+    await home(); const dng = async q => { await find(q); return pg.evaluate(() => [...document.querySelectorAll('.optdanger .optaction')].filter(e => e.getClientRects().length).length); };
+    const q1 = await dng('leave or erase'), q2 = await dng('delete my account'); await find('restore'); const q3 = await pg.evaluate(() => [...document.querySelectorAll('#optRestoreFile')].filter(e => e.getClientRects().length).length); await pg.fill('#optSearch', ''); await pg.waitForTimeout(300);
+    ok('the search finds Leave or erase by its name, one of its buttons by its own, and Restore', q1 === 4 && q2 === 1 && q3 === 1, JSON.stringify([q1, q2, q3]));
+
     /* ── F. French, dark, narrow; and the extra off ── */
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
     await open('Shopping'); const fr = await pg.evaluate(() => document.querySelector('#optTileLook').innerText.replace(/\n+/g, ' / ')); await pg.locator('#optTileLook').scrollIntoViewIfNeeded(); await shot('fr-shopping'); await tap('#optTileLook'); await shot('fr-tile'); const ft = [await title(), await areas()];
     ok('French has the words', fr === 'Apparence avancée des tuiles / Couleurs et forme des tuiles et des titres de catégorie' && ft.join() === 'Apparence avancée des tuiles,Tuiles*,Titres', JSON.stringify([fr, ft]));
+    await open('Account'); await pg.evaluate(() => scrollTo(0, 9999)); await pg.waitForTimeout(200); await shot('fr-account');
     await pg.evaluate(() => localStorage.setItem('ml_noextras', '1')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
     await open('Shopping'); ok('with the extra off, Advanced tile look is not offered and nothing of it is drawn', await pg.evaluate(() => !document.querySelector('#optTileLook,[data-opt-tilebg],[data-opt-cathdbg]')), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
