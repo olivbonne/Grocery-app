@@ -210,7 +210,7 @@ export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export defaul
       const ex = n => (app.match(new RegExp('const ' + n + ' = /\\^\\(([^/]+)\\)/')) || [])[1] || '';
       ok('ml_tester is in both APP_EXCLUDE_BOOT and APP_EXCLUDE', /ml_tester\$/.test(ex('APP_EXCLUDE_BOOT')) && /ml_tester\$/.test(ex('APP_EXCLUDE')), '');
       const fr = fs.readFileSync(path.join(ROOT, 'js', 'i18n.js'), 'utf8');
-      ok('the new words have their French', ['New versions first (tester)', 'Version {v} is waiting — it arrives {when}.', 'Get it now', 'Updating…', 'tomorrow', 'in {n} h'].every(k => fr.includes(JSON.stringify(k)) || fr.includes('"' + k + '"') || fr.includes("'" + k + "'")), '');
+      ok('the new words have their French', ['New versions first' /* v3.75: without "(tester)" */, 'Version {v} is waiting — it arrives {when}.', 'Get it now', 'Updating…', 'tomorrow', 'in {n} h'].every(k => fr.includes(JSON.stringify(k)) || fr.includes('"' + k + '"') || fr.includes("'" + k + "'")), '');
     } catch (e) { ok('browser part ran to the end', false, e.message.slice(0, 300)); }
     ok('no console errors in the browser part', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
     if (browser) await browser.close();
