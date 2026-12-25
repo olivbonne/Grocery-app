@@ -9,7 +9,6 @@ let A = null;   // the app's side: set by boot() before anything here runs
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
 function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhead, sectHR } = L;
   return `    ${sectHR("Layout & motion")}
-    ${/* v3.48: the styles and the ready looks moved to their own page (Settings › Look › Manage styles) */""}
     ${/* v1.79 item 3: Page margins moved out of Tiles and in with the other settings that resize
           everything at once — it measures the whole page, not a tile.
           v2.00: no longer beside Text size; the appearance machinery moved one section down, under
@@ -154,7 +153,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${colRow(A.t("Background"), lkAttr("edit","pbg"), lkGet("edit","pbg"), lkId("edit","pbg"), {page:true})}
     ${colRow(A.t("Border"), lkAttr("edit","pbrd"), lkGet("edit","pbrd"), lkId("edit","pbrd"), {page:true})}
     ${subhead("Shape and layout")}
-    ${rowNL(A.t("Slider"), `<div class="seg">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sliders"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="${lookSheet===k?'on':''}">${A.t(l)}</button>`).join("")}</div>`)}
+    ${rowNL(A.t("Slider"), `<div class="stylechips" role="group" aria-label="${A.t("Slider")}">${[["edit","Edit item"],["smart","Smart add"],["add","Add items"],["card","My card"],["other","Other sliders"]].map(([k,l])=>`<button data-lk-sheet="${k}" class="storechip ${lookSheet===k?'on':''}" aria-pressed="${lookSheet===k}">${A.t(l)}</button>`).join("")}</div>`)}${/* v3.74: chips that wrap; as one bar of five it ran past the edge of the phone */""}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Roundness")}</span><div class="optwide">
       <div class="numgrid">${numCell(lkNumKey(lookSheet,"rad"))}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Gap")}</span><div class="optwide">

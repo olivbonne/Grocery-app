@@ -17,6 +17,7 @@
    - the owner can change or delete anyone's style and make any one the default;
    - no console error. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -52,7 +53,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
 
     /* another member's phone */
     const P = await phone('P', styles());
-    let nextName = 'Mine P'; P.pg.on('dialog', d => d.type() === 'prompt' ? d.accept(nextName) : d.accept());
+    P.pg.on('dialog', d => d.accept());
     await menu(P.pg);
     const m1 = await menuChips(P.pg), tilesLbl = await P.pg.evaluate(() => { const r = document.querySelector('#shopMenuEl .smlookrow .smtlabel'); return r ? r.textContent.trim() : ''; });
     ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and nothing else while no look is its own; the row below is Tiles', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold']) && tilesLbl === 'Tiles', JSON.stringify({ m1, tilesLbl }));
@@ -79,33 +80,29 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const m4 = await menuChips(P.pg);
     ok('picking a style in the menu puts it on, and the phone follows it again; its own look stays beside it, not lit', p4.lw === 'bold' && p4.theme !== 'dark' && p4.mine === 'b' && m4 && m4.includes('Bold*') && m4.includes('Your own'), JSON.stringify({ p4, m4 }));
 
-    /* v3.74: "＋ Save mine" is gone; a changed look keeps itself as "Your own", whose menu saves it as a style */
-    const saveOwn = async (p, root, name) => { const c = async q => { await p.evaluate(q => document.querySelector(q).click(), root + q); await p.waitForTimeout(400); };
-      await c(' [data-style-own]'); await c(' [data-own="save"]'); await p.evaluate(({ q, name }) => { document.querySelector(q).value = name; }, { q:root + ' [data-own-name]', name }); await c(' [data-own="go"]'); await p.waitForTimeout(800); };
     /* a member saves their own style */
-    await P.pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-own]').click()); await P.pg.waitForTimeout(3000); await menu(P.pg);
-    await saveOwn(P.pg, '#shopMenuEl', 'Mine P');
+    await ST.saveOwn(P.pg, '#shopMenuEl', 'Mine P', () => menu(P.pg));
     let L = await looksOf(P.pg); const mine = (L['#styles'].list || []).find(s => s.name === 'Mine P');
     const p5 = await P.pg.evaluate(() => JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id);
     ok('any member saves their own style from the menu: made by them, and their phone follows it', mine && mine.by === 'P' && mine.keys.ml_theme === 'dark' && p5 === mine.id, JSON.stringify({ mine, p5 }));
     await P.pg.evaluate(() => { document.getElementById('smBg').click(); localStorage.setItem('ml_accent', 'green'); }); await P.pg.waitForTimeout(400); await menu(P.pg);
-    await saveOwn(P.pg, '#shopMenuEl', 'bold'); const er = await P.pg.evaluate(() => (document.querySelector('#shopMenuEl .ownerr') || {}).textContent);
+    const er = await ST.saveOwn(P.pg, '#shopMenuEl', 'bold');
     L = await looksOf(P.pg); const bold = L['#styles'].list.find(s => s.id === 'b');
     ok('…but cannot take another person\'s style\'s name, and is told so', /taken/.test(er) && bold && !bold.by && JSON.stringify(bold.keys) === JSON.stringify(BOLD) && L['#styles'].list.filter(s => /^bold$/i.test(s.name)).length === 1, JSON.stringify({ er, bold }));
     await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(2000);   // the menu closed
     await advanced(P.pg);
-    const rows = await P.pg.evaluate(() => [...document.querySelectorAll('#styleBox .stylerow')].map(r => ({ n: r.querySelector('.stylename').textContent.trim(), upd: !!r.querySelector('[data-style-upd]'), del: !!r.querySelector('[data-style-del]'), def: !!r.querySelector('[data-style-def]') })));
-    const rm = rows.find(r => /^Mine P/.test(r.n)), rk = rows.find(r => /Market/.test(r.n));
-    ok('on the Advanced look page they can change or delete their own style, not the owner\'s, and never make a default', rm && rm.upd && rm.del && !rm.def && /by P/.test(rm.n) && rk && !rk.upd && !rk.del && !rk.def && /by O/.test(rk.n), JSON.stringify(rows));
+    /* SUPERSEDED by v3.74: the rows of the Manage styles page became the menu of each style's chip */
+    const rm = await ST.menuOf(P.pg, '.optpage', mine.id), rk = await ST.menuOf(P.pg, '.optpage', 'm');
+    ok('they can change or delete their own style, not the owner\'s, and never make a default', rm && rm.acts === 'updown,del' && rk && rk.acts === '' && /Made by O/.test(rk.note) && /Only O chooses/.test(rk.note), JSON.stringify({ rm, rk }));
     await P.ctx.close();
 
     /* the owner */
     const O = await phone('O', styles({ '#styles': { at: T, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: MKT, at: T }, { id: 'p', name: 'Mine P', keys: BOLD, at: T, by: 'P' }] } }));
     O.pg.on('dialog', d => d.accept());
     await advanced(O.pg);
-    const orow = await O.pg.evaluate(() => { const r = [...document.querySelectorAll('#styleBox .stylerow')].find(x => /Mine P/.test(x.textContent)); return r && { upd: !!r.querySelector('[data-style-upd]'), del: !!r.querySelector('[data-style-del]'), def: !!r.querySelector('[data-style-def]') }; });
-    ok('the owner can change, delete or make the default any style, someone else\'s included', orow && orow.upd && orow.del && orow.def, JSON.stringify(orow));
-    await O.pg.evaluate(() => document.querySelector('#styleBox [data-style-def="p"]').click()); await O.pg.waitForTimeout(2500);
+    const orow = await ST.menuOf(O.pg, '.optpage', 'p');
+    ok('the owner can change, delete or make the default any style, someone else\'s included', orow && orow.acts === 'def,updown,del', JSON.stringify(orow));
+    await ST.act(O.pg, '.optpage', 'p', 'def', null, 2500);
     L = await looksOf(O.pg);
     ok('…and making it the default gives it to every phone (looks["*"])', L['#styles'].def === 'p' && L['*'] && L['*'].keys.ml_linew === 'bold', JSON.stringify({ def: L['#styles'].def, star: L['*'] }));
     await O.ctx.close();

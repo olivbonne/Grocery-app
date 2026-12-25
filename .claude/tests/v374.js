@@ -1,26 +1,30 @@
 /* v3.74 (the household, trying the new Settings on a phone, 25 December 2026): "when I change the style, it goes back to the
-   setting page instead of staying inside the look page"; "the star one should be the first"; the ready looks under Start from removed; "I want to make the market the factory
-   default, across everything" (Market is their ★ style).
+   setting page instead of staying inside the look page"; "the star one should be the first"; the ready looks under Start from
+   removed; "I want to make the market the factory default, across everything" (Market is their ★ style); "can it be saved
+   automatically?"; "For style, why do we need another screen?"; Icons: "fold it … instead of having a new page"; "all the
+   sliders come out of the screen". "Your own" and the chips' menus are built from the mock-ups they picked.
 
    WHAT THESE CHECKS HAVE TO PROVE:
    - a style picked on Look leaves the person on Look, at the same place on the page, wearing the style; Back still goes back;
-   - on Manage styles a style and Reset look stay on Manage styles; its Back returns to Look;
    - an update the app takes by itself while a section (or a page inside one) is open comes back to that page too;
    - a style picked in the ⋯ menu stays in Shop, and Settings opened after it starts on its first screen;
    - closing and opening the app still opens Settings on its first screen (only the app's own reloads keep the page);
-   - the ★ style comes first in the buttons and in the list on Manage styles, the others keep their order; moving the ★ moves it;
-     the order the lists share is not rewritten by looking at it.
-   - Start from, its ready looks and Factory default are gone; Reset look puts the ★ style on whatever the phone wears (its own
-     look, another style), takes away what was set by hand, and the phone follows the ★ again; wearing it already, it says so;
-   - "Your own" (the household: "can it be saved automatically?"; built from the mock-up they picked): not there until a setting is
-     changed by hand; then lit, with nothing to save; another style put on leaves it there, not lit; a tap puts the same look back; a
-     second tap opens its menu; Save as a style makes a style of the list (an empty or taken name is refused, in words) and the chip
-     goes; Discard goes back to the style it came from; it stays on this phone, never in the list; the same in the ⋯ menu;
+   - the ★ style comes first, the others keep their order; moving the ★ moves it; the order the lists share is not rewritten by looking at it;
+   - Manage styles, Start from, its ready looks and Factory default are gone; everything they did is on Look: Reset look, and the
+     menu of the style that is on (Make default, or "This is the default"; Update with Your own; Delete, tapped twice);
+   - Reset look puts the ★ style on whatever the phone wears, takes away what was set by hand, and the phone follows the ★ again;
+     wearing it already, it says so; on a list with no ★ it gives the app's own Market; a new phone takes the ★ style by itself;
+   - "Your own": not there until a setting is changed by hand (also straight after a style was put on, with Settings still open);
+     then lit, with nothing to save; another style put on leaves it there, not lit; a tap puts the same look back; a second tap
+     opens its menu; Save as a new style (an empty or taken name is refused, in words), Update the style it came from, Discard;
+     it stays on this phone, never in the list; the same in the ⋯ menu;
+   - Delete keeps the last style, and the ★ passes to the next one, which the button names first;
    - Group by category counts as part of the look, and stays with Tiles;
-   - a new phone takes the ★ style by itself; when the ★ moves, a reset gives the new one; a list with no ★ gets the app's own
-     look, and says so beforehand.
+   - Icons opens and closes in place, stays open when the app reloads itself, and the search still finds it;
+   - nothing in Settings or Advanced look runs past its frame: 360 and 390 px, French, text at 130%.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets: the check v3.72 lacked. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js'), WIDE = require('./_wide.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -49,7 +53,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const at = () => pg.evaluate(() => { const v = e => e.getClientRects().length > 0; const tt = document.querySelector('#topfix .title');
       return { title: tt ? tt.textContent.trim() : '', back: !!document.querySelector('#lookBack'), y: Math.round(scrollY), left: sessionStorage.getItem('ml_backto'),
         chips: [...document.querySelectorAll('[data-style-use]')].filter(v).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')),
-        rows: [...document.querySelectorAll('.stylerow .stylename')].filter(v).map(b => b.firstChild.textContent.trim()) }; });
+        menu: [...document.querySelectorAll('.optpage .chipmenu > *')].filter(v).map(e => e.textContent.trim()).join('|') }; });
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
     const tap = async s => { await pg.locator(s).filter({ visible: true }).first().click(); await pg.waitForTimeout(450); };
     /* a control that reloads the app: tapped where it is, then the new page is waited for by a mark the old one carries */
@@ -73,25 +77,19 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('#lookBack'); const a3 = await at();
     ok('Back goes to the first screen', a3.title === 'Settings' && !a3.back, JSON.stringify(a3));
 
-    /* ── B. Manage styles ── */
-    await tap('.optsect[data-sect="Look"]'); await tap('#optStyles'); const b0 = await at(); await shot('styles');
-    ok('Manage styles: the ★ style first in the buttons', JSON.stringify(b0.chips) === '["★ Market*","Paper","Airy","Dark"]', JSON.stringify(b0.chips));
-    ok('…and first in the list under them', JSON.stringify(b0.rows) === '["★ Market","Paper","Airy","Dark"]', JSON.stringify(b0.rows));
-    ok('Start from, its ready looks and Factory default are gone', await pg.evaluate(() => !document.querySelector('[data-preset],#optAppFactory,.optrow-slots') && !/Start from/.test(document.querySelector('.optpage').textContent)), '');
-    await tapReload('[data-style-use="d"]'); const b1 = await at(); ok('a style on Manage styles leaves the person there', b1.title === b0.title && b1.back && b1.rows.length === 4, JSON.stringify(b1));
-    /* ── B2. Reset look ── */
-    const worn = () => pg.evaluate(() => { const g = k => localStorage.getItem(k), m = JSON.parse(g('ml_mystyle') || '{}'); return { theme:g('ml_theme'), fill:g('ml_fill'), lw:g('ml_linew'), acc:g('ml_accent'), id:m.id, own:!!document.querySelector('.styleown.on') }; });
+    /* ── B. no page of their own; Reset look ── */
+    await tap('.optsect[data-sect="Look"]');
+    ok('Manage styles, Start from, its ready looks and Factory default are gone', await pg.evaluate(() => !document.querySelector('#optStyles,#styleSave,#styleBox,[data-preset],#optAppFactory,.optrow-slots') && !/Start from|Manage styles/.test(document.querySelector('.optpage').textContent)), '');
+    const worn = () => pg.evaluate(() => { const g = k => localStorage.getItem(k), m = JSON.parse(g('ml_mystyle') || '{}'); return { theme:g('ml_theme'), fill:g('ml_fill'), lw:g('ml_linew'), acc:g('ml_accent'), id:m.id, own:!!document.querySelector('[data-style-own].on') }; });
     const isMarket = w => w.theme === 'light' && w.fill === 'empty' && w.lw === null && w.acc === null && w.id === '' && !w.own;
-    await tapReload('#styleReset'); const r1 = await at(), w1 = await worn(); await shot('styles-reset');
-    ok('Reset look from another style: the ★ style, followed, still on Manage styles', isMarket(w1) && r1.title === b0.title && r1.chips[0] === '★ Market*', JSON.stringify({ w1, r1 }));
+    await tapReload('[data-style-use="d"]'); await tapReload('#styleReset'); const r1 = await at(), w1 = await worn(); await shot('look-reset');
+    ok('Reset look from another style: the ★ style, followed, still on Look', isMarket(w1) && r1.title === 'Look' && r1.chips[0] === '★ Market*', JSON.stringify({ w1, r1 }));
     await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); localStorage.setItem('ml_linew', 'bold'); });
     await tapReload('#styleReset'); const w2 = await worn();
     ok('Reset look from a look changed by hand: the ★ style, nothing of the old look left', isMarket(w2), JSON.stringify(w2));
     await pg.evaluate(() => { window.__old = 1; document.querySelector('#styleReset').click(); }); await pg.waitForTimeout(500);
     ok('…wearing it already, it says so and nothing reloads', await pg.evaluate(() => window.__old === 1 && /already wears “Market”/.test(document.body.textContent)), '');
     await pg.evaluate(() => { delete window.__old; });
-    await tap('#lookBack'); const b2 = await at();
-    ok('…and its Back still goes to Look', b2.title === 'Look' && b2.back, JSON.stringify(b2));
 
     /* ── C. an update taken while Settings is open ── */
     const isIdx = u => u.pathname === '/index.html' && !u.search;
@@ -115,8 +113,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await home(); ok('…and Settings opened next starts on its first screen', (await at()).title === 'Settings', '');
 
     /* ── O. Your own ── */
-    const own = root => pg.evaluate(root => { const r = [...document.querySelectorAll(root)].find(e => e.getClientRects().length), o = r && r.querySelector('[data-style-own]'); const mn = r && r.parentElement.querySelector('.ownmenu');
-      return { there: !!o, on: !!o && o.getAttribute('aria-pressed') === 'true', lit: r ? [...r.querySelectorAll('.on')].map(b => b.textContent.trim()).join() : '', menu: mn ? [...mn.querySelectorAll('button')].map(b => b.textContent.trim()).join('|') : '', save: !!document.querySelector('[data-style-save]') }; }, root);
+    const own = root => pg.evaluate(root => { const r = [...document.querySelectorAll(root)].find(e => e.getClientRects().length), o = r && r.querySelector('[data-style-own]'); const mn = r && r.parentElement.querySelector('.chipmenu');
+      return { there: !!o, on: !!o && o.getAttribute('aria-pressed') === 'true', lit: r ? [...r.querySelectorAll('.on')].map(b => b.textContent.trim()).join() : '', menu: mn ? [...mn.children].map(b => b.textContent.trim()).join('|') : '', save: !!document.querySelector('[data-style-save]') }; }, root);
     const look = async () => { await home(); await tap('.optsect[data-sect="Look"]'); }, CH = '.optpage .stylechips';
     await look(); await tapReload('[data-style-use="m"]'); await pg.evaluate(() => localStorage.removeItem('ml_myown')); await look(); const o0 = await own(CH);
     ok('wearing a style as it is: no "Your own", nothing to save', !o0.there && o0.lit === '★ Market' && !o0.save, JSON.stringify(o0));
@@ -130,37 +128,71 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tapReload('[data-style-own]'); const o3 = await own(CH);
     ok('a tap puts the same look back', o3.on && o3.lit === 'Your own' && o3.menu === '' && await ls('ml_caton') === cat1 && await ls('ml_linew') === null && await ls('ml_fill') === 'empty', JSON.stringify(o3));
     await tap('[data-style-own]'); const o4 = await own(CH); await shot('own-menu');
-    ok('a second tap opens its menu', o4.menu === 'Save as a style|Discard my changes', JSON.stringify(o4));
-    await tapReload('[data-own="drop"]'); const o5 = await own(CH);
+    ok('a second tap opens its menu', o4.menu === 'Save as a new style|Update Market with this look|Discard my changes', JSON.stringify(o4));
+    await tapReload('[data-chip="drop"]'); const o5 = await own(CH);
     ok('Discard my changes: the style it was made from (★ Market), and "Your own" is gone', !o5.there && o5.lit === '★ Market' && await ls('ml_caton') !== cat1 && await ls('ml_myown') === null, JSON.stringify(o5));
     await tapReload('[data-style-use="a"]'); await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look();
-    await tap('[data-style-own]'); await tapReload('[data-own="drop"]'); const o6 = await own(CH);
+    await tap('[data-style-own]'); await tapReload('[data-chip="drop"]'); const o6 = await own(CH);
     ok('…made from another style, that one', o6.lit === 'Airy' && !o6.there && await ls('ml_accent') === null, JSON.stringify(o6));
-    await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look(); await tap('[data-style-own]'); await tap('[data-own="save"]'); await shot('own-name');
-    const err = () => pg.evaluate(() => [...document.querySelectorAll('.ownerr')].find(e => e.getClientRects().length)?.textContent || '');
-    const field = pg.locator('[data-own-name]').filter({ visible: true }).first();
-    ok('Save as a style asks for a name, ready to type', await field.evaluate(e => document.activeElement === e), '');
-    await tap('[data-own="go"]'); const e1 = await err(); await field.fill('paper'); await tap('[data-own="go"]'); const e2 = await err();
+    await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look(); await tap('[data-style-own]'); await tap('[data-chip="save"]'); await shot('own-name');
+    const err = () => pg.evaluate(() => [...document.querySelectorAll('.chiperr')].find(e => e.getClientRects().length)?.textContent || '');
+    const field = pg.locator('[data-chip-name]').filter({ visible: true }).first();
+    ok('Save as a new style asks for a name, ready to type', await field.evaluate(e => document.activeElement === e), '');
+    await tap('[data-chip="go"]'); const e1 = await err(); await field.fill('paper'); await tap('[data-chip="go"]'); const e2 = await err();
     ok('an empty name and a taken one are refused, in words', /Enter a name/.test(e1) && /taken/.test(e2), JSON.stringify([e1, e2]));
     await field.fill('Cosy'); await field.press('Enter'); await pg.waitForTimeout(700); const o7 = await own(CH);
     const saved = await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')).looks; return { s: L['#styles'].list.find(s => s.name === 'Cosy'), leak: JSON.stringify(L).includes('ml_myown') }; });
     ok('…a new one makes it a style of the list, worn; "Your own" is gone', !o7.there && o7.lit === 'Cosy' && saved.s && saved.s.keys.ml_accent === 'black' && saved.s.keys.ml_linew === 'bold' && !saved.leak, JSON.stringify({ o7, saved }));
-    await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tap('#optStyles'); await tapReload('#styleReset'); await tap('#lookBack'); const o8 = await own(CH);
+    await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tapReload('#styleReset'); const o8 = await own(CH);
     ok('Reset look keeps it too: ★ Market worn, "Your own" beside it', o8.lit === '★ Market' && o8.there && !o8.on, JSON.stringify(o8));
     await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu');
     await tapReload('#shopMenuEl [data-style-own]'); await tap('#shopMenu'); await tap('#shopMenuEl [data-style-own]'); const o9 = await own('#shopMenuEl .stylechips'); await shot('own-menu-shop');
-    ok('the ⋯ menu does the same: back on with a tap, its menu with the next', o9.on && o9.menu === 'Save as a style|Discard my changes' && await ls('ml_accent') === 'green', JSON.stringify(o9));
-    await tapReload('#shopMenuEl [data-own="drop"]'); await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.looks['#styles'].list = L.looks['#styles'].list.filter(s => s.name !== 'Cosy'); localStorage.setItem('ml_cache_v101', JSON.stringify(L)); localStorage.removeItem('ml_stylelib'); localStorage.setItem('ml_mystyle', JSON.stringify({ id:'', at:0, h:'', pend:1 })); });
+    ok('the ⋯ menu does the same: back on with a tap, its menu with the next', o9.on && o9.menu === 'Save as a new style|Update Market with this look|Discard my changes' && await ls('ml_accent') === 'green', JSON.stringify(o9));
+    await tapReload('#shopMenuEl [data-chip="drop"]'); await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.looks['#styles'].list = L.looks['#styles'].list.filter(s => s.name !== 'Cosy'); localStorage.setItem('ml_cache_v101', JSON.stringify(L)); localStorage.removeItem('ml_stylelib'); localStorage.setItem('ml_mystyle', JSON.stringify({ id:'', at:0, h:'', pend:1 })); });
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2500);
 
-    /* ── E. the ★ moves ── */
+    /* ── E. the menu of a style, and the ★ ── */
     const kept = () => pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.map(s => s.id).join());
     ok('the order the lists share is as it was', await kept() === 'p,a,m,d', await kept());
-    await tap('.optsect[data-sect="Look"]'); await tap('#optStyles'); await pg.evaluate(() => document.querySelector('[data-style-def="d"]').click()); await pg.waitForTimeout(2800);
-    const e = await at();
-    ok('another style made the default comes first, in the buttons and the list, still on Manage styles', e.title === b0.title && e.chips[0].startsWith('★ Dark') && e.rows.join() === '★ Dark,Paper,Airy,Market', JSON.stringify(e));
+    await look(); await pg.evaluate(() => { localStorage.removeItem('ml_myown'); }); await look(); await tap('[data-style-use="m"]'); const e0 = await at(); await shot('style-menu');
+    ok('a tap on the style that is on opens its menu; the ★ one says it is the default', e0.menu === 'This is the default|Update with Your own|Delete' && e0.title === 'Look', JSON.stringify(e0));
+    await tap('[data-chip="updown"]'); ok('Update with nothing of your own: it says so, and changes nothing', await pg.evaluate(() => /Nothing to update with yet/.test(document.body.textContent)), '');
+    await tap('[data-style-use="m"]'); ok('another tap closes it', (await at()).menu === '', '');
+    await tapReload('[data-style-use="d"]'); await tap('[data-style-use="d"]'); const e1 = await at();
+    ok('another style\'s menu has Make default', e1.menu === 'Make default|Update with Your own|Delete', JSON.stringify(e1));
+    await tap('[data-chip="def"]'); await pg.waitForTimeout(500); const e2 = await at();
+    ok('…which moves the ★: that style first, still on Look', e2.title === 'Look' && e2.chips.join() === '★ Dark*,Paper,Airy,Market' && await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['*'].keys.ml_theme) === 'dark', JSON.stringify(e2));
     await tapReload('[data-style-use="m"]'); await tapReload('#styleReset'); const w3 = await worn();
     ok('…and Reset look gives the new ★ style', w3.theme === 'dark' && w3.lw === null && w3.id === '', JSON.stringify(w3));
+    /* an own look made from Paper: into Paper from its menu, then into Airy from Airy's */
+    const keyOf = (id, k) => pg.evaluate(({ id, k }) => (JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.find(s => s.id === id) || { keys: {} }).keys[k], { id, k });
+    await tapReload('[data-style-use="p"]'); await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tap('[data-style-own]'); await tap('[data-chip="upd"]'); await pg.waitForTimeout(500); const e3 = await own(CH);
+    ok('Update Paper with this look: the style has it, worn; "Your own" is gone', await keyOf('p', 'ml_accent') === 'green' && e3.lit === 'Paper' && !e3.there, JSON.stringify(e3));
+    await pg.evaluate(() => localStorage.setItem('ml_accent', 'black')); await look(); await tapReload('[data-style-use="a"]'); await tap('[data-style-use="a"]'); await tapReload('[data-chip="updown"]'); const e4 = await own(CH);
+    ok('Update with Your own, from another style\'s menu: that style has it, worn; Paper is as it was', await keyOf('a', 'ml_accent') === 'black' && await ls('ml_accent') === 'black' && await keyOf('p', 'ml_accent') === 'green' && e4.lit === 'Airy' && !e4.there, JSON.stringify(e4));
+    await tap('[data-style-use="a"]'); await tap('[data-chip="del"]'); const e5 = await at();
+    ok('Delete asks once more, on its own line', /Tap again to delete Airy$/.test(e5.menu) && await kept() === 'p,a,m,d', JSON.stringify(e5));
+    await tapReload('[data-chip="delgo"]'); const e6 = await at();
+    ok('…then it is gone, and the phone wears the ★ style, on Look', await kept() === 'p,m,d' && e6.title === 'Look' && e6.chips.join() === '★ Dark*,Paper,Market', JSON.stringify(e6));
+    await tap('[data-style-use="d"]'); await tap('[data-chip="del"]'); const e7 = await at(); await shot('style-delete');
+    ok('deleting the ★ style: it says which one takes the ★', /Tap again to delete Dark\. Paper becomes the default\./.test(e7.menu), JSON.stringify(e7));
+    await tapReload('[data-chip="delgo"]'); const e8 = await at();
+    ok('…and it does', await kept() === 'p,m' && e8.chips.join() === '★ Paper*,Market' && await ls('ml_accent') === 'green', JSON.stringify(e8));
+    await tapReload('[data-style-use="m"]'); await tap('[data-style-use="m"]'); await tap('[data-chip="del"]'); await tapReload('[data-chip="delgo"]'); await tap('[data-style-use="p"]'); await tap('[data-chip="del"]'); await tap('[data-chip="delgo"]');
+    ok('the last style is kept, and it says so', await kept() === 'p' && await pg.evaluate(() => /Keep at least one style/.test(document.body.textContent)), await kept());
+
+    /* ── G. Icons folds in place ── */
+    await look(); const ico = () => pg.evaluate(() => ({ open: document.querySelector('.optfold').getAttribute('aria-expanded'), row: [...document.querySelectorAll('[data-opt-iconstyle="emoji"]')].some(e => e.getClientRects().length), title: document.querySelector('#topfix .title').textContent.trim() }));
+    const g0 = await ico(); await tap('.optfold'); const g1 = await ico(); await shot('icons-open');
+    ok('Icons: a tap shows its choices right below, on Look', g0.open === 'false' && !g0.row && g1.open === 'true' && g1.row && g1.title === 'Look', JSON.stringify([g0, g1]));
+    await tap('[data-opt-iconstyle="emoji"]'); const g2 = await ico(); await tap('[data-opt-iconstyle="drawn"]');
+    ok('…a choice made there leaves it open', g2.row && g2.open === 'true', JSON.stringify(g2));
+    await pg.evaluate(() => localStorage.setItem('ml_accent', 'sand')); await tapReload('#styleReset'); const g3 = await ico();
+    ok('…and so does a reload the app makes itself', g3.row, JSON.stringify(g3));
+    await tap('.optfold'); const g4 = await ico(); ok('another tap folds it away', g4.open === 'false' && !g4.row, JSON.stringify(g4));
+    await home(); await pg.fill('#optSearch', 'emoji'); await pg.waitForTimeout(300); ok('the search finds what is inside it', (await ico()).row, '');
+    for (const q of ['make default', 'save as a new style', 'reset look']) { await pg.fill('#optSearch', q); await pg.waitForTimeout(300); ok(`…and the styles, by "${q}"`, await pg.evaluate(() => [...document.querySelectorAll('#styleReset')].some(e => e.getClientRects().length)), ''); }
+    await pg.fill('#optSearch', '');
 
     /* ── F. a new phone, and a list with no ★ ── */
     const other = async looks => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -172,9 +204,16 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const n = await other(LOOKS); const nw = await n.evaluate(() => [localStorage.getItem('ml_fill'), document.querySelector('.optpage') === null]);
     ok('a new phone on the list wears the ★ style without being asked', nw[0] === 'empty', JSON.stringify(nw)); await n.context().close();
     const q = await other(null); await q.evaluate(() => { localStorage.setItem('ml_theme', 'dark'); document.querySelector('#setNav,#setNavP,#setNavS').click(); }); await q.waitForTimeout(500);
-    await q.locator('.optsect[data-sect="Look"]').click(); await q.waitForTimeout(400); await q.locator('#optStyles').click(); await q.waitForTimeout(400);
-    const says = await q.evaluate(() => /Puts back the look the app came with/.test(document.querySelector('.optpage').textContent)); await q.evaluate(() => document.querySelector('#styleReset').click()); await q.waitForTimeout(3000);
-    ok('a list with no ★ style: Reset look says it gives the look the app came with, and does', says && await q.evaluate(() => localStorage.getItem('ml_theme')) === 'light', String(says)); await q.context().close();
+    await q.locator('.optsect[data-sect="Look"]').click(); await q.waitForTimeout(400);
+    await q.evaluate(() => document.querySelector('#styleReset').click()); await q.waitForTimeout(3000);
+    const qw = await q.evaluate(() => ['ml_theme', 'ml_accent', 'ml_fill', 'ml_tilerad'].map(k => localStorage.getItem(k)).join());
+    ok('a list with no ★ style: Reset look gives the app\'s own Market', qw === 'light,orange,accent,12', qw); await q.context().close();
+
+    /* ── W. nothing past its frame ── */
+    for (const [w, lang, dens] of [[360, 'fr', '1'], [390, 'en', '1'], [390, 'en', '1.3']]) { const p = await other(LOOKS); await p.evaluate(({ lang, dens }) => { localStorage.setItem('ml_lang', lang); localStorage.setItem('ml_density', dens); localStorage.removeItem('ml_densities'); localStorage.setItem('ml_accent', 'black'); }, { lang, dens });
+      await p.setViewportSize({ width: w, height: 844 }); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2000);
+      const bad = await WIDE.walk(p, { shot: async n => { if (out && /Advanced look|^Look$/.test(n)) await p.screenshot({ path: out.replace(/\.png$/, `-w${w}${lang}${dens}-${n.toLowerCase().replace(/[^a-z]+/g, '-')}.png`) }); } });
+      ok(`nothing in Settings or Advanced look runs past its frame: ${w} px, ${lang}, text ${Math.round(+dens * 100)}%`, bad.length === 0, bad.join(' | ')); await p.context().close(); }
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

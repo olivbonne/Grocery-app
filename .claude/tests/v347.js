@@ -21,6 +21,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const ROOT = path.resolve(__dirname, '..', '..');
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 /* the fake database (v258/v275's), plus: a refused styles collection (listener error, write refused) */
@@ -100,7 +101,7 @@ const seed = (o) => `(() => {
     const listStyles = async () => { const c = JSON.parse(await ls('ml_cache_v101') || '{}'); return (((c.looks || {})['#styles'] || {}).list || []); };
     const stylesPage = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
       await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
-      await pg.evaluate(() => { const b = document.getElementById('lookBack'); if(b) b.click(); }); await pg.waitForTimeout(400); /* Settings reopens on the page it was left on */ await pg.click('#optStyles'); await pg.waitForTimeout(700); };
+      await pg.evaluate(() => { const b = document.getElementById('lookBack'); if(b) b.click(); }); await pg.waitForTimeout(400); /* Settings reopens on the page it was left on */ /* SUPERSEDED by v3.74: no page of their own; they are on Look */ };
     /* 1. the slots move over; the start slot is gone */
     const SLOTS = [{ ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, null, null, { ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, { __preset:'Market', ml_theme:'light' }];
     await mk({ extra:`localStorage.setItem("ml_appslots", ${JSON.stringify(JSON.stringify(SLOTS))}); localStorage.setItem("ml_appstart","0"); localStorage.setItem("ml_theme","light");` });
@@ -108,17 +109,16 @@ const seed = (o) => `(() => {
     ok('a look saved in a slot became a style (v3.48: of the list, named after who saved it), once (a copy and a curated look are not moved)', m.length === 1 && m[0].name === 'O 1' && m[0].by === 'O' && m[0].keys.ml_linew === 'bold' && m[0].keys.ml_theme === 'dark' && await ls('ml_appslots') === null, JSON.stringify(m));
     ok('…once (ml_appmig347), and the start slot is gone: the cold start did not put slot 1 back on', await ls('ml_appmig347') === '1' && await ls('ml_appstart') === null && await ls('ml_theme') === 'light', JSON.stringify({ t:await ls('ml_theme'), s:await ls('ml_appstart') }));
 
-    /* 2. the Styles page */
-    await stylesPage();
+    /* 2. the styles in Settings */
+    await pg.evaluate(() => localStorage.setItem('ml_gapx', '9')); await stylesPage();
     /* SUPERSEDED by v3.74 (the household had the ready looks removed): "Start from" and its five starting points, and Factory
        default, became one "Reset look" button. Still protects: the slot style is listed, nothing is "on this phone only", no slot grid. */
-    const lp = await pg.evaluate(() => ({ rows:[...document.querySelectorAll('.stylerow')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'), reset:!!document.querySelector('#styleReset'),
+    const lp = await pg.evaluate(() => ({ rows:[...document.querySelectorAll('.optpage [data-style-use]')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'), reset:!!document.querySelector('#styleReset'),
       gone:!document.querySelector('[data-preset],#optAppFactory,.optrow-slots'), slots:document.querySelectorAll('[data-app-use],[data-app-save],[data-app-starthere]').length }));
-    ok('the Styles page: Reset look, no starting points; the slot style is listed; nothing "on this phone only"; no slot grid', lp.reset && lp.gone && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.slots === 0, JSON.stringify(lp));
-    answer = 'Phone look';
-    await pg.evaluate(() => document.getElementById('styleSave').click()); await pg.waitForTimeout(800);
+    ok('Look: Reset look, no starting points; the slot style is listed; nothing "on this phone only"; no slot grid', lp.reset && lp.gone && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.slots === 0, JSON.stringify(lp));
+    await ST.saveOwn(pg, '.optpage', 'Phone look');
     const pl = (await listStyles()).find(x => x.name === 'Phone look');
-    ok('"Save my look as a style" makes a style of the list, and the phone follows it', !!pl && JSON.parse(await ls('ml_mystyle')).id === pl.id && await ls('ml_mystyles') === null, JSON.stringify((await listStyles()).map(s => s.name)));
+    ok('Save as a new style makes a style of the list, and the phone follows it', !!pl && JSON.parse(await ls('ml_mystyle')).id === pl.id && await ls('ml_mystyles') === null, JSON.stringify((await listStyles()).map(s => s.name)));
 
     /* 3. the ⋯ menu */
     await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
@@ -137,14 +137,11 @@ const seed = (o) => `(() => {
     const own = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow .colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('…and the menu lights "Your own"', own.includes('Your own*'), JSON.stringify(own));
     await stylesPage();
-    await pg.evaluate(id => document.querySelector(`[data-style-del="${id}"]`).click(), slotId); await pg.waitForTimeout(700);
+    await ST.remove(pg, '.optpage', slotId);
     m = await listStyles();
     ok('Delete takes a style away', !m.some(x => x.id === slotId) && m.some(x => x.name === 'Phone look'), JSON.stringify(m.map(s => s.name)));
 
-    const own1 = async name => { await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await menu(); await saveOwn(pg, '#shopMenuEl', name); };   // a look changed by hand, then saved
-    /* v3.74: "＋ Save mine" is gone; a changed look keeps itself as "Your own", whose menu saves it as a style */
-    const saveOwn = async (p, root, name) => { const c = async q => { await p.evaluate(q => document.querySelector(q).click(), root + q); await p.waitForTimeout(400); };
-      await c(' [data-style-own]'); await c(' [data-own="save"]'); await p.evaluate(({ q, name }) => { document.querySelector(q).value = name; }, { q:root + ' [data-own-name]', name }); await c(' [data-own="go"]'); await p.waitForTimeout(800); };
+    const own1 = async name => { await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await menu(); await ST.saveOwn(pg, '#shopMenuEl', name, menu); };   // a look changed by hand, then saved
 
     /* 5. records: the owner's phone moves the styles and claims _list */
     await mk({ uid:'uO', me:'O', srv:{ 'lists/v101':DOC() }, cache:DOC() });
@@ -159,8 +156,9 @@ const seed = (o) => `(() => {
     ok('a new style is one record, made by the saver\'s account; the list record\'s styles are left alone', nw && nw[1].uid === 'uO' && nw[0] === 'lists/v101/styles/' + nw[1].id && !JSON.stringify((L.looks || {})['#styles'] || {}).includes('Owner new'), JSON.stringify(nw));
 
     await advanced();
-    const orow = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()).join() })));
-    ok('…the owner\'s phone (its account owns _list) can change anyone\'s style and make any one the default', orow.length === 3 && orow.find(r => /^Bold/.test(r.n)).b === 'Make default,Update,Delete' && orow.find(r => /Market/.test(r.n)).b === 'Update,Delete' && !(await pg.$('#lookAllWho')), JSON.stringify(orow));
+    /* SUPERSEDED by v3.74: the rows of the Manage styles page became the menu of each style's chip */
+    const oB = await ST.menuOf(pg, '.optpage', 'b'), oM = await ST.menuOf(pg, '.optpage', 'm');
+    ok('…the owner\'s phone (its account owns _list) can change anyone\'s style and make any one the default', oB.acts === 'def,updown,del' && oM.acts === 'updown,del' && /This is the default/.test(oM.says[0]) && !oB.note && !oM.note, JSON.stringify({ oB, oM }));
 
     /* 6. records: another member's phone */
     const recs = {}; Object.keys(s.docs).filter(k => /^lists\/v101\/styles\//.test(k)).forEach(k => recs[k] = s.docs[k]);
@@ -171,9 +169,8 @@ const seed = (o) => `(() => {
     const pw = s.writes.slice(n0).filter(w => /\/styles\//.test(w.path));
     ok('another member\'s phone moves nothing and claims nothing; its new style is a record with its own account', pw.length === 1 && pw[0].data.name === 'P style' && pw[0].data.uid === 'uP', JSON.stringify(pw.map(w => [w.path, w.data.uid])));
     await advanced();
-    const rows = await pg.evaluate(() => [...document.querySelectorAll('.stylerow')].map(r => ({ n:r.querySelector('.stylename').textContent.trim(), b:[...r.querySelectorAll('button')].map(b => b.textContent.trim()) })));
-    const rowOf = n => (rows.find(r => r.n.indexOf(n) >= 0) || { b:['?'] }).b.join();
-    ok('…it can change its own style only: not Bold (made by "P" before v3.47, no account) nor the owner\'s, and never Make default', rowOf('P style') === 'Update,Delete' && rowOf('Bold') === '' && rowOf('Owner new') === '' && rows.every(r => !r.b.includes('Make default')) && !!(await pg.$('#lookAllWho')), JSON.stringify(rows));
+    const mP = await ST.menuOf(pg, '.optpage', pw[0].data.id), mB = await ST.menuOf(pg, '.optpage', 'b'), mO = await ST.menuOf(pg, '.optpage', nw[1].id);
+    ok('…it can change its own style only: not Bold (made by "P" before v3.47, no account) nor the owner\'s, and never Make default', mP.acts === 'updown,del' && mB.acts === '' && mO.acts === '' && [mP, mB, mO].every(m => /Only O chooses/.test(m.note)), JSON.stringify({ mP, mB, mO }));
 
     /* a style arriving from another phone while someone types (lesson 95) */
     await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
