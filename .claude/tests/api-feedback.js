@@ -51,6 +51,8 @@ const TOKEN = 'SECRET-TOKEN-123';
     ok('blank text is bad_request', r.code === 400 && r.body.code === 'bad_request', JSON.stringify(r.body));
     r = await call({ kind: 'idea', text: 'x'.repeat(2001) });
     ok('2001 characters is bad_request', r.code === 400 && r.body.code === 'bad_request', JSON.stringify(r.body));
+    /* v3.74: Send feedback has one kind, "feedback"; phones on an older version still send the others */
+    for (const k of ['feedback', 'broken', 'looks', 'idea', 'complaint', 'crash']) { const a = await call({ kind: k, text: 'hello' }); ok(`kind "${k}" is accepted`, a.code === 200 && a.body.ok === true, JSON.stringify(a.body)); }
     r = await call({ kind: 'rant', text: 'hello' });
     ok('an unknown kind is bad_request', r.code === 400 && r.body.code === 'bad_request', JSON.stringify(r.body));
 

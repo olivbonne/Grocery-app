@@ -107,11 +107,13 @@ const SMALL = n => SMALL0(n);
     ok('the top-right button reports a problem; the share button has gone from the banner', hb.report && !hb.share, JSON.stringify(hb));
     await tap('#shopMenu'); await tap('#smReport');
     /* SUPERSEDED by v2.32: "A complaint" was removed at the household's request — three kinds. Still protects: the sheet opens with its kinds. */
-    ok('…it opens "Report a problem" with four kinds to pick from', await page.evaluate(()=>!!document.querySelector('#rptSheet') && document.querySelectorAll('[data-rptkind]').length===3), '');
+    /* SUPERSEDED by v3.74 (the household): it is Send feedback, one box with its hint in it, nothing to pick and nothing to tick; a line says what goes with it. */
+    const rs = await page.evaluate(()=>{ const s=document.querySelector('#rptSheet'), a=s&&s.querySelector('#rptText'); return s && { title:s.querySelector('.disp').textContent.trim(), fields:s.querySelectorAll('textarea,input,select,[role="checkbox"]').length, btns:[...s.querySelectorAll('button')].map(b=>b.textContent.trim()).join(), hint:a.placeholder, label:a.getAttribute('aria-label'), info:(document.getElementById(a.getAttribute('aria-describedby'))||{}).textContent }; });
+    ok('…it opens Send feedback: one box, its hint in it and a name for a screen reader, Cancel and Send', rs && rs.title==='Send feedback' && rs.fields===1 && rs.btns==='Cancel,Send' && /went wrong.*expect.*change/.test(rs.hint) && rs.label==='Your feedback', JSON.stringify(rs));
+    ok('…and a line says what goes with it, and that the list never does', rs && /version, page, look, screen size and browser/.test(rs.info) && /Never your list/.test(rs.info), JSON.stringify(rs&&rs.info));
     await shot('report');
     await tap('#rptSend');
     ok('…sending nothing asks for a few words', /few words/.test(await page.evaluate(()=>document.querySelector('#rptSheet').textContent)), '');
-    await tap('[data-rptkind="looks"]');
     await page.fill('#rptText', 'The gear is cut off');
     await page.locator('#rptSend').click(); await page.waitForTimeout(120);
     const busy = await page.evaluate(()=>{ const s=document.querySelector('#rptSheet'); return s && !!s.querySelector('.spin') && !!s.querySelector('[role=status]'); });
@@ -120,7 +122,7 @@ const SMALL = n => SMALL0(n);
     const sent = await page.evaluate(()=>document.querySelector('#rptSheet') && document.querySelector('#rptSheet').textContent);
     ok('…then "Thanks — it\'s been sent"', /sent/.test(sent||''), sent);
     const pb = posted[0]||{};
-    ok('…and the request carries the kind, the words and the app details (no list)', pb.kind==='looks' && pb.text==='The gear is cut off' && pb.diag && pb.diag.version && !JSON.stringify(pb).includes('Beef'), JSON.stringify(pb));
+    ok('…and the request carries the kind, the words and the app details (no list)', pb.kind==='feedback' && Object.keys(pb.diag||{}).join()==='version,page,layout,icons,theme,screen,ua' && pb.text==='The gear is cut off' && pb.diag && pb.diag.version && !JSON.stringify(pb).includes('Beef'), JSON.stringify(pb));
     await tap('#rptOk');
     fail=true; await tap('#shopMenu'); await tap('#smReport'); await page.fill('#rptText', 'Again'); await page.locator('#rptSend').click(); await page.waitForTimeout(900);
     const fl = await page.evaluate(()=>({ txt:(document.querySelector('.rpterr')||{}).textContent||'', share:!!document.querySelector('#rptShare'), text:(document.querySelector('#rptText')||{}).value }));

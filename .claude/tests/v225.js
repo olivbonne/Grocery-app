@@ -67,7 +67,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── R26 your data ──────────────────────────────────────────────────── */
     await tap('#setNav');
     const sect = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#optPrivacy,#optLeave,#optEmpty,#optForget')]; return b.map(x=>x.id+':'+x.textContent.trim()); });
-    ok('Settings › Your data: the privacy page, Leave, Empty, Forget', sect.length===4 && /optPrivacy:Privacy/.test(sect[0]) && (await page.evaluate(()=>(document.querySelector('#optPrivacy')||{}).getAttribute&&document.querySelector('#optPrivacy').getAttribute('href')))==='/privacy.html', JSON.stringify(sect));
+    ok('Settings › Your data: the privacy page, Leave, Empty, Forget', sect.length===4 && /optPrivacy:What the app keeps/.test(sect[0]) && (await page.evaluate(()=>(document.querySelector('#optPrivacy')||{}).getAttribute&&document.querySelector('#optPrivacy').getAttribute('href')))==='/privacy.html', JSON.stringify(sect));
     if(out) await page.screenshot({ path: out });
 
     /* empty for everyone */
@@ -105,7 +105,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('the privacy page is self-contained (no outside scripts, styles or fonts) and links back to the app',
        !/(src|href)=["']https?:/i.test(ph.replace(/<a [^>]*>/g,'')) && /href="\/"/.test(ph) && /<title>/.test(ph), '');
     ok('…and says what leaves the app: Smart add, recipes, search, receipts, problem reports, crash reports — and how to delete',
-       ['Smart add','recipe','Recipe search','receipt','Report a problem','Crash reports','Firebase','Gemini','Groq','GitHub','Vercel','Leave this list','Empty this list for everyone','Forget everything on this phone'].every(w=>ph.includes(w)), '');
+       ['Smart add','recipe','Recipe search','receipt','Send feedback','Crash reports','Firebase','Gemini','Groq','GitHub','Vercel','Leave this list','Empty this list for everyone','Forget everything on this phone'].every(w=>ph.includes(w)), '');
     await mk({}, '/privacy.html');
     ok('…and opens', /What Market List keeps/.test(await page.evaluate(()=>document.body.innerText)), '');
 

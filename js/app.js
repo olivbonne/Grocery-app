@@ -3059,7 +3059,7 @@ function maybeSnapshot(){ if(_forgetting) return; try{
 /* v2.99 (H1): a weekly backup kept beside the list in the database — lists/{code}/backups/w0…w3, the ISO week's number mod 4,
    so the last four weeks. Written once a week per phone (ml_srvbak_<code> holds the week, data not a look: in both
    APP_EXCLUDE regexes). Too big: spending, then prices, then purchase history are left out, and `left` says so. A refused
-   write (rules not yet published) is only logged; it is tried again next time. Restore: Settings › Your data. */
+   write (rules not yet published) is only logged; it is tried again next time. Restore: Settings › Account. */
 const SRVBAK_MAX = 880000;
 function isoWeek(d){ const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), wd=t.getUTCDay()||7;
   t.setUTCDate(t.getUTCDate()+4-wd); const y=t.getUTCFullYear(), n=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);
@@ -3083,7 +3083,7 @@ function maybeServerBackup(){ if(_forgetting) return; try{
     .then(()=>{ _srvBakBusy=""; try{ localStorage.setItem(lk, wk.key); }catch(e){} if(srvBak && srvBak.code===code) srvBak=null; })
     .catch(e=>{ _srvBakBusy=""; console.warn("[backup] not saved", (e && (e.code||e.message)) || "error"); });
 }catch(e){} }
-/* the restore side: the four slots, read once when Settings › Your data shows the backups (a visible wait, 10 s at most) */
+/* the restore side: the four slots, read once when Settings › Account › Restore shows the backups (a visible wait, 10 s at most) */
 var srvBak = null;   // { code, busy, list:[…], err } — var: boot-order rule
 function srvBakFetch(){ const code=listCode, c=(configured && db) ? col("lists", code, "backups") : null;
   if(!c){ srvBak={ code, err:"Couldn't look in the database." }; return; }
@@ -3096,14 +3096,16 @@ function srvBakFetch(){ const code=listCode, c=(configured && db) ? col("lists",
     ()=>end({ err:"Couldn't look in the database." })); }
   catch(e){ end({ err:"Couldn't look in the database." }); return; }
   setTimeout(()=>end({ err:"Couldn't look in the database." }), 10000); }
-function srvBakHTML(){ if(!configured) return "";
+/* v3.74 (the household: "a long list … can we maybe fold it up"): the rows of Restore › From online; the row itself says how many there are, or why there are none */
+function srvBakVal(){ const b = srvBak && srvBak.code===listCode ? srvBak : null, n = ((b && b.list)||[]).length;
+  return !b || b.busy ? t("Looking…") : b.err ? t("Not reached") : !n ? t("None yet") : n===1 ? t("1 weekly backup") : tf("{n} weekly backups", { n }); }
+function srvBakHTML(){
   if(!srvBak || srvBak.code!==listCode){ setTimeout(()=>{ if(!srvBak || srvBak.code!==listCode){ srvBakFetch(); render(); } }, 0); return ""; }
-  const hd=`<div class="snaphd">${t("Kept in the database (weekly)")}</div>`;
-  if(srvBak.busy) return hd+`<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${t("Looking for backups in the database…")}</div>`;
-  if(srvBak.err) return hd+`<div class="rpterr" role="alert">${esc(t(srvBak.err))}</div>`;
+  if(srvBak.busy) return `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${t("Looking for backups in the database…")}</div>`;
+  if(srvBak.err) return `<div class="rpterr" role="alert">${esc(t(srvBak.err))} <button class="linkbtn" id="srvAgain">${t("Try again")}</button></div>`;
   const a=srvBak.list||[];
-  if(!a.length) return hd+`<div class="snapnote">${t("No backup in the database yet — one is kept each week.")}</div>`;
-  return hd+a.map((s,i)=>{ const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
+  if(!a.length) return `<div class="snapnote">${t("No backup in the database yet — one is kept each week.")}</div>`;
+  return a.map((s,i)=>{ const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
     const bits=[esc(d)]; if(s.by) bits.push(esc(tf("by {x}", { x:s.by }))); if(s.v) bits.push(esc(s.v));
     if(s.left.length) bits.push(esc(tf("without {x}", { x:s.left.join(", ") })));
     return `<div class="snaprow"><span>${bits.join(" · ")}</span><button class="storechip" data-srvrestore="${i}">${t("Restore")}</button></div>`; }).join(""); }
@@ -3185,12 +3187,14 @@ function restoreList(list, label){
   save(); showUndo(prev, tf("Restored from {x}", { x:label.charAt(0).toLowerCase()+label.slice(1) })); }
 /* v2.30 (item 13): say when backups happen. maybeSnapshot runs when the app goes to the background (visibilitychange → hidden), at most once a day, and keeps the last SNAP_KEEP. */
 const SNAP_WHEN = "The app keeps one a day — taken the first time you leave the app each day — for the last seven days, on this phone only.";
+function snapsVal(){ const n=snapList(listCode).length; return !n ? t("None yet") : n===1 ? t("1 daily backup") : tf("{n} daily backups", { n }); }
 function snapsHTML(){ const a=snapList(listCode);
-  if(!a.length) return `<div class="snapnote">${t("Backups on this phone: none yet.")} ${t(SNAP_WHEN)}</div>`;
-  return `<div class="snaphd">${t("Backups on this phone")}</div>` + a.map((s,i)=>{ const L=s.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length;
+  if(!a.length) return `<div class="snapnote">${t("Backups on this phone: none yet.")}</div>`;
+  return a.map((s,i)=>{ const L=s.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length;
     const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
-    return `<div class="snaprow"><span>${esc(d)} · ${n===1?tf("{n} item",{ n }):tf("{n} items",{ n })} · ${m===1?tf("{n} regular",{ n:m }):tf("{n} regulars",{ n:m })}</span><button class="storechip" data-snaprestore="${i}">${t("Restore")}</button></div>`; }).join("")
-    + `<div class="snapnote">${t(SNAP_WHEN)} ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.</div>`; }
+    return `<div class="snaprow"><span>${esc(d)} · ${n===1?tf("{n} item",{ n }):tf("{n} items",{ n })} · ${m===1?tf("{n} regular",{ n:m }):tf("{n} regulars",{ n:m })}</span><button class="storechip" data-snaprestore="${i}">${t("Restore")}</button></div>`; }).join(""); }
+/* when the backups are taken: behind the (i) of Restore */
+function snapWhenHTML(){ const a=snapList(listCode); return `<div class="opthint">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}${configured ? ` ${t("Online, one a week is kept, the last four, for everyone on the list.")}` : ""}</div>`; }
 function rstSheet(){ const L=rst.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length, r=((L.plan&&L.plan.recipes)||[]).length;
   return `<div class="sheet-bg kbpin" id="rstBg"><div class="sheet" id="rstSheet">
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Restore this list?")}</div>
@@ -5449,14 +5453,13 @@ function renderPlanTab(){
 /* v2.09: receipt reading. rcpt is null when closed; otherwise
    { busy, err, store:{id,name}, detected, date, total, lines:[{raw,name,qty,weight,price,cat,keep,match}] }. */
 let rcpt = null;
-/* v2.13: Report a problem. The household asked for a way to send issues and complaints from inside the app.
-   It goes to /api/feedback, which files it where the person who builds the app will see it (a GitHub issue
-   when configured, otherwise the server log). App details — version, page, layout, screen — are attached
-   only when the box is ticked, and never the list itself. Every wait is visible and ends: a spinner while
-   sending, a 20s limit, and on failure a message plus a way to share the text instead. */
-let rpt = null;   // { kind, text, diag, busy, err, sent }
+/* v2.13: a note to the person who builds the app, from inside it. v3.74 (the household: "Send feedback … make it very clear and
+   simple"): one box, no kinds to pick and no tick box — the app details always go with it, and a line says which.
+   It goes to /api/feedback, which files it where the builder will see it (a GitHub issue when configured, otherwise the server
+   log). Never the list itself. Every wait is visible and ends: a spinner while sending, a 20s limit, and on failure a message
+   plus a way to share the text instead. */
+let rpt = null;   // { text, busy, err, sent }
 let rst = null;   // v2.15 the restore confirmation sheet: { list, label }
-const RPT_KINDS = { broken:"Something's broken", looks:"Looks wrong", idea:"An idea" };   // v2.32: "A complaint" removed (the household); the server still accepts it from older copies
 const RPT_DAY_CAP = 10;
 function rptToday(){ const d=dayKey(new Date()); try{ const v=String(localStorage.getItem("ml_rptday")||"").split("|"); return v[0]===d ? (+v[1]||0) : 0; }catch(e){ return 0; } }
 function rptCount(){ const d=dayKey(new Date()); try{ localStorage.setItem("ml_rptday", d+"|"+(rptToday()+1)); }catch(e){} }
@@ -5464,21 +5467,18 @@ function rptDiag(){ let th=""; try{ th=document.documentElement.getAttribute("da
   return { version:APP_VERSION, page:["plan","shop","settings"][curPageIdx()]||String(curPageIdx()), layout:dispBase()+" "+largeCols()+" cols",
     icons:itemEmojiOn()?iconStyle():"off", theme:th, screen:innerWidth+"x"+innerHeight, ua:String(navigator.userAgent||"").slice(0,120) }; }
 function rptSheet(){
-  const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${REPORT_SVG(18)} ${t("Report a problem")}</div>`;
+  const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${REPORT_SVG(18)} ${t("Send feedback")}</div>`;
   const wrap=b=>`<div class="sheet-bg kbpin" id="rptBg"><div class="sheet" id="rptSheet">${head}${b}</div></div>`;
   if(rpt.busy) return wrap(`<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${t("Sending…")}</div>`);
   if(rpt.sent) return wrap(`<div role="status" style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${t("Thanks — it's been sent.")}</div><button class="optaction" id="rptOk">${t("OK")}</button>`);
-  return wrap(`<div class="rcnote">${t("Tell us what went wrong, or what you'd change. It goes to the person who builds the app.")}</div>
-    <div class="slotseg rptkinds">${Object.keys(RPT_KINDS).map(k=>`<button data-rptkind="${k}" class="${rpt.kind===k?'on':''}">${t(RPT_KINDS[k])}</button>`).join("")}</div>
-    <textarea id="rptText" class="rpttext" maxlength="2000" rows="5" placeholder="${t("What happened? What did you expect?")}">${esc(rpt.text||"")}</textarea>
-    <div class="rptdiag"><button class="smartcheck ${rpt.diag?"on":""}" id="rptDiag" role="checkbox" aria-checked="${rpt.diag?"true":"false"}" aria-label="${t("Include app details")}">✓</button>
-      <span>${t("Include app details — version, screen and layout. Never your list.")}</span></div>
+  return wrap(`<textarea id="rptText" class="rpttext" maxlength="2000" rows="6" aria-label="${t("Your feedback")}" aria-describedby="rptInfo" placeholder="${t("What went wrong, what did you expect, or what would you change?")}">${esc(rpt.text||"")}</textarea>
+    <div class="rcnote" id="rptInfo">${t("Goes to the person who builds the app, with the app's version, page, look, screen size and browser. Never your list.")}</div>
     ${rpt.err?`<div class="rpterr" role="alert">${esc(t(rpt.err))}${rpt.canShare?` <button class="linkbtn" id="rptShare">${t("Share it instead")}</button>`:""}</div>`:""}
     <div class="ppedbtns"><button class="optaction" id="rptCancel">${t("Cancel")}</button><button class="newlist" id="rptSend">${t("Send")}</button></div>`); }
 function rptSend(){ const text=String(rpt.text||"").trim();
   if(!text){ rpt.err="Write a few words first."; rpt.canShare=false; render(); return; }
-  if(rptToday()>=RPT_DAY_CAP){ rpt.err=tf("That's {n} reports today from this phone. Try again tomorrow.", { n:RPT_DAY_CAP }); rpt.canShare=true; render(); return; }
-  const body={ kind:rpt.kind, text, diag: rpt.diag ? rptDiag() : {} };
+  if(rptToday()>=RPT_DAY_CAP){ rpt.err=tf("That's {n} messages today from this phone. Try again tomorrow.", { n:RPT_DAY_CAP }); rpt.canShare=true; render(); return; }
+  const body={ kind:"feedback", text, diag:rptDiag() };
   rpt.busy=true; rpt.err=""; render();
   const ctl=(typeof AbortController!=="undefined") ? new AbortController() : null;
   const timer=setTimeout(()=>{ if(ctl) ctl.abort(); }, 20000);
@@ -5490,16 +5490,14 @@ function rptSend(){ const text=String(rpt.text||"").trim();
       rpt.err = (e && e.name==="AbortError") ? "That took too long. Check the connection and try again." : "Couldn't send it. Try again, or share it instead.";
       render(); })
     .finally(()=>clearTimeout(timer)); }
-async function rptShare(){ const t=`Market List ${APP_VERSION} — ${RPT_KINDS[rpt.kind]||"Report"}\n\n${String(rpt.text||"").trim()}`;
-  try{ if(hasShare()){ await share({ text:t }); return; } }catch(e){ if(e && e.name==="AbortError") return; }
-  try{ await copyText(t); showToast("Copied — paste it into a message"); }catch(e){ showToast("Couldn't share on this device"); } }
+async function rptShare(){ const msg=`Market List ${APP_VERSION} — ${t("Feedback")}\n\n${String(rpt.text||"").trim()}`;
+  try{ if(hasShare()){ await share({ text:msg }); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+  try{ await copyText(msg); showToast("Copied — paste it into a message"); }catch(e){ showToast("Couldn't share on this device"); } }
 function wireRptSheet(){ if(!rpt) return;
   const close=()=>{ rpt=null; render(); };
   const bg=app.querySelector("#rptBg"); if(bg) bg.onclick=e=>{ if(e.target===bg && !rpt.busy) close(); };
   ["#rptOk","#rptCancel"].forEach(id=>{ const b=app.querySelector(id); if(b) b.onclick=close; });
-  app.querySelectorAll("[data-rptkind]").forEach(b=>b.onclick=()=>{ rpt.kind=b.dataset.rptkind; render(); });
   const ta=app.querySelector("#rptText"); if(ta) ta.oninput=()=>{ rpt.text=ta.value; };   // no re-render while typing
-  const dg=app.querySelector("#rptDiag"); if(dg) dg.onclick=()=>{ rpt.diag=!rpt.diag; render(); };
   const sd=app.querySelector("#rptSend"); if(sd) sd.onclick=rptSend;
   const sh=app.querySelector("#rptShare"); if(sh) sh.onclick=rptShare; }
 /* free, with a soft daily cap per device — the model call is the one real cost. A count, not a look,
@@ -5532,7 +5530,7 @@ function rcRead(file){
     .then(r=>r.json().catch(()=>({})).then(j=>({ ok:r.ok, j, st:r.status })))
     .then(({ok,j,st})=>{ if(!rcpt) return;
       if(!ok){ const c=j && j.code, why=c || ("HTTP " + st);
-        uiTrail("receipt failed: " + why);   // v2.92: so Report a problem carries it
+        uiTrail("receipt failed: " + why);   // v2.92: so Send feedback carries it
         rcpt={ why, err: c==="signin" ? "This phone isn't signed in yet. Check your connection and try again."
           : c==="appcheck" ? "The app couldn't prove it's the real app. Close it completely and open it again."
           : c==="not_configured" ? "Receipt reading isn't set up on the server yet."
@@ -5576,7 +5574,7 @@ function fridgeRead(file){
     .then(r=>r.json().catch(()=>({})).then(j=>({ ok:r.ok, j, st:r.status })))
     .then(({ok,j,st})=>{ if(!fridge) return;
       if(!ok){ const c=j && j.code, why=c || ("HTTP " + st);
-        uiTrail("fridge failed: " + why);   // v2.92: so Report a problem carries it
+        uiTrail("fridge failed: " + why);   // v2.92: so Send feedback carries it
         fridge={ why, err: c==="signin" ? "This phone isn't signed in yet. Check your connection and try again."
           : c==="appcheck" ? "The app couldn't prove it's the real app. Close it completely and open it again."
           : c==="not_configured" ? "Photo reading isn't set up on the server yet."
@@ -6207,7 +6205,7 @@ ${/* v3.38 (the household): the Undo rows left the ⋯ menu — the toast's Undo
     ${item("smEditPage", PAGE_EDIT_SVG(18), t("Edit this page"))}${/* v2.95 */""}
     </div>` : ""}
     <div class="smsep"></div>
-    ${item("smReport", REPORT_SVG(18), t("Report a problem"))}
+    ${item("smReport", REPORT_SVG(18), t("Send feedback"))}
   </div></div>`; }
 /* v2.30 price diagnostics (item 12): every price the receipts have left in the memory, item by item — store, date,
    amount and quantity — newest first, so a wrong read can be found. Read-only. */
@@ -6251,7 +6249,7 @@ function wireShopMenu(){
   on("smSend", () => { render(); shareListText(); });
   on("smOcc", () => { occSheet = { mode:"add" }; render(); });
   on("smCard", () => { cardShow = cardOpenTarget(cardHere().c, cardsGet()); render(); });   // v2.35: the shop you are at; v3.03: else one card → it, two or more → My cards; none yet → straight to adding one
-  on("smReport", () => { rpt = { kind:"broken", text:"", diag:true }; render(); });
+  on("smReport", () => { rpt = { text:"" }; render(); });
   on("smEditPage", () => { pageEdit = view === "plan" ? "plan" : "shop"; render(); });   // v2.95; v3.55: the page the menu was opened on
   on("smPlanToList", () => { render(); planWeekToList(); });   // v3.55: the Plan page's ⋯
   on("smPlanWeek", () => { planWeekOpen = true; render(); });
@@ -6409,7 +6407,7 @@ function wireStuck(){
   const c=app.querySelector("#stClose"); if(c) c.onclick=close;
   const bg=app.querySelector("#stBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); };
   const cl=app.querySelector("#stClear"); if(cl) cl.onclick=()=>{ try{ localStorage.removeItem("ml_stucklog"); }catch(e){} close(); };
-  const sd=app.querySelector("#stSend"); if(sd) sd.onclick=()=>{ stuckOpen=false; rpt={ kind:"broken", text:stuckText(), diag:true }; render(); }; }
+  const sd=app.querySelector("#stSend"); if(sd) sd.onclick=()=>{ stuckOpen=false; rpt={ text:stuckText() }; render(); }; }
 /* v2.32 (the household's item 13): the card is scanned before paying, so after Save to Regulars it sits at the top of the
    Shop page, above "Got the receipt?", for half an hour or until Done. At a shop with no card saved, the same place
    offers to add one (photo and number), or can be told not to ask again. Times and the "don't ask" are on this phone. */
@@ -6814,7 +6812,7 @@ const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards at the till":"Shopping", "History":"Account" };
+const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards at the till":"Shopping", "From this phone":"Account", "From online":"Account", "History":"Account" };
 var optFolds = new Set();
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
@@ -6867,14 +6865,14 @@ function infoBubbles(){ const page=document.querySelector(".optpage"); if(!page)
     g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.classList.contains("on")?"true":"false")); });
   page.querySelectorAll(".opthint:not([data-ib])").forEach((h,i)=>{ h.dataset.ib="1";
     let p=h.previousElementSibling; while(p && p.classList.contains("opthint")) p=p.previousElementSibling;
-    const lab=(p && p.classList.contains("optrow")) ? p.querySelector(":scope > .optlabel") : null;
+    const lab=!p ? null : p.classList.contains("optsub") ? p : p.classList.contains("optrow") ? p.querySelector(":scope > .optlabel") : null;   // v3.74: a group's name can have an (i) too
     if(!lab){ h.classList.add("opthint-open","optloose"); return; }
     let b=p.querySelector(":scope > .infobtn");
     if(!b){ b=document.createElement("button"); b.type="button"; b.className="infobtn"; b.textContent="i";
       b.setAttribute("aria-expanded","false"); b.setAttribute("aria-label","What is this?"); b._hints=[];
       b.onclick=e=>{ e.stopPropagation(); const on=b.getAttribute("aria-expanded")!=="true";
         b._hints.forEach(x=>x.classList.toggle("opthint-open", on)); b.setAttribute("aria-expanded", on?"true":"false"); optCards(); };
-      if(p.matches(".optrow-num, .optrow-wide, .optrow-col")) lab.appendChild(b); else lab.after(b); }
+      if(p.matches(".optsub, .optrow-num, .optrow-wide, .optrow-col")) lab.appendChild(b); else lab.after(b); }
     b._hints.push(h); }); }
 function groupOptions(){
   const page=document.querySelector(".optpage"); if(!page) return;
@@ -6945,7 +6943,7 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
         if(dShown){ shown++; subShown++; lastShown=true; } else { k.classList.add("optnomatch"); lastShown=false; }
         continue; }
       if(k.classList.contains("optgap")){ closeSub(); sub=null; subHit=grpHit=false; lastShown=false; continue; }   // v3.74: a group with no title after one with
-      if(k.classList.contains("optsub")){ closeSub(); sub=k; const h1=!secHit && hit(k.textContent), inF=k.classList.contains("optinfold"); subHit = h1 || (inF && grpHit); if(!inF) grpHit=h1; subShown=0; lastShown=false; continue; }
+      if(k.classList.contains("optsub")){ closeSub(); sub=k; const h1=!secHit && hit(k.textContent+" "+(k.dataset.find||"")), inF=k.classList.contains("optinfold"); subHit = h1 || (inF && grpHit); if(!inF) grpHit=h1; subShown=0; lastShown=false; continue; }
       const isNote=(k.tagName==="P" || k.tagName==="DIV") && !k.classList.contains("optrow") && !k.querySelector("button,input,select,textarea");
       const show = secHit || subHit ? true : (isNote ? lastShown : hit(k.textContent+" "+(k.dataset.find||"")));
       if(show){ shown++; subShown++; } else k.classList.add("optnomatch");
@@ -6960,7 +6958,7 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
 /* v3.72: the cards. The rows stay flat siblings (the search and the page both walk them); a card is only its first and last row
    getting the round corners. A gap and a group's name (.optsub) start a new one; in Advanced look, and on a page inside a section, so
    does a loose note. Classes only, never render(). */
-function optNote(k){ return (k.tagName==="P" || k.tagName==="DIV") && !k.matches(".optrow, .optsub, .snaphd, .snaprow, .rcbusy, .rpterr, .optdanger, .stylebox, .acctbox, .privbox, .membstat, .histlist")
+function optNote(k){ return (k.tagName==="P" || k.tagName==="DIV") && !k.matches(".optrow, .optsub, .snaprow, .rcbusy, .rpterr, .optdanger, .stylebox, .acctbox, .privbox, .membstat, .histlist")
   && !k.querySelector("button,input,select,textarea") && (!k.classList.contains("opthint") || k.classList.contains("optloose")); }
 function optCards(){ const page=document.querySelector(".optpage"); if(!page) return;
   const all=page.classList.contains("flat") || page.classList.contains("searching");
@@ -6969,7 +6967,7 @@ function optCards(){ const page=document.querySelector(".optpage"); if(!page) re
     for(const k of b.children){ k.classList.remove("cdtop","cdend");
       if(!all && k.matches(".optsub.optinfold")) continue;   // v3.74: the name of what a fold opens is on its row
       if(k.matches(".optgap")){ end(); continue; }
-      if(k.matches(".optsub, .snaphd")){ if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff"))) continue; if(!main || k.matches(".optsub")) end();
+      if(k.matches(".optsub")){ if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff"))) continue; end();
         if(main){ k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; } continue; }   // v3.74 (the household: the other pages "presented a bit differently to the looks"): a group's name is the top of its card
       if(k.matches(".optsubat")) continue;
       if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff")) || (all && k.classList.contains("optgo"))
@@ -7103,13 +7101,14 @@ function wireOptions(){
   const orf=app.querySelector("#optRestoreFile"); if(orf) orf.onclick=restorePick;
   app.querySelectorAll("[data-snaprestore]").forEach(b=>b.onclick=()=>{ const s=snapList(listCode)[+b.dataset.snaprestore]; if(!s) return;
     rst={ list:s.list, label:tf("The backup from {x}", { x:new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"long",day:"numeric",month:"long"}) }) }; render(); });
+  const sva=app.querySelector("#srvAgain"); if(sva) sva.onclick=()=>{ srvBakFetch(); render(); };
   app.querySelectorAll("[data-srvrestore]").forEach(b=>b.onclick=()=>{ const s=srvBak && srvBak.code===listCode && (srvBak.list||[])[+b.dataset.srvrestore]; if(!s) return;   // v2.99: a weekly backup from the database
     let L=null; try{ L=JSON.parse(s.json); }catch(e){}
     if(!L || typeof L!=="object"){ showToast("That backup can't be read."); return; }
     rst={ list:L, label:tf("The backup from {x}", { x:new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"long",day:"numeric",month:"long"}) }) }; render(); });
   const osl=app.querySelector("#optSendList"); if(osl) osl.onclick=shareListText;   // v2.13: was the Shop page's top-right button
   const oc13=app.querySelector("#optCats13"); if(oc13) oc13.onclick=()=>{ if(confirm(t("Move this list to the new categories? A backup is kept in Settings › Account."))) switchToCats13(); };   // v2.57 item 4
-  const orp=app.querySelector("#optReport"); if(orp) orp.onclick=()=>{ rpt={ kind:"broken", text:"", diag:true }; render(); };
+  const orp=app.querySelector("#optReport"); if(orp) orp.onclick=()=>{ rpt={ text:"" }; render(); };
   const vf=app.querySelector("#verFoot"); if(vf){ let _dt; const _cancel=()=>clearTimeout(_dt);
     vf.onpointerdown=()=>{ _dt=setTimeout(()=>{ diagOpen=true; render(); }, 550); };
     vf.onpointerup=_cancel; vf.onpointerleave=_cancel; vf.onpointercancel=_cancel; }
@@ -7470,7 +7469,7 @@ function optionsBody(){
       + step(-1,t("Darker")) + step(1,t("Lighter"))
       + `${Object.keys(pal).map(sw).join("")}</div></div>`;
   };
-  const subhead=x=>`<div class="optsub">${t(x)}</div>`;
+  const subhead=x=>`<div class="optsub">${t(x)}</div>`, yd=x=>`<div class="optsub" data-find="${t("Your data")}">${t(x)}</div>`;
   /* v1.12 grouped settings; v1.29 the HR variant.
      v1.77 item 3: a section header is a button now, and the rows under it are folded into a body by
      groupOptions() after the render. Settings is sixteen colour rows long since v1.76 — an index you
@@ -7664,13 +7663,20 @@ function optionsBody(){
         + `<div style="margin:4px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Kept on this device only — it is not shared with the rest of the household.")}</div>`
         + `<button class="optaction" id="optHistClear" style="margin-top:2px">${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
-    ${subhead("Your data")}
-    <a class="optaction" id="optPrivacy" href="/privacy.html" style="margin-top:2px">${t("Privacy — what the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
-    <button class="optaction" id="optExport" style="margin-top:10px">${t("Export the full list — to buy and Regulars")}</button>
-    <button class="optaction" id="optBackup" style="margin-top:10px">${t("Back up this list to a file")}</button>
-    <button class="optaction" id="optRestoreFile" style="margin-top:10px">${t("Restore from a backup file")}</button>
-    ${snapsHTML()}${srvBakHTML()}
-    <button class="optgo" data-optgo="Leave or erase"><span class="optsname">${t("Leave or erase")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
+    <i class="optgap"></i>${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    ${/* v3.74 (the household, from the mock-up they picked): what was one list, Your data, is four groups; the backups fold, and Leave or erase stands out */""}${yd("Save a copy")}
+    <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
+    <button class="optaction optlookbtn" id="optBackup"><span class="olb-t"><span>${t("Save a backup file")}</span><span class="olb-s">${t("The whole list, to keep outside this phone")}</span></span></button>
+    ${yd("Restore")}${snapWhenHTML()}
+    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i>${subhead("From this phone")}
+    ${snapsHTML()}<i class="optsubat" data-optsub=""></i>
+    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i>${subhead("From online")}
+    ${srvBakHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
+    <button class="optaction" id="optRestoreFile" data-find="${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button>
+    ${yd("Privacy")}
+    <a class="optaction" id="optPrivacy" href="/privacy.html" data-find="${t("Privacy")}">${t("What the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
+    ${yd("Leave or erase")}
+    <button class="optgo optdel" data-optgo="Leave or erase"><span class="optsname">${t("Leave this list, empty it, or delete my account")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
     ${/* v3.56 (Settings proposal 1): the four that leave or erase, together at the end of Your data in one red-bordered block, each
        with its own line saying what it does. What each button does is unchanged. Not .opthint: those fold behind a row's (i). */""}<div class="optdanger" role="group" aria-label="${t("Leave or erase")}">
     ${(me && (state.members||[]).includes(me)) ? `<button class="optaction" id="optLeave">${t("Leave this list")}</button><div class="optdhint">${t("Takes your name off this list, and this phone forgets it. The others keep it.")}</div>` : ""}
@@ -7679,9 +7685,9 @@ function optionsBody(){
     <button class="optaction" id="acctDel" ${(acct&&acct.busy)?"disabled":""}>${t("Delete my account")}</button><div class="optdhint">${t("Takes your name off every list on this phone, deletes your sign-in, and this phone forgets everything. Lists shared with others stay for them.")}</div>
     ${(acct && acct.del && acct.busy) ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(acct.step||"")}</div>` : (acct && acct.del && acct.err) ? `<div class="rpterr" role="alert">${esc(acct.err)}</div>` : ""}
     </div>
-    <i class="optsubat" data-optsub=""></i><i class="optgap"></i>${/* the household does not use it: last */""}${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    <i class="optsubat" data-optsub=""></i>
     ${sect("Help")}
-    <button class="optaction" id="optReport" style="margin-top:10px">${t("Report a problem")}</button>
+    <button class="optaction" id="optReport" style="margin-top:10px">${t("Send feedback")}</button>
     ${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
     <button class="optaction" id="optDiagFold" aria-expanded="${optDiagOpen?"true":"false"}" style="margin-top:10px">${t("Diagnostics")}</button>${/* v3.23: the diagnostics, folded */""}

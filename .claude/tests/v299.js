@@ -143,7 +143,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.waitForTimeout(1200);
     await page.locator('#bottomnav .navbtn').nth(2).click(); await page.waitForTimeout(2000);
     const sb = await page.evaluate(()=>{ const t=document.body.textContent; const b=document.querySelector('[data-srvrestore]'); if(b) b.scrollIntoView({ block:'center' });
-      return { head:/Kept in the database \(weekly\)/.test(t), btn:document.querySelectorAll('[data-srvrestore]').length, by:/by Sam/.test(t) }; });
+      return { head:/From online/.test(t) && /1 weekly backup/.test(t) /* SUPERSEDED by v3.74: Restore › From online, with how many */, btn:document.querySelectorAll('[data-srvrestore]').length, by:/by Sam/.test(t) }; });
     await page.locator('[data-srvrestore]').first().click(); await page.waitForTimeout(600);
     const conf = await page.evaluate(()=>{ const s=document.querySelector('#rstSheet, .sheet'); return s ? s.textContent.replace(/\s+/g,' ').trim().slice(0,200) : ''; });
     ok('Settings › Your data lists the database backup (date, who) with Restore, which asks before replacing the list', sb.head && sb.btn>=1 && sb.by && /restore|replace/i.test(conf), JSON.stringify({ sb, conf }));
@@ -158,7 +158,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       && ['note','weight','where','cat','ph'].every(f=>new RegExp("d\\.get\\('"+f+"', ''\\) is string").test(body_)) && /d\.get\('tags', \[\]\) is list/.test(body_)
       && /match \/backups\/\{slot\}/.test(body_) && /d\.json\.size\(\) <= 900000/.test(body_), '');
     ok('ml_srvbak_ is in both exclude lists; the new words have their French', ['APP_EXCLUDE_BOOT','APP_EXCLUDE'].every(n=>{ const m=src.match(new RegExp('const '+n+' = (/.*/);')); return m && m[1].includes('ml_srvbak_'); })
-      && ['Kept in the database (weekly)',"That backup can't be read."].every(k=>fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8').includes(`"${k}"`)));
+      && ['From online',"That backup can't be read."].every(k=>fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8').includes(`"${k}"`)));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

@@ -90,7 +90,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await tap('#cartNav, #shopNav, #navShop');
     await tap('#shopMenu'); await tap('#smReport');
     const kinds = await page.evaluate(()=>[...document.querySelectorAll('[data-rptkind]')].map(b=>b.dataset.rptkind));
-    ok('(6) Report a problem offers three kinds, none of them "complaint"', JSON.stringify(kinds)==='["broken","looks","idea"]', JSON.stringify(kinds));
+    ok('(6) Send feedback has no kinds to pick (SUPERSEDED by v3.74: were three, none of them "complaint")', kinds.length===0 && await page.evaluate(()=>!!document.querySelector('#rptText')), JSON.stringify(kinds));
     await tap('#rptCancel');
 
     /* ── (5) occasions ───────────────────────────────────────────────── */

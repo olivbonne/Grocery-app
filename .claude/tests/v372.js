@@ -17,7 +17,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Store','Sort','Fly to cart','Memberships','Cards at the till'], Account:['History'] };
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Store','Sort','Fly to cart','Memberships','Cards at the till'], Account:['History','From this phone','From online'] };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
