@@ -1,0 +1,6 @@
+FAIL  A tap on the left turns Sound off (tap 1)  → [{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"},{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"}]
+FAIL  A tap on the left turns Sound off (tap 2)  → [{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"},{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"}]
+FAIL  A tap on the right turns Sound off (tap 3)  → [{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"},{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"}]
+FAIL  A tap on the right turns Sound off (tap 4)  → [{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"},{"w":52,"h":31,"x":310,"y":980.46875,"bg":"color(srgb 0.137255 0.12549 0.0980392 / 0.26)","knob":"3px","label":"Sound","pressed":"false,true"}]
+43/47 passed
+exit 1
