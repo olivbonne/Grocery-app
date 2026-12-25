@@ -31,7 +31,7 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
-list to a strong code, make a new list and use Settings › Account › Restore › From a backup file, or copy items across.
+list to a strong code, make a new list and use Settings › Account › Backup › Restore from a file, or copy items across.
 
 ## v3.47 — styles as records, made by an account
 
@@ -126,7 +126,7 @@ removed (see `js/photos.js`).
 - **Sizes and kinds.** An item's and a Regular's `note`, `weight`, `where`, `cat` and `ph` must be text of a sane length, and
   `tags` a short list. Not a list of allowed fields — old items may carry fields from old app versions.
 - **Weekly backups.** `lists/{code}/backups/w0…w3`: one backup a week, four kept in turn, read and written by the list's people
-  only, never deleted. Restore one from Settings › Account › Restore.
+  only, never deleted. Restore one from Settings › Account › Backup.
 
 The SAME publish also turns on photos on items (v2.96) and the fridge photo's daily count (v2.94), if not yet published.
 

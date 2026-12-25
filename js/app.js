@@ -3059,7 +3059,7 @@ function maybeSnapshot(){ if(_forgetting) return; try{
 /* v2.99 (H1): a weekly backup kept beside the list in the database — lists/{code}/backups/w0…w3, the ISO week's number mod 4,
    so the last four weeks. Written once a week per phone (ml_srvbak_<code> holds the week, data not a look: in both
    APP_EXCLUDE regexes). Too big: spending, then prices, then purchase history are left out, and `left` says so. A refused
-   write (rules not yet published) is only logged; it is tried again next time. Restore: Settings › Account. */
+   write (rules not yet published) is only logged; it is tried again next time. Restore: Settings › Account › Backup. */
 const SRVBAK_MAX = 880000;
 function isoWeek(d){ const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), wd=t.getUTCDay()||7;
   t.setUTCDate(t.getUTCDate()+4-wd); const y=t.getUTCFullYear(), n=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);
@@ -3083,7 +3083,7 @@ function maybeServerBackup(){ if(_forgetting) return; try{
     .then(()=>{ _srvBakBusy=""; try{ localStorage.setItem(lk, wk.key); }catch(e){} if(srvBak && srvBak.code===code) srvBak=null; })
     .catch(e=>{ _srvBakBusy=""; console.warn("[backup] not saved", (e && (e.code||e.message)) || "error"); });
 }catch(e){} }
-/* the restore side: the four slots, read once when Settings › Account › Restore shows the backups (a visible wait, 10 s at most) */
+/* the restore side: the four slots, read once when Settings › Account › Backup shows the backups (a visible wait, 10 s at most) */
 var srvBak = null;   // { code, busy, list:[…], err } — var: boot-order rule
 function srvBakFetch(){ const code=listCode, c=(configured && db) ? col("lists", code, "backups") : null;
   if(!c){ srvBak={ code, err:"Couldn't look in the database." }; return; }
@@ -3096,7 +3096,7 @@ function srvBakFetch(){ const code=listCode, c=(configured && db) ? col("lists",
     ()=>end({ err:"Couldn't look in the database." })); }
   catch(e){ end({ err:"Couldn't look in the database." }); return; }
   setTimeout(()=>end({ err:"Couldn't look in the database." }), 10000); }
-/* v3.74 (the household: "a long list … can we maybe fold it up"): the rows of Restore › From online; the row itself says how many there are, or why there are none */
+/* v3.74 (the household: "a long list … can we maybe fold it up"): the rows of Restore from online; the row itself says how many there are, or why there are none */
 function srvBakVal(){ const b = srvBak && srvBak.code===listCode ? srvBak : null, n = ((b && b.list)||[]).length;
   return !b || b.busy ? t("Looking…") : b.err ? t("Not reached") : !n ? t("None yet") : n===1 ? t("1 weekly backup") : tf("{n} weekly backups", { n }); }
 function srvBakHTML(){
@@ -3193,7 +3193,7 @@ function snapsHTML(){ const a=snapList(listCode);
   return a.map((s,i)=>{ const L=s.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length;
     const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
     return `<div class="snaprow"><span>${esc(d)} · ${n===1?tf("{n} item",{ n }):tf("{n} items",{ n })} · ${m===1?tf("{n} regular",{ n:m }):tf("{n} regulars",{ n:m })}</span><button class="storechip" data-snaprestore="${i}">${t("Restore")}</button></div>`; }).join(""); }
-/* when the backups are taken: behind the (i) of Restore */
+/* when the backups are taken: behind the (i) of Backup */
 function snapWhenHTML(){ const a=snapList(listCode); return `<div class="opthint">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}${configured ? ` ${t("Online, one a week is kept, the last four, for everyone on the list.")}` : ""}</div>`; }
 function rstSheet(){ const L=rst.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length, r=((L.plan&&L.plan.recipes)||[]).length;
   return `<div class="sheet-bg kbpin" id="rstBg"><div class="sheet" id="rstSheet">
@@ -6952,9 +6952,9 @@ function filterOptions(){ const page=document.querySelector(".optpage"); if(!pag
     const closeSub=()=>{ if(sub && !subHit && !subShown) sub.classList.add("optnomatch"); };
     for(const k of [...body.children]){
       if(k.classList.contains("optdanger")){   // v3.56: the leave-or-erase block — each button is a row of its own, its line goes with it
-        let dShown=0, dLast=false;
+        let dShown=0, dLast=false; const all=hit(k.dataset.find||"");
         for(const d of [...k.children]){ const note=d.classList.contains("optdhint");
-          const sh = secHit || subHit ? true : (note ? dLast : hit(d.textContent));
+          const sh = secHit || subHit || all ? true : (note ? dLast : hit(d.textContent));
           if(sh){ if(!note) dShown++; } else d.classList.add("optnomatch");
           if(!note) dLast=sh; }
         if(dShown){ shown++; subShown++; lastShown=true; } else { k.classList.add("optnomatch"); lastShown=false; }
@@ -7687,21 +7687,20 @@ function optionsBody(){
     <i class="optgap"></i>${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
     ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
-    ${/* v3.74 (the household, from the mock-up they picked): what was one list, Your data, is four groups; the backups fold, and Leave or erase stands out */""}${yd("Save a copy")}
+    ${/* v3.74 (the household, from the mock-up they picked): what was one list, Your data, is four groups; the backups fold, and Leave or erase stands out. v3.75 (the household: saving a file is "the action before restoring"): one group, Backup,
+          so each way back says that it restores */""}${yd("Backup")}${snapWhenHTML()}
     <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
     <button class="optaction optlookbtn" id="optBackup"><span class="olb-t"><span>${t("Save a backup file")}</span><span class="olb-s">${t("The whole list, to keep outside this phone")}</span></span></button>
-    ${yd("Restore")}${snapWhenHTML()}
-    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i>${subhead("From this phone")}
+    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("Restore from this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i>${subhead("Restore from this phone")}
     ${snapsHTML()}<i class="optsubat" data-optsub=""></i>
-    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i>${subhead("From online")}
+    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("Restore from online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i>${subhead("Restore from online")}
     ${srvBakHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
-    <button class="optaction" id="optRestoreFile" data-find="${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button>
+    <button class="optaction" id="optRestoreFile"><span class="optsname">${t("Restore from a file")}</span><span class="optval">${t("Choose a file")}</span></button>
     ${yd("Privacy")}
     <a class="optaction" id="optPrivacy" href="/privacy.html" data-find="${t("Privacy")}">${t("What the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
-    ${yd("Leave or erase")}
-    <button class="optgo optdel" data-optgo="Leave or erase"><span class="optsname">${t("Leave this list, empty it, or delete my account")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
+    ${/* v3.75 (the household): under Privacy, no group of its own */""}<button class="optgo optdel optlookbtn" data-optgo="Leave or erase"><span class="olb-t"><span class="optsname">${t("Leave or erase")}</span><span class="olb-s">${t("Leave this list, empty it, or delete my account")}</span></span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
     ${/* v3.56 (Settings proposal 1): the four that leave or erase, together at the end of Your data in one red-bordered block, each
-       with its own line saying what it does. What each button does is unchanged. Not .opthint: those fold behind a row's (i). */""}<div class="optdanger" role="group" aria-label="${t("Leave or erase")}">
+       with its own line saying what it does. What each button does is unchanged. Not .opthint: those fold behind a row's (i). */""}<div class="optdanger" role="group" aria-label="${t("Leave or erase")}" data-find="${t("Leave or erase")}">
     ${(me && (state.members||[]).includes(me)) ? `<button class="optaction" id="optLeave">${t("Leave this list")}</button><div class="optdhint">${t("Takes your name off this list, and this phone forgets it. The others keep it.")}</div>` : ""}
     <button class="optaction" id="optEmpty">${t("Empty this list for everyone")}</button><div class="optdhint">${t("Clears what is in this list for everyone: items, Regulars, the plan, prices, spending, occasions and what the app has learned.")}</div>
     <button class="optaction" id="optForget">${t("Forget everything on this phone")}</button><div class="optdhint">${t("Clears every list, name, setting and backup on this phone. The shared lists stay for their people.")}</div>

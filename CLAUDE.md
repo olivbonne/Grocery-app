@@ -80,13 +80,13 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   reloads itself only through `reloadHere()`, which brings Settings back where it was. An On/Off pair is
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
-- **Settings:** sections in `LOOK_SECTS` show only on the Advanced look page (reached from Look). Everyday Settings is five sections that
-  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles, Your shop, Adding, Restock suggestions, Prices & cards), Planning,
-  Account (Your account, Lists & people, Siri and New versions first, Save a copy, Restore, Privacy, Leave or erase), Help: a new row
+- **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look (from Look) and Advanced tile look (from Shopping › Tiles, v3.75). Everyday Settings is five sections that
+  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles, Your shop, Adding, Restock suggestions, Prices & cards), Planning (Meal slots, Convert amounts, Recipes from other apps),
+  Account (Your account, Lists & people, Siri and New versions first, Backup, Privacy with Leave or erase), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
-  The Advanced look page shows one area at a time (Page, Bars, Headings, Tiles, Sliders — `LOOK_AREA`; the sliding sheets are "Sliders" to the household): a new look section
-  names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
+  A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
+  section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
   they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a
   look control opens the Advanced look page first.
