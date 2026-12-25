@@ -115,8 +115,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('the folded rows say what is inside: two people, and when the last backup was', await val('People') === '2' && /^Last backup: today$/.test(await val('Restore')), JSON.stringify([await val('People'), await val('Restore')]));
     const vis = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
     await tap('[data-optfold="People"]'); const pn = await vis('[data-switch-user]'); await shot('people');
-    await tap('[data-switch-user="P"]'); const sw = await ls('ml_me'); await open('Account'); await tap('[data-optfold="People"]'); await tap('[data-switch-user="O"]');
-    ok('People opens to the names, and a tap on one still changes who this phone is', pn === 2 && sw === 'P' && await ls('ml_me') === 'O', JSON.stringify([pn, sw, await ls('ml_me')]));
+    await tap('[data-switch-user="P"]'); const sw = await ls('ml_me'); await home(); /* the tap closes Settings, and coming back keeps its page */ await open('Account'); await tap('[data-optfold="People"]'); await tap('[data-switch-user="O"]');
+    ok('People opens to the names, and a tap on one still changes who this phone is', pn === 2 && sw === 'P' && await ls('ml_me') === 'O', JSON.stringify([pn, sw, await ls('ml_me')])); await home();
     await open('Account'); await pg.evaluate(() => document.querySelector('[data-optfold="Restore"]').scrollIntoView({ block: 'center' })); await tap('[data-optfold="Restore"]'); const rs = (await names())[2], r0b = await vis('[data-snaprestore]'); await shot('restore');
     ok('Restore opens to the three ways back, each still closed', rs === G[2] + ',From this phone,From online,From a backup file' && r0b === 0, JSON.stringify([rs, r0b]));
     await tap('[data-optfold="From this phone"]'); const r1b = await vis('[data-snaprestore]'); await shot('restore-phone'); await tap('[data-optfold="Restore"]'); const r2b = [await vis('[data-snaprestore]'), await vis('#optRestoreFile'), await vis('[data-optfold="From online"]')];
