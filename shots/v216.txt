@@ -1,3 +1,0 @@
-FAIL  a tap no longer measures every tile (v2.11 read each tile's height on every redraw)   {"reads":5,"tiles":27,"tileh":"","inline":0}
-26/27 passed
-exit 1

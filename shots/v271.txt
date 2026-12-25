@@ -1,3 +1,0 @@
-FAIL  the privacy page says settings are kept in the account
-13/14 passed
-exit 1
