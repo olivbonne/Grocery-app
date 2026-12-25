@@ -1,3 +1,0 @@
-FAIL  the default layout is unchanged: More is a row, Where to buy is under it, no arrow   {"more":false,"where":true,"arrow":true} true
-15/16 passed
-exit 1

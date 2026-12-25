@@ -1,4 +1,0 @@
-FAIL  closed, the menu reads At the shop: Store, Look, More display options, card, receipt, then the At home fold (marked closed), then Report a problem last   #At the shop Store Sort smCard smRcpt #Display Tiles smMore smHome smReport
-FAIL  At home opened, the menu reads At the shop (Store, Look, More display options, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last   #At the shop Store Sort smCard smRcpt #Display Tiles smMore smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport
-10/12 passed
-exit 1

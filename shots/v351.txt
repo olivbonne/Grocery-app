@@ -1,7 +1,0 @@
-FAIL Sliders › Rows starts with Classic, and Variable is lit untouched  → {"v":["v","1","2","3","4","5"],"lit":["v"],"first":""}
-FAIL no console error  → SUITE page.click: Timeout 9000ms exceeded.
-Call log:
-  - waiting for locator('[data-lk-rows="edit|d"]')
-    at /home/runner/work/Grocery-app/Grocery-app/.claude/tests/v351.js:95:14
-2 FAILED of 8
-exit 1
