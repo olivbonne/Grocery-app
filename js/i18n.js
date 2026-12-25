@@ -1082,6 +1082,8 @@ export const FR = {
   "Built-in layout": "Plan intégré",
   "No aisle order yet — sorted by category": "Pas encore d'ordre des rayons — trié par catégorie",
   "can be detected": "peut être détecté",
+  "{n} m away": "à {n} m",
+  "{n} km away": "à {n} km",
   "no location pin": "pas de repère",
   "Pinned at {lat}, {lng} — detected within {r} m": "Repère à {lat}, {lng} — détecté dans un rayon de {r} m",
   "Pin it with “Set … location here” while you are at the shop.": "Placez son repère avec « Définir … ici » quand vous êtes au magasin.",

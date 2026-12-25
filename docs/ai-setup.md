@@ -205,12 +205,12 @@ could not be checked** (Apify cannot be reached from the development environment
 such actor), `feed_shape` (rows came back but none had an id and a price — the output mapping is wrong), `timeout`,
 `upstream`; each 5xx becomes a server-failure issue (v3.11).
 
-## Report a problem (v2.13)
+## Send feedback (v2.13; until v3.73 "Report a problem")
 
-`POST /api/feedback` with `{ kind, text, diag }` — `kind` is `broken`, `looks`, `idea`, `complaint`, or
-`crash` (v2.15: sent by the app itself when it hits an error — the version, the page, the message and the
+`POST /api/feedback` with `{ kind, text, diag }` — `kind` is `feedback` (v3.74; phones on an older
+version still send `broken`, `looks`, `idea` or `complaint`), or `crash` (v2.15: sent by the app itself when it hits an error — the version, the page, the message and the
 first line of its stack, at most 3 a day per phone, never the list),
-`text` is 1–2000 characters, and `diag` (only when the box in the sheet is ticked) is the app version,
+`text` is 1–2000 characters, and `diag` (always sent since v3.74; the sheet says so) is the app version,
 page, layout, icon setting, theme, screen size and browser. Never the list. It returns
 `{ ok:true, via, ref? }`.
 

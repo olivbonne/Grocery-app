@@ -3164,6 +3164,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optfold .optcaret::after { transition:transform .15s ease; }
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
 .optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow > :is(.optlabel, .optic), .optinfold .infobtn, .optsub.optinfold) { display:none; }
+.optpage .optcell.optconn { flex-direction:column; align-items:flex-start; gap:3px; } .optpage .optconn .optdiag { font-size:14px; font-weight:500; color:var(--muted2); text-align:left; }
+.optpage #verFoot { padding-bottom:6px; }
 /* what a row opened: tucked in and shaded, so it reads as the row's own */
 .optpage:not(.flat):not(.searching) .optcell.optinfold { border-top:none; padding-left:26px; background:color-mix(in srgb, var(--chip) 45%, var(--card)); }
 .optpage:not(.flat):not(.searching) .optinfold.opthint { display:block; }
