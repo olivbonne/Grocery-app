@@ -9,8 +9,11 @@
    - what is set there is worn by the tiles, counts as part of the look ("Your own"), and Reset look takes it away;
    - the app's own reload (an update) comes back to it; the search finds what is on it and says where it is;
    - Convert amounts is in Planning, between Meal slots and Recipes from other apps, nowhere else, and still converts;
-   - Account has five groups: Backup holds Share the list as text, Save a backup file and the three ways to restore; Leave or erase is a red row under
-     Privacy, opens the same page, and the search still finds it by its name;
+   - Account is four groups, as in the mock-up they picked: You (Your account, Siri, New versions first), This list (Invite someone, People, History), Backup (Save a
+     backup file, Share the list as text, Restore) and Privacy (what the app keeps; Leave or erase, in red). People and Restore fold, say what is inside,
+     and everything in them still works: switching who you are, each way to restore, one fold inside the other. The search still finds it all
+     (who can open the list, and a phone taken off it: v244.js);
+   - the version number is under Help on the first screen, seen without opening anything or scrolling past the tabs, and holding it still opens the diagnostics;
    - with the extra off, neither page is offered; French has the new words.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -104,16 +107,36 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('…a pick is kept, and it is not in Shopping any more', u && await seen('[data-opt-units]') === 0 && await pg.evaluate(() => document.querySelectorAll('[data-opt-units]').length) === 3, String(u)); 
 
     /* ── E2. Account ── */
-    await open('Account'); await pg.evaluate(() => document.querySelector('#optBackup').scrollIntoView({ block: 'center' })); await shot('account');
-    const ac = await pg.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')) { if (!k.getClientRects().length) continue; const n = (k.querySelector('.optsname, .optlabel, .olb-t > span') || k).childNodes[0].textContent.trim(); if (k.classList.contains('cdtop')) g.push([n]); else g[g.length - 1].push(n); } return g; });
-    ok('Account: Backup is one card, sharing and saving first, then the ways to restore', JSON.stringify(ac[ac.length - 2]) === '["Backup","Share the list as text","Save a backup file","Restore from this phone","Restore from online","Restore from a file"]', JSON.stringify(ac));
-    ok('…and Privacy is the last, ending with Leave or erase', JSON.stringify(ac[ac.length - 1]) === '["Privacy","What the app keeps, and where","Leave or erase"]' && ac.length === 5, JSON.stringify(ac[ac.length - 1]));
+    await open('Account'); await shot('account');
+    const names = () => pg.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')) { if (!k.getClientRects().length || k.matches('.snaprow, .snapnote, .rcbusy, .rpterr, #optCats13')) continue; const n = (k.querySelector('.optsname, .optlabel, .olb-t > span') || k).childNodes[0].textContent.trim(); if (k.classList.contains('cdtop')) g.push([n]); else g[g.length - 1].push(n); } return g.map(x => x.join(',')); });
+    const ac = await names(), G = ['You,Your account,Siri & Shortcuts,New versions first', 'This list,Invite someone,People,History', 'Backup,Save a backup file,Share the list as text,Restore', 'Privacy,What the app keeps, and where,Leave or erase'];
+    ok('Account is four groups: You, This list, Backup, Privacy', JSON.stringify(ac) === JSON.stringify(G), JSON.stringify(ac));
+    const val = n => pg.evaluate(n => document.querySelector(`[data-optfold="${n}"] .optval`).textContent.trim(), n);
+    ok('the folded rows say what is inside: two people, and when the last backup was', await val('People') === '2' && /^Last backup: today$/.test(await val('Restore')), JSON.stringify([await val('People'), await val('Restore')]));
+    const vis = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
+    await tap('[data-optfold="People"]'); const pn = await vis('[data-switch-user]'); await shot('people');
+    await tap('[data-switch-user="P"]'); ok('People opens to the names, and a tap on one still says who this phone is', pn === 2 && await ls('ml_me') === 'P' && await title() === 'Account', JSON.stringify([pn, await ls('ml_me')])); if (await vis('[data-switch-user="O"]')) await tap('[data-switch-user="O"]'); else await pg.evaluate(() => document.querySelector('[data-switch-user="O"]').click()); await pg.waitForTimeout(400);
+    await open('Account'); await pg.evaluate(() => document.querySelector('[data-optfold="Restore"]').scrollIntoView({ block: 'center' })); await tap('[data-optfold="Restore"]'); const rs = (await names())[2], r0b = await vis('[data-snaprestore]'); await shot('restore');
+    ok('Restore opens to the three ways back, each still closed', rs === G[2] + ',From this phone,From online,From a backup file' && r0b === 0, JSON.stringify([rs, r0b]));
+    await tap('[data-optfold="From this phone"]'); const r1b = await vis('[data-snaprestore]'); await shot('restore-phone'); await tap('[data-optfold="Restore"]'); const r2b = [await vis('[data-snaprestore]'), await vis('#optRestoreFile'), await vis('[data-optfold="From online"]')];
+    ok('…the backups open under their row, and closing Restore closes all of it', r1b > 0 && r2b.join() === '0,0,0', JSON.stringify([r1b, r2b]));
     await pg.evaluate(() => scrollTo(0, 9999)); await pg.waitForTimeout(200); await shot('account-end');
     await tap('.optgo[data-optgo="Leave or erase"]'); await shot('erase'); const er = await pg.evaluate(() => [...document.querySelectorAll('.optdanger .optaction')].filter(e => e.getClientRects().length).map(e => e.id).join());
     ok('Leave or erase opens its page, with its four buttons, and Back is Account', await title() === 'Leave or erase' && er === 'optLeave,optEmpty,optForget,acctDel', er); await tap('#lookBack'); ok('…', await title() === 'Account', await title());
     await home(); const dng = async q => { await find(q); return pg.evaluate(() => [...document.querySelectorAll('.optdanger .optaction')].filter(e => e.getClientRects().length).length); };
     const q1 = await dng('leave or erase'), q2 = await dng('delete my account'); await find('restore'); const q3 = await pg.evaluate(() => [...document.querySelectorAll('#optRestoreFile')].filter(e => e.getClientRects().length).length); await pg.fill('#optSearch', ''); await pg.waitForTimeout(300);
     ok('the search finds Leave or erase by its name, one of its buttons by its own, and Restore', q1 === 4 && q2 === 1 && q3 === 1, JSON.stringify([q1, q2, q3]));
+    const f5 = await find('invite'), f6 = await find('share link'); ok('…and Invite someone, by its name and by its old one', f5.join() === 'Account' && f6.join() === 'Account', JSON.stringify([f5, f6])); await pg.fill('#optSearch', '');
+
+    /* ── E3. the version number ── */
+    await home(); const vr = await pg.evaluate(() => { const f = document.querySelector('#verFoot'), h = document.querySelector('.optsect[data-sect="Help"]').getBoundingClientRect(), r = f.getBoundingClientRect(); return { t: f.textContent.trim(), gap: Math.round(r.top - h.bottom), h: r.height }; }); await shot('home');
+    ok('the version number is just below Help on the first screen', /^v\d+\.\d\d$/.test(vr.t) && vr.gap >= 0 && vr.gap < 20 && vr.h > 0, JSON.stringify(vr));
+    await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(400); const cl = await pg.evaluate(() => { window.scrollTo(0, 0); return Math.round(document.querySelector('.bottomnav').getBoundingClientRect().top - document.querySelector('#verFoot').getBoundingClientRect().bottom); }); await shot('home-tall');
+    ok('…clear of the tabs on a phone-sized screen', cl >= 0, String(cl));
+    const bx = await pg.locator('#verFoot').boundingBox(); await pg.mouse.move(bx.x + bx.width / 2, bx.y + 20); await pg.mouse.down(); await pg.waitForTimeout(1500); await pg.mouse.up(); await pg.waitForTimeout(500);
+    const held = await pg.evaluate(() => [...document.querySelectorAll('body *')].some(e => /diagnostic/i.test(e.id || '') || /diagnostic/i.test(typeof e.className === 'string' ? e.className : '')) || /AI diagnostics|Build/.test(document.body.innerText)); await shot('held');
+    ok('…and holding it still opens the diagnostics', held, ''); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
+    await open('Help'); ok('Help itself no longer has it', await pg.locator('#verFoot').count() === 0, '');
 
     /* ── F. French, dark, narrow; and the extra off ── */
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);

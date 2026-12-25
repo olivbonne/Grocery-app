@@ -31,7 +31,7 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
-list to a strong code, make a new list and use Settings › Account › Backup › Restore from a file, or copy items across.
+list to a strong code, make a new list and use Settings › Account › Backup › Restore › From a backup file, or copy items across.
 
 ## v3.47 — styles as records, made by an account
 
@@ -40,7 +40,7 @@ its own record `{ id, name, keys, at, by, uid }`, never deleted (a removal adds 
 that made it, so "who made this style" is no longer a name anyone can take; only that account, or the list's owner, can change
 or delete it, and two people saving styles at once no longer overwrite each other. The record `styles/_list` holds the list's
 owner (an account, `owner`) and the default style (`def`); only the owner changes it. If the owner leaves the list (removed
-from Lists & people), another member can claim it.
+from People), another member can claim it.
 
 **Publish them to BOTH projects (the live one first, then `market-list-preview-fcccf`) once v3.47 is on the phones.** Nothing
 breaks before that: until they are published, reading the styles records is refused and every phone keeps the styles in the

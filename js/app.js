@@ -6,35 +6,35 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.74";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.74";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.74";
-import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.74";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.74";
-import { compareStores, worthIt } from "./compare.js?v=3.74";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.74";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.74";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.74";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.74";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.74";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.74";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.74";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.74";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.74";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.74";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.74";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.74";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.74";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.74";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.74";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import { boot as planBoot, planReuseHas, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe } from "./plan.js?v=3.74";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.74";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
-import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.74";
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.74";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.74";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.74";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.74";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.74";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.75";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.75";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.75";
+import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.75";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.75";
+import { compareStores, worthIt } from "./compare.js?v=3.75";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.75";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.75";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.75";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.75";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.75";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.75";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.75";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.75";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.75";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.75";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.75";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.75";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.75";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.75";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.75";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import { boot as planBoot, planReuseHas, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe } from "./plan.js?v=3.75";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.75";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.75";
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.75";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.75";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.75";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.75";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.75";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -70,7 +70,7 @@ fillBoot(FILL_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.74";
+const APP_VERSION = "v3.75";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -1840,9 +1840,9 @@ function accessWrite(part, okMsg){ const ref=accessRef(); if(!ref || accessBusy 
       accessBusy=null; if(okMsg) showToast(okMsg); _accessFor=""; accessCheck(); render(); })
     .catch(e=>{ accessBusy={ err: isPermErr(e) ? "Couldn't change that — the new database rules may not be published yet."
         : (e && e.message==="timeout") ? "No answer from the database — check the signal and try again." : "Couldn't change that — try again." }; render(); }); }
+function accessLocked(){ return !!(accessDenied===listCode && listDenied && _auth && _auth.currentUser); }
 function accessHTML(){
-  const locked = accessDenied===listCode && listDenied && _auth && _auth.currentUser;
-  if(locked) return `<div class="opthint" role="alert">${esc(t(ACCESS_LOCKED))}</div>`;
+  if(accessLocked()) return `<div class="opthint" role="alert">${esc(t(ACCESS_LOCKED))}</div>`;
   const u=_auth && _auth.currentUser; if(!accessInfo || !u) return "";
   const a=accessInfo, my=u.uid, now=Date.now();
   const ppl=Object.keys(a.names||{}).filter(id=>(a.acl||{})[id]===true);
@@ -1854,7 +1854,7 @@ function accessHTML(){
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${esc(nm==="Someone"&&!(a.names||{})[id]?t(nm):nm)}${id===my?` <span class="ucur">${t("you")}</span>`:""}</span>${id===my?"":`<button class="optaction" style="width:auto;margin:0;padding:4px 10px" data-access-rm="${esc(id)}" data-access-nm="${esc(nm)}">${t("Remove")}</button>`}</div>`; }).join("")}
     ${(a.openUntil||0)>now ? `<div class="snapnote">${tf("Until {d}, anyone with the list's code can still join (so the household's phones move over).", { d:esc(new Date(a.openUntil).toLocaleDateString(dateLoc())) })}</div><button class="optaction" id="accessClose" style="margin-top:2px">${t("Close now")}</button>`
       : `<div class="snapnote">${t("Only people with the current link can join.")}</div>`}
-    <button class="optaction" id="accessNewKey" style="margin-top:2px">${t("New link")}</button>
+    <button class="optaction" id="accessNewKey" style="margin-top:2px">${t("Make a new link")}</button>
     ${st}</div>`; }
 /* v2.39 (architecture review A1): a quiet sign-in. Each phone gets an anonymous Firebase account — no name, no email — so
    the server can tell one phone from another and, later, the list can know its people by account. Loaded on its own, after
@@ -3096,7 +3096,7 @@ function srvBakFetch(){ const code=listCode, c=(configured && db) ? col("lists",
     ()=>end({ err:"Couldn't look in the database." })); }
   catch(e){ end({ err:"Couldn't look in the database." }); return; }
   setTimeout(()=>end({ err:"Couldn't look in the database." }), 10000); }
-/* v3.74 (the household: "a long list … can we maybe fold it up"): the rows of Restore from online; the row itself says how many there are, or why there are none */
+/* v3.74 (the household: "a long list … can we maybe fold it up"): the rows of Restore › From online; the row itself says how many there are, or why there are none */
 function srvBakVal(){ const b = srvBak && srvBak.code===listCode ? srvBak : null, n = ((b && b.list)||[]).length;
   return !b || b.busy ? t("Looking…") : b.err ? t("Not reached") : !n ? t("None yet") : n===1 ? t("1 weekly backup") : tf("{n} weekly backups", { n }); }
 function srvBakHTML(){
@@ -3188,6 +3188,9 @@ function restoreList(list, label){
 /* v2.30 (item 13): say when backups happen. maybeSnapshot runs when the app goes to the background (visibilitychange → hidden), at most once a day, and keeps the last SNAP_KEEP. */
 const SNAP_WHEN = "The app keeps one a day — taken the first time you leave the app each day — for the last seven days, on this phone only.";
 function snapsVal(){ const n=snapList(listCode).length; return !n ? t("None yet") : n===1 ? t("1 daily backup") : tf("{n} daily backups", { n }); }
+/* v3.75: what the Restore row says while it is folded: when this phone last kept a copy */
+function snapLastVal(){ const a=snapList(listCode); if(!a.length) return ""; const at=new Date(a[0].at), day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(), n=Math.round((day(new Date())-day(at))/864e5);
+  return n<=0 ? t("Last backup: today") : n===1 ? t("Last backup: yesterday") : tf("Last backup: {d}", { d:esc(at.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"})) }); }
 function snapsHTML(){ const a=snapList(listCode);
   if(!a.length) return `<div class="snapnote">${t("Backups on this phone: none yet.")}</div>`;
   return a.map((s,i)=>{ const L=s.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length;
@@ -6828,7 +6831,8 @@ const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards at the till":"Shopping", "From this phone":"Account", "From online":"Account", "History":"Account" };
+const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards at the till":"Shopping", "People":"Account", "History":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
+const OPT_FOLD_IN = { "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the one around it is open
 var optFolds = new Set();
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
@@ -6920,9 +6924,9 @@ function groupOptions(){
     body.dataset.sc=name; if(layer==="main") h.onclick=()=>optGo(name);   // v3.72: a section is a page; the look page's are chosen by the area picker
     if(layer==="main"){ h.classList.toggle("optoff", !flat && !!optPg); body.classList.toggle("optoff", !flat && sec!==name);
       let sub="", diag=false; [...body.children].forEach(k=>{ if(k.classList.contains("optsubat")){ sub=k.dataset.optsub; return; }
-        if(k.id==="verFoot") diag=false;
         k.classList.toggle("optinfold", !!OPT_FOLD[sub] || diag); if(k.id==="optDiagFold") diag=true;   // v3.74 (the household: "it doesn't tell me that's the main menu … and all the sub menu below"): the diagnostics look like what the other rows open if(OPT_FOLD[sub]) k.dataset.fold=sub;
-        if(OPT_FOLD[sub]) k.classList.toggle("optoff", !flat && (!!OPT_SUB[optPg] || !optFolds.has(sub)));
+        k.classList.toggle("optinfold2", !!OPT_FOLD_IN[sub]);
+        if(OPT_FOLD[sub]) k.classList.toggle("optoff", !flat && (!!OPT_SUB[optPg] || !optFolds.has(sub) || (!!OPT_FOLD_IN[sub] && !optFolds.has(OPT_FOLD_IN[sub]))));
         else k.classList.toggle("optoff", !flat && sub!==(OPT_SUB[optPg] ? optPg : "")); }); }
   });
   filterOptions();
@@ -6987,7 +6991,6 @@ function optCards(){ const page=document.querySelector(".optpage"); if(!page) re
       if(k.matches(".optsub")){ if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff"))) continue; end();
         if(main){ k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; } continue; }   // v3.74 (the household: the other pages "presented a bit differently to the looks"): a group's name is the top of its card
       if(k.matches(".optsubat")) continue;
-      if(k.id==="verFoot"){ end(); continue; }
       if(k.classList.contains("optnomatch") || (!all && k.classList.contains("optoff")) || (all && k.classList.contains("optgo"))
         || (k.classList.contains("optdiagx") && !page.classList.contains("searching"))) continue;
       const inFold=!all && k.classList.contains("optinfold");   // v3.74: what a fold opens stays in its card, its explanation said
@@ -7112,7 +7115,7 @@ function wireOptions(){
     accessWrite({ acl:{[id]:false}, joinKey:newKey(), openUntil:0 }, tf("{x} removed", { x:nm })); });
   const acl=app.querySelector("#accessClose"); if(acl) acl.onclick=()=>accessWrite({ openUntil:0 }, "Closed — only the current link lets someone new in");
   const ank=app.querySelector("#accessNewKey"); if(ank) ank.onclick=()=>{ if(!confirm(t("Make a new link? The old one stops working for anyone not already on the list."))) return;
-    accessWrite({ joinKey:newKey(), openUntil:0 }, "New link made — share it from Lists & people"); };
+    accessWrite({ joinKey:newKey(), openUntil:0 }, "New link made — share it with Invite someone"); };
   const oex=app.querySelector("#optExport"); if(oex) oex.onclick=exportListText;
   const occ=app.querySelector("#optCardsCopy"); if(occ) occ.onclick=cardsCopySave; const ocb=app.querySelector("#optCardsBack"); if(ocb) ocb.onclick=cardsCopyLoad;   // v3.43 card copies
   const obk=app.querySelector("#optBackup"); if(obk) obk.onclick=backupToFile;   // v2.15 backups
@@ -7132,7 +7135,7 @@ function wireOptions(){
     vf.onpointerup=_cancel; vf.onpointerleave=_cancel; vf.onpointercancel=_cancel; }
   const od=app.querySelector("#optDiag"); if(od) od.onclick=()=>{ diagOpen=true; render(); };
   const odf=app.querySelector("#optDiagFold"); if(odf) odf.onclick=()=>{ optDiagOpen=!optDiagOpen; render(); };
-  if(odf && !optDiagOpen){ for(let n=odf.nextElementSibling; n && n.id!=="verFoot"; n=n.nextElementSibling) n.classList.add("optdiagx"); }   // folded: hidden, but still in the page for the search   // v3.23: a button tap, not the search
+  if(odf && !optDiagOpen){ for(let n=odf.nextElementSibling; n; n=n.nextElementSibling) n.classList.add("optdiagx"); }   // folded: hidden, but still in the page for the search   // v3.23: a button tap, not the search
   app.querySelectorAll("[data-optact]").forEach(b=>b.onclick=()=>{ const k=b.dataset.optact;   // v3.23: the actions found by the Settings search — as the Shop ⋯ menu runs them
     optQuery="";
     if(k==="rcpt"){ render(); rcPick(); }
@@ -7641,15 +7644,19 @@ function optionsBody(){
     <div class="opthint">${t("Changes how amounts are shown on the list, in recipes and in Smart add, not what is stored — a recipe\'s own wording comes back if you turn this off. Amounts it can\'t read, like “a pinch”, are left alone.")}</div>
     ${row(t("Recipes from other apps"), `<button class="storechip" id="optShareIn">${t("Set up sharing")}</button>`)}<div class="opthint">${t("Send a recipe from TikTok, Instagram or a website to Market List with the Share button.")}</div>` : ""}
     ${sect("Account")}${/* v3.74 (the household): your account, the lists and their people, your data */""}
-    ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
+    ${/* v3.75 (the household, from the mock-up they picked): four short groups — You, This list, Backup, Privacy — with the detail folded away */""}${subhead("You")}
+    ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optval">${acctEmail() ? t("Signed in") : ""}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
     <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i>
-    ${subhead("Lists & people")}${/* v3.23: Lists & sharing, People and History */""}
-    <button class="optaction" id="optShare" style="margin-top:2px">${t("Share link")}</button>
-    ${state.members.length ? `<div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
+    ${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
+    ${(swStatusMaybe(), swPendHTML())}
+    <div class="optsub" data-find="${t("Lists & people")}">${t("This list")}</div>
+    <button class="optaction" id="optShare" data-find="${t("Share link")}"><span class="optsname">${t("Invite someone")}</span><span class="optval">${t("Share link")}</span></button>
+    ${state.members.length ? `${accessLocked() ? accessHTML() : "" /* this phone was taken off the list: said where it is seen, not in the fold */}<button class="optgo optfold" data-optfold="People" aria-expanded="${optFolds.has("People")}"><span class="optsname">${t("People")}</span><span class="optval">${state.members.length}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="People"></i>${subhead("People")}
+    <div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
       <div class="userlist">${state.members.map(m=>`<button class="userchip ${m===me?'on':''}" data-switch-user="${esc(m)}">${esc(m)}${m===me?`<span class="ucur">${t("you")}</span>`:""}</button>`).join("")}</div>
     </div>
-    ${accessHTML()}
-    ` : ""}
+    ${accessLocked() ? "" : accessHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
     ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
     <button class="optgo optfold" data-optfold="History" aria-expanded="${optFolds.has("History")}"><span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
     ${(()=>{
@@ -7684,18 +7691,15 @@ function optionsBody(){
         + `<div style="margin:4px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Kept on this device only — it is not shared with the rest of the household.")}</div>`
         + `<button class="optaction" id="optHistClear" style="margin-top:2px">${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
-    <i class="optgap"></i>${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
-    ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first (tester)"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
-    ${(swStatusMaybe(), swPendHTML())}
-    ${/* v3.74 (the household, from the mock-up they picked): what was one list, Your data, is four groups; the backups fold, and Leave or erase stands out. v3.75 (the household: saving a file is "the action before restoring"): one group, Backup,
-          so each way back says that it restores */""}${yd("Backup")}${snapWhenHTML()}
-    <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
+    ${/* v3.74: what was one list, Your data, is groups. v3.75: saving and restoring are one group (the household: saving is "the action before restoring"), and Restore holds the three ways back */""}${yd("Backup")}${snapWhenHTML()}
     <button class="optaction optlookbtn" id="optBackup"><span class="olb-t"><span>${t("Save a backup file")}</span><span class="olb-s">${t("The whole list, to keep outside this phone")}</span></span></button>
-    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("Restore from this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i>${subhead("Restore from this phone")}
-    ${snapsHTML()}<i class="optsubat" data-optsub=""></i>
-    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("Restore from online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i>${subhead("Restore from online")}
-    ${srvBakHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
-    <button class="optaction" id="optRestoreFile"><span class="optsname">${t("Restore from a file")}</span><span class="optval">${t("Choose a file")}</span></button>
+    <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
+    <button class="optgo optfold" data-optfold="Restore" aria-expanded="${optFolds.has("Restore")}"><span class="optsname">${t("Restore")}</span><span class="optval">${snapLastVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Restore"></i>
+    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i><div class="optsub" data-find="${t("Restore")}">${t("From this phone")}</div>
+    ${snapsHTML()}<i class="optsubat" data-optsub="Restore"></i>
+    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i><div class="optsub" data-find="${t("Restore")}">${t("From online")}</div>
+    ${srvBakHTML()}<i class="optsubat" data-optsub="Restore"></i>` : ""}
+    <button class="optaction" id="optRestoreFile" data-find="${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button><i class="optsubat" data-optsub=""></i>
     ${yd("Privacy")}
     <a class="optaction" id="optPrivacy" href="/privacy.html" data-find="${t("Privacy")}">${t("What the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
     ${/* v3.75 (the household): under Privacy, no group of its own */""}<button class="optgo optdel optlookbtn" data-optgo="Leave or erase"><span class="olb-t"><span class="optsname">${t("Leave or erase")}</span><span class="olb-s">${t("Leave this list, empty it, or delete my account")}</span></span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
@@ -7717,8 +7721,7 @@ function optionsBody(){
     <button class="optaction" id="optLocDiag" style="margin-top:10px">${t("Location diagnostics")}</button>
     <div class="optrow optconn"><span class="optlabel">${t("Connection check")}</span><span class="optdiag" id="optConnDiag">${connDiagHTML()}</span></div>${/* v3.74: the result on a line of its own; beside the name, the (i) sat on it */""}<div class="opthint">${t("If saving is slow, a screenshot of this helps find why.")}</div>
     ${stuckLog().length ? `<button class="optaction" id="optStuck" style="margin-top:10px">${tf("Screen log · {n}", { n:stuckLog().length })}</button>` : ""}
-    ${(view!=="lists" && displayFor()==="flat" && curSort==="ai" && aiSeenCount()>0) ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("♻︎ Reset AI — restart from category")}</button>` : ""}
-    <i class="optgap"></i><div id="verFoot" style="text-align:center;margin-top:12px;font-size:12.5px;color:var(--muted2);font-weight:600" title="Build: ${APP_BUILD_DATE} · hold for diagnostics">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</div>`;
+    ${(view!=="lists" && displayFor()==="flat" && curSort==="ai" && aiSeenCount()>0) ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("♻︎ Reset AI — restart from category")}</button>` : ""}`;
 }
 function renderSettingsPage(){
   app.innerHTML = `
@@ -7734,6 +7737,7 @@ function renderSettingsPage(){
     <div class="wrap" role="main">
     <div class="zoomwrap"><div class="zoomer ${styl()}" id="zoomer" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">
       <div class="optpage${(setLook && hasExtra("look"))?' look':''}">${optionsBody()}</div>
+      ${/* v3.75 (the household: "can we put the version number just below help?"): on the first screen, not on Help's page. Outside .optpage, whose last section would take it in */""}${!optPg && !setLook ? `<div id="verFoot" style="text-align:center;font-size:12.5px;color:var(--muted2);font-weight:600" title="Build: ${APP_BUILD_DATE} · hold for diagnostics">${esc(IS_PREVIEW ? APP_VERSION + " · " + t("Preview data") : APP_VERSION)}</div>` : ""}
     </div></div>
     </div>
     ${bottomNav({planId:"planNavS",planActive:false,cartId:"cartNav",cartActive:false,setId:"setNav",setActive:true})}${userTilesHTML()}
