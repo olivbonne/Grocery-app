@@ -29,7 +29,7 @@ const seed = (extra) => `(() => {
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1");
   ${extra || ''}
 })()`;
-const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], heads:['Category headings'], tiles:['Tile colours and shape'], sheets:['Sliders'] };   // SUPERSEDED by v3.50: Sheets → Sliders (still protects the same area)
+const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], sheets:['Sliders'] };   // SUPERSEDED by v3.50: Sheets → Sliders (still protects the same area)
 
 (async () => {
   const [port] = process.argv.slice(2); const errors = []; let browser;
@@ -55,7 +55,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     await mk(`localStorage.setItem("ml_lk_card_bg","#123456"); localStorage.setItem("ml_transdir","left");`);
     await look();
     const pick = await pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].map(b => ({ k:b.dataset.lkArea, t:b.textContent.trim(), on:b.classList.contains('on') })));
-    ok('the Advanced look page opens with an area picker: Page, Bars, Headings, Tiles, Sheets — Page chosen', pick.map(p => p.t).join() === 'Page,Bars,Headings,Tiles,Sliders' /* v3.50 */ && pick[0].on && pick.filter(p => p.on).length === 1, JSON.stringify(pick));
+    ok('the Advanced look page opens with an area picker: Page, Bars, Headings, Tiles, Sheets — Page chosen', pick.map(p => p.t).join() === 'Page,Bars,Sliders' /* v3.50; SUPERSEDED by v3.75: Headings and Tiles are on Advanced tile look, from Shopping (v375.js) */ && pick[0].on && pick.filter(p => p.on).length === 1, JSON.stringify(pick));
     const per = {}, tall = {};
     for(const a of Object.keys(AREAS)){ await area(a); per[a] = await shown(); tall[a] = await pg.evaluate(() => document.documentElement.scrollHeight); }
     ok('each area shows exactly its own sections, open', Object.keys(AREAS).every(a => JSON.stringify(per[a].map(s => s.n)) === JSON.stringify(AREAS[a]) && per[a].every(s => s.open && s.body)), JSON.stringify(per));
