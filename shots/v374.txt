@@ -1,0 +1,5 @@
+FAIL  suite ran to the end   locator.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for locator('[data-optfold="From this phone"]').filter({ visible: true }).first()
+86/87 passed
+exit 1
