@@ -92,7 +92,10 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
 
     /* ── 3. a style saved on Groceries reaches Sandbox ───────────────── */
     await pg.evaluate(() => localStorage.setItem('ml_linew', 'thin')); await open('v101'); await settings();
-    await pg.evaluate(() => document.querySelector('[data-style-save]').click()); await pg.waitForTimeout(900);
+    /* v3.74: "＋ Save mine" is gone; a changed look keeps itself as "Your own", whose menu saves it as a style */
+    const saveOwn = async (p, root, name) => { const c = async q => { await p.evaluate(q => document.querySelector(q).click(), root + q); await p.waitForTimeout(400); };
+      await c(' [data-style-own]'); await c(' [data-own="save"]'); await p.evaluate(({ q, name }) => { document.querySelector(q).value = name; }, { q:root + ' [data-own-name]', name }); await c(' [data-own="go"]'); await p.waitForTimeout(800); };
+    await saveOwn(pg, '.optpage', 'Cozy');
     const g2 = await srv('v101');
     ok('a style saved on Groceries is in Groceries\' record', g2.ids.includes('Cozy'), JSON.stringify(g2));
     await open('v202'); const s2 = await srv('v202'); await settings(); const c2 = await chips();

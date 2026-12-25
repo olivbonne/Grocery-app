@@ -2,6 +2,10 @@
    default" (ok); "everyone can make their own styles; only the one who made a style can change or delete it, and only I choose
    the default" (ok); "remove looks and call it styles".
 
+   SUPERSEDED by v3.74 (the household: "can it be saved automatically?"): "＋ Save mine" is gone from the menu. A look changed by
+   hand keeps itself, as the chip "Your own", whose menu saves it as a style. Still protects: anyone can save their own style
+   there, nobody takes another's name, and a style picked is followed again.
+
    WHAT THESE CHECKS HAVE TO PROVE:
    - the ⋯ menu has a Style row: every style on the list (★ the default, the one this phone wears lit) and "＋ Save mine"; the
      tile-layout row under it is called Tiles now;
@@ -51,7 +55,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     let nextName = 'Mine P'; P.pg.on('dialog', d => d.type() === 'prompt' ? d.accept(nextName) : d.accept());
     await menu(P.pg);
     const m1 = await menuChips(P.pg), tilesLbl = await P.pg.evaluate(() => { const r = document.querySelector('#shopMenuEl .smlookrow .smtlabel'); return r ? r.textContent.trim() : ''; });
-    ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and "＋ Save mine"; the row below is Tiles', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold', '＋ Save mine']) && tilesLbl === 'Tiles', JSON.stringify({ m1, tilesLbl }));
+    ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and nothing else while no look is its own; the row below is Tiles', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold']) && tilesLbl === 'Tiles', JSON.stringify({ m1, tilesLbl }));
 
     /* a change by hand: the theme, from the same menu */
     await P.pg.click('#smMore'); await P.pg.waitForTimeout(400);
@@ -73,16 +77,21 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     await menu(P.pg);
     const p4 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), theme: localStorage.getItem('ml_theme'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));
     const m4 = await menuChips(P.pg);
-    ok('picking a style in the menu puts it on, and the phone follows it again', p4.lw === 'bold' && p4.theme !== 'dark' && p4.mine === 'b' && m4 && m4.includes('Bold*') && !m4.some(c => /^Your own/.test(c)), JSON.stringify({ p4, m4 }));
+    ok('picking a style in the menu puts it on, and the phone follows it again; its own look stays beside it, not lit', p4.lw === 'bold' && p4.theme !== 'dark' && p4.mine === 'b' && m4 && m4.includes('Bold*') && m4.includes('Your own'), JSON.stringify({ p4, m4 }));
 
+    /* v3.74: "＋ Save mine" is gone; a changed look keeps itself as "Your own", whose menu saves it as a style */
+    const saveOwn = async (p, root, name) => { const c = async q => { await p.evaluate(q => document.querySelector(q).click(), root + q); await p.waitForTimeout(400); };
+      await c(' [data-style-own]'); await c(' [data-own="save"]'); await p.evaluate(({ q, name }) => { document.querySelector(q).value = name; }, { q:root + ' [data-own-name]', name }); await c(' [data-own="go"]'); await p.waitForTimeout(800); };
     /* a member saves their own style */
-    await P.pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-save]').click()); await P.pg.waitForTimeout(800);
+    await P.pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-own]').click()); await P.pg.waitForTimeout(3000); await menu(P.pg);
+    await saveOwn(P.pg, '#shopMenuEl', 'Mine P');
     let L = await looksOf(P.pg); const mine = (L['#styles'].list || []).find(s => s.name === 'Mine P');
     const p5 = await P.pg.evaluate(() => JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id);
-    ok('any member saves their own style from the menu: made by them, and their phone follows it', mine && mine.by === 'P' && mine.keys.ml_linew === 'bold' && p5 === mine.id, JSON.stringify({ mine, p5 }));
-    nextName = 'Bold'; await P.pg.evaluate(() => { const b = document.querySelector('#shopMenuEl [data-style-save]'); if (b) b.click(); }); await P.pg.waitForTimeout(800);
+    ok('any member saves their own style from the menu: made by them, and their phone follows it', mine && mine.by === 'P' && mine.keys.ml_theme === 'dark' && p5 === mine.id, JSON.stringify({ mine, p5 }));
+    await P.pg.evaluate(() => { document.getElementById('smBg').click(); localStorage.setItem('ml_accent', 'green'); }); await P.pg.waitForTimeout(400); await menu(P.pg);
+    await saveOwn(P.pg, '#shopMenuEl', 'bold'); const er = await P.pg.evaluate(() => (document.querySelector('#shopMenuEl .ownerr') || {}).textContent);
     L = await looksOf(P.pg); const bold = L['#styles'].list.find(s => s.id === 'b');
-    ok('…but cannot take another person\'s style\'s name', bold && !bold.by && JSON.stringify(bold.keys) === JSON.stringify(BOLD) && L['#styles'].list.filter(s => s.name === 'Bold').length === 1, JSON.stringify(bold));
+    ok('…but cannot take another person\'s style\'s name, and is told so', /taken/.test(er) && bold && !bold.by && JSON.stringify(bold.keys) === JSON.stringify(BOLD) && L['#styles'].list.filter(s => /^bold$/i.test(s.name)).length === 1, JSON.stringify({ er, bold }));
     await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(2000);   // the menu closed
     await advanced(P.pg);
     const rows = await P.pg.evaluate(() => [...document.querySelectorAll('#styleBox .stylerow')].map(r => ({ n: r.querySelector('.stylename').textContent.trim(), upd: !!r.querySelector('[data-style-upd]'), del: !!r.querySelector('[data-style-del]'), def: !!r.querySelector('[data-style-def]') })));

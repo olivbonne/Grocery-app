@@ -206,7 +206,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -2086,7 +2086,8 @@ function prefsSchedule(){ if(_prefsT) clearTimeout(_prefsT);
     const u = _auth && _auth.currentUser; if(!u || u.uid !== _prefsUid) return;   // only after acctSync has read THIS account
     const keys = prefsKeys(), sig = prefsSig(keys); if(sig === _prefsSig) return;
     const at = Date.now(); _prefsSig = sig; prefsSeenSet(at); acctWrite({ prefs:{ at, json: JSON.stringify(keys) } }); }, 4000); }   // one string, not a map: acctWrite merges, and a merged map would keep keys this phone has since reset
-function prefsApply(keys){ const look = {};
+function prefsApply(keys){ const look = {}; ownKeep();   // v3.74: this phone's own look is not lost to the account's
+ 
   for(const [k, v] of Object.entries(keys || {})){ if(typeof k !== "string" || k.indexOf("ml_") !== 0) continue;
     if(PREF_KEYS.includes(k)){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
     else if(!APP_EXCLUDE.test(k)) look[k] = String(v); }
@@ -3332,6 +3333,7 @@ const CARD_SVG    = sz => ICO('<rect x="3" y="5.5" width="18" height="13" rx="2.
 const RECEIPT_SVG = sz => ICO('<path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5"/>', sz);   // v3.39 a till receipt: torn bottom, printed lines
 const SHARE_SVG   = sz => ICO('<path d="M12 3.5v11"/><path d="M8 7.2l4-3.7 4 3.7"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/>', sz);
 const NOTE_SVG   = sz => ICO('<circle cx="8" cy="17.5" r="3"/><path d="M11 17.5V4.6l8-1.6v11"/><circle cx="16" cy="14" r="3"/>', sz);
+const BACKTO_SVG = sz => ICO('<path d="M9 5.5L4.5 10 9 14.5"/><path d="M4.5 10H14a5 5 0 010 10h-3.5"/>', sz);   // v3.74 back to how it was
 const SAVE_SVG   = sz => ICO('<path d="M12 3.6v10.2"/><path d="M8 10l4 4 4-4"/><path d="M4.5 16v3.4h15V16"/>', sz);
 const BROOM_SVG  = sz => ICO('<circle cx="12" cy="12" r="8.6"/><path d="M9 9l6 6M15 9l-6 6"/>', sz);
 const DICT_HIDE = new Set(["strawberr","blueberr","raspberr","berry","brocollini","choysum","chili","yogurt"]);   // matching stems / dupes, not for display
@@ -5951,11 +5953,13 @@ function styleSaveMine(){ if(!me) return; const S = stylesGet(), pool = S.list;
   if(ex && !styleCanEdit(ex)){ showToast(tf("“{x}” is {p}'s style — pick another name", { x:ex.name, p:styleBy(ex) })); return; }
   if(ex && !confirm(tf("Replace the style “{x}” with your look now?", { x:ex.name }))) return;
   if(!ex && pool.length >= STYLE_MAX){ showToast(tf("Up to {n} styles — delete one first", { n:STYLE_MAX })); return; }
-  const s = ex ? Object.assign({}, ex, { keys:lookKeys(), at }) : { id:uid(), name, keys:lookKeys(), at, by:me };
-  if(!styleWrite(s)) return;
+  styleKeepLook(ex ? Object.assign({}, ex, { keys:lookKeys(), at }) : { id:uid(), name, keys:lookKeys(), at, by:me }); }
+/* the look worn now, written as the style s; the phone follows it, and if that look was its own it is not "Your own" any more */
+function styleKeepLook(s){ const S = stylesGet(), own = lookOwn(); if(!styleWrite(s)) return false;
   if(S.def === s.id) lookDefaultPush(s);   // the default changed: every phone that follows it takes it again
-  myStyleFollow(S.def === s.id ? "" : s.id, at);   // this phone now follows the style it just saved
-  save(); render(); showToast(tf("Saved the style “{x}”", { x:name })); }
+  myStyleFollow(S.def === s.id ? "" : s.id, s.at);
+  if(own) ownForget(); ownMenu = "";
+  save(); render(); showToast(tf("Saved the style “{x}”", { x:s.name })); return true; }
 function lookDefaultPush(s){ const at = Date.now(); state.looks = Object.assign({}, state.looks, { "*":{ at, keys:s.keys, by:lookOwner() || me } }); lookAllSeenSet(at); }   // "*" is what phones on v3.41–v3.46 (and the list record's styles) take
 function styleMakeDefault(id){ if(!lookAllMine()) return; const S = stylesGet(), s = S.list.find(x => x.id === id); if(!s) return;
   if(!confirm(tf("Every phone on this list that has not picked another style or made its own takes “{x}”. Make it the default?", { x:s.name }))) return;
@@ -5963,12 +5967,10 @@ function styleMakeDefault(id){ if(!lookAllMine()) return; const S = stylesGet(),
   else { S.def = id; if(!stylesWrite(S)) return; }
   lookDefaultPush(s); save();
   showToast(tf("“{x}” is the default style", { x:s.name }));
-  if(!sameLook(s.keys)){ myStyleSet({ id:"", at:0, h:"", pend:1 }); applyStoredAppearance(s.keys); } else { myStyleFollow("", 0); render(); } }
-function styleUpdate(id){ const S = stylesGet(), s = styleFind(id); if(!s || !styleCanEdit(s)) return;
+  if(!sameLook(s.keys)) stylePutOn("", 0, s.keys); else { myStyleFollow("", 0); render(); } }
+function styleUpdate(id){ const s = styleFind(id); if(!s || !styleCanEdit(s)) return;
   if(!confirm(tf("Replace the style “{x}” with your look now?", { x:s.name }))) return;
-  const n = Object.assign({}, s, { keys:lookKeys(), at:Date.now() }); if(!styleWrite(n)) return; if(S.def === id) lookDefaultPush(n);
-  myStyleFollow(S.def === id ? "" : id, n.at);
-  save(); render(); showToast(tf("Saved the style “{x}”", { x:s.name })); }
+  styleKeepLook(Object.assign({}, s, { keys:lookKeys(), at:Date.now() })); }
 function styleDelete(id){ const s = styleFind(id); if(!s || !styleCanEdit(s)) return;
   if(!confirm(tf("Delete the style “{x}”? Phones using it go back to the default.", { x:s.name }))) return;
   if(!styleWrite(Object.assign({}, s, { gone:true }))) return;
@@ -5977,29 +5979,59 @@ function styleDelete(id){ const s = styleFind(id); if(!s || !styleCanEdit(s)) re
 function styleUse(id){ const S = stylesGet(), D = styleDefault();
   if(D && +D.at > lookAllSeen()) lookAllSeenSet(+D.at);   // what the default is now has been seen here
   const s = id ? styleFind(id) : null;
-  if(id && s && id !== S.def){ if(!sameLook(s.keys)){ myStyleSet({ id, at:+s.at, h:"", pend:1 }); applyStoredAppearance(s.keys); } else { myStyleFollow(id, +s.at); render(); } return; }
+  if(id && s && id !== S.def){ if(!sameLook(s.keys)) stylePutOn(id, +s.at, s.keys); else { myStyleFollow(id, +s.at); render(); } return; }
   const keys = D && D.keys;
-  if(keys && !sameLook(keys)){ myStyleSet({ id:"", at:0, h:"", pend:1 }); applyStoredAppearance(keys); } else { myStyleFollow("", 0); render(); } }
+  if(keys && !sameLook(keys)) stylePutOn("", 0, keys); else { myStyleFollow("", 0); render(); } }
 /* v3.74 (the household: "I want to make the market the factory default, across everything"; Market is their ★ style): "Reset look"
    puts the ★ style back on, and the phone follows it again. By the star, not a copy of its settings: a change to the style, or
    another style made the default, is what a reset gives from then on. A list with no default style: the look the app came with. */
 function styleReset(){ if(_styMode === "wait"){ showToast("Your styles are still loading. Try again in a moment."); return; }
   const S = stylesGet(), D = styleDefault(), d = S.def ? styleFind(S.def) : null;
   if(D){ const same = sameLook(D.keys); styleUse(""); if(same) showToast(d ? tf("This phone already wears “{x}”", { x:d.name }) : t("This phone already wears the default style")); return; }
-  myStyleSet({ id:"", at:0, h:"", pend:1 }); factoryAppearance(); }
-/* v3.46: the style chips — every style on the list (★ the default), the one this phone follows lit; "Your own" lit instead when
-   the look here was changed by hand; and, with save, a "+ Save mine" chip. cls: the chip class (storechip in Settings, colbtn in
-   the ⋯ menu). */
-function styleChipsHTML(save, cls){ const S = stylesGet(), c = cls || "storechip", all = stylesShown(); if(!all.length && !save) return "";
-  const mine = myStyleGet(), own = lookOwn(), cur = own ? "" : ((mine.id && all.some(s => s.id === mine.id)) ? mine.id : S.def);
-  return `<div class="stylechips" role="group" aria-label="${t("Styles")}">${all.map(s => `<button class="${c} ${s.id === cur ? "on" : ""}" data-style-use="${esc(s.id)}" aria-pressed="${s.id === cur}">${s.id === S.def ? "★ " : ""}${esc(s.name)}</button>`).join("")}${own ? `<span class="${c} on styleown" aria-current="true">${t("Your own")}</span>` : ""}${save && me ? `<button class="${c} styleadd" data-style-save="1">${t("＋ Save mine")}</button>` : ""}</div>`; }
+  ownKeep(); myStyleSet({ id:"", at:0, h:"", pend:1 }); factoryAppearance(); }
+/* v3.74 (the household: "can it be saved automatically?"; they picked the mock-up): a look changed by hand keeps itself. While the
+   phone wears it, the settings are the look. When a style is put on over it, it is written to ml_myown first (this phone only,
+   never the list: in both exclude lists), and "Your own" puts it back. One is kept, the last. With it goes what it was made from
+   (the style, its version and its fingerprint), so that back on, changing it by hand to what it was is that style again. */
+var ownMenu = "";   // the menu under the chips: "" closed, "menu", "name" (naming a style). var: render reads it at boot
+function ownGet(){ try{ const o = JSON.parse(localStorage.getItem("ml_myown") || "null"); return (o && o.keys && typeof o.keys === "object") ? { id:String(o.id || ""), at:+o.at || 0, h:String(o.h || ""), keys:o.keys } : null; }catch(e){ return null; } }
+function ownForget(){ try{ localStorage.removeItem("ml_myown"); }catch(e){} }
+function ownKeep(){ if(!lookOwn()) return; const m = myStyleGet(); try{ localStorage.setItem("ml_myown", JSON.stringify({ id:m.id, at:m.at, h:m.h, keys:lookKeys() })); }catch(e){} }
+function stylePutOn(id, at, keys){ ownKeep(); myStyleSet({ id, at, h:"", pend:1 }); applyStoredAppearance(keys); }   // reloads
+function ownWear(){ const o = ownGet(); if(!o || lookOwn()) return; myStyleSet({ id:o.id, at:o.at, h:o.h || "own", pend:0 }); applyStoredAppearance(o.keys); }   // reloads
+/* back to the style it was made from, or the ★ style where that one is gone */
+function ownDiscard(){ if(_styMode === "wait"){ showToast("Your styles are still loading. Try again in a moment."); return; }
+  const id = myStyleGet().id, S = stylesGet(), s = (id && id !== S.def) ? styleFind(id) : null, D = styleDefault(); ownForget();
+  if(!s && D && +D.at > lookAllSeen()) lookAllSeenSet(+D.at);
+  myStyleSet({ id:s ? s.id : "", at:s ? +s.at : 0, h:"", pend:1 });
+  if(s || D) applyStoredAppearance((s || D).keys); else factoryAppearance(); }
+/* saved under a new name from the menu; what is wrong with the name, or "" when it is done */
+function ownSaveAs(v){ const name = String(v || "").trim().slice(0, 24), pool = stylesGet().list; if(!me) return "";
+  if(!name) return t("Enter a name first");
+  if(pool.some(s => s.name.toLowerCase() === name.toLowerCase())) return t("That name is taken. Pick another.");
+  if(pool.length >= STYLE_MAX) return tf("Up to {n} styles — delete one first", { n:STYLE_MAX });
+  styleKeepLook({ id:uid(), name, keys:lookKeys(), at:Date.now(), by:me }); return ""; }
+/* v3.46: the style chips — every style on the list (★ the default, first), the one this phone wears lit. cls: the chip class
+   (storechip in Settings, colbtn in the ⋯ menu). v3.74: "Your own" is a chip too, after them, while the phone has a look of its own
+   (worn, or kept under another style); "＋ Save mine" is gone: the look keeps itself, and the chip's menu saves it as a style. */
+function styleChipsHTML(cls){ const S = stylesGet(), c = cls || "storechip", all = stylesShown(), worn = lookOwn(), has = worn || !!ownGet(); if(!all.length && !has) return "";
+  const mine = myStyleGet(), cur = worn ? "" : ((mine.id && all.some(s => s.id === mine.id)) ? mine.id : S.def), open = worn && ownMenu;
+  return `<div class="stylechips" role="group" aria-label="${t("Styles")}">${all.map(s => `<button class="${c} ${s.id === cur ? "on" : ""}" data-style-use="${esc(s.id)}" aria-pressed="${s.id === cur}">${s.id === S.def ? "★ " : ""}${esc(s.name)}</button>`).join("")}${has ? `<button class="${c} styleown ${worn ? "on" : ""}" data-style-own aria-pressed="${worn}"${worn ? ` aria-expanded="${!!open}"` : ""}>${t("Your own")}${CHEV_SVG}</button>` : ""}</div>${
+    open === "menu" ? `<div class="ownmenu"><button data-own="save">${SAVE_SVG(18)}<span>${t("Save as a style")}</span></button><button data-own="drop">${BACKTO_SVG(18)}<span>${t("Discard my changes")}</span></button></div>`
+    : open === "name" ? `<div class="ownmenu ownname"><div class="smaddrow"><input data-own-name type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="${t("Name this style")}" aria-label="${t("Name this style")}"><button class="${c} on" data-own="go">${t("Save")}</button></div><div class="ownerr" role="alert"></div></div>` : ""}`; }
 function wireLook(){
   app.querySelectorAll("[data-style-use]").forEach(b => b.onclick = () => styleUse(b.dataset.styleUse));   // v3.44
   app.querySelectorAll("[data-style-def]").forEach(b => b.onclick = () => styleMakeDefault(b.dataset.styleDef));
   app.querySelectorAll("[data-style-upd]").forEach(b => b.onclick = () => styleUpdate(b.dataset.styleUpd));
   app.querySelectorAll("[data-style-del]").forEach(b => b.onclick = () => styleDelete(b.dataset.styleDel));
   const ss = app.querySelector("#styleSave"); if(ss) ss.onclick = () => styleSaveMine();
-  app.querySelectorAll("[data-style-save]").forEach(b => b.onclick = () => styleSaveMine());   // v3.46
+  /* v3.74: the first tap puts your own look back on; once it is on, a tap opens its menu. The chips can be on the page twice (Look and
+     Manage styles), so the field to type in is the one on screen */
+  const ownShow = m => { ownMenu = m; render(); const el = [...app.querySelectorAll(m === "name" ? "[data-own-name]" : m ? "[data-own]" : "[data-style-own]")].find(e => e.getClientRects().length); if(el) el.focus({ preventScroll:m !== "name" }); };
+  app.querySelectorAll("[data-style-own]").forEach(b => b.onclick = () => { if(!lookOwn()) ownWear(); else ownShow(ownMenu ? "" : "menu"); });
+  app.querySelectorAll("[data-own]").forEach(b => b.onclick = () => { const k = b.dataset.own; if(k === "save") ownShow("name"); else if(k === "drop") ownDiscard(); else ownGo(b.closest(".ownmenu")); });
+  const ownGo = box => { const i = box.querySelector("input"), er = ownSaveAs(i.value); if(er){ box.querySelector(".ownerr").textContent = er; i.focus(); } };
+  app.querySelectorAll("[data-own-name]").forEach(i => { i.oninput = () => { i.closest(".ownmenu").querySelector(".ownerr").textContent = ""; }; i.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); ownGo(i.closest(".ownmenu")); } }; });
   const srs = app.querySelector("#styleReset"); if(srs) srs.onclick = () => styleReset();   // v3.74: one button in place of the ready looks and Factory default
   const pu = app.querySelector("#prefsUse"); if(pu) pu.onclick = () => { const P = _prefsOffer; if(!P) return; prefsSeenSet(P.at); _prefsOffer = null; prefsApply(P.keys); };   // v2.71, reloads
   const pn = app.querySelector("#prefsNo"); if(pn) pn.onclick = () => { const P = _prefsOffer; prefsSeenSet((P && P.at) || Date.now()); _prefsOffer = null; render(); };
@@ -6146,7 +6178,7 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
     ${item("smCard", CARD_SVG(18), cardsGet().length ? t("Show cards") : t("Add a membership card"))}${/* v3.41 (the household): "Show my card" → "Show cards" */""}
     ${item("smRcpt", RECEIPT_SVG(18), t("Read receipt"))}${/* v3.41: the receipt mark, as the Receipt button beside the shop; "Read a receipt" → "Read receipt" */""}
     ${/* v3.57 (the household, ⋯ menu proposal 3): the look rows under one Display heading, after what is used in the shop — every row kept */""}<div class="smgroup">${t("Display")}</div>
-    ${me ? `<div class="smtiles smtext smstylerow"><span class="smtlabel">${t("Style")}</span>${styleChipsHTML(true, "colbtn")}</div>` : ""}${/* v3.46 (the household: "show all styles in the ⋯ menu") */""}
+    ${(h => h && me ? `<div class="smtiles smtext smstylerow"><span class="smtlabel">${t("Style")}</span>${h}</div>` : "")(styleChipsHTML("colbtn"))}${/* v3.46 (the household: "show all styles in the ⋯ menu") */""}
     ${/* v3.02 (U1): the quick looks (v3.32: five, Variable added; v3.34: pictures), as in Settings › Appearance — the menu stays open */""}<div class="smtiles smtext smlookrow"><span class="smtlabel">${t("Tiles")}</span><div class="smcols">${QUICK_LOOKS.map(q=>`<button class="colbtn smlook ${quickLookNow()===q.id?'on':''}" data-sm-look="${q.id}" aria-label="${t(q.label)}">${lookPic(q.id, catOn)}<span>${t(q.short)}</span></button>`).join("")}</div></div>
     ${/* v3.34 (the household): Group by category is one switch; v3.35: below the looks — their pictures follow it */""}<div class="smtiles smswrow"><span class="smswtxt"><b>${t("Group by category")}</b><small>${catOn ? t("Each category under its name") : t("One list, in shop order")}</small></span><button class="smsw ${catOn?'on':''}" role="switch" aria-checked="${catOn?'true':'false'}" aria-label="${t("Group by category")}" data-sm-caton="${catOn?'0':'1'}"></button></div>
     ${/* v3.08 (U3): the rest of the display options fold under one button — open for this session only */""}<button class="smmore" id="smMore" aria-expanded="${smMoreOpen}" aria-controls="smMoreBox">${t(smMoreOpen ? "Fewer display options" : "More display options")} <span aria-hidden="true" class="smmore-c${smMoreOpen?' open':''}">${CHEV_SVG}</span></button>
@@ -6201,7 +6233,7 @@ function wireShopMenu(){
   { const hb = app.querySelector("#smHome"); if(hb) hb.onclick = () => { smHomeOpen = !smHomeOpen; render();   // v3.22: the menu stays open
       if(smHomeOpen){ const m = app.querySelector("#shopMenuEl"), bx = app.querySelector("#smHomeBox"), h = app.querySelector("#smHome");
         if(m && bx && h){ const mr = m.getBoundingClientRect(), br = bx.getBoundingClientRect(), hr = h.getBoundingClientRect(); if(br.bottom > mr.bottom) m.scrollTop += Math.min(br.bottom - mr.bottom, hr.top - mr.top); } } }; }
-  const close = () => { shopMenuOpen = false; };
+  const close = () => { shopMenuOpen = false; ownMenu = ""; };
   const bg = app.querySelector("#smBg"); if(bg) bg.onclick = e => { if(e.target === bg){ close(); render(); } };
   const on = (id, fn) => { const e = app.querySelector("#" + id); if(e) e.onclick = () => { close(); fn(); }; };
   on("smRcpt", () => { render(); rcPick(); });
@@ -6719,11 +6751,11 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
   const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>{ optQuery=""; gotoPage(1); };   // Shop lies to the left → slides in from the left
   const stn=app.querySelector("#setNav"); if(stn) stn.onclick=()=>{ if(setLook || setStyles || optPg || optQuery){ setLook=false; setStyles=false; optQuery=""; optGo(""); } };   // already on Settings; v2.18: from the look page, back to everyday Settings
   const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
-  const ost=app.querySelector("#optStyles"); if(ost) ost.onclick=()=>{ _lookY=window.scrollY||0; setStyles=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.48
+  const ost=app.querySelector("#optStyles"); if(ost) ost.onclick=()=>{ _lookY=window.scrollY||0; ownMenu=""; setStyles=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.48
   app.querySelectorAll("[data-lk-area]").forEach(b=>b.onclick=()=>{ if(lookArea!==b.dataset.lkArea){ lookArea=b.dataset.lkArea; render(); window.scrollTo(0,0); } });   // v3.49
   const oll=app.querySelector("#optLookLocked"); if(oll) oll.onclick=()=>showToast("Advanced look will be an extra. Your styles, and everything on this page, keep working.");   // v3.48
   const lb=app.querySelector("#lookBack"); if(lb) lb.onclick=()=>{ if(!setLook && !setStyles){ optGo(OPT_SUB[optPg] ? OPT_SUB[optPg].back : ""); return; }
-    setLook=false; setStyles=false; render(); const y=_lookY; window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); };
+    setLook=false; setStyles=false; ownMenu=""; render(); const y=_lookY; window.scrollTo(0,y); requestAnimationFrame(()=>window.scrollTo(0,y)); };
   const os=app.querySelector("#optSearch"); if(os){
     os.oninput=e=>{ optQuery=e.target.value; os.parentElement.classList.toggle("has", !!optQuery); filterOptions(); };
     os.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); os.blur(); } }; }
@@ -6793,7 +6825,7 @@ function optStoreVal(){ return storeSel==="auto" ? t("Auto-detect") : storeSel==
 /* Every section on one page: only for the test suites that drive a control and not the way to it (they store ml_optcoll "[]").
    v372.js goes through the pages as a person does, and checks that every control can be reached. */
 function optFlat(){ try{ return !!navigator.webdriver && localStorage.getItem("ml_optcoll")==="[]"; }catch(e){ return false; } }
-function optGo(pg){ optPg=pg||""; optQuery=""; render(); window.scrollTo(0,0);
+function optGo(pg){ ownMenu=""; optPg=pg||""; optQuery=""; render(); window.scrollTo(0,0);
   const z=app.querySelector(".optpage"); if(z && TRANS_SPD[transSpd]) z.classList.add(optPg ? "optin" : "optback"); }
 /* v1.77 item 3: fold each section's rows into a body of their own. The template emits headers and rows
    as flat siblings — a section IS "this header and everything up to the next one" — so the grouping is
@@ -7309,7 +7341,7 @@ function histPeriod(ts){
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7478,8 +7510,8 @@ function optionsBody(){
           the whole page at once — and with no rule between them, because they are one group. */""}
     ${rowNL(t("Text size"), `<div class="seg"><button id="optZoomMinus">−</button><span style="min-width:46px;display:flex;align-items:center;justify-content:center;font-weight:800">${Math.round(dens()*100)}%</span><button id="optZoomPlus">+</button></div>`)}
     <i class="optgap"></i>
-    ${me ? `${rowNL(t("Style"), styleChipsHTML(true))}<div class="opthint">${t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Change anything here and your phone keeps your own look; “＋ Save mine” keeps it as a style everyone on the list can use.")}</div>` : ""}${/* v3.44; v3.46: for everyone, with Save mine */""}
-    ${/* v3.48: the styles' own page (they were split between Look and Advanced look) — next to Advanced look */""}<button class="optaction optlookbtn" id="optStyles"><span class="olb-t"><span>${t("Manage styles")}</span><span class="olb-s">${t("Save your look as a style, choose the default, start from a ready look")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>
+    ${me ? `${rowNL(t("Style"), styleChipsHTML() || `<div class="stylechips"><span class="hint">${t("No styles yet.")}</span></div>`)}<div class="opthint">${t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Change anything here and your phone keeps your own look; “Your own” brings it back after another style, and its menu saves it as a style everyone on the list can use.")}</div>` : ""}${/* v3.44; v3.46: for everyone */""}
+    ${/* v3.48: the styles' own page (they were split between Look and Advanced look) — next to Advanced look */""}<button class="optaction optlookbtn" id="optStyles"><span class="olb-t"><span>${t("Manage styles")}</span><span class="olb-s">${t("Save your look as a style, choose the default, reset your look")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>
 <i class="optgap"></i><button class="optgo" data-optgo="Icons"><span class="optsname">${t("Icons")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Icons"></i>
     ${/* v3.51: one Icons row — items, categories, style */""}<div class="optrow optrow-wide optrow-num"><span class="optlabel">${t("Icons")}</span><div class="optwide"><div class="numgrid icongrid">
       <div class="numcell"><span>${t("Items")}</span><div class="seg"><button data-opt-itememoji="1" class="${itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico">${iconStyle()==="drawn"?illSVG("bread"):"🍞"}</span>${t("On")}</button><button data-opt-itememoji="0" class="${!itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico off"></span>${t("Off")}</button></div></div>
@@ -7501,11 +7533,11 @@ function optionsBody(){
       ${stylesShown().map(s => { const isDef = s.id === stylesGet().def, ed = styleCanEdit(s);
         const btns = `${lookAllMine() && !isDef ? `<button class="storechip" data-style-def="${esc(s.id)}">${t("Make default")}</button>` : ""}${ed ? `<button class="storechip" data-style-upd="${esc(s.id)}">${t("Update")}</button><button class="storechip" data-style-del="${esc(s.id)}">${t("Delete")}</button>` : ""}`;
         return `<div class="stylerow"><span class="stylename">${isDef ? "★ " : ""}${esc(s.name)}<span class="styleby">${tf("by {x}", { x:esc(styleBy(s)) })}</span></span>${btns}</div>`; }).join("")}
+      <button class="optaction" id="styleReset" style="margin:2px 0 6px">${t("Reset look")}</button>
+      <div style="margin:0 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${stylesGet().def ? t("Puts the ★ style back on this phone. Your own look is kept: “Your own” brings it back.") : t("Puts back the look the app came with. Your own look is kept: “Your own” brings it back.")}</div>
       ${lookAllMine() ? "" : `<div style="margin:2px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600" id="lookAllWho">${tf("Only {x} chooses the default style.", { x:esc(lookOwner()) })}</div>`}
       <div style="margin:0 2px 12px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Tap a style to use it on this phone. ★ is the default: every phone that has not picked another style, or changed its own look, uses it. Anyone can save a style; the one who made it can change or delete it.")}</div>
     </div>` : ""}
-    <button class="optaction" id="styleReset" style="margin:2px 0 6px">${t("Reset look")}</button>
-    <div class="opthint">${stylesGet().def ? t("Puts the ★ style back on this phone. To keep the look you have now, save it as a style first.") : t("Puts back the look the app came with. To keep the look you have now, save it as a style first.")}</div>
     ${hasExtra("look") ? lookPageHTML({ row, rowNL, numCell, colRow, tileColRow, subhead, sectHR }) : ""}
     ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
     <button class="optgo" data-optgo="Store">${optIc(PIN_SVG)}<span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
