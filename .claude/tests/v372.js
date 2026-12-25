@@ -8,7 +8,7 @@
    - an explanation opens from its (i) and closes again; the card's corners follow it;
    - Store, Sort and Fly to cart show their value on the row, and picking another one changes it;
    - the search still finds a row in any section, and a found section's heading opens its page;
-   - Advanced look and Styles go back to Look; in French the titles are in French; nothing is wider than a 360px phone.
+   - Advanced look goes back to Look, and the styles are on it (v3.74); in French the titles are in French; nothing is wider than a 360px phone.
 
    This suite never stores ml_optcoll "[]" (the one-page view the older suites use): it is the check of the way there. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -54,8 +54,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     return [...document.querySelectorAll('.optgrpbody[data-layer="main"] :is(button,input,a)')].filter(e=>!e.matches('.infobtn,.optgo')).filter(e=>!only||v(e))
       .map(e=>e.id || [...e.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' ') || e.className); }, {only,vis});
   const wide = ()=>page.evaluate(()=>{ const w=innerWidth; return [...document.querySelectorAll('.optpage *')].filter(e=>e.getClientRects().length && e.getBoundingClientRect().right>w+0.5 && !e.closest('.storegrid,.stylechips')).map(e=>e.className||e.tagName).slice(0,4); });
-  const PAGES=[...SECTS.map(s=>[s]), ['Look','Icons'],['Shopping','Store'],['Shopping','Sort'],['Shopping','Fly to cart'],['Lists & people','History'],['Your data','Leave or erase'],['','Your account']];
-  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(sub) await go(sub); };
+  const PAGES=[...SECTS.map(s=>[s]), ['Shopping','Store'],['Shopping','Sort'],['Shopping','Fly to cart'],['Lists & people','History'],['Your data','Leave or erase'],['','Your account']];
+  const goPage = async([s,sub])=>{ await home(); if(s) await open(s); if(s==='Look') await tap('.optfold[data-optfold="Icons"]'); /* SUPERSEDED by v3.74: Icons folds open on Look, no page of its own */ if(sub) await go(sub); };
 
   try{
     /* ── A. the first screen ── */
@@ -93,7 +93,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
     ok('…whose Back is Your data', await title()==='Your data', await title()); await home();
     await open('Lists & people'); await go('History'); await shot('history'); ok('History opens inside Lists & people', await title()==='History' && await page.locator('.histlist').isVisible(), await title()); await home();
-    await open('Look'); await go('Icons'); await shot('icons'); ok('Icons opens inside Look', await title()==='Icons' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
+    await open('Look'); await tap('.optfold[data-optfold="Icons"]'); await shot('icons'); ok('Icons opens in place, inside Look (v3.74; it was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
     await open('Shopping');
@@ -128,8 +128,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     await page.fill('#optSearch','meal slots'); await page.waitForTimeout(300); await tap('.optsect[data-sect="Adding & planning"]');
     ok('A found section opens its page, with the search over', await title()==='Adding & planning' && await page.locator('.optsw:has([data-opt-smart])').isVisible(), await title());
 
-    /* ── H. Styles and Advanced look belong to Look ── */
-    await home(); await open('Look'); await tap('#optStyles'); await shot('styles'); ok('Manage styles opens', await title()==='Styles', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
+    /* ── H. the styles and Advanced look belong to Look ── */
+    await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
     await tap('#optLook'); await shot('advanced'); ok('Advanced look opens', await title()==='Advanced look', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
     await tap('#planNavS'); await page.waitForTimeout(600); await tap('#setNavP'); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
 

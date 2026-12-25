@@ -12,6 +12,7 @@
    - only the owner can add or change styles (others are told who can); the v3.41 single button is gone;
    - no console error. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -41,16 +42,16 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const advanced = async p => { await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
     /* the owner */
     const O = await phone('O', {}, 'localStorage.setItem("ml_fill_v141","1");');
-    let nextName = 'Market'; O.pg.on('dialog', d => d.type() === 'prompt' ? d.accept(nextName) : d.accept());
-    await advanced(O.pg);
+    O.pg.on('dialog', d => d.accept());
+    await O.pg.evaluate(() => localStorage.setItem('ml_gapx', '9')); await advanced(O.pg);   // SUPERSEDED by v3.74: styles are saved and made the default from their chips (_styles.js)
     ok('the v3.41 single button is gone', !(await O.pg.$('#optLookAll')), '');
-    await O.pg.evaluate(() => document.getElementById('styleSave').click()); await O.pg.waitForTimeout(600);
+    await ST.saveOwn(O.pg, '.optpage', 'Market');
     await O.pg.evaluate(() => { localStorage.setItem('ml_linew', 'bold'); }); await O.pg.reload({ waitUntil: 'domcontentloaded' }); await O.pg.waitForTimeout(1500);
-    await advanced(O.pg); nextName = 'Bold';
-    await O.pg.evaluate(() => document.getElementById('styleSave').click()); await O.pg.waitForTimeout(600);
+    await advanced(O.pg);
+    await ST.saveOwn(O.pg, '.optpage', 'Bold');
     const L1 = await looksOf(O.pg), S1 = L1['#styles'] || {}, mk = (S1.list || []).find(s => s.name === 'Market'), bd = (S1.list || []).find(s => s.name === 'Bold');
     ok('the owner saves named styles from the look on their phone, kept in the list', mk && bd && S1.list.length === 2 && bd.keys.ml_linew === 'bold' && mk.keys.ml_linew !== 'bold', JSON.stringify((S1.list || []).map(s => [s.name, s.keys.ml_linew || '-'])));
-    await O.pg.evaluate(id => document.querySelector(`[data-style-def="${id}"]`).click(), mk.id); await O.pg.waitForTimeout(2500);
+    await ST.act(O.pg, '.optpage', mk.id, 'def', null, 2500);
     const L2 = await looksOf(O.pg), lw = await O.pg.evaluate(() => localStorage.getItem('ml_linew'));
     ok('…makes one the default: every phone takes it (looks["*"]), and the owner\'s phone wears it', L2['#styles'].def === mk.id && L2['*'] && L2['*'].by === 'O' && JSON.stringify(L2['*'].keys) === JSON.stringify(mk.keys) && lw !== 'bold', JSON.stringify({ def: L2['#styles'].def, by: L2['*'] && L2['*'].by, lw }));
     await O.ctx.close();
@@ -82,7 +83,8 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const p5 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), fill: localStorage.getItem('ml_fill'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));
     ok('…and goes back to the default when its style is deleted', p5.lw !== 'bold' && p5.fill === 'full' && p5.mine === '', JSON.stringify(p5));
     await advanced(P.pg);
-    const p6 = await P.pg.evaluate(() => ({ save: !!document.getElementById('styleSave'), def: !!document.querySelector('[data-style-def]'), who: ((document.getElementById('lookAllWho') || {}).textContent || '').trim() }));
+    const m6 = await ST.menuOf(P.pg, '.optpage', 'm'); await P.pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await P.pg.evaluate(() => document.getElementById('setNav').click()); await P.pg.waitForTimeout(500);
+    const p6 = { save: /save/.test((await ST.menuOf(P.pg, '.optpage', 'own') || {}).acts), def: /\bdef\b/.test(m6.acts), who: m6.note };
     /* SUPERSEDED by v3.46 (the household: anyone can make styles; only the owner picks the default): another member now has
        "Save my look as a style", still no "Make default", and is told who chooses the default. Still protects: the default is
        the owner's alone, and the page names the owner. v346.js covers who may change or delete a style. */

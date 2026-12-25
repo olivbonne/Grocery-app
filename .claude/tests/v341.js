@@ -13,6 +13,7 @@
    - no console error. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -69,10 +70,11 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     /* SUPERSEDED by v3.44: the single "Use this look on every phone in the list" button became the list's styles — the owner saves
        the look as a style and makes it the default. Still protects the same thing: the look is kept in the list as looks["*"]
        (by O) for every phone, this phone marks it taken, and another phone takes it by itself (below). */
-    pg.on('dialog', d => d.type() === 'prompt' ? d.accept('Mine') : d.accept());
-    await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700);
-    await pg.evaluate(() => document.getElementById('styleSave').click()); await pg.waitForTimeout(600);
-    await pg.evaluate(() => document.querySelector('[data-style-def]').click()); await pg.waitForTimeout(1500);
+    /* SUPERSEDED again by v3.74: no Manage styles page; a look changed by hand is saved from the menu of "Your own", and made the default from its own chip's. */
+    pg.on('dialog', d => d.accept());
+    await pg.evaluate(() => { localStorage.setItem('ml_gapx', '9'); document.getElementById('setNav').click(); }); await pg.waitForTimeout(700);
+    await ST.saveOwn(pg, '.optpage', 'Mine'); const mine = await pg.evaluate(() => document.querySelector('.optpage [data-style-use]').dataset.styleUse);
+    await ST.act(pg, '.optpage', mine, 'def', null, 1500);
     const L = await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); const a = c.looks && c.looks['*']; return a ? { by: a.by, n: Object.keys(a.keys || {}).length, seen: +localStorage.getItem('ml_lookall') === a.at } : null; });
     ok('"Use this look on every phone in the list" keeps the look in the list for everyone (by O), this phone marks it taken', L && L.by === 'O' && L.n > 0 && L.seen, JSON.stringify(L));
     /* another phone takes it by itself */

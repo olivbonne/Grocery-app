@@ -296,21 +296,23 @@
   .storechip.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   /* v3.44 the list's styles */
   .stylechips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
-  .stylerow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px; }
-  /* v3.74 "Your own": a chip like the others, with an arrow; its menu opens under the chips */
-  .styleown { display:inline-flex; align-items:center; gap:6px; }
-  .styleown svg { flex:none; transition:transform .15s ease; }
-  .styleown[aria-expanded="true"] svg { transform:rotate(180deg); }
-  .ownmenu { display:flex; flex-direction:column; margin:8px 0 6px; border:1.5px solid var(--line); border-radius:13px; overflow:hidden; }
-  .ownmenu > button { display:flex; align-items:center; gap:10px; min-height:46px; padding:0 13px; border:none; background:transparent; color:var(--text); font:inherit; font-size:15px; font-weight:600; text-align:left; }
-  .ownmenu > button + button { border-top:1px solid var(--line); }
-  .ownmenu > button:active { background:var(--chip); }
-  .ownname { border:none; border-radius:0; overflow:visible; }
-  .ownname .smaddrow input { height:44px; }
-  .ownname .smaddrow button { height:44px; padding:0 16px; }
-  .ownerr { min-height:18px; margin:5px 2px 0; font-size:13px; font-weight:600; color:#C24A33; }
-  .styleby { font-size:11.5px; color:var(--muted2); font-weight:600; margin-left:4px; }
-  .stylerow .stylename { flex:1 1 auto; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* v3.74 the chip that is on has an arrow; its menu opens under the chips */
+  .stylechips > button[aria-expanded] { display:inline-flex; align-items:center; gap:6px; }
+  .stylechips > button svg { flex:none; transition:transform .15s ease; }
+  .stylechips > button[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .chipmenu { display:flex; flex-direction:column; margin:8px 0 6px; border:1.5px solid var(--line); border-radius:13px; overflow:hidden; }
+  .chipmenu > :is(button, div) { display:flex; align-items:center; gap:10px; min-height:46px; padding:0 13px; border:none; background:transparent; color:var(--text); font:inherit; font-size:15px; font-weight:600; text-align:left; }
+  .chipmenu > * + * { border-top:1px solid var(--line); }
+  .chipmenu > div { color:var(--muted); }
+  .chipmenu > .red { color:#C24A33; }
+  .chipmenu > .chipnote { min-height:0; padding:10px 13px; font-size:13px; font-weight:500; line-height:1.4; }
+  .chipmenu > button:active { background:var(--chip); }
+  .chipname { border:none; border-radius:0; overflow:visible; }
+  .chipname > .smaddrow { padding:0; min-height:0; gap:6px; }
+  .chipname > * + * { border:none; }
+  .chipname .smaddrow input { height:44px; }
+  .chipname .smaddrow button { height:44px; padding:0 16px; }
+  .chipname > .chiperr { min-height:18px; margin:5px 2px 0; padding:0; font-size:13px; font-weight:600; color:#C24A33; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
   /* v2.10: the cart sits under the header, in the page, folded by default — at the household's request.
@@ -1389,9 +1391,6 @@
      everyday Settings shows "main", the look page shows "look", a search shows both. */
   .optpage:not(.look):not(.searching) [data-layer="look"] { display:none; }
   .optpage.look [data-layer="main"], .optpage.look .optsearch, .optpage.look .optnone { display:none; }
-  /* v3.48: a third layer, the Styles page (Settings › Look › Manage styles) */
-  .optpage:not(.styles):not(.searching) [data-layer="styles"] { display:none; }
-  .optpage.styles [data-layer="main"], .optpage.styles .optsearch, .optpage.styles .optnone, .optpage.styles .optacts { display:none; }
   /* v3.49: the Advanced look page shows one area at a time, chosen at its top; a search still reaches every area */
   .optpage.look:not(.searching) .areaoff { display:none; }
   .optpage.look:not(.searching) .optsect[data-layer="look"] .optcaret { visibility:hidden; }
@@ -2173,7 +2172,7 @@
   .smstylerow .stylechips { display:flex; flex-wrap:wrap; gap:4px; row-gap:4px; margin:0; }   /* v3.46 the styles in the ⋯ menu */
   .smstylerow .stylechips .colbtn { width:auto; flex:0 0 auto; white-space:nowrap; height:34px; padding:0 10px; font-size:13px; border-radius:10px; border:1.5px solid var(--line); }
   .smstylerow .stylechips .colbtn.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
-  .smstylerow .ownname .colbtn { flex:none; width:auto; border:1.5px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--on-accent, #fff); font-size:14px; font-weight:700; }
+  .smstylerow .chipname .colbtn { flex:none; width:auto; border:1.5px solid var(--accent); border-radius:10px; background:var(--accent); color:var(--on-accent, #fff); font-size:14px; font-weight:700; }
   /* v2.76: .smstores lists every shop — the menu itself scrolls (v2.72's max-height:132px removed) */
   .smtext .smcols .colbtn.smadd { border-style:dashed; }
   .smaddrow { display:flex; gap:6px; }
@@ -3052,8 +3051,8 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(--ink); color:var(--paper); }
 .optpage .optic svg { margin:0; vertical-align:0; display:block; }
 /* which page */
-.optpage:not(.searching):not(.flat) .optoff, .optpage:is(.look, .styles):not(.searching) > .optsect[data-layer="main"] { display:none; }
-.optpage:is(.searching, .flat) .optgrpbody > .optgo, .optpage:is(.searching, .look, .styles) > .optgo { display:none; }
+.optpage:not(.searching):not(.flat) .optoff, .optpage.look:not(.searching) > .optsect[data-layer="main"] { display:none; }
+.optpage:is(.searching, .flat) .optgrpbody > .optgo, .optpage:is(.searching, .look) > .optgo { display:none; }
 .optpage.optsec > :is(.optgo, .optlangtop, .optsearch, .optacts, .optnone) { display:none; }
 .optsubat, .optgap { display:none; }
 @keyframes optin { from { transform:translateX(26px); opacity:.35; } to { transform:none; opacity:1; } }
@@ -3107,7 +3106,7 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optaction.optcell { display:flex; align-items:center; gap:11px; text-align:left; font-size:16px; font-weight:600; }
 .optpage .optaction.optcell:active { transform:none; background:var(--chip); }
 .optpage .optlookbtn .olb-s { font-size:13px; font-weight:500; }
-.optpage .optcell:is(.stylebox, .acctbox) { padding:14px; }
+.optpage .optcell.acctbox { padding:14px; }
 .optpage .optcell.snaprow { font-size:14.5px; }
 .optpage .optcell.rpterr { padding-top:15px; }
 .optpage .optcell.membstat { font-size:14px; }
@@ -3146,7 +3145,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .themebtn .themesw { width:20px; height:20px; border-radius:50%; }
 /* a setting's own page: its name is the title, so the row's is not said twice; Sort and Fly to cart are a list to pick from */
 .optpage.optinsub .optsubat + .optrow > :is(.optlabel, .optic, .infobtn), .optpage.optinsub .optsubat + .optsub { display:none; }
-.optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd, .optpage.styles .optsect .optcaret { display:none; }
+.optpage.optinsub .infobtn, .optpage[data-pg="Your account"] .accthd { display:none; }
 .optpage.optinsub .optsubat + .optsub + .optcell.cdtop { margin-top:12px; }
 .optpage.optinsub .opthint { display:block; }
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optcell.optrow { padding:0 14px; }
@@ -3155,3 +3154,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button { display:flex; align-items:center; justify-content:space-between; min-height:50px; padding:0; border-radius:0; background:transparent; box-shadow:none; font-size:16px; font-weight:600; text-align:left; }
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button + button { border-top:1px solid var(--line); }
 .optpage.optinsub:is([data-pg="Sort"], [data-pg="Fly to cart"]) .optgrpbody .optcell .seg:not(.optsw):not(.seglook) button.on::after { content:""; width:7px; height:13px; margin-right:5px; border:solid var(--accent); border-width:0 2.6px 2.6px 0; transform:rotate(45deg) translate(-2px, -2px); }
+/* v3.74 a row that opens in place (data-optfold): the arrow turns down, and what it opens drops the name the row already gave */
+.optpage .optfold .optcaret::after { transition:transform .15s ease; }
+.optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
+.optpage:not(.flat):not(.searching) .optfoldrow > .optlabel { display:none; }
+.optpage .optcell.optrow #styleReset { margin:4px 0 0; }

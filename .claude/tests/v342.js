@@ -13,6 +13,7 @@
    - no console error. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -70,10 +71,11 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const y4 = await label(); await pg.waitForTimeout(2300); await pg.evaluate(() => window.scrollBy(0, 120)); await pg.waitForTimeout(500);
     ok('the hold ends 2 s after the sheet closes (the page scrolls freely again)', Math.abs((await label()) - (y4 - 120)) <= 2, '');
     /* 2 — only the owner gives a look to every phone */
-    const look = async (p) => { await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700);
-      /* SUPERSEDED by v3.44: the owner's "Use this look on every phone" button became the list's styles; "the button" is now
-         "Save my look as a style" (#styleSave). Still protects who the owner is and that others are told who can. */
-      return p.evaluate(() => ({ btn: !!document.getElementById('styleSave'), hint: ((document.getElementById('lookAllWho') || {}).textContent || '').trim() })); };
+    const look = async (p) => { await p.evaluate(() => localStorage.setItem('ml_gapx', '9')); await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); /* SUPERSEDED by v3.44: the owner's "Use this look on every phone" button became the list's styles. SUPERSEDED by v3.74: "the button" is "Make default"
+         in the menu of a style (here one just saved from this phone's look). Still protects who the owner is and that others are told who can. */
+      p.on('dialog', d => d.accept());
+      await ST.saveOwn(p, '.optpage', 'Look 1'); const id = await p.evaluate(() => document.querySelector('.optpage [data-style-use]').dataset.styleUse), m = await ST.menuOf(p, '.optpage', id);
+      return { btn: /\bdef\b/.test(m.acts), hint: m.note.trim() }; };
     const a = await look(pg);
     ok('the list\'s first member (nobody has sent a look to every phone yet) sees the button', a.btn && !a.hint, JSON.stringify(a));
     await ctx.close();
