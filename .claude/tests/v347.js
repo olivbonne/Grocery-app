@@ -141,15 +141,18 @@ const seed = (o) => `(() => {
     m = await listStyles();
     ok('Delete takes a style away', !m.some(x => x.id === slotId) && m.some(x => x.name === 'Phone look'), JSON.stringify(m.map(s => s.name)));
 
+    const own1 = async name => { await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await menu(); await saveOwn(pg, '#shopMenuEl', name); };   // a look changed by hand, then saved
+    /* v3.74: "＋ Save mine" is gone; a changed look keeps itself as "Your own", whose menu saves it as a style */
+    const saveOwn = async (p, root, name) => { const c = async q => { await p.evaluate(q => document.querySelector(q).click(), root + q); await p.waitForTimeout(400); };
+      await c(' [data-style-own]'); await c(' [data-own="save"]'); await p.evaluate(({ q, name }) => { document.querySelector(q).value = name; }, { q:root + ' [data-own-name]', name }); await c(' [data-own="go"]'); await p.waitForTimeout(800); };
+
     /* 5. records: the owner's phone moves the styles and claims _list */
     await mk({ uid:'uO', me:'O', srv:{ 'lists/v101':DOC() }, cache:DOC() });
     let s = await srv();
     const recM = s.docs['lists/v101/styles/m'], recB = s.docs['lists/v101/styles/b'], meta = s.docs['lists/v101/styles/_list'];
     ok('the owner\'s phone moves the list\'s styles into records: its own with its account, another\'s with none', recM && recM.uid === 'uO' && recM.name === 'Market' && recB && recB.uid === '' && recB.by === 'P', JSON.stringify({ recM, recB }));
     ok('…and claims styles/_list with its account, the default kept', meta && meta.owner === 'uO' && meta.def === 'm' && meta.ownerName === 'O', JSON.stringify(meta));
-    answer = 'Owner new';
-    await menu();
-    await pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-save]').click()); await pg.waitForTimeout(1500);
+    await own1('Owner new');
     s = await srv();
     const nw = Object.entries(s.docs).find(([k, d]) => /^lists\/v101\/styles\//.test(k) && d.name === 'Owner new');
     const L = s.docs['lists/v101'];
@@ -163,9 +166,7 @@ const seed = (o) => `(() => {
     const recs = {}; Object.keys(s.docs).filter(k => /^lists\/v101\/styles\//.test(k)).forEach(k => recs[k] = s.docs[k]);
     await mk({ uid:'uP', me:'P', srv:Object.assign({ 'lists/v101':DOC() }, recs), cache:DOC() });
     const n0 = (await srv()).writes.length;
-    answer = 'P style';
-    await menu();
-    await pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-save]').click()); await pg.waitForTimeout(1500);
+    await own1('P style');
     s = await srv();
     const pw = s.writes.slice(n0).filter(w => /\/styles\//.test(w.path));
     ok('another member\'s phone moves nothing and claims nothing; its new style is a record with its own account', pw.length === 1 && pw[0].data.name === 'P style' && pw[0].data.uid === 'uP', JSON.stringify(pw.map(w => [w.path, w.data.uid])));
@@ -187,9 +188,7 @@ const seed = (o) => `(() => {
 
     /* 7. refused records: the v3.46 storage */
     await mk({ uid:'uO', me:'O', srv:{ 'lists/v101':DOC() }, cache:DOC(), refuseStyles:true });
-    answer = 'Kept old';
-    await menu();
-    await pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-save]').click()); await pg.waitForTimeout(1500);
+    await own1('Kept old');
     s = await srv();
     const L7 = s.docs['lists/v101'], refusedBefore = s.refused;
     ok('where the records are refused (rules not published) a style is kept in the list record, as in v3.46', ((L7.looks || {})['#styles'] || { list:[] }).list.some(x => x.name === 'Kept old') && !Object.keys(s.docs).some(k => /\/styles\//.test(k)), JSON.stringify(Object.keys(s.docs)));

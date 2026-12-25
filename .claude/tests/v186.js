@@ -92,9 +92,13 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     await page.locator('#planNav').click(); await page.waitForTimeout(900);
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(850); };
+  /* SUPERSEDED by v3.60: on this week the days before today fold into one line. Opened here (as v182, v189 … do) so the page always
+     has seven days: without it this suite asked for a fourth day that is not there from Friday to Sunday (found on Friday 25 December 2026). */
+  const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
+    if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const openRecipe = async(i)=>{
     await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(sel=>{ const b=document.querySelector(sel); if(b) b.click(); }); });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); await openPast();
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(650); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
