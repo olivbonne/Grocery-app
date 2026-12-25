@@ -3086,7 +3086,7 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optsub.optcell + .optcell, .optpage .optsub.optcell + .optsubat + .optcell { border-top:none; }
 .optpage .optcell.optrow.optttl > .optlabel { font-weight:800; }
 .optpage .optsub:has(> .infobtn) { display:flex; align-items:center; justify-content:space-between; }
-.optpage .optsub.optcell + .opthint + .optgo { border-top:none; }
+.optpage .optsub.optcell + .opthint + :is(.optgo, .optaction) { border-top:none; }
 .optpage .optgo.optdel { color:#C24A33; } .dark .optpage .optgo.optdel { color:#E8735C; }
 .optpage .optgrpbody > .optnote.optcell { min-height:0; margin:0; padding:0 14px 12px; border-top:none; }
 .optpage .optcell.optrow { gap:10px; }
