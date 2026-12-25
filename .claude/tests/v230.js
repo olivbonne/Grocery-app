@@ -70,7 +70,7 @@ const seed = (o) => { o=o||{}; return `(() => {
         tt:h.textTransform, fs:h.fontSize, col:h.color, text:getComputedStyle(document.body).color, lab:l.fontSize,
         hints:[...document.querySelectorAll('.optpage .hint')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)) }; });
     ok('(15) everyday Settings, in order: Appearance, Tiles, Shopping, Smart features, Plan & recipes, People, Lists & sharing, History, Help, Your data',
-       JSON.stringify(S.names)===JSON.stringify(["Look","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"]) /* SUPERSEDED by v3.23: the six sections; SUPERSEDED by v3.48: the seven. Still protects the order */, JSON.stringify(S.names));
+       JSON.stringify(S.names)===JSON.stringify(["Look","Shopping","Planning","Account","Help"]) /* SUPERSEDED by v3.23: the six sections; SUPERSEDED by v3.48: the seven; SUPERSEDED by v3.74: the five. Still protects the order */, JSON.stringify(S.names));
     ok('(14) Keep screen on is under Shopping', S.wake, '');
     ok('(19) section names: no uppercase, 16px, the text colour' /* SUPERSEDED by v3.72: a section is a row of a card, set at 16px like every row */, S.tt==='none' && S.fs==='16px' && S.col===S.text, JSON.stringify({tt:S.tt,fs:S.fs,col:S.col,text:S.text}));
     ok('(19) row labels are 16px (v3.72: were 15) and no hint is under 12.5px', S.lab==='16px' && S.hints.length>0 && Math.min(...S.hints)>=12.5, JSON.stringify({lab:S.lab, min:Math.min(...S.hints)}));

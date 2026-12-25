@@ -21,12 +21,14 @@
      it stays on this phone, never in the list; the same in the ⋯ menu;
    - Delete keeps the last style, and the ★ passes to the next one, which the button names first;
    - Group by category counts as part of the look, and stays with Tiles;
-   - Look is three groups in order: Style with Reset look, Theme (Light/Dark, Wallpaper, Text size), Tiles (the looks, the two groupings, Show all info,
-     Icons, Convert amounts), then Advanced look on its own; the icon choices always show;
+   - the first screen: Language; Look, Shopping, Planning and Account; Help on its own;
+   - Look is Style with Reset look, Theme (Light/Dark, Wallpaper, Text size), then Advanced look; Shopping is Tiles (the looks, the two groupings, Show
+     all info, Icons, Convert amounts), Your shop, Adding, Restock suggestions, Prices & cards; Planning is Meal slots and Recipes from other apps;
+     Account is Your account, Lists & people, Your data, Siri; a group is one card with its name at the top, set the same on every page;
    - Wallpaper is one line: None, purple, teal, peach, green, any colour; a phone that wears a dropped one keeps it, shown as chosen; a colour
      of your own has Darker and Lighter on a row of their own;
-   - Shopping is one group, "Your shop"; Adding & planning keeps Siri and recipes from other apps for last;
-   - on Shopping, Store, Sort and Fly to cart (and History, in Lists & people) drop down below their row and fold away again: no page opens, nothing scrolls away when something is
+   - Privacy opens inside Settings, with the text of /privacy.html word for word, in the app's colours; with no signal it says so;
+   - on Shopping, Store, Sort and Fly to cart (and History, in Account) drop down below their row and fold away again: no page opens, nothing scrolls away when something is
      picked, the row says the pick, and the search still finds what is inside;
    - Rows and Choices: Variable first, no Default or Classic, on every slider;
    - nothing in Settings or Advanced look runs past its frame: 360 and 390 px, French, text at 130%.
@@ -108,9 +110,9 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await home(); await tap('.optsect[data-sect="Shopping"]'); await tap('[data-optfold="Sort"]'); const c0 = await at(), sortOpen = () => pg.evaluate(() => [...document.querySelectorAll('[data-opt-sort]')].some(e => e.getClientRects().length));
     await update(); const c1 = await at();
     ok('an update taken on Shopping with Sort open comes back to it, still open', c0.title === 'Shopping' && c1.title === 'Shopping' && c1.back && await sortOpen(), JSON.stringify([c0.title, c1.title]));
-    await home(); await tap('.optsect[data-sect="Your data"]'); await tap('.optgo[data-optgo="Leave or erase"]'); await update(); const c2 = await at();
+    await home(); await tap('.optsect[data-sect="Account"]'); await tap('.optgo[data-optgo="Leave or erase"]'); await update(); const c2 = await at();
     ok('…and on a page inside a page, that page', c2.title === 'Leave or erase', c2.title);
-    await tap('#lookBack'); ok('…whose Back goes to its section', (await at()).title === 'Your data', '');
+    await tap('#lookBack'); ok('…whose Back goes to its section', (await at()).title === 'Account', '');
 
     /* ── D. an ordinary start, and the ⋯ menu ── */
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); const d1 = await at();
@@ -128,8 +130,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const look = async () => { await home(); await tap('.optsect[data-sect="Look"]'); }, CH = '.optpage .stylechips';
     await look(); await tapReload('[data-style-use="m"]'); await pg.evaluate(() => localStorage.removeItem('ml_myown')); await look(); const o0 = await own(CH);
     ok('wearing a style as it is: no "Your own", nothing to save', !o0.there && o0.lit === '★ Market' && !o0.save, JSON.stringify(o0));
-    const cat0 = await ls('ml_caton'); await pg.evaluate(() => { const b = [...document.querySelectorAll('.optrow')].find(r => r.getClientRects().length && /^Group by category/.test(r.textContent.trim())); [...b.querySelectorAll('button')].find(x => !x.classList.contains('on') && !x.classList.contains('infobtn')).click(); }); await pg.waitForTimeout(500);
-    const o1 = await own(CH), cat1 = await ls('ml_caton'); await shot('own');
+    const cat0 = await ls('ml_caton'); await home(); await tap('.optsect[data-sect="Shopping"]'); /* the tiles are in Shopping, and still part of the look */ await pg.evaluate(() => { const b = [...document.querySelectorAll('.optrow')].find(r => r.getClientRects().length && /^Group by category/.test(r.textContent.trim())); [...b.querySelectorAll('button')].find(x => !x.classList.contains('on') && !x.classList.contains('infobtn')).click(); }); await pg.waitForTimeout(500);
+    await look(); const o1 = await own(CH), cat1 = await ls('ml_caton'); await shot('own');
     ok('Group by category changed (with Tiles, as before): "Your own" is there and lit', cat1 !== cat0 && o1.on && o1.lit === 'Your own', JSON.stringify({ o1, cat0, cat1 }));
     await tapReload('[data-style-use="a"]'); const o2 = await own(CH);
     ok('another style put on: "Your own" stays, not lit; still on Look', o2.there && !o2.on && o2.lit === 'Airy' && (await at()).title === 'Look' && await ls('ml_linew') === 'bold', JSON.stringify(o2));
@@ -193,8 +195,16 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* ── G. the order of Look, the wallpapers ── */
     await look(); await shot('look-final');
-    const order = await pg.evaluate(() => { const b = document.querySelector('.optgrpbody[data-sc="Look"]'), v = e => e.getClientRects().length > 0, cards = []; for (const k of b.children) { if (!v(k) || !k.matches('.optrow, .optaction')) continue; if (k.classList.contains('cdtop')) cards.push([]); cards[cards.length - 1].push((k.querySelector('.optlabel, .olb-t > span') || k).textContent.trim().replace(/i$/, '')); } return cards.map(c => c.join(', ')); });
-    ok('Look: Style, then Theme, then Tiles with Icons and Convert amounts, then Advanced look', JSON.stringify(order) === '["Style","Theme, Wallpaper, Text size","Tiles, Group by category, Group by subcategory, Show all info, Icons, Convert amounts","Advanced look"]' || JSON.stringify(order) === '["Style","Theme, Wallpaper, Text size","Tiles, Group by category, Show all info, Icons, Convert amounts","Advanced look"]', JSON.stringify(order));
+    /* a page's cards, each as its rows; the first word of each is its name */
+    const cards = async (sect, still) => { if (!still) { await home(); await tap(`.optsect[data-sect="${sect}"]`); } return pg.evaluate(sect => { const g = []; for (const k of document.querySelector(`.optgrpbody[data-sc="${sect}"]`).children) { if (!k.getClientRects().length) continue; if (k.classList.contains('cdtop')) g.push([]);
+      if (k.matches('.optsub, .optrow, .optgo, .optaction') && !k.matches('#accessBox') && (k.matches(':not(.optrow)') || k.querySelector('.optlabel'))) g[g.length - 1].push((k.querySelector('.optlabel, .optsname, .olb-t > span') || k).textContent.trim().replace(/i$/, '')); } return g.map(x => x.join(', ')); }, sect); };
+    const order = await cards('Look', true);
+    ok('Look: Style, then Theme, then Advanced look', JSON.stringify(order) === '["Style","Theme, Wallpaper, Text size","Advanced look"]', JSON.stringify(order));
+    /* a group's name looks the same on every page, at the top of its card */
+    const names = async () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody .optcell.cdtop:is(.optttl, .optsub)')].filter(e => e.getClientRects().length).map(e => { const s = getComputedStyle(e.querySelector('.optlabel') || e); return [s.fontSize, s.fontWeight, s.color, Math.round((e.querySelector('.optlabel') || e).getBoundingClientRect().left + (e.matches('.optsub') ? parseFloat(getComputedStyle(e).paddingLeft) : 0))].join(' '); }));
+    const nm = []; for (const p of ['Look', 'Shopping', 'Planning', 'Account']) { await cards(p); nm.push(await names()); }
+    ok('every group has its name at the top of its card, set the same on every page, and no coloured icons', nm.map(x => x.length).join() === '2,5,1,2' && new Set(nm.flat()).size === 1 && await pg.evaluate(() => !document.querySelector('.optgrpbody .optic')), JSON.stringify(nm));
+    await look();
     const wall = () => pg.evaluate(() => { const r = document.querySelector('.wallrow'), b = [...r.children]; return { v: b.map(x => x.classList.contains('wallcustom') ? 'any' : x.dataset.optWall).join(), on: b.filter(x => x.classList.contains('on')).map(x => x.dataset.optWall || (x.classList.contains('wallcustom') ? 'any' : 'none')).join(), lines: new Set(b.map(x => Math.round(x.getBoundingClientRect().top))).size, steps: [...document.querySelectorAll('.wallstep')].map(x => x.textContent.trim()).join() }; });
     const g1 = await wall(); ok('the wallpapers are one line: None, purple, teal, peach, green, any colour', g1.v === ',wall-4,wall-1,wall-2,wall-3,any' && g1.lines === 1 && g1.on === 'none' && !g1.steps, JSON.stringify(g1));
     await pg.evaluate(() => localStorage.setItem('ml_wall', 'wall-pink')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); await look(); const g2 = await wall();
@@ -213,14 +223,27 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       ok(`${n} drops down below its row, on Shopping`, !h0.open && !h0.n && h1.open && h1.n > 1 && h1.below && h1.title === 'Shopping', JSON.stringify([h0, h1]));
       const y = await pg.evaluate(() => { scrollTo(0, 90); return Math.round(scrollY); }); await pg.evaluate(s => document.querySelector(s).click(), pick); await pg.waitForTimeout(500); const h2 = await fold(n);
       ok('…a pick shows on the row, stays open and stays in place', h2.val === says && h2.open && h2.n > 1 && Math.abs(h2.y - y) <= 2 && h2.title === 'Shopping', JSON.stringify({ y, h2 })); }
-    const groups = async sect => { await home(); await tap(`.optsect[data-sect="${sect}"]`); return pg.evaluate(sect => { const g = []; for (const k of document.querySelector(`.optgrpbody[data-sc="${sect}"]`).children) { if (!k.getClientRects().length) continue; if (k.matches('.optsub')) g.push([k.textContent.trim()]); else if (k.matches('.optrow, .optgo')) (g[g.length - 1] || g[g.push([]) - 1]).push(k.querySelector('.optlabel, .optsname').textContent.trim().replace(/i$/, '')); } return g.map(x => x.join(', ')); }, sect); };
-    const gs = await groups('Shopping'); await shot('shopping');
-    ok('Shopping is one group, titled Your shop, in the order they asked for', JSON.stringify(gs) === '["Your shop, Store, Sort, Fly to cart, Sound, Keep screen on, Say when I\'m shopping"]', JSON.stringify(gs));
-    const ga = await groups('Adding & planning'); await shot('adding');
-    ok('Adding & planning: Siri and recipes from other apps come last', ga.length === 4 && ga[0] === 'Adding, Smart add, New items in Regulars, Ideas for each category' && /^Restock suggestions/.test(ga[1]) && /^Plan & recipes/.test(ga[2]) && ga[3] === 'From other apps, Siri & Shortcuts, Recipes from other apps', JSON.stringify(ga));
-    await home(); await tap('.optsect[data-sect="Lists & people"]'); const his = () => pg.evaluate(() => ({ t: document.querySelector('#topfix .title').textContent.trim(), on: [...document.querySelectorAll('#optHistClear, .histlist')].some(e => e.getClientRects().length) })); const hh = [await his()]; await tap('[data-optfold="History"]'); hh.push(await his()); await shot('history');
+    await home(); const first = await pg.evaluate(() => [...document.querySelectorAll('.optpage > :is(.optlangtop, .optsect, .optgo)')].filter(e => e.getClientRects().length).map(e => (e.dataset.sect || 'Language') + (parseFloat(getComputedStyle(e).borderTopLeftRadius) ? '^' : '') + (parseFloat(getComputedStyle(e).borderBottomLeftRadius) ? '_' : '')).join()); await shot('home');
+    ok('the first screen: Language, then Look, Shopping, Planning and Account in one card, then Help on its own', first === 'Language^_,Look^,Shopping,Planning,Account_,Help^_', first);
+    const gs = await cards('Shopping'); await shot('shopping');
+    ok('Shopping: Tiles, Your shop, Adding, Restock suggestions, Prices & cards, each one card', gs.length === 5 && /^Tiles, Group by category, (Group by subcategory, )?Show all info, Icons, Convert amounts$/.test(gs[0]) && gs[1] === "Your shop, Store, Sort, Fly to cart, Sound, Keep screen on, Say when I'm shopping" && gs[2] === 'Adding, Smart add, New items in Regulars, Ideas for each category' && /^Restock suggestions/.test(gs[3])
+      && gs[4] === "Prices & cards, Offer to read the receipt after a shop, Share prices with other households, Shelf prices from the supermarkets' websites, Memberships, Cards at the till", JSON.stringify(gs));
+    const gp = await cards('Planning'); await shot('planning'); ok('Planning: Meal slots, then Recipes from other apps', JSON.stringify(gp) === '["Plan & recipes, Meal slots, Recipes from other apps"]', JSON.stringify(gp));
+    const ga = await cards('Account'); await shot('account');
+    ok('Account: Your account, Lists & people with History, Your data, and Siri last', ga.length === 4 && ga[0] === 'Your account' && /^Lists & people, Share link, .*History$/.test(ga[1]) && /^Your data, Privacy.*, Export.*, Back up.*, Restore.*, Leave or erase$/.test(ga[2]) && ga[3] === 'Siri & Shortcuts', JSON.stringify(ga));
+    const his = () => pg.evaluate(() => ({ t: document.querySelector('#topfix .title').textContent.trim(), on: [...document.querySelectorAll('#optHistClear, .histlist')].some(e => e.getClientRects().length) })); const hh = [await his()]; await tap('[data-optfold="History"]'); hh.push(await his()); await shot('history');
     const hd = await pg.evaluate(() => { const e = document.querySelector('.histhead'); if (e) e.click(); return !!e; }); await pg.waitForTimeout(400); hh.push(await his()); await tap('[data-optfold="History"]'); hh.push(await his());
-    ok('History drops down inside Lists & people, stays open while a day is opened, and folds away', hd && hh.every(x => x.t === 'Lists & people') && hh.map(x => x.on).join() === 'false,true,true,false', JSON.stringify(hh));
+    ok('History drops down inside Account, stays open while a day is opened, and folds away', hd && hh.every(x => x.t === 'Account') && hh.map(x => x.on).join() === 'false,true,true,false', JSON.stringify(hh));
+    /* Privacy, inside Settings */
+    const priv = () => pg.evaluate(() => { const b = document.querySelector('.privbox'), v = e => !!e && e.getClientRects().length > 0; return { title: (document.querySelector('#topfix .title') || {}).textContent, path: location.pathname, text: b ? b.textContent.replace(/\s+/g, ' ').trim() : '', alert: !!(b && b.querySelector('[role="alert"]')), links: b ? b.querySelectorAll('a').length : 0, bg: b && getComputedStyle(b).backgroundColor, ink: b && getComputedStyle(b).color, rows: [...document.querySelectorAll('.optgrpbody .optcell')].filter(v).length }; });
+    await pg.route('**/privacy.html*', x => x.abort()); await tap('#optPrivacy'); await pg.waitForTimeout(400); const p0 = await priv();
+    ok('Privacy with no signal: it says so, on its page, with Try again', p0.title === 'Privacy' && p0.alert && await pg.locator('#privAgain').isVisible(), JSON.stringify(p0).slice(0, 200));
+    await pg.unroute('**/privacy.html*'); await tap('#privAgain'); await pg.waitForTimeout(700); const p1 = await priv(); await shot('privacy');
+    const card = await pg.evaluate(() => { const d = document.createElement('i'); d.style.cssText = 'background:var(--card);color:var(--text)'; document.querySelector('.optpage').appendChild(d); const s = getComputedStyle(d), o = [s.backgroundColor, s.color]; d.remove(); return o; });
+    const page0 = await pg.evaluate(async () => { const m = new DOMParser().parseFromString(await (await fetch('/privacy.html')).text(), 'text/html').querySelector('main'); m.querySelectorAll('.back').forEach(e => e.remove()); return m.textContent.replace(/\s+/g, ' ').trim(); });
+    ok('Privacy opens inside Settings: the same text as /privacy.html, word for word, in the app\'s colours', p1.title === 'Privacy' && p1.path === '/index.html' && p1.rows === 1 && p1.text.length > 5000 && p1.text === page0 && !p1.links && p1.bg === card[0] && p1.ink === card[1], JSON.stringify({ ...p1, text: p1.text.length + '/' + page0.length, card }));
+    await tap('#lookBack'); ok('…and its Back is Account', (await at()).title === 'Account', '');
+    ok('the text names the places as they are now', /Settings › Account › Leave or erase/.test(page0) && !/Your data ›|Prices & cards/.test(page0), '');
     await home(); await tap('.optsect[data-sect="Shopping"]'); await tap('[data-optfold="Sort"]'); await tap('[data-optfold="Sort"]'); const h3 = await fold('Sort'); ok('another tap folds it away', !h3.open && !h3.n, JSON.stringify(h3));
     await home(); await pg.fill('#optSearch', 'fly to cart'); await pg.waitForTimeout(300); ok('the search finds what is inside', (await fold('Fly to cart')).n === 4, '');
     await pg.fill('#optSearch', 'emoji'); await pg.waitForTimeout(300); ok('…and the icon choices', await pg.evaluate(() => [...document.querySelectorAll('[data-opt-iconstyle="emoji"]')].some(e => e.getClientRects().length)), '');
@@ -252,7 +275,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── W. nothing past its frame ── */
     for (const [w, lang, dens] of [[360, 'fr', '1'], [390, 'en', '1'], [390, 'en', '1.3']]) { const p = await other(LOOKS); await p.evaluate(({ lang, dens }) => { localStorage.setItem('ml_lang', lang); localStorage.setItem('ml_density', dens); localStorage.removeItem('ml_densities'); localStorage.setItem('ml_accent', 'black'); }, { lang, dens });
       await p.setViewportSize({ width: w, height: 844 }); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(2000);
-      const bad = await WIDE.walk(p, { shot: async n => { if (out && /Advanced look|^Look$/.test(n)) await p.screenshot({ path: out.replace(/\.png$/, `-w${w}${lang}${dens}-${n.toLowerCase().replace(/[^a-z]+/g, '-')}.png`) }); } });
+      const bad = await WIDE.walk(p, { shot: async n => { if (out && /Advanced look|^Look$|^Shopping$|^Account/.test(n)) await p.screenshot({ path: out.replace(/\.png$/, `-w${w}${lang}${dens}-${n.toLowerCase().replace(/[^a-z]+/g, '-')}.png`) }); } });
       ok(`nothing in Settings or Advanced look runs past its frame: ${w} px, ${lang}, text ${Math.round(+dens * 100)}%`, bad.length === 0, bad.join(' | ')); await p.context().close(); }
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

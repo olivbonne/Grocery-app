@@ -12,9 +12,9 @@ const over = page => page.evaluate(() => { const out = new Set(), P = document.q
 async function walk(page, o) { const bad = [], shot = (o && o.shot) || (async () => {}); const go = async s => { await page.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); }, s); await page.waitForTimeout(260); };
   const see = async n => { const x = await over(page); if (x.length) bad.push(n + ': ' + x.join(', ')); await shot(n); };
   const home = () => go('#setNav, #setNavP, #setNavS');
-  if (!(o && o.advanced)) for (const s of ['Look', 'Shopping', 'Adding & planning', 'Prices & cards', 'Lists & people', 'Your data', 'Help']) { await home(); await go(`.optsect[data-sect="${s}"]`);
+  if (!(o && o.advanced)) for (const s of ['Look', 'Shopping', 'Planning', 'Account', 'Help']) { await home(); await go(`.optsect[data-sect="${s}"]`);
     for (const f of await page.evaluate(() => [...document.querySelectorAll('[data-optfold]')].filter(e => e.getClientRects().length).map(e => e.dataset.optfold))) await go(`[data-optfold="${f}"]`); await see(s);
-    for (const sub of await page.evaluate(() => [...document.querySelectorAll('.optgrpbody .optgo[data-optgo]')].filter(e => e.getClientRects().length).map(e => e.dataset.optgo))) { await go(`.optgo[data-optgo="${sub}"]`); await see(s + ' › ' + sub); await go('#lookBack'); } }
+    for (const sub of await page.evaluate(() => [...document.querySelectorAll('.optgrpbody .optgo[data-optgo], #optPrivacy')].filter(e => e.getClientRects().length).map(e => e.dataset.optgo || 'Privacy'))) { await go(sub === 'Privacy' ? '#optPrivacy' : `.optgo[data-optgo="${sub}"]`); if (sub === 'Privacy') await page.waitForTimeout(500); await see(s + ' › ' + sub); await go('#lookBack'); } }
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optLook');
   for (const a of ['page', 'bars', 'heads', 'tiles', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
     if (a === 'sheets') for (const k of ['smart', 'add', 'card', 'other', 'edit']) { await go(`[data-lk-sheet="${k}"]`); await see('Advanced look › Sliders › ' + k); } }

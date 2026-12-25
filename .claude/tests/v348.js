@@ -35,7 +35,7 @@ const seed = (extra) => `(() => {
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1");
   ${extra || ''}
 })()`;
-const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & people","Your data","Help"];
+const SEVEN = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */
 
 (async () => {
   const [port] = process.argv.slice(2); const errors = []; let browser;
@@ -64,7 +64,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     await settings();
     let v = await view();
     ok('everyday Settings is seven sections, in order, the Styles section not among them', JSON.stringify(v.names) === JSON.stringify(SEVEN), JSON.stringify(v.names));
-    ok('Look holds Tiles, Convert amounts, the styles and Advanced look; no "Quick look"', ['Tiles', 'Convert amounts', 'Style', 'Advanced look'].every(l => v.look.some(r => r.startsWith(l))) && !v.look.some(r => /^Quick look/.test(r)), JSON.stringify(v.look));
+    ok('Look holds the styles and Advanced look, Shopping the Tiles and Convert amounts (SUPERSEDED by v3.74: they were on Look); no "Quick look"', ['Style', 'Advanced look'].every(l => v.look.some(r => r.startsWith(l))) && ['Tiles', 'Convert amounts'].every(l => v.labels.some(r => r.startsWith(l)) && !v.look.some(r => r.startsWith(l))) && !v.look.some(r => /^Quick look/.test(r)), JSON.stringify(v.look));
     ok('no Location row; the receipt row is "Offer to read the receipt after a shop"', !v.labels.some(l => /^Location/.test(l)) && v.labels.some(l => /^Offer to read the receipt after a shop/.test(l)), JSON.stringify(v.labels.filter(l => /Location|receipt/i.test(l))));
     await pg.evaluate(() => localStorage.setItem('ml_useloc', '0')); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200); await settings();
     if(!(await pg.$('[data-opt-store="auto"]'))) await settings();
@@ -112,7 +112,7 @@ const SEVEN = ["Look","Shopping","Adding & planning","Prices & cards","Lists & p
     /* 5. the source */
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), fr = fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8');
     ok('ml_noextras is in both exclude lists', ['APP_EXCLUDE_BOOT', 'APP_EXCLUDE'].every(n => { const x = src.match(new RegExp('const ' + n + ' = (/.*/);')); return x && x[1].includes('ml_noextras'); }), '');
-    const words = ['Manage styles', 'An extra — coming later', 'Adding & planning', 'Prices & cards', 'Offer to read the receipt after a shop', 'Tiles'];
+    const words = ['Manage styles', 'An extra — coming later', 'Planning', 'Account', 'Adding', 'Prices & cards', 'Offer to read the receipt after a shop', 'Tiles'];
     ok('the new words have their French', words.every(w => fr.includes(JSON.stringify(w) + ':')), words.filter(w => !fr.includes(JSON.stringify(w) + ':')).join());
     ok('the on-phone styles code is gone', !/function (localStyles|localStylesSet|slotsToStyles)\b|styleSaveLocal|LOCAL_MAX/.test(src), '');
   } catch (e) { errors.push('SUITE ' + (e && e.stack || e)); }

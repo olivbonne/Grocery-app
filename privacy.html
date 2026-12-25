@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Market List · Privacy</title>
-<!-- v2.25 (the app review's R26): what the app keeps, where, who sees it, what leaves it and how to delete it. Plain words,
+<!-- v3.74: the app shows this text inside Settings › Account › Privacy, read from <main> below: the one source for both.
+     v2.25 (the app review's R26): what the app keeps, where, who sees it, what leaves it and how to delete it. Plain words,
      checked against the code at v2.25 — keep it true when a feature changes what it sends. Self-contained: no outside
      files, so it opens offline once visited, like the app. -->
 <style>
@@ -58,7 +59,7 @@
        a daily backup for a week, what it has learned for its predictions, the membership cards you add (their numbers and photos) (the photos in the phone's IndexedDB storage, v3.16, with a second copy of the cards in that same storage (v3.43, to bring them back if they go missing); a copy of your cards saved as a file goes only where you save it), the last shop's ticked items (kept two days, to match its receipt against), a log of the times the screen got stuck (sent only if you report it), and small counters (receipts read today).</p>
   </div>
   <div class="card">
-    <p><b>With your account, if you add your email:</b> Firebase (Google) keeps your email, and your password only in scrambled form (the app never stores it), to sign you in and to send a sign-in or password-reset email when you ask for one. Your account keeps which lists are yours — their codes and names, and the time you left one — so a new phone can get them back. Never the lists' contents. Signed in with your email, your settings (the look, language and preferences — no list data) are also kept in your account, so a new phone gets them back too (since v2.71). Signing out leaves it; to delete the account, use Settings › Your data › Leave or erase › Delete my account (see Deleting, below).</p>
+    <p><b>With your account, if you add your email:</b> Firebase (Google) keeps your email, and your password only in scrambled form (the app never stores it), to sign you in and to send a sign-in or password-reset email when you ask for one. Your account keeps which lists are yours — their codes and names, and the time you left one — so a new phone can get them back. Never the lists' contents. Signed in with your email, your settings (the look, language and preferences — no list data) are also kept in your account, so a new phone gets them back too (since v2.71). Signing out leaves it; to delete the account, use Settings › Account › Leave or erase › Delete my account (see Deleting, below).</p>
   </div>
 
   <h2>What leaves the app, and only when you use it</h2>
@@ -132,7 +133,7 @@
   </ul>
 
   <h2>Deleting</h2>
-  <p>In <b>Settings › Your data › Leave or erase</b>:</p>
+  <p>In <b>Settings › Account › Leave or erase</b>:</p>
   <ul>
     <li><b>Leave this list</b> — your name comes off it and this phone forgets it. The others keep the list.</li>
     <li><b>Empty this list for everyone</b> — items, Regulars, the plan, prices, spending, occasions and what the app has
@@ -146,7 +147,7 @@
         record, this phone's random id, marked as off; the daily counts of the AI features (numbers only, under that random
         id); and any shared shelf prices you sent (a unit price and a date under that id).</li>
   </ul>
-  <p class="muted">"Clear prices and spending" in Settings › Prices &amp; cards clears just those. A problem report already sent
+  <p class="muted">"Clear prices and spending" in Settings › Shopping clears just those. A problem report already sent
      can be removed by the developer — ask through Report a problem.</p>
 
   <h2>Questions</h2>
