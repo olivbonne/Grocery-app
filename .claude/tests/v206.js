@@ -124,7 +124,7 @@ const SEED = `(() => {
         swatches: ['[data-opt-catemoji="1"]','[data-opt-itememoji="1"]'].map(q=>{ const s=document.querySelector(q+' .tdswatch-ico'); if(!s) return null;
           return s.querySelector('svg') ? s.querySelector('svg').getAttribute('class') : s.textContent.trim(); }) }; });
     ok('Settings › Store: the Home choice has the drawn house', st.home && st.home.svg && st.home.text==='Home', JSON.stringify(st.home));
-    ok('…"Set location here" has the drawn pin, AI diagnostics the drawn flask', st.pin===true && st.diag===true, JSON.stringify(st));
+    ok('…"Set location here" has the drawn pin; the rows of Settings have no icons (SUPERSEDED by v3.74: AI diagnostics had the flask)', st.pin===true && st.diag===false, JSON.stringify(st));
     ok('the Category and Item icon swatches are drawn (a category mark and an item drawing)',
        JSON.stringify(st.swatches)==='["cmark","ill"]', JSON.stringify(st.swatches));
     ok('no chrome emoji (🏠 📍 🔁 🔬 🗑) as text on the Settings screen', !CHROME_EMOJI.test(await screenText()),
