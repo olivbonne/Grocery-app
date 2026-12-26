@@ -1,0 +1,16 @@
+FAIL base missing: card flaky: 
+FAIL ml_navbar | #1E8E3E → shop:21228 shopend:21228 edit:30195 editmore:30734 lists:18738 menu:21228 smart:23539 smartedit:23539 plan:21405 settings:21493
+FAIL ml_toptile | #1E8E3E → shop:8975 shopend:8975 edit:8967 editmore:8967 lists:8967 menu:7893 add:8967 addtyped:8967 smart:8967 smartedit:8967 plan:4972
+FAIL ml_navbarshade | 3 → shop:21084 shopend:21084 edit:14592 editmore:14613 lists:8876 menu:21084 smart:9337 smartedit:9337 plan:21271 settings:21341
+FAIL ml_srchbara | 95 → shop:19870 shopend:19870 edit:12773 editmore:11408 lists:125 menu:19870 smart:2612 smartedit:2612 | 40 → shop:19900 shopend:19900 edit:17908 editmore:17090 lists:2762 menu:19900 smart:8001 smartedit:8002
+FAIL ml_lk_add_gapy | 0 → NOTHING | 24 → NOTHING
+FAIL ml_eprad | 0 → edit:4486 editmore:5315 | 28 → NOTHING
+FAIL ml_tiletext | #1E8E3E → shop:2168 shopend:3638 edit:2116 editmore:2116 lists:2116 menu:625 add:2116 addtyped:2372 smart:2116 smartedit:2116
+FAIL ml_lk_smart_chcols | 2 → smartedit:103983 | 5 → smartedit:67107
+FAIL ml_lk_edit_l2gap | 20 → NOTHING | 40 → NOTHING
+FAIL ml_gapx | 0 → shop:3564 shopend:2806 edit:3538 editmore:3538 lists:3538 add:3536 addtyped:3536 smart:3538 smartedit:3538 | 28 → shop:5852 shopend:5857 edit:5831 editmore:5831 lists:5831 add:5829 addtyped:5829 smart:5831 smartedit:5831
+FAIL ml_chdgap | 5 → shop:25069 shopend:19514 edit:18220 editmore:16767 lists:21358 menu:11995 add:15615 addtyped:13536 smart:19626 smartedit:13653 | 30 → shop:40163 shopend:43800 edit:34060 editmore:33178 lists:37593 menu:15537 add:32527 addtyped:32272 smart:34159 smartedit:31235
+FAIL ml_accentshade | 3 → shop:52 shopend:52 lists:41327 menu:9578 add:2162 addtyped:2054 smart:10019 smartedit:10454 plan:16761 settings:52 | -3 → shop:52 shopend:52 lists:41018 menu:9341 add:2138 addtyped:2005 smart:9826 smartedit:10256 plan:16478 settings:52
+FAIL ml_utilebrdshade | 3 → addtyped:170 | -3 → addtyped:170
+FAIL ml_epilltextshade | 3 → NOTHING | -3 → NOTHING
+exit 0
