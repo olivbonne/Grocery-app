@@ -47,4 +47,4 @@ could not find, by error code, in the server-failure issues (v3.11).
 - The weekly refresh (`feedRefreshMaybe`, once per launch): `feedAt` is saved first, so one phone does it; each price becomes a
   price record `s:"feed-<chain>"`, `sn:"Coles online"` etc., `f:1`. A failed refresh waits a week (a broken feed is not
   retried on every launch of every phone). Feed prices are left out of What we spend (they are not purchases).
-- Settings › Smart features › Receipts and prices › "Shelf prices from the supermarkets' websites" (`ml_feed`, off).
+- Settings › Shopping › Prices & cards › "Weekly shelf prices" (`ml_feed`, off). Greyed out until `FEED_SET_UP` in `js/app.js` is true (v3.77): set it once the key is on the server.

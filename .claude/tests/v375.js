@@ -109,18 +109,18 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── E2. Account ── */
     await open('Account'); await shot('account');
     const names = () => pg.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')) { if (!k.getClientRects().length || k.matches('.snaprow, .snapnote, .rcbusy, .rpterr, #optCats13')) continue; const n = (k.querySelector('.optsname, .optlabel, .olb-t > span') || k).childNodes[0].textContent.trim(); if (k.classList.contains('cdtop')) g.push([n]); else g[g.length - 1].push(n); } return g.map(x => x.join(',')); });
-    const ac = await names(), G = ['You,Your account,Siri & Shortcuts,New versions first', 'This list,Invite someone,People,History', 'Backup,Save a backup file,Share the list as text,Restore', 'Privacy,What the app keeps, and where,Leave or erase'];
-    ok('Account is four groups: You, This list, Backup, Privacy', JSON.stringify(ac) === JSON.stringify(G), JSON.stringify(ac));
+    const ac = await names(), G = ['You,Your account,New versions first', 'This list,Invite someone,Share the list as text,People,History,Backup', 'Privacy,What the app keeps, and where,Leave or erase']; /* SUPERSEDED by v3.77: three groups; Siri & Shortcuts in Shopping, Backup a row of This list (v377.js) */
+    ok('Account is three groups: You, This list, Privacy', JSON.stringify(ac) === JSON.stringify(G), JSON.stringify(ac));
     const val = n => pg.evaluate(n => document.querySelector(`[data-optfold="${n}"] .optval`).textContent.trim(), n);
-    ok('the folded rows say what is inside: two people, and when the last backup was', await val('People') === '2' && /^Last backup: today$/.test(await val('Restore')), JSON.stringify([await val('People'), await val('Restore')]));
+    ok('the folded rows say what is inside: two people, and when the last backup was', await val('People') === '2' && /^Last backup: today$/.test(await val('Backup')), JSON.stringify([await val('People'), await val('Backup')]));
     const vis = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
     await tap('[data-optfold="People"]'); const pn = await vis('[data-switch-user]'); await shot('people');
     await tap('[data-switch-user="P"]'); const sw = await ls('ml_me'); await home(); /* the tap closes Settings, and coming back keeps its page */ await open('Account'); await tap('[data-optfold="People"]'); await tap('[data-switch-user="O"]');
     ok('People opens to the names, and a tap on one still changes who this phone is', pn === 2 && sw === 'P' && await ls('ml_me') === 'O', JSON.stringify([pn, sw, await ls('ml_me')])); await home();
-    await open('Account'); await pg.evaluate(() => document.querySelector('[data-optfold="Restore"]').scrollIntoView({ block: 'center' })); await tap('[data-optfold="Restore"]'); const rs = (await names())[2], r0b = await vis('[data-snaprestore]'); await shot('restore');
-    ok('Restore opens to the three ways back, each still closed', rs === G[2] + ',From this phone,From online,From a backup file' && r0b === 0, JSON.stringify([rs, r0b]));
-    await tap('[data-optfold="From this phone"]'); const r1b = await vis('[data-snaprestore]'); await shot('restore-phone'); await tap('[data-optfold="Restore"]'); const r2b = [await vis('[data-snaprestore]'), await vis('#optRestoreFile'), await vis('[data-optfold="From online"]')];
-    ok('…the backups open under their row, and closing Restore closes all of it', r1b > 0 && r2b.join() === '0,0,0', JSON.stringify([r1b, r2b]));
+    await open('Account'); await tap('[data-optfold="Backup"]'); await pg.evaluate(() => document.querySelector('[data-optfold="Restore"]').scrollIntoView({ block: 'center' })); await shot('backup'); await tap('[data-optfold="Restore"]'); const rs = (await names())[1], r0b = await vis('[data-snaprestore]'); await shot('restore');
+    ok('Restore opens to the three ways back, each still closed', rs === G[1] + ',Save a backup file,Restore,From this phone,From online,From a backup file' && r0b === 0, JSON.stringify([rs, r0b]));
+    await tap('[data-optfold="From this phone"]'); const r1b = await vis('[data-snaprestore]'); await shot('restore-phone'); await tap('[data-optfold="Backup"]'); const r2b = [await vis('[data-snaprestore]'), await vis('#optRestoreFile'), await vis('[data-optfold="From online"]')];
+    ok('…the backups open under their row, and closing Backup closes all of it', r1b > 0 && r2b.join() === '0,0,0', JSON.stringify([r1b, r2b]));
     await pg.evaluate(() => scrollTo(0, 9999)); await pg.waitForTimeout(200); await shot('account-end');
     await tap('.optgo[data-optgo="Leave or erase"]'); await shot('erase'); const er = await pg.evaluate(() => [...document.querySelectorAll('.optdanger .optaction')].filter(e => e.getClientRects().length).map(e => e.id).join());
     ok('Leave or erase opens its page, with its four buttons, and Back is Account', await title() === 'Leave or erase' && er === 'optLeave,optEmpty,optForget,acctDel', er); await tap('#lookBack'); ok('…', await title() === 'Account', await title());

@@ -17,7 +17,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Store','Sort','Fly to cart','Memberships','Cards at the till'], Account:['People','History','Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Icons' /* v3.77 */,'Store','Sort','Behaviour','Fly to cart','Adding','Prices & cards','Memberships','Cards' /* v3.77: was Cards at the till */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
@@ -79,8 +79,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('The Settings tab goes to the first screen from a page inside a page', await title()==='Settings', await title());
 
     /* ── C. nothing was lost ── */
-    await open('Shopping'); if(await page.locator('[data-pred-on="1"]:not(.on)').count()) await tap('[data-pred-on="1"]'); await home();
-    await open('Shopping'); await go('Memberships'); await tap('[data-memb-on="coles|1"]'); await home();
+    await open('Shopping'); await go('Adding'); if(await page.locator('[data-pred-on="1"]:not(.on)').count()) await tap('[data-pred-on="1"]'); await home();
+    await open('Shopping'); await go('Prices & cards'); await go('Memberships'); await tap('[data-memb-on="coles|1"]'); await home();
     await open('Help'); await tap('#optDiagFold');
     const all = await controls(false), seen = {};
     for(const p of PAGES){ await goPage(p); for(const c of await controls(true)) (seen[c]=seen[c]||[]).push(p.join('/')); }
@@ -93,10 +93,10 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
     ok('…whose Back is Account', await title()==='Account', await title()); await home();
     await open('Account'); await go('History'); await shot('history'); ok('History drops down inside Account (SUPERSEDED by v3.74: it was a page)', await title()==='Account' && await page.locator('.histlist').isVisible(), await title()); await home();
-    await open('Shopping'); ok('The icon choices are in Shopping, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Shopping' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
+    await open('Shopping'); await go('Icons'); /* v3.77: folded */ ok('The icon choices are in Shopping, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Shopping' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
-    await open('Shopping');
+    await open('Shopping'); await go('Behaviour'); /* v3.77: these are in a fold */
     const mid = sel=>page.evaluate(sel=>document.querySelector(sel).scrollIntoView({ block:'center' }), sel); await mid('[data-opt-sound]'); await page.waitForTimeout(200);   /* v3.74: Shopping is longer than the screen */
     const sw = ()=>page.evaluate(()=>{ const g=document.querySelector('.optsw:has([data-opt-sound])'), r=g.getBoundingClientRect(); return { w:r.width, h:r.height, x:r.x, y:r.y, bg:getComputedStyle(g).backgroundColor, knob:getComputedStyle(g,'::after').left, label:g.getAttribute('aria-label'), pressed:[...g.querySelectorAll('button')].map(b=>b.getAttribute('aria-pressed')).join() }; });
     const s0 = await sw();

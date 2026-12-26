@@ -13,7 +13,8 @@ async function walk(page, o) { const bad = [], shot = (o && o.shot) || (async ()
   const see = async n => { const x = await over(page); if (x.length) bad.push(n + ': ' + x.join(', ')); await shot(n); };
   const home = () => go('#setNav, #setNavP, #setNavS');
   if (!(o && o.advanced)) for (const s of ['Look', 'Shopping', 'Planning', 'Account', 'Help']) { await home(); await go(`.optsect[data-sect="${s}"]`);
-    for (const f of await page.evaluate(() => [...document.querySelectorAll('[data-optfold]')].filter(e => e.getClientRects().length).map(e => e.dataset.optfold))) { await go(`[data-optfold="${f}"]`); if (f === 'Restore') for (const g of ['From this phone', 'From online']) await go(`[data-optfold="${g}"]`); } if (s === 'Help') await go('#optDiagFold'); await see(s);
+    for (let f, i = 0; i < 20 && (f = await page.evaluate(() => (([...document.querySelectorAll('[data-optfold][aria-expanded="false"]')].find(e => e.getClientRects().length) || { dataset: {} }).dataset.optfold))); i++) await go(`[data-optfold="${f}"]`);   // every fold, those inside another too
+    if (s === 'Help') await go('#optDiagFold'); await see(s);
     for (const sub of await page.evaluate(() => [...document.querySelectorAll('.optgrpbody .optgo[data-optgo], #optPrivacy')].filter(e => e.getClientRects().length).map(e => e.dataset.optgo || 'Privacy'))) { await go(sub === 'Privacy' ? '#optPrivacy' : `.optgo[data-optgo="${sub}"]`); if (sub === 'Privacy') await page.waitForTimeout(500); await see(s + ' › ' + sub); await go('#lookBack'); } }
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optLook');
   for (const a of ['page', 'bars', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
