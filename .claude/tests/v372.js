@@ -17,7 +17,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Shopping:['Icons' /* v3.77 */,'Store','Sort','Behaviour','Fly to cart','Adding','Prices & cards','Memberships','Cards' /* v3.77: was Cards at the till */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Look:['Icons' /* v3.92: with the tiles; v3.77: in Shopping */], Shopping:['Store','Sort','Behaviour','Fly to cart','Adding','Prices & cards','Memberships','Cards' /* v3.77: was Cards at the till */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
@@ -93,7 +93,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('Leave, Empty, Forget and Delete sit on a page of their own', JSON.stringify(er)==='["optLeave","optEmpty","optForget","acctDel"]', JSON.stringify(er)); await back();
     ok('…whose Back is Account', await title()==='Account', await title()); await home();
     await open('Account'); await go('History'); await shot('history'); ok('History drops down inside Account (SUPERSEDED by v3.74: it was a page)', await title()==='Account' && await page.locator('.histlist').isVisible(), await title()); await home();
-    await open('Shopping'); await go('Icons'); /* v3.77: folded */ ok('The icon choices are in Shopping, under Tiles (SUPERSEDED by v3.74: Icons was a page)', await title()==='Shopping' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
+    await open('Look'); await go('Icons'); /* v3.77: folded */ ok('The icon choices are in Look, under Tiles (SUPERSEDED by v3.92: were in Shopping; v3.74: Icons was a page)', await title()==='Look' && await page.locator('[data-opt-iconstyle="emoji"]').isVisible(), await title()); await home();
 
     /* ── D. one switch ── */
     await open('Shopping'); await go('Behaviour'); /* v3.77: these are in a fold */

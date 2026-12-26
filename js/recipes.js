@@ -2,15 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.91";
-import { mainOf } from "./fill.js?v=3.91";
+import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.92";
+import { mainOf } from "./fill.js?v=3.92";
+import { textW } from "./tile.js?v=3.92";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.91"), import("./data/library-photos.js?v=3.91").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.92"), import("./data/library-photos.js?v=3.92").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -59,8 +60,14 @@ const BOOKMARK = n => SVG("M6 3.500h12v17l-6-4.600-6 4.600z", n, 2), CART = SVG(
 /* v3.88: a meal's small picture in the week: its recipe's photo, else the drawing or emoji the app has for it */
 export function mealPic(r, em){ const p = r ? minePic(r) : ""; return `<span class="pcpic" aria-hidden="true">${p ? imgHTML(p, true) : (em || (r ? drawing(r.name, r.ing) : PLATE))}</span>`; }
 /* a card: a photo with the name and one line on it. The whole card is the button; the round one on the corner is the second. */
-function cardHTML(o){ const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
-  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt"><b>${A.esc(o.name)}</b>${o.sub?`<small>${A.esc(o.sub)}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
+/* v3.92 (O's ask): the wall is a list (1), 2, 3 or 4 across, or variable (0: as wide as its words), as the tiles on Shop are. The markup is one and app.css
+   does the rest, but for what a card has room to say: three across and variable keep the first part of the line under the name, four across only the
+   name; sorted by longest ago, how long is said there, as a small photo has no room for it. A name's longest word is made smaller before it is cut in two, as on Shop (textW, js/tile.js). */
+const wallHTML = (inner, cls) => { const c = A.recipeCols(); return `<div class="rwall${c===2?"":" c"+(c||"v")}${cls?" "+cls:""}">${inner}</div>`; };
+function nameFs(name){ const c = A.recipeCols(); if(c<3) return ""; const px = c===3 ? 13.5 : 12, box = (Math.min(480, window.innerWidth||390)-28-(c-1)*8)/c - (c===3 ? 22 : 17);
+  const w = Math.max(0, ...String(name||"").split(/\s+/).map(x=>textW(x, px, "b")*1.06)); return w>box ? ` style="font-size:${Math.max(9.5, Math.floor(px*box/w*2)/2)}px"` : ""; }
+function cardHTML(o){ const c = A.recipeCols(); if(c!==2){ const ago = o.ago; o.ago = ""; o.sub = c===1 ? [ago, o.sub].filter(Boolean).join(" · ") : ago || (c===4 ? "" : String(o.sub||"").split(" · ")[0]); } const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
+  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt"><b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub?`<small>${A.esc(o.sub)}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
 function pinHTML(attr, icon, label, cls){ return `<button class="rwpin${cls?" "+cls:""}" ${attr} aria-label="${A.esc(label)}">${icon}</button>`; }
 
 /* ── your recipes ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -118,9 +125,9 @@ function menusHTML(){ const lib = src==="library", f = F[src], every = (lib ? LI
 function noneHTML(q){ return `<div class="rwnone"><p class="hint">${A.t("Nothing found for that.")}</p>${filtered() ? `<button class="optaction" data-rfclear>${A.t("Clear the filters")}</button>` : ""}${q ? `<button class="optaction" data-webq="${A.esc(q)}">${A.SEARCH_SVG} ${A.esc(A.tf("Search the web for “{x}”", { x:q }))}</button>` : ""}</div>`; }
 function webTile(q){ return `<button class="rwc rwfind" data-webq="${A.esc(q||"")}">${SVG("M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l4.500 4.500", 30, 2.2)}<b>${A.t("Find one on the web")}</b><span>${A.t("Search")}</span></button>`; }
 function mineListHTML(){ const st = planRecipeStats(), q = mq.trim(), list = mineList(mq, F.mine);
-  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing saved yet. Tap Library for recipes to start with.")}</p><div class="rwall">${webTile("")}</div>`;
+  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing saved yet. Tap Library for recipes to start with.")}</p>${wallHTML(webTile(""))}`;
   if(!list.length) return noneHTML(q);
-  return `<div class="rwall">${webTile(q)}${list.map(r=>mineCard(r, st)).join("")}</div>`; }
+  return wallHTML(webTile(q)+list.map(r=>mineCard(r, st)).join("")); }
 
 /* ── the library ────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 function libMatch(L, skip){ const q = lq.trim().toLowerCase();
@@ -130,7 +137,7 @@ function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
   return cardHTML({ name:L.name, saved:!!libMine(L), sub:planMins(L.minutes)+" · "+libKcal(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
     pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : pinHTML(`data-libdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:L.name })) }); }
 function libListHTML(){ const list = (LIB||[]).filter(L=>libMatch(L)).sort((a,b)=>a.name.localeCompare(b.name, undefined, { sensitivity:"base" }));
-  return list.length ? `<div class="rwall">${webTile(lq.trim())}${list.map(libCard).join("")}</div>` : noneHTML(lq.trim()); }
+  return list.length ? wallHTML(webTile(lq.trim())+list.map(libCard).join("")) : noneHTML(lq.trim()); }
 function libHTML(){
   if(!LIB) return `<p class="hint" role="status" style="text-align:left">${libErr ? A.t("Couldn't open the library. Check your connection and try again.") : A.t("Opening the library…")}</p>${libErr?`<button class="optaction" id="libRetry">${A.t("Try again")}</button>`:""}`;
   return `<div id="libList">${libListHTML()}</div>
@@ -414,11 +421,11 @@ function webCard(x, i){ const held = x.rid ? recipeById(x.rid) : (x.url && saved
 function webHTML(){ const q = W.q.trim();
   const seg = `<div class="prfilt libscroll sites" role="group" aria-label="${A.t("Where to look")}">${SCOPES.map(([k,l])=>`<button data-webscope="${k}" class="${W.scope===k?'on':''}" aria-pressed="${W.scope===k}">${VIA[k] ? socialIcon(k) : ""}${A.t(l)}</button>`).join("")}</div>`;
   let body = "";
-  if(W.scope==="saved"){ const st = planRecipeStats(), list = mineList(q, ""); body = list.length ? `<div class="rwall">${list.map(r=>mineCard(r, st)).join("")}</div>` : `<p class="hint" style="text-align:left">${A.t("None of your recipes match that.")}</p>`; }
+  if(W.scope==="saved"){ const st = planRecipeStats(), list = mineList(q, ""); body = list.length ? wallHTML(list.map(r=>mineCard(r, st)).join("")) : `<p class="hint" style="text-align:left">${A.t("None of your recipes match that.")}</p>`; }
   else if(W.busy) body = `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Searching…")}</div>`;
   else if(W.err) body = `<p class="pimpnote err" role="alert">${A.esc(W.err)}</p>`;
   else if(W.res) body = `<p class="pimpnote" role="status">${W.from==="web" ? A.t("Tap + to add one, or the photo to look inside first.") : A.t("These are ideas from the AI, not web pages, because web search isn't set up yet. + writes the recipe out and adds it.")}</p>
-      <div class="rwall web">${W.res.map(webCard).join("")}</div>`;
+      ${wallHTML(W.res.map(webCard).join(""), "web")}`;
   /* v3.70: a caption is often missing from what Instagram and Facebook show other apps, so say what to do when one can't be read */
   if((W.scope==="instagram" || W.scope==="facebook") && W.res && W.res.length && W.from==="web") body += `<p class="hint" style="text-align:left">${A.t("Instagram and Facebook often hide a post's caption from other apps. If it can't be read, use From a photo with a screenshot of it.")}</p>`;
   /* ordinary links a finger follows, not fetches: the phone opens the site's app when it has it, and the browser when it doesn't */
