@@ -48,7 +48,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     await size(879); const f4 = await foot(); ok('the window whole again: everything as before', f4.bar === 869 && f4.short === '' && f4.wall === 879 && f4.gap === 12, JSON.stringify(f4));
     await size(779); const f5 = await foot(); ok('a small change (Safari\'s own bars) is left alone', f5.short === '' && f5.bar === 769 && (await log()).length === 1, JSON.stringify(f5)); await size(879);
     await size(381, 879); await size(879); const f6 = await foot(); ok('turned on its side and back: nothing moved', f6.short === '' && f6.bar === 869, JSON.stringify(f6));
-    await pg.evaluate(() => document.querySelector('#shopAddFab').click()); await pg.waitForTimeout(800); await pg.locator('#mainInput').click(); await pg.waitForTimeout(600); await size(455); const f7 = await foot();
+    await pg.locator('#shopAddFab').click(); await pg.waitForTimeout(900); await pg.locator('#mainInput').click(); await pg.waitForTimeout(600); await size(455); const f7 = await foot();
     ok('while someone types, the short window is the keyboard\'s: nothing moves', f7.short === '' && await pg.evaluate(() => document.activeElement.id) === 'mainInput' && (await log()).length === 1, JSON.stringify([f7, await pg.evaluate(() => (document.activeElement || {}).id)]));
     await mk(''); await size(455); ok('another device with a shorter window is left alone', (await foot()).short === '' && (await foot()).bar === 445, JSON.stringify(await foot()));
     await mk('', IPHONE.replace(/iPhone; CPU iPhone OS 18_7 like Mac OS X/, 'Linux; Android 15; Pixel 9')); ok('Android is still asked to make room for the keyboard', /interactive-widget=resizes-content$/.test(await vp()), await vp());
