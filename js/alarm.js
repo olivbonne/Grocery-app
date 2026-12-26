@@ -1,11 +1,14 @@
 /* Market List — the kitchen alarm (v3.78, O's ask: "some kind of alarm to ring at the same time ... I don't want scary alarms, more
-   like the old style, mechanical", "using 3 seconds ticking"). It ticks as the timer runs out, then rings
-   over and over until alarmStop(). The sound itself is js/eggtimer.js.
+   like the old style, mechanical", "using 3 seconds ticking"). It ticks as the timer runs out, then rings,
+   pauses and rings again until alarmStop(). The sound itself is js/eggtimer.js.
    v3.81 (O: "can't hear timer when finished, I wasn't on silent"): it is played the way a phone plays music, by an <audio> element, and
    no longer by the sound engine alone (AudioContext). An engine opened minutes earlier can say it is running and give no sound (WebKit
    bug 276687), nothing on the page can tell, and it was told only at the ring, outside any tap, that it was playing something. An
    element that a tap has played once may play again later without one, answers yes or no, moves its clock when it really plays, and is
    heard in silent mode too. The engine stays as the second way, for when the element says no or its clock stands still.
+   v3.90 (O, who had tried it: "I want the ringing to repeat, not the tik toking. Have a small pause between the ringing"): the repeats are a file of
+   their own, the bell and the pause, and the element goes round it by itself. They were the whole sound started again part-way, at the bell;
+   a phone that has played a sound to its end goes back to the start of it first, which is the ticking (likely the cause, not seen here).
    The app's own Sound switch does not apply: a timer someone set is meant to be heard. */
 export const TICKS = 3;   // seconds of ticking before the bell; js/eggtimer.js holds 13 ticks, just over 3 seconds
 let el = null, tapped = false, egg = null, asking = false;       // the element, whether a tap has played it, the sound
@@ -21,16 +24,18 @@ function wav(d, sr, gain){ const n = d.length, v = new DataView(new ArrayBuffer(
   return URL.createObjectURL(new Blob([v.buffer], { type:"audio/wav" })); }
 /* should the sound file not have come: one plain bell, once a second */
 function plain(sr){ const d = new Float32Array(sr); for(let i=0;i<sr;i++) d[i] = Math.sin(2*Math.PI*1180*i/sr)*Math.exp(-5*i/sr)*Math.min(1, i/200); return { data:d, at:0, gain:.4, sr }; }
-function sound(){ const s = egg || plain(44100); if(!s.url) s.url = wav(s.data, s.sr, s.gain); return s; }
+/* url: all of it, the ticking first; bell: only what comes after the ticking */
+function sound(){ const s = egg || plain(44100); if(!s.url){ s.url = wav(s.data, s.sr, s.gain); s.bell = s.at ? wav(s.data.subarray(Math.round(s.at*s.sr)), s.sr, s.gain) : s.url; } return s; }
+function put(url, loop){ el.loop = loop; if(el.src!==url) el.src = url; }
 function load(){ if(egg || asking) return; asking = true;
   import("./eggtimer.js?v=3.93").then(m=>m.eggTimer()).then(s=>{ egg = s; ready(); }).catch(()=>{}).then(()=>{ asking = false; }); }
-function ready(){ if(!on && egg && tapped && el.src!==sound().url){ el.src = egg.url; el.load(); } }
+function ready(){ if(!on && egg && tapped && el.src!==sound().url){ put(egg.url, false); el.load(); } }
 /* what the phone is told about the sound: "ambient" leaves music playing, "playback" is a sound of its own, "" is as it was */
 function session(type){ const s = navigator.audioSession; if(!s) return; try{ if(type){ if(was===null) was = s.type; s.type = type; } else if(was!==null){ s.type = was; was = null; } }catch(e){} }
 
 /* called by the tap that starts a timer, and by any later tap while one counts or rings: an iPhone lets sound start only there */
 export function alarmReady(){ try{
-  if(!el){ el = new Audio(); el.preload = "auto"; el.addEventListener("ended", again); }
+  if(!el){ el = new Audio(); el.preload = "auto"; el.addEventListener("ended", ()=>{ if(on && !src) media(); }); }   // the first ring is over: the bell from here on
   if(on){ if(!heard()) media(); }
   else if(!tapped){ tapped = true; el.src = wav(new Float32Array(2205), 44100, 0); session("ambient");   // a twentieth of a second of nothing
     const done = ok => { if(!ok) tapped = false; if(!on){ session(""); ready(); } }; const p = el.play(); if(p) p.then(()=>setTimeout(()=>done(true), 150), ()=>done(false)); else done(true); }
@@ -49,13 +54,12 @@ function heard(){ return src ? cx.state==="running" : !!(el && !el.paused && el.
 let from = 0, bell = 0;   // when the ticking starts and where in the sound; when the bell rings, by the page's clock
 const now = () => performance.now()/1000;
 const spot = () => { const s = sound(), t = now()-bell; return t<0 ? Math.max(0, s.at+t) : s.at; };   // where in the sound it should be now
-function media(){ const s = sound(); said.way = "media"; if(!el) return engine("no element");
-  if(el.src!==s.url){ el.src = s.url; }
-  const at = spot(), move = () => { if(on && Math.abs(el.currentTime-at)>.35) try{ el.currentTime = at; }catch(e){} };
-  if(at>.35) move(); let p; try{ p = el.play(); }catch(e){ return engine(e.name); }
-  if(p) p.then(()=>{ if(!on) return el.pause(); move(); }).catch(e=>{ if(on && said.way==="media") engine(e.name); });
+function media(){ const s = sound(), t = now()-bell, ring = t>=0; said.way = "media"; if(!el) return engine("no element");
+  put(ring ? s.bell : s.url, ring);
+  const at = ring ? 0 : spot(), move = () => { if(on && at>.35 && Math.abs(el.currentTime-at)>.35) try{ el.currentTime = at; }catch(e){} };
+  move(); let p; try{ p = el.play(); }catch(e){ return engine(e.name); }
+  if(p) p.then(()=>{ if(!on) return el.pause(); move(); }).catch(e=>{ if(on && said.way==="media" && e.name!=="AbortError") engine(e.name); });   // AbortError: the next file took over
   later(()=>{ if(on && !src && (el.paused || el.currentTime===0)) engine("stands still"); }, 1.2); }
-function again(){ if(!on || src) return; el.currentTime = sound().at; const p = el.play(); if(p) p.catch(e=>engine(e.name)); }   // the bell over and over
 function engine(why){ if(!on || src) return; said = { way:"engine", err:String(why||"") }; if(el) try{ el.pause(); }catch(e){}
   try{ const s = sound(), b = cx.createBuffer(1, s.data.length, s.sr), g = cx.createGain(); b.getChannelData(0).set(s.data); g.gain.value = s.gain; g.connect(cx.destination);
     src = cx.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = s.at; src.loopEnd = b.duration; src.connect(g); src.start(0, spot()); if(cx.state!=="running") cx.resume().catch(()=>{}); }
@@ -65,4 +69,4 @@ export function alarmStart(left, each){ if(on) return; on = true; said = { way:"
   from = Math.min(left, sound().at); later(media, left-from);
   const ring = () => { alarmWake(); each(); later(ring, 2); }; later(ring, left); }
 export function alarmStop(){ on = false; waits.forEach(clearTimeout); waits = [];
-  if(el) try{ el.pause(); }catch(e){} if(src){ try{ src.stop(); src.disconnect(); }catch(e){} src = null; } session(""); ready(); }
+  if(el) try{ el.pause(); el.loop = false; }catch(e){} if(src){ try{ src.stop(); src.disconnect(); }catch(e){} src = null; } session(""); ready(); }

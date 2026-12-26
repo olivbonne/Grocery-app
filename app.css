@@ -774,6 +774,28 @@
   .share { margin-top:8px; font-size:12px; color:var(--muted); }
   .sharebtn { border:none; background:var(--chip); color:var(--text); font-weight:700; font-size:12px;
     padding:6px 12px; border-radius:999px; }
+  /* sharing a list (js/invite.js): the Share list sheet, Join with a link, the page an invite opens on */
+  #shareT, #joinT { font-weight:800; font-size:20px; overflow-wrap:anywhere; }
+  .shsub { margin-top:4px; font-size:14px; line-height:1.45; color:var(--muted2); }
+  .shlink { display:flex; align-items:center; gap:2px; margin-top:16px; min-height:54px; padding:0 6px 0 14px; border-radius:14px; background:var(--chip); color:var(--text); }
+  .shurl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; -webkit-user-select:all; user-select:all; }
+  .shlink input { flex:1; min-width:0; height:54px; border:none; outline:none; background:transparent; color:var(--text); font-size:16px; }
+  .shic { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:none; border-radius:11px; background:transparent; color:var(--text); }
+  .shic.on { background:var(--accent); color:var(--on-accent); }
+  .shpaste { flex:none; height:42px; padding:0 14px; border:none; border-radius:11px; background:var(--card); color:var(--text); font-weight:800; font-size:14px; }
+  .shnote { margin-top:8px; font-size:13px; font-weight:600; line-height:1.45; color:var(--muted2); }
+  .shqr { margin-top:12px; text-align:center; }
+  .shqr svg { display:block; width:min(236px, 66vw); margin:0 auto; border-radius:12px; }
+  .shrow { display:flex; gap:10px; margin-top:16px; }
+  .shrow .optaction { flex:1; margin:0; padding:14px 10px; border-color:var(--accent); font-size:15px; }
+  .shrow + .newlist { margin-top:10px; padding:15px; font-size:16px; }
+  .shsmall { justify-content:space-between; margin-top:6px; }
+  .shsmall .acctlink { width:auto; margin:0; min-height:44px; }
+  .shppl { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; margin-top:6px; padding:0 2px; border:none; border-top:1px solid var(--line); background:none; color:var(--text); font-size:15px; font-weight:700; text-align:left; }
+  .shppl > span:first-child { flex:1; }
+  .shgo { font-size:20px; line-height:1; color:var(--muted2); }
+  .onb p.rpterr { color:#C24A33; font-size:15px; font-weight:700; }
+  .onb .invapp { margin-top:28px; }
   .iconbtn.on { background:var(--accent); color:var(--on-accent); }
   /* v1.58 item 2: the back chevron was a 20px glyph in an 8px pad — a small target for the control
      that leaves the page. 30px glyph, 44px tall, which is the minimum comfortable touch target. */
@@ -2676,6 +2698,81 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwlogo { position:absolute; top:10px; left:10px; pointer-events:none; }
 .rwlogo .psocic { width:32px; height:32px; border-radius:9px; box-shadow:0 1px 4px rgba(0,0,0,.28); }
 .rwlogo .psocic img { width:19px; height:19px; }
+/* v3.92 (O's ask): the wall's other layouts, as Shop's tiles have them. Two across is the wall as it is above, with no class. The round buttons are drawn
+   smaller as the tiles are, and keep 44px to tap. */
+.rwall:is(.c3, .c4) { grid-auto-flow:row dense; gap:8px; }
+.rwall.c3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.rwall.c4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.rwall:is(.c3, .c4, .cv) > .rwc { border-radius:14px; }
+.rwall.c3 > .rwc { aspect-ratio:5/6; }
+.rwall.c4 > .rwc { aspect-ratio:3/4; }
+.rwall:is(.c3, .cv) .rwt { gap:1px; padding:26px 9px 8px; }
+.rwall:is(.c3, .cv) .rwt b { font-size:13.5px; }
+.rwall:is(.c3, .c4) .rwt b { -webkit-line-clamp:3; }
+.rwall:is(.c3, .cv) .rwt small { font-size:11.5px; }
+.rwall.c3 > .rwc:not(.err) .rwt small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rwall.c4 .rwt { padding:22px 6px 6px; }
+.rwall.c4 .rwt b { font-size:12px; line-height:1.12; }
+.rwall.c4 .rwt small { font-size:10.5px; line-height:1.15; }
+.rwall.c4 .rwt b:has(+ small) { -webkit-line-clamp:2; }
+.rwall:is(.c3, .c4, .cv, .c1) .rwpin { width:44px; height:44px; top:0; right:0; }
+.rwall:is(.c3, .cv) .rwpin::before { inset:5px 5px 7px 7px; }
+.rwall:is(.c3, .cv) .rwpin svg { width:16px; height:16px; transform:translate(1px, -1px); }
+.rwall.c4 .rwpin::before { inset:4px 4px 14px 14px; }
+.rwall.c4 .rwpin svg { width:14px; height:14px; transform:translate(5px, -5px); }
+.rwall:is(.c3, .cv) .rwsaved { top:5px; left:5px; width:28px; height:28px; }
+.rwall:is(.c3, .cv) .rwsaved svg { width:14px; height:14px; }
+.rwall.c4 .rwsaved { top:4px; left:4px; width:22px; height:22px; }
+.rwall.c4 .rwsaved svg { width:12px; height:12px; }
+.rwall:is(.c3, .c4, .cv, .c1) .rwlogo { top:5px; left:5px; }
+.rwall:is(.c3, .c4, .cv, .c1) .rwlogo .psocic { width:24px; height:24px; border-radius:7px; }
+.rwall:is(.c3, .c4, .cv, .c1) .rwlogo .psocic img { width:15px; height:15px; }
+.rwall:is(.c3, .cv) .rwsaved + .rwlogo { left:37px; }
+.rwall.c4 .rwsaved + .rwlogo { top:30px; left:4px; }
+/* a small tile with a drawing: the drawing takes what the words leave, and never goes under them */
+.rwall:is(.c3, .c4) > .rwc.none:not(.err) > .rwopen { display:flex; flex-direction:column; }
+.rwall:is(.c3, .c4) .rwart { position:relative; inset:auto; flex:1 1 0; min-height:0; box-sizing:border-box; padding-top:8px; }
+.rwall.c4 .rwart { padding-top:20px; }
+.rwall:is(.c3, .c4) .rwart .ill { width:44px; height:44px; max-height:100%; }
+.rwall.c4 .rwart .ill { width:34px; height:34px; }
+.rwall:is(.c3, .c4) > .rwc.none:not(.err) .rwt { position:relative; padding-top:2px; }
+.rwall:is(.c3, .c4, .cv, .c1) > .rwfind svg { width:24px; height:24px; flex:none; }
+.rwall:is(.c3, .c4, .cv) > .rwfind { gap:6px; padding:6px; }
+.rwall:is(.c3, .c4, .cv) > .rwfind b { font-size:13px; }
+.rwall.c4 > .rwfind b { font-size:12px; }
+.rwall:is(.c3, .c4, .cv) > .rwfind span { display:none; }
+/* one that could not be read says why in full, across the whole row */
+.rwall:is(.c3, .c4) > .rwc.err { grid-column:1 / -1; aspect-ratio:auto; }
+.rwall:is(.c3, .c4, .cv, .c1) > .rwc.err > .rwopen { position:relative; display:flex; align-items:flex-end; height:auto; min-height:104px; }
+.rwall:is(.c3, .c4, .cv) > .rwc.err .rwt { position:relative; flex:1; padding:50px 12px 10px; }
+/* variable: each as wide as its name, a row filled edge to edge, the last one not stretched */
+.rwall.cv { display:flex; flex-wrap:wrap; gap:8px; }
+.rwall.cv::after { content:""; flex:9999 1 0; height:0; }
+.rwall.cv > .rwc { flex:1 0 auto; aspect-ratio:auto; height:112px; min-width:112px; max-width:100%; }
+.rwall.cv > .rwfind { flex:1 0 100%; flex-direction:row; height:56px; }
+.rwall.cv > .rwc:not(.err) > .rwopen { position:relative; display:flex; align-items:flex-end; }
+.rwall.cv > .rwc:not(.err) .rwt { position:relative; flex:1; min-width:0; }
+.rwall.cv > .rwc:not(.err) .rwt :is(b, small) { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rwall.cv .rwart { inset:0 0 34px; }
+.rwall.cv .rwart .ill { width:44px; height:44px; }
+.rwall.cv > .rwc.err { flex-basis:100%; height:auto; }
+/* list: one to a row, the photo small at the left, all the words beside it */
+.rwall.c1 { display:flex; flex-direction:column; gap:8px; }
+.rwall.c1 > .rwc { aspect-ratio:auto; min-height:76px; border-radius:14px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
+.rwall.c1 > .rwc > .rwopen { position:relative; display:flex; align-items:center; height:auto; min-height:76px; }
+.rwall.c1 .rwopen img, .rwall.c1 .rwart { inset:0 auto 0 0; width:84px; }
+.rwall.c1 .rwart { background:color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.rwall.c1 .rwart .ill { width:46px; height:46px; }
+.rwall.c1 .rwt { position:relative; flex:1; min-width:0; margin-left:84px; padding:9px 52px 9px 12px; color:var(--text); background:none; }
+.rwall.c1 .rwt small { color:var(--muted); }
+.rwall.c1 .rwsaved ~ .rwpin, .rwall.c1 .rwpin { top:50%; right:4px; margin-top:-22px; }
+.rwall.c1 .rwpin::before { inset:4px; box-shadow:none; background:var(--chip); }
+.rwall.c1 .rwpin.add::before { background:var(--accent); }
+.rwall.c1 .rwsaved { top:5px; left:5px; width:24px; height:24px; }
+.rwall.c1 .rwsaved svg { width:13px; height:13px; }
+.rwall.c1 .rwsaved + .rwlogo { top:auto; bottom:5px; }
+.rwall.c1 > .rwfind { flex-direction:row; gap:12px; min-height:60px; padding:0 12px 0 16px; background:transparent; box-shadow:none; text-align:left; }
+.rwall.c1 > .rwfind b { flex:1; }
 .prfilt .psocic { width:24px; height:24px; margin:0 6px 0 -4px; border-radius:7px; flex:none; }
 .prfilt .psocic img { width:15px; height:15px; }
 .prfilt.sites button { display:inline-flex; align-items:center; flex:none; min-height:44px; }

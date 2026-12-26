@@ -89,7 +89,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
     const sh = await pg.evaluate(() => { const subs = [...document.querySelectorAll('.optgrpbody:not(.areaoff) .optsub')].map(s => s.textContent.trim());
       return { subs, edit:['bg', 'text'].every(p => !!document.querySelector(`[data-opt-lk-edit-${p}]`)), pills:['epilltext', 'epillbg', 'epillbrd'].every(p => !!document.querySelector(`[data-opt-${p}]`)),
         others:document.querySelectorAll('[data-opt-lk-smart-bg],[data-opt-lk-add-bg],[data-opt-lk-card-bg],[data-opt-lk-other-bg]').length }; });
-    ok('the Sheets area: "Every sheet" and "Buttons and tiles" colours are Edit item\'s, no other sheet\'s colour rows; then "Shape and layout"', sh.subs.slice(0, 3).join('|') === 'Every slider|Buttons and tiles|Shape and layout' /* v3.50 */ && sh.edit && sh.pills && sh.others === 0, JSON.stringify(sh));
+    ok('the Sheets area: "Every sheet" and "Buttons and tiles" colours are Edit item\'s, no other sheet\'s colour rows; then "Shape and layout"', sh.subs.filter(x => x !== 'Tiles' /* v3.92: everyday Look's group, above them on the one page this suite draws */).slice(0, 3).join('|') === 'Every slider|Buttons and tiles|Shape and layout' /* v3.50 */ && sh.edit && sh.pills && sh.others === 0, JSON.stringify(sh));
     await pg.click('[data-opt-lk-edit-bg="green"]'); await pg.waitForTimeout(500);
     await pg.click('[data-opt-epillbg="yellow"]'); await pg.waitForTimeout(500);
     for(let i = 0; i < 4; i++){ await pg.click('[data-opt-num="lk_edit_alpha"][data-opt-delta="-1"]'); await pg.waitForTimeout(200); }

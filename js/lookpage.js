@@ -128,7 +128,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${hasRows ? rowNL(A.t("Row names"), `<div class="seg"><button data-lk-names="${lookSheet}|" class="${lkLay(lookSheet,"names")!=="0"?'on':''}">${A.t("On")}</button><button data-lk-names="${lookSheet}|0" class="${lkLay(lookSheet,"names")==="0"?'on':''}">${A.t("Off")}</button></div>`) : ""}
     ${hasRows ? `<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Row gap")}</span><div class="optwide">
       <div class="numgrid">${numCell("lk_"+lookSheet+"_rgapx")}${numCell("lk_"+lookSheet+"_rgapy")}${numCell("lk_"+lookSheet+"_l2gap")}</div></div></div>` : ""}`; })()}`; }
-/* v3.75 (the household): the tiles' and the category headings' colours and shape are the Advanced tile look page, opened from Shopping › Tiles */
+/* v3.75 (the household): the tiles' and the category headings' colours and shape are the Advanced tile look page, opened from Look (v3.92; from Shopping › Tiles before) */
 function tileLookHTML(L){ const { colRow, row, rowNL, numCell, subhead, sectHR } = L;
   return `${/* v2.18 (R12): the tiles' colours and shape are the look page's; what a tile shows stays in everyday Tiles. */""}
     ${sectHR("Tile colours and shape")}

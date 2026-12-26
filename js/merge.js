@@ -56,7 +56,7 @@ export function itemsSig(items, tomb){ return JSON.stringify([(items || []).map(
    each field that differs from the server's last copy (`base`), unsentPut puts it back — unless the server's copy has moved on
    since, when the other phone's change stands. Items, Regulars and purchases merge by their own rules. */
 const UNSENT_KEYS = ["plan","stores","storeMeta","members","categories","name","baMeta","aisle","memb","templates","looks","aislemap","feedPins","predictReset"];
-const canon = v => JSON.stringify(v === undefined ? null : v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((a, y) => { a[y] = x[y]; return a; }, {}) : x);
+export const canon = v => JSON.stringify(v === undefined ? null : v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((a, y) => { a[y] = x[y]; return a; }, {}) : x);
 export function unsentPick(doc){ const o = {}; UNSENT_KEYS.forEach(k => { if(doc && doc[k] !== undefined) o[k] = doc[k]; }); return o; }
 export function unsentFields(base, doc, was){ const out = Object.assign({}, was || {}), now = unsentPick(doc);
   Object.keys(now).forEach(k => { const b = canon((base || {})[k]); if(canon(now[k]) !== b) out[k] = { base:(out[k] && out[k].base) || b, val:JSON.parse(JSON.stringify(now[k])) }; });

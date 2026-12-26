@@ -553,7 +553,19 @@ the household asked for is not a lesson.*
 111. **A key that is only a spare has never been tried.** The recording test went out on `GROQ_API_KEY`, which no feature had used since Gemini took over; O's
     three recordings each met a 403, and "upstream" was all that the phone and the log said. *Rule:* build on the key that production uses every day, or
     try the spare first; and a refusal is named by its kind (key, refused, quota), so one try is enough to know. *Guard:* `api-voice.js`.
-112. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
+112. **A first answer from the phone's own copy is not the answer.** People was read once, and took the first snapshot; with an offline copy on the phone
+    that is always the old one, and the read stopped before the server's came. So nobody who joined after the first look was ever shown, and they
+    could not be removed. A phone that had been taken off read "you are on it" from its copy, asked for the list, was refused, and began again, for
+    ever. *Rule:* what decides who may do what waits for `fromCache` to be false; the old copy may be shown meanwhile, never acted on. A key that is
+    handed out is read at the server in the same step that makes it (`tx`). *Guard:* v391 gives the phone an old copy first, in both cases.
+113. **"Same as what I last wrote" is not "same as what is there".** The list record was skipped when it equalled this phone's last write. Someone else's
+    change in between, put back by this phone (a name taken off), was therefore never sent, silently. *Rule:* a "nothing changed" shortcut compares
+    with the server's last copy, or is dropped when that copy moves. *Guard:* v391 (Remove takes the name off).
+114. **On an iPhone a link, Safari and the Home Screen app are three places.** A link opens Safari; the app has its own storage and sign-in; what it
+    starts with is the address Safari showed. We took the key out of that address, so joining in Safari and then adding the app locked people out as
+    soon as the list was a month old, and someone whose lists were in the app had no way to use a link at all. *Rule:* follow each invite to the
+    place the person will really use the app from. *Guard:* v391 part D; that iOS uses the shown address is from v2.56's findings, not tried again.
+115. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
     ⋯, and grew a second row for the shop, the card and the receipt. A long list name ran under the count, and a script moved the count aside after each draw,
     sometimes under the ⋯. *Rule:* in a one-line bar every part has its own room in the layout and only the name may shrink; nothing is placed on top and
     moved later. *Guard:* v393 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.

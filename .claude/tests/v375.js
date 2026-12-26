@@ -4,7 +4,7 @@
 
    WHAT THESE CHECKS HAVE TO PROVE:
    - Look › Advanced look has Page, Bars and Sliders, and no heading or tile setting shows on any of them;
-   - Shopping › Tiles ends with Advanced tile look: a page of its own, Tiles then Headings, every setting those areas had still there;
+   - SUPERSEDED by v3.92: it is in Look now, under Advanced look. Was: Shopping › Tiles ends with Advanced tile look: a page of its own, Tiles then Headings, every setting those areas had still there;
      Back returns to Shopping, at the same place; each of the two pages opens on its own first area;
    - what is set there is worn by the tiles, counts as part of the look ("Your own"), and Reset look takes it away;
    - the app's own reload (an update) comes back to it; the search finds what is on it and says where it is;
@@ -69,16 +69,16 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('…with exactly their sections, and no tile or heading setting on any', s.join('|') === 'Layout & motion,Colour|Bars and overlays|Sliders' && stray.join() === '0,0,0', JSON.stringify([s, stray]));
     await tap('#lookBack'); ok('…and Back goes to Look', await title() === 'Look', await title());
 
-    /* ── B. Shopping › Tiles › Advanced tile look ── */
-    await open('Shopping'); await pg.evaluate(() => document.querySelector('#optTileLook').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200); await shot('shopping');
-    const near = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > *')].filter(v), i = k.findIndex(e => e.id === 'optTileLook'); return { i, last: k[i].classList.contains('cdend'), next: k[i + 1].textContent.trim(), card: k.slice(0, i).every((e, j) => !j || !e.classList.contains('cdtop')) }; });
-    ok('Advanced tile look is the last row of the Tiles card', near.i > 0 && near.last && near.card && near.next === 'Your shop', JSON.stringify(near));
+    /* ── B. Look › Advanced tile look ── */
+    await open('Look'); await pg.evaluate(() => document.querySelector('#optTileLook').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200); await shot('shopping');
+    const near = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, k = [...document.querySelectorAll('.optgrpbody[data-sc="Look"] > *')].filter(v), i = k.findIndex(e => e.id === 'optTileLook'); return { i, last: k[i].classList.contains('cdend') && i === k.length - 1, next: k[i - 1].id }; });
+    ok('Advanced tile look is the last row of Look, under Advanced look', near.i > 0 && near.last && near.next === 'optLook', JSON.stringify(near));
     const y0 = (await at()).y; await tap('#optTileLook'); const b1 = await at(); await shot('tile-tiles');
     ok('it opens a page of its own: Tiles, then Headings', b1.title === 'Advanced tile look' && b1.back && b1.y === 0 && await areas() === 'Tiles*,Headings', JSON.stringify([b1, await areas()]));
     const n1 = [await sects(), await seen(TILE), await seen(HEAD)]; await tap('[data-lk-area="heads"]'); await shot('tile-heads'); const n2 = [await sects(), await seen(TILE), await seen(HEAD)];
     ok('…each area with its own settings only', n1[0] === 'Tile colours and shape' && n1[1] > 20 && n1[2] === 0 && n2[0] === 'Category headings' && n2[1] === 0 && n2[2] > 20, JSON.stringify([n1, n2]));
-    await tap('#lookBack'); const b2 = await at(); ok('Back goes to Shopping, at the same place', b2.title === 'Shopping' && Math.abs(b2.y - y0) <= 2, `${y0} → ${b2.y} ${b2.title}`);
-    await open('Look'); await tap('#optLook'); const pa2 = await areas(); await open('Shopping'); await tap('#optTileLook'); const ta2 = await areas();
+    await tap('#lookBack'); const b2 = await at(); ok('Back goes to Look, at the same place', b2.title === 'Look' && Math.abs(b2.y - y0) <= 2, `${y0} → ${b2.y} ${b2.title}`);
+    await open('Look'); await tap('#optLook'); const pa2 = await areas(); await open('Look'); await tap('#optTileLook'); const ta2 = await areas();
     ok('each page opens on an area of its own after the other was used', pa2 === 'Page*,Bars,Sliders' && ta2 === 'Tiles*,Headings', JSON.stringify([pa2, ta2]));
 
     /* ── C. what is set there is part of the look ── */
@@ -87,14 +87,14 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('a tile setting works, and the page stays', r1 !== r0 && await ls('ml_fill') === 'full' && await title() === 'Advanced tile look', JSON.stringify([r0, r1, await ls('ml_fill')]));
     await tap('[data-lk-area="heads"]'); await pg.evaluate(() => document.querySelector('[data-opt-cathdbg="blue"]').click()); await pg.waitForTimeout(400);
     await open('Look'); ok('…it counts as “Your own” look', await pg.evaluate(() => !!document.querySelector('[data-style-own].on')), '');
-    await tapReload('#styleReset'); await open('Shopping'); await tap('#optTileLook'); const r2 = await rad();
+    await tapReload('#styleReset'); await open('Look'); await tap('#optTileLook'); const r2 = await rad();
     ok('…and Reset look takes it away', r2 === r0 && await ls('ml_fill') === 'empty' && !(await ls('ml_cathdbg')), JSON.stringify([r2, await ls('ml_fill'), await ls('ml_cathdbg')]));
 
     /* ── D. the app's own reload, and the search ── */
-    await tap('[data-lk-area="heads"]'); await pg.evaluate(() => sessionStorage.setItem('ml_backto', JSON.stringify({ pg: 'Shopping', look: true, area: 'heads', folds: [], y: 0, ly: 0 })));
+    await tap('[data-lk-area="heads"]'); await pg.evaluate(() => sessionStorage.setItem('ml_backto', JSON.stringify({ pg: 'Look', look: true, area: 'heads', folds: [], y: 0, ly: 0 })));
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2500); const d1 = await at();
     ok('an update taken there comes back to it, on the same area', d1.title === 'Advanced tile look' && await areas() === 'Tiles,Headings*', JSON.stringify([d1.title, await areas()]));
-    await tap('#lookBack'); ok('…and Back still goes to Shopping', await title() === 'Shopping', await title());
+    await tap('#lookBack'); ok('…and Back still goes to Look', await title() === 'Look', await title());
     await home(); const find = async q => { await pg.fill('#optSearch', q); await pg.waitForTimeout(400); return pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length).map(e => { const g = e.querySelector('.optlayertag'); return e.dataset.sect + (g ? ' · ' + g.textContent : ''); })); };
     const f1 = await find('tile roundness'), f2 = await find('category headings'); await shot('search'); const f3 = await find('bottom bar'), f4 = await find('convert amounts');
     ok('the search finds them, and says they are on Advanced tile look', f1.join() === 'Tile colours and shape · Advanced tile look' && f2.includes('Category headings · Advanced tile look') && f3.includes('Bars and overlays · Advanced look'), JSON.stringify([f1, f2, f3]));
@@ -142,11 +142,11 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* ── F. French, dark, narrow; and the extra off ── */
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
-    await open('Shopping'); const fr = await pg.evaluate(() => document.querySelector('#optTileLook').innerText.replace(/\n+/g, ' / ')); await pg.locator('#optTileLook').scrollIntoViewIfNeeded(); await shot('fr-shopping'); await tap('#optTileLook'); await shot('fr-tile'); const ft = [await title(), await areas()];
+    await open('Look'); const fr = await pg.evaluate(() => document.querySelector('#optTileLook').innerText.replace(/\n+/g, ' / ')); await pg.locator('#optTileLook').scrollIntoViewIfNeeded(); await shot('fr-shopping'); await tap('#optTileLook'); await shot('fr-tile'); const ft = [await title(), await areas()];
     ok('French has the words', fr === 'Apparence avancée des tuiles / Couleurs et forme des tuiles et des titres de catégorie' && ft.join() === 'Apparence avancée des tuiles,Tuiles*,Titres', JSON.stringify([fr, ft]));
     await open('Account'); await pg.evaluate(() => scrollTo(0, 9999)); await pg.waitForTimeout(200); await shot('fr-account');
     await pg.evaluate(() => localStorage.setItem('ml_noextras', '1')); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
-    await open('Shopping'); ok('with the extra off, Advanced tile look is not offered and nothing of it is drawn', await pg.evaluate(() => !document.querySelector('#optTileLook,[data-opt-tilebg],[data-opt-cathdbg]')), '');
+    await open('Look'); ok('with the extra off, Advanced tile look is not offered and nothing of it is drawn', await pg.evaluate(() => !document.querySelector('#optTileLook,[data-opt-tilebg],[data-opt-cathdbg]')), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

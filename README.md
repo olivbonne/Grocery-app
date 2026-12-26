@@ -1,7 +1,7 @@
 # Market List — setup guide
 
 This is a real web app you host yourself for free. Once live it gives you:
-- a link you can share with up to 4 people (everyone edits the same list, live)
+- an invite link anyone can join with, for 7 days (everyone edits the same list, live; 12 phones at most)
 - an icon you can add to the iPhone home screen so it opens like an app
 - data that stays saved forever in a free cloud database
 
@@ -53,7 +53,7 @@ Easiest, no tools:
 
 - The first time the app opens it creates a list code and puts it in the URL
   (`...vercel.app/?list=abc12345`). **Share that exact link.**
-- Anyone who opens it joins the same list (up to 4 names). They can "Add to Home Screen" too.
+- Anyone who opens it is asked for a name and joins the same list. They can "Add to Home Screen" too.
 - Everyone's changes sync live.
 
 ---

@@ -1,7 +1,6 @@
 # Market List — project notes for Claude
 
-The rules. The history behind each one (which version, what went wrong first) is in `docs/claude-md-archive.md`; the bugs
-and their guards are in `docs/lessons-learned.md` (read it before planning a batch).
+The rules. The history behind each one is in `docs/claude-md-archive.md`; the bugs and their guards are in `docs/lessons-learned.md` (read it before planning a batch).
 
 ## What this is
 A vanilla-JS PWA for one household: no build step, no framework. iPhone home-screen app, portrait, max-width 480px.
@@ -10,22 +9,23 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
 - `index.html` is the shell: markup, the public Firebase config, three small boot scripts (one reports crashes). Styles: `app.css`.
 - `js/app.js` is the app (one ES module). It imports the rest of `js/`:
   - **pure modules** (no imports, no DOM; the app passes in what they need; unit-tested by their version's suite):
-    `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a recipe's method, v3.79),
-    `same.js` (ingredient names that are one thing, v3.84),
+    `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a method),
+    `same.js` (names that are one thing),
     `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `i18n.js`;
   - **doors**: `platform.js` (the only module that touches the device), `store.js` (the only one that touches Firestore),
     `photos.js` (photos on items, built to be removable);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
-    `fill.js` (Fill my week: the choosing is pure and tested in Node, the sheet under it),
-    `recipes.js` (Recipes as a photo wall: your recipes, the library, a recipe's page, the web search; the library's photos are
-    `img/library/` with their credits in `js/data/library-photos.js`),
-    `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`.
+    `fill.js` (Fill my week),
+    `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
+    `js/data/library-photos.js`),
+    `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
+    `invite.js` (Share list; pure: `sharekey.js`, `qr.js`).
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
   `.claude/tools/lookmove.js` (moves a block; never overwrites a module). A block's start is the gather marker, never a
   fixed line. An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
 - **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
-  them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays in app.js too.
+  them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays too.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
   `card`, `fridge`, `prices`, `feedback`, `voice` (a trial). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
   GitHub issue per function and code (`lib/report.js`). Keys and settings are env vars: `docs/ai-setup.md`.
@@ -61,7 +61,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   default: `CATMARK` for categories, `DRAWN` for items (`js/data/drawings.js`, `docs/icon-catalogue.md`); name → drawing is
   `DRAW_EXACT`, then `DRAW_HINTS`, first match wins — a hint matches anywhere in the name, so phrases that hide a short stem
   go at the START and new broad stems at the END (`v206.js`). `itemIcon()` is for display; anything stored uses `itemEmoji()`.
-- **One window at a time (v3.73):** the newest window signs `ml_dbwin` and owns the database; an older one steps aside
+- **One window at a time:** the newest window signs `ml_dbwin` and owns the database; an older one steps aside
   (`winCheck`). A Firestore client that has stopped is replaced (`dbRecover`): a listener or `db` kept outside `subscribe()`
   does not survive that, so take them fresh.
 - **Every wait is visible and every wait ends:** a spinner and the step in a `role="status"` element, then the result or a
@@ -73,7 +73,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying an appearance slot wipes them.
-- **Settings is pages of cards (v3.72):** a first screen (search, Language, the five sections) and a page per section;
+- **Settings is pages of cards:** a first screen (search, Language, the five sections) and a page per section;
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
   (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts
   it, `<i class="optgap">` ends it, notes stay inside; rows have no icons. A page inside a section is an `OPT_SUB` entry, a `.optgo` row
@@ -81,9 +81,9 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   reloads itself only through `reloadHere()`, which brings Settings back where it was. An On/Off pair is
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
-- **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look (from Look) and Advanced tile look (from Shopping › Tiles, v3.75). Everyday Settings is five sections that
-  follow the app (v3.74): Look (Style, Theme), Shopping (Tiles and Your shop, then the closed rows Behaviour, Adding and Prices & cards, so it fits one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`, v3.77), Planning (Meal slots, Convert amounts, Amounts in the method (v3.79), Recipes from other apps),
-  Account (You, This list, Privacy; v3.77), Help: a new row
+- **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look and Advanced tile look (both from Look). Everyday Settings is five sections that
+  follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, then the closed rows Behaviour, Adding and Prices & cards, so it fits one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, Amounts in the method, Recipes from other apps),
+  Account (You, This list, Privacy), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
   A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
@@ -121,6 +121,8 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `APP_CHECK=require`. App Check starts BEFORE the database and sign-in (`startAppCheck(app).then(...)`).
 - Firestore rules live in `firebase/firestore.rules`; the owner publishes them (`docs/firestore-rules.md`). Previews
   (`*.vercel.app`) use the empty project `market-list-preview-fcccf`; the AI functions refuse previews.
+- **Invites:** the link's key carries its own end (`js/sharekey.js`). Change it only through `tx` (js/store.js), never from
+  the phone's copy.
 - New list codes come from `newListCode()`. `privacy.html` says what each feature sends where: a change to that changes
   the page in the same PR.
 

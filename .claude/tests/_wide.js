@@ -19,7 +19,7 @@ async function walk(page, o) { const bad = [], shot = (o && o.shot) || (async ()
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optLook');
   for (const a of ['page', 'bars', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
     if (a === 'sheets') for (const k of ['smart', 'add', 'card', 'other', 'edit']) { await go(`[data-lk-sheet="${k}"]`); await see('Advanced look › Sliders › ' + k); } }
-  await home(); await go('.optsect[data-sect="Shopping"]'); await go('#optTileLook'); for (const a of ['tiles', 'heads']) { await go(`[data-lk-area="${a}"]`); await see('Advanced tile look › ' + a); }   // v3.75
+  await home(); await go('.optsect[data-sect="Look"]'); await go('#optTileLook'); for (const a of ['tiles', 'heads']) { await go(`[data-lk-area="${a}"]`); await see('Advanced tile look › ' + a); }   // v3.75; v3.92: from Look
   return bad; }
 module.exports = { over, walk };
 if (require.main === module) (async () => {
