@@ -86,3 +86,43 @@ export function mergeAmt(a, b){
   }
   return A+" + "+B;
 }
+/* v3.79 (O's ask: the ingredient itself should be clear, with no "The original said" under it): an ingredient in the recipe's own words,
+   less the amount, which the row shows beside it, and less the other ingredients named on the same line: "Maldon flaky salt and toppings
+   of your choice (rosemary is my favourite!)" is two rows, and each says its own part. Only words the recipe has are ever shown.
+   said: the recipe's words · name: the short name the shopping list uses · amt: the amount the row shows · others: the other names.
+   → { main, more }: main is the ingredient, more what follows it (after a bracket, a comma or a colon). */
+const N1 = "(?:\\d+\\s+\\d\\/\\d|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛]|\\d+(?:[.,]\\d+)?)"; export const NUMS = "(?:about |approx\\.? |around |~ ?)?" + N1 + "(?:\\s?(?:-|–|to)\\s?" + N1 + ")?";
+export const MEASURE = "(?:" + Object.keys(UNIT_TABLE).sort((a,b)=>b.length-a.length).join("|") + "|mg|tbs|fl\\.? ?oz)";
+const rx = s=>s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), EDGE = "(?![\\p{L}\\p{N}])";
+export function nameAt(text, name, from){   // where a name stands in a text, singular or plural, as whole words
+  const w=String(name||"").toLowerCase().match(/[\p{L}\p{N}]+/gu); if(!w) return null;
+  const one=t=>/ies$/.test(t) ? rx(t.slice(0,-3))+"(?:y|ies)" : /[^aeiou]y$/.test(t) ? rx(t.slice(0,-1))+"(?:y|ies)" : rx(t.length>3 ? t.replace(/(?<=[osxh])es$|(?<!s)s$/,"") : t)+"(?:e?s)?";
+  const m=new RegExp("(?<![\\p{L}\\p{N}])"+w.map(one).join("[^\\p{L}\\p{N}(),;:]+")+EDGE,"iu").exec(text.slice(from||0));
+  return m ? { at:m.index+(from||0), end:m.index+(from||0)+m[0].length } : null; }
+function inBrackets(t, i){ let d=0; for(let k=0;k<i;k++) d+=t[k]==="(" ? 1 : t[k]===")" ? -1 : 0; return d>0; }
+export function ingWords(said, name, amt, others){
+  const nm=String(name||"").trim(), none={ main:nm, more:"" };
+  let t=String(said||"").replace(/\s+/g," ").trim().replace(/^[^\p{L}\p{N}~½⅓⅔¼¾⅛(]+/u,""); if(!t || !nm) return none;
+  /* the amount in front: "500g", "2 x 400 g", "1 cup / 240 ml", "2 cloves" when the row says cloves, "a pinch of" when it says pinch */
+  const unit=((/[\p{L}]+/u.exec(String(amt||"").replace(/×/g,""))||[""])[0]).replace(/s$/i,""), U="(?:"+MEASURE+(unit ? "|"+rx(unit)+"(?:e?s)?" : "")+")\\.?"+EDGE;
+  const lead=new RegExp("^"+NUMS+"\\s?(?:[x×]\\s?"+NUMS+"\\s?)?(?:"+U+")?(?:\\s?[\\/(]\\s?"+NUMS+"\\s?"+U+"\\)?)*\\s*(?:of |de |d['’])?","iu").exec(t);
+  if(lead && lead[0] && (amt || /^1\s/.test(t) || new RegExp(U,"iu").test(lead[0]))) t=t.slice(lead[0].length);
+  else if(unit) t=t.replace(new RegExp("^(?:(?:an?|one|une?) )?"+rx(unit)+"(?:e?s)? of ","iu"),"");
+  t=t.replace(new RegExp("[\\s:,–-]*"+NUMS+"\\s?"+U+"\\s*$","iu"),"").trim(); if(!t) return none;
+  /* the other ingredients of the same line: cut where a comma, "and", "&", "+" or ";" leads to one, outside brackets and never after a
+     colon or "choice", where what follows is what to choose from */
+  let own=nameAt(t, nm), start=0, end=t.length;
+  for(const o of others||[]){ if(!o || String(o).toLowerCase()===nm.toLowerCase()) continue;
+    for(let p=nameAt(t, o); p; p=nameAt(t, o, p.end)){ if(inBrackets(t, p.at) || (own && p.at<own.end && p.end>own.at)) continue;
+      if(own && p.end<=own.at){ const g=t.slice(p.end, own.at), s=/^(?:[^(]*?)(?:\s(?:and|et|plus)\s|\s?[,;&+]\s?)(?!.*(?:\s(?:and|et|plus)\s|[,;&+]))/i.exec(g); if(s) start=Math.max(start, p.end+s[0].length); }
+      else { const a=own ? own.end : 0, g=t.slice(a, p.at), s=/(?:\s(?:and|et|plus)\s|\s?[,;&+]\s?)(?:(?:and|et)\s)?(?:[\p{L}-]+\s){0,2}$/iu.exec(g);
+        if(s && a+s.index>0 && !/:|\bchoice\b|\bsuch as\b|\blike\b|\be\.g/i.test(g.slice(0, s.index))) end=Math.min(end, a+s.index); } } }
+  t=t.slice(start, end).replace(/^[\s,;:&+.–-]+|[\s,;:&+.–-]+$/g,""); if(!t) return none;
+  own=nameAt(t, nm);
+  if(!own){ const has=nm.toLowerCase().match(/[\p{L}\p{N}]+/gu).every(w=>nameAt(t, w)); if(!has){ const ws=nm.split(/\s+/); for(let k=1;k<ws.length;k++){ const p=nameAt(t, ws.slice(k).join(" ")); if(p && p.at===0) return { main:nm, more:t.slice(p.end).trim() }; }   // "water (~35°C)" of the warm water
+      return { main:nm, more:/[()]/.test(t) ? ", "+t : "("+t+")" }; } own={ at:0, end:0 }; }   // other words for it: the name, then the recipe's
+  else if(inBrackets(t, own.at)) return { main:nm, more:", "+t };   // named inside a bracket, as one of the choices
+  const c=/\s?[(,:;]|\s[–-]\s/.exec(t.slice(own.end)), at=c ? own.end+c.index : t.length;
+  return { main:t.slice(0, at).trim(), more:t.slice(at).trim() }; }
+/* a name that is only a kind of thing: on the shopping list it needs the recipe's words to be bought */
+export const LOOSE_NAME = /^(optional |extra |your |fresh |mixed |favou?rite )*(toppings?|garnish(es)?|fillings?|seasonings?|spices?|herbs?|veg(etables|gies|gie)?|fruits?|nuts|condiments?|garnitures?|épices|herbes|légumes|sauce)( of (your )?choice)?$/i;

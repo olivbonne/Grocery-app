@@ -12,6 +12,10 @@ function onAccent(hex){ const h=String(hex||"").replace("#","");
   if(h.length!==6) return "#fff";
   const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
   return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#000000" : "#FFFFFF"; }
+/* v3.79: how much of the accent the amounts in a recipe's method can keep (the rest is the ink) and still be read on their tint of it */
+function amtMix(ac, ink, paper){ const rgb=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)), mix=(a,b,p)=>a.map((v,i)=>v*p+b[i]*(1-p));
+  const lum=c=>c.map(v=>(v/=255)<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4)).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i], 0), a=rgb(ac), k=rgb(ink), p=rgb(paper); if([...a,...k,...p].some(isNaN)) return 72;
+  const bg=lum(mix(a, p, .13)); return [72,60,50,35].find(n=>{ const fg=lum(mix(a, k, n/100)); return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)>=4.5; }) || 0; }
 /* the two HSL conversions. Nothing else in the file works in HSL. */
 function rgbToHsl(r,g,b){ r/=255; g/=255; b/=255;
   const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
@@ -480,10 +484,10 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
      override on <html> alone loses to it — the accent silently did nothing on dark/ink/noir. */
   const els=[document.documentElement.style, document.body.style];
   const ac=accentHex() || autoToken("accent","--accent");
-  const tx=textColHex() || autoToken("text","--text");
+  const tx=textColHex() || autoToken("text","--text"), mixPct=ac && amtMix(ac, themeToken("--ink"), themeToken("--paper"))+"%";
   els.forEach(rs=>{
-    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--on-accent", onAccent(ac)); }
-    else  { rs.removeProperty("--accent"); rs.removeProperty("--on-accent"); }
+    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--on-accent", onAccent(ac)); rs.setProperty("--amtmix", mixPct); }
+    else  { rs.removeProperty("--accent"); rs.removeProperty("--on-accent"); rs.removeProperty("--amtmix"); }
     rs.removeProperty("--text");
     if(tx) rs.setProperty("--text", tx);
     /* v1.54 item 1: geometry is always written (a number always has a value); the two surface

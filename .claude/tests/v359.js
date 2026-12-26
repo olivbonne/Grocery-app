@@ -111,7 +111,8 @@ const seed = `(() => {
     ok('Tonight shows today\'s meal, with Method, Ingredients and Link', d1 && d1.n==='Leek stew' && JSON.stringify(d1.b)==='["Method","Ingredients","Link"]', JSON.stringify(d1));
     await tap('[data-ptmethod]');
     const d2 = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .ppsteps li')].map(l=>l.textContent));
-    ok('Method opens the meal sheet on its steps', d2.length===2 && d2[0]==='Chop the leeks.', JSON.stringify(d2));
+    /* SUPERSEDED by v3.79 (O's ask): a step carries the amount of what it uses. Still protects: Method opens on the steps, every word there */
+    ok('Method opens the meal sheet on its steps', d2.length===2 && d2[0]==='Chop the 2 leeks.' && d2[1]==='Simmer in the 1 l stock.', JSON.stringify(d2));
 
     /* ── E. the meal sheet ─────────────────────────────────────────────── */
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the course is a button on it now; its choices show only when it is tapped. */

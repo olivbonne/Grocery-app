@@ -2672,10 +2672,20 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody { flex:1 0 auto; padding:16px 18px 18px; }
 .rpbody h2 { margin:0 0 2px; font-size:25px; font-weight:800; line-height:1.12; }
 .rpbody .ppsub { margin:0 0 8px; }
-.rptabs { position:sticky; top:env(safe-area-inset-top, 0px); z-index:1; display:flex; gap:7px; margin:-4px -18px 0; padding:8px 18px; background:var(--paper); }   /* v3.78: the three boxes stay while the page scrolls */
-.rptabs.stuck { box-shadow:0 7px 9px -8px rgba(0,0,0,.35); }
-.rptabs.stuck::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:env(safe-area-inset-top, 0px); background:var(--paper); }
-.rppart.hold { min-height:calc(100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+/* v3.78: the three boxes stay while the page scrolls. v3.79: with the recipe's name over them. .stuck is on only then: the boxes go down to
+   one line of words, and the height they lose (22px) is given back as a margin, so the page under them does not jump. */
+.rphead { position:sticky; top:calc(env(safe-area-inset-top, 0px) + 54px); z-index:1; margin:-4px -18px 0; padding:8px 18px; background:var(--paper); }
+.rptabs { display:flex; gap:7px; }
+.rpbar { position:absolute; left:0; right:0; bottom:100%; box-sizing:border-box; height:calc(env(safe-area-inset-top, 0px) + 54px); padding:calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; display:flex; align-items:center; gap:11px; background:var(--paper); visibility:hidden; }
+.rpbar span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Outfit',system-ui,sans-serif; font-size:20px; font-weight:800; line-height:1.3; color:var(--ink); }
+.rpbarback { position:relative; flex:none; width:36px; height:36px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid var(--line); border-radius:50%; background:var(--card); color:var(--ink); }
+.rpbarback::after { content:""; position:absolute; inset:-9px -7px; }   /* a full-size place to tap */
+.rpbarback svg { width:18px; height:18px; }
+.rphead.stuck { padding:0 14px 10px; margin-bottom:22px; box-shadow:0 1px 0 var(--line); }
+.rphead.stuck .rpbar { visibility:visible; }
+.rphead.stuck .rptabs > * { min-height:44px; padding:2px; font-size:14px; font-weight:800; }
+.rphead.stuck .rptabs b { display:none; }
+.rppart.hold { min-height:calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
 .rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
 .rptabs > .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
@@ -3023,11 +3033,13 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 }
 /* v3.66: a recipe read in, shown as a recipe to check; the original's wording; the times in a step */
 .paabout { margin:8px 2px 4px; font-size:14px; line-height:1.45; color:var(--muted); }
-.ppsaid { display:block; margin-top:2px; font-size:12.5px; line-height:1.35; font-weight:500; color:var(--muted2); }
+.ppingmore { font-weight:500; color:var(--muted); }
 .ppingx { flex:none; width:36px; height:36px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--muted2); font-size:18px; }
 .ppsteps.pasteps { max-height:none; font-size:15px; }
 .ppsteps.pasteps li { margin:0 0 10px; }
 .ptimer { display:inline-block; min-height:30px; padding:2px 10px; margin:1px 0; border-radius:999px; border:1.5px solid var(--ink); background:var(--card); color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; line-height:1.4; font-variant-numeric:tabular-nums; vertical-align:baseline; }
+/* v3.79: an ingredient's amount in the method, the settled look (#B33F22 on #F3DDD0 on O's theme); --amtmix is lower for an accent colour that would be hard to read */
+.ppamt { padding:1px 6px; border-radius:6px; background:color-mix(in srgb, var(--accent) 13%, var(--paper)); color:color-mix(in srgb, var(--accent) var(--amtmix, 72%), var(--ink)); font-weight:800; white-space:nowrap; }
 .ptimer.on { background:var(--ink); color:var(--paper); }
 .ptimer.done { border-style:dashed; }
 /* v3.78: a timer is done, and rings until this is tapped. Over everything, at the bottom where a thumb is. */
