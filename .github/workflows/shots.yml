@@ -19,7 +19,7 @@ jobs:
       - run: |
           python3 -m http.server 8971 >/dev/null 2>&1 &
           sleep 2; mkdir -p shots
-          run(){ v=$(basename $1 .js); png=""; { [ $v = v372 ] || [ $v = v374 ] || [ $v = v375 ] || [ $v = v377 ]; } && png=shots/$v.png; timeout 280 node $1 8971 $png > /tmp/$v.txt 2>&1; c=$?
+          run(){ v=$(basename $1 .js); png=""; { [ $v = v372 ] || [ $v = v374 ] || [ $v = v375 ] || [ $v = v377 ] || [ $v = v381 ]; } && png=shots/$v.png; timeout 280 node $1 8971 $png > /tmp/$v.txt 2>&1; c=$?
             { grep -v '^PASS' /tmp/$v.txt | grep -v '^$' ; echo "exit $c"; } > shots/$v.txt; if [ $c = 0 ] && ! grep -q '^FAIL' /tmp/$v.txt; then rm shots/$v.txt; fi; }
           export -f run
           L=.claude/tests/shots.list; if [ -s $L ]; then F=$(sed 's#^#.claude/tests/#;s#$#.js#' $L); else F=$(ls .claude/tests/v*.js); fi
