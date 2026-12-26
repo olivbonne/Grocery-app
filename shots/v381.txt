@@ -1,7 +1,0 @@
-FAIL  while someone types, the short window is the keyboard's: nothing moves   [{"bar":869,"gap":12,"wall":879,"short":"424px","sheet":null},""]
-FAIL  suite ran to the end   page.evaluate: TypeError: Cannot read properties of null (reading 'click')
-    at eval (eval at evaluate (:290:30), <anonymous>:1:52)
-    at UtilityScript.evaluate (<anonymous>:292:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-20/22 passed
-exit 1
