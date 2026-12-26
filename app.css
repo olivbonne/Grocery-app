@@ -3130,6 +3130,9 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:var(--paper); }
 .optsw button { position:absolute; inset:-8px -8px; z-index:1; min-width:0; padding:0; opacity:0; cursor:pointer; }
 .optsw button.on { z-index:0; pointer-events:none; }
+/* v3.77: a setting that cannot be used yet: greyed, with why under its name */
+.optsw:has(> button[disabled]) { opacity:.45; } .optsw button[disabled] { pointer-events:none; cursor:default; }
+.optpage .optcell.optdim > .optlabel { color:var(--muted2); } .optpage .optdim .olb-s { display:block; margin-top:2px; font-size:13px; font-weight:500; }
 .optsw:has(button:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
 /* a choice of a few words */
 .optpage .optcell .seg:not(.optsw):not(.seglook) { border:none; padding:3px; background:var(--chip); }

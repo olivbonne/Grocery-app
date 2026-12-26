@@ -107,8 +107,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…with its number it is saved on this phone (spaces dropped)', saved.length===1 && saved[0].num==='6008943218616910' && saved[0].chain==='coles', JSON.stringify(saved));
     await tap('#setNav');   // SUPERSEDED by v3.23: the card was added from the Shop ⋯ menu; the list of cards is in Settings
     /* SUPERSEDED by v3.48: Cards at the till is under Prices & cards. Still protects: the cards are listed in Settings, each with Show */
-    ok('…and listed under Smart features › Cards at the till', await page.evaluate(()=>{ const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Shopping' /* SUPERSEDED by v3.74: in the group Prices & cards of Shopping */), b=h&&h.nextElementSibling;
-      return !!(b && [...b.querySelectorAll('.optsub')].some(e=>/Cards at the till/.test(e.textContent)) && b.querySelector('[data-card-open]')); }), '');
+    /* SUPERSEDED by v3.77: the group is called Cards (the household's word) */ ok('…and listed under Prices & cards › Cards', await page.evaluate(()=>{ const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Shopping' /* SUPERSEDED by v3.74: in the group Prices & cards of Shopping */), b=h&&h.nextElementSibling;
+      return !!(b && [...b.querySelectorAll('.optsub')].some(e=>/^Cards$/.test(e.textContent.trim())) && b.querySelector('[data-card-open]')); }), '');
     await tap('[data-card-open]');
     const face = await page.evaluate(()=>({ svg:!!document.querySelector('#cardSheet .cardface svg.bc128'), num:(document.querySelector('#cardSheet .cardnum')||{}).textContent, bg:getComputedStyle(document.querySelector('.cardface')).backgroundColor }));
     ok('…Show puts the barcode on white with the number under it', face.svg && face.num==='6008 9432 1861 6910' && face.bg==='rgb(255, 255, 255)', JSON.stringify(face));

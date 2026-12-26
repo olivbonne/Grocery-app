@@ -60,7 +60,7 @@ To check, in the console look at Firestore › `lists` › `<code>` › `styles`
 Two changes. The list record may hold two new fields, `feedPins` (the products pinned in Edit item › More › Shelf prices:
 a map, at most 500 entries) and `feedAt` (when the prices were last fetched: a whole number); and the daily count gains a
 `prices` counter (`/api/prices`, at most +1 a call like the others). **Publish them to BOTH projects — the live one first,
-then `market-list-preview-fcccf` — BEFORE switching Shelf prices on** (Settings › Smart features). A list that never pins
+then `market-list-preview-fcccf` — BEFORE switching Shelf prices on** (Settings › Shopping › Prices & cards; greyed since v3.77). A list that never pins
 writes neither field, so nothing changes until then; but until the rules are published, the phone that pins a product or
 runs the weekly refresh has its list write refused and shows "Not syncing — check Firestore rules" (the other phones carry
 on), and the server's `prices` count is refused (the call still goes through, held to the in-memory fallback count).
