@@ -1,3 +1,0 @@
-FAIL  …and when they are taken is said only once they are open   [false,false]
-92/93 passed
-exit 1
