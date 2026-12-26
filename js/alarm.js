@@ -28,7 +28,7 @@ function plain(sr){ const d = new Float32Array(sr); for(let i=0;i<sr;i++) d[i] =
 function sound(){ const s = egg || plain(44100); if(!s.url){ s.url = wav(s.data, s.sr, s.gain); s.bell = s.at ? wav(s.data.subarray(Math.round(s.at*s.sr)), s.sr, s.gain) : s.url; } return s; }
 function put(url, loop){ el.loop = loop; if(el.src!==url) el.src = url; }
 function load(){ if(egg || asking) return; asking = true;
-  import("./eggtimer.js?v=3.92").then(m=>m.eggTimer()).then(s=>{ egg = s; ready(); }).catch(()=>{}).then(()=>{ asking = false; }); }
+  import("./eggtimer.js?v=3.93").then(m=>m.eggTimer()).then(s=>{ egg = s; ready(); }).catch(()=>{}).then(()=>{ asking = false; }); }
 function ready(){ if(!on && egg && tapped && el.src!==sound().url){ put(egg.url, false); el.load(); } }
 /* what the phone is told about the sound: "ambient" leaves music playing, "playback" is a sound of its own, "" is as it was */
 function session(type){ const s = navigator.audioSession; if(!s) return; try{ if(type){ if(was===null) was = s.type; s.type = type; } else if(was!==null){ s.type = was; was = null; } }catch(e){} }

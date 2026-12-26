@@ -174,8 +174,8 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
     for(const [disc, used, label] of [[[{raw:'PLUS SAVER DISCOUNT', amount:4.7}], true, 'with the member discount marks October used'], [[], false, 'without it does not']]){
       rcReply = RC(disc);
       await mk(COLES_ON, { date:[2026,9,27] });
-      await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: a receipt with the member discount marks the month */
-      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+      await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: a receipt with the member discount marks the month */
+      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
       await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') });
       await page.waitForTimeout(1500);
       await tap('#rcSaveBtn');

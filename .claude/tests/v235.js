@@ -84,12 +84,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 1 Photo stays Photo ─────────────────────────────────────────── */
     const TWO=[{ id:'c1', name:'Flybuys', chain:'', num:'6008943218616910', photo:TINY }, { id:'w1', name:'Everyday Rewards', chain:'', num:'9355123456789', photo:TINY }];
     await mk({ store:'dand', extra:cardsLS(TWO) });
-    await tap('#shopMenu'); await tap('#smCard');
+    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.93: at a shop the button brings its card down; a tap on that shows it big */
     await tap('[data-card-view="photo"]');
     await swipe(-120); await page.waitForTimeout(300);
     const v1 = await page.evaluate(()=>({ t:document.querySelector('#cardTitle').textContent, img:!!document.querySelector('#cardSwipe img'), bar:!!document.querySelector('#cardSwipe .bc128') }));
     ok('(1) on Photo, a swipe to the next card stays on its photo', /Everyday Rewards/.test(v1.t) && v1.img && !v1.bar, JSON.stringify(v1));
-    await tap('#cardClose'); await tap('#shopMenu'); await tap('#smCard');
+    await tap('#cardClose'); await tap('#cardNudgeBig');
     ok('(1) …and the next time the card is shown, still the photo', await page.evaluate(()=>!!document.querySelector('#cardSwipe img')) && (await ls('ml_cardview'))==='photo', '');
     ok('(6) at a Coles the Flybuys card comes first, though it was saved without a shop', /Flybuys/.test(await title()), await title());
 
@@ -114,9 +114,8 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     CARDREPLY = { status:500, body:{ error:'x', code:'not_configured' }, delay:0 };
     await mk({ store:'home' });
-    await tap('#shopMenu');
-    ok('(7) with no card saved, the Shop menu offers to add one', /Add a membership card/.test(await page.evaluate(()=>document.querySelector('#smCard').textContent)), '');
-    await tap('#smCard');
+    ok('(7) with no card saved, the card icon offers to add one' /* SUPERSEDED by v3.93: it was a row in the Shop ⋯ */, /Add a membership card/.test(await page.evaluate(()=>document.querySelector('#tcCard').getAttribute('aria-label'))), '');
+    await tap('#tcCard');
     const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#cardPhotoGo').click()]);
     await fc2.setFiles({ name:'card.png', mimeType:'image/png', buffer:Buffer.from(TINY.split(',')[1],'base64') });
     await page.waitForTimeout(900);
@@ -131,10 +130,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     CARDREPLY = { status:200, body:{ name:'Flybuys', number:'6008943218616910' }, delay:500 };
     const FB=[{ id:'c1', name:'Flybuys', chain:'', num:'6008943218616910', photo:'' }];
     await mk({ store:'home', extra:cardsLS(FB) });
-    await pill('1').click(); await page.waitForTimeout(250); await tap('#sweepBtn');
+    await pill('1').click(); await page.waitForTimeout(700); await tap('#sweepBtn');
     ok('(6) after a shop at home, no card comes up', await page.evaluate(()=>!document.querySelector('#cardNudge .bc128')), '');
     await mk({ store:'dand', extra:cardsLS(FB) });
-    await pill('1').click(); await page.waitForTimeout(250); await tap('#sweepBtn');
+    await pill('1').click(); await page.waitForTimeout(700); await tap('#sweepBtn');
     ok('(3) after a shop at a Coles, the Flybuys card comes up by itself', await page.evaluate(()=>!!document.querySelector('#cardNudge .bc128') && /Flybuys/.test(document.querySelector('#cardNudge').textContent)), '');
 
     /* ── 2 several shops ─────────────────────────────────────────────── */

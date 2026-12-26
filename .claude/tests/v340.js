@@ -54,11 +54,11 @@ async function page(browser, port, errors, ls, items, geo) {
     ok('…and a cart ticked at the other of the two is not finished on a guess', fin.join() === 'Milk', JSON.stringify(fin));
     if (out) await pg.screenshot({ path: out });
     await pg.click('[data-locpick="sa"]'); await pg.waitForTimeout(500);
-    const p = await pg.evaluate(() => ({ box: !!document.getElementById('locChoose'), loc: (document.querySelector('.hloc .locchip') || {}).textContent || '', pick: JSON.parse(localStorage.getItem('ml_locpick') || '{}').id, spot: JSON.parse(localStorage.getItem('ml_storelocs')).sa }));
+    const p = await pg.evaluate(() => ({ box: !!document.getElementById('locChoose'), loc: (document.querySelector('#topfix .hshop') || {}).textContent || '', pick: JSON.parse(localStorage.getItem('ml_locpick') || '{}').id, spot: JSON.parse(localStorage.getItem('ml_storelocs')).sa }));
     ok('…the pick is used (the header says Asian grocer) and the question goes', !p.box && /Asian grocer/.test(p.loc) && p.pick === 'sa', JSON.stringify(p));
     ok('…and it teaches that shop\'s spot: moved toward the reading, counted', p.spot && p.spot.n === 2 && p.spot.lng > A.lng && p.spot.lng < A.lng + 0.00004, JSON.stringify(p.spot));
     await pg.reload(); await pg.waitForTimeout(9000);
-    const r = await pg.evaluate(() => ({ box: !!document.getElementById('locChoose'), loc: (document.querySelector('.hloc .locchip') || {}).textContent || '' }));
+    const r = await pg.evaluate(() => ({ box: !!document.getElementById('locChoose'), loc: (document.querySelector('#topfix .hshop') || {}).textContent || '' }));
     ok('…remembered for the visit: no question after a reload, still Asian grocer', !r.box && /Asian grocer/.test(r.loc), JSON.stringify(r));
     await ctx.close();
     /* 3. saving a shop's spot keeps a neighbour's */

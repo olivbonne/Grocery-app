@@ -47,7 +47,7 @@ async function page(browser, port, errors, ls, items) {
     /* 2. a shop with a card: Card and Receipt beside its name */
     const cards = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '6014355500000000', stores: ['dand'] }, { id: 'c2', name: 'Everyday Rewards', chain: 'woolworths', num: '9355000000000000' }];
     pg = await page(browser, port, errors, { ml_store: 'dand', ml_cards: JSON.stringify(cards) }, [it('1', 'Bananas', 'fruit')]);
-    const a = await pg.evaluate(() => ({ card: !!document.querySelector('.hloc #tcCard'), rc: !!document.querySelector('.hloc #tcRcpt'), panel: !!document.getElementById('cardNudge'), rcPanel: !!document.getElementById('rcNudge') }));
+    const a = await pg.evaluate(() => ({ card: !!document.querySelector('#topfix #tcCard'), rc: !!document.querySelector('#topfix #tcRcpt'), panel: !!document.getElementById('cardNudge'), rcPanel: !!document.getElementById('rcNudge') }));
     ok('at a shop with a card: Card and Receipt beside its name, no panel yet', a.card && a.rc && !a.panel && !a.rcPanel, JSON.stringify(a));
     if (out) await pg.screenshot({ path: out });
     await pg.click('#tcCard'); await pg.waitForTimeout(400);
@@ -64,11 +64,15 @@ async function page(browser, port, errors, ls, items) {
     ok('…picking Everyday Rewards ties it, and only it, to this shop', w2.name === 'Everyday Rewards' && w2.st.join('|') === 'Flybuys:|Everyday Rewards:dand', JSON.stringify(w2));
     await pg.click('#cardWrong'); await pg.waitForTimeout(300); await pg.click('#cardNudge #cardNudgeNone'); await pg.waitForTimeout(400);
     const w3 = await pg.evaluate(() => ({ card: !!document.getElementById('tcCard'), rc: !!document.getElementById('tcRcpt') }));
-    ok('…"No card at this shop" removes the Card button (Receipt stays)', !w3.card && w3.rc, JSON.stringify(w3));
+    /* SUPERSEDED by v3.93: the Card and Receipt buttons are always there (the household: "a quick button to show the cards regardless of whether I'm at the shop"). Still protects: that shop's
+       card no longer comes down: the button opens the cards */
+    await pg.click('#tcCard'); await pg.waitForTimeout(500);
+    ok('…after "No card at this shop" the button shows My cards, not a card for this shop', w3.card && w3.rc && await pg.evaluate(() => !document.getElementById('cardNudge') && !!document.getElementById('cardSheet')), JSON.stringify(w3));
     await pg.close();
     /* 3. no tie by a word every market shares */
     pg = await page(browser, port, errors, { ml_store: 'dmkt', ml_cards: JSON.stringify([{ id: 'm1', name: 'Market Place Fresh', num: '123456789' }]) }, [it('1', 'Bananas', 'fruit')]);
-    const m = await pg.evaluate(() => ({ card: !!document.getElementById('tcCard'), loc: (document.querySelector('.hloc .locchip') || {}).textContent || '' }));
+    await pg.click('#tcCard'); await pg.waitForTimeout(400);
+    const m = await pg.evaluate(() => ({ card: !!document.getElementById('cardNudge') /* v3.93: the button is always there; what it must not do is offer this card as the market's */, loc: (document.querySelector('#topfix .hshop') || {}).textContent || '' }));
     ok('Market Place Fresh does not show at Dandenong market ("market" ties nothing)', !m.card && /Dandenong market/.test(m.loc), JSON.stringify(m));
     await pg.close();
     /* 5. the + sheet, option B */

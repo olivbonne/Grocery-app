@@ -74,7 +74,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const D = DOC({ items:[ it("1","Milk","dairy") ] });
     const withCards = cs => BASE + `localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(cs))});`;
     const stored = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cards')||'[]').map(c=>c.id+':'+c.name));
-    const openMenuCard = async()=>{ await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smCard').click(); await page.waitForTimeout(500); };
+    const openMenuCard = async()=>{ await page.locator('#tcCard').click(); await page.waitForTimeout(500); };
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:withCards(CARDS) });
     await openMenuCard();
     const g = await page.evaluate(()=>{ const sh=document.getElementById('cardSheet').getBoundingClientRect(); const ts=[...document.querySelectorAll('#cardSheet .cardtile:not(.cardtile-add)')];

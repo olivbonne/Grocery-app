@@ -60,11 +60,11 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const s = await pg.evaluate(() => ({ on: JSON.parse(localStorage.getItem('ml_cache_v101')).items.filter(i => /meat reg 6/i.test(i.name)).length, toast: (document.querySelector('.toast') || {}).textContent || '' }));
     ok('long-press, Save: the page is put back where it was', open && Math.abs(y3 - y2) <= 2, JSON.stringify({ open, y2, y3 }));
     ok('…and the Regular is on the shopping list, with a message', s.on === 1 && /added to the list/.test(s.toast), JSON.stringify(s));
-    await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const m = await pg.evaluate(() => { const c = document.getElementById('smCard'), r = document.getElementById('smRcpt'), b = document.getElementById('tcRcpt');
-      return { card: c ? c.textContent.trim() : '', rc: r ? r.textContent.trim() : '', icon: r ? (r.querySelector('svg') || {}).innerHTML || '' : '' }; });
+    const m = await pg.evaluate(() => { const c = document.getElementById('tcCard'), r = document.getElementById('tcRcpt');
+      return { card: c ? c.getAttribute('aria-label') : '', rc: r ? r.getAttribute('aria-label') : '', icon: r ? (r.querySelector('svg') || {}).innerHTML || '' : '' }; });
     const receiptMark = '<path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"></path>';
-    ok('the ⋯ menu says "Read receipt" with the receipt mark (and "Show cards" when there is a card)', m.rc === 'Read receipt' && m.icon.includes(receiptMark), JSON.stringify(m).slice(0, 200));
+    /* SUPERSEDED by v3.93: in Shop's top bar, not its ⋯ */
+    ok('the receipt button says "Read receipt" with the receipt mark (and "Show cards" when there is a card)', m.rc === 'Read receipt' && m.icon.includes(receiptMark), JSON.stringify(m).slice(0, 200));
     await pg.keyboard.press('Escape').catch(() => {}); await pg.evaluate(() => { const b = document.getElementById('smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     /* this phone gives its look to everyone */
     /* SUPERSEDED by v3.44: the single "Use this look on every phone in the list" button became the list's styles — the owner saves

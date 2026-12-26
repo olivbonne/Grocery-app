@@ -133,7 +133,7 @@ const SEED = (solo,nm)=>`(() => {
       const r=c.getBoundingClientRect();
       const top=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
       return { w:Math.round(r.width), h:Math.round(r.height),
-               mine: !!(top && (top===c || c.contains(top))),
+               mine: !!(top && (top===c || c.contains(top) || top===c.closest('button'))),   /* v3.93: the button's own larger tap area may be on top of its chevron; the count may not */
                covered: top && !(top===c || c.contains(top)) ? (top.className.baseVal||top.className||top.tagName) : null };
     });
     ok('…that is actually painted, not buried under the count pill',
@@ -149,25 +149,22 @@ const SEED = (solo,nm)=>`(() => {
 
     /* The pill keeps its v1.37 dead-centre position whenever the title leaves room for it, and only
        slides when it would otherwise overlap — so prove both halves, not just the one that was broken. */
+    /* SUPERSEDED by v3.93: the count is beside the name, after its chevron, no longer centred in the bar (the household: "number beside the name").
+       Still protects: the count is never over the name or its chevron, whatever the name's length. */
     const pill = await page.evaluate(()=>{
-      const c=document.querySelector('.hcount-mid'); const row=c&&c.parentElement;
-      if(!c||!row) return null;
-      const rr=row.getBoundingClientRect(), cr=c.getBoundingClientRect();
-      const t=document.querySelector('.topfix .title').getBoundingClientRect();
-      return { off:+(((cr.left+cr.width/2)-(rr.left+rr.width/2))).toFixed(1), clearsTitle: cr.left >= t.right };
+      const c=document.querySelector('.topfix .hcount'), v=document.querySelector('.topfix .lschev'); if(!c||!v) return null;
+      return { gap:+(c.getBoundingClientRect().left - v.getBoundingClientRect().right).toFixed(1), clearsTitle: c.getBoundingClientRect().left >= v.getBoundingClientRect().right };
     });
-    ok('the count pill was pushed clear of the title rather than over it',
+    ok('the count is clear of the name and its chevron rather than over them',
        pill && pill.clearsTitle===true, JSON.stringify(pill));
     await mk(false, 'Co');   // a short title leaves the pill its room — a fresh boot, not a reload:
                              // addInitScript re-runs on every navigation and would undo a page-side edit
     const pill2 = await page.evaluate(()=>{
-      const c=document.querySelector('.hcount-mid'); const row=c&&c.parentElement;
-      if(!c||!row) return null;
-      const rr=row.getBoundingClientRect(), cr=c.getBoundingClientRect();
-      return { off:+(((cr.left+cr.width/2)-(rr.left+rr.width/2))).toFixed(1) };
+      const c=document.querySelector('.topfix .hcount'), v=document.querySelector('.topfix .lschev'); if(!c||!v) return null;
+      return { gap:+(c.getBoundingClientRect().left - v.getBoundingClientRect().right).toFixed(1) };
     });
-    ok('…and stays dead-centre when the title leaves it room (v1.37 unchanged)',
-       pill2 && Math.abs(pill2.off)<=1, JSON.stringify(pill2));
+    ok('…and a short name has it just as close',
+       pill && pill2 && Math.abs(pill2.gap - pill.gap)<=1 && pill2.gap<=12, JSON.stringify([pill, pill2]));
     await mk(false);   // back to the two-list fixture for the rest
 
     /* ── 2. the sheet enumerates every list ─────────────────────────────── */

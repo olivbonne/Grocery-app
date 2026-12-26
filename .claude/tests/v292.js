@@ -164,8 +164,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
     const rcTry = async(route)=>{ await mk({ srv:{ "lists/v101": TD }, cache:TD, extra:BASE });
       await ctx.route('**/api/receipt', route);
-      await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.93: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */
       await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1800);
       return page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; }); };
     const e1 = await rcTry(r=>r.fulfill({ status:502, contentType:'application/json', body:JSON.stringify({ error:'Parse failed', code:'unreadable' }) }));

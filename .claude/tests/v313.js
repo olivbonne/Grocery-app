@@ -71,7 +71,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const D = DOC({ items:[ it("1","Milk","dairy") ] });
     const withCards = cs => BASE + `localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(cs))});`;
     const stored = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cards')||'[]').map(c=>c.id+':'+c.name));
-    const openMenuCard = async()=>{ await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smCard').click(); await page.waitForTimeout(500); };
+    const openMenuCard = async()=>{ await page.locator('#tcCard').click(); await page.waitForTimeout(500); };
     const box = async id => page.locator(`#cardSheet .cardtile[data-card-id="${id}"]`).boundingBox();
     const drag = async (from, to) => { const a = await box(from), b = await box(to);
       await page.mouse.move(a.x + a.width/2, a.y + a.height/2); await page.mouse.down(); await page.waitForTimeout(650);

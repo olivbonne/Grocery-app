@@ -71,7 +71,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
   const csp = ()=>page.evaluate(()=>window.__csp.slice());
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
-  const readCard = async()=>{ await tap('#shopMenu'); await tap('#smCard');
+  const readCard = async()=>{ await tap('#tcCard'); if(await page.$('#cardNudgeBig')) await tap('#cardNudgeBig');   /* v3.93: at a shop the button brings its card down first */
     if(!(await page.$('#cardPhotoGo'))) await tap('[data-card-addpanel]');   // a saved card opens first: the + dot is the add panel
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#cardPhotoGo').click()]);
     await fc.setFiles({ name:'card.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500); };
@@ -87,7 +87,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
        && /camera=\(self\)/.test(h['permissions-policy']||'') && /microphone=\(self\)/.test(h['permissions-policy']||'') && /geolocation=\(self\)/.test(h['permissions-policy']||''), JSON.stringify([h['x-frame-options'], h['permissions-policy']]));
     ok('the app starts under it', await page.evaluate(()=>!!document.querySelector('#zoomer .pill[data-pill]')), '');
     await shot('start');
-    await tap('#shopMenu'); await tap('#smCard'); await tap('#cardClose');
+    await tap('#tcCard'); await tap('#cardNudgeBig'); await tap('#cardClose'); await tap('#tcCard');
     await tap('#setNav'); await page.waitForTimeout(300);
     await tap('#optLook').catch(()=>{}); await page.waitForTimeout(300); await tap('#lookBack').catch(()=>{});
     await tap('[id^="planNav"]:visible'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(400);

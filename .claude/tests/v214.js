@@ -55,17 +55,17 @@ const SMALL = n => SMALL0(n);
   const LIST=[["Eggs","fresh",12],["Milk","fresh",2],["Bananas","fruit"]].map((x,i)=>it(String(i),x[0],x[1],x[2]));
   /* SUPERSEDED by v2.30: the Report button became the Shop page's menu button (#shopMenu), same place, same tile. Still
      protects: the top-right button wears the banner tiles' colour. */
-  const tiles = ()=>page.evaluate(()=>{ const g=e=>e?getComputedStyle(e):null, b=document.querySelector('#shopMenu'), n=document.querySelector('#listSwitch'), c=document.querySelector('.topfix .hcount');
+  const tiles = ()=>page.evaluate(()=>{ const g=e=>e?getComputedStyle(e):null, b=document.querySelector('#shopMenu'), n=document.querySelector('.topfix .hgrp'), c=document.querySelector('#tcCard');   /* SUPERSEDED by v3.93: the tiles in the banner are the three buttons and the ⋯; the name and the count are plain */
     return { rep:b&&{bg:g(b).backgroundColor, col:g(b).color}, name:n&&{bg:g(n).backgroundColor, col:g(n).color}, count:c&&{bg:g(c).backgroundColor, col:g(c).color} }; });
 
   try{
     /* ── 1. the Report button wears the banner tiles' colour ───────────── */
     await mk(LIST, SMALL(3));
     const a = await tiles();
-    ok('on Auto, the Report button has the same background and ink as the list name and the count', a.rep && a.rep.bg===a.name.bg && a.rep.bg===a.count.bg && a.rep.col===a.name.col, JSON.stringify(a));
+    ok('on Auto, the ⋯ has the same background and ink as the three buttons beside it', a.rep && a.rep.bg===a.name.bg && a.rep.col===a.name.col && a.rep.col===a.count.col, JSON.stringify(a));
     await mk(LIST, SMALL(3)+'localStorage.setItem("ml_toptile","#2E6BD9");');
     const b = await tiles();
-    ok('with "Name, count and store" set to a colour, the Report button takes it too — background and ink', b.rep && b.rep.bg==='rgb(46, 107, 217)' && b.rep.bg===b.name.bg && b.rep.col===b.name.col, JSON.stringify(b));
+    ok('with "Buttons at the top" set to a colour, the ⋯ takes it too — background and ink', b.rep && b.rep.bg==='rgb(46, 107, 217)' && b.rep.bg===b.name.bg && b.rep.col===b.name.col, JSON.stringify(b));
     await shot('banner');
 
     /* ── 2. one line weight across the bottom bar ──────────────────────── */

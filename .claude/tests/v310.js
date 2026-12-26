@@ -93,7 +93,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('the next item opens folded again, with an empty More value', e2 && e2.more && e2.more.exp==='false' && e2.flags===0 && e2.more.val.replace(/[▸▾]/g,'').trim()==='', JSON.stringify(e2));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     /* the ⋯ menu */
-    await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE }); await page.click('#shopMenu'); await page.waitForTimeout(500);
+    /* SUPERSEDED by v3.93: on Shop the pin picks the shop (v393.js); the Store row is in the Plan page's ⋯ */
+    await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE }); await page.click('#planNav'); await page.waitForTimeout(700); await page.click('#shopMenuP'); await page.waitForTimeout(500);
     const menu = () => page.evaluate(() => { const m = document.querySelector('#shopMenuEl'); const r = m.getBoundingClientRect();
       return { cur:[...m.querySelectorAll('[data-sm-storecur]')].map(b => b.textContent.trim()), change:!!m.querySelector('#smStoreChange'), shops:m.querySelectorAll('[data-sm-store]').length,
         fits: m.scrollHeight <= m.clientHeight + 1 && r.bottom <= innerHeight + 1, sh:m.scrollHeight, ch:m.clientHeight, bottom:Math.round(r.bottom) }; });
@@ -110,7 +111,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ srv:{ "lists/v101": DD }, cache:DD, extra:BASE + 'localStorage.setItem("ml_lang","fr");' });
     const fr = await page.evaluate(() => { const c = document.querySelector('.mergecard'); return c ? { t:c.querySelector('.predict-ttl').textContent, go:(c.querySelector('[data-merge-go]')||{}).textContent, x:(c.querySelector('[data-merge-x]')||{getAttribute:()=>''}).getAttribute('aria-label'), hide:c.querySelector('[data-merge-hide]').textContent } : null; });
     ok('the duplicates card speaks French', fr && /Doublons possibles/.test(fr.t) && fr.go==='Fusionner' && fr.x==='Garder séparés' && fr.hide==='Plus tard', JSON.stringify(fr));
-    await page.click('#shopMenu'); await page.waitForTimeout(400);
+    await page.click('#planNav'); await page.waitForTimeout(700); await page.click('#shopMenuP'); await page.waitForTimeout(400);
     ok('…and so does Change', await page.evaluate(() => (document.querySelector('#smStoreChange')||{}).textContent === 'Changer'));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

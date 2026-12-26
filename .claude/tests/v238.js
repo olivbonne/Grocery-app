@@ -55,7 +55,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   try{
     await mk({ store:'home' });
-    await tap('#shopMenu'); await tap('#smCard');
+    await tap('#tcCard');
     const p = await page.evaluate(()=>({ t:(document.querySelector('#cardTitle')||{}).textContent, ph:(document.querySelector('#cardPhotoGo')||{}).textContent, ty:(document.querySelector('#cardTypeGo')||{}).textContent,
       sub:!!document.querySelector('.cardadd-sub'), hint:[...document.querySelectorAll('#cardSheet .hint')].map(h=>h.textContent) }));
     ok('(2) the panel says "Add card", "Choose photo" and "Type it"', p.t==='Add card' && p.ph==='Choose photo' && p.ty==='Type it', JSON.stringify(p));

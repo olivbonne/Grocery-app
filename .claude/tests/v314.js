@@ -99,7 +99,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const CARDS = [ { id:"c1", name:"Flybuys", chain:"coles", num:"6008123412341234", photo:"" }, { id:"c2", name:"Library", chain:"", num:"A1234567", photo:"" } ];
     const DS = DOC({ items:[ it("1","Milk","dairy") ], stores:[{ id:"cdan", name:"Dandenong market", aisles:[] }, { id:"crich", name:"Richmond shop", aisles:[] }] });
     await mk({ srv:{ "lists/v101": DS }, cache:DS, extra:BASE + `localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(CARDS))});` });
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smCard').click(); await page.waitForTimeout(500);
+    await page.locator('#tcCard').click(); await page.waitForTimeout(500);
     await page.locator('#cardGridEdit').click(); await page.waitForTimeout(300); await page.locator('#cardSheet [data-card-edit="c2"]').click(); await page.waitForTimeout(500);
     const chips = await page.locator('#ceSheet [data-ce-store]').count();
     await page.evaluate(() => { window.__ce = document.getElementById('ceSheet'); window.__tile = document.querySelector('#zoomer .pill[data-pill="1"]'); });

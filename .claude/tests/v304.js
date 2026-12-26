@@ -89,7 +89,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const many = Array.from({ length:20 }, (_,k)=>({ id:'m'+k, name:'Card '+(k+1), chain:'', num:String(1000+k), photo:'' }));
     const D = DOC({ items:[ it("1","Milk","dairy") ] });
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:`localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(many))});` });
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smCard').click(); await page.waitForTimeout(500);
+    await page.locator('#tcCard').click(); await page.waitForTimeout(500);
     const g = await page.evaluate(()=>document.querySelectorAll('#cardSheet .cardtile:not(.cardtile-add)').length);
     await page.locator('#cardSheet [data-card-pick="m0"]').click(); await page.waitForTimeout(400);
     await page.evaluate(()=>{ const d=document.querySelector('[data-card-addpanel]'); if(d) d.click(); }); await page.waitForTimeout(400);

@@ -565,3 +565,7 @@ the household asked for is not a lesson.*
     starts with is the address Safari showed. We took the key out of that address, so joining in Safari and then adding the app locked people out as
     soon as the list was a month old, and someone whose lists were in the app had no way to use a link at all. *Rule:* follow each invite to the
     place the person will really use the app from. *Guard:* v391 part D; that iOS uses the shown address is from v2.56's findings, not tried again.
+115. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
+    ⋯, and grew a second row for the shop, the card and the receipt. A long list name ran under the count, and a script moved the count aside after each draw,
+    sometimes under the ⋯. *Rule:* in a one-line bar every part has its own room in the layout and only the name may shrink; nothing is placed on top and
+    moved later. *Guard:* v393 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.

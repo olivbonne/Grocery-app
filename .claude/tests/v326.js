@@ -57,11 +57,12 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
     const m0 = await pg.evaluate(() => { const el = document.getElementById('shopMenuEl'); const ids = [...el.querySelectorAll('[id], [data-sm-look]')].map(e => e.id || 'Look');
       const look = ids.indexOf('Look'), more = ids.indexOf('smMore'), card = ids.indexOf('smCard'), home = ids.indexOf('smHome');
       const inHome = !!document.querySelector('#smHomeBox #smMore'); return { look, more, card, home, inHome, homeOpen: document.getElementById('smHome').getAttribute('aria-expanded') }; });
-    ok('"More display options" comes straight after Look, before the card, with At home closed — and not inside At home',
+    ok('"More display options" comes after Look, with At home closed — and not inside At home',
       /* SUPERSEDED by v3.57: the card and receipt moved up to follow Sort, and the look rows (More display options among them)
          sit under a Display heading after them — the household's choice. Still protected: More display options comes after
          the looks and before At home, outside it, with At home closed. */
-      m0.look >= 0 && m0.more > m0.look && m0.card >= 0 && m0.card < m0.look && m0.more < m0.home && !m0.inHome && m0.homeOpen === 'false', JSON.stringify(m0));
+      /* SUPERSEDED by v3.93: the card is in the top bar, not here */
+      m0.look >= 0 && m0.more > m0.look && m0.card < 0 && m0.more < m0.home && !m0.inHome && m0.homeOpen === 'false', JSON.stringify(m0));
     /* quick looks = 1–4 */
     await pg.click('[data-sm-look="simple"]'); await pg.waitForTimeout(500);
     const q = await pg.evaluate(() => ({ cols: localStorage.getItem('ml_largecols'), emo: localStorage.getItem('ml_emoji_item'), grid: !!document.querySelector('#zoomer.grid2, .zoomer.grid2'),

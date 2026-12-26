@@ -122,7 +122,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 3. the till prompts from the top ── */
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE+'localStorage.setItem("ml_store","dand"); localStorage.setItem("ml_cardnudge", String(Date.now())); localStorage.setItem("ml_rcptnudge", String(Date.now()));' });
     const tt = ()=>page.evaluate(()=>{ const p=document.getElementById('tillTop'); if(!p) return null; const r=p.getBoundingClientRect(), hb=(document.querySelector('.topbar, header, #topbar')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect();
-      return { top:Math.round(r.top), h:Math.round(r.height), pos:getComputedStyle(p).position, card:!!p.querySelector('#cardNudge'), rc:!!document.querySelector('.hloc #tcRcpt.on'), inList:!!document.querySelector('#zoomer #cardNudge') }; });
+      return { top:Math.round(r.top), h:Math.round(r.height), pos:getComputedStyle(p).position, card:!!p.querySelector('#cardNudge'), rc:!!document.querySelector('#topfix #tcRcpt.on'), inList:!!document.querySelector('#zoomer #cardNudge') }; });
     const t0 = await tt();
     await page.evaluate(()=>window.scrollTo(0, 400)); await page.waitForTimeout(400);
     const t1 = await tt();
@@ -135,7 +135,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const t2 = await tt();
     /* SUPERSEDED by v3.39: no receipt "Not now" (the household); still protects: "Not now" on the card closes the panel and the
        Receipt button stays waiting in the header. */
-    const rcLeft = await page.evaluate(()=>!!document.querySelector('.hloc #tcRcpt.on'));
+    const rcLeft = await page.evaluate(()=>!!document.querySelector('#topfix #tcRcpt.on'));
     ok('…its buttons work: "Not now" on the card closes the panel and leaves the Receipt button waiting', t2===null && rcLeft, JSON.stringify({ t2, rcLeft }));
     if(out) await page.screenshot({ path:out });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }

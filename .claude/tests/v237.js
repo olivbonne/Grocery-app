@@ -80,7 +80,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 2, 3 the card sheet ─────────────────────────────────────────── */
     await mk({ store:'dand', extra:cardsLS(CARDS) });
-    await tap('#shopMenu'); await tap('#smCard');
+    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.93: at a shop the button brings its card down; a tap on that shows it big */
     const b = await page.evaluate(()=>{ const f=document.querySelector('#cardSwipe'), band=f && f.firstElementChild, svg=f && f.querySelector('.bc128');
       return { cls:band && band.className, t:band && band.textContent, bg:band && getComputedStyle(band).backgroundColor, above:!!(band && svg && band.getBoundingClientRect().bottom<=svg.getBoundingClientRect().top+1),
         img:!!document.querySelector('#cardSheet img:not(.bc128)') }; });
@@ -97,12 +97,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     await tap('#cardClose');
 
     await mk({ store:'dand', extra:cardsLS([Object.assign({}, CARDS[0], { photo:TINY })]) });
-    await tap('#shopMenu'); await tap('#smCard'); await tap('[data-card-view="photo"]');
+    await tap('#tcCard'); await tap('#cardNudgeBig'); await tap('[data-card-view="photo"]');
     ok('(3) the band stays above the card\'s photo in Photo view', await page.evaluate(()=>{ const f=document.querySelector('#cardSwipe'); return !!(f && f.firstElementChild.classList.contains('cardband') && f.querySelector('img')); }), '');
     await tap('#cardClose');
 
     await mk({ store:'dand', extra:cardsLS([CARDS[0]]) });
-    await pill('1').click(); await page.waitForTimeout(250); await tap('#sweepBtn');
+    await pill('1').click(); await page.waitForTimeout(700); await tap('#sweepBtn');
     const nb = await page.evaluate(()=>{ const band=document.querySelector('#cardNudge .cardband'), svg=document.querySelector('#cardNudge .bc128');
       return { t:band && band.textContent, above:!!(band && svg && band.getBoundingClientRect().bottom<=svg.getBoundingClientRect().top+1) }; });
     ok('(3) the card at the top of the page after a shop has the band too', nb.t && /Flybuys/.test(nb.t) && nb.above, JSON.stringify(nb));
@@ -110,7 +110,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 1 Type it in, in the same drop-down ─────────────────────────── */
     await mk({ store:'home' });
-    await tap('#shopMenu'); await tap('#smCard'); await tap('#cardTypeGo');
+    await tap('#tcCard'); await tap('#cardTypeGo');
     const ty = await page.evaluate(()=>({ inSheet:!!document.querySelector('#cardSheet #ceName') && !!document.querySelector('#cardSheet #ceNum'), bottom:!!document.querySelector('#ceBg'), focus:document.activeElement && document.activeElement.id }));
     ok('(1) "Type it in" shows the name and number in the card\'s own drop-down, not a sheet from the bottom', ty.inSheet && !ty.bottom, JSON.stringify(ty));
     ok('(1) …with the name field ready to type in', ty.focus==='ceName', ty.focus);

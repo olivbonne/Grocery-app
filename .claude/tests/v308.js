@@ -76,7 +76,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const seqOf = ()=>page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim()).join(' '));
     const seqHome = await seqOf(), homeExp = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
     /* SUPERSEDED by v3.26: More display options sits right under Look, outside At home; still protects the order and Report last */
-    ok('closed, the menu reads At the shop: Store, Look, More display options, card, receipt, then the At home fold (marked closed), then Report a problem last',
+    ok('closed, the menu reads At the shop: Sort, then Display, then the At home fold (marked closed), then Report a problem last',
       /* SUPERSEDED by v3.32: Group by category left More display options for the row right after Look (always shown). Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.34: Group by category is a switch row above Look, with no row label of its own (it reads its own title), so the
          labels read Store, Look. Still protected: the order, the fold closed, Report last */
@@ -85,7 +85,8 @@ const seed = (o) => { o=o||{}; return `(() => {
          Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.55: Sort left More display options for the row right under Store. Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.57: Card and Receipt follow Sort, and the look rows sit under a Display heading (the household's choice). Still protected: the order, the fold closed, Report last */
-      seqHome==='#At the shop Store Sort smCard smRcpt #Display Tiles smMore smHome smReport' && homeExp==='false', seqHome);
+      /* SUPERSEDED by v3.93: the shop, the card and the receipt are in the top bar (v393.js). Still protected: the order, the fold closed, Report last */
+      seqHome==='#At the shop Sort #Display Tiles smMore smHome smReport' && homeExp==='false', seqHome);
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
       const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
@@ -93,8 +94,8 @@ const seed = (o) => { o=o||{}; return `(() => {
         exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
     const seq = m0.seq.join(' ');
     /* SUPERSEDED by v3.26: More display options moved under Look, so At home no longer lists it */
-    ok('At home opened, the menu reads At the shop (Store, Look, More display options, card, receipt), At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
-      /^#At the shop Store Sort smCard smRcpt #Display Tiles smMore smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);   /* SUPERSEDED by v3.55: Sort under Store; v3.57: Card, Receipt, then Display */   /* SUPERSEDED by v3.34: as above; v3.46: Style, then Tiles */
+    ok('At home opened, the menu reads At the shop (Sort), Display, At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
+      /^#At the shop Sort #Display Tiles smMore smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);   /* SUPERSEDED by v3.55: Sort under Store; v3.57: Card, Receipt, then Display */   /* SUPERSEDED by v3.34: as above; v3.46: Style, then Tiles */
     /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category is always shown; five rows are left behind the fold
        (Show all info, Text size, Theme, Item icons, Sort). Still protected: closed, none of them is shown. */
     ok('closed, none of the seven display rows is shown', m0.display===0, String(m0.display));

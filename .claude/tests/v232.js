@@ -152,8 +152,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     const pl = await page.evaluate(()=>(document.querySelector('.pdrec .pd-l')||{}).textContent||'');
     ok('(7) Price diagnostics shows the latest price with its shop, and each record its suburb', /\$7\.50 · Coles Dandenong/.test(pd.s) && pl==='Dandenong VIC', JSON.stringify({pd, pl}));
     await tap('#pdClose');
-    await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt read after it */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt read after it */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     await tap('#rcSaveBtn');
     const rec = await page.evaluate(()=>{ const h=(JSON.parse(localStorage.getItem('ml_cache_v101')).prices||{}).honey||[]; return h[h.length-1]; });
@@ -178,12 +178,12 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── (13) the card above "Got the receipt?" ──────────────────────── */
     await mk({ store:'dand' });
-    await pill('1').click(); await page.waitForTimeout(250);
+    await pill('1').click(); await page.waitForTimeout(700);   // v3.93: Done does nothing in the first quarter second after the cart comes in (the second half of a double tap)
     await tap('#sweepBtn');
     /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at a
        Coles with no card the top panel offers Flybuys (no sheet forced open), with the receipt waiting in the header. */
     const n1 = await page.evaluate(()=>{ const c=document.querySelector('#tillTop #cardNudge');
-      return { c:c&&c.textContent.replace(/\s+/g,' ').trim().slice(0,60), rc:!!document.querySelector('.hloc #tcRcpt.on'), sheet:!!document.querySelector('#cardSheet') }; });
+      return { c:c&&c.textContent.replace(/\s+/g,' ').trim().slice(0,60), rc:!!document.querySelector('#topfix #tcRcpt.on'), sheet:!!document.querySelector('#cardSheet') }; });
     ok('(13) at a Coles with no card saved, the top panel offers to add one, and the Receipt button is in the header', /Got a Flybuys card\?/.test(n1.c||'') && n1.rc && !n1.sheet, JSON.stringify(n1));
     await shot('offer');
     await tap('#cardNudgeAdd');
@@ -199,9 +199,9 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('(13) Done puts it away', await page.evaluate(()=>!document.querySelector('#cardNudge')), '');
 
     await mk({ store:'dand' });
-    await pill('1').click(); await page.waitForTimeout(250); await tap('#sweepBtn');
+    await pill('1').click(); await page.waitForTimeout(700); await tap('#sweepBtn');
     await tap('#cardNudgeNever');
-    await pill('2').click(); await page.waitForTimeout(250); await tap('#sweepBtn');
+    await pill('2').click(); await page.waitForTimeout(700); await tap('#sweepBtn');
     ok('(13) "No card — don\'t ask again" is kept: the next shop does not ask', (await ls('ml_cardask'))==='0' && await page.evaluate(()=>!document.querySelector('#cardNudge')), '');
     ok('ml_cardnudge, ml_cardask and ml_stucklog are in both appearance-slot exclusion lists', (src.match(/ml_cardnudge\$\|ml_cardask\$\|ml_stucklog\$/g)||[]).length===2, '');
     ok('privacy page names the suburb and the screen log', /the shop and its suburb/.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')) && /screen got stuck/.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
