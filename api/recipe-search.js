@@ -268,10 +268,16 @@ async function serperImages(query, key, pageNo) {
       headers: { 'x-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify(Object.assign({ q: query, num: PIC_TRY }, pageNo > 1 ? { page: pageNo } : {})),
     });
-    if (!r.ok) return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed' };
+    if (!r.ok) {
+      /* v3.81: a refused photo search used to leave no trace, and the plain results took its place without photos. The words searched for are
+         taken out of the reason before it is logged. */
+      let msg = ''; try { const j = JSON.parse(await r.text()); msg = String((j && j.message) || ''); } catch (e) {}
+      console.error('[recipe-search] photo search refused: ' + r.status + (msg ? ' ' + msg.split(query).join('…').slice(0, 100) : ''));
+      return { code: r.status === 401 || r.status === 403 ? 'search_key' : 'search_failed', status: r.status };
+    }
     const data = await r.json();
     return { raw: (data && Array.isArray(data.images)) ? data.images : [] };
-  } catch (e) { return { code: 'search_failed' }; } finally { clearTimeout(timer); }
+  } catch (e) { console.error('[recipe-search] photo search ' + (e && e.name === 'AbortError' ? 'timed out' : 'net fail')); return { code: 'search_failed' }; } finally { clearTimeout(timer); }
 }
 
 /* v3.70 (O: "some photos, some is no photos, so it doesn't look that great"). Eight results used to be chosen BEFORE their photos were
@@ -279,10 +285,17 @@ async function serperImages(query, key, pageNo) {
    first eight that have their photo. Too few, and a second page of the photo search is asked for (one more credit). `rest` holds the
    pages without a photo, used only when there is too little else. How many photos came, and why the others didn't, is logged: counts
    only, never the search. */
-async function serperPics(query, key, scope) {
-  const seen = new Set(), withPic = [], rest = [], why = {};
+/* v3.81 (O: "only google search provide pictures"): the photo search refused every search held to one site by site:, so that filter showed plain
+   results. It is asked again with the site's name as a word; `fits` still lets only that site's own posts through, as before. A refusal is
+   remembered for as long as this server instance lives, so the next search does not ask twice. */
+let _noSiteWord = false;
+const refused = (status) => status >= 400 && status !== 401 && status !== 403 && status !== 429;
+async function serperPics(q, key, scope) {
+  const seen = new Set(), withPic = [], rest = [], why = {}, one = OWN(SITES, scope), asWord = q + ' recipe ' + scope;
+  let query = one && _noSiteWord ? asWord : scopedQuery(q, scope, 'serper');
   for (let pageNo = 1; pageNo <= 2 && withPic.length < MIN_WITH_PICS; pageNo++) {
-    const got = await serperImages(query, key, pageNo);
+    let got = await serperImages(query, key, pageNo);
+    if (one && query !== asWord && refused(got.status)) { query = asWord; got = await serperImages(query, key, pageNo); if (!got.code) _noSiteWord = true; }
     if (got.code) { if (pageNo === 1) return got; break; }
     const keep = [];
     for (const x of got.raw) {
@@ -352,6 +365,10 @@ async function webSearch(q, scope, provider) {
         headers: { 'x-api-key': provider.key, 'content-type': 'application/json' },
         body: JSON.stringify({ q: query, num: MAX_RESULTS }),
       });
+      if (OWN(SITES, scope) && refused(r.status)) {   // v3.81: as the photo search: the site's name as a word, and `fits` below
+        r = await fetch(SERPER_URL, { method: 'POST', signal: ctl.signal, headers: { 'x-api-key': provider.key, 'content-type': 'application/json' },
+          body: JSON.stringify({ q: q + ' recipe ' + scope, num: 20 }) });
+      }
     } else {
       // Brave, unchanged: the key rides in a header and never in the query string.
       const url = BRAVE_URL + '?q=' + encodeURIComponent(query) + '&count=' + MAX_RESULTS;
@@ -468,7 +485,7 @@ module.exports = async (req, res) => {
     if (sp) {
       let got = null;
       if (sp.name === 'serper' && body && body.pics === true) {
-        got = await serperPics(scopedQuery(q, scope, sp.name), sp.key, scope);
+        got = await serperPics(q, sp.key, scope);
         if (!got.code && got.results.length < MIN_WITH_PICS) {   // too few pages with a photo: the others follow them, then the plain results
           got.results = got.results.concat(got.rest);
           const more = await webSearch(q, scope, sp), have = new Set(got.results.map((x) => x.url));

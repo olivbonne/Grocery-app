@@ -8347,6 +8347,7 @@ function shareInSheetHTML(){ const ap=isAppleMobile();
     <input id="shareInLink" readonly value="${esc(shareInLink())}" aria-label="${t("Link")}" style="width:100%;margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--muted2);background:transparent;color:var(--text);font-size:13px;box-sizing:border-box">
     <button id="shareInCopy" class="storechip" style="margin-top:8px">${t("Copy link")}</button>
     <ol class="michelp">${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <div class="michint">${t("You can also share a recipe's words: select them in Notes, Safari or a screenshot, tap Share, then Market List recipe.")}</div>
     <div class="michint">${t("The first time, Safari asks for your name. The link opens this list to anyone who has it, so keep the shortcut to yourself.")}</div>`}
   </div></div>`; }
 function siriLink(){ return location.origin+"/?add="; }   // v2.62: one link for every list — the phone picks the list

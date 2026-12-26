@@ -531,7 +531,7 @@ async function tiktokCaption(u) {
   /* A post with nothing to read is the common case where the recipe is only shown on screen. Say that, rather than handing the
      model a dish name and letting it invent the rest. v3.61: the short caption goes back, to be offered as a dish idea. */
   const one = cap.replace(/\s+/g, ' ');
-  if (text.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short' + (why.length ? ' (' + why.join(', ') + ')' : '')); return { code: 'no_caption', caption: one.slice(0, 120), pic: pics[0] || '', pics }; }
+  if (text.replace(/\s/g, '').length < 40) { console.error('tiktok caption too short' + (why.length ? ' (' + why.join(', ') + ')' : '')); return { code: 'no_caption', hidden: !one, caption: one.slice(0, 120), pic: pics[0] || '', pics }; }
   return { text: text.slice(0, MAX_INPUT_CHARS), pic: pics[0] || '', pics };
 }
 
@@ -542,6 +542,17 @@ function socialKind(host) {
   if (/(^|\.)instagram\.com$/.test(h)) return 'instagram';
   if (/(^|\.)facebook\.com$/.test(h) || /(^|\.)fb\.watch$/.test(h)) return 'facebook';
   return '';
+}
+/* v3.81: which site a read was for, in one word, so that failures can be counted per site. Vercel groups equal error lines and keeps
+   the groups for 7 days (its plain log lasts an hour): each failed read writes one fixed line, "[read] site: reason", and never the
+   address, the account or the text. Before this a caption that came through without ingredients was written down nowhere. */
+function siteWord(raw) {
+  try { const h = new URL(raw).hostname; return TIKTOK_HOST.test(h) ? 'tiktok' : (socialKind(h) || 'website'); } catch (e) { return 'link'; }
+}
+/* v3.81: did the site give us any of the post's words at all? Instagram's page can come with an empty title and no description, and a
+   sign-in page says only its own name. That is not "a caption without ingredients", and the app must not say it is. */
+function noWords(cap) {
+  return !String(cap || '').replace(/\b(?:instagram|facebook|youtube|tiktok|threads|watch|videos?|reels?|photos?|posts?|log ?in|sign ?up|login|or|and|to|into|on|see|view|more|your|account)\b/gi, ' ').replace(/[^\p{L}]+/gu, '');
 }
 function htmlDecode(t) {
   return String(t || '').replace(/&quot;/gi, '"').replace(/&#0?39;|&#x27;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
@@ -607,7 +618,7 @@ async function fetchRecipeText(rawUrl) {
     if (social) {
       const pics = pagePictures(body).map(p => { try { return new URL(p, u).toString(); } catch (e) { return ''; } }).filter(Boolean);
       const cap = socialCaption(social, body);
-      if (cap.replace(/\s/g, '').length < 40) { console.error(social + ' caption too short'); return { code: 'no_caption', caption: cap.slice(0, 120), pic: pics[0] || '', pics }; }
+      if (cap.replace(/\s/g, '').length < 40) { const hidden = noWords(cap); console.error(social + (hidden ? ' caption hidden' : ' caption too short')); return { code: 'no_caption', hidden, caption: hidden ? '' : cap.slice(0, 120), pic: pics[0] || '', pics }; }
       return { text: cap.slice(0, MAX_INPUT_CHARS), pic: pics[0] || '', pics };
     }
     const ld = jsonLdIngredients(body);
@@ -752,15 +763,17 @@ module.exports = async (req, res) => {
       if (got.code) {
         const msg = got.code === 'bad_url' || got.code === 'blocked_url' ? 'That link cannot be opened'
           : got.code === 'not_a_page' ? 'That link is not a web page'
-            : got.code === 'no_caption' ? 'That post\'s caption has no ingredients in it'
+            : got.code === 'no_caption' ? (got.hidden ? 'The site did not show that post\'s caption' : 'That post\'s caption has no ingredients in it')
               : 'Could not read that page';
         /* v1.93: a 502 with nothing in the log is a bug that costs an afternoon. Every bail says why.
            v3.61: and says which kind of fetch_failed, and on which site (the host only — never the path or query). */
         let host = '';
         try { host = new URL(url).hostname.replace(/^www\./, '').slice(0, 80); } catch (e) {}
         console.error('page fetch ' + got.code + (got.why ? ' (' + got.why + ')' : '') + ' for a link' + (host ? ' on ' + host : ''));
+        console.error('[read] ' + siteWord(url) + ': ' + (got.code === 'no_caption' ? (got.hidden ? 'caption hidden' : 'caption too short') : got.code));
         const extra = {};
         if (got.code === 'no_caption') {
+          if (got.hidden) extra.hidden = true;
           if (got.caption) extra.caption = got.caption;
           const pic = await picPromise;
           if (pic) extra.pic = pic;
@@ -853,6 +866,7 @@ module.exports = async (req, res) => {
     const items = rawItems.map((x) => { const it = clampItem(x);
       const said = it && full ? quoted(x.said, source) : '';
       return said ? Object.assign(it, { said }) : it; }).filter(Boolean);
+    if (url && !image) { if (items.length) console.log('[read] ' + siteWord(url) + ': ok'); else console.error('[read] ' + siteWord(url) + ': no ingredients in its text'); }
     let servings = parseInt(parsed && parsed.servings, 10);
     if (!Number.isFinite(servings) || servings < 1) servings = 4;
     if (servings > 99) servings = 99;
