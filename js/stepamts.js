@@ -16,8 +16,8 @@ const VAGUE = W("sauce paste powder mix leaf leave stick stalk sprig clove piece
 /* salt, pepper and water are in every kitchen: "pepper" is not the recipe's cayenne pepper, nor "water" its coconut water */
 const PANTRY = W("salt pepper water"), PLAIN = W("black white ground cracked freshly fresh coarse sea table kosher cooking rock flaky flakes fine maldon warm hot cold cool boiling iced ice tap lukewarm filtered of");
 /* what may stand right before an ingredient; any other word there may make it another thing, so nothing is shown */
-const STATE = W("hot warm cold cool chopped sliced diced melted softened ground grated crushed beaten sifted minced cubed drained rinsed cooked toasted shredded peeled trimmed");
-const BEFORE = W("the your all and with of in on to or then a an some half remaining rest reserved more little extra most both this that these plus into over for from until about each every other hot warm cold cool chopped sliced diced melted softened ground grated crushed beaten sifted minced cubed drained rinsed cooked toasted shredded peeled trimmed "
+const STATE = W("hot warm cold cool chopped sliced diced melted softened ground grated crushed beaten sifted minced cubed drained rinsed cooked toasted shredded peeled trimmed fresh canned frozen dried ripe large small whole");
+const BEFORE = W("fresh canned frozen dried ripe large small whole the your all and with of in on to or then a an some half remaining rest reserved more little extra most both this that these plus into over for from until about each every other hot warm cold cool chopped sliced diced melted softened ground grated crushed beaten sifted minced cubed drained rinsed cooked toasted shredded peeled trimmed "
   + "add mix stir whisk pour heat melt rub sift sprinkle drizzle combine season brush toss fry cook boil bring beat cream fold blend place put layer top scatter serve simmer brown soften saute sauté soak marinate coat cover crumble spread dissolve press roll crack break tear slice chop dice grate crush squeeze whip work knead soften sear roast bake grill toast steam poach drain rinse warm return use reserve divide arrange "
   + "le la les l du de des d un une et avec dans sur puis ou votre vos moitié reste peu restant restante au aux en ajouter ajoutez mélanger mélangez verser versez incorporer incorporez faire faites cuire cuisez fondre chauffer chauffez couper coupez hacher hachez émincer émincez parsemer parsemez saler battre battez fouetter fouettez disposer disposez mettre mettez");
 /* what right after it makes it another thing, or shows the word was a verb ("oil the tray") */
@@ -76,6 +76,7 @@ export function stepAmounts(steps, list){
     const say=amt.replace(/(?:\s+(?:chopped|sliced|diced|grated|dried|crushed|minced|cooked|packed))+$/i, "").replace(new RegExp("\\s+"+one(f.what.toLowerCase()).replace(/[^\p{L}\p{N} ]/gu, ".")+"s?$", "iu"), "");
     const pt=/^\d+$/.test(say) && String(list[i].name).toLowerCase().split(/[,(;:]/)[0].trim().split(/\s+/).pop();   // "2 garlic" is two cloves, "15 basil" fifteen leaves
     const more=pt && PARTS.has(pt) && !new RegExp(one(pt).slice(0,4), "i").test(f.what+T[f.si].slice(f.end, f.end+12)) ? " "+pt : "";
-    out[f.si].push({ at: total ? f.end : f.at, amt:say+more, total }); });
+    const tail=/^\s(?:stalks?|leaves|cloves?|fillets?|florets?|sprigs?|slices?|cubes?|strips?|wedges?)(?!\p{L})/iu.exec(T[f.si].slice(f.end));   // "the basil stalks 500 ml in total"
+    out[f.si].push({ at: total ? f.end+(tail ? tail[0].length : 0) : f.at, amt:say+more, total }); });
   out.forEach(l=>l.sort((a,b)=>a.at-b.at));
   return out; }
