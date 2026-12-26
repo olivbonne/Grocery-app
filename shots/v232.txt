@@ -1,0 +1,5 @@
+FAIL  (2) Smart add and Sort each have an (i), and the explanations start folded   {"smart":true,"sort":true,"n":22,"open":["The app keeps one a day — taken the firs","Online, one a week is kept, the last fou"],"cat":["Category"]}
+FAIL  (2) …and a second tap folds it again
+{"t":1798247211518,"v":"v3.77","src":"check","gap":341,"fab":424,"bar":765,
+28/30 passed
+exit 1
