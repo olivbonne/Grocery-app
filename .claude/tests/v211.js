@@ -105,7 +105,7 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     const wd = await page.evaluate(()=>({ cart:[...new Set([...document.querySelectorAll('#checkedbar .pill')].map(p=>Math.round(p.getBoundingClientRect().width)))],
       list:[...new Set([...document.querySelectorAll('#zoomer .pill[data-pill]')].map(p=>Math.round(p.getBoundingClientRect().width)))],
       cartLeft:Math.round(document.querySelector('#checkedbar .pill').getBoundingClientRect().left), listLeft:Math.round(document.querySelector('#zoomer .pill[data-pill]').getBoundingClientRect().left) }));
-    /* SUPERSEDED by v3.90: the cart is a card of its own above the bottom bar, a little narrower than the page, so its tiles are too. Still protects:
+    /* SUPERSEDED by v3.93: the cart is a card of its own above the bottom bar, a little narrower than the page, so its tiles are too. Still protects:
        one width for all of them, in as many columns, near the list's */
     ok('the cart\'s tiles are all one width, and nearly as wide as the list\'s', wd.cart.length===1 && wd.list.length===1 && wd.cart[0]<=wd.list[0] && wd.cart[0]>=wd.list[0]*0.88, JSON.stringify(wd));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-cart.png') });

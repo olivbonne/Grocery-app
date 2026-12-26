@@ -71,7 +71,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
   const csp = ()=>page.evaluate(()=>window.__csp.slice());
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
-  const readCard = async()=>{ await tap('#tcCard'); if(await page.$('#cardNudgeBig')) await tap('#cardNudgeBig');   /* v3.90: at a shop the button brings its card down first */
+  const readCard = async()=>{ await tap('#tcCard'); if(await page.$('#cardNudgeBig')) await tap('#cardNudgeBig');   /* v3.93: at a shop the button brings its card down first */
     if(!(await page.$('#cardPhotoGo'))) await tap('[data-card-addpanel]');   // a saved card opens first: the + dot is the add panel
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#cardPhotoGo').click()]);
     await fc.setFiles({ name:'card.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500); };

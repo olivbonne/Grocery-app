@@ -556,4 +556,4 @@ the household asked for is not a lesson.*
 112. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
     ⋯, and grew a second row for the shop, the card and the receipt. A long list name ran under the count, and a script moved the count aside after each draw,
     sometimes under the ⋯. *Rule:* in a one-line bar every part has its own room in the layout and only the name may shrink; nothing is placed on top and
-    moved later. *Guard:* v390 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.
+    moved later. *Guard:* v393 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.

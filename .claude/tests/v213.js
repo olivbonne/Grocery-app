@@ -137,7 +137,7 @@ const SMALL = n => SMALL0(n);
     ok('Settings › Other keeps "send what\'s to buy to another app", the export, and a report button', sh.other, JSON.stringify(sh));
     const pick = async(attr)=>page.evaluate(a=>{ const b=[...document.querySelectorAll(`button[data-opt-${a}]`)].find(x=>!['auto','page'].includes(x.getAttribute('data-opt-'+a))); if(!b) return null; b.click(); return b.getAttribute('data-opt-'+a); }, attr);
     const k1 = await page.evaluate(()=>!!document.querySelector('button[data-opt-toptile]') && !!document.querySelector('button[data-opt-navsel]'));
-    ok('Bars and overlays has "Buttons at the top" (top; "Name, count and store" until v3.90) and "Selected tab" (bottom) colour rows', k1, '');
+    ok('Bars and overlays has "Buttons at the top" (top; "Name, count and store" until v3.93) and "Selected tab" (bottom) colour rows', k1, '');
     await page.evaluate(()=>{ document.querySelector('button[data-opt-toptile]').scrollIntoView(); }); await page.waitForTimeout(200);
     const c1 = await pick('toptile'); await page.waitForTimeout(400);
     const c2 = await pick('navsel'); await page.waitForTimeout(400);
@@ -146,7 +146,7 @@ const SMALL = n => SMALL0(n);
     const topBg = await page.evaluate(()=>({ v:getComputedStyle(document.documentElement).getPropertyValue('--toptile-bg').trim(), ls:getComputedStyle(document.querySelector('.topfix .hgrp')).backgroundColor, hc:getComputedStyle(document.querySelector('#shopMenu')).backgroundColor, chip:getComputedStyle(document.body).getPropertyValue('--chip').trim() }));
     const rgb = h=>{ const x=h.replace('#',''); return `rgb(${parseInt(x.slice(0,2),16)}, ${parseInt(x.slice(2,4),16)}, ${parseInt(x.slice(4,6),16)})`; };
     ok('picking a colour paints the selected tab with it', c2 && navBg.v && navBg.bg===rgb(navBg.v), JSON.stringify({c2,navBg}));
-    /* SUPERSEDED by v3.90: the name and the count are plain in the row; the colour is the buttons' */
+    /* SUPERSEDED by v3.93: the name and the count are plain in the row; the colour is the buttons' */
     ok('…and the buttons at the top', c1 && topBg.v && [topBg.ls,topBg.hc].every(x=>x===rgb(topBg.v)), JSON.stringify({c1,topBg}));
     await shot('colours');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }

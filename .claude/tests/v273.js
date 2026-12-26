@@ -67,7 +67,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 2. the receipt sheet */
     await mk({ doc:DOC({ items:CART }) });
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.90: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.93: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     let p = await picks();
     ok('in the receipt sheet all four lines are paired: two wipes, two sprays', JSON.stringify(p)==='["0","0","1","1"]', JSON.stringify(p));

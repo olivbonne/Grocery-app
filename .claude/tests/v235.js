@@ -84,7 +84,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── 1 Photo stays Photo ─────────────────────────────────────────── */
     const TWO=[{ id:'c1', name:'Flybuys', chain:'', num:'6008943218616910', photo:TINY }, { id:'w1', name:'Everyday Rewards', chain:'', num:'9355123456789', photo:TINY }];
     await mk({ store:'dand', extra:cardsLS(TWO) });
-    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.90: at a shop the button brings its card down; a tap on that shows it big */
+    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.93: at a shop the button brings its card down; a tap on that shows it big */
     await tap('[data-card-view="photo"]');
     await swipe(-120); await page.waitForTimeout(300);
     const v1 = await page.evaluate(()=>({ t:document.querySelector('#cardTitle').textContent, img:!!document.querySelector('#cardSwipe img'), bar:!!document.querySelector('#cardSwipe .bc128') }));
@@ -114,7 +114,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     CARDREPLY = { status:500, body:{ error:'x', code:'not_configured' }, delay:0 };
     await mk({ store:'home' });
-    ok('(7) with no card saved, the card icon offers to add one' /* SUPERSEDED by v3.90: it was a row in the Shop ⋯ */, /Add a membership card/.test(await page.evaluate(()=>document.querySelector('#tcCard').getAttribute('aria-label'))), '');
+    ok('(7) with no card saved, the card icon offers to add one' /* SUPERSEDED by v3.93: it was a row in the Shop ⋯ */, /Add a membership card/.test(await page.evaluate(()=>document.querySelector('#tcCard').getAttribute('aria-label'))), '');
     await tap('#tcCard');
     const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#cardPhotoGo').click()]);
     await fc2.setFiles({ name:'card.png', mimeType:'image/png', buffer:Buffer.from(TINY.split(',')[1],'base64') });

@@ -51,7 +51,7 @@ const MODS = { cardsui: ['cardShowHTML', 'wireCards', 'cardEditHTML', 'renderCar
     const openFrom = async (btn, home) => { await pg.click('#shopMenu'); await pg.waitForTimeout(400); if (home) { await pg.click('#smHome'); await pg.waitForTimeout(300); }
       await pg.click(btn); await pg.waitForTimeout(700); };
     const close = async () => { await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1200); };
-    await pg.click('#tcCard'); await pg.waitForTimeout(700); /* SUPERSEDED by v3.90: the card icon in the top bar */ ok('the card button opens the card sheet (js/cardsui.js)', !!(await pg.$('#cardSheet')), ''); if (out) await pg.screenshot({ path: out }); await close();
+    await pg.click('#tcCard'); await pg.waitForTimeout(700); /* SUPERSEDED by v3.93: the card icon in the top bar */ ok('the card button opens the card sheet (js/cardsui.js)', !!(await pg.$('#cardSheet')), ''); if (out) await pg.screenshot({ path: out }); await close();
     await openFrom('#smSpend', true); ok('What we spend opens (js/homesheets.js)', !!(await pg.$('#spendSheet')), ''); await close();
     await openFrom('#smOcc', true); ok('Occasions opens (js/homesheets.js)', !!(await pg.$('#occSheet')), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

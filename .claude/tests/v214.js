@@ -55,7 +55,7 @@ const SMALL = n => SMALL0(n);
   const LIST=[["Eggs","fresh",12],["Milk","fresh",2],["Bananas","fruit"]].map((x,i)=>it(String(i),x[0],x[1],x[2]));
   /* SUPERSEDED by v2.30: the Report button became the Shop page's menu button (#shopMenu), same place, same tile. Still
      protects: the top-right button wears the banner tiles' colour. */
-  const tiles = ()=>page.evaluate(()=>{ const g=e=>e?getComputedStyle(e):null, b=document.querySelector('#shopMenu'), n=document.querySelector('.topfix .hgrp'), c=document.querySelector('#tcCard');   /* SUPERSEDED by v3.90: the tiles in the banner are the three buttons and the ⋯; the name and the count are plain */
+  const tiles = ()=>page.evaluate(()=>{ const g=e=>e?getComputedStyle(e):null, b=document.querySelector('#shopMenu'), n=document.querySelector('.topfix .hgrp'), c=document.querySelector('#tcCard');   /* SUPERSEDED by v3.93: the tiles in the banner are the three buttons and the ⋯; the name and the count are plain */
     return { rep:b&&{bg:g(b).backgroundColor, col:g(b).color}, name:n&&{bg:g(n).backgroundColor, col:g(n).color}, count:c&&{bg:g(c).backgroundColor, col:g(c).color} }; });
 
   try{

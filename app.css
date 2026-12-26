@@ -317,7 +317,7 @@
   .chipname > .chiperr { min-height:18px; margin:5px 2px 0; padding:0; font-size:13px; font-weight:600; color:#C24A33; }
   /* v2.00 item 1: 34vh, was 42vh. The drawer is a peek at what is already done; the list you are
      still shopping is what needs the room. */
-  /* v3.90 (the household, from the top bar mock-ups): the cart stands on the bottom bar, as wide as the bar and its + together, with Done by the thumb.
+  /* v3.93 (the household, from the top bar mock-ups): the cart stands on the bottom bar, as wide as the bar and its + together, with Done by the thumb.
      It opens upwards. (v2.10 to v3.86: under the top bar.) Its place is worked out here from the bar's height, as for all that floats above
      the bar (v3.74); --over is the wide Add items button's height, for who keeps that one. */
   .checkedbar { position:fixed; z-index:39; left:0; right:0; margin:0 auto; translate:var(--navx, 0px) 0;
@@ -426,7 +426,7 @@
   .lschev { display:inline-flex; align-items:center; opacity:.5; flex:none; margin-left:6px;
     align-self:center; }
   .dot { color:var(--accent); }
-  /* v3.90 (the household, from the top bar mock-ups: A): one row on Shop and Plan. The name takes what is left and is cut with an ellipsis; the count beside
+  /* v3.93 (the household, from the top bar mock-ups: A): one row on Shop and Plan. The name takes what is left and is cut with an ellipsis; the count beside
      it and the buttons never shrink. The buttons sit on one tile, and it and the ⋯ take "Buttons at the top" (--toptile). */
   .topfix header.onerow { gap:6px; }
   .hname { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
@@ -920,11 +920,11 @@
   .smenu { position:fixed; top:calc(env(safe-area-inset-top) + 58px); right:12px; min-width:236px; max-width:calc(100vw - 24px); padding:6px;
     border-radius:16px; background:var(--card); border:1.5px solid var(--line); box-shadow:0 10px 30px rgba(0,0,0,.18);
     max-height:calc(100dvh - env(safe-area-inset-top) - 58px - 96px); overflow-y:auto; overscroll-behavior:contain; }   /* v2.72: the menu grew past the screen (the Store row) — it scrolls, so Report a problem stays reachable */
-  /* the app's version at the foot of the ⋯ (v3.90); under the ⋯ itself only on a preview, so nobody takes one for the real list (v3.05) */
+  /* the app's version at the foot of the ⋯ (v3.93); under the ⋯ itself only on a preview, so nobody takes one for the real list (v3.05) */
   .smver { margin:2px 12px 6px; font-size:13px; font-weight:600; color:var(--muted2); }
   .smwrap { position:relative; display:inline-flex; }
   .appver { position:absolute; top:100%; right:0; margin-top:-3px; font-size:10.5px; font-weight:700; white-space:nowrap; pointer-events:none; letter-spacing:.02em; color:var(--accent); }
-  /* v3.90: the shops, from the pin in the top bar */
+  /* v3.93: the shops, from the pin in the top bar */
   .sprows { border:1.5px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden; }
   .sprow1 { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:50px; padding:8px 14px; border:none; border-top:1px solid var(--line);
     background:none; color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:left; }

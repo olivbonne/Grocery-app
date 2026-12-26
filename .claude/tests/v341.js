@@ -63,7 +63,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const m = await pg.evaluate(() => { const c = document.getElementById('tcCard'), r = document.getElementById('tcRcpt');
       return { card: c ? c.getAttribute('aria-label') : '', rc: r ? r.getAttribute('aria-label') : '', icon: r ? (r.querySelector('svg') || {}).innerHTML || '' : '' }; });
     const receiptMark = '<path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"></path>';
-    /* SUPERSEDED by v3.90: in Shop's top bar, not its ⋯ */
+    /* SUPERSEDED by v3.93: in Shop's top bar, not its ⋯ */
     ok('the receipt button says "Read receipt" with the receipt mark (and "Show cards" when there is a card)', m.rc === 'Read receipt' && m.icon.includes(receiptMark), JSON.stringify(m).slice(0, 200));
     await pg.keyboard.press('Escape').catch(() => {}); await pg.evaluate(() => { const b = document.getElementById('smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     /* this phone gives its look to everyone */

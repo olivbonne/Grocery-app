@@ -111,7 +111,7 @@ const SEED = `(() => {
     const off = tiles.filter(([n,s],i)=>s!==sig(ON_TILES[i][1])).map(([n,s])=>n+': '+(s&&s.length>40?'another drawing':s));
     ok('each catalogue item on a tile shows ITS drawing (path data compared)', off.length===0, JSON.stringify(off));
     const chip = await page.evaluate(()=>{ const c=document.querySelector('#tcShop'); return c ? { svg:!!c.querySelector('svg'), text:c.getAttribute('aria-label') } : null; });
-    /* SUPERSEDED by v3.90: at home the shop is the drawn pin in the top bar, with its name for screen readers. Still protects: drawn, no emoji */
+    /* SUPERSEDED by v3.93: at home the shop is the drawn pin in the top bar, with its name for screen readers. Still protects: drawn, no emoji */
     ok('the shop button says "Home" and is drawn, no 🏠 or 📍', chip && chip.svg && chip.text==='Shop: Home', JSON.stringify(chip));
     ok('no chrome emoji (🏠 📍 🔁 🔬 🗑) as text on the Shop screen', !CHROME_EMOJI.test(await screenText()), '');
     if(out) await page.screenshot({ path: out });

@@ -1,4 +1,4 @@
-/* v3.90 (the household, 26 December 2026: the top bar is "a little bit clunky with the receipt and the cards", and "maybe I should have a quick button to show the
+/* v3.93 (the household, 26 December 2026: the top bar is "a little bit clunky with the receipt and the cards", and "maybe I should have a quick button to show the
    cards regardless of whether I'm at the shop or not"; from the top bar mock-ups they chose A, with "a location icon , receipt icon then card icon on same row" and
    "number beside the name like in D"):
 
