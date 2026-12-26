@@ -61,6 +61,7 @@ const seed = `(() => {
     try{ await r.fulfill({ status:a.status, contentType:'application/json', body:JSON.stringify(a.body) }); }catch(e){} });
   await ctx.route('**/api/recipe', r => { const b=JSON.parse(r.request().postData()||'{}');
     if(b.picOnly) return r.fulfill({ status:404, contentType:'application/json', body:'{"code":"no_pic"}' });
+    if(b.iconOnly) return r.fulfill({ status:404, contentType:"application/json", body:"{\"code\":\"no_icon\"}" });   // v3.86: a site's icon is asked for too
     imports.push(b);
     if(/unreadable/.test(b.url||'')) return r.fulfill({ status:422, contentType:'application/json', body:JSON.stringify({ error:'x', code:'no_recipe' }) });
     return r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ title:b.dish || 'Beef Goulash', servings:6, pic:JPG, steps:['Brown the beef.','Simmer for 2 hours.'],
@@ -99,18 +100,19 @@ const seed = `(() => {
     const L = LIBRARY.find(x=>PH[x.id] && x.steps.length>2);
     await tap(`[data-libopen="${L.id}"]`, 700);
     const pg = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'), t=[...s.querySelectorAll('.rptabs > *')].map(x=>{ const r=x.getBoundingClientRect(); return [x.tagName,Math.round(r.width),Math.round(r.height)]; });
-      return { img:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), h:s.querySelector('h2').textContent, tabs:t, facts:[...s.querySelectorAll('.libfacts span')].map(x=>x.textContent), note:s.querySelector('.rpnote:last-of-type').textContent, links:[...s.querySelectorAll('.rpnote a')].map(a=>a.getAttribute('href')), wide:s.scrollWidth<=s.clientWidth+1 }; });
+      return { img:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), h:s.querySelector('h2').textContent, tabs:t, facts:[...s.querySelectorAll('.rptags span')].map(x=>x.textContent), note:s.querySelector('.rpnote:last-of-type').textContent, links:[...s.querySelectorAll('.rpnote a')].map(a=>a.getAttribute('href')), wide:s.scrollWidth<=s.clientWidth+1 }; });
     ok('a tap opens the recipe with its photo and name', pg.img==='/img/library/'+PH[L.id].f+'.webp' && pg.h===L.name, JSON.stringify([pg.img,pg.h]));
     ok('Ingredients, Method and Link are the same size', pg.tabs.length===3 && new Set(pg.tabs.map(t=>t[2])).size===1 && Math.max(...pg.tabs.map(t=>t[1]))-Math.min(...pg.tabs.map(t=>t[1]))<=1, JSON.stringify(pg.tabs));
     ok('the photo\'s credit is there: who, the licence, cropped, and that it is not this exact recipe', pg.note.includes(PH[L.id].by) && pg.note.includes(PH[L.id].lic) && /cropped/.test(pg.note) && /not this exact recipe/.test(pg.note) && pg.links[0]===PH[L.id].src, pg.note);
     ok('nothing on the page runs off its side', pg.wide, '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-page.png' });
     await tap('#lbSheet [data-libdays]', 500);
-    const days = await page.evaluate(()=>[...document.querySelectorAll('#rdSheet .rdrow')].map(b=>[b.getAttribute('data-libplan').split('|')[1], b.textContent.trim()]));
-    ok('Plan on a day lists the week\'s seven days, and says which are free', days.length===7 && days.every(d=>/Free/.test(d[1])), JSON.stringify(days));
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): seven days from today in a row, a dot under one that has something, and what it is in a line */
+    const days = await page.evaluate(()=>[...document.querySelectorAll('#rdSheet [data-rdday]')].map(b=>[b.dataset.rdday, !!b.querySelector('.has')]));
+    ok('Plan shows seven days and which are free', days.length===7 && days.every(d=>!d[1]) && /Nothing planned/.test(await page.textContent('.rdthere')), JSON.stringify(days));
     await tap('#rdNext', 400);
-    ok('…and next week is one tap on', (await page.evaluate(()=>document.querySelector('#rdSheet .rdrow').getAttribute('data-libplan').split('|')[1]))==='2026-12-28', '');
-    await tap('#rdSheet [data-libplan$="|2026-12-29"]', 700);
+    ok('…and the next seven are one tap on', (await page.evaluate(()=>document.querySelector('[data-rdday]').dataset.rdday))===(d=>{ d=new Date(d+'T12:00:00'); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10); })(days[0][0]), ''); await tap('#rdPrev', 300);
+    await RF.planOn(page, '2026-12-29');
     let P = await plan(); const mine = P.recipes.find(r=>r.lib===L.id);
     ok('a day tapped there is the day it goes on', mine && (P.days['2026-12-29']||[]).some(e=>e.rid===mine.id), JSON.stringify(P.days));
     await tap('#lbBack', 400); await tap('[data-prsrc="mine"]', 500);
@@ -135,17 +137,18 @@ const seed = `(() => {
     ok('+ reads that page and adds it to your recipes', imports.length===1 && imports[0].url==='https://recipes.example.com/goulash' && P.recipes.length===before+1 && g && g.name==='Beef Goulash' && g.ing.length===2 && g.steps.length===2 && g.servings===6, JSON.stringify(g||imports));
     ok('…with its picture', !!g && /^data:image\/jpeg;base64,/.test(g.pic), String(g && g.pic).slice(0,40));
     cards = await RF.webCards(page);
-    ok('…staying on the results, where it now has a tick', cards.length===3 && cards[0].done && !cards[0].add && cards[1].add, JSON.stringify(cards.map(c=>[c.done,c.add])));
+    ok(/* SUPERSEDED by v3.86 (O's ask): the bookmark says saved, in place of a tick; the corner button plans it */ '…staying on the results, where it now has the saved mark', cards.length===3 && cards[0].done && !cards[0].add && cards[1].add, JSON.stringify(cards.map(c=>[c.done,c.add])));
     await page.locator('#undoBtn', { hasText:'Plan it' }).click(); await page.waitForTimeout(500);
-    ok('Plan it opens the days for it', await has(`#rdSheet [data-prplan^="${g.id}|"]`), '');
+    ok('Plan it opens the days for it', /Plan Beef Goulash/.test(await page.textContent('#rdSheet .rdtitle')) && await page.locator('#rdSheet [data-rdday]').count()===7, '');
     await tap('#rdCancel', 400);
     await tap('[data-webadd="1"]', 800); cards = await RF.webCards(page);
     ok('a page that can\'t be read says so on its card, and can be tried again', /Couldn't read/.test(cards[1].msg) && cards[1].add && (await plan()).recipes.length===before+1, JSON.stringify(cards[1]));
     await tap('[data-webin="2"]', 900);
     const pgR = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return { page:s.classList.contains('rpage'), hero:(s.querySelector('.rphero img')||{getAttribute:()=>''}).getAttribute('src'), tabs:[...s.querySelectorAll('.rptabs > *')].map(x=>x.querySelector('span').textContent), link:(s.querySelector('.rptabs a.ppsrc')||{getAttribute:()=>''}).getAttribute('href'),
       foot:[...s.querySelectorAll('.rpfoot button')].map(b=>b.textContent), under:[!!s.querySelector('[data-paslot]'), !!s.querySelector('[data-pacourse]'), !!s.querySelector('[data-paserv]')], wide:s.scrollWidth<=s.clientWidth }; });
-    ok('…and it is laid out like a recipe\'s own page: photo, Ingredients | Method | Link, Save and Add at the foot (v3.70)', pgR.page && /^data:image/.test(pgR.hero) && pgR.tabs.join()==='Ingredients,Method,Link' && pgR.link==='https://c.example.com/3' && JSON.stringify(pgR.foot)==='["Save","Add to Thursday"]' && pgR.wide, JSON.stringify(pgR));
-    ok('…with the meal, course and servings still there, under the list', pgR.under.every(Boolean), JSON.stringify(pgR.under));
+    ok('…and it is laid out like a recipe\'s own page: photo, Ingredients | Method | Link, Save and Add at the foot (v3.70)', pgR.page && /^data:image/.test(pgR.hero) && /^Ingredients,Method,.*c\.example\.com$/.test(pgR.tabs.join()) && pgR.link==='https://c.example.com/3' && JSON.stringify(pgR.foot)==='["Save","Add to list","Plan"]' && pgR.wide, JSON.stringify(pgR));
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the meal is asked at Plan and the course is in Edit; the servings top the ingredients */
+    ok('…with the servings there, and no meal or course to pick', pgR.under.join()==='false,false,true', JSON.stringify(pgR.under));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'')+'-read.png' });
     ok('the photo opens the same check-and-add sheet instead', (await has('#paSheet')) && imports[imports.length-1].url==='https://c.example.com/3' && (await plan()).recipes.length===before+1, JSON.stringify(imports.map(x=>x.url)));
     await tap('#paBack', 400);

@@ -170,11 +170,11 @@ const PARSE_STUB = JSON.stringify({ items:[
 
     /* ── 5. a planned recipe goes to review, from the Plan page ─────────── */
     await mk();
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     await page.locator('.pchip').filter({ hasText:'Goulash' }).first().click();
     await page.waitForTimeout(800);
     const btn = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return s ? [...s.querySelectorAll('.optaction, .newlist')].map(b=>b.textContent.trim()) : null; });
+      return s ? [...s.querySelectorAll('.optaction, .newlist, .rpfoot > button')].map(b=>b.textContent.trim()) : null; });
     ok('precondition: a planned recipe offers its ingredients', !!btn, JSON.stringify(btn));
     /* SUPERSEDED by v2.08: the household renamed it "Add to shopping list". Still protected, and checked
        right below: pressing it opens the review, not a straight add. */

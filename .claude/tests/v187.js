@@ -104,7 +104,7 @@ const SEED = (extra)=>`(() => {
     /* ── 2. the titles still line up across the pages (v1.79) ───────────── */
     const titleX = async()=>page.evaluate(()=>Math.round(document.querySelector('.topfix .title').getBoundingClientRect().left));
     const shopX = await titleX();
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page);
     const planX = await titleX();
     ok('the shop and plan titles still start at the same x', Math.abs(shopX-planX)<=1,
        JSON.stringify({shop:shopX, plan:planX}));
@@ -114,7 +114,7 @@ const SEED = (extra)=>`(() => {
     await tap('#setNavP');
     ok('Plan → Settings', (await where())==='settings', await where());
     /* SUPERSEDED by v2.13: Settings has no back arrow any more; the bar's own tab returns to each page. */
-    await tap('#planNavS');
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page);
     ok('…and the bar takes Settings back to Plan', (await where())==='plan', await where());
     await tap('#cartNavP');
     ok('Plan → Shop', (await where())==='shop', await where());
@@ -122,12 +122,12 @@ const SEED = (extra)=>`(() => {
     ok('Shop → Settings', (await where())==='settings', await where());
     await tap('#cartNav');
     ok('…and back to the shop this time', (await where())==='shop', await where());
-    await tap('#planNavS, #planNav');
+    await tap('#planNavS, #planNav'); await require('./_recipe-form.js').week(page);
     ok('Settings → Plan is one tap from the nav', (await where())==='plan', await where());
 
     /* ── 4. the remembered page ─────────────────────────────────────────── */
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    const back = await page.evaluate(()=>({ page:document.querySelector('.planweek')?'plan':'other',
+    const back = await page.evaluate(()=>({ page:document.querySelector('#pvWeek')?'plan':'other'   /* v3.86: it opens on Recipes */,
                                             k3:localStorage.getItem('ml_lastview3'),
                                             k2:localStorage.getItem('ml_lastview2') }));
     ok('a relaunch comes back to the page you were on', back.page==='plan', JSON.stringify(back));
@@ -163,7 +163,7 @@ const SEED = (extra)=>`(() => {
     await page.waitForTimeout(600);
 
     /* the switcher is reachable from the Plan page too, which matters more now that it is the only route */
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page);
     await tap('#listSwitch');
     ok('the switcher is reachable from the Plan page as well',
        (await page.locator('#listsSheetEl').count())===1, String(await page.locator('#listsSheetEl').count()));

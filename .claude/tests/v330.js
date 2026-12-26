@@ -54,7 +54,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
     const shop = await pg.evaluate(() => document.querySelectorAll('#zoomer .pill.tile[data-pill]').length);
-    await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(800);
+    await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(800); await require('./_recipe-form.js').week(pg);
     const days = await pg.evaluate(() => document.querySelectorAll('.planday').length);
     ok('the Shop draws its list and the Plan tab its seven days', shop === 1 && days === 7, JSON.stringify({ shop, days }));
     if (out) await pg.screenshot({ path: out });

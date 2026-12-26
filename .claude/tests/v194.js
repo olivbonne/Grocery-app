@@ -82,8 +82,8 @@ const SUGGESTED = { source:"model", results:[
      page — its Plan tab is #planNavS (the v1.77 note at the top of this file is about exactly this,
      which is why it is written down). Every id the walk touches is listed, not assumed. */
   const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS'); await tap(`[data-opt-units="${mode}"]`);
-    await page.waitForTimeout(400); await tap('#planNavS, #planNavP, #planNav'); };
-  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
+    await page.waitForTimeout(400); await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
+  const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
 
   try{
     /* ── A. the amount survives the import ─────────────────────────────── */

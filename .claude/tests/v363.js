@@ -75,7 +75,7 @@ const seed = `(() => {
   try{
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d');
       x.fillStyle='#E2502C'; x.fillRect(0,0,300,400); return c.toDataURL('image/png'); });
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
 
     /* ── A. Add recipe at the top of Recipes ───────────────────────────── */
     await tap('#pvRecipes', 1200);

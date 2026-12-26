@@ -73,7 +73,7 @@ const IDEAS = { source:"model", provider:"", results:[
     await page.waitForTimeout(1600);
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
-  const search = async(q)=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+  const search = async(q)=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await RF.webSearch(page, q); };
   const RF = require('./_recipe-form.js');   // v3.68: the search screen
 
