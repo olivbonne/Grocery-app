@@ -121,8 +121,8 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* (8) the receipt's total */
     await mk({ store:'dand' });
-    await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt's total */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt's total */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const sum = await page.evaluate(()=>(document.querySelector('.rcsum')||{}).textContent||'');
     ok('(8) the receipt sheet shows the total on the receipt, and what the lines read add up to', /Total on the receipt: \$42\.50/.test(sum) && /1 item kept · \$7\.50/.test(sum) && /\$35\.00 not in the lines read/.test(sum), sum);

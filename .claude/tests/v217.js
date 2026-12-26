@@ -66,7 +66,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: a
      waiting receipt is shown (now as #tcRcpt.on in the header) and only when one is waiting. */
-  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tcRcpt.on'); return c ? c.textContent.replace(/\s+/g,' ').trim() : null; });
+  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tcRcpt.on'); return c ? c.getAttribute('aria-label') : null; });   /* v3.87: an icon in the top bar, named for screen readers */
   const checked = L17.map((x,i)=>Object.assign({},x,{checked:i<4}));
 
   try{
@@ -75,7 +75,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     ok('no receipt card before a shop is finished', (await card())===null, '');
     await tap('#sweepBtn');
     const c1 = await card();
-    ok('finishing a shop (Save to Regulars) asks for the receipt (the Receipt button lights up)', c1!==null && /Receipt/.test(c1), c1);
+    ok('finishing a shop (Save to Regulars) asks for the receipt (the Receipt button lights up)', c1!==null && /receipt/i.test(c1), c1);
     await shot('nudge');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
     ok('…and still asks after the app is closed and opened again', (await card())!==null, '');
@@ -126,19 +126,19 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await mk(checked, withPrices+'localStorage.setItem("ml_store","dand");');
     const h1 = await headOf();
     ok('the cart shows what it is likely to cost: unit price × quantity, at the store you are in, and how many items were priced',
-       h1.n==='4 in cart' && h1.est==='about $22.00 for 3 of 4', JSON.stringify(h1));
-    ok('"4 in cart" stays on one line, the total sits on its own line under it, uncut, and the row is no taller than the button',
-       h1.nLines===1 && h1.estBelow && !h1.estCut && h1.row<=40, JSON.stringify(h1));
+       /* SUPERSEDED by v3.87: "4 of 5 in cart", so the strip says how far the trip is */ h1.n==='4 of 5 in cart' && h1.est==='about $22.00 for 3 of 4', JSON.stringify(h1));
+    ok('"4 of 5 in cart" stays on one line, the total sits on its own line under it, uncut, and the row is about as tall as the button',
+       h1.nLines===1 && h1.estBelow && !h1.estCut && h1.row<=60, JSON.stringify(h1));
     await shot('carttotal');
     await mk(checked.map(x=>x.name==='Shampoo'?Object.assign({},x,{checked:false}):x), withPrices+'localStorage.setItem("ml_store","dand");');
     const h2 = await headOf();
-    ok('…with every item priced, just the total', h2.n==='3 in cart' && h2.est==='about $22.00', JSON.stringify(h2));
+    ok('…with every item priced, just the total', h2.n==='3 of 5 in cart' && h2.est==='about $22.00', JSON.stringify(h2));
     await mk(checked.map(x=>x.name==='Shampoo'?Object.assign({},x,{checked:false}):x), withPrices+'localStorage.setItem("ml_store","other1");');
     const h3 = await headOf();
-    ok('…and at another store, that store\'s price wins (rice $12 there, $10 at Coles)', h3.n==='3 in cart' && h3.est==='about $24.00', JSON.stringify(h3));
+    ok('…and at another store, that store\'s price wins (rice $12 there, $10 at Coles)', h3.n==='3 of 5 in cart' && h3.est==='about $24.00', JSON.stringify(h3));
     await mk(checked);
     const h4 = await headOf();
-    ok('no prices remembered: no total, nothing invented', h4.n==='4 in cart' && h4.est===null, JSON.stringify(h4));
+    ok('no prices remembered: no total, nothing invented', h4.n==='4 of 5 in cart' && h4.est===null, JSON.stringify(h4));
 
     /* ── an item whose category is gone still shows ───────────────────── */
     const ORPH = [it("o1","Frozen raspberries","frozen",2), it("o2","Milk","fresh",1)];

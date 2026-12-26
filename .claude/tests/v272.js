@@ -57,8 +57,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 1–4. the receipt */
     await mk({ doc:DOC({ items:BEEF }) });
-    await menu();
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.87: Read receipt is in Shop's top bar, not its ⋯ */
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const rv = await page.evaluate(()=>({ opts:[...document.querySelectorAll('[data-rccart="0"] option')].map(o=>o.textContent.trim()), raw:[...document.querySelectorAll('.rcraw')].map(r=>r.textContent), picks:[...document.querySelectorAll('[data-rccart]')].map(x=>x.value), how:[...document.querySelectorAll('[data-rccart]')].map(x=>x.classList.contains('guess')) }));
     ok('the receipt\'s choices tell the two beef items apart by weight and note', rv.opts.includes('1. Beef · 800g · Cubes') && rv.opts.includes('2. Beef · 3× 200g · Topside steak'), JSON.stringify(rv.opts));
@@ -86,9 +85,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.evaluate(()=>localStorage.setItem("ml_cardnudge", String(Date.now()))); await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1300);
     ok('"No card at this shop" stops the question at that shop only', had===1 && nc.list.includes('cdan') && nc.ask!=='0' && await page.locator('#cardNudge').count()===0, JSON.stringify(nc));
 
-    /* 6. ⋯ › Store */
+    /* 6. ⋯ › Store. SUPERSEDED by v3.87: on Shop the pin in the top bar picks the shop (v387.js), so this is the Plan page's ⋯, which keeps the row */
     await mk({ doc:DOC() });
-    await menu();
+    await page.locator('#planNav').click(); await page.waitForTimeout(700); await page.locator('#shopMenuP').click(); await page.waitForTimeout(400);
     /* SUPERSEDED by v3.10: the Store row is folded to the chosen shop and Change — open it to pick, and a pick folds it again
        (the chosen shop then shows as the row's one button). Still protects: the pick is stored, the menu stays open, the
        chosen shop is the one shown as chosen; "＋ New shop" (behind Change) still adds and picks a shop. */
@@ -105,9 +104,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
 
     /* the version under the ⋯ */
-    const ver = await page.evaluate(()=>{ const v=document.querySelector('#appVer'), b=document.querySelector('#shopMenu'); if(!v||!b) return null;
-      const r=v.getBoundingClientRect(), q=b.getBoundingClientRect(); return { txt:v.textContent, below:r.top>=q.bottom-2, centred:Math.abs((r.left+r.right)/2-(q.left+q.right)/2)<3, src:(document.querySelector('script[src*="app.js"]')||{}).src||'' }; });
-    ok('the app\'s version shows under the Shop page\'s ⋯', ver && /^v\d+\.\d\d$/.test(ver.txt) && ver.below && ver.centred, JSON.stringify(ver));
+    const ver = await page.evaluate(()=>{ const v=document.querySelector('#appVer'), b=document.querySelector('#shopMenuEl'); if(!v||!b) return null;
+      return { txt:v.textContent, last:b.lastElementChild===v, src:(document.querySelector('script[src*="app.js"]')||{}).src||'' }; });
+    ok('the app\'s version is the ⋯ menu\'s last line' /* SUPERSEDED by v3.87: it was under the ⋯ itself */, ver && /^Version \d+\.\d\d$/.test(ver.txt) && ver.last, JSON.stringify(ver));
 
     /* 7. the cart stays folded */
     await mk({ doc:DOC({ items:[it("1","Milk","dairy"), it("2","Bread","bulk"), it("3","Eggs","dairy")] }) });

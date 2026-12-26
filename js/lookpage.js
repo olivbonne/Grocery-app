@@ -46,7 +46,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
           versions — this one is only the numbers. */""}
     ${subhead("Top bar")}
     ${colRow(A.t("Background"), "opt-topbar", topBar, "topbar", {page:true})}
-    ${colRow(A.t("Name, count and store"), "opt-toptile", topTile, "toptile", {page:true})}
+    ${colRow(A.t("Buttons at the top"), "opt-toptile", topTile, "toptile", {page:true})}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Size and place")}</span><div class="optwide">
       <div class="numgrid">${numCell("topx")}${numCell("topy")}${numCell("topw")}${numCell("barT")}${numCell("topr")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">

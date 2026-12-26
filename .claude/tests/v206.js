@@ -110,8 +110,9 @@ const SEED = `(() => {
       return [n, ['.ib','.if','.id'].map(c=>s.querySelector(c).getAttribute('d')).join('|')]; }), ON_TILES.map(x=>x[0]));
     const off = tiles.filter(([n,s],i)=>s!==sig(ON_TILES[i][1])).map(([n,s])=>n+': '+(s&&s.length>40?'another drawing':s));
     ok('each catalogue item on a tile shows ITS drawing (path data compared)', off.length===0, JSON.stringify(off));
-    const chip = await page.evaluate(()=>{ const c=document.querySelector('.locchip'); return c ? { svg:!!c.querySelector('svg'), text:c.textContent.trim() } : null; });
-    ok('the store chip reads "Home" with a drawn house, no 🏠', chip && chip.svg && chip.text==='Home', JSON.stringify(chip));
+    const chip = await page.evaluate(()=>{ const c=document.querySelector('#tcShop'); return c ? { svg:!!c.querySelector('svg'), text:c.getAttribute('aria-label') } : null; });
+    /* SUPERSEDED by v3.87: at home the shop is the drawn pin in the top bar, with its name for screen readers. Still protects: drawn, no emoji */
+    ok('the shop button says "Home" and is drawn, no 🏠 or 📍', chip && chip.svg && chip.text==='Shop: Home', JSON.stringify(chip));
     ok('no chrome emoji (🏠 📍 🔁 🔬 🗑) as text on the Shop screen', !CHROME_EMOJI.test(await screenText()), '');
     if(out) await page.screenshot({ path: out });
 

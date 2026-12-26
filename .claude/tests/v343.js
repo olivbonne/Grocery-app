@@ -78,7 +78,7 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     /* 5 — deleted on purpose stays deleted */
     const delAll = async () => { for (let k = 0; k < 2; k++) {
       await pg.evaluate(() => document.getElementById('cartNav') && document.getElementById('cartNav').click()); await pg.waitForTimeout(600);
-      await pg.click('#shopMenu'); await pg.waitForTimeout(400); await pg.click('#smCard'); await pg.waitForTimeout(600);
+      await pg.click('#tcCard'); await pg.waitForTimeout(600);
       const pick = pg.locator('[data-card-pick]').first(); if (await pick.count()) { await pick.click(); await pg.waitForTimeout(500); }   // a locator (v3.46): see above
       await pg.click('[data-card-edit]'); await pg.waitForTimeout(500); await pg.click('#ceDel'); await pg.waitForTimeout(500);
       await pg.evaluate(() => { const c = document.getElementById('cardClose'); if (c) c.click(); }); await pg.waitForTimeout(300); } };

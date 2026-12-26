@@ -105,14 +105,16 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     const wd = await page.evaluate(()=>({ cart:[...new Set([...document.querySelectorAll('#checkedbar .pill')].map(p=>Math.round(p.getBoundingClientRect().width)))],
       list:[...new Set([...document.querySelectorAll('#zoomer .pill[data-pill]')].map(p=>Math.round(p.getBoundingClientRect().width)))],
       cartLeft:Math.round(document.querySelector('#checkedbar .pill').getBoundingClientRect().left), listLeft:Math.round(document.querySelector('#zoomer .pill[data-pill]').getBoundingClientRect().left) }));
-    ok('a cart tile is exactly as wide as a list tile, and lines up with it', wd.cart.length===1 && wd.list.length===1 && wd.cart[0]===wd.list[0] && wd.cartLeft===wd.listLeft, JSON.stringify(wd));
+    /* SUPERSEDED by v3.87: the cart is a card of its own above the bottom bar, a little narrower than the page, so its tiles are too. Still protects:
+       one width for all of them, in as many columns, near the list's */
+    ok('the cart\'s tiles are all one width, and nearly as wide as the list\'s', wd.cart.length===1 && wd.list.length===1 && wd.cart[0]<=wd.list[0] && wd.cart[0]>=wd.list[0]*0.88, JSON.stringify(wd));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-cart.png') });
 
     /* ── 5. receipt reading always shows what it is doing ──────────────── */
     let release; const held = new Promise(r=>{ release=r; });
     await mk([it("1","Eggs","fresh")], '', async r=>{ await held; r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ store:'', date:'', total:0, items:[{raw:'EGGS',name:'eggs',qty:1,weight:'',price:5,category:'fresh'}] }) }); });
-    await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
     const attached = await page.evaluate(()=>!!document.querySelector('body > input[type=file]'));
     ok('the photo picker is attached to the page while it is open (iOS skips "change" on a detached one)', attached, '');
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(500);
@@ -122,8 +124,8 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     release(); await page.waitForTimeout(800);
     ok('…and then the review', await page.evaluate(()=>!!document.querySelector('[data-rcname]')), '');
     await mk([it("1","Eggs","fresh")], '', r=>r.abort('failed'));
-    await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
-    const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
+    const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
     await fc2.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1200);
     const fail = await page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; });
     ok('a request that fails ends in a message, never a silent nothing', /Couldn't read that receipt|No connection/.test(fail||''), fail);

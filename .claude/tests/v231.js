@@ -90,7 +90,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v2.35: "Add a membership card" opens the add panel (scan, photo, or type it in), and the form no longer asks which
        shop — it is worked out from the name or number. Still protects: the form asks for a name, refuses a card with
        nothing to show, and saves a typed number without its spaces, as a Coles card. */
-    await menu('smCard');   /* SUPERSEDED by v3.23: Add a membership card left Settings for the Shop ⋯ menu. Still protects: with no card yet the menu opens the add panel; the form checks below */
+    await tap('#cartNav, #cartNavP'); await tap('#tcCard');   /* SUPERSEDED by v3.23: Add a membership card left Settings for the Shop ⋯ menu; by v3.87: it is the card icon in the top bar. Still protects: with no card yet it opens the add panel; the form checks below */
     await tap('#cardTypeGo');
     await tap('#ceSave');
     ok('adding a card: saving with nothing asks for a name', /name/.test(await page.evaluate(()=>(document.querySelector('#ceSheet .rpterr')||{}).textContent||'')), '');
@@ -129,9 +129,9 @@ const seed = (o) => { o=o||{}; return `(() => {
     const lc = JSON.parse(await ls('ml_lastcart')||'null');
     ok('…and the cart is kept on this phone in the order it was ticked', lc && lc.code==='v101' && JSON.stringify(lc.items.map(i=>i.name))==='["Frozen raspberries","Salad rocket","Cream","Linguine"]', JSON.stringify(lc));
     await tap('#cardNudgeDone');   // v2.32: the card at the top is put away with Done
-    await tap('#shopMenu');
-    ok('the Shop menu has Show my card, first', await page.evaluate(()=>(document.querySelector('.smenu .smitem')||{}).id)==='smCard', '');
-    await tap('#smCard');
+    /* SUPERSEDED by v3.87: the card icon in the top bar, not a row in the ⋯; at a shop it brings the card down, and a tap on that shows it big */
+    ok('the top bar has Show cards', await page.evaluate(()=>document.querySelector('#tcCard').getAttribute('aria-label'))==='Show cards', '');
+    await tap('#tcCard'); await tap('#cardNudgeBig');
     ok('…and it shows the card', await page.evaluate(()=>!!document.querySelector('#cardSheet')), '');
     await tap('#cardClose');
 
@@ -144,8 +144,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ store:'dand' });
     for(const id of ['1','2','5','7']){ await pill(id).click(); await page.waitForTimeout(250); }   // rocket, yogurt, nexba, linguine
     await tap('#sweepBtn');
-    await menu(null);   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: pairing a receipt with the cart */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smRcpt').click()]);
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: pairing a receipt with the cart */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const rs = () => page.evaluate(()=>({ sum:(document.querySelector('.rccartsum')||{}).textContent||'',
       rows:[...document.querySelectorAll('.rcrow')].map(r=>({ name:r.querySelector('.rcname').value, pick:(r.querySelector('[data-rccart]')||{}).value, guess:!!r.querySelector('.rccart.guess') })) }));

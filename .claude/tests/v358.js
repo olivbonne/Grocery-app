@@ -68,18 +68,20 @@ const seedOf = (items, extra) => `(() => {
   try{
     /* ── A. one trip bar ───────────────────────────────────────────────── */
     await mk([it("1","milk","dairy"), it("2","bread","bakery"), it("3","apples","fruit")], AT_DAND);
-    const a0 = await page.evaluate(()=>({ hloc:!!document.querySelector('#topfix .hloc .locchip'), bar:!!document.getElementById('checkedbar'),
+    const a0 = await page.evaluate(()=>({ hloc:!!document.querySelector('#topfix .hshop'), bar:!!document.getElementById('checkedbar'),
       fold:!!document.getElementById('regShopShow'), reg:!!document.querySelector('.plansec:not(.regfold)') }));
-    ok('before anything is ticked, the shop row stays in the header and no cart bar shows', a0.hloc && !a0.bar, JSON.stringify(a0));
+    ok('before anything is ticked, the shop\'s name is in the header and no cart bar shows', a0.hloc && !a0.bar, JSON.stringify(a0));
     ok('…and Regulars shows in full (a shop picked by hand, no trip yet)', !a0.fold && a0.reg, JSON.stringify(a0));
     await tap('#zoomer [data-pill="1"]', 1300);
     const a1 = await page.evaluate(()=>{ const bar=document.getElementById('checkedbar'); if(!bar) return null;
-      const loc=bar.querySelector('.checkedfoot.trip .triploc .locchip'), rc=bar.querySelector('.triploc #tcRcpt'), pr=bar.querySelector('.tripprog i');
-      return { tripbar:bar.classList.contains('tripbar'), loc:loc?loc.textContent.trim():'', hdr:!!document.querySelector('#topfix .hloc'),
+      const loc=document.querySelector('#topfix .hshop'), rc=document.querySelector('#topfix #tcRcpt'), pr=bar.querySelector('.tripprog i');
+      return { loc:loc?loc.textContent.trim():'',
         rcLabel:rc?rc.getAttribute('aria-label'):'', rcText:rc?rc.textContent.trim():'x', pct:pr?pr.style.width:'', n:(bar.querySelector('.chk-n')||{}).textContent }; });
-    ok('with something in the cart, the shop sits at the start of the cart\'s row and leaves the header', a1 && a1.tripbar && /Coles Dandenong/.test(a1.loc) && !a1.hdr, JSON.stringify(a1));
-    ok('…Receipt is an icon there, named for screen readers', a1 && a1.rcLabel==='Receipt' && a1.rcText==='', JSON.stringify(a1));
-    ok('…and a line under it shows the trip\'s progress (1 of 3)', a1 && a1.pct==='33%' && a1.n==='1 in cart', JSON.stringify(a1));
+    /* SUPERSEDED by v3.87: the shop, the card and the receipt stay in the top bar whatever is in the cart (the household, top bar A). Still protects: the shop and
+       the receipt are on the page during a trip, the receipt as an icon with a name */
+    ok('with something in the cart, the shop is still said in the header', a1 && /Coles Dandenong/.test(a1.loc), JSON.stringify(a1));
+    ok('…Receipt is an icon there, named for screen readers', a1 && a1.rcLabel==='Read receipt' && a1.rcText==='', JSON.stringify(a1));
+    ok('…and a line under it shows the trip\'s progress (1 of 3)', a1 && a1.pct==='33%' && a1.n==='1 of 3 in cart', JSON.stringify(a1));
     await tap('#checkedHead');
     ok('the count still unfolds the cart, to check what went in', (await page.evaluate(()=>[...document.querySelectorAll('.checkedscroll .pill[data-pill]')].map(p=>p.dataset.pill).join())) === '1', '');
     await tap('#checkedHead');

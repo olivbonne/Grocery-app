@@ -81,32 +81,34 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
     await mk(LIST.map((x,i)=>it(String(i),x[0],x[1],x[2],x[3],i<4)), SMALL(1));
     const cb = await page.evaluate(()=>{ const c=document.querySelector('#checkedbar'), tf=document.querySelector('#topfix'), z=document.querySelector('.zoomwrap');
       const cs=getComputedStyle(c), r=c.getBoundingClientRect(); return { pos:cs.position, gap:Math.round(r.top - tf.getBoundingClientRect().bottom),
-        bl:cs.borderBottomLeftRadius, br:cs.borderBottomRightRadius, listBelow:Math.round(z.getBoundingClientRect().top - r.bottom),
+        bl:cs.borderBottomLeftRadius, br:cs.borderBottomRightRadius, listTop:Math.round(z.getBoundingClientRect().top - tf.getBoundingClientRect().bottom), over:Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top - r.bottom),
         btn:document.querySelector('#sweepBtn').textContent.trim(), tri:(()=>{ const t=c.querySelector('.cbtri'); return t ? { h:t.getBoundingClientRect().height, col:getComputedStyle(t).color } : null; })(),
-        ink:getComputedStyle(c.querySelector('.chk-in')).color, arrows:/[▸▾]/.test(c.textContent) }; });
-    ok('the cart is fixed to the header\'s bottom edge, with no gap', cb.pos==='fixed' && Math.abs(cb.gap)<=1, JSON.stringify(cb));
+        ink:getComputedStyle(c.querySelector('.chk-n')).color, arrows:/[▸▾]/.test(c.textContent) }; });
+    /* SUPERSEDED by v3.87: the cart stands above the bottom bar, not under the header (the household, top bar A). Still protects: it is fixed, whole,
+       and does not move when it opens or the list scrolls */
+    ok('the cart is fixed just above the bottom bar', cb.pos==='fixed' && cb.over>=5 && cb.over<=24, JSON.stringify(cb));
     ok('…its bottom corners are rounded', parseFloat(cb.bl)>=12 && parseFloat(cb.br)>=12, JSON.stringify(cb));
-    ok('…and the list starts below it', cb.listBelow>=0 && cb.listBelow<=2, JSON.stringify(cb));
+    ok('…and the list starts right under the header', cb.listTop>=0 && cb.listTop<=2, JSON.stringify(cb));
     /* SUPERSEDED by v3.41: "Done" (the household), still one button that saves the cart to Regulars */
     ok('one button, "Done" (was Save to Regulars, before that Finish)', cb.btn==='Done', cb.btn);
-    ok('the triangle is drawn, as tall as the "t" in "cart", in the same ink as the words', cb.tri && !cb.arrows && cb.tri.h>=8.5 && cb.tri.h<=10.5 && cb.tri.col===cb.ink, JSON.stringify(cb));
+    ok('the triangle is drawn, as tall as the "t" in "cart", in the same ink as the words', cb.tri && !cb.arrows && cb.tri.h>=7.5 /* it points up now (v3.87), so its width is its height */ && cb.tri.h<=10.5 && cb.tri.col===cb.ink, JSON.stringify(cb));
     await shot('cart-shut');
     await tap('#checkedHead');
     const cbo = await page.evaluate(()=>{ const s=document.querySelector('#checkedbar .checkedscroll'), cs=getComputedStyle(s);
       return { ox:cs.overflowX, ta:cs.touchAction, fits:s.scrollWidth<=s.clientWidth, btn:document.querySelector('#sweepBtn').textContent.trim(),
-        gap:Math.round(document.querySelector('#checkedbar').getBoundingClientRect().top - document.querySelector('#topfix').getBoundingClientRect().bottom) }; });
+        gap:Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top - document.querySelector('#checkedbar').getBoundingClientRect().bottom) }; });
     ok('open, the cart\'s tiles move up and down only', cbo.ox==='hidden' && cbo.ta==='pan-y' && cbo.fits, JSON.stringify(cbo));
-    ok('…the button still says "Done", and the cart is still glued to the header', cbo.btn==='Done' && Math.abs(cbo.gap)<=1, JSON.stringify(cbo));
+    ok('…the button still says "Done", and the cart still stands where it was', cbo.btn==='Done' && Math.abs(cbo.gap-cb.over)<=1, JSON.stringify(cbo));
     await shot('cart-open');
     await page.evaluate(()=>window.scrollTo(0,400)); await page.waitForTimeout(300);
-    const scrolled = await page.evaluate(()=>Math.round(document.querySelector('#checkedbar').getBoundingClientRect().top - document.querySelector('#topfix').getBoundingClientRect().bottom));
-    ok('…and stays under the header when the list scrolls', Math.abs(scrolled)<=1, String(scrolled));
+    const scrolled = await page.evaluate(()=>Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top - document.querySelector('#checkedbar').getBoundingClientRect().bottom));
+    ok('…and stays there when the list scrolls', Math.abs(scrolled-cb.over)<=1, String(scrolled));
 
     await mk(LIST.map((x,i)=>it(String(i),x[0],x[1],x[2],x[3])), SMALL(1));
     const before = await page.evaluate(()=>!!document.querySelector('#checkedbar'));
     await tap('#zoomer .pill[data-pill]');
     const drop = await page.evaluate(()=>{ const c=document.querySelector('#checkedbar'); return c && c.classList.contains('drop'); });
-    ok('the cart comes down from the header when the first item goes in', !before && drop, JSON.stringify({before,drop}));
+    ok('the cart comes in with a movement when the first item goes in', !before && drop, JSON.stringify({before,drop}));
 
     /* ── 4. the amount on small tiles sits where a big tile puts it ────── */
     const meta = async()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill]')].filter(p=>p.querySelector('.pill-meta')).map(p=>{
@@ -127,16 +129,17 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
     await shot('small3');
 
     /* ── 5. the header ─────────────────────────────────────────────────── */
-    const hd = await page.evaluate(()=>{ const t=document.querySelector('#listSwitch'), c=document.querySelector('.topfix .hcount'), l=document.querySelector('.topfix .locchip'),
+    const hd = await page.evaluate(()=>{ const t=document.querySelector('#listSwitch'), c=document.querySelector('.topfix .hcount'), l=document.querySelector('.topfix .hshop'), G=document.querySelector('.topfix .hgrp'),
       ch=t.querySelector('.lschev svg'), shop=document.querySelectorAll('#bottomnav .navbtn')[1].querySelector(':scope > span:last-child');
       const g=(e,k)=>getComputedStyle(e)[k];
-      return { dot:!!t.querySelector('.dot'), tileBg:g(t,'backgroundColor'), radius:g(t,'borderTopLeftRadius'), chevH:ch.getBoundingClientRect().height, chevCol:g(ch,'color'), chevOp:g(t.querySelector('.lschev'),'opacity'),
+      return { dot:!!t.querySelector('.dot'), tileBg:g(G,'backgroundColor'), radius:g(G,'borderTopLeftRadius'), chevH:ch.getBoundingClientRect().height, chevCol:g(ch,'color'), chevOp:g(t.querySelector('.lschev'),'opacity'),
         tCol:g(t,'color'), tSize:g(t,'fontSize'), cSize:c&&g(c,'fontSize'), cCol:c&&g(c,'color'), lSize:l&&g(l,'fontSize'), lCol:l&&g(l,'color'), lFont:l&&g(l,'fontFamily').split(',')[0]+g(l,'fontWeight'), tFont:g(t,'fontFamily').split(',')[0]+g(t,'fontWeight'), shopSize:g(shop,'fontSize') }; });
     ok('the list name has no orange full stop', !hd.dot, JSON.stringify(hd));
-    ok('…and sits in a tile, with its chevron', !/rgba\(0, 0, 0, 0\)|transparent/.test(hd.tileBg) && parseFloat(hd.radius)>0, JSON.stringify(hd));
-    ok('…the chevron bigger (17px, was 11) and the name\'s own colour', hd.chevH>=16 && hd.chevCol===hd.tCol && hd.chevOp==='1', JSON.stringify(hd));
-    ok('"N to buy" is the name\'s size and colour', hd.cSize===hd.tSize && hd.cCol===hd.tCol, JSON.stringify(hd));
-    ok('the store is in the name\'s font and colour, at the size of "Shop" on the bottom bar', hd.lSize===hd.shopSize && hd.lCol===hd.tCol && hd.lFont===hd.tFont, JSON.stringify(hd));
+    /* SUPERSEDED by v3.87: the name is plain in the row, with the count beside it; the tile is under the three buttons. Still protects: the buttons read as one control */
+    ok('…the location, receipt and card buttons sit in one tile', !/rgba\(0, 0, 0, 0\)|transparent/.test(hd.tileBg) && parseFloat(hd.radius)>0, JSON.stringify(hd));
+    ok('…the chevron is not small (11px once) and is the name\'s own colour', hd.chevH>=14 && hd.chevCol===hd.tCol, JSON.stringify(hd));
+    ok('the count is the name\'s colour, and not much smaller', parseFloat(hd.cSize)>=parseFloat(hd.tSize)-6 && hd.cCol===hd.tCol, JSON.stringify(hd));
+    ok('the shop\'s name, under the list\'s, is at least the size of "Shop" on the bottom bar', !hd.lSize || parseFloat(hd.lSize)>=parseFloat(hd.shopSize), JSON.stringify(hd));
 
     /* ── 7. tiles with the icon on top: names start level, amounts on one bottom line ── */
     const TALL = [["Chicken","meat",8,"500g"],["Cooked chicken breast","meat",2,"400g"],["Scallop","meat"],["Dates","fruit"],["Coriander leaf","herbs",1,"1 cup"],

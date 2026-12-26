@@ -63,8 +63,8 @@ const seed = `(() => {
     const seq = ()=>page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel, [data-sm-caton]')]
       .map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():(e.dataset && e.dataset.smCaton!==undefined)?'group':(e.id||e.textContent.trim())).join(' '));
     const s0 = await seq();
-    ok('the menu reads At the shop (Store, Sort, card, receipt), then Display, then At home, then Report a problem',
-       s0==='#At the shop Store Sort smCard smRcpt #Display Tiles group smMore smHome smReport' /* SUPERSEDED by v3.74: no Style row on a list with no style and no look of your own */, s0);
+    ok('the menu reads At the shop (Sort; the shop, card and receipt are in the top bar since v3.87), then Display, then At home, then Report a problem',
+       s0==='#At the shop Sort #Display Tiles group smMore smHome smReport' /* SUPERSEDED by v3.74: no Style row on a list with no style and no look of your own */, s0);
     await tap('#smHome');
     ok('…with every At home row still there', /smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(await seq()), await seq());
     await page.mouse.click(20, 820); await page.waitForTimeout(400);
@@ -75,7 +75,7 @@ const seed = `(() => {
     await tap('#planNav, #planNavP');
     await tap('#shopMenuP');
     const p = await page.evaluate(()=>[...document.querySelectorAll('#shopMenuEl .smitem')].slice(0,4).map(b=>b.id));
-    ok('on the Plan page the week\'s two actions still come first, then card and receipt', p.join()==='smPlanToList,smPlanWeek,smCard,smRcpt', JSON.stringify(p));
+    ok('on the Plan page the week\'s two actions still come first, then the receipt (the cards are in its top bar since v3.87)', p.slice(0,3).join()==='smPlanToList,smPlanWeek,smRcpt' && await has('#tcCard'), JSON.stringify(p));
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

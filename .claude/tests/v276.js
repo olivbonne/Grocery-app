@@ -131,7 +131,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 5. the ⋯ menu's shop list */
     const many = Array.from({length:16},(_,i)=>({ id:'c'+i, name:'Shop number '+(i+1), aisles:[] }));
     await mk({ doc:D({ stores:many }) });
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
+    /* SUPERSEDED by v3.87: on Shop the pin picks the shop; the row is in the Plan page's ⋯ */
+    await page.locator('#planNav').click(); await page.waitForTimeout(700); await page.locator('#shopMenuP').click(); await page.waitForTimeout(400);
     /* SUPERSEDED by v3.10: the Store row is folded to the chosen shop and Change — open it. Still protects: every shop shows, unclipped. */
     await page.locator('#smStoreChange').click(); await page.waitForTimeout(300);
     const sm = await page.evaluate(()=>{ const b=document.querySelector('.smstores'); return { clip:b.scrollHeight>b.clientHeight+1, n:b.querySelectorAll('[data-sm-store]').length }; });

@@ -83,7 +83,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const l1 = await lsCards(), d1 = await idb();
     ok('an inline photo is moved at start: ml_cards says "idb", the store holds the photo under the card\'s id', l1.join()==='c1:idb,c2:' && /^data:image\/png/.test(d1.c1||'') && !('c2' in d1), JSON.stringify({ l1, d1 }));
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800);
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smCard').click(); await page.waitForTimeout(500);
+    await page.locator('#tcCard').click(); await page.waitForTimeout(500);
     await page.locator('#cardSheet [data-card-pick="c1"]').first().click(); await page.waitForTimeout(400);
     const pv = page.locator('[data-card-view="photo"]'); if(await pv.count()) { await pv.click(); await page.waitForTimeout(300); }
     const shown = await page.evaluate(() => [...document.querySelectorAll('#cardSheet img')].map(i => i.getAttribute('src').slice(0, 22)));

@@ -90,7 +90,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const up = await page.evaluate(()=>({ tiles:document.querySelectorAll('#zoomer .pill[data-pill]').length, font:getComputedStyle(document.body).fontFamily, bg:getComputedStyle(document.body).backgroundImage.slice(0,40) }));
     await page.locator('#setNav').click(); await page.waitForTimeout(500);
     await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(400);
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(300); await page.locator('#smCard').click(); await page.waitForTimeout(400);
+    await page.locator('#tcCard').click(); await page.waitForTimeout(400);
     await page.locator('#cardSheet [data-card-pick="c1"]').click(); await page.waitForTimeout(400);
     const photoBtn = page.locator('[data-card-view="photo"]'); if(await photoBtn.count()){ await photoBtn.click(); await page.waitForTimeout(300); }
     const cardImg = await page.evaluate(()=>{ const i=document.querySelector('#cardSheet .cardface img'); return i ? i.naturalWidth : -1; });

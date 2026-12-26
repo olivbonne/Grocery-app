@@ -78,12 +78,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('a preview gets the preview project; everything else the config it was given', E.firebaseConfigFor(yes[0], live).projectId==='market-list-preview-fcccf' && E.firebaseConfigFor('grocery-app-2-sage.vercel.app', live)===live && E.firebaseConfigFor('', live)===live);
     ok('js/env.js is pure, imported versioned and precached; index.html still carries the live project', !/^\s*import\s/m.test(fs.readFileSync(path.join(ROOT,'js','env.js'),'utf8')) && /from "\.\/env\.js\?v=\d+\.\d+"/.test(src) && /"\/js\/env\.js\?v=\d+\.\d+"/.test(sw) && /projectId: "grocery-list-88109"/.test(html));
     const D = DOC({ items:[ it("1","Milk","dairy") ] });
-    const look = ()=>page.evaluate(()=>{ const v=document.getElementById('appVer'); const r=v?v.getBoundingClientRect():null;
+    const look = ()=>page.evaluate(()=>{ const v=document.querySelector('.topfix .appver');   /* SUPERSEDED by v3.87: on the live app the version is in the ⋯ (v272.js), so the top bar carries only a preview's label */ const r=v?v.getBoundingClientRect():null;
       return { project:(window.__fbConfig||{}).projectId, ver:v?v.textContent.trim():'', inside:r ? (r.left>=0 && r.right<=391) : null, ac:!!window.__acStarted, host:location.hostname }; });
     /* as usual (the test server) */
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:'localStorage.setItem("ml_nosmall","1");' });
     const l0 = await look();
-    ok('opened as usual: the live project from index.html, no marker', l0.project==='grocery-list-88109' && !/Preview/.test(l0.ver) && /^v\d/.test(l0.ver), JSON.stringify(l0));
+    ok('opened as usual: the live project from index.html, no marker', l0.project==='grocery-list-88109' && l0.ver==='', JSON.stringify(l0));
     /* under a preview address: every request to it is answered from the local server */
     const HOST = 'grocery-app-2-git-test-abc123.vercel.app'; const reqs = [];
     await ctx.close(); ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2 });

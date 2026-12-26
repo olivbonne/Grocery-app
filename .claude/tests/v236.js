@@ -68,7 +68,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 2 the + tile takes the photo ────────────────────────────────── */
     await mk({ store:'home' });
-    await tap('#shopMenu'); await tap('#smCard');
+    await tap('#tcCard');
     ok('(2) there is no separate "Scan the card" button', await page.evaluate(()=>!document.querySelector('#cardScanGo') && !!document.querySelector('#cardSwipe.cardadd[role=button]')), '');
     const cap = await page.evaluate(()=>new Promise(res=>{ const orig=HTMLInputElement.prototype.click;
       HTMLInputElement.prototype.click=function(){ HTMLInputElement.prototype.click=orig; res({ type:this.type, capture:this.getAttribute('capture') }); };
