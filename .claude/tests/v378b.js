@@ -96,6 +96,13 @@ const seed = `(() => {
     ok('…also with the silent switch on, where the phone allows it, and the phone buzzes', r1.tag==='playback' && r1.buzz>=1, JSON.stringify(r1));
     await page.waitForTimeout(7000); const r2 = await ears(), l2 = await loud(4500); ok('…again and again', l2>0.05 && r2.plays>r1.plays && r2.src===0 && r2.buzz>r1.buzz+1 && r2.awake===1, JSON.stringify([l2,r1,r2]));
     ok('the timer itself says Done', /Done/.test(await text(T6)), await text(T6));
+    /* v3.89 (O, on the iPhone: "I want the ringing to repeat, not the tik toking. Have a small pause between the ringing"): the repeats are a file with no ticking in it, gone round by the element itself */
+    const rp = await page.evaluate(async()=>{ const el=window.__ears.els[0], v=new DataView(await (await fetch(el.src)).arrayBuffer()), n=(v.byteLength-44)/2, peak=(a,b)=>{ let m=0; for(let i=Math.floor(a*44100);i<Math.min(n,b*44100);i++) m=Math.max(m, Math.abs(v.getInt16(44+2*i, true))/32768); return m; };
+      const len=n/44100, L=[]; for(let t=0;t<len-.05;t+=.1) L.push(peak(t, t+.1)); let q=0; while(q<L.length && L[L.length-1-q]<.01) q++; const back=[]; let last=el.currentTime, src=el.src, same=true; for(let i=0;i<110;i++){ await new Promise(r=>setTimeout(r,100)); if(el.src!==src) same=false; if(el.currentTime<last) back.push(el.currentTime); last=el.currentTime; }
+      return { loop:el.loop, len:Math.round(len*10)/10, start:Math.round(peak(0,.1)*100)/100, weakest:Math.round(Math.min(...L.slice(0,33))*100)/100, quiet:q/10, rounds:back.length, same, paused:el.paused }; });
+    ok('what repeats is the bell alone: it rings from its first moment, with no ticking before it', rp.loop && rp.start>.1 && rp.weakest>.1 && rp.len>4 && rp.len<5, JSON.stringify(rp));
+    ok('…with a small pause, about a second, before it rings again', rp.quiet>=.7 && rp.quiet<=1.3, JSON.stringify(rp));
+    ok('…round after round, never back to the ticking', rp.rounds>=2 && rp.same && !rp.paused, JSON.stringify(rp));
     await RF.closeSheets(page); await tap('#pvRecipes', 700);
     const r3 = await loud(4500), b2 = await bar();
     if(out) await page.screenshot({ path:shot('elsewhere') }); ok('it goes on after the recipe is closed, on another page', !!b2 && b2.free && r3>0.05, JSON.stringify([b2,r3]));
@@ -153,6 +160,7 @@ const seed = `(() => {
       await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #planNavP', 800); await RF.toWeek(page);
       await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod'); await tap(T6, 900); await page.evaluate(k=>{ window.__ears[k] = true; }, how); await pass_(361); await page.waitForTimeout(900);
       const l = await loud(4500), q = await ears(); ok(name+': the engine rings instead', l>0.05 && q.src===1 && q.state==='running' && !q.on, JSON.stringify([l,q]));
+      const lp = await page.evaluate(()=>window.__ears.at.slice(0,2)); ok('…the bell and the pause again and again, not the ticking', lp[0]>TICKS-.3 && lp[1]-lp[0]>4 && lp[1]-lp[0]<5, JSON.stringify(lp));
       await tap('#timerBar .tbar', 400); const q2 = await ears(); ok('…and stops', !(await bar()) && q2.tag==='auto' && q2.state==='suspended', JSON.stringify(q2)); }
     for(const deny of [false, true]){
       await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await page.locator('.navbtn', { hasText:'Settings' }).first().click(); await page.waitForTimeout(700);
