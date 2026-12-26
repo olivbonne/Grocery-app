@@ -3,8 +3,8 @@
 
    An iPhone keeps Safari and a Home Screen app apart (storage and sign-in), and a link always opens in Safari. So the page an invite
    opens on has Copy invite, and Your lists has Join with a link, for someone whose lists are in the Home Screen app. */
-import { keyEnd, keyOver, keyShares, openKey, shutKey, inviteIn, waLink, smsLink, SHARE_DAYS } from "./sharekey.js?v=3.87";
-import { qrSVG } from "./qr.js?v=3.87";
+import { keyEnd, keyOver, keyShares, openKey, shutKey, inviteIn, waLink, smsLink, SHARE_DAYS } from "./sharekey.js?v=3.89";
+import { qrSVG } from "./qr.js?v=3.89";
 let A = null;   // the app's side: set by boot() before anything here runs
 export function boot(app){ A = app; }
 const SPIN = `<span class="spin" aria-hidden="true"></span>`, MAX_PHONES = 12;   // access/{code}'s limit in firebase/firestore.rules

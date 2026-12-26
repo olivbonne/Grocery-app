@@ -7,7 +7,7 @@
    - the four words typed in the Settings search open it only when the server says yes; a wrong code says so and leaves nothing behind;
    - Record really records: a sound of the right length and kind leaves for the server, with the code, only after Record and Stop, and the
      microphone is let go each time; what was heard is shown, and nothing reaches the list;
-   - the three steps are ticked by what happened: a second recording in the same opening, one after a reload, for which the test comes back
+   - the steps are ticked by what happened: a first recording and its words, a second recording in the same opening, one after a reload, for which the test comes back
      by itself; closing it stops that, and its row under Help › Diagnostics brings it back;
    - silence is not sent; a refused microphone, a server that fails and the app being left each say so in words, and no wait stays;
    - it fits an iPhone's width, in English and in French. */
@@ -40,7 +40,7 @@ const SEED = `(() => { if(localStorage.getItem("ml_seeded")) return; localStorag
       if(b.code!==CODE) return send(403, { error:'x', code:'trial' });
       if(b.check) return send(200, { ok:true });
       if(mode==='quota') return send(502, { error:'x', code:'quota' });
-      return send(200, { text:HEARD, secs:1.4, noSpeech:.01, ms:700 }); });
+      return send(200, { text:HEARD, ms:700 }); });
     const page = await ctx.newPage(); page.setDefaultTimeout(9000);
     page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
@@ -62,25 +62,31 @@ const SEED = `(() => { if(localStorage.getItem("ml_seeded")) return; localStorag
     await A.search('talk alpha bravo charlie echo'); await p.waitForSelector('#rtSheet .rpterr'); let s = await A.see();
     ok('a wrong code says so, offers nothing and leaves nothing', /isn't right/.test(await p.textContent('#rtSheet')) && !(await p.$('#rtGo')) && s.kept===null && s.asked===0, JSON.stringify(s));
     await p.click('#rtClose'); await A.search('Talk Alpha bravo charlie delta '.toLowerCase()); await p.waitForSelector('#rtGo'); s = await A.see(); if(out) await p.waitForTimeout(500), await p.screenshot({ path:shot('open') });
-    ok('the right one opens it, three steps to do, the microphone not yet asked for', s.steps==='000' && s.asked===0 && s.over<=0 && calls.length===2 && calls.every(c=>c.check && !c.audio), JSON.stringify([s, calls]));
+    ok('the right one opens it, four steps to do, the microphone not yet asked for', s.steps==='0000' && s.asked===0 && s.over<=0 && calls.length===2 && calls.every(c=>c.check && !c.audio), JSON.stringify([s, calls]));
 
-    calls = []; await A.rec(); s = await A.see(); if(out) await p.waitForTimeout(500), await p.screenshot({ path:shot('first') }); const a = calls[0]||{}, len = Buffer.from(String(a.audio||'').split(',')[1]||'', 'base64').length;
-    ok('Record, then Stop: one sound leaves, with the code and the language', calls.length===1 && a.code===CODE && a.lang==='en' && /^data:audio\/(webm|mp4);base64,/.test(a.audio) && len>2000, JSON.stringify([calls.length, String(a.audio).slice(0,40), len]));
+    calls = []; await A.rec(); s = await A.see(); if(out) await p.waitForTimeout(500), await p.screenshot({ path:shot('first') }); const a = calls[0]||{}, len = Buffer.from(String(a.audio||'').split(',')[1]||'', 'base64').length, W = Buffer.from(String(a.audio||'').split(',')[1]||'', 'base64');
+    const wav = len>44 ? { riff:W.toString('latin1',0,4)+W.toString('latin1',8,12), ch:W.readUInt16LE(22), hz:W.readUInt32LE(24), secs:W.readUInt32LE(40)/2/W.readUInt32LE(24), whole:W.readUInt32LE(40)===len-44, peak:(()=>{ let m=0; for(let i=44;i+1<len;i+=2) m=Math.max(m, Math.abs(W.readInt16LE(i))/32768); return m; })() } : {};
+    ok('Record, then Stop: one sound leaves, with the code and the language', calls.length===1 && a.code===CODE && a.lang==='en' && /^data:audio\/wav;base64,/.test(a.audio) && wav.hz===16000 && wav.ch===1 && wav.riff==='RIFFWAVE' && Math.abs(wav.secs-1.3)<.7 && wav.peak>.05, JSON.stringify([calls.length, String(a.audio).slice(0,40), len, wav]));
     ok('what was heard is shown, with the length, the level and the time', s.last.includes(HEARD) && /Sound: [1-3](\.\d)? s, good level/.test(s.last) && /Text after \d/.test(s.last), s.last);
-    ok('the first step is ticked, the next one said, the microphone let go, the list as it was', s.steps==='100' && /Press Record again/.test(s.next) && s.live===0 && s.items===1 && !s.wait, JSON.stringify(s));
-    await A.rec(); s = await A.see(); ok('a second one ticks the second step, and says to close and reopen', s.steps==='110' && /open it again/.test(s.next) && s.asked===2 && s.live===0, JSON.stringify(s));
-    await A.go(); await p.waitForSelector('#rtGo'); s = await A.see(); ok('after reopening the app the test is back by itself, its steps kept', s.steps==='110' && s.asked===0, JSON.stringify(s));
-    await A.rec(); s = await A.see(); if(out) await p.waitForTimeout(500), await p.screenshot({ path:shot('all') }); ok('…and one more ticks the third', s.steps==='111' && s.next==='All three worked.', JSON.stringify(s));
+    ok('the first step is ticked, the next one said, the microphone let go, the list as it was', s.steps==='1001' && /Press Record again/.test(s.next) && s.live===0 && s.items===1 && !s.wait, JSON.stringify(s));
+    await A.rec(); s = await A.see(); ok('a second one ticks the second step, and says to close and reopen', s.steps==='1101' && /open it again/.test(s.next) && s.asked===2 && s.live===0, JSON.stringify(s));
+    await A.go(); await p.waitForSelector('#rtGo'); s = await A.see(); ok('after reopening the app the test is back by itself, its steps kept', s.steps==='1101' && s.asked===0, JSON.stringify(s));
+    await A.rec(); s = await A.see(); if(out) await p.waitForTimeout(500), await p.screenshot({ path:shot('all') }); ok('…and one more ticks the third', s.steps==='1111' && s.next==='It all works.', JSON.stringify(s));
 
     calls = []; await p.evaluate(()=>{ window.__mic = 'silent'; }); await A.rec(); s = await A.see(); ok('silence is said, and not sent', /only silence/.test(s.last) && !calls.length && s.live===0, JSON.stringify([s.last, calls.length]));
     await p.evaluate(()=>{ window.__mic = 'no'; }); await p.click('#rtGo'); await p.waitForFunction(()=>/refused/.test((document.querySelector('#rtLast')||{}).textContent||'')); s = await A.see(); ok('a refused microphone is said, and Record is there again', !s.wait && !!(await p.$('#rtGo')), JSON.stringify(s));
-    await p.evaluate(()=>{ window.__mic = ''; }); mode = 'quota'; await A.rec(); s = await A.see(); ok('when only the text fails, it says that the recording worked', /Recording worked, but no text came back \(quota\)/.test(s.last) && s.steps==='111', s.last); mode = '';
+    await p.evaluate(()=>{ window.__mic = ''; }); mode = 'quota'; await A.rec(); s = await A.see(); ok('when only the text fails, it says that the recording worked', /Recording worked, but no text came back \(today's free allowance is used up\)/.test(s.last) && s.steps==='1111', s.last); mode = '';
     calls = []; await p.click('#rtGo'); await p.waitForSelector('#rtState'); await p.evaluate(()=>{ Object.defineProperty(document, 'hidden', { configurable:true, get:()=>true }); document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForSelector('#rtLast'); s = await A.see(); await p.evaluate(()=>{ delete document.hidden; });
     ok('leaving the app stops the recording, unsent', /was left/.test(s.last) && s.live===0 && !calls.length, JSON.stringify(s));
 
     await p.click('#rtClose'); await A.go(); ok('closed, it no longer comes back by itself', !(await p.$('#rtBg')));
     await A.settings(); await p.evaluate(()=>{ const f=document.querySelector('#optDiagFold'); if(f && f.getAttribute('aria-expanded')!=='true') f.click(); }); await p.waitForTimeout(300); await p.locator('#optRecTry').click(); await p.waitForSelector('#rtGo');
-    ok('…and its row under Diagnostics opens it', (await A.see()).steps==='111'); await A.ctx.close();
+    ok('…and its row under Diagnostics opens it', (await A.see()).steps==='1111'); await A.ctx.close();
+
+    /* the phone that did all three with v3.85, when Groq gave no words: one recording is all that is left */
+    const K = await mk(); await K.page.evaluate(c=>localStorage.setItem('ml_rectry', JSON.stringify({ code:c, open:true, log:[1,1,2].map((l, i)=>({ at:Date.now()-9e5+i*3e4, launch:l, home:true, wait:900, perm:'granted', size:42000, type:'audio/mp4', peak:.4, secs:5, rec:1, took:900, why:'Recording worked, but no text came back (upstream).' })) })), CODE);
+    await K.go(); await K.page.waitForSelector('#rtGo'); s = await K.see(); if(out) await K.page.waitForTimeout(500), await K.page.screenshot({ path:shot('back') }); ok('recordings already seen to work stay ticked, and one more is asked for', s.steps==='1110' && /once more to see the words/.test(s.next), JSON.stringify(s));
+    await K.rec(); s = await K.see(); ok('…which is all it takes', s.steps==='1111' && s.next==='It all works.' && s.last.includes(HEARD), JSON.stringify(s)); await K.ctx.close();
 
     const F = await mk('fr'); await F.settings(); await F.search('talk '+CODE); await F.page.waitForSelector('#rtGo'); await F.rec(); s = await F.see(); if(out) await F.page.waitForTimeout(500), await F.page.screenshot({ path:shot('fr') });
     ok('in French too, within the width', /^Entendu :/.test(s.last) && s.over<=0 && calls[calls.length-1].lang==='fr' && !/\b(Record|Close|Copy|the phone)\b/i.test(await F.page.textContent('#rtSheet')), JSON.stringify(s)); await F.ctx.close();

@@ -3,9 +3,9 @@
    private code that the server checks (api/voice.js), and nothing it hears reaches a list. Run only when it is opened, and built to be
    removed: this file, api/voice.js, and the lines that name them in js/app.js, sw.js and privacy.html.
    Its French is here and not in js/i18n.js, so that it goes away with the file.
-   The three things to see, each a step on the sheet: a first recording, a second one without leaving the app (one developer's worked only
+   The things to see, each a step on the sheet: whether the words come back, and three of the phone's own, a first recording, a second one without leaving the app (one developer's worked only
    once), and one after the app was closed and opened again (an open WebKit report says the permission is asked at every launch). */
-import { canRecord, micPermission, recordStart, soundLevel, isHomeScreenApp, isAppleMobile, hasClipboard, copyText } from "./platform.js?v=3.87";
+import { canRecord, micPermission, recordStart, soundOpen, isHomeScreenApp, isAppleMobile, hasClipboard, copyText } from "./platform.js?v=3.89";
 
 const KEY = "ml_rectry";            // { code, open, log:[…] } on this phone only; in APP_EXCLUDE and APP_EXCLUDE_BOOT
 const LAUNCH = Math.round(performance.timeOrigin);   // one per opening of the app
@@ -18,7 +18,7 @@ const FR = {
   "Couldn't check the code ({why}). Try again.": "Impossible de vérifier le code ({why}). Réessayez.",
   "Press Record and say: “two litres of milk, six eggs and a brown onion”.": "Touchez Enregistrer et dites : « deux litres de lait, six œufs et un oignon jaune ».",
   "Record": "Enregistrer", "Stop": "Arrêter", "Close": "Fermer", "Copy the results": "Copier les résultats", "Copied": "Copié", "Couldn't copy": "Impossible de copier",
-  "Your voice goes to Groq to be turned into text, only when you press Record. The app keeps no recording.": "Votre voix part chez Groq pour devenir du texte, seulement quand vous touchez Enregistrer. L'appli ne garde aucun enregistrement.",
+  "Your voice goes to Google to be turned into text, only when you press Record. The app keeps no recording.": "Votre voix part chez Google pour devenir du texte, seulement quand vous touchez Enregistrer. L'appli ne garde aucun enregistrement.",
   "Waiting for the microphone…": "En attente du micro…",
   "Recording… {n} s": "Enregistrement… {n} s",
   "Turning it into text…": "Transformation en texte…",
@@ -27,7 +27,8 @@ const FR = {
   "3. One after closing and reopening the app": "3. Un autre après avoir fermé et rouvert l'appli",
   "First step done. Press Record again.": "Première étape faite. Touchez Enregistrer à nouveau.",
   "Now swipe the app closed, open it again and press Record. This test comes back by itself.": "Maintenant, fermez l'appli en la balayant, rouvrez-la et touchez Enregistrer. Ce test revient tout seul.",
-  "All three worked.": "Les trois ont marché.",
+  "4. The words come back": "4. Les mots reviennent", "It all works.": "Tout marche.",
+  "The recording works. Press Record once more to see the words.": "L'enregistrement marche. Touchez Enregistrer encore une fois pour voir les mots.",
   "Heard: “{x}”": "Entendu : « {x} »",
   "Nothing was heard.": "Rien n'a été entendu.",
   "The phone asked for the microphone": "Le téléphone a demandé le micro",
@@ -42,20 +43,22 @@ const FR = {
   "The recording came back empty.": "L'enregistrement est revenu vide.",
   "It recorded, but only silence.": "Ça a enregistré, mais seulement du silence.",
   "Recording worked, but no text came back ({why}).": "L'enregistrement a marché, mais aucun texte n'est revenu ({why}).",
+  "Google doesn't accept the key": "Google n'accepte pas la clé", "Google refused it": "Google a refusé", "Google couldn't open the sound": "Google n'a pas pu ouvrir le son",
+  "today's free allowance is used up": "la part gratuite du jour est épuisée", "Google is busy": "Google est occupé",
   "The app was left while recording, so it stopped.": "L'appli a été quittée pendant l'enregistrement, qui s'est arrêté.",
   "Open the app from your Home Screen for this test. Here it runs in a browser.": "Ouvrez l'appli depuis votre écran d'accueil pour ce test. Ici, elle tourne dans un navigateur.",
 };
+const WHY = { key:"Google doesn't accept the key", refused:"Google refused it", bad_audio:"Google couldn't open the sound", quota:"today's free allowance is used up", busy:"Google is busy" };
 let A = null, box = null, busy = "", rec = null, tick = 0, codeNote = "", said = "";
 const t = s => (A.appLang==="fr" && FR[s]) || s;
 const tf = (s, v) => { let o = t(s); for(const k in v) o = o.split("{"+k+"}").join(String(v[k])); return o; };
 const get = ()=>{ let o = null; try{ o = JSON.parse(localStorage.getItem(KEY)); }catch(e){} o = o && typeof o==="object" ? o : {}; return { code:String(o.code||""), open:!!o.open, log:Array.isArray(o.log) ? o.log : [] }; };
 const put = o => { try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} };
-const good = e => !!(e.rec && e.text);
 const sec = ms => (ms/1000).toFixed(1);
 
-/* which of the three steps have been seen to work */
-export function steps(log){ const g = log.filter(good), first = g[0];
-  return [!!first, log.some((e, i) => good(e) && log.slice(0, i).some(p => p.rec && p.launch===e.launch)), !!first && g.some(e => e.launch!==first.launch)]; }
+/* which steps have been seen to work: three of the phone's (it recorded: O's did all three with v3.85), then the words */
+export function steps(log){ const g = log.filter(e => e.rec), first = g[0];
+  return [!!first, g.some((e, i) => g.slice(0, i).some(p => p.launch===e.launch)), g.some(e => e.launch!==first.launch), g.some(e => e.text)]; }
 
 async function post(body, ms){ const ctl = new AbortController(), n = setTimeout(()=>ctl.abort(), ms);
   try{ const r = await A.apiFetch("/api/voice", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify(body) });
@@ -93,13 +96,13 @@ async function record(){ if(busy) return; const o = get(); said = "";
 async function stop(){ if(busy!=="rec" || !rec) return; clearInterval(tick); const r = rec; rec = null; busy = "text"; draw();
   try{ const blob = await r.stop(); cur.size = blob.size; cur.type = blob.type;
     if(!blob.size){ add({ why:t("The recording came back empty.") }); return; }
-    const lv = await soundLevel(blob); if(lv){ cur.peak = Math.round(lv.peak*1000)/1000; cur.secs = Math.round(lv.secs*10)/10; }
+    const lv = await soundOpen(blob); if(lv){ cur.peak = Math.round(lv.peak*1000)/1000; cur.secs = Math.round(lv.secs*10)/10; }
     if(lv && lv.peak<QUIET){ add({ why:t("It recorded, but only silence.") }); return; }   // not sent: the model makes words up from silence
     cur.rec = 1;
-    const url = await new Promise((res, rej)=>{ const f = new FileReader(); f.onload = ()=>res(String(f.result)); f.onerror = ()=>rej(f.error || new Error("read")); f.readAsDataURL(blob); });
+    const url = await new Promise((res, rej)=>{ const f = new FileReader(); f.onload = ()=>res(String(f.result)); f.onerror = ()=>rej(f.error || new Error("read")); f.readAsDataURL(lv ? lv.wav : blob); });
     const t0 = performance.now(), j = await post({ code:get().code, audio:url, lang:A.appLang==="fr" ? "fr" : "en" }, 40000); cur.took = Math.round(performance.now()-t0);
-    if(j.err) add({ why:tf("Recording worked, but no text came back ({why}).", { why:j.err }) });
-    else add({ text:String(j.text||""), ns:j.noSpeech, groq:j.ms, ...(j.text ? {} : { why:t("Nothing was heard.") }) }); }
+    if(j.err) add({ why:tf("Recording worked, but no text came back ({why}).", { why:t(WHY[j.err] || j.err) }) });
+    else add({ text:String(j.text||""), ai:j.ms, ...(j.text ? {} : { why:t("Nothing was heard.") }) }); }
   catch(e){ if(cur) add({ why:tf("The microphone didn't start ({why}).", { why:String((e && e.name) || "error") }) }); }
   finally{ busy = ""; if(box) draw(); } }
 
@@ -110,13 +113,13 @@ function facts(e){ const out = []; if(e.wait!==undefined) out.push(t(asked(e))+`
   if(e.took!==undefined) out.push(tf("Text after {s} s", { s:sec(e.took) })); return out; }
 function plain(){ const o = get(), s = steps(o.log), ua = /OS (\d+[_\d]*) like Mac/.exec(navigator.userAgent||"");
   return [`Market List recording test, ${A.APP_VERSION}, ${isHomeScreenApp() ? "Home Screen" : "browser"}${isAppleMobile() ? ", iOS "+(ua ? ua[1].replace(/_/g, ".") : "?") : ""}`, `Steps: ${s.map((x, i)=>`${i+1} ${x ? "yes" : "no"}`).join(", ")}`,
-    ...o.log.map(e=>`${new Date(e.at).toLocaleString("en-AU")} · launch ${String(e.launch).slice(-6)} · ${[...facts(e), e.type, e.size && e.size+" bytes", e.perm && "permission "+e.perm, e.ns!=null && "no speech "+e.ns, e.text && "heard: "+e.text, e.why].filter(Boolean).join(" · ")}`)].join("\n"); }
+    ...o.log.map(e=>`${new Date(e.at).toLocaleString("en-AU")} · launch ${String(e.launch).slice(-6)} · ${[...facts(e), e.type, e.size && e.size+" bytes", e.perm && "permission "+e.perm, e.text && "heard: "+e.text, e.why].filter(Boolean).join(" · ")}`)].join("\n"); }
 
 function draw(){ if(!box){ box = document.createElement("div"); box.className = "sheet-bg"; box.id = "rtBg"; box.style.zIndex = "70"; document.body.appendChild(box);
     box.innerHTML = `<div class="sheet" id="rtSheet" role="dialog" aria-modal="true" aria-labelledby="rtT"></div>`;   // kept from one drawing to the next: a new one would slide in again
     box.addEventListener("click", e=>{ if(e.target===box && !busy) close(); }); document.addEventListener("visibilitychange", away); }
   const esc = A.esc, o = get(), s = steps(o.log), last = o.log[o.log.length-1], ready = !!o.code && busy!=="code" && !codeNote;
-  const next = !last ? "" : s.every(Boolean) ? t("All three worked.") : !s[0] ? "" : !s[1] ? t("First step done. Press Record again.") : t("Now swipe the app closed, open it again and press Record. This test comes back by itself.");
+  const next = !last ? "" : s.every(Boolean) ? t("It all works.") : !s[0] ? "" : !s[1] ? t("First step done. Press Record again.") : !s[2] ? t("Now swipe the app closed, open it again and press Record. This test comes back by itself.") : t("The recording works. Press Record once more to see the words.");
   const state = busy==="code" ? t("Checking your code…") : busy==="mic" ? t("Waiting for the microphone…") : busy==="text" ? t("Turning it into text…") : "";
   const P = (x, k)=>`<div class="michint" style="margin-top:8px"${k||""}>${x}</div>`;
   box.firstElementChild.innerHTML = `<div class="disp" id="rtT" style="font-weight:800;font-size:17px">${esc(t("Recording test"))}</div>
@@ -127,9 +130,9 @@ function draw(){ if(!box){ box = document.createElement("div"); box.className = 
     <div id="rtWait" role="status" aria-live="polite">${state ? `<div class="rcbusy"><span class="spin" aria-hidden="true"></span>${esc(state)}</div>` : busy==="rec" ? `<div class="rcbusy" id="rtState">${esc(tf("Recording… {n} s", { n:0 }))}</div>` : ""}</div>
     ${ready && (!busy || busy==="rec") ? `<button class="newlist" id="rtGo">${esc(t(busy==="rec" ? "Stop" : "Record"))}</button>` : ""}
     ${ready ? `${last && !busy ? `<div id="rtLast" style="margin-top:14px">${last.text ? `<div style="font-weight:800;font-size:16px">${esc(tf("Heard: “{x}”", { x:last.text }))}</div>` : `<div class="rpterr" role="alert">${esc(last.why||"")}</div>`}${facts(last).map(x=>P(esc(x))).join("")}</div>` : ""}
-      <div id="rtSteps" style="margin-top:14px">${["1. A first recording", "2. A second one, without closing the app", "3. One after closing and reopening the app"].map((x, i)=>`<div data-ok="${s[i] ? 1 : 0}" style="display:flex;gap:8px;margin-top:6px;font-weight:700"><span aria-hidden="true" style="width:18px;flex:none">${s[i] ? "✓" : "○"}</span><span>${esc(t(x))}</span></div>`).join("")}</div>
+      <div id="rtSteps" style="margin-top:14px">${["1. A first recording", "2. A second one, without closing the app", "3. One after closing and reopening the app", "4. The words come back"].map((x, i)=>`<div data-ok="${s[i] ? 1 : 0}" style="display:flex;gap:8px;margin-top:6px;font-weight:700"><span aria-hidden="true" style="width:18px;flex:none">${s[i] ? "✓" : "○"}</span><span>${esc(t(x))}</span></div>`).join("")}</div>
       ${next && !busy ? `<div id="rtNext" role="status" style="margin-top:12px;font-weight:800">${esc(next)}</div>` : ""}
-      ${P(esc(t("Your voice goes to Groq to be turned into text, only when you press Record. The app keeps no recording.")))}` : ""}
+      ${P(esc(t("Your voice goes to Google to be turned into text, only when you press Record. The app keeps no recording.")))}` : ""}
     <div class="ppedbtns">${ready && last && !busy ? `<button class="optaction" id="rtCopy">${esc(said || t("Copy the results"))}</button>` : ""}<button class="optaction" id="rtClose">${esc(t("Close"))}</button></div>`;
   const on = (id, f)=>{ const b = box.querySelector(id); if(b) b.onclick = f; };
   on("#rtGo", ()=>{ if(busy==="rec") stop(); else record(); }); on("#rtClose", close);
