@@ -19,6 +19,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: as v363.js (drive the real control; assert WHICH value; idempotent seed; fixed clock). */
 const fs = require('fs'), path = require('path');
+const RF = require('./_recipe-form.js');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -78,13 +79,13 @@ const seed = `(() => {
   const sameSet = (a,b)=>a.length===b.length && [...a].sort().join('|')===[...b].sort().join('|');
 
   try{
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#pvRecipes', 1000);
 
     /* ── B. Your recipes | Library, and the filters ─────────────────────── */
-    const b0 = await page.evaluate(()=>[...document.querySelectorAll('.prsrc [data-prsrc]')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
-    ok('Recipes has a Your recipes | Library switch, on your recipes', b0.length===2 && /^Yours · 2\*$/.test(b0[0]) && /^Library/.test(b0[1]), JSON.stringify(b0));
-    const order = await page.evaluate(()=>{ const a=document.querySelector('.rwfindrow'), s=document.querySelector('.prsrc'); return !!(a && s && (a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    const b0 = await page.evaluate(()=>[...document.querySelectorAll('.rfrow [data-prsrc]')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
+    ok(/* SUPERSEDED by v3.86 (O's ask): Yours is Saved, the first of one row of filters */ 'Recipes has Saved, then Library, on what is saved', b0.length===2 && /^Saved · 2\*$/.test(b0[0]) && /^Library/.test(b0[1]), JSON.stringify(b0));
+    const order = await page.evaluate(()=>{ const a=document.querySelector('.rwfindrow'), s=document.querySelector('.rfrow'); return !!(a && s && (a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok('…under Add recipe', order, '');
     await tap('[data-prsrc="library"]', 1500);
     await page.waitForSelector('#libList [data-libopen]');
@@ -123,17 +124,18 @@ const seed = `(() => {
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet'); if(!s) return null;
       const a=s.querySelector('.rptabs a.ppsrc');
       return { m:(s.querySelector('#lbMethod')||{}).getAttribute && s.querySelector('#lbMethod').getAttribute('aria-selected'), steps:s.querySelectorAll('.ppsteps li').length,
-               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.libfacts span').length, serves:+(s.querySelector('.rpset .qstep2 span')||{}).textContent, plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
+               href:a && a.getAttribute('href'), target:a && a.getAttribute('target'), facts:s.querySelectorAll('.rptags > div > span').length, time:!!s.querySelector('.rptags > .t'), plan:!!s.querySelector('.rpfoot [data-libdays]') }; });
     ok('a library recipe\'s page has its method', c1 && c1.m==='true' && c1.steps===L.steps.length, JSON.stringify(c1));
     ok('…Link opens the original page in a new tab', c1 && c1.href===L.src && c1.target==='_blank', JSON.stringify(c1));
-    ok('…with its time, calories, servings and protein, and Plan on a day', c1 && c1.facts===3 && c1.serves===L.servings && c1.plan /* v3.71: the servings are a − 4 + beside the meal and course */, JSON.stringify(c1));
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the facts are tags on the photo, the time at its right */
+    ok('…with its cuisine, main ingredient and calories, its time apart, and Plan', c1 && c1.facts===3 && c1.time && c1.plan /* v3.71: the servings are a − 4 + beside the meal and course */, JSON.stringify(c1));
     await tap('#lbIng', 500);
-    ok('Ingredients lists them all', (await page.locator('#lbSheet .pping').count())===L.ing.length, '');
+    ok('Ingredients lists them all, under how many it serves', (await page.locator('#lbSheet .pping').count())===L.ing.length && +(await page.textContent('.rpserv .qstep2 span'))===L.servings, '');
 
     /* ── D. planning it makes it yours, once ───────────────────────────── */
     await tap('#lbSheet [data-libdays]', 600);
-    ok('Plan on a day lists the week\'s seven days', (await page.locator('#rdSheet [data-libplan]').count())===7, '');
-    await tap(`#rdSheet [data-libplan="${L.id}|2026-12-25"]`, 900);
+    ok('Plan shows seven days', (await page.locator('#rdSheet [data-rdday]').count())===7, '');
+    await RF.planOn(page, '2026-12-25');
     let g = await cache('v101');
     const mine = g.plan.recipes.filter(r=>r.lib===L.id);
     const e25 = (g.plan.days['2026-12-25']||[]);
@@ -142,10 +144,10 @@ const seed = `(() => {
     ok('…and the days close', !(await page.evaluate(()=>!!document.querySelector('#rdSheet'))), '');
     await tap('#lbBack', 400);
     await tap(`[data-libdays="${L.id}"]`, 500);
-    await tap(`[data-libplan="${L.id}|2026-12-27"]`, 900);
+    await RF.planOn(page, '2026-12-27');
     g = await cache('v101');
     ok('planning it again reuses your copy', g.plan.recipes.length===3 && (g.plan.days['2026-12-27']||[]).length===1 && g.plan.days['2026-12-27'][0].rid===mine[0].id, g.plan.recipes.length+'');
-    ok('…and the library marks it Yours', await page.evaluate(id=>{ const b=document.querySelector(`[data-libopen="${id}"]`); return !!(b && b.closest('.rwc').querySelector('.rwtag')); }, L.id), '');
+    ok('…and the library marks it saved', await page.evaluate(id=>{ const b=document.querySelector(`[data-libopen="${id}"]`); return !!(b && b.closest('.rwc').querySelector('.rwsaved')); }, L.id), '');
 
     /* ── E. picking for a day from the week ─────────────────────────────── */
     await tap('#pvWeek', 700);
@@ -165,10 +167,10 @@ const seed = `(() => {
     await tap('#lbSave', 800);
     g = await cache('v101');
     ok('Save to my recipes saves it once', g.plan.recipes.filter(r=>r.lib===L3.id).length===1, g.plan.recipes.length+'');
-    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=document.querySelector('#lbSheet .rpfoot button:disabled'); return !!b && b.textContent.trim()==='Saved' && b.getAttribute('aria-label')==='In your recipes'; }   /* v3.71: the button is shorter */), '');
+    ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=document.querySelector('#lbSheet .rpfoot .kept'); return !!b && b.textContent.trim()==='Saved'; }   /* v3.86: a tap on it takes it out again (v386.js) */), '');
     await tap('#lbBack', 400);
     await tap('[data-prsrc="mine"]', 600);
-    ok('Your recipes now lists the library ones too', /^Yours · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
+    ok('Saved now lists the library ones too', /^Saved · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
 
     /* ── G. O's phone test of v3.64 ─────────────────────────────────────── */
     await tap('[data-prsrc="mine"]', 500);
@@ -179,7 +181,7 @@ const seed = `(() => {
     ok('Add recipe offers one From a photo among five ways in', g1 && JSON.stringify(g1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(g1));
     ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
     await closeSheet('#paBg');
-    await tap('#prList .rwopen', 500); await tap('#lbSheet [data-predit]', 700);   // v3.68: Edit is on the recipe's page
+    await tap('#prList .rwopen', 500); await RF.openEdit(page); await page.waitForTimeout(700);   // v3.68: Edit is on the recipe's page
     const g2 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet.editing'); return s && { head:s.getAttribute('aria-label')||'', ways:s.querySelectorAll('[data-pimp]').length }; });
     ok('Edit recipe has no Search · Link · Photo · Paste text', g2 && /Edit recipe/.test(g2.head) && g2.ways===0, JSON.stringify(g2));
     await tap('#edCancel', 400); await tap('#lbBack', 400);
@@ -215,7 +217,7 @@ const seed = `(() => {
       c.plan.days['2026-12-25']=[{id:"e1",kind:"recipe",name:"Ragu",emoji:"",cat:"",rid:"rl",slot:"dinner",serves:0}]; localStorage.setItem('ml_cache_v101', JSON.stringify(c)); } });
     await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await p2.waitForTimeout(1600);
-    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700);
+    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
     await p2.locator('.pchip[data-pchip="2026-12-25|e1"]').first().click(); await p2.waitForTimeout(900);
     const pages0 = ctx2.pages().length;
     await p2.locator('#ppSheet a.ppsrc').first().click(); await p2.waitForTimeout(700);

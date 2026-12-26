@@ -64,7 +64,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     const { ctx, page, tap, has, plan } = await mk(true);
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=576; c.height=1024; const x=c.getContext('2d'); x.fillStyle='#C98A3B'; x.fillRect(0,0,576,1024); x.fillStyle='#6B3E14'; x.beginPath(); x.arc(288,512,200,0,7); x.fill(); return c.toDataURL('image/png'); });
     const text = sel=>page.evaluate(s=>{ const e=document.querySelector(s); return e ? e.textContent.replace(/\s+/g,' ').trim() : null; }, sel);
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
 
     /* ── A. Add recipe ─────────────────────────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-25"]', 800); await tap('#prNew', 800);
@@ -91,10 +91,10 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await page.waitForSelector('#paSaveOnly');
     ok('the link is found in a pasted sentence, and the full recipe asked for', calls.some(c=>c.url===LINK && c.full===true), JSON.stringify(calls));
     const r = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), h=s.querySelector('.rphero img')   /* SUPERSEDED by v3.70: laid out like a recipe's own page */, rows=[...s.querySelectorAll('#paDyn .pping')];
-      return { hero:h && h.complete && h.naturalWidth, wide:h && Math.round(h.getBoundingClientRect().width), name:s.querySelector('#paName').value, about:(s.querySelector('.paabout')||{}).textContent, facts:[...s.querySelectorAll('.libfacts span')].map(x=>x.textContent),
+      return { hero:h && h.complete && h.naturalWidth, wide:h && Math.round(h.getBoundingClientRect().width), name:s.querySelector('#paName').value, about:(s.querySelector('.paabout')||{}).textContent, facts:[...s.querySelectorAll('.rptags > div > span')].map(x=>x.textContent).concat([...s.querySelectorAll('.rptags > .t')].map(x=>x.lastChild.textContent), [(s.querySelector('.rpserv .qstep2 span')||{}).textContent]),
         ing:rows.map(x=>[x.querySelector('.ppingname').firstChild.textContent, (x.querySelector('.ppingamt')||{}).textContent||'', x.querySelector('.ppingname').textContent]), over:s.scrollWidth-s.clientWidth }; });
     ok('it opens on a wide picture and its name', r.hero>=400 && r.wide>300 && r.name==='Sunday flatbread', JSON.stringify(r));
-    ok('…a line about it, then its time, servings and diet', r.about===BREAD.about && JSON.stringify(r.facts)==='["about 31 h 30 min","serves 8","Vegan","Vegetarian"]', JSON.stringify(r.facts));
+    ok('…a line about it, then its time, servings and diet', r.about===BREAD.about && /* SUPERSEDED by v3.86 (O's ask): tags on the photo, the time at its right; vegan says vegetarian too; the servings top the ingredients */ JSON.stringify(r.facts)==='["Vegan","about 31 h 30 min","8"]', JSON.stringify(r.facts));
     /* SUPERSEDED by v3.79 (O: "The original said" is superfluous, "make sure the ingredient is clear"): the recipe's own words are the row, not a second line under it. Still protects: nothing the recipe says of an ingredient is lost */
     ok('…each ingredient with its amount, in the recipe\'s words', r.ing.length===4 && r.ing[0][1]==='500 g' && r.ing[0][2]==='Strong bread flour (I use stoneground)' && /435/.test(r.ing[1][1]) && r.ing[1][2]==='Warm water (~35°C)' && r.ing[3][2]==='Flaky salt and toppings of your choice', JSON.stringify(r.ing));
     ok('…and once only, where they repeat the row (10g salt)', r.ing[2][2]==='Salt' && !/original said/i.test(await text('#paSheet')), JSON.stringify(r.ing[2]));
@@ -108,7 +108,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     /* ── C. saved without planning, whole ──────────────────────────────── */
     await tap('#paSaveOnly', 900);
     const P1 = await plan(), s1 = P1.recipes.find(x=>x.name==='Sunday flatbread');
-    ok('Save to my recipes keeps it without planning it', !!s1 && Object.values(P1.days).flat().length===0 && !(await has('#paSheet')), JSON.stringify(P1.days));
+    ok('Save to my recipes keeps it without planning it', !!s1 && Object.values(P1.days).flat().length===0 && !(await has('#paSheet')) && await has('.planweek') /* it was opened from a day's +, so Save goes back to the week */, JSON.stringify(P1.days));
     ok('…with its line, time, diet, link, small picture, servings, method and the original\'s words', s1 && s1.about===BREAD.about && s1.minutes===1890 && s1.minutesEst===true && s1.diet.join()==='vegan,vegetarian' && s1.src===LINK
       && /^data:image\/jpeg/.test(s1.pic) && s1.pic.length<16000 && s1.servings===8 && s1.steps.length===3 && s1.ing[0].said===BREAD.items[0].said, JSON.stringify(Object.assign({}, s1, { pic:'…' })));
     await RF.editRecipe(page, 'Sunday flatbread');

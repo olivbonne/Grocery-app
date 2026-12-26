@@ -2661,12 +2661,13 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
 .rwfindrow.two > .rwadd { flex:1; }
 .rwback { flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:46px; margin-left:-8px; border:none; background:transparent; color:var(--text); }
-.rfmenus { display:flex; gap:6px; margin:10px 0 6px; }
-.rfmenus button { flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px; padding:0 8px; border-radius:12px; border:1.5px solid var(--line); background:transparent; color:var(--text); font-family:inherit; font-weight:800; font-size:13.5px; }
-.rfmenus button.on { border-color:var(--ink); background:var(--card); }
-.rfmenus button[aria-expanded="true"] { background:var(--chip); }
-.rfmenus span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rfmenus i { flex:none; font-style:normal; color:var(--muted2); }
+/* v3.86: one row that slides: Saved, Library, then the menus */
+.prfilt.rfrow { margin:10px 0 8px; }
+.prfilt.rfrow button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; background:var(--card); font-size:14px; }
+.prfilt.rfrow button.on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.prfilt.rfrow button[aria-expanded="true"]:not(.on) { background:var(--chip); }
+.prfilt.rfrow svg path, .rwsaved svg path, .rpact.kept svg path { fill:currentColor; }
+.prfilt.rfrow i { font-style:normal; font-size:11px; opacity:.75; }
 .prfilt.rwcz small { font-size:12px; font-weight:700; opacity:.7; }
 .prfilt.rwcz button:disabled { opacity:.45; }
 .prfilt.rwcz { margin:0 0 6px; padding:8px; border-radius:14px; background:var(--chip); }
@@ -2695,11 +2696,8 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwpin::before { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--paper); box-shadow:0 1px 4px rgba(0,0,0,.28); z-index:-1; }
 .rwpin.add { color:var(--on-accent); }
 .rwpin.add::before { background:var(--accent); }
-.rwpin.ok { color:#fff; }
-.rwpin.ok::before { background:#2F9E44; }
-html[data-theme="ink"] .rwpin.ok, html[data-theme="noir"] .rwpin.ok { color:var(--paper); }
-html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::before { background:var(--ink); }
-.rwtag { position:absolute; top:13px; left:11px; padding:3px 9px; border-radius:999px; background:var(--paper); color:var(--text); font-size:11.5px; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,.22); pointer-events:none; }
+.rwsaved { position:absolute; top:9px; left:9px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--paper); color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
+.rwsaved + .rwlogo { left:54px; }
 .rwlogo { position:absolute; top:10px; left:10px; pointer-events:none; }
 .rwlogo .psocic { width:32px; height:32px; border-radius:9px; box-shadow:0 1px 4px rgba(0,0,0,.28); }
 .rwlogo .psocic img { width:19px; height:19px; }
@@ -2720,9 +2718,16 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rphero .rwart { inset:env(safe-area-inset-top) 0 0; }
 .rphero .rwart .ill { width:120px; height:120px; }
 .rpback { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; padding:0; border:none; border-radius:50%; background:var(--paper); color:var(--ink); box-shadow:0 1px 5px rgba(0,0,0,.3); z-index:2; }
+.rpmore { left:auto; right:12px; }
+/* v3.86 (O's ask): the tags are on the photo, the total time at its right */
+.rptags { position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+.rptags > div { display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
+.rptags > div > span, .rptags > .t { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:var(--paper); color:var(--ink); font-size:13px; font-weight:800; line-height:1.35; white-space:nowrap; }
+.rptags > .t { flex:none; margin-left:auto; background:var(--ink); color:var(--paper); }
+.rptags .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .rpbody { flex:1 0 auto; padding:16px 18px 18px; }
-.rpbody h2 { margin:0 0 2px; font-size:25px; font-weight:800; line-height:1.12; }
-.rpbody .ppsub { margin:0 0 8px; }
+.rpbody h2 { margin:0 0 7px; font-size:25px; font-weight:800; line-height:1.12; }
+.rpbody .paabout { margin:2px 0 11px; font-size:15px; }
 /* v3.78: the three boxes stay while the page scrolls. v3.79: with the recipe's name over them. .stuck is on only then: the boxes go down to
    one line of words, and the height they lose (22px) is given back as a margin, so the page under them does not jump. */
 .rphead { position:sticky; top:calc(env(safe-area-inset-top, 0px) + 54px); z-index:1; margin:-4px -18px 0; padding:8px 18px; background:var(--paper); }
@@ -2735,11 +2740,17 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rphead.stuck { padding:0 14px 10px; margin-bottom:22px; box-shadow:0 1px 0 var(--line); }
 .rphead.stuck .rpbar { visibility:visible; }
 .rphead.stuck .rptabs > * { min-height:44px; padding:2px; font-size:14px; font-weight:800; }
-.rphead.stuck .rptabs b { display:none; }
+.rphead.stuck .rptabs b:not(.rpsite) { display:none; }
+.rphead.stuck .rptabs > .ppsrc { flex-direction:row; gap:6px; }
 .rppart { display:flow-root; }   /* v3.79: its first margin stays inside, or the one .rphead.stuck adds would swallow it */
 .rppart.hold { min-height:calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
 .rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
+.rptabs .ppsrc > span { max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rpsite img, .rpsite i { width:24px; height:24px; box-sizing:border-box; object-fit:contain; border-radius:6px; }
+.rpsite i { display:flex; align-items:center; justify-content:center; background:#3D6B4F; color:#fff; font-style:normal; font-size:15px; font-weight:800; line-height:1; }
+.rphead.stuck .rpsite { flex:none; min-height:0; }
+.rphead.stuck .rpsite img, .rphead.stuck .rpsite i { width:18px; height:18px; font-size:11px; }
 .rptabs > .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
 .rptabs .ppoff { opacity:.4; pointer-events:none; }
 .rpbody .ppingico { font-size:24px; }
@@ -2766,7 +2777,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpin { flex:1; min-width:0; width:100%; box-sizing:border-box; margin:0; padding:6px 2px; border:none; border-bottom:1.5px solid var(--line); border-radius:0; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; line-height:1.35; -webkit-appearance:none; appearance:none; }
 .rpin:focus { border-bottom-color:transparent; }   /* v3.80 (O's ask): the outline alone says which field is tapped, with no line under it inside */
 .rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
-.rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
+.rpin.rpname { display:block; margin:0 0 2px;   /* v3.86: as tall as the name when reading, its line included: the boxes stay where they are */ padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
 .rpin.amt { flex:0 0 82px; width:82px; text-overflow:ellipsis; text-align:right; color:var(--muted2); font-size:16px; }
 .rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
 .ppings.rpedit .pping { box-shadow:none; }
@@ -2787,24 +2798,11 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpstepsed .ppingx { position:absolute; top:-2px; right:-18px; width:44px; height:44px; margin:0; }
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
 .rpcourse { margin-top:20px; }
-.rpwhen { margin-top:20px; }
-.rpwhen .palabel { margin:12px 0 6px; }
-.rpwhen .servrow { margin:14px 0 0; }
-/* v3.71: one line for the meal, the course and the servings */
-.rpset { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:8px 0 10px; }
-.rpchip { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 13px; border:1.5px solid var(--line); border-radius:13px; background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:800; }
-.rpchip span { color:var(--muted2); font-size:12px; }
-.rpchip.on { border-color:var(--ink); }
-.rpset .rpserv { flex:1 1 auto; justify-content:flex-end; flex-wrap:nowrap; gap:8px; margin:0; padding:0; border:none; background:none; }
-.rpset .qstep2 button { width:40px; height:41px; }
-.rpset + .slotseg { margin-bottom:12px; }
-.rpset + .slotseg button { min-height:44px; }
 .rpage .ppingpanel .recsort { margin:14px 0 0; }
-.rpage #ppDel { margin-top:20px; }
+/* v3.86: Serves tops the ingredients; the same height in Edit, where it is only words */
+.rpserv { display:flex; align-items:center; justify-content:space-between; gap:10px; height:50px; box-sizing:border-box; flex-wrap:nowrap; margin:6px 0 0; padding:0 2px; border:none; background:none; }
+.rpserv .qstep2 button { width:44px; height:44px; }
 .topfix .pvseg { margin:6px 0 0; }
-.rpfoot .ppmc { flex:1 0 100%; margin:0 0 2px; }
-.rpfoot .ppmc button { min-height:44px; }
-.rpfoot > .rpfew { flex:0 0 auto; width:auto; padding:0 15px; }
 .rpfoot { position:sticky; bottom:0; display:flex; gap:9px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
 .rpfoot { flex-wrap:wrap; }
 /* v3.82: over the keyboard there is no home bar to keep clear of, and what shows between the foot and the keyboard is the page */
@@ -2813,20 +2811,40 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 @media (max-width:500px) { .rpage.editing .rphero { max-height:none; } }   /* where the keyboard makes the window itself shorter (Android), 46dvh shrank the photo and moved every line under it. Upright, no phone is short enough for the limit to matter */
 .rpfoot > button { flex:1 1 0; min-width:0; min-height:50px; margin:0; padding:0 8px; font-size:15px; font-weight:800; }
 .rpfoot > .newlist { flex-grow:1.5; }
-.rdrows { margin:0 0 4px; }
-.rdrow { display:flex; align-items:center; gap:12px; width:100%; min-height:50px; padding:6px 4px; border:none; border-bottom:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; text-align:left; }
-.rdrow b { flex:none; width:58px; font-size:15px; font-weight:800; }
-.rdrow span { flex:1; min-width:0; font-size:13.5px; font-weight:600; color:var(--muted2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rdrow.past b { color:var(--muted2); font-weight:700; }
-.rdrow svg { flex:none; }
+.rpage.editing .rpfoot > button { min-height:55px; }   /* v3.86: as tall as the three buttons it stands in for */
+/* v3.86: the three actions of a recipe */
+.rpfoot.three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px; padding:9px 12px calc(10px + env(safe-area-inset-bottom)); }
+.rpact { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:58px; border:1.5px solid var(--line); border-radius:15px; background:var(--card); color:var(--text); font-family:inherit; line-height:1.1; }
+.rpfoot.three > .rpact { min-height:58px; padding:5px 4px; font-size:13.5px; }
+.rpact:disabled { opacity:.4; }
+.rpact svg { flex:none; }
+.rpact span { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.rpact.kept { border-color:color-mix(in srgb, var(--accent) 45%, var(--card)); background:color-mix(in srgb, var(--accent) 12%, var(--card)); color:color-mix(in srgb, var(--accent) 70%, var(--ink)); }
+.rpact.go { border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+.rpdim { position:fixed; inset:0; z-index:2; width:100%; border:none; background:rgba(20,16,8,.38); }
+.rpmenu { position:fixed; z-index:3; top:calc(env(safe-area-inset-top, 0px) + 64px); right:max(12px, calc(50vw - 240px + 12px)); width:236px; box-sizing:border-box; padding:5px; border-radius:18px; background:var(--card); box-shadow:0 12px 34px rgba(0,0,0,.35); }
+.rpmenu button { display:flex; align-items:center; gap:12px; width:100%; min-height:50px; padding:0 13px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:700; text-align:left; }
+.rpmenu button + button { border-top:1px solid var(--line); }
+.rpmenu .red { color:color-mix(in srgb, #D0281C 78%, var(--text)); }
+.rdtitle { margin-bottom:8px; font-size:21px; font-weight:800; line-height:1.15; }
+.rddays { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
+.rddays button { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:62px; padding:0; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:12px; font-weight:600; line-height:1.25; }
+.rddays b { font-size:17px; font-weight:800; }
+.rddays i { width:5px; height:5px; margin-top:2px; border-radius:50%; }
+.rddays i.has { background:currentColor; opacity:.65; }
+.rddays .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.rdthere { min-height:1.4em; margin:7px 2px 0; font-size:13px; font-weight:600; color:var(--muted2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#rdSheet .palabel { margin:12px 0 6px; }
+#rdSheet .slotseg { margin:0; } #rdSheet .slotseg button { min-height:44px; }
+#rdSheet .newlist { width:100%; min-height:50px; margin-top:16px; }
+#rdSheet button:disabled { opacity:.45; }
+.rdtwo { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+.rdtwo .optaction { margin:0; }
+#rdSheet .rdclose { margin-top:8px; }
 /* v3.65: Your recipes | Library, and the library's filters and recipe sheet */
-.prsrc { margin:0 0 12px; }
-.prsrc button { flex:1 1 0; min-height:40px; }
 .prfilt.libscroll { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:8px 0 4px; padding-bottom:2px; }
 .prfilt.libscroll::-webkit-scrollbar { display:none; }
 .prfilt.libscroll button { flex:none; white-space:nowrap; }
-.libfacts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px; }
-.libfacts span { padding:4px 10px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13px; font-weight:700; }
 .libnote { font-size:12px; margin-top:14px; }
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
 .pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }

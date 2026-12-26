@@ -129,7 +129,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.87: "every page" was Settings, Lists and Shop; the Lists page is gone, so the
      third page is Plan. What is being proved — a tile shows on every page, not just the one it was
      made on — is unchanged. */
-  await tap('#planNav, #planNavP, #planNavS');
+  await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
   ok('…and on Plan (v1.87: was Lists)', (await page.locator('.utile').count())===1, '');
   await shop();
   await page.locator('#shopAddFab').click(); await page.waitForTimeout(2200);
@@ -161,7 +161,7 @@ const SEED = (extra)=>`(() => {
   await page.waitForTimeout(700);
 
   await setAct('shop');
-  await tap('#planNav, #planNavP, #planNavS');   // v1.87: driven from Plan, since Lists is gone
+  await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);   // v1.87: driven from Plan, since Lists is gone
   await page.locator('.utile').click(); await page.waitForTimeout(1000);
   ok('the Shop shortcut goes to Shop, from the Plan page (v1.87)', (await pageNow())==='shop', await pageNow());
 

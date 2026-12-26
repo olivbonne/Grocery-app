@@ -79,7 +79,7 @@ const seed = `(() => {
   const canAdd = ()=>page.evaluate(()=>{ const b=document.querySelector('#smartConfirm'); return !!b && !b.disabled; });
 
   try{
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     /* ── A. the first tap, as before ───────────────────────────────────── */
     await tap('#pwToList');
     let rs = await rows();
@@ -102,7 +102,7 @@ const seed = `(() => {
 
     /* ── C. more servings: only the difference ─────────────────────────── */
     await tap('[data-pchip$="|e1"]');
-    await tap('[data-ppserv="1"]'); await tap('[data-ppserv="1"]');   // 4 → 6 servings: ×1.5
+    await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]');   // 4 → 6 servings: ×1.5
     await dismiss();
     await tap('#pwToList');
     rs = await rows();

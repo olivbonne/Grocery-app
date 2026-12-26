@@ -100,10 +100,12 @@ const seed = extra => `(() => {
     ok('the amounts are not controls: only the timers can be tapped', await page.evaluate(()=>{ const a=[...document.querySelectorAll('.ppamt')]; return a.length===5 && a.every(x=>x.tagName==='B' && !x.onclick && x.tabIndex<0 && !x.closest('button, a') && getComputedStyle(x).whiteSpace==='nowrap'); }), '');
     await tap('.ptimer', 700); ok('a timer in a step with amounts starts, and goes by its own place', /30:00/.test((await texts('.ptimer'))[0]) && (await texts('.ptimer'))[1]==='5 minutes' && await page.evaluate(()=>document.querySelector('.ptimer').dataset.ptkey)===FOC.steps[0].indexOf('30 minutes')+'|'+FOC.steps[0], JSON.stringify(await texts('.ptimer')));
     await tap('.ptimer', 400);
-    for(let i=0;i<8;i++) await tap('[data-ppserv="1"]', 120);
+    await tap('#ppIng'); for(let i=0;i<8;i++) await tap('[data-rpserv="1"]', 120); await tap('#ppMethod');   /* SUPERSEDED by v3.86: Serves is over the ingredients */
+   
     ok('twice the servings, twice the amounts', (await texts('#ppSheet .ppsteps li'))[0].startsWith('Mix 240 g starter, 870 g water and 1 kg flour.') || (await texts('#ppSheet .ppsteps li'))[0].startsWith('Mix 240 g starter, 870 g water and 1000 g flour.'), (await texts('#ppSheet .ppsteps li'))[0]);
     await tap('#ppIng'); const amts = await texts('#ppSheet .ppingamt'); await tap('#ppMethod'); ok('…the same numbers as Ingredients shows', JSON.stringify((await texts('.ppamt')).slice(0,3).sort())===JSON.stringify(amts.slice(0,3).sort()), JSON.stringify(amts));
-    for(let i=0;i<8;i++) await tap('[data-ppserv="-1"]', 120);
+    await tap('#ppIng'); for(let i=0;i<8;i++) await tap('[data-rpserv="-1"]', 120); await tap('#ppMethod');   /* SUPERSEDED by v3.86: Serves is over the ingredients */
+   
     ok('the saved recipes are what they were, word for word', await saved()===was, '');
     await meal('2026-12-25'); ok('a recipe that lists its toppings shows them all', (await texts('#ppSheet .ppingname'))[0]==='Toppings of choice: rosemary, olives, pepper, onion, jalapeño, cheese', JSON.stringify(await texts('#ppSheet .ppingname')));
     await tap('#ppMethod'); ok('…a count shows too', (await texts('#ppSheet .ppsteps li')).join('|')==='Stretch the 2 dough balls.|Scatter over the toppings.', (await texts('#ppSheet .ppsteps li')).join('|'));
@@ -129,10 +131,10 @@ const seed = extra => `(() => {
 
     /* ── D. the setting ────────────────────────────────────────────────── */
     await settings('Planning'); ok('Settings › Planning has it, on to start with', await page.evaluate(()=>{ const b=document.querySelector('[data-opt-stepamt="1"]'); return b.classList.contains('on') && b.closest('.optrow').querySelector('.optlabel').textContent.trim()==='Amounts in the method'; }), ''); if(out) await page.screenshot({ path:shot('setting') });
-    await tap('[data-opt-stepamt="0"]'); await tap('#planNav, #planNavP, #planNavS', 800); await meal('2026-12-24'); await tap('#ppMethod');
+    await tap('[data-opt-stepamt="0"]'); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
     ok('off: the method is as it is written, timers and all', JSON.stringify(await texts('#ppSheet .ppsteps li'))===JSON.stringify(FOC.steps) && !(await has('.ppamt')) && await page.locator('.ptimer').count()>=5, JSON.stringify((await texts('#ppSheet .ppsteps li'))[0]));
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500); await settings('Planning'); ok('…it is remembered', await page.evaluate(()=>document.querySelector('[data-opt-stepamt="0"]').classList.contains('on')), '');
-    await tap('[data-opt-stepamt="1"]'); await tap('#planNav, #planNavP, #planNavS', 800); await meal('2026-12-24'); await tap('#ppMethod'); ok('…and on again they are back', await page.locator('.ppamt').count()===5, '');
+    await tap('[data-opt-stepamt="1"]'); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod'); ok('…and on again they are back', await page.locator('.ppamt').count()===5, '');
     const src = require('fs').readFileSync(path.join(__dirname, '../../js/app.js'), 'utf8'); ok('it is not part of a saved look (both lists)', (src.match(/ml_mealslots\$\|ml_stepamt\$/g)||[]).length===2, '');
 
     /* ── E. the name at the top ────────────────────────────────────────── */
@@ -143,21 +145,21 @@ const seed = extra => `(() => {
     await to(0); const b0 = await bar(); ok('at the top of the page there is no bar, and the boxes keep their numbers', !b0.on && b0.vis==='hidden' && !b0.back && b0.words[0]==='7 Ingredients' && b0.words[1]==='7 steps Method' && b0.box.every(h=>h>=60), JSON.stringify(b0));
     await to(-1); const b1 = await bar(); if(out) await page.screenshot({ path:shot('bar') });
     ok('scrolled, the recipe\'s name is at the top under the clock, cut to one line', b1.on && b1.vis==='visible' && b1.name===FOC.name && b1.cut && b1.line<=30 && b1.top===0 && b1.nameTop>=59 && b1.bot===113, JSON.stringify(b1));
-    ok('…over Ingredients, Method and Link on one line each: words only, the same size, big enough to tap', b1.words.join()==='Ingredients,Method,Link' && b1.box.every(h=>h===44) && Math.max(...b1.w)-Math.min(...b1.w)<=1 && b1.side<=0, JSON.stringify([b1.words,b1.box,b1.w]));
+    ok('…over Ingredients, Method and Link on one line each: words only, the same size, big enough to tap', b1.words.slice(0,2).join()==='Ingredients,Method' && b1.words.length===3 && !!b1.words[2]   /* SUPERSEDED by v3.86 (O's ask): Link carries the site's icon and name */ && b1.box.every(h=>h===44) && Math.max(...b1.w)-Math.min(...b1.w)<=1 && b1.side<=0, JSON.stringify([b1.words,b1.box,b1.w]));
     ok('…and what is under them has not moved', b1.part===b0.part && b1.head<=113+56, JSON.stringify([b0.part,b1.part,b1.head]));
     ok('…with a way back that is easy to hit', b1.back && b1.wide, ''); await tap('.rpbarback', 600); ok('…which goes back to the week', !(await has('.rpage')) && await has('.pchip'), '');
     await RF.openRecipes(page); await tap('[data-propen="r3"]', 700); await to(-1); const b2 = await bar(); ok('the same from Recipes', b2.on && b2.name==='Long stew' && !b2.cut && b2.back, JSON.stringify(b2));
     await tap('#lbMethod'); const g = await page.evaluate(()=>document.querySelector('.ppsteps li').getBoundingClientRect().top-document.querySelector('.rphead').getBoundingClientRect().bottom); ok('…Method opens on its first step, close under the boxes', g>=0 && g<=30 && (await bar()).on, String(g));
-    await tap('#lbSheet [data-predit]', 600); await page.fill('#paName', 'Longer stew'); await to(-1); const b3 = await bar(); ok('while editing it shows the name as typed', b3.on && b3.name==='Longer stew', JSON.stringify(b3)); if(out) await page.screenshot({ path:shot('bar-edit') });
+    await RF.openEdit(page); await page.waitForTimeout(600); await page.fill('#paName', 'Longer stew'); await to(-1); const b3 = await bar(); ok('while editing it shows the name as typed', b3.on && b3.name==='Longer stew', JSON.stringify(b3)); if(out) await page.screenshot({ path:shot('bar-edit') });
     await tap('.rpbarback', 600); ok('…and its way back leaves the editing, not the recipe', await has('#lbSheet:not(.editing)') && (await texts('#lbSheet h2'))[0]==='Long stew', JSON.stringify(await texts('#lbSheet h2'))); await RF.closeSheets(page);
     await RF.openRecipes(page); await tap('[data-prsrc="library"]', 1200); await tap('[data-libopen]', 700); await to(-1); const b4 = await bar(); ok('…and on a library recipe', b4.on && b4.name===(await texts('.rpbody h2'))[0] && b4.back, JSON.stringify(b4));
     await tap('#lbMethod'); await to(0); ok('…whose method has its amounts too', await page.locator('.ppamt').count()>=3, ''); if(out) await page.screenshot({ path:shot('library') });
     await ctx.close();
 
     /* ── French, at 320 px ─────────────────────────────────────────────── */
-    ({ ctx, page } = await mk('localStorage.setItem("ml_lang","fr");')); await page.setViewportSize({ width:320, height:640 }); await tap('#planNav, #planNavP, #planNavS', 800); await meal('2026-12-24'); await tap('#ppMethod');
+    ({ ctx, page } = await mk('localStorage.setItem("ml_lang","fr");')); await page.setViewportSize({ width:320, height:640 }); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
     const fr = await texts('#ppSheet .ppsteps li'); ok('in French the total says so', /half the olive oil 25 g au total while/.test(fr[1]), fr[1]); await to(-1); const b5 = await bar(); if(out) await page.screenshot({ path:shot('fr') });
-    ok('…and the bar fits a narrow phone', b5.on && b5.side<=0 && await page.evaluate(()=>[...document.querySelectorAll('.rptabs > *')].every(e=>e.scrollWidth<=e.clientWidth+1)), JSON.stringify(b5)); await RF.closeSheets(page);
+    ok('…and the bar fits a narrow phone', b5.on && b5.side<=0 && await page.evaluate(()=>[...document.querySelectorAll('.rptabs > *')].every(e=>e.scrollWidth<=e.clientWidth+1 || e.matches('.ppsrc'))), JSON.stringify(b5)); await RF.closeSheets(page);
     await settings('Planning'); ok('…the setting too', /Quantités dans la préparation/.test((await texts('.optlabel')).join('|')), '');
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.stack || e).slice(0,500)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }

@@ -59,7 +59,7 @@ const seed = `(() => {
      Still protected: the boxes stay, free to tap, nothing shows behind the clock, and a part opens at its start. */
   /* where the boxes are, what is on top there, and what is on top behind the clock */
   const at = (safe) => page.evaluate(safe=>{ const s=document.querySelector('.rpage'), t=s.querySelector('.rphead'), kids=[...t.querySelector('.rptabs').children], b=kids.map(k=>k.getBoundingClientRect()), hit=(x,y)=>document.elementFromPoint(x,y);
-    const first=s.querySelector('.rppart li, .rppart .pping'), f=first && first.getBoundingClientRect(), foot=s.querySelector('.rpfoot').getBoundingClientRect();
+    const first=s.querySelector('.rppart .rpserv, .rppart li, .rppart .pping')   /* v3.86: Serves is the first line over the ingredients */, f=first && first.getBoundingClientRect(), foot=s.querySelector('.rpfoot').getBoundingClientRect();
     return { top:Math.round(b[0].top), bottom:Math.round(b[0].bottom), free:kids.every((k,i)=>{ const h=hit(b[i].left+b[i].width/2, b[i].top+b[i].height/2); return h && (h===k || k.contains(h)); }),
       clock:safe ? [20,120,195,300,370].every(x=>[2,safe/2,safe-3].every(y=>{ const h=hit(Math.min(x,innerWidth-8),y); return h && (h===t || t.contains(h)); })) : true, stuck:t.classList.contains('stuck'),
       y:Math.round(s.scrollTop), max:Math.round(s.scrollHeight-s.clientHeight), first:first ? first.textContent.replace(/\s+/g,' ').trim().slice(0,12) : '', gap:f ? Math.round(f.top-b[0].bottom) : null, foot:Math.round(foot.bottom), on:(t.querySelector('.on span')||{}).textContent, side:s.scrollWidth-s.clientWidth }; }, safe);
@@ -68,12 +68,12 @@ const seed = `(() => {
     await inset(59, 34);
     const probe = await page.evaluate(()=>{ const d=document.createElement('div'); d.style.cssText='position:fixed;height:env(safe-area-inset-top)'; document.body.append(d); const h=d.getBoundingClientRect().height; d.remove(); return h; });
     ok('precondition: the page has a 59 px clock strip', probe===59, String(probe));
-    await tap('#planNav, #planNavP', 800);
+    await tap('#planNav, #planNavP', 800); await require('./_recipe-form.js').week(page);
 
     /* ── A–C. the same on every way in ────────────────────────────────── */
     const run = async(name, open, ing, method, pic)=>{ await open();
       const a0 = await at(59);
-      ok(name+': at rest the boxes are in their place, with no strip', a0.top>300 && !a0.stuck && a0.free, JSON.stringify(a0));
+      ok(name+': at rest the boxes are in their place, with no strip', a0.top>240   /* v3.86: no meal row above them any more */ && !a0.stuck && a0.free, JSON.stringify(a0));
       await tap(method); const m0 = await at(59); ok('…changing there moves nothing', m0.top===a0.top && m0.y===0 && m0.on==='Method', JSON.stringify(m0)); await tap(ing);
       await to(-1); const a1 = await at(59); if(out && pic) await page.screenshot({ path:shot(pic) });
       ok('…at the end of a long list they are right under the clock, free to tap', a1.stuck && a1.top>=113 && a1.top<=124 && a1.free, JSON.stringify(a1));
@@ -84,11 +84,11 @@ const seed = `(() => {
       ok('…and Ingredients on its first line, from the last step', a3.on==='Ingredients' && a3.top===a1.top && a3.gap>=0 && a3.gap<=40, JSON.stringify(a3));
       await to(0); const a4 = await at(59); ok('…back at the top the page is as it was', a4.top===a0.top && !a4.stuck, JSON.stringify(a4)); };
     await run('from the week', ()=>tap('.pchip[data-pchip="2026-12-24|p1"]', 700), '#ppIng', '#ppMethod', 'week');
-    await to(500); const y1 = (await at(59)).y; await tap('#ppMoveCopy'); ok('a redraw while scrolled keeps the place and the boxes', (await at(59)).y===y1 && (await at(59)).stuck, JSON.stringify(await at(59))); await RF.closeSheets(page);
+    await to(500); const y1 = (await at(59)).y; await tap('.rpbarmore'); await tap('.rpdim'); ok('a redraw while scrolled keeps the place and the boxes', (await at(59)).y===y1 && (await at(59)).stuck, JSON.stringify(await at(59))); await RF.closeSheets(page);
     await RF.openRecipes(page); await run('from Recipes', ()=>tap('[data-propen="r1"]', 700), '#lbIng', '#lbMethod', 'mine');
 
     /* D. editing */
-    await tap('#lbSheet [data-predit]', 600); await to(-1); const e1 = await at(59); ok('while editing they stay too', e1.stuck && e1.top>=113 && e1.top<=124 && e1.free, JSON.stringify(e1));
+    await RF.openEdit(page); await page.waitForTimeout(600); await to(-1); const e1 = await at(59); ok('while editing they stay too', e1.stuck && e1.top>=113 && e1.top<=124 && e1.free, JSON.stringify(e1));
     await tap('#lbMethod'); const e2 = await at(59); ok('…and change to the steps from the end of the list', e2.on==='Method' && e2.top===e1.top && e2.gap>=0 && e2.gap<=40, JSON.stringify(e2)); if(out) await page.screenshot({ path:shot('edit') });
     await page.evaluate(()=>{ const f=document.querySelector('[data-pstep="1"]'); f.closest('.rpage').scrollTop += f.getBoundingClientRect().top - 130; f.focus({ preventScroll:true }); }); await page.waitForTimeout(600);
     const e3 = await page.evaluate(()=>{ const f=document.querySelector('[data-pstep="1"]'), s=f.closest('.rpage'), t=document.querySelector('.rphead'); return { top:f.getBoundingClientRect().top, boxes:t.getBoundingClientRect().bottom, margin:getComputedStyle(f).scrollMarginTop, y:s.scrollTop, page:scrollY, sheet:s.getBoundingClientRect().top }; }); ok('…a field typed in is not left behind them', e3.top>=e3.boxes, JSON.stringify(e3));

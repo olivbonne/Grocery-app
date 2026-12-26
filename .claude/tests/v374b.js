@@ -58,7 +58,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
       const n = JSON.parse(localStorage.getItem('ml_stucklog') || '[]').length; delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); await new Promise(r => setTimeout(r, 500)); return [n, JSON.parse(localStorage.getItem('ml_stucklog') || '[]').length]; });
     ok('a view of -47 (the app put away) is not logged; back on screen, a "+" out of place is put back and logged', away.join() === '0,1' && await gap(pg) === 12, JSON.stringify([away, await gap(pg)]));
     /* the Plan page's button */
-    await pg.click('#planNav'); await pg.waitForTimeout(900); const p0 = await gap(pg, 'pwStick'); await stale(pg, 498); const p1 = await gap(pg, 'pwStick');
+    await pg.click('#planNav'); await pg.waitForTimeout(900); await require('./_recipe-form.js').week(pg); const p0 = await gap(pg, 'pwStick'); await stale(pg, 498); const p1 = await gap(pg, 'pwStick');
     ok('the Plan page\'s button sits 10px above the bar, and stays', p0 === 10 && p1 === 10, JSON.stringify([p0, p1])); await pg.context().close();
     /* a bar moved up and made taller, and a tile of one's own */
     pg = await mk(`localStorage.setItem("ml_navy","-40"); localStorage.setItem("ml_barpadb","10"); localStorage.setItem("ml_tiles", JSON.stringify([{id:"t1",label:"Hi",emoji:"",act:"add",x:0,y:0,w:0,h:0,r:0,col:"auto",alpha:100,shade:0}]));`);

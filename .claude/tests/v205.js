@@ -64,7 +64,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
       return m && Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).map(b=>b.id||b.textContent.trim().slice(0,16)); });
 
   try{
-    await tap('#planNav, #planNavP'); await open();
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await open();
 
     /* ── A. one search ─────────────────────────────────────────────────── */
     /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen, and the approved design has All sites | TikTok | Saved on it. Still protected:

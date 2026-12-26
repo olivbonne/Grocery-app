@@ -114,7 +114,7 @@ const dayDate = k => new Date(k+"T00:00:00");
 const dayLong = k => dayDate(k).toLocaleDateString(A.dateLoc(), { weekday:"long" });
 const dayShort = k => dayDate(k).toLocaleDateString(A.dateLoc(), { weekday:"short" }).replace(/\.$/,"");
 function weekNow(rules){ return fillPlanFor(A.planData(), A.LIB, A.planWeekKeys(F ? F.off : A.planWeek), A.planWeekKeys((F ? F.off : A.planWeek)-1), A.dayKey(new Date()), rules, A.mealSlotsOn()); }
-function poolNow(rules){ return fillPool(A.planData().recipes, A.LIB, rules, A.recipeCourse); }
+function poolNow(rules){ return fillPool(A.planData().recipes.filter(r=>!r.hid), A.LIB, rules, A.recipeCourse); }
 /* the button under the week: only while a day from today on has no dinner */
 function fillButtonHTML(){ const n = weekNow(rulesNow()).free.length; if(!n) return "";
   return `<button class="flbtn" id="pwFill"><span>${A.t("Fill my week")}</span><small>${n===1 ? A.t("1 free dinner") : A.tf("{n} free dinners", { n })}</small></button>`; }
@@ -143,7 +143,7 @@ function rowHTML(r, R){ const d = A.esc(r.day), nm = A.esc(dayShort(r.day)), L =
     c.diet==="veg" ? (c.sure ? A.t("Vegetarian") : A.t("looks vegetarian")) : c.diet==="?" ? A.t("no ingredients to check") : ""].filter(Boolean).join(" · ");
   const open = F.peek===r.day, url = /^https?:\/\//i.test(String(c.url||"")) ? String(c.url) : "";
   return `<div class="flrow" data-flday="${d}"><span class="fld">${nm}</span>
-      <button class="prname" data-flpeek="${d}" aria-expanded="${open}"><b>${A.esc(c.name)}</b><small><span class="flsrc">${c.mine ? A.t("Yours") : A.t("New")}</span> · ${A.esc(meta)}</small></button>
+      <button class="prname" data-flpeek="${d}" aria-expanded="${open}"><b>${A.esc(c.name)}</b><small><span class="flsrc">${c.mine ? A.t("Saved") : A.t("New")}</span> · ${A.esc(meta)}</small></button>
       <button class="prplan" data-flswap="${d}" aria-label="${A.tf("Swap {d}", { d:L })}">${A.t("Swap")}</button><button class="flx" data-flout="${d}" aria-label="${A.tf("Leave {d} free", { d:L })}">✕</button></div>
     ${ask ? `<div class="flask"><span>${A.t("Can you cook it in 30 min?")}</span><button data-flq="y|${d}">${A.t("Yes")}</button><button data-flq="n|${d}">${A.t("No")}</button></div>` : ""}
     ${open ? `<div class="flpeek">${c.ing.length ? A.esc(c.ing.map(x=>typeof x==="string" ? x : x.name).filter(Boolean).join(", ")) : A.t("No ingredients saved.")}${url ? ` <a href="${A.esc(url)}" target="_blank" rel="noopener noreferrer">${A.t("Open the recipe")}</a>` : ""}</div>` : ""}`; }
@@ -154,7 +154,7 @@ function rulesHTML(R, week){
     <div class="servrow"><span class="servlbl">${A.t("Vegetarian dinners, at least")}</span><div class="qstep2"><button data-flveg="-1" aria-label="${A.t("Fewer")}" ${R.veg<=0?"disabled":""}>−</button><span>${R.veg}</span><button data-flveg="1" aria-label="${A.t("More")}" ${R.veg>=7?"disabled":""}>+</button></div></div>
     ${seg("flquick", R.quick?"1":"0", onoff, A.t("Monday to Friday, 30 min or less"))}
     ${seg("flnorep", R.norep?"1":"0", onoff, A.t("Nothing from the week before"))}
-    ${seg("flsrc", R.src, [["both", A.t("Both")], ["mine", A.t("Your recipes")], ["library", A.t("Library")]], A.t("Choose from"))}
+    ${seg("flsrc", R.src, [["both", A.t("Both")], ["mine", A.t("Saved")], ["library", A.t("Library")]], A.t("Choose from"))}
     <p class="palabel">${A.t("Days to fill")}</p><div class="slotseg" role="group" aria-label="${A.t("Days to fill")}">${week.map((k,i)=>`<button data-flwd="${i}" class="${R.days.includes(i)?'on':''}" aria-pressed="${R.days.includes(i)}" aria-label="${A.esc(dayLong(k))}">${A.esc(dayShort(k))}</button>`).join("")}</div>
     <p class="hint flnote">${A.t("Only main dishes are suggested. This phone remembers your rules.")}</p></div>`; }
 function fillSheet(){ if(!F) return "";

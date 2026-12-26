@@ -65,6 +65,15 @@ function planDeleteRecipe(id){
   writePlan(P);
 }
 function recipeById(id){ return planData().recipes.find(r=>r.id===id) || null; }
+/* v3.86 (O: "yours should be replaced by saved"): what Saved shows. A recipe taken out of Saved while a day, a past week or a saved week still
+   has it is only marked `hid`: the meal keeps its ingredients and its method. The mark goes when it is saved, edited or planned again; a marked
+   recipe that nothing has any more is dropped the next time one is taken out, so the page it is open on can still save it back. */
+function planSaved(){ return planData().recipes.filter(r=>r && !r.hid); }
+function planUsed(){ const P=planData(), on=new Set(), add=D=>{ for(const k of Object.keys(D||{})) for(const e of (Array.isArray(D[k])?D[k]:[])) if(e && e.rid) on.add(e.rid); };
+  add(P.days); P.saved.forEach(x=>add(x && x.days)); return on; }
+function planUnsave(id){ const P=planData(), on=planUsed();
+  P.recipes=P.recipes.filter(r=>r.id===id || !r.hid || on.has(r.id)).map(r=>r.id===id ? Object.assign({}, r, { hid:true }) : r); writePlan(P); }
+function planResave(id){ const r=recipeById(id); if(!r || !r.hid) return; const n=Object.assign({}, r); delete n.hid; planSaveRecipe(n); }
 function planEntryId(){ return "pe" + Date.now().toString(36) + (A._peSeq++).toString(36); }
 /* v1.97: a saved week is stored BY WEEKDAY (0 = Monday … 6 = Sunday) so it can be applied to any
    other week. Entries keep only what a plan needs and never the old id — applying mints fresh ones. */
@@ -116,12 +125,13 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
    day's add sheet. */
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
 /* v3.71: `o` carries the meal and the servings picked on the recipe's page or on Plan on a day; without it, dinner as written */
-function planAddRecipeTo(k, rid, o){ const r=recipeById(rid); if(!r) return false;
+function planAddRecipeTo(k, rid, o){ const r=recipeById(rid); if(!r) return false; planResave(rid);   // v3.86: planned is saved
   planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn() ? ((o && o.slot) || "dinner") : "", serves:(o && +o.serves) || 0 }); return true; }
 /* v3.67: Fill my week plans its dinners in one write — each { day, rid } or { day, recipe } (a library recipe becoming yours) —
    so one Undo takes them all back, the new recipes too. */
 function planFillDays(picks){ const P=planData(); P.days=Object.assign({},P.days); P.recipes=P.recipes.slice();
-  for(const x of picks){ if(x.recipe) P.recipes.push(x.recipe); const r = x.recipe || P.recipes.find(y=>y.id===x.rid); if(!r) continue;
+  for(const x of picks){ if(x.recipe) P.recipes.push(x.recipe); let r = x.recipe || P.recipes.find(y=>y.id===x.rid); if(!r) continue;
+    if(r.hid){ const n=Object.assign({}, r); delete n.hid; P.recipes=P.recipes.map(y=>y===r ? n : y); r=n; }   // v3.86: planned is saved
     P.days[x.day]=(P.days[x.day]||[]).concat([{ id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid:r.id, slot: mealSlotsOn()?"dinner":"", serves:0 }]); }
   writePlan(P); }
 /* v3.67: whether a saved recipe can be cooked in 30 minutes, once the household has said so ("y" or "n") */
@@ -185,12 +195,6 @@ function planAmtTyped(v){ v=String(v||"").trim(); const m=/^(\d{1,2})\s*[x×]?$/
 function planMins(m){ m=Math.round(+m||0); if(m<60) return A.tf("{n} min", { n:m }); const h=Math.floor(m/60), r=m%60; return r ? A.tf("{h} h {n} min", { h, n:r }) : A.tf("{h} h", { h }); }
 const DIET_LABEL = { vegan:"Vegan", vegetarian:"Vegetarian" };
 function planDiet(d){ return (Array.isArray(d)?d:[]).filter((k,i,a)=>DIET_LABEL[k] && a.indexOf(k)===i); }
-function planFactsHTML(r, serves){ if(!r) return "";
-  const f=[]; const m=+r.minutes||0;
-  if(m>0) f.push(r.minutesEst ? A.tf("about {x}", { x:planMins(m) }) : planMins(m));
-  if(serves) f.push(A.tf("serves {n}", { n:serves }));
-  planDiet(r.diet).forEach(k=>f.push(A.t(DIET_LABEL[k])));
-  return f.length ? `<div class="libfacts">${f.map(x=>`<span>${A.esc(x)}</span>`).join("")}</div>` : ""; }
 /* v3.66: the times in a step. One of 10 seconds to 4 hours is a button that counts down; a longer one is only marked, because
    a web app cannot ring once the phone has put it to sleep. A range ("10–15 min") counts its first number. A timer keeps its END,
    so a phone that slept shows the right time, or Done, as soon as the app is back. */
@@ -292,7 +296,7 @@ function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReu
   </div></div>`; }
 function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="replace") return planReuseSheet();
   const P=planData(), lbl=weekLabel(A.planWeek), n=planWeekCount(A.planWeek);
-  const reuse=A.planWeek>=0 && planReuseHas(A.planWeek), nRec=P.recipes.length;   // v3.71: the saved weeks moved to Reuse a week
+  const reuse=A.planWeek>=0 && planReuseHas(A.planWeek), nRec=planSaved().length;   // v3.71: the saved weeks moved to Reuse a week
   const naming = A.planWeekOpen==="name" && n;
   const nameCSS = "flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:16px;box-sizing:border-box";
   return `<div class="sheet-bg" id="pwBg"><div class="sheet" id="pwSheet">
@@ -302,7 +306,7 @@ function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="repla
       <div class="pingrow" style="margin-bottom:12px"><input id="pwName" value="${A.esc(lbl)}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Name this plan")}" style="${nameCSS}" /><button class="pimpgo" id="pwNameGo">${A.t("Save")}</button></div>`
       : `<button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>`}
     ${reuse ? `<button class="optaction" id="pwReuse">${A.t("Reuse a week")}</button>` : ""}
-    ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Your recipes")} · ${nRec}</button>` : ""}
+    ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Saved recipes")} · ${nRec}</button>` : ""}
     <button class="optaction" id="pwClear"${n?"":" disabled"} style="border-color:#C24A33;color:#C24A33">${A.BROOM_SVG(16)} ${A.t("Clear this week")}</button>
     <button class="optaction" id="pwEdit">${A.PAGE_EDIT_SVG(16)} ${A.t("Edit this page")}</button>${/* v2.95 */""}
   </div></div>`;
@@ -945,6 +949,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
+    if(saveOnly==="keep"){ A.planAdd=null; return; }   // v3.86: js/recipes.js goes on with it
     if(saveOnly===true){ A.planAdd=null; A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); return; }
     planAddEntry(day, { id:"pe"+Date.now().toString(36), kind:"recipe", name:nm, emoji:"", rid,
                         slot: A.planAdd.slot||"", serves: A.planAdd.serves||0 });
@@ -998,4 +1003,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planSameAnswer, planSameParts, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts};
