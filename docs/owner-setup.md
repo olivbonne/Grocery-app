@@ -65,8 +65,9 @@ Authentication › Templates (menu names not checked from here).
 
 1. Publish the rules again (Firestore Database › Rules, as in section 1) — nothing below works until then.
 2. For 30 days after a list's first phone opens it on v2.44, every household phone joins by itself when it opens the list.
-3. After that, only links made from the app (Settings › Account › Invite someone — they carry a key) let someone new in.
-4. To remove someone: Settings › Account › People › Remove. Their phone loses the list and the list gets a new link.
+3. After that, only links made from the app (Settings › Account › Invite someone — they carry a key) let someone new in. Since v3.91 a link lasts 7 days,
+   and opening Share list ends the 30 days.
+4. To remove someone: Settings › Account › People › Remove. Their phone loses the list and the invite link is turned off.
 
 ---
 

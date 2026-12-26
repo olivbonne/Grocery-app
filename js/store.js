@@ -26,6 +26,13 @@ export function put(r, data, merge){
   return merge ? _fs.setDoc(r, data, { merge:true }) : _fs.setDoc(r, data); }
 export function has(name){ return !!(_fs && typeof _fs[name] === "function"); }
 export function del(r){ return (r && has("deleteDoc")) ? _fs.deleteDoc(r) : Promise.reject(new Error("no deleteDoc")); }   // v3.18: deleting a record (the account's, users/{uid})
+/* read a record at the server and change it in one step: fn(data or null) gives what to merge into it, or null for nothing. → the record as it then is.
+   Never answers from the phone's copy, and never waits in a queue: with no signal it fails. gone(): the value that removes a field in a merge. */
+export function tx(r, fn){ return _fs.runTransaction(_db, async t => { const s = await t.get(r), d = s.exists() ? s.data() : null, part = fn(d);
+  if(part) t.set(r, part, { merge:true }); return part ? merged(d, part) : d; }); }
+export function gone(){ return has("deleteField") ? _fs.deleteField() : false; }
+function merged(a, b){ const o = Object.assign({}, a || {}); for(const k in b){ const v = b[k]; if(v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) o[k] = merged(o[k], v);
+  else if(v && typeof v === "object" && !Array.isArray(v)) delete o[k]; else o[k] = v; } return o; }
 export function canSplit(){ return storeReady() && typeof _fs.collection === "function"; }
 export function col(...path){ return canSplit() ? _fs.collection(_db, ...path) : null; }
 export function listenAll(c, onSnap, onErr, opts){

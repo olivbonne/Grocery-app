@@ -107,3 +107,6 @@ export function takeOutsideText(){
 }
 let _outsideCb = null;   // web: kept for a native shell to call; the web never calls it
 export function onOutsideText(cb){ _outsideCb = cb; }
+/* what was last copied (Join with a link): on an iPhone the phone asks with its own Paste bubble */
+export function canPaste(){ return !!(navigator.clipboard && navigator.clipboard.readText); }
+export function readText(){ return navigator.clipboard.readText(); }

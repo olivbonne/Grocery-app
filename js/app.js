@@ -6,39 +6,41 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.90";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.90";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.90";
-import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.90";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.90";
-import { compareStores, worthIt } from "./compare.js?v=3.90";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.90";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.90";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.90";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.90";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.90";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.90";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.90";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.90";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.90";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.90";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.90";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.90";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.90";   /* v3.24: the one tile — docs/tile-spec.md */
-import { TRIP_MS, tripOn, tripTouch, tripArrivals, tripSeen, tripLine } from "./trip.js?v=3.90";   /* v3.89: what others add while you shop */
-import { addSide, setAddSide, addOrder, addOrderUp, openFan, closeFan, fanIsOpen } from "./addfan.js?v=3.90";   /* v3.89: Type, Talk and Photo round the + */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.90";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.90";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import * as same from "./same.js?v=3.90";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
-import * as alarm from "./alarm.js?v=3.90";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
-import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=3.90";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes, recipeAwake, mealPic } from "./recipes.js?v=3.90";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
-import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.90";
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.90";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.90";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.90";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.90";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.90";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del, tx, gone } from "./store.js?v=3.91";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.91";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.91";
+import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.91";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.91";
+import { compareStores, worthIt } from "./compare.js?v=3.91";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.91";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.91";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.91";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.91";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText, canPaste, readText } from "./platform.js?v=3.91";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.91";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.91";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { canon, itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.91";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.91";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.91";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.91";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.91";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.91";   /* v3.24: the one tile — docs/tile-spec.md */
+import { TRIP_MS, tripOn, tripTouch, tripArrivals, tripSeen, tripLine } from "./trip.js?v=3.91";   /* v3.89: what others add while you shop */
+import { addSide, setAddSide, addOrder, addOrderUp, openFan, closeFan, fanIsOpen } from "./addfan.js?v=3.91";   /* v3.89: Type, Talk and Photo round the + */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.91";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.91";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import * as same from "./same.js?v=3.91";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
+import * as alarm from "./alarm.js?v=3.91";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
+import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=3.91";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes, recipeAwake, mealPic } from "./recipes.js?v=3.91";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.91";
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.91";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.91";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.91";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.91";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { newKey, shutKey, keyEnd, keyOver, startWith } from "./sharekey.js?v=3.91";   /* the invite link's key and its end */
+import { boot as inviteBoot, shareOpen, shareHTML, wireShare, joinOpen, joinHTML, wireJoin, inviteHTML, wireInvite, linkTidy, linkReady } from "./invite.js?v=3.91";   /* Share list, the page an invite opens on, Join with a link — see INVITE_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.91";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -47,6 +49,8 @@ onboardingBoot(ONBOARDING_APP);
    and the point of start-up where its code used to run */
 const HOMESHEETS_APP = { get BIN_SVG(){ return BIN_SVG; }, get CAT(){ return CAT; }, get FRIDGE_SVG(){ return FRIDGE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fridge(){ return fridge; }, set fridge(v){ fridge = v; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get occSheet(){ return occSheet; }, set occSheet(v){ occSheet = v; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get putItem(){ return putItem; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; } };
 homesheetsBoot(HOMESHEETS_APP);
+const INVITE_APP = { get accessKnown(){ return accessKnown; }, get canPaste(){ return canPaste; }, get closeLists(){ return closeLists; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get esc(){ return esc; }, get getLists(){ return getLists; }, get gone(){ return gone; }, get has(){ return has; }, get hasClipboard(){ return hasClipboard; }, get hasShare(){ return hasShare; }, get hold(){ return _hold; }, get invite(){ return _invite; }, set invite(v){ _invite = v; }, get inviteDone(){ return inviteDone; }, get inviteDrop(){ return inviteDrop; }, get isAppleMobile(){ return isAppleMobile; }, get isHomeScreenApp(){ return isHomeScreenApp; }, get listCode(){ return listCode; }, get me(){ return me; }, get myUid(){ return myUid; }, get people(){ return people; }, get put(){ return put; }, get readText(){ return readText; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get share(){ return share; }, get showToast(){ return showToast; }, get state(){ return state; }, get storeReady(){ return storeReady; }, get t(){ return t; }, get tf(){ return tf; }, get toPeople(){ return toPeople; }, get tx(){ return tx; } };
+inviteBoot(INVITE_APP);
 /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items lives in js/smart.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const SMART_APP = { get same(){ return same; }, get mergeAmt(){ return mergeAmt; }, get smartAsks(){ return smartAsks; }, get planSameAnswer(){ return planSameAnswer; }, get planSameParts(){ return planSameParts; }, get CAT(){ return CAT; }, get WEIGHTS(){ return WEIGHTS; }, get app(){ return app; }, get cap(){ return cap; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get draftMain(){ return draftMain; }, set draftMain(v){ draftMain = v; }, get edShowEnd(){ return edShowEnd; }, get esc(){ return esc; }, get ingSort(){ return ingSort; }, get itemTwin(){ return itemTwin; }, get knownEntry(){ return knownEntry; }, get makeCategory(){ return makeCategory; }, get markDirty(){ return markDirty; }, get planNoteSent(){ return planNoteSent; }, get putItem(){ return putItem; }, get recipeScale(){ return recipeScale; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get setIngSort(){ return setIngSort; }, get showAmt(){ return showAmt; }, get showUndo(){ return showUndo; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartFromPhoto(){ return smartFromPhoto; }, set smartFromPhoto(v){ smartFromPhoto = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartStep(){ return smartStep; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get snapState(){ return snapState; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get wCounters(){ return wCounters; }, get wStep(){ return wStep; }, get smartTo(){ return smartTo; }, set smartTo(v){ smartTo = v; }, get smartListChoices(){ return smartListChoices; }, get addToOtherList(){ return addToOtherList; }, get listCode(){ return listCode; } };
@@ -74,7 +78,7 @@ fillBoot(FILL_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.90";
+const APP_VERSION = "v3.91";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -210,7 +214,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -261,6 +265,12 @@ const _bootGone = (()=>{ try{ const o=JSON.parse(localStorage.getItem("ml_goneli
    that name taken off ({from, text, code}); _outsideNoList: this browser knows no list, so a shortcut's words are not put on
    a brand-new empty one. var: boot-order rule. */
 var _bootOutside = null, _outsideNoList = false;
+/* what a link with a key asks for (js/sharekey.js startWith). _invite: { code, k } while its page is showing; _hold: this phone has no list
+   of its own yet, so the invite's code is in place already, and nothing is read, joined or kept until the person says yes. var: boot-order rule */
+var _invite = null, _hold = false, _addMe = "";
+const _bootK = (params.get("k")||"").slice(0,64);
+const _bootAsk = startWith({ code:_bootUrlList, k:_bootK, shortcut:params.has("add") || params.has("import"), known:_bootKnown.includes(_bootUrlList), gone:!!_bootGone[_bootUrlList],
+  used:localStorage.getItem("ml_ki_"+_bootUrlList), home:isHomeScreenApp() });
 let listCode = (()=>{
   if(params.has("add") && !_bootUrlList){
     let known = []; try{ const a=JSON.parse(localStorage.getItem("ml_lists")||"[]"); if(Array.isArray(a)) known = a.filter(x=>x && x.code && !_bootGone[x.code]); }catch(e){}
@@ -268,7 +278,11 @@ let listCode = (()=>{
       if(p){ _bootOutside = { from:(params.get("add")||"").trim(), text:p.text, code:p.code }; return p.code; } }
     if(known.length === 0) _outsideNoList = true;
   }
-  if(_bootUrlList && (params.has("k") || params.has("add") || params.has("import"))){   // a share link (or v2.62 a per-list Siri link): always honoured, and it un-gones the list
+  if(_bootAsk === "invite"){ _invite = { code:_bootUrlList, k:_bootK };
+    if(_bootLast && _bootKnown.includes(_bootLast) && !_bootGone[_bootLast]) return _bootLast;
+    const own = _bootKnown.find(c=>!_bootGone[c]); if(own) return own;
+    _hold = true; return _bootUrlList; }
+  if(_bootUrlList && (_bootAsk === "open" || params.has("add") || params.has("import"))){   // a share link (or v2.62 a per-list Siri link): always honoured, and it un-gones the list
     if(_bootGone[_bootUrlList]){ try{ delete _bootGone[_bootUrlList]; localStorage.setItem("ml_gonelists", JSON.stringify(_bootGone)); }catch(e){} }
     return _bootUrlList; }
   const lastOK = _bootLast && _bootKnown.includes(_bootLast) && !_bootGone[_bootLast];
@@ -281,11 +295,16 @@ let listCode = (()=>{
    its own — the household's choice). The very first list, made at first launch, is one. var: boot-order rule.
    v2.56: still "no list given and none remembered" (a brand-new phone). */
 var _freshList = (!_bootUrlList && !_bootLast) ? listCode : "";
-localStorage.setItem(LS_LASTLIST, listCode);
-/* v2.44 (members by account): a share link may carry the list's join key (k) — keep it on this phone, never in the address bar */
-if(params.get("k")){ try{ localStorage.setItem("ml_jk_"+listCode, params.get("k").slice(0,64)); }catch(e){} }
-if(params.get("list") !== listCode || params.has("k")){ params.set("list", listCode); params.delete("k");
+if(!_hold) localStorage.setItem(LS_LASTLIST, listCode);
+/* v2.44 (members by account): a share link may carry the list's join key (k) — keep it on this phone. It leaves the address bar, but not while its
+   page is showing (a reload shows the page again), nor in an iPhone's Safari (addrKey) */
+if(_bootAsk === "open"){ try{ localStorage.setItem("ml_ki_"+listCode, _bootK); if(!keyOver(_bootK, Date.now())) localStorage.setItem("ml_jk_"+listCode, _bootK); }catch(e){} }
+if(!_invite && (params.get("list") !== listCode || params.has("k"))){ params.set("list", listCode); params.delete("k"); const k = addrKey(listCode); if(k) params.set("k", k);
   history.replaceState(null,"",location.pathname+"?"+params.toString()); }
+/* An iPhone puts a site on the Home Screen with the address it shows, and that app shares nothing with Safari: without the key in the address, someone who
+   joined in Safari and then added it was locked out. So Safari's address keeps a key that still works; the app uses it once (ml_ki_, startWith). */
+function addrKey(code){ if(!isAppleMobile() || isHomeScreenApp()) return ""; let k = ""; try{ k = localStorage.getItem("ml_jk_"+code) || ""; }catch(e){} return k && !keyOver(k, Date.now()) ? k : ""; }
+function addrSet(){ if(_invite) return; const k = addrKey(listCode); try{ history.replaceState(null, "", location.pathname + "?list=" + listCode + (k ? "&k=" + encodeURIComponent(k) : "")); }catch(e){} }
 
 let LS = { me:"ml_me", collapse:"ml_collapse_"+listCode, cache:"ml_cache_"+listCode };
 // Per-list learning stores (AI shop order + restock cadence) live under a list-suffixed key.
@@ -1227,15 +1246,9 @@ let view="detail", listActOpen=false, listActCode=null, newListOpen=false, newLi
 (()=>{ try{ const lv=localStorage.getItem("ml_lastview3");
   if(lv==="0") view="plan"; else if(lv==="2") optOpen=true; else view="detail"; }catch(e){} })();
 function listStats(code){ try{ const s=(code===listCode)?state:JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); const items=(s&&s.items)||[]; const total=items.length, done=items.filter(i=>i.checked).length; return {total, done, pct: total?Math.round(done/total*100):0}; }catch(e){ return {total:0,done:0,pct:0}; } }
-function listURL(code){ let k=""; try{ k=localStorage.getItem("ml_jk_"+code)||""; }catch(e){}   // v2.44: the join key rides along when this phone knows it
-  return location.origin + location.pathname + "?list=" + code + (k ? "&k=" + encodeURIComponent(k) : ""); }
 function renameListCode(code){ const a=getLists(); const l=a.find(x=>x.code===code); const name=prompt(t("Rename this list:"), (l&&l.name)||"Groceries"); if(name===null) return;
   const nm=(name||"").trim()||"Groceries"; rememberList(code, nm);
   if(code===listCode){ state.name=nm; save(); } listActOpen=false; render(); }
-function shareListCode(code){ const url=listURL(code); listActOpen=false;
-  if(hasShare()){ share({title:"Market List", text:"Join our shared grocery list", url}).catch(()=>{}); render(); }
-  else if(hasClipboard()){ copyText(url); showToast("Link copied"); }
-  else { showToast("Copy from the address bar"); } }
 function duplicateListCode(code){
   let src; try{ src = (code===listCode) ? state : JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); }catch(e){ src=null; }
   listActOpen=false;
@@ -1336,8 +1349,8 @@ function switchList(code){ const wasPlan = (view==="plan"); listsOpen=false; if(
   state.purch = purchMerge(state.purch, purch);   // fold any legacy per-device history into the shared copy
   purch = state.purch;
   ensureCats(); editing=null; quickEdit=null; view = wasPlan ? "plan" : "detail"; shopMode=false;
-  if(typeof history!=="undefined" && history.replaceState){ try{ history.replaceState(null, "", location.pathname+"?list="+code); }catch(e){} }
-  subscribe(); render(); }
+  addrSet(); accessInfo = null; accessDenied = ""; _accessFor = "";   // who is on the list just left is not who is on this one
+  subscribe(); accessCheck(); render(); }
 function renameList(){ const name=prompt(t("Rename this list:"), state.name||"Groceries"); if(name===null) return;
   state.name=(name||"").trim()||"Groceries"; rememberList(listCode, state.name); save(); render(); }
 function moveList(code,dir){ const a=getLists(); const i=a.findIndex(x=>x.code===code); const j=i+dir;
@@ -1361,7 +1374,7 @@ function toggleSound(){ soundOn=!soundOn; localStorage.setItem("ml_sound", sound
 let lastPop=null;
 
 let state = { items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:[], categories:null, name:"", baMeta:{label:"Buy again",emoji:"↩",img:"",pos:99}, predictReset:0, purch:{}, plan:{days:{},recipes:[]}, prices:{}, aisle:{}, memb:{}, shopping:{}, templates:[], spend:[], looks:{}, aislemap:{}, itemTomb:{}, parts:[], clr:{}, feedPins:{}, feedAt:0, mv:0 };
-rememberList(listCode);
+if(!_hold) rememberList(listCode);
 try { const c = JSON.parse(localStorage.getItem(LS.cache) || "null"); if(c){ state = c; dropTube(); aiAdopt(); } } catch(e){}
 resetItemSigs();
 if(!state.purch || typeof state.purch!=="object") state.purch={};
@@ -1607,7 +1620,7 @@ function docId(s){ const e = encodeURIComponent(String(s)); if(e.length <= 300) 
 var unsubParts = {}, _remoteParts = {}, _partsSeen = {}, _frozenParts = {}, _partPend = {}, _migratingParts = "";
 /* v2.58 (S8 step 2): the items listener's state. var: boot-order rule. _remoteItems: id → {sig, ts} or {gone} of what the server
    holds (the last items snapshot); _frozenItems/_frozenTomb: the list record's old items array, kept as written (the backup) */
-var _itemsSeen=false, unsubItems=null, _remoteItems=new Map(), _frozenItems=null, _frozenTomb=null, _lastDocSig="", _migrating="", itemsPend=false, docPend=false;
+var _itemsSeen=false, unsubItems=null, _remoteItems=new Map(), _frozenItems=null, _frozenTomb=null, _lastDocSig="", _lastDocSent="", _migrating="", itemsPend=false, docPend=false;
 /* v2.51 (S8): each item is merged on its own. _itemSigs holds what every item was at this phone's last merge; save() stamps
    (ts) the items that changed since and tombstones the ones that went, and subscribe() merges the server's items with ours,
    the newer copy winning. The rules live in js/merge.js. */
@@ -1629,12 +1642,13 @@ function subscribe(){
   stylesStop();   // v3.47: the list's style records
   _remoteItems=new Map(); _frozenItems=null; _frozenTomb=null; _lastDocSig=""; docPend=false; itemsPend=false; _itemsSeen=false;
   _remoteParts = {}; _partsSeen = {}; _frozenParts = {}; _partPend = {}; _srvSeen = {};
-  if(!db) return;
+  if(!db || _hold) return;
   listRef = ref("lists", listCode);
   unsub = listen(listRef, snap => {
     docPend = snap.metadata.hasPendingWrites; setSyncing();
     fromCache = snap.metadata.fromCache;
     if(snap.exists() && !snap.metadata.hasPendingWrites){ const d = snap.data(); _docAny = listCode;
+      if(_lastDocSig && canon(unsentPick(d)) !== _lastDocSent) _lastDocSig = "";   // someone else has changed the record since this phone wrote it: putting it back as it was is a change again
       _newerData = (+d.v||0) > LIST_V;
       if(_newerData){ swMsg({ t:"release" }); render(); return; }   // v3.20: a newer app wrote this list — this phone must not wait a day   // v2.49 S9: a newer app's data — leave state alone, show the update card
       /* v2.58: a split list — the items listener owns state.items/itemTomb; the record's old array is kept frozen (the backup) */
@@ -1665,6 +1679,7 @@ function subscribe(){
       if(!state.name){ const ln=(getLists().find(l=>l.code===listCode)||{}).name; if(ln){ state.name=ln; save(); } }
       if(dropTube() || back) save(); aiAdopt();
       if(state.name) rememberList(listCode, state.name);
+      if(_addMe === listCode && !fromCache){ _addMe = ""; const add = addMember(me); if(add) save(); showToast(tf("You're on {x}", { x:state.name || t("this list") })); }   // joined with an invite: the name goes on once the list is here
       if((state.predictReset||0) > _predReset) applyPredictReset(state.predictReset);   // household-wide predictions reset propagated via the synced epoch
       // converge: if our merged view holds Buy-again / restock history the server was missing, write it back once
       if((!moved("regulars") && baSig(mg.list, mg.tomb) !== baSig(d.buyAgain||[], d.baTomb||{})) || purchSig(state.purch||{}) !== purchSig(d.purch||{}) || (!split && itemsSig(mi.items, mi.tomb) !== itemsSig(d.items||[], d.itemTomb||{}))) save();
@@ -1875,14 +1890,13 @@ function lockedNow(){ if(!(accessDenied===listCode && listDenied)) return;
 /* …and it stays on screen: a toast is gone in under two seconds, too soon for "this list is closed to you" */
 function newerDataHTML(){ return _newerData ? `<div class="installcard" id="newerNote" role="alert"><div class="ic-t">${t("This list was saved by a newer version of the app")}</div><div class="ic-b">${t("Your changes stay on this phone until it updates. Close the app completely and open it again.")}</div><div class="ic-btns"><button class="newlist" id="newerReload">${t("Update now")}</button></div></div>` : ""; }   // v2.49 S9
 function lockedHTML(){ if(!(accessDenied===listCode && listDenied && _auth && _auth.currentUser)) return "";
-  return `<div class="installcard" id="lockNote" role="alert"><div class="ic-t">${t("This list is closed to this phone")}</div><div class="ic-b">${esc(t(ACCESS_LOCKED))}</div></div>`; }
+  return `<div class="installcard" id="lockNote" role="alert"><div class="ic-t">${t("This list is closed to this phone")}</div><div class="ic-b">${esc(t(ACCESS_LOCKED))}</div><div class="ic-btns"><button class="newlist" id="lockJoin">${t("Join with a link")}</button></div></div>`; }
 const ACCESS_LOCKED = "You're not on this list any more, or its link has changed. Ask someone on it for a new link.";
-function newKey(){ try{ const b=new Uint8Array(16); crypto.getRandomValues(b);
-    return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }   // 22 chars, base64url
-  catch(e){ return (uid()+uid()+uid()).replace(/[^a-z0-9]/g,"").slice(0,32); } }
 function accessRef(){ return db ? ref("access", listCode) : null; }
 function isPermErr(e){ return /permission/i.test(String((e && (e.code||e.message)) || "")); }
-function accessCheck(){ const u=_auth && _auth.currentUser, ref=accessRef(); if(!u || !ref) return;
+/* js/invite.js has just read or changed the record at the server */
+function accessKnown(code, d){ if(code!==listCode) return; accessDenied=""; accessInfo={ names:d.names||{}, acl:d.acl||{}, openUntil:d.openUntil||0, joinKey:d.joinKey||"" }; addrSet(); }
+function accessCheck(){ const u=_auth && _auth.currentUser, ref=accessRef(); if(!u || !ref || _hold) return;
   const code=listCode, uid=u.uid, key=code+"|"+uid; if(_accessFor===key) return; _accessFor=key;
   let off=null, done=false;
   const stop=()=>{ done=true; try{ if(off) off(); }catch(e){} };
@@ -1891,31 +1905,48 @@ function accessCheck(){ const u=_auth && _auth.currentUser, ref=accessRef(); if(
     Promise.resolve().then(()=>put(ref, part, true)).then(()=>{ if(code!==listCode) return;
         accessDenied=""; _accessFor=""; accessCheck(); subscribe(); })
       .catch(e=>{ if(code!==listCode || !isPermErr(e)) return; accessDenied=code; lockedNow(); }); };
-  const got=(s)=>{ if(done) return; stop(); if(code!==listCode) return;
+  const got=(s)=>{ if(done) return; if(code!==listCode){ stop(); return; }
+    const old = !!(s && s.metadata && s.metadata.fromCache);   // this phone's own copy comes first, and may be days old: it is shown, and the server's follows
+    if(old && !s.exists()) return; if(!old) stop();
     if(!s || !s.exists || !s.exists()){
       const jk=newKey();
       Promise.resolve().then(()=>put(ref, { acl:{[uid]:true}, names:{[uid]:me||""}, joinKey:jk, openUntil:Date.now()+30*864e5 }))
         .then(()=>{ try{ localStorage.setItem("ml_jk_"+code, jk); }catch(e){} if(code!==listCode) return; accessDenied=""; _accessFor=""; accessCheck(); subscribe(); }).catch(()=>{});   // v2.99: a list with no record is refused until it exists — read it again now, as join() does
       return; }
     const d=s.data()||{};
+    if(old){ if(!listDenied && d.acl && d.acl[uid]===true){ accessKnown(code, d); render(); } return; }   // a phone taken off still has the copy that says it is on: only the server's answer opens a list that was refused
     if(d.acl && d.acl[uid]===true){ accessDenied="";
       /* v2.99: this phone IS on the list — if the list's own read was refused meanwhile (the record did not exist yet when it
          was asked for), ask again now; otherwise the list stays "locked" until the next launch */
       if(listDenied){ listDenied=false; subscribe(); }
       if(d.joinKey){ try{ localStorage.setItem("ml_jk_"+code, d.joinKey); }catch(e){} }
-      accessInfo={ names:d.names||{}, acl:d.acl||{}, openUntil:d.openUntil||0, joinKey:d.joinKey||"" };
+      accessKnown(code, d);
+      if(keyOver(d.joinKey, Date.now()) && keyEnd(d.joinKey)) linkTidy(code);   // the link's days are over: the first phone here makes the database refuse it too
       if(me && (d.names||{})[uid]!==me) put(ref, { names:{[uid]:me} }, true).catch(()=>{});
       render(); return; }
     accessInfo=null; join(); };
-  try{ off=listen(ref, got, err=>{ if(done) return; stop(); if(code!==listCode) return; if(isPermErr(err)) join(); }); }catch(e){ return; }
+  try{ off=listen(ref, got, err=>{ if(done) return; stop(); if(code!==listCode) return; if(isPermErr(err)) join(); }, { includeMetadataChanges:true }); }catch(e){ return; }
   setTimeout(()=>{ if(!done) stop(); }, 15000); }
 /* every change from Settings › People: a busy line, then the result or a plain message */
-function accessWrite(part, okMsg){ const ref=accessRef(); if(!ref || accessBusy && accessBusy.busy) return;
+function accessOff(id){ return has("deleteField") ? { acl:{[id]:gone()}, names:{[id]:gone()}, joinProof:{[id]:gone()} } : { acl:{[id]:false} }; }
+/* everyone on the list: the names kept in it (four at most, the database's limit) and those of the other phones that can open it */
+function people(){ const a = accessInfo || {}, out = (state.members||[]).slice(); Object.keys(a.names||{}).forEach(id=>{ const n = a.names[id]; if(n && (a.acl||{})[id]===true && !out.includes(n)) out.push(n); }); if(me && !out.includes(me)) out.push(me); return out; }
+function addMember(n){ if(!n || state.members.includes(n) || state.members.length>=4) return false; state.members.push(n); return true; }
+function closeLists(){ listsOpen=false; listOptsCode=null; listActOpen=false; }
+function toPeople(){ if(!optOpen) gotoPage(2); optGo("Account"); optFolds.add("People"); _accessFor=""; accessCheck(); render(); const r = document.querySelector('[data-optfold="People"]'); if(r) r.scrollIntoView({ block:"center" }); }
+/* the invite's page is done with: joined, or put away */
+function inviteDone(I, nm){ const code = I.code; try{ localStorage.setItem("ml_jk_"+code, I.k); localStorage.setItem("ml_ki_"+code, I.k); }catch(e){}
+  if(!me) onbSet(o=>{ o.fresh=1; }); me = nm; localStorage.setItem(LS.me, nm);
+  _invite = null; _addMe = code; _accessFor = ""; accessDenied = ""; accessInfo = null; optOpen = false; view = "detail"; shopMode = false; rememberList(code);
+  if(listCode===code){ _hold = false; localStorage.setItem(LS_LASTLIST, code); addrSet(); subscribe(); accessCheck(); render(); } else switchList(code);
+  takePendingOutside(); takePendingRecipe(); }
+function inviteDrop(){ _invite = null; if(_hold){ location.href = location.pathname; return; } addrSet(); render(); }
+function accessWrite(part, okMsg, then){ const ref=accessRef(); if(!ref || accessBusy && accessBusy.busy) return;
   accessBusy={ busy:true }; render();
   const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), 15000));
   Promise.race([Promise.resolve().then(()=>put(ref, part, true)), t]).then(()=>{
       if(part.joinKey){ try{ localStorage.setItem("ml_jk_"+listCode, part.joinKey); }catch(e){} }
-      accessBusy=null; if(okMsg) showToast(okMsg); _accessFor=""; accessCheck(); render(); })
+      accessBusy=null; if(then) then(); if(okMsg) showToast(okMsg); _accessFor=""; accessCheck(); render(); })
     .catch(e=>{ accessBusy={ err: isPermErr(e) ? "Couldn't change that — the new database rules may not be published yet."
         : (e && e.message==="timeout") ? "No answer from the database — check the signal and try again." : "Couldn't change that — try again." }; render(); }); }
 function accessLocked(){ return !!(accessDenied===listCode && listDenied && _auth && _auth.currentUser); }
@@ -1931,8 +1962,8 @@ function accessHTML(){
     ${ppl.map(id=>{ const nm=(a.names||{})[id]||"Someone";
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${esc(nm==="Someone"&&!(a.names||{})[id]?t(nm):nm)}${id===my?` <span class="ucur">${t("you")}</span>`:""}</span>${id===my?"":`<button class="optaction" style="width:auto;margin:0;padding:4px 10px" data-access-rm="${esc(id)}" data-access-nm="${esc(nm)}">${t("Remove")}</button>`}</div>`; }).join("")}
     ${(a.openUntil||0)>now ? `<div class="snapnote">${tf("Until {d}, anyone with the list's code can still join (so the household's phones move over).", { d:esc(new Date(a.openUntil).toLocaleDateString(dateLoc())) })}</div><button class="optaction" id="accessClose" style="margin-top:2px">${t("Close now")}</button>`
-      : `<div class="snapnote">${t("Only people with the current link can join.")}</div>`}
-    <button class="optaction" id="accessNewKey" style="margin-top:2px">${t("Make a new link")}</button>
+      : `<div class="snapnote">${keyOver(a.joinKey, now) ? t("The invite link is off: nobody new can join.") : keyEnd(a.joinKey)===Infinity ? t("Only people with the current link can join.") : tf("The invite link works until {d}.", { d:esc(new Date(keyEnd(a.joinKey)).toLocaleString(dateLoc(), { weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit" })) })}</div>`}
+    ${keyOver(a.joinKey, now) ? "" : `<button class="optaction" id="accessNewKey" style="margin-top:2px">${t("Turn the link off")}</button>`}
     ${st}</div>`; }
 /* v2.39 (architecture review A1): a quiet sign-in. Each phone gets an anonymous Firebase account — no name, no email — so
    the server can tell one phone from another and, later, the list can know its people by account. Loaded on its own, after
@@ -2392,7 +2423,7 @@ async function save(){
         if(partOn("prices") && fz.prices) doc.prices = fz.prices;
         if(partOn("spend") && fz.spend) doc.spend = fz.spend;
         const sig = JSON.stringify(Object.assign({}, doc, { items:0, itemTomb:0 }, partOn("regulars") ? { buyAgain:0, baTomb:0 } : {}, partOn("prices") ? { prices:0 } : {}, partOn("spend") ? { spend:0 } : {}));
-        if(sig !== _lastDocSig){ await put(listRef, doc); _lastDocSig = sig; } } }
+        if(sig !== _lastDocSig){ await put(listRef, doc); _lastDocSig = sig; _lastDocSent = canon(unsentPick(doc)); } } }
     catch(e){ if(dbStopped(e)) return; console.error(e);
       if(Date.now()-__saveWarned > 5000){ __saveWarned = Date.now(); showToast("Not saved to the shared list yet — your changes are kept on this phone"); } }
     return; }
@@ -3019,16 +3050,13 @@ function removeSub(catId, subId){ const c=catList().find(x=>x.id===catId); if(!c
   save(); render(); }
 
 function join(name){ const c=name.trim(); if(!c) return;
-  if(!state.members.includes(c)){ if(state.members.length>=4) return; state.members.push(c); }
+  const wait = !!db && _docSeen!==listCode && _freshList!==listCode;   // the list is not here yet: saving now would send an empty one. The name goes on when it arrives (subscribe)
+  addMember(c); if(wait) _addMe = listCode;
   if(!localStorage.getItem(LS.me)) onbSet(o=>{ o.fresh=1; });   // v2.48 a phone giving its name for the first time is new: moments 1 and 2 are for it
-  me=c; localStorage.setItem(LS.me,c); view="detail"; shopMode=false; save(); render(); takePendingOutside(); takePendingRecipe(); }   // first stop after joining: the list (planning) page
+  me=c; localStorage.setItem(LS.me,c); view="detail"; shopMode=false; if(!wait) save(); render(); takePendingOutside(); takePendingRecipe(); }   // first stop after joining: the list (planning) page
 function toggleCat(id){ collapse.cats = collapse.cats.includes(id) ? collapse.cats.filter(x=>x!==id) : [...collapse.cats,id];
   localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); }
 function toggleBA(){ collapse.ba=!collapse.ba; localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); }
-function copyLink(){ const url=listURL(listCode);   // v2.44: listURL, so the link carries the join key
-  if(hasShare()){ share({title:"Market List", text:"Join our shared grocery list", url}).catch(()=>{}); }
-  else if(hasClipboard()){ copyText(url); showToast("Link copied"); }
-  else { showToast("Copy this URL from the address bar"); } }
 /* v2.25 R26 your data. Leave: your name off this list's people, then this phone forgets the list (its cache, learning,
    history and backups); the others keep it. Empty: what is in the list goes for everyone — Regulars by tombstone and the
    purchase history by the household-wide reset, so another phone's copy cannot merge them back; its name, people,
@@ -3042,6 +3070,7 @@ async function leaveList(){ if(!me) return;
   if(!confirm(tf("Leave “{x}”? Your name comes off it and this phone forgets it. The others keep the list.", { x:state.name || t("this list") }))) return;
   state.members = (state.members || []).filter(m => m !== me); shoppingClear();
   await saveSoon(2500);
+  { const u = myUid(), a = (accessInfo && accessInfo.acl) || {}; if(u && Object.keys(a).some(x=>x!==u && a[x]===true)) await Promise.race([put(accessRef(), accessOff(u), true).catch(()=>{}), new Promise(r=>setTimeout(r, 2500))]); }   // off the list for good, and its place is free; the last one stays, or nobody could ever open it again
   _forgetting = true; const gone = listCode; forgetListHere(gone);
   acctWrite({ gone:{ [gone]:Date.now() } });   // v2.40: left on purpose, so the account does not bring it back
   try{ localStorage.removeItem(LS_LASTLIST); }catch(e){}
@@ -4783,6 +4812,7 @@ function sheetsAfter(o){ const seen = {};
 function renderInner(){
   ensureCats();
   if(!configured){ renderSetupNotice(); window.__mlRendered=true; return; }
+  if(_invite){ app.innerHTML = inviteHTML(); wireInvite(); if(toast) app.insertAdjacentHTML("beforeend", `<div class="toast" id="toast"><span>${esc(t(toast))}</span></div>`); window.__mlRendered=true; return; }
   if(!me){ renderOnboarding(); window.__mlRendered=true; return; }
   try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); }catch(e){}   // v1.21 remember the page across restarts (item 5)
   if(optOpen){ renderSettingsPage(); wireSettingsPage(); optBackTo(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
@@ -4805,18 +4835,18 @@ function renderOnboarding(){
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
         ${state.members.map(m=>`<button class="namebtn" data-join="${esc(m)}">${esc(m)}</button>`).join("")}
       </div></div>` : "";
-  const add = state.members.length<4 ? `<div style="margin-top:24px">
-      <div class="lbl-cap">${state.members.length?"Or join as someone new":"Add your name"} (${state.members.length}/4 spots used)</div>
-      <div class="joinrow"><input id="joinName" placeholder="Your name" /><button id="joinBtn">Join</button></div></div>` : "";
+  const add = `<div style="margin-top:24px">
+      <div class="lbl-cap">${state.members.length?"Or join as someone new":"Your name"}</div>
+      <div class="joinrow"><input id="joinName" placeholder="Your name" /><button id="joinBtn">Join</button></div></div>`;
   app.innerHTML = `<div class="onb"><h1>Market List<span class="dot">.</span></h1>
-    <p>One grocery list for the whole household. Anyone with this link can see and edit it — up to 4 people. Who's shopping?</p>
+    <p>One grocery list for the whole household, the same on every phone. Who's shopping?</p>
     ${cont}${add}
-    <div class="share">Share link: <button class="sharebtn" id="copyLink">Copy</button></div></div>`;
+    <div class="share"><button class="sharebtn" id="joinLink">${t("Join with a link")}</button></div></div>${joinHTML()}`;
   app.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>join(b.dataset.join));
   const jb=app.querySelector("#joinBtn"), jn=app.querySelector("#joinName");
   if(jb) jb.onclick=()=>join(jn.value);
   if(jn) jn.onkeydown=e=>{ if(e.key==="Enter") join(jn.value); };
-  const cl=app.querySelector("#copyLink"); if(cl) cl.onclick=copyLink;
+  const cl=app.querySelector("#joinLink"); if(cl) cl.onclick=joinOpen; wireJoin();
 }
 
 function sortList(list){ return list.slice().sort((a,b)=>{
@@ -5313,7 +5343,7 @@ function renderMain(){ tripByPlace();   // v3.89
   </div>
   ${(!addOpen && srchAlign()!=="bar")?`<div class="addpill-wrap" id="shopAddFabWrap"><button class="addpill" id="shopAddFab" aria-label="${t("Add items")}"><span class="addpill-in"><span class="addpill-plus" aria-hidden="true">+</span><span class="addpill-lbl">${t("Add items")}</span></span></button></div>`:""}${/* v1.36 item 4: search bar shows even on an empty list */""}
   ${bottomNav({planId:"planNav",planActive:false,cartId:"cartNav",cartActive:true,setId:"setNav",plus:srchAlign()==="bar"})}${userTilesHTML()}  ${finishOpen?finishSheet():""}
-  ${listsOpen?listsSheet():""}
+  ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${fabMoveOpen?fabMoveSheet():""}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
@@ -5389,7 +5419,7 @@ function wireListsSheet(){
   app.querySelectorAll("[data-list-up]").forEach(b=>b.onclick=()=>moveList(b.dataset.listUp,-1));
   app.querySelectorAll("[data-list-down]").forEach(b=>b.onclick=()=>moveList(b.dataset.listDown,1));
   app.querySelectorAll("[data-list-del]").forEach(b=>b.onclick=()=>delList(b.dataset.listDel));
-  const nl=app.querySelector("#newList"); if(nl) nl.onclick=newListPrompt;
+  const nl=app.querySelector("#newList"); if(nl) nl.onclick=newListPrompt; const jl=app.querySelector("#joinLink"); if(jl) jl.onclick=joinOpen;
   wireNewListSheet();
   const rl=app.querySelector("#renameList"); if(rl) rl.onclick=renameList;
 }
@@ -5407,7 +5437,7 @@ function wireListActSheet(){
 }
 /* v2.57 item 10b: the list actions, by code — the action sheet and the lists sheet's inline panel share them */
 function listActRename(code){ return renameListCode(code); }
-function listActShare(code){ return shareListCode(code); }
+function listActShare(code){ return shareOpen(code); }
 function listActDup(code){ return duplicateListCode(code); }
 function listActDelete(code){ return delListUndo(code); }
 function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
@@ -5546,7 +5576,7 @@ function renderPlanTab(){
   ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}
   ${(planPick && !planPickRecipe())?planPickSheet():""}${fillIsOpen()?fillSheet():""}
   ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
-  ${listsOpen?listsSheet():""}
+  ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
   ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
@@ -6501,7 +6531,7 @@ var stuckOpen = false;   // v2.32 the screen log sheet. var: render() reads it a
    phone runs. The keyboard's microphone stays the way everyone talks (v2.64). To remove it: recTry, recTryHas and what calls them */
 const RECTRY_APP = { get APP_VERSION(){ return APP_VERSION; }, get apiFetch(){ return apiFetch; }, get appLang(){ return appLang; }, get esc(){ return esc; }, get render(){ return render; } };
 function recTryHas(){ try{ return !!localStorage.getItem("ml_rectry"); }catch(e){ return false; } }
-function recTry(code){ import("./rectry.js?v=3.90").then(m=>m.open(RECTRY_APP, code)).catch(()=>showToast(t("Couldn't open the test. Try again when you're online."))); }
+function recTry(code){ import("./rectry.js?v=3.91").then(m=>m.open(RECTRY_APP, code)).catch(()=>showToast(t("Couldn't open the test. Try again when you're online."))); }
 function stuckText(){ return "The + got stuck halfway up the page (" + APP_VERSION + ").\n" + stuckLog().slice(0,4).map(e=>JSON.stringify(e)).join("\n").slice(0,1700); }
 function stuckHTML(){ const a=stuckLog();
   return `<div class="sheet-bg" id="stBg"><div class="sheet" id="stSheet" role="dialog" aria-labelledby="stTitle">
@@ -6852,7 +6882,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const st=app.querySelector("#setNavP"); if(st) st.onclick=()=>{ settingsFrom=0; gotoPage(2); };
   wireListsSheet();
   wireSmartSheet();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet();
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   wireUserTiles();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
@@ -6874,11 +6904,11 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
   app.querySelectorAll("[data-optgo]").forEach(b=>b.onclick=()=>optGo(b.dataset.optgo));   // v3.72
   const opv=app.querySelector("#optPrivacy"); if(opv) opv.onclick=e=>{ e.preventDefault(); privErr=false; optGo("Privacy"); };   // v3.74: inside Settings; the address stays, for a long press
   if(optPg==="Privacy") privLoad(); const opa=app.querySelector("#privAgain"); if(opa) opa.onclick=()=>{ privErr=false; render(); };
-  app.querySelectorAll("[data-optfold]").forEach(b=>b.onclick=()=>{ const k=b.dataset.optfold, on=!optFolds.has(k); if(on) optFolds.add(k); else optFolds.delete(k);   // v3.74: classes only, never render()
+  app.querySelectorAll("[data-optfold]").forEach(b=>b.onclick=()=>{ const k=b.dataset.optfold, on=!optFolds.has(k); if(on) optFolds.add(k); else optFolds.delete(k); if(on && k==="People"){ _accessFor=""; accessCheck(); }   // v3.74: classes only, never render()
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
   wireEditSheet();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet();   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
 }
 /* v1.77 item 3: which sections are folded. Keyed by the section's own name rather than its index, so
@@ -7209,14 +7239,16 @@ function wireOptions(){
   const rai=app.querySelector("#optResetAI"); if(rai) rai.onclick=aiResetStore;
   app.querySelectorAll("[data-opt-style]").forEach(b=>b.onclick=()=>{ if(styl()!==b.dataset.optStyle) setStyle(b.dataset.optStyle); });
   app.querySelectorAll("[data-switch-user]").forEach(b=>b.onclick=()=>{ const nm=b.dataset.switchUser; if(nm && nm!==me){ me=nm; localStorage.setItem(LS.me, nm); } optOpen=false; render(); });
-  const osh=app.querySelector("#optShare"); if(osh) osh.onclick=copyLink;
+  const osh=app.querySelector("#optShare"); if(osh) osh.onclick=()=>shareOpen(listCode);
   /* v2.44 (members by account): Settings › People */
   app.querySelectorAll("[data-access-rm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.accessRm, nm=b.dataset.accessNm||"Someone";
-    if(!confirm(tf("Remove {x} from this list? Their phone loses it, and the list gets a new link.", { x:nm }))) return;
-    accessWrite({ acl:{[id]:false}, joinKey:newKey(), openUntil:0 }, tf("{x} removed", { x:nm })); });
+    if(!confirm(tf("Remove {x} from this list? Their phone loses it, and the invite link is turned off.", { x:nm }))) return;
+    /* their name goes too, unless another of their phones is still on the list; the entry itself goes where the database can take it out (it used up a place) */
+    const other = Object.keys((accessInfo && accessInfo.acl) || {}).some(x=>x!==id && accessInfo.acl[x]===true && (accessInfo.names||{})[x]===nm);
+    accessWrite(Object.assign({ joinKey:shutKey(), openUntil:0 }, accessOff(id)), tf("{x} removed", { x:nm }), ()=>{ if(!other && nm!==me && (state.members||[]).includes(nm)){ state.members=state.members.filter(m=>m!==nm); save(); } }); });
   const acl=app.querySelector("#accessClose"); if(acl) acl.onclick=()=>accessWrite({ openUntil:0 }, "Closed — only the current link lets someone new in");
-  const ank=app.querySelector("#accessNewKey"); if(ank) ank.onclick=()=>{ if(!confirm(t("Make a new link? The old one stops working for anyone not already on the list."))) return;
-    accessWrite({ joinKey:newKey(), openUntil:0 }, "New link made — share it with Invite someone"); };
+  const ank=app.querySelector("#accessNewKey"); if(ank) ank.onclick=()=>{ if(!confirm(t("Turn the link off? It stops working for anyone not already on the list."))) return;
+    accessWrite({ joinKey:shutKey(), openUntil:0 }, "The link is off"); };
   const oex=app.querySelector("#optExport"); if(oex) oex.onclick=exportListText;
   const occ=app.querySelector("#optCardsCopy"); if(occ) occ.onclick=cardsCopySave; const ocb=app.querySelector("#optCardsBack"); if(ocb) ocb.onclick=cardsCopyLoad;   // v3.43 card copies
   const obk=app.querySelector("#optBackup"); if(obk) obk.onclick=backupToFile;   // v2.15 backups
@@ -7498,7 +7530,7 @@ const MARKET_LOOK = { ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v1
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7770,9 +7802,9 @@ function optionsBody(){
     <div class="optsub" data-find="${t("Lists & people")}">${t("This list")}</div>
     <button class="optaction" id="optShare" data-find="${t("Share link")}"><span class="optsname">${t("Invite someone")}</span><span class="optval">${t("Share link")}</span></button>
     <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
-    ${state.members.length ? `${accessLocked() ? accessHTML() : "" /* this phone was taken off the list: said where it is seen, not in the fold */}<button class="optgo optfold" data-optfold="People" aria-expanded="${optFolds.has("People")}"><span class="optsname">${t("People")}</span><span class="optval">${state.members.length}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="People"></i>${subhead("People")}
+    ${state.members.length ? `${accessLocked() ? accessHTML() : "" /* this phone was taken off the list: said where it is seen, not in the fold */}<button class="optgo optfold" data-optfold="People" aria-expanded="${optFolds.has("People")}"><span class="optsname">${t("People")}</span><span class="optval">${people().length}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="People"></i>${subhead("People")}
     <div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
-      <div class="userlist">${state.members.map(m=>`<button class="userchip ${m===me?'on':''}" data-switch-user="${esc(m)}">${esc(m)}${m===me?`<span class="ucur">${t("you")}</span>`:""}</button>`).join("")}</div>
+      <div class="userlist">${people().map(m=>`<button class="userchip ${m===me?'on':''}" data-switch-user="${esc(m)}">${esc(m)}${m===me?`<span class="ucur">${t("you")}</span>`:""}</button>`).join("")}</div>
     </div>
     ${accessLocked() ? "" : accessHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
     <button class="optgo optfold" data-optfold="History" aria-expanded="${optFolds.has("History")}"><span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
@@ -7861,7 +7893,7 @@ function renderSettingsPage(){
     </div>
     ${bottomNav({planId:"planNavS",planActive:false,cartId:"cartNav",cartActive:false,setId:"setNav",setActive:true})}${userTilesHTML()}
     ${diagOpen?diagSheet():""}
-    ${listsOpen?listsSheet():""}
+    ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
     ${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
     ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
@@ -7891,6 +7923,7 @@ function listsSheet(){
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${t("Your lists")}</div>
     <div class="listrows">${rows||`<p class="empty-sub">${t("No lists yet.")}</p>`}</div>
     <button class="newlist" id="newList">${t("+ Create new list")}</button>
+    <button class="optaction" id="joinLink">${t("Join with a link")}</button>
   </div></div>`;
 }
 function chipsHTML(activeCat){ return catList().map(c=>
@@ -8047,7 +8080,7 @@ function wire(){
   const et=app.querySelector("#elseToggle"); if(et) et.onclick=()=>{ elseOpen=!elseOpen; render(); };   // v2.22 R17
   wireAddSheet();
   wireSmartSheet(); wireVoice(); wireSiri();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet();
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireOcc(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   { const cb=app.querySelector("#checkedbar.drop"); if(_cartDropping){ const done=()=>{ _cartDropping=false; };
       if(cb && !matchMedia("(prefers-reduced-motion: reduce)").matches){ cb.addEventListener("animationend", done, { once:true }); setTimeout(done, 700); } else done(); } }
   const chh=app.querySelector("#checkedHead"); if(chh) chh.onclick=()=>{ if(_cartDropping) return;   /* v2.72: a stray tap from the tick that moved the list */
@@ -8436,7 +8469,7 @@ function shareInSheetHTML(){ const ap=isAppleMobile();
     <button id="shareInCopy" class="storechip" style="margin-top:8px">${t("Copy link")}</button>
     <ol class="michelp">${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
     <div class="michint">${t("You can also share a recipe's words: select them in Notes, Safari or a screenshot, tap Share, then Market List recipe.")}</div>
-    <div class="michint">${t("The first time, Safari asks for your name. The link opens this list to anyone who has it, so keep the shortcut to yourself.")}</div>`}
+    <div class="michint">${t("The first time, Safari asks for your name. The link opens this list to anyone who has it, so keep the shortcut to yourself.")} ${t("Use it once within 7 days: after that, a Safari that hasn't opened this list yet can't.")}</div>`}
   </div></div>`; }
 function siriLink(){ return location.origin+"/?add="; }   // v2.62: one link for every list — the phone picks the list
 function siriListLink(){ let k=""; try{ k=localStorage.getItem("ml_jk_"+listCode)||""; }catch(e){}
@@ -8456,12 +8489,13 @@ function siriSheetHTML(){
     <div class="michint">${t("If the shortcut opens Safari instead of the app, Safari doesn't know your lists. Use this list's own link instead:")}</div>
     <input id="siriListLink" readonly value="${esc(siriListLink())}" style="width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--muted2);background:transparent;color:var(--text);font-size:13px">
     <button id="siriCopyList" class="storechip" style="margin-top:8px">${t("Copy this list's link")}</button>
+    <div class="michint">${t("Use it once within 7 days: after that, a Safari that hasn't opened this list yet can't.")}</div>
     <div class="optrow" style="margin-top:12px"><span class="optlabel">${t("Voice adds go through Smart add")}</span><span class="optctrl"><div class="seg"><button data-siri-smart="1" class="${on?'on':''}">${t("On")}</button><button data-siri-smart="0" class="${!on?'on':''}">${t("Off")}</button></div></span></div>
     <div class="michint">${t("On: Smart add tidies what you said into separate items, and the words are sent to the AI. Off: nothing leaves your phone except the items saved to your list.")}</div>
   </div></div>`; }
 function wireSiri(){
-  const ob=app.querySelector("#optSiri"); if(ob) ob.onclick=()=>{ siriOpen=true; render(); };
-  const os=app.querySelector("#optShareIn"); if(os) os.onclick=()=>{ shareInOpen=true; render(); };
+  const ob=app.querySelector("#optSiri"); if(ob) ob.onclick=()=>{ siriOpen=true; linkReady(listCode); render(); };
+  const os=app.querySelector("#optShareIn"); if(os) os.onclick=()=>{ shareInOpen=true; linkReady(listCode); render(); };
   const sb=app.querySelector("#shareInBg"); if(sb) sb.onclick=e=>{ if(e.target===sb){ shareInOpen=false; render(); } };
   const sc=app.querySelector("#shareInCopy"); if(sc) sc.onclick=()=>{ const u=shareInLink();
     if(hasClipboard()){ copyText(u); showToast("Link copied"); } else { const i=app.querySelector("#shareInLink"); if(i){ i.focus(); i.select(); } } };
