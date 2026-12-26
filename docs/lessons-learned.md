@@ -522,3 +522,7 @@ the household asked for is not a lesson.*
     for "390-420ml". *Rule:* what the reader needs is an element of the page, or drawn by our own rule in a place we set, never left to the
     list's own marker; a box that holds a recipe's words is measured with the longest that recipes have, on 390 and 320px. *Guard:* v380
     checks each number's place beside its field, "390-420ml" at both widths, and that reading and Edit put every word at the same place.
+106. **A rule outside the layers beats every rule inside them, however exact.** `.ppingx` (the × on a row) stood at the end of app.css, outside
+    `@layer app`, so v3.70's 44px for it in Edit never applied and the × stayed 36px, 14px from its place; nobody saw it, because the test
+    for it only looked for the button. *Rule:* a base style goes in the layer of the things it dresses; a new size is checked by its measured
+    size, not by the rule being there. *Guard:* v380 measures each × (44px, one line, inside the page) and where the amount beside it ends.
