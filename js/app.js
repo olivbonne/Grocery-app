@@ -296,7 +296,7 @@ var _freshList = (!_bootUrlList && !_bootLast) ? listCode : "";
 if(!_hold) localStorage.setItem(LS_LASTLIST, listCode);
 /* v2.44 (members by account): a share link may carry the list's join key (k) — keep it on this phone. It leaves the address bar, but not while its
    page is showing (a reload shows the page again), nor in an iPhone's Safari (addrKey) */
-if(_bootAsk === "open" && !keyOver(_bootK, Date.now())){ try{ localStorage.setItem("ml_jk_"+listCode, _bootK); }catch(e){} }
+if(_bootAsk === "open"){ try{ localStorage.setItem("ml_ki_"+listCode, _bootK); if(!keyOver(_bootK, Date.now())) localStorage.setItem("ml_jk_"+listCode, _bootK); }catch(e){} }
 if(!_invite && (params.get("list") !== listCode || params.has("k"))){ params.set("list", listCode); params.delete("k"); const k = addrKey(listCode); if(k) params.set("k", k);
   history.replaceState(null,"",location.pathname+"?"+params.toString()); }
 /* An iPhone puts a site on the Home Screen with the address it shows, and that app shares nothing with Safari: without the key in the address, someone who
