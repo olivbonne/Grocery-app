@@ -1,4 +1,4 @@
-/* v3.81 — editing a recipe holds still (O: "While editing recipe in yours, the screen is jumping everywhere, not steady").
+/* v3.82 — editing a recipe holds still (O: "While editing recipe in yours, the screen is jumping everywhere, not steady").
 
    WHAT THESE CHECKS HAVE TO PROVE, with the keyboard as an iPhone lays it: over the page (window.innerHeight does not change), the view
    sometimes moved down by iOS to show a field (visualViewport.offsetTop), and its height changing with the suggestion bar:
@@ -72,6 +72,9 @@ const FULL = 844, KB = 291, BAR = 45;   // the keyboard, and the suggestion bar 
     ok('a field low on the page is clear of Cancel and Save once the keyboard is up, by no more than was missing', b0.f[0]>FULL-KB-BAR && b2.f[1]<=b2.foot[0]-7 && b2.f[1]>=b2.foot[0]-10, JSON.stringify([b0,b1,b2]));
     ok('…moved before the keyboard came, as its height is known by now, and not again', near(b1.f[0], b2.f[0]) && b1.f[0]<b0.f[0], JSON.stringify([b0.f,b1.f,b2.f]));
     await blur(); await kb(0); await wait(200);
+
+    await put(L, 700); await focus(L); await wait(550); await page.setViewportSize({ width:390, height:FULL-KB-BAR }); await wait(400); const s1 = await see(L); await blur(); await page.setViewportSize({ width:390, height:FULL }); await wait(400);
+    ok('…also where the window gets shorter', s1.f[1]<=s1.foot[0]-7 && s1.f[0]>=100, JSON.stringify(s1));
 
     /* ── C. typing in a long step at the end of the page ────────────────── */
     await page.locator('#lbMethod').click(); await wait(400); const E = '[data-pstep="7"]'; await focus(E); await kb(KB+BAR); await wait(550);

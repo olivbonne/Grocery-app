@@ -368,7 +368,7 @@ function tabsStuck(){ const x = tabsAt(); if(!x) return; x.t.classList.toggle("s
    boxes themselves as out of view, so a tap on one moved the page */
 function tabsOff(f){ const x = tabsAt(); if(!x || !x.stuck || f!==document.activeElement || !/^(INPUT|TEXTAREA)$/.test(f.tagName) || !f.closest(".rppart")) return;
   const d = x.t.getBoundingClientRect().bottom + 6 - f.getBoundingClientRect().top; if(d>0) x.s.scrollTop -= d; }
-/* v3.81: once the foot has come up over the keyboard, the field being typed in is not left behind it: moved by what is missing, once, and
+/* v3.82: once the foot has come up over the keyboard, the field being typed in is not left behind it: moved by what is missing, once, and
    never so far that its first line goes behind the boxes. A step too long for that is moved only while its end is what is typed. `soon`: a keyboard of that height is on its way. */
 export function pageField(s, end, soon){ const f = document.activeElement, foot = s.querySelector(".rpfoot"); if(!foot || !f || !s.contains(f) || !/^(INPUT|TEXTAREA)$/.test(f.tagName)) return;
   const r = f.getBoundingClientRect(), h = s.querySelector(".rphead"), top = r.top - Math.max(s.getBoundingClientRect().top, h && f.closest(".rppart") ? h.getBoundingClientRect().bottom : 0) - 6, d = Math.ceil(r.bottom + 8 - foot.getBoundingClientRect().top + (soon||0));
@@ -406,7 +406,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("#edCancel", ()=>keepPart(editStop));
   if(A.planAdd){ on("#paTabIng", ()=>tabTo(A.planAdd, "ing")); on("#paTabMethod", ()=>tabTo(A.planAdd, "method")); }
   const ed = editing();
-  if(ed){ /* a step's box is as tall as its words. v3.81: measuring it folds it to two lines for a moment, which made the page shorter and moved it: put back */
+  if(ed){ /* a step's box is as tall as its words. v3.82: measuring it folds it to two lines for a moment, which made the page shorter and moved it: put back */
     const fit = t => { const s = t.closest(".rpage") || t, y = s.scrollTop, h = t.style.height; t.style.height = "auto"; const n = t.scrollHeight+"px"; t.style.height = n; if(s.scrollTop!==y) s.scrollTop = y;
       if(h && n!==h && t===document.activeElement && t.selectionEnd===t.value.length) pageField(s, true); };
     app.querySelectorAll("[data-pstep]").forEach(t=>{ fit(t); t.oninput = ()=>{ ed.steps[+t.dataset.pstep] = t.value; fit(t); }; });
