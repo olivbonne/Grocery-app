@@ -6,6 +6,8 @@
    - the texts are the short ones, and each switch still does what it did;
    - Weekly shelf prices is last, greyed, says why, and nothing happens when it is tapped; a phone that had it on is off, Edit item offers no Shelf prices, and nothing is asked;
    - Siri & Shortcuts is under Adding, next to Smart add ("maybe you should bring it to shopping"), not in Account, and opens its set-up;
+   - Shopping fits one screen ("I would like the setting to be fitting in one page if we can"): "the tile size group by category show all info should be always unfolded", "I want to see all the time store and sort";
+     Behaviour (Fly to cart, Sound, Keep screen on, Say when I'm shopping, First-time questions), Adding and Prices & cards are closed rows that open in place;
    - Icons is one row under Tiles, closed at first ("something that's folded"), which opens in place;
    - in Account, Backup is a row of This list, after History, opening to Save a backup file and Restore; Share the list as text is right under Invite someone;
    - the search still finds Cards by its old name; French has the words; the Privacy page still says what is shared. */
@@ -54,8 +56,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     const title = async () => (await at()).title, open = async s => { await home(); await tap(`.optsect[data-sect="${s}"]`); };
     const v = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
-    await open('Shopping'); await pg.evaluate(() => [...document.querySelectorAll('.optsub')].find(e => /^Prices & cards/.test(e.textContent)).scrollIntoView({ block: 'start' })); await pg.evaluate(() => scrollBy(0, -90)); await pg.waitForTimeout(250); await shot('prices');
-    const rows = () => pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.classList.contains('optsub') && /^(Prices & cards|Prix et cartes)/.test(e.textContent)), o = [];
+    await open('Shopping'); await tap('[data-optfold="Prices & cards"]'); await pg.evaluate(() => document.querySelector('[data-optfold="Prices & cards"]').scrollIntoView({ block: 'start' })); await pg.evaluate(() => scrollBy(0, -90)); await pg.waitForTimeout(250); await shot('prices');
+    const rows = () => pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.dataset.optfold === 'Prices & cards'), o = [];
       for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.length - 1].id }; });
     const r0 = await rows();
     ok('Prices & cards, in the order asked for', r0.o.map(x => x.n).join('|') === "Read the receipt after a shop|Memberships|Cards|Share my prices with others|Weekly shelf prices", JSON.stringify(r0));
@@ -72,10 +74,24 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await home(); const find = async q => { await pg.fill('#optSearch', q); await pg.waitForTimeout(400); return v('[data-opt-cardask]'); }; ok('the search finds Cards by its old name too', await find('cards at the till') === 2 && await find('cards') === 2, ''); await pg.fill('#optSearch', '');
 
     /* Siri & Shortcuts */
-    await open('Account'); const s0 = await v('#optSiri'); await open('Shopping'); const ad = await pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.classList.contains('optsub') && /^Adding/.test(e.textContent)); return k.slice(i + 1, i + 5).map(e => e.querySelector('.optlabel').childNodes[0].textContent.trim()).join('|'); });
+    await open('Account'); const s0 = await v('#optSiri'); await open('Shopping'); await tap('[data-optfold="Adding"]'); const ad = await pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.dataset.optfold === 'Adding'), j = k.findIndex(e => e.dataset.optfold === 'Prices & cards'); return k.slice(i + 1, j).filter(e => e.querySelector('.optlabel')).slice(0, 5).map(e => e.querySelector('.optlabel').childNodes[0].textContent.trim()).join('|'); });
     await pg.evaluate(() => document.querySelector('#optSiri').scrollIntoView({ block: 'center' })); await shot('adding');
-    ok('Siri & Shortcuts is in Shopping, under Adding, next to Smart add, and no longer in Account', s0 === 0 && ad === 'Smart add|Siri & Shortcuts|New items in Regulars|Ideas for each category', JSON.stringify([s0, ad]));
+    ok('Siri & Shortcuts is in Shopping, under Adding, next to Smart add, and no longer in Account', s0 === 0 && ad === 'Smart add|Siri & Shortcuts|New items in Regulars|Ideas for each category|Restock suggestions', JSON.stringify([s0, ad]));
     await tap('#optSiri'); ok('…and still opens its set-up', await pg.evaluate(() => /Shortcut/.test((document.querySelector('.sheet, [role="dialog"]') || {}).textContent || '')), ''); await shot('siri'); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2000);
+
+    /* the whole page: what is used less is folded */
+    await open('Shopping'); const line = () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length).map(e => (e.querySelector('.optsname, .optlabel, .olb-t > span') || e).childNodes[0].textContent.trim()).join('|'));
+    const l0 = await line(), L0 = 'Tiles|Group by category|Group by subcategory|Show all info|Icons|Advanced tile look|Your shop|Store|Sort|Behaviour|Adding|Prices & cards';
+    ok('Shopping: the tiles, Store and Sort always show; Behaviour, Adding and Prices & cards are closed rows', l0 === L0, l0);
+    /* the iPhone in the household's pictures is 428 by 926, less 47 at the top and 34 at the bottom that this browser has not; 390 by 844 is the smaller one of that year */
+    const fit = []; for (const [w, h] of [[428, 845], [390, 763]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350); fit.push(await pg.evaluate(() => { const e = document.querySelector('[data-optfold="Prices & cards"]').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return { last: Math.round(e.bottom + scrollY), nav: Math.round(n.top) }; })); await shot('one-screen-' + w); }
+    ok('…on one screen, clear of the tabs, on a phone of 428 by 926', fit[0].last <= fit[0].nav, JSON.stringify(fit)); await pg.setViewportSize({ width: 390, height: 844 });
+    await tap('[data-optfold="Behaviour"]'); const l1 = await line(); await shot('behaviour');
+    ok('Behaviour opens in place to Fly to cart, Sound, Keep screen on, Say when I\'m shopping and First-time questions', l1 === L0.replace('Behaviour', "Behaviour|Fly to cart|Sound|Keep screen on|Say when I'm shopping|First-time questions") && await title() === 'Shopping', l1);
+    const sd = await ls('ml_sound'); await tap('[data-opt-sound]:not(.on)'); ok('…its switches work, and it stays open', await ls('ml_sound') !== sd && await v('[data-opt-sound]') === 2, `${sd} ${await ls('ml_sound')}`);
+    await tap('[data-optfold="Fly to cart"]'); const f1 = await v('[data-opt-fly]'); await shot('behaviour-fly'); await tap('[data-optfold="Behaviour"]'); ok('…and closing it closes what is in it', f1 === 4 && await v('[data-opt-fly]') === 0 && await line() === L0, `${f1} ${await line()}`);
+    const wk = '[data-opt-smart]', i9 = await v('.optgrpbody[data-sc="Shopping"] .opthint'); await tap('[data-optfold="Adding"]'); await shot('adding-open'); const i8 = await v('.optgrpbody[data-sc="Shopping"] .opthint'), ib = await pg.evaluate(s => !!document.querySelector(s).closest('.optrow').querySelector('.infobtn').getClientRects().length, wk); ok('Adding opens with its explanations still behind their (i)', i8 === i9 && ib && await v(wk) === 2, JSON.stringify([i9, i8, ib]));
+    await home(); await pg.fill('#optSearch', 'behaviour'); await pg.waitForTimeout(400); const s1 = [await v('[data-opt-sound]'), await v('[data-opt-wake]')]; await pg.fill('#optSearch', 'restock'); await pg.waitForTimeout(400); const s2 = await v('[data-pred-on]'); await pg.fill('#optSearch', ''); ok('the search finds what is in the closed rows', s1.join() === '2,2' && s2 === 2, JSON.stringify([s1, s2]));
 
     /* Icons folds, under Tiles */
     await open('Shopping'); const i0 = await v('[data-opt-iconstyle]'), iv = await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent); await shot('icons-closed'); await tap('[data-optfold="Icons"]'); const i1 = await v('[data-opt-iconstyle]'); await shot('icons-open');
@@ -95,7 +111,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('the Privacy page still says what is shared, with whom, and that shelf prices send nothing', /the chain, the item's name, the unit price and the day/.test(pr) && /Other households that turned it on can read them/.test(pr) && /needs your email in Your account/.test(pr) && /not set up yet, so it is off on every phone and nothing is sent/.test(pr), '');
 
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
-    await open('Shopping'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
+    await open('Shopping'); await shot('fr-closed'); await tap('[data-optfold="Prices & cards"]'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
     ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Adhésions|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
