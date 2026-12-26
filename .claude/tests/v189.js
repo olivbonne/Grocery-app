@@ -27,6 +27,8 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.89 (this suite): mk() leaves the app on the Plan page, where the Shop tab is #cartNavP — the
      v1.77 note about per-page nav ids applies to the SETUP as much as to the checks. */
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -47,7 +49,7 @@ const SEED = `(() => {
            recipes:[ {id:"pr1",name:"Old Stew",emoji:"",ing:[{name:"onion",cat:"vegetable"},{name:"beef",cat:"meat"}]} ] } }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:[]}));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 
@@ -245,7 +247,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     const moved = await page.evaluate(()=>{ const p=document.querySelector('#shopAddFab');
       const r=p.getBoundingClientRect();
       return { vw:window.innerWidth, r:Math.round(r.right), sheet:!!document.querySelector('#fabMoveSheet'),
-               stored:localStorage.getItem('ml_srchalign') }; });
+               stored:localStorage.getItem('ml_addpos') }; });
     ok('choosing Right puts the + on the right edge', moved.r===moved.vw, JSON.stringify(moved));
     ok('…closes the sheet', moved.sheet===false, JSON.stringify({s:moved.sheet}));
     ok('…and it is the same setting Settings holds', moved.stored==='right', String(moved.stored));

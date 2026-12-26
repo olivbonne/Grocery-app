@@ -26,6 +26,8 @@
    - v1.85 (this suite): plan chips are driven by pointerdown/pointerup (v1.84 gave them a press-and-hold),
      so an element.click() from inside page.evaluate fires nothing at all. Drive them through a real
      Playwright click, which dispatches the pointer events. */
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -49,7 +51,7 @@ const SEED = `(() => {
                            {name:"tomato sauce",cat:"others"},{name:"paprika",cat:"others"}]} ] } }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:[]}));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 

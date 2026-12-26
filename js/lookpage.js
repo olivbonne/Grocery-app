@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.88";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=3.89";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -62,16 +62,15 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
       <div class="numgrid">
         <div class="numcell"><span>${A.t("Bottom")}</span><div class="seg"><button data-opt-bara="nav|1" aria-label="${A.t("Less")}">−</button><span class="numval">${100-barAlpha("nav")}%</span><button data-opt-bara="nav|-1" aria-label="${A.t("More")}">+</button></div></div>
       </div></div></div>
-    ${subhead("Search bar")}
-    ${colRow(A.t("Background"), "opt-srchbar", srchBar, "srchbar", {page:true})}
-    ${rowNL(A.t("Align"), `<div class="seg segfull">${Object.keys(SRCH_ALIGN).map(k=>
-      `<button data-opt-srchalign="${k}" class="${srchAlign()===k?'on':''}">${A.t(SRCH_ALIGN[k])}</button>`).join("")}</div>`)}
+    ${subhead("Add button")}
+    ${rowNL(A.t("Place"), `<div class="addplace">${A.addPlaceHTML("data-opt-srchalign", "data-opt-addside")}</div>`)}
+    ${/* beside the bar the + takes the bar's height and the accent colour, so the pill's own rows would do nothing */srchAlign()==="bar" ? `<div class="opthint">${A.t("It takes the bar's height and your accent colour.")}</div>` : `${colRow(A.t("Background"), "opt-srchbar", srchBar, "srchbar", {page:true})}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Size and place")}</span><div class="optwide">
       <div class="numgrid">${numCell("srchx")}${numCell("srchy")}${numCell("srchw")}${numCell("srchh")}${numCell("srchr")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">
       <div class="numgrid">
         <div class="numcell"><span>${A.t("Search")}</span><div class="seg"><button data-opt-bara="srch|1" aria-label="${A.t("Less")}">−</button><span class="numval">${100-barAlpha("srch")}%</span><button data-opt-bara="srch|-1" aria-label="${A.t("More")}">+</button></div></div>
-      </div></div></div>
+      </div></div></div>`}
     ${/* v1.80: tiles of your own, under the same subhead-per-tile rule the three built-ins got in
           v1.78 — one tile reads as ONE thing: what it says, what it does, then colour, transparency
           and where it sits. The controls are deliberately the same shape as the bars' controls, so

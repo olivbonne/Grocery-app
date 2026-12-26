@@ -910,6 +910,10 @@
   .elsebtn .cnum { color:var(--muted2); font-weight:800; }
   .elsehd { margin:10px 2px 6px; font-size:11.5px; font-weight:800; color:var(--muted2); text-transform:uppercase; letter-spacing:.04em; }
   /* v2.23 who is shopping now, above the list; occasions in their sheet */
+  /* v3.89 added while you shop: the line that counts it, and Show */
+  .tripnew { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; margin:0 0 10px; padding:8px 14px; box-sizing:border-box;
+    border:1.5px dashed var(--accent); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:left; }
+  .tripnew b { color:var(--accent); font-weight:800; }
   .shopnow { display:flex; flex-direction:column; gap:4px; margin:0 0 10px; padding:9px 12px; border-radius:12px; background:var(--chip); color:var(--text); font-size:13px; font-weight:700; }
   .occrows { display:flex; flex-direction:column; gap:2px; max-height:46vh; overflow-y:auto; }
   .occrow { display:flex; align-items:center; gap:8px; padding:8px 2px; border-bottom:1px solid var(--line); font-size:14px; font-weight:700; color:var(--text); }
@@ -1668,6 +1672,43 @@
     transform:translate(var(--navx, 0px), var(--navy, 0px));
     width:var(--navw, auto); margin:0 auto; border-radius:var(--navr, 999px);
     box-shadow: inset 0 1px 0 var(--glass-hi), 0 12px 30px rgba(20,30,22,.25); }
+  /* The round + beside the bar (Shop). It hangs on the bar, as tall as the bar (--navh, told by syncZoomHeight), and the two are centred together:
+     the bar gives up the room (its own width when one is set, else the screen less the margins) and moves left by half of it. */
+  .bottomnav.withplus { --plusw:calc(var(--navh, 66px) + 8px); left:0; right:0; margin:0 auto; max-width:none; padding-left:8px; padding-right:8px;
+    width:min(var(--navw, 456px), 480px - 24px - var(--plusw), 100% - 24px - var(--plusw));
+    transform:translate(calc(var(--navx, 0px) - var(--plusw) / 2), var(--navy, 0px)); }
+  .navplus { position:absolute; left:calc(100% + 9px); top:-1px; bottom:-1px; width:var(--navh, 66px); padding:0; border:none; border-radius:var(--navr, 999px);
+    display:grid; place-items:center; background:var(--accent); color:var(--on-accent); box-shadow:0 12px 26px rgba(20,30,22,.28); touch-action:manipulation;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .15s ease; }
+  .navplus:active { transform:scale(.95); }
+  .bottomnav.withplus.plusl { transform:translate(calc(var(--navx, 0px) + var(--plusw) / 2), var(--navy, 0px)); }
+  .plusl > .navplus { left:auto; right:calc(100% + 9px); }
+  /* Type, Talk and Photo round the + (js/addfan.js). The fan stands on a copy of the bar's own box, so its × is exactly on the +; from the + middle
+     the three are --fr away: level with it, at 45 degrees, and straight above. --fs is the side they open to. */
+  .addfan { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:48; }
+  .fandim { position:absolute; inset:0; background:rgba(33,53,31,.45); touch-action:none; }
+  .bottomnav.fanbar { --fr:max(97px, calc(var(--navh, 66px) / 2 + 64px)); --fs:-1; height:var(--navh, 66px); box-sizing:border-box; background:none; border-color:transparent; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none; pointer-events:none; }
+  .bottomnav.fanbar.plusl { --fs:1; }
+  .fanbar > button { pointer-events:auto; }
+  .fanx { background:var(--text); color:var(--paper); }
+  .fanx > svg { transform:rotate(45deg); }
+  .fanb { position:absolute; width:68px; height:68px; margin:-34px; padding:0; border:none; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    background:var(--accent); color:var(--on-accent); font:inherit; font-size:13px; font-weight:800; line-height:1.1; box-shadow:0 8px 20px rgba(20,30,22,.32); touch-action:manipulation;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; left:calc(100% + 9px + var(--navh, 66px) / 2 + var(--fs) * var(--fr) * var(--fx)); top:calc(50% - var(--fr) * var(--fy)); }
+  .plusl > .fanb { left:calc(-9px - var(--navh, 66px) / 2 + var(--fr) * var(--fx)); }
+  .fan0 { --fx:1; --fy:0; } .fan1 { --fx:.7071; --fy:.7071; } .fan2 { --fx:0; --fy:1; }
+  .fanb:active { transform:scale(.94); }
+  .fanb:focus-visible, .fanx:focus-visible { outline:3px solid var(--paper); outline-offset:-6px; border-radius:50%; }
+  @media (prefers-reduced-motion: no-preference) { .fandim { animation:fanfade .16s ease-out; }
+    .fanb { animation:fanout .2s cubic-bezier(.2,.9,.3,1.15) backwards; } .fan1 { animation-delay:.03s; } .fan2 { animation-delay:.06s; } }
+  @keyframes fanfade { from { opacity:0; } }
+  @keyframes fanout { from { opacity:0; transform:translate(calc(var(--fs) * -1 * var(--fr) * var(--fx)), calc(var(--fr) * var(--fy))) scale(.4); } }
+  /* where the + sits: a label over each of its two rows */
+  .placelbl { margin:10px 2px 5px; font-size:13px; font-weight:700; color:var(--muted); text-align:left; }
+  .addplace { width:100%; } .addplace .placelbl:first-child { margin-top:0; }
+  .addord { width:100%; } .addord > div { display:flex; align-items:center; gap:12px; min-height:46px; font-weight:700; }
+  .addord > div + div { border-top:1px solid var(--line); } .addord b { width:16px; color:var(--muted); } .addord span { flex:1; text-align:left; }
   .bottomnav .navbtn { color:var(--navbar-text, var(--muted)); }
   .bottomnav .navbtn.active { color:var(--navbar-text, var(--text)); }
   .navbtn.active { background:var(--navsel-bg, var(--chip)); border-radius:999px; }
@@ -2989,6 +3030,12 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
   :where(.pill.tile > .pmarks > .pmark > svg) { display:block; }
   :where(.pill.tile > .pmarks > .paisle) { position:static; top:auto; right:auto; box-sizing:border-box; height:1.67em; min-width:0; padding:0 .25em;
     border-radius:.5em; display:inline-flex; align-items:center; gap:1px; font-size:.6em; }
+  :where(.pill.tile.newin) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  /* v3.89 New: added by someone else during this trip — a tag among the marks and the accent colour round the tile. On a full
+     tile the tag is white with the category's colour, as the amount is */
+  :where(.pill.tile > .pmarks > .pnew) { box-sizing:border-box; flex:none; display:inline-flex; align-items:center; height:1.7em; padding:0 .4em; border-radius:999px;
+    font-size:.52em; font-weight:800; line-height:1; white-space:nowrap; background:var(--accent); color:var(--on-accent); }
+  :where(.pill.tile.tfull > .pmarks > .pnew) { background:#fff; color:var(--tcat, var(--accent)); }
   /* name and note */
   :where(.pill.tile > .pname) { margin:0; min-width:0; font-size:var(--t-name); font-weight:800; line-height:1.12; overflow-wrap:break-word; }
   :where(.pill.tile > .pnote) { margin:0; min-width:0; font-size:var(--t-note); font-weight:500; line-height:1.2; overflow-wrap:break-word; }

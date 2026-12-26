@@ -174,11 +174,14 @@ function setSrchBar(v, quiet){ srchBar=v; setLS("ml_srchbar",v); applyTheme(); i
 /* v1.88: the search bar could be nudged with "Across" but never actually reach an edge — the wrap holds
    a 14px inset on both sides, and a 2px-per-tap stepper is the wrong instrument for crossing a screen.
    Alignment is one tap; Across still fine-tunes from wherever it lands. */
-const SRCH_ALIGN = { left:"Left", center:"Centre", right:"Right" };
+/* The household picked "bar and round +" (26 Dec 2026): the + is a round button beside the bottom bar, part of the bar itself (bottomNav in
+   app.js), and the pill over the list is a choice now. The key is new (ml_addpos; it was ml_srchalign), so a place saved in an old look or
+   style does not keep the pill on. */
+const SRCH_ALIGN = { bar:"Beside the bar", left:"Left", center:"Centre", right:"Right" };
 let _srchAlign0;
 let srchAlignV;
 function srchAlign(){ return srchAlignV; }
-function setSrchAlign(v){ srchAlignV = SRCH_ALIGN[v] ? v : "center"; setLS("ml_srchalign", srchAlignV); applyTheme(); A.render(); }
+function setSrchAlign(v){ srchAlignV = SRCH_ALIGN[v] ? v : "bar"; setLS("ml_addpos", srchAlignV); applyTheme(); A.render(); }
 /* v1.80: tiles of your own. The three bars became settable tiles in v1.78; this is the same idea with
    the list opened up — a label, an optional emoji, and one thing it does. Everything about where it
    sits and what it looks like is stored ON the tile, because unlike the three built-ins these come and
@@ -568,7 +571,7 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
       .forEach(([k,lv,rv])=>{
         /* v1.88: when the search bar is aligned to an edge, the alignment owns --srchleft/--srchright —
            centre-anchoring a width on top of that would fight it. */
-        if(k==="srchw" && srchAlign()!=="center") return;
+        if(k==="srchw" && (srchAlign()==="left" || srchAlign()==="right")) return;
         const w=numVal(k);
         if(w>0){ rs.setProperty(lv, "calc(50% - "+(w/2)+"px)"); rs.setProperty(rv, "auto"); }
         else { rs.removeProperty(lv); rs.removeProperty(rv); } });
@@ -719,8 +722,8 @@ export function boot(app){ A = app;
   srchBar = localStorage.getItem("ml_srchbar") || "auto";
   topTile = localStorage.getItem("ml_toptile") || "auto";
   navSel = localStorage.getItem("ml_navsel")  || "auto";
-  _srchAlign0 = (typeof localStorage!=="undefined") ? localStorage.getItem("ml_srchalign") : null;
-  srchAlignV = SRCH_ALIGN[_srchAlign0] ? _srchAlign0 : "center";
+  _srchAlign0 = (typeof localStorage!=="undefined") ? localStorage.getItem("ml_addpos") : null;
+  srchAlignV = SRCH_ALIGN[_srchAlign0] ? _srchAlign0 : "bar";
   catHdBg = localStorage.getItem("ml_cathdbg")  || "auto";
   catHdBrd = localStorage.getItem("ml_cathdbrd") || "auto";
   regHdTxt = localStorage.getItem("ml_reghdtext")|| "auto";
