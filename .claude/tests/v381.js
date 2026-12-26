@@ -73,6 +73,9 @@ const FULL = 844, KB = 291, BAR = 45;   // the keyboard, and the suggestion bar 
     ok('…moved before the keyboard came, as its height is known by now, and not again', near(b1.f[0], b2.f[0]) && b1.f[0]<b0.f[0], JSON.stringify([b0.f,b1.f,b2.f]));
     await blur(); await kb(0); await wait(200);
 
+    await put(L, 700); await focus(L); await wait(550); await page.setViewportSize({ width:390, height:FULL-KB-BAR }); await wait(400); const s1 = await see(L); await blur(); await page.setViewportSize({ width:390, height:FULL }); await wait(400);
+    ok('…also where the window gets shorter', s1.f[1]<=s1.foot[0]-7 && s1.f[0]>=100, JSON.stringify(s1));
+
     /* ── C. typing in a long step at the end of the page ────────────────── */
     await page.locator('#lbMethod').click(); await wait(400); const E = '[data-pstep="7"]'; await focus(E); await kb(KB+BAR); await wait(550);
     await page.evaluate(()=>{ const p=document.querySelector('.rpage'); p.scrollTop=p.scrollHeight; }); await wait(200);

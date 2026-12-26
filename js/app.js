@@ -4413,7 +4413,7 @@ function pinKbSheet(){
    went down 24px as the keyboard came, and up and down with every change of the keyboard's height (the suggestion bar, one field to the next).
    Now the top stays at the top of what is visible, however far iOS has moved the view, and only the foot comes up. The foot does not
    follow the suggestion bar either, focus or no focus; the page's own colour is under it (app.css, .rpage.kbup). */
-var _kbPageH = 0, _kbPageWas = +localStorage.getItem("ml_kbh") || 0;   // the keyboard's height as the page is drawn for it, and as last seen (0: never). var: boot-order rule
+var _kbPageH = 0, _kbPageWas = +localStorage.getItem("ml_kbh") || 0, _kbPageWin = null;   // the keyboard's height as the page is drawn for it, and as last seen (0: never); the window at its tallest. var: boot-order rule
 function pinKbPage(s, vv){
   const all = window.innerHeight, raw = Math.max(0, Math.round(all - vv.height)), up = raw > 120;
   const kb = _kbPageH = up ? (raw < _kbPageH && raw > _kbPageH - 90 ? _kbPageH : raw) : 0, was = s.style.maxHeight, off = up ? Math.max(0, Math.round(vv.offsetTop)) : 0;
@@ -4421,7 +4421,13 @@ function pinKbPage(s, vv){
   s.style.transform = up && kb !== off ? "translateY("+(off-kb)+"px)" : "";
   s.style.maxHeight = up ? Math.max(200, all-kb)+"px" : "";
   if(up && s.style.maxHeight !== was) pageField(s);
-  if(up) _kbPageWas = raw; else if(kbActive && _kbPageWas) pageField(s, false, _kbPageWas);   // a field low on the page goes up before the keyboard comes, so iOS has nothing to move out of its way
+  if(up) _kbPageWas = raw;
+  /* a field low on the page goes up before the keyboard comes, so iOS has nothing to move out of its way. Where the keyboard makes the window
+     itself shorter, it is here once the window is well under its full height: then the field is only kept clear of the foot */
+  if(!_kbPageWin || _kbPageWin.w !== window.innerWidth) _kbPageWin = { w:window.innerWidth, h:0, now:all };
+  _kbPageWin.h = Math.max(_kbPageWin.h, all); const less = _kbPageWin.h - all > 120;
+  if(!up && kbActive && less && _kbPageWin.now !== all) pageField(s); else if(!up && kbActive && !less && _kbPageWas) pageField(s, false, _kbPageWas);
+  _kbPageWin.now = all;
 }
 let kbOffset=0, kbActive=false;
 function applyKb(){ const bar=document.getElementById("botbar"); if(bar) bar.style.transform = kbOffset>1 ? `translateY(${-kbOffset}px)` : "";
