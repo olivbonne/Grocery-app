@@ -14,6 +14,8 @@
    - pasting the household's text into + opens Smart add with it and adds nothing raw; the blue tick on it does the same;
      a plain comma list pasted still goes on the list at once, as before; with Smart add off, the message stays in the box;
    - no console error. */
+/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -41,7 +43,7 @@ const MSG = "Can you get baguette  , feta cheeese, our fav cheese on your way ba
       pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
       await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
         localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(items || [it('1', 'Milk', 'fresh')])}, buyAgain:${JSON.stringify(ba || [])}, baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", v:2, mv:2 }));
-        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
         localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
         localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); ${extra || ''} })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); return { ctx, pg }; };

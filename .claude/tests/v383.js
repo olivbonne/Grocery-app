@@ -8,6 +8,8 @@
    - Down at its end puts the bar on the edge, with an iPhone's 34px foot and without; the "+" stays 12px above it;
    - Transparency says 0% when solid as designed; + makes a bar more see-through at every step, from the first; at 100% nothing of it is left, frosting included;
      the same for the search bar, the top bar, the sliders and a tile of one's own; what was stored keeps its meaning; Darker/Lighter alone changes a bar. */
+/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -26,7 +28,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
       pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
       await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return; const items = Array.from({ length:60 }, (_, i) => ({ id:"i"+i, name:"Thing "+i, cat:i%2?"fresh":"bakery", qty:1, weight:"", checked:false, tags:[] }));
         localStorage.setItem("ml_cache_v101", JSON.stringify({ items, buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", v:2, mv:2 })); localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-        localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_installhint","1");
+        localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_installhint","1");
         localStorage.setItem("ml_store","home"); localStorage.setItem("ml_theme","light"); localStorage.setItem("ml_wall","wall-4"); ${extra || ''} })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1800); };
     const shot = async n => { if (out) await pg.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };

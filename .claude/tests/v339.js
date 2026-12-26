@@ -27,7 +27,7 @@ async function page(browser, port, errors, ls, items) {
   pg.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (/Failed to load resource/i.test(t)) return; errors.push(t.slice(0, 160)); });
   pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
   const base = { ml_cache_v101: JSON.stringify({ items, buyAgain: [], baTomb: {}, stores: [], storeMeta: {}, members: ["O"], name: "Groceries", v: 2, mv: 2 }),
-    ml_lists: JSON.stringify([{ code: "v101", name: "Groceries" }]), ml_lastlist: "v101", ml_me: "O", ml_shop: "1", ml_appmig163: "1", ml_onb: JSON.stringify({ done: 1 }),
+    ml_lists: JSON.stringify([{ code: "v101", name: "Groceries" }]), ml_lastlist: "v101", ml_me: "O", ml_shop: "1", ml_addpos: "center" /* v3.86: the wide button, a choice now; SUPERSEDED only as the default */, ml_appmig163: "1", ml_onb: JSON.stringify({ done: 1 }),
     ml_nosmall: "1", ml_largecols: "3", ml_displays: JSON.stringify({ shop: "large" }), ml_caton: "0", ...ls };
   await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return; const o=${JSON.stringify(base)}; for(const k in o) localStorage.setItem(k,o[k]); })()`);
   await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);

@@ -22,13 +22,15 @@ export function amtW(text, v){ const s = String(text || ""); if(!s || !v) return
   let em = 0; for(const c of s) em += c === " " ? .26 : c === "×" ? .5 : .62;
   return Math.max(v.amth, em * v.amt + 2 * Math.round(v.amth * .3)); }
 
+/* v3.86: the New tag's width from its word (kind "new:New", "new:Nouveau"): Outfit 800 at .52 of the mark's size, .4em each side */
+export function newW(label, v){ const fs = v.flag * .52; return Math.ceil(textW(label, fs, "b") + .8 * fs); }
 /* the corner marks side by side, 2px apart: a star or clock is `flag` wide, the sale tag .72 × 1.4 of it, an aisle badge 1.4 */
 export function flagsW(kinds, v){ let w = 0;
-  (kinds || []).forEach((k, i) => { w += (i ? 2 : 0) + (k === "tag" ? v.flag * .72 * 1.4 : k === "aisle" ? v.flag * 1.4 : v.flag); });
+  (kinds || []).forEach((k, i) => { w += (i ? 2 : 0) + (k === "tag" ? v.flag * .72 * 1.4 : k === "aisle" ? v.flag * 1.4 : String(k).startsWith("new:") ? newW(k.slice(4), v) : v.flag); });
   return w; }
 
 /* A column tile's corner decisions. cols 2–4; W the tile's width in px; kinds the corner marks in order ("aisle", "star",
-   "tag", "clock", "dot"); amt the amount text; icon whether an icon is shown.
+   "tag", "clock", "dot", "new:" and its word); amt the amount text; icon whether an icon is shown.
    → { stack, below, band }:
    - the marks sit side by side in the top left; when that would reach the amount, two marks stack one under the other
      (stack); when that still reaches it, or there are three or more, they move to a row under the amount (below);

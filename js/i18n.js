@@ -8,6 +8,10 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v3.86 added while you shop: the line at the top of the list */
+  "1 new from {name}": "1 nouvel article de {name}",
+  "{n} new from {name}": "{n} nouveaux articles de {name}",
+  "{n} new": "{n} nouveaux articles",
   /* v3.65 a recipe link in the Home Screen app: open it in the app or in Safari */
   "Open the recipe's page": "Ouvrir la page de la recette",
   "Open in the app": "Ouvrir dans l'app",
@@ -1021,7 +1025,18 @@ export const FR = {
   "Name, count and store": "Nom, nombre et magasin",
   "Bottom bar": "Barre du bas",
   "Selected tab": "Onglet actif",
-  "Search bar": "Barre de recherche",
+  "Add button": "Bouton Ajouter",
+  "Beside the bar": "À côté de la barre",
+  "Over the list": "Au-dessus de la liste",
+  "On the left": "À gauche",
+  "On the right": "À droite",
+  "Type": "Écrire",
+  "Talk": "Parler",
+  "The + sits on the": "Le + est à",
+  "When you press +": "Quand vous touchez +",
+  "Move {x} up": "Monter {x}",
+  "Number 1 is at the bottom, level with the +, and the others go up from there. Each phone keeps its own side and order.": "Le numéro 1 est en bas, à la hauteur du +, et les autres montent à partir de là. Chaque téléphone garde son côté et son ordre.",
+  "It takes the bar's height and your accent colour.": "Il prend la hauteur de la barre et votre couleur d'accent.",
   "My tiles": "Mes tuiles",
   "On the list": "Sur la liste",
   "Text": "Texte",
@@ -1327,7 +1342,7 @@ export const FR = {
   "Add an ingredient — “2 lb beef”": "Ajouter un ingrédient — « 500 g de bœuf »",
   "Add this ingredient": "Ajouter cet ingrédient",
   "Where should + sit?": "Où placer le + ?",
-  "Also in Settings › Bars and overlays, with size and colour.": "Aussi dans Réglages › Barres et superpositions, avec taille et couleur.",
+  "The side is also in Settings › Shopping › Adding, with the order of Type, Talk and Photo.": "Le côté est aussi dans Réglages › Courses › Ajouts, avec l'ordre d'Écrire, Parler et Photo.",
   "as written it serves {n}": "la recette fait {n} portions",
   "Open link": "Ouvrir le lien",
   "Method": "Préparation",

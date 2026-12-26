@@ -17,6 +17,8 @@
    - v1.76: find a row by the control it carries, not by a label that may not be unique.
    - v1.77: the Lists page's nav carries its own ids; Playwright scrolls a control into view before
      clicking, so take any scroll baseline after that. */
+/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -34,7 +36,7 @@ const SEED = (extra)=>`(() => {
                 {id:"meat",label:"Meat",color:"#B5402B",emoji:"",subs:[]}],
     name:"Groceries", baMeta:{label:"Buy again",emoji:"b",img:"",pos:99}, predictReset:0 }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:["fruit"]}));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
   /* SUPERSEDED-STATE, v2.00: this suite drives controls that now live inside sections folded BY

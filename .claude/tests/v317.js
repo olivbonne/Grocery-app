@@ -5,6 +5,8 @@
    - after the toast is gone, the ⋯ menu offers "Undo: …" for the recent actions, newest first, and it still works;
    - an undo puts back only what that action changed: another item changed since keeps its change;
    - a Smart add batch can be undone; an item from it that was changed since is left, and the toast says so. */
+/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -49,7 +51,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   if(localStorage.getItem("t_seeded")) return; localStorage.setItem("t_seeded","1");
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
   ${o.cache===false ? '' : `const c=${JSON.stringify(o.cache||DOC())}; localStorage.setItem("ml_cache_v101", JSON.stringify(Object.assign(c, { mv:2 })));`}
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_installhint","1");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_installhint","1");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_store","home"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
   ${o.extra||''}
 })()`; };
