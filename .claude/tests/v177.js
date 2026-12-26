@@ -240,7 +240,7 @@ const SEED = (extra)=>`(() => {
   ok('the shop list still renders', (await page.locator('.pill').count())>0, '');
   await page.locator('#shopAddFab').click(); await page.waitForTimeout(2200);
   ok('the add sheet still opens', (await page.locator('#addSheet').count())>0, '');
-  await page.locator('#addDone').click(); await page.waitForTimeout(1500);
+  await page.locator('#addDone').click(); await page.waitForSelector('#addSheet', { state:'detached', timeout:5000 }).catch(()=>{});   // v3.90: it closes in stages, about 1.4 s in all; a fixed 1.5 s was too close on a busy machine
   ok('…and closes', (await page.locator('#addSheet').count())===0, '');
   await page.screenshot({ path: __dirname+'/v177-shop.png' });
   await settings();
