@@ -1,4 +1,4 @@
-/* v3.82 — editing a recipe holds still (O: "While editing recipe in yours, the screen is jumping everywhere, not steady").
+/* v3.81 — editing a recipe holds still (O: "While editing recipe in yours, the screen is jumping everywhere, not steady").
 
    WHAT THESE CHECKS HAVE TO PROVE, with the keyboard as an iPhone lays it: over the page (window.innerHeight does not change), the view
    sometimes moved down by iOS to show a field (visualViewport.offsetTop), and its height changing with the suggestion bar:
@@ -6,6 +6,7 @@
      one field to the next, or when the keyboard goes;
    - Cancel and Save sit on the keyboard, with no empty strip, and hold still with the suggestion bar;
    - a field low on the page comes up by what is missing and no more, before the keyboard when its height is known;
+   - the same where the keyboard makes the window itself shorter;
    - typing in a long step at the end of the page moves nothing, and a new line at its end stays clear of Cancel and Save.
    Every place is measured on what is visible: the rectangle less offsetTop. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -61,6 +62,10 @@ const FULL = 844, KB = 291, BAR = 45;   // the keyboard, and the suggestion bar 
     ok('from one field to the next, nothing moves', [n1,n2,n3].every(p=>near(p.f[0], n0.f[0]) && p.foot[1]===n0.foot[1]), JSON.stringify([n0,n1,n2,n3].map(p=>[p.f[0],p.foot[1]])));
     await blur(); await kb(0); await wait(200); const c1 = await see(N);
     ok('the keyboard going away moves nothing either, and Cancel and Save are back at the bottom', near(c1.f[0], n0.f[0]) && c1.foot[1]===FULL && c1.page[1]===FULL, JSON.stringify([n0,c1]));
+
+    /* the other way a keyboard comes (Android, and an iPhone told to): the window itself gets shorter */
+    await focus(N); await wait(550); const r0 = await see(N); await page.setViewportSize({ width:390, height:FULL-KB-BAR }); await wait(400); const r1 = await see(N); await page.setViewportSize({ width:390, height:FULL }); await wait(400); const r2 = await see(N); await blur(); await wait(100);
+    ok('where the keyboard makes the window shorter instead, the words hold still as well', near(r1.f[0], r0.f[0]) && near(r2.f[0], r0.f[0]) && r1.foot[1]===FULL-KB-BAR, JSON.stringify([r0,r1,r2]));
 
     /* ── B. a field low on the page ─────────────────────────────────────── */
     await page.locator('#lbIng').click(); await wait(400); const L = '[data-pining="5"]'; await put(L, 700); const b0 = await see(L); await focus(L); await wait(550); const b1 = await see(L); await kb(KB+BAR); await wait(550); const b2 = await see(L);

@@ -526,3 +526,9 @@ the household asked for is not a lesson.*
     `@layer app`, so v3.70's 44px for it in Edit never applied and the × stayed 36px, 14px from its place; nobody saw it, because the test
     for it only looked for the button. *Rule:* a base style goes in the layer of the things it dresses; a new size is checked by its measured
     size, not by the rule being there. *Guard:* v380 measures each × (44px, one line, inside the page) and where the amount beside it ends.
+107. **A page that is placed from its foot moves its words with everything that changes under it.** While a recipe was edited, the full-screen
+    page was placed as the small sheets are: from the keyboard up, 24px short of the screen. The words went down 24px as the keyboard came and
+    45px up and down with its suggestion bar; and each letter in a long step folded the field to two lines to measure it, which shortened the page
+    and moved it by up to 252px. v370 only checked that Save was above the keyboard. *Rule:* what fills the screen is held where its words hang
+    from, the top; measuring puts the scroll place back; and a check for the keyboard follows one word through its coming, changing and
+    going, in both ways it comes (laid over the page, or making the window shorter). *Guard:* v381 does that; v3.80 fails 11 of its checks.
