@@ -19,6 +19,8 @@
    - v1.85: plan chips are pointer-event driven; element.click() from page.evaluate fires nothing.
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH message appeared, never merely that an error appeared. */
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -35,7 +37,7 @@ const SEED = `(() => {
     baMeta:{label:"Buy again",emoji:"b",img:"",pos:99}, predictReset:0, purch:{}, plan:{days:{},recipes:[]} }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:[]}));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 

@@ -23,6 +23,8 @@
    - v1.81: "the element exists" says nothing about whether it can be SEEN.
    - v1.82: addInitScript re-runs on every navigation, so a seed must be idempotent.
    - v1.87: each page's nav carries its own ids — the set is Shop / Plan / Settings. */
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -38,7 +40,7 @@ const SEED = `(() => {
     baMeta:{label:"Buy again",emoji:"b",img:"",pos:99}, predictReset:0, purch:{}, plan:{days:{},recipes:[]} }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:[]}));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
   /* SUPERSEDED-STATE, v2.00: this suite drives controls that now live inside sections folded BY
      DEFAULT (Colour, Bars and overlays, Category headings, Tiles, Layout & motion), so it starts from
@@ -169,7 +171,7 @@ const SEED = `(() => {
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
     const after = await geo();
     ok('the choice survives a relaunch', after.pillR===after.vw, JSON.stringify(after));
-    const stored = await page.evaluate(()=>({ key:localStorage.getItem('ml_srchalign'),
+    const stored = await page.evaluate(()=>({ key:localStorage.getItem('ml_addpos'),
       inState:JSON.stringify(JSON.parse(localStorage.getItem('ml_cache_v101'))).indexOf('srchalign')>=0 }));
     ok('…kept as an appearance setting on this device', stored.key==='right', JSON.stringify(stored));
     ok('…and never written into the shared list', stored.inState===false, JSON.stringify(stored));

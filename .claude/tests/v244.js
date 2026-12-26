@@ -112,7 +112,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
       c && c.path==='access/v101' && JSON.stringify(c.d.acl)==='{"anon1":true}' && c.d.names && c.d.names.anon1==='O' && typeof c.d.joinKey==='string' && c.d.joinKey.length>=16
       && Math.abs(c.d.openUntil - (Date.now()+30*864e5)) < 36e5, JSON.stringify(w1).slice(0,300));
     ok('…and the phone keeps the key', (await ls('ml_jk_v101'))===(c && c.d.joinKey), String(await ls('ml_jk_v101')));
-    await tap('#setNav'); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.89: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
+    await tap('#setNav'); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.91: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
     const sh = await page.evaluate(()=>window.__shared);
     ok('the app\'s share link carries the join key', sh && /[?&]k=[A-Za-z0-9_-]{22}\.\d{10}$/.test(sh.url) && sh.url.endsWith('k='+encodeURIComponent(await ls('ml_jk_v101'))), JSON.stringify(sh));
 
@@ -157,7 +157,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     ok('Remove takes the person off AND changes the link', r && r.d.acl.u2===false && r.d.joinKey && r.d.joinKey!==KEY && r.d.openUntil===0 && (await ls('ml_jk_v101'))===r.d.joinKey, JSON.stringify(r));
     await toPeople();
     const k1 = await ls('ml_jk_v101');
-    /* SUPERSEDED by v3.89: removing someone turns the link off, so there is no button to turn it off again; Share list makes the next one. Still protects: the next link has another key, kept on this phone */
+    /* SUPERSEDED by v3.91: removing someone turns the link off, so there is no button to turn it off again; Share list makes the next one. Still protects: the next link has another key, kept on this phone */
     ok('…and leaves the link off, with nothing more to turn off', /\.0$/.test(k1) && await page.evaluate(()=>!document.querySelector('#accessNewKey') && /link is off/.test(document.querySelector('#accessBox').textContent)), k1);
     await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
     await tap('#optShare'); await page.waitForTimeout(700);

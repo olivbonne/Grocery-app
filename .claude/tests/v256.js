@@ -68,7 +68,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk(Object.assign({}, TWO, { last:"v202" }), '?list=v101');
     ok('2 · the home-screen address names Groceries, but the list used last (Hardware) opens', /Hardware/.test(await title()), await title());
     await mk(Object.assign({}, TWO, { last:"v202" }), '?list=v303&k=abcdefghijklmnop');
-    /* SUPERSEDED by v3.89: a link to a list this phone doesn't have asks before joining (v389 joins with it); one to a list it has still opens that list, not the one used last */
+    /* SUPERSEDED by v3.91: a link to a list this phone doesn't have asks before joining (v391 joins with it); one to a list it has still opens that list, not the one used last */
     ok('2 · a share link (with its key) opens its own list, after asking when the phone does not have it', await page.evaluate(()=>!!document.querySelector('#invitePage #invGo') && localStorage.getItem('ml_lastlist')==='v202'), await page.evaluate(()=>localStorage.getItem('ml_lastlist')));
     await mk(Object.assign({}, TWO, { last:"v202" }), '?list=v101&k=abcdefghijklmnop');
     ok('2 · …and at once when it does', await page.evaluate(()=>localStorage.getItem('ml_lastlist'))==='v101', await page.evaluate(()=>localStorage.getItem('ml_lastlist')));

@@ -1,4 +1,4 @@
-/* v3.89 — Share list works for anyone (O, Dec 27: "I want to make sure share list works properly and is able to share list with anyone").
+/* v3.91 — Share list works for anyone (O, Dec 27: "I want to make sure share list works properly and is able to share list with anyone").
 
    The fake database here enforces the access rules (as v299's), keeps this phone's own stale copy of a record when asked, and can be read and
    changed by the suite as "another phone". The whole of it was also run once with the real Firebase SDK, two to seven phones and the repo's rules in

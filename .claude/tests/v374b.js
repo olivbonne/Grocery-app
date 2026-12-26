@@ -11,6 +11,8 @@
    - a bar moved or made taller in Advanced look still carries the "+" with it;
    - the page still ends clear of what floats over it;
    - a view with no height (the app put away) is not logged and moves nothing; a "+" really out of place is still put back and logged (v232). */
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
+   (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -29,7 +31,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
       await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
         localStorage.setItem("ml_cache_v101", JSON.stringify({ items:${JSON.stringify(items)}, buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", v:2, mv:2,
           plan:{ days:{ "${k(wk)}":[{id:"m1",kind:"recipe",rid:"r1",name:"Soup"}] }, recipes:[{id:"r1",name:"Soup",ing:[{name:"Carrot",qty:1,weight:"",cat:"fresh"}]}], saved:[] } }));
-        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
+        localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O"); localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
         ${extra || ''} })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1600); return pg; };
     const gap = (pg, id = 'shopAddFabWrap') => pg.evaluate(id => { const f = document.getElementById(id), b = document.getElementById('bottomnav'); return f && f.getBoundingClientRect().height ? Math.round(b.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null; }, id);
