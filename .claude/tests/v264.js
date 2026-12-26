@@ -62,7 +62,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#dictBox').fill('two litres of milk and bread'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const call = api.find(a=>/api\/parse/.test(a.url));
     ok('return sends the TEXT to Smart add, and its review opens', call && /two litres of milk and bread/.test(call.body) && !(await page.locator('#dictBox').count()), call ? call.body.slice(0,80) : 'no call');
-    /* SUPERSEDED by the recording test (v3.84, O: "keep the keyboard microphone. But it'd be good to do a test"): this read that nothing
+    /* SUPERSEDED by the recording test (v3.85, O: "keep the keyboard microphone. But it'd be good to do a test"): this read that nothing
        records anywhere. What it still protects: the household's own talking is text only, and the one place that can record is the
        trial, which nothing but its private code (or a phone that already gave it) opens. */
     const jsAll = {}; (function walk(d){ for(const e of fs.readdirSync(d, { withFileTypes:true })){ const f=path.join(d, e.name); if(e.isDirectory()) walk(f); else if(e.name.endsWith('.js')) jsAll[path.relative(path.join(ROOT,'js'), f)]=fs.readFileSync(f,'utf8'); } })(path.join(ROOT,'js'));

@@ -8,9 +8,10 @@ A vanilla-JS PWA for one household: no build step, no framework. iPhone home-scr
 Firebase Firestore syncs the list live; Vercel serves `main` as static files plus the functions in `api/`.
 
 - `index.html` is the shell: markup, the public Firebase config, three small boot scripts (one reports crashes). Styles: `app.css`.
-- `js/app.js` is the app (~7,400 lines, one ES module). It imports the rest of `js/`:
+- `js/app.js` is the app (one ES module). It imports the rest of `js/`:
   - **pure modules** (no imports, no DOM; the app passes in what they need; unit-tested by their version's suite):
     `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a recipe's method, v3.79),
+    `same.js` (ingredient names that are one thing, v3.84),
     `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `i18n.js`;
   - **doors**: `platform.js` (the only module that touches the device), `store.js` (the only one that touches Firestore),
     `photos.js` (photos on items, built to be removable);
@@ -26,7 +27,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
 - **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
   them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays in app.js too.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
-  `card`, `fridge`, `prices`, `feedback`, `voice` (a trial: `docs/ai-setup.md`). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
+  `card`, `fridge`, `prices`, `feedback`, `voice` (a trial). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
   GitHub issue per function and code (`lib/report.js`). Keys and settings are env vars: `docs/ai-setup.md`.
   The photo/receipt/card/fridge/aisle functions never log the photo or what they read (card: never the number);
   `prices` never logs the search or the products.
