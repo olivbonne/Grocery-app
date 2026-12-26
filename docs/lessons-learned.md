@@ -526,13 +526,27 @@ the household asked for is not a lesson.*
     `@layer app`, so v3.70's 44px for it in Edit never applied and the × stayed 36px, 14px from its place; nobody saw it, because the test
     for it only looked for the button. *Rule:* a base style goes in the layer of the things it dresses; a new size is checked by its measured
     size, not by the rule being there. *Guard:* v380 measures each × (44px, one line, inside the page) and where the amount beside it ends.
-107. **A line that a browser ignores is a change waiting for its next version.** index.html asked for `interactive-widget=resizes-content`, which
+107. **A page that is placed from its foot moves its words with everything that changes under it.** While a recipe was edited, the full-screen
+    page was placed as the small sheets are: from the keyboard up, 24px short of the screen. The words went down 24px as the keyboard came and
+    45px up and down with its suggestion bar; and each letter in a long step folded the field to two lines to measure it, which shortened the page
+    and moved it by up to 252px. v370 only checked that Save was above the keyboard. *Rule:* what fills the screen is held where its words hang
+    from, the top; measuring puts the scroll place back; and a check for the keyboard follows one word through its coming, changing and
+    going, in both ways it comes (laid over the page, or making the window shorter). *Guard:* v382 does that; v3.80 fails 11 of its checks.
+108. **"We did not get it" and "it is not there" are two messages.** Eight Instagram posts in a row (26 December 2026) came back without their
+    caption, and the app told O that the caption "doesn't list the ingredients"; it did. The reader knew only "too short", for a caption that was
+    missing as for one that said "So good". A read that came through with an empty recipe was logged nowhere, so an empty log was taken for
+    success; and a photo search that failed was replaced by plain results without a word (the household saw pictures on Google's results only).
+    Lesson 100 again, one step on. *Rule:* what a source withheld and what it said are told apart where they are read, all the way to the message;
+    a fallback that hides a failure logs it; every way a read can end leaves a line. *Guard:* api-recipe.js feeds the reader a post with no words,
+    with the site's own name, and with a short caption; api-recipe-search.js refuses `site:` and expects photos and a logged reason; v382b reads
+    the messages, in French too. That Serper refuses `site:` is a guess until the log says so.
+109. **A line that a browser ignores is a change waiting for its next version.** index.html asked for `interactive-widget=resizes-content`, which
     iPhones ignored until Safari 27.3 (WebKit bug 259770). Then the window really shrank for the keyboard, and could stay short after it: the
     household's picture shows the bar and the wallpaper ending where the keyboard was. Our own check (barCheck) measured from the window's foot, so it
     saw a bar in its place. *Rule:* ask only for what the app is built for (here: the keyboard lies over the page and visualViewport says how much shows);
     a check that something is in place needs a measure that the fault itself cannot move. *Guard:* v383 shortens an iPhone's window with nobody typing and
     looks for the bar at the full screen's foot. That O's phone obeys the line is inferred from their picture of Edit (no 24px gap at its top).
-108. **A setting that works in the code can still do nothing for the person.** Transparency said 100% for a solid bar and stopped there, so its + was dead,
+110. **A setting that works in the code can still do nothing for the person.** Transparency said 100% for a solid bar and stopped there, so its + was dead,
     and its first step down made a glass bar more solid; Down ended 4px above the edge; Darker and Lighter were stored and never read on ten rows.
     *Rule:* a new look setting is pressed once each way from where it starts, and the screen compared before and after. *Guard:* v383 for these; a
     one-off run tried every look setting on 13 screens (December 2026): Corner, Gap and Choices for Add items, My card and Other sliders change nothing.
