@@ -1,0 +1,16 @@
+FAIL base missing: card flaky: 
+FAIL ml_textcol | #1E8E3E → shop:6614 shopend:6560 edit:9974 editmore:11391 lists:6398 menu:10917 add:3793 addtyped:3149 smart:7209 smartedit:6896 plan:5571 settings:4207
+FAIL ml_navr | 2 → shop:4158 shopend:4158 edit:645 editmore:645 lists:645 menu:4158 smart:645 smartedit:645 plan:4190 settings:4190 | 40 → NOTHING
+FAIL ml_topbara | 95 → shop:5 shopend:920 menu:2 plan:2 settings:2 | 40 → shop:27211 shopend:27130 edit:27123 editmore:27123 lists:27123 menu:19374 add:27123 addtyped:27123 smart:27123 smartedit:27123 plan:26069 settings:25656
+FAIL ml_srchh | 2 → shop:5269 shopend:5269 menu:5269 | 40 → shop:42269 shopend:70914 edit:31674 editmore:30562 lists:32591 menu:27931 smart:17459 smartedit:4295
+FAIL ml_epillbg | #1E8E3E → edit:18949 editmore:27230 smartedit:23201
+FAIL ml_lk_add_rad | 0 → NOTHING | 28 → NOTHING
+FAIL ml_lk_other_gapy | 0 → NOTHING | 24 → NOTHING
+FAIL ml_lk_edit_rgapx | 0 → NOTHING | 32 → NOTHING
+FAIL ml_linew | fine → shop:1027 shopend:857 edit:1112 editmore:1112 lists:1016 menu:594 add:1016 addtyped:1415 smart:1244 smartedit:1382 | bold → shop:961 shopend:760 edit:1100 editmore:1100 lists:952 menu:562 add:952 addtyped:1346 smart:1154 smartedit:1291
+FAIL ml_tilerad | 0 → shop:1133 shopend:834 edit:1073 editmore:1073 lists:1073 menu:422 add:2117 addtyped:2050 smart:1072 smartedit:1071 | 28 → shop:2216 shopend:1670 edit:2078 editmore:2078 lists:2078 menu:856 add:3369 addtyped:3451 smart:2077 smartedit:2075
+FAIL ml_chdpx | -4 → shop:922 shopend:17 edit:910 editmore:910 lists:910 menu:528 add:910 addtyped:910 smart:910 smartedit:910 | 30 → shop:1205 shopend:1174 edit:1194 editmore:1194 lists:1194 menu:457 add:1194 addtyped:1194 smart:1194 smartedit:1194
+FAIL ml_rhdpy | 5 → shop:13539 shopend:34098 edit:6733 editmore:4485 lists:10000 menu:11289 add:1923 addtyped:915 smart:6396 smartedit:977 | 20 → shop:10845 shopend:37782 edit:12609 editmore:12055 lists:10522 menu:8893 add:3397 addtyped:1769 smart:10397 smartedit:4109
+FAIL ml_utiletextshade | 3 → addtyped:210 | -3 → addtyped:210
+FAIL ml_toptileshade | 3 → shop:8952 shopend:8952 edit:8932 editmore:8932 lists:8932 menu:7872 add:8932 addtyped:8932 smart:8932 smartedit:8932 plan:4955 | -3 → shop:8967 shopend:8967 edit:8960 editmore:8960 lists:8960 menu:7885 add:8960 addtyped:8960 smart:8960 smartedit:8960 plan:4967
+exit 0
