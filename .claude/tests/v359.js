@@ -52,7 +52,7 @@ const seed = `(() => {
   const [port,out]=process.argv.slice(2);
   const errors=[];
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('the new words have their French', ['"Recipes"','"Tonight · {d}"','"Add {n} new items to the list"','"{a} of {b} on the list"','"Move or copy to another day"','"Search"'   /* v3.86: shorter, beside Add recipe */,'"Plan it"'].every(k=>fr.includes(k+':')), '');
+  ok('the new words have their French', ['"Recipes"',/* SUPERSEDED by v3.88 (O's picks, the week as a simple list): Tonight, the line of totals and the long button are gone; their words went with them */ '"Add to list"','"{n} new items"','"1 new item"','"Move or copy to another day"','"Search"'   /* v3.86: shorter, beside Add recipe */,'"Plan it"'].every(k=>fr.includes(k+':')), '');
 
   const now = new Date(), idx = (now.getDay()+6)%7;   // today's place in the week, Monday = 0
   const key = x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -85,17 +85,17 @@ const seed = `(() => {
     ok('the Plan page opens on Week, with a Week | Recipes switch', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await has('#pvRecipes')), '');
 
     /* ── B. where the week stands, the sticky button ───────────────────── */
-    const s1 = await page.evaluate(()=>({ l:(document.querySelector('.plansum .psleft')||{}).textContent, r:(document.querySelector('.plansum .psright')||{}).textContent,
-      btn:(document.querySelector('#pwStick #pwToList .pwsh')||{}).textContent, fixed:getComputedStyle(document.getElementById('pwStick')||document.body).position }));
-    ok('the line under the week: meals and free days, and none on the list yet', s1.l===`${mealsN} meals · ${freeN} days free` && s1.r===`0 of ${mealsN} on the list`, JSON.stringify(s1));
-    ok('the sticky button says how much is new (leeks, stock, pizza)', s1.btn==='Add 3 new items to the list' && s1.fixed==='fixed', JSON.stringify(s1));
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): no line of totals; the button says Add to list, with how many. Still protects: the count is right and the button stays in reach. */
+    const s1 = await page.evaluate(()=>({ l:!!document.querySelector('.plansum'), btn:[...document.querySelectorAll('#pwStick #pwToList > *')].map(x=>x.textContent.trim()).join(' | '), fixed:getComputedStyle(document.getElementById('pwStick')||document.body).position }));
+    ok('the week has no line of totals', !s1.l, JSON.stringify(s1));
+    ok('the sticky button says how much is new (leeks, stock, pizza)', s1.btn==='Add to list | 3 new items' && s1.fixed==='fixed', JSON.stringify(s1));
     await tap('#pwToList');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].length);
     ok('…and opens the week\'s review', rows===3, String(rows));
     await tap('#smartConfirm', 900);
-    const s2 = await page.evaluate(()=>({ r:(document.querySelector('.plansum .psright')||{}).textContent, quiet:!!document.querySelector('#pwStick.quiet'),
-      btn:(document.querySelector('#pwToList .pwsh')||{}).textContent, ticks:document.querySelectorAll('.pchip.sent .pctick').length }));
-    ok('once added: "All on the list", a quiet button, and a tick on each meal', s2.r==='All on the list' && s2.quiet && s2.btn==='Everything planned is on the list' && s2.ticks===2, JSON.stringify(s2));
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes, and the ticks say it. */
+    const s2 = await page.evaluate(()=>({ btn:!!document.querySelector('#pwToList'), ticks:document.querySelectorAll('.pchip.sent .pctick').length }));
+    ok('once added: a tick on each meal, and no button left', !s2.btn && s2.ticks===2, JSON.stringify(s2));
     await page.evaluate(()=>{ const b=document.getElementById('undoBtn'); });
 
     /* ── C. past days, the "+ Dinner" gap ──────────────────────────────── */
@@ -108,9 +108,10 @@ const seed = `(() => {
     await closeSheet('#paBg');
 
     /* ── D. Tonight ────────────────────────────────────────────────────── */
-    const d1 = await page.evaluate(()=>{ const c=document.querySelector('.ptonight'); return c ? { n:(c.querySelector('.ptn')||{}).textContent, b:[...c.querySelectorAll('.ptb')].map(x=>x.textContent.trim()) } : null; });
-    ok('Tonight shows today\'s meal, with Method, Ingredients and Link', d1 && d1.n==='Leek stew' && JSON.stringify(d1.b)==='["Method","Ingredients","Link"]', JSON.stringify(d1));
-    await tap('[data-ptmethod]');
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): no Tonight box; today's day is marked, and its meal opens the same three. */
+    const d1 = await page.evaluate(()=>({ box:!!document.querySelector('.ptonight'), n:[...document.querySelectorAll('.planday.today .pcname')].map(x=>x.textContent.trim()) }));
+    ok('today\'s meal is on today\'s row, and the Tonight box is gone', !d1.box && d1.n.join()==='Leek stew', JSON.stringify(d1));
+    await tap('.planday.today .pchip'); await tap('#ppMethod');
     const d2 = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .ppsteps li')].map(l=>l.textContent));
     /* SUPERSEDED by v3.79 (O's ask): a step carries the amount of what it uses. Still protects: Method opens on the steps, every word there */
     ok('Method opens the meal sheet on its steps', d2.length===2 && d2[0]==='Chop the 2 leeks.' && d2[1]==='Simmer in the 1 l stock.', JSON.stringify(d2));

@@ -118,9 +118,10 @@ const SEED = (extra)=>`(() => {
     await mk();
     const more = await page.evaluate(()=>{
       const b=document.querySelector('.pdmore');
-      return b ? { text:b.textContent.trim(), svg:b.querySelectorAll('svg').length,
+      return b ? { text:b.textContent.trim(), label:b.getAttribute('aria-label')||'', svg:b.querySelectorAll('svg').length,
                    w:Math.round(b.getBoundingClientRect().width) } : null; });
-    ok('the day\'s button is a +, not three dots', more && more.text==='+' && more.svg===0, JSON.stringify(more));
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): the day's name is the button now, as wide as its column, and it says what it does. Still protects: it is not three dots. */
+    ok('the day\'s button is its name, which adds to it, not three dots', more && /^Add to \w+day$/.test(more.label) && more.text.length>3 && more.w>=44 && more.svg===0, JSON.stringify(more));
     ok('…and it is still a real target', more && more.w>=36, JSON.stringify({w:more&&more.w}));
 
     /* ── 2. the sheet sits on top of the keyboard ───────────────────────── */

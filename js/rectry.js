@@ -5,7 +5,7 @@
    Its French is here and not in js/i18n.js, so that it goes away with the file.
    The things to see, each a step on the sheet: whether the words come back, and three of the phone's own, a first recording, a second one without leaving the app (one developer's worked only
    once), and one after the app was closed and opened again (an open WebKit report says the permission is asked at every launch). */
-import { canRecord, micPermission, recordStart, soundOpen, isHomeScreenApp, isAppleMobile, hasClipboard, copyText } from "./platform.js?v=3.87";
+import { canRecord, micPermission, recordStart, soundOpen, isHomeScreenApp, isAppleMobile, hasClipboard, copyText } from "./platform.js?v=3.88";
 
 const KEY = "ml_rectry";            // { code, open, log:[…] } on this phone only; in APP_EXCLUDE and APP_EXCLUDE_BOOT
 const LAUNCH = Math.round(performance.timeOrigin);   // one per opening of the app
