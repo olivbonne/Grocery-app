@@ -190,7 +190,7 @@ to the list are confirmed before anything changes, at most 30 photos a day per p
 
 `POST /api/prices` (`api/prices.js`) asks [Apify](https://apify.com), a paid scraping service, for Coles, Woolworths and ALDI
 shelf prices — the plan and its caveats are in `docs/price-feed.md` (household use only: the supermarkets' terms do not allow
-scraping). Off until a person switches Settings › Smart features › "Shelf prices from the supermarkets' websites" on.
+scraping). Greyed out on every phone until `FEED_SET_UP` in `js/app.js` is true (v3.77); then off until a person switches Settings › Shopping › Prices & cards › "Weekly shelf prices" on.
 
 | Variable | What it is |
 |---|---|

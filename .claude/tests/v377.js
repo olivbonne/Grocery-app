@@ -1,0 +1,88 @@
+/* v3.77 (the household's third review of Settings, 26 December 2026), Shopping › Prices & cards: "the description … are fairly long"; "maybe read receipt after a shop";
+   "share my prices, with others"; shelf prices "to be grayed out and the user can't do anything with it … below the cards"; "I want to rename the cards at the till … cards. That's it."
+
+   WHAT THESE CHECKS HAVE TO PROVE:
+   - the group is, in order: Read the receipt after a shop, Memberships, Cards, Share my prices with others, Weekly shelf prices; each on one line at 390 px;
+   - the texts are the short ones, and each switch still does what it did;
+   - Weekly shelf prices is last, greyed, says why, and nothing happens when it is tapped; a phone that had it on is off, Edit item offers no Shelf prices, and nothing is asked;
+   - the search still finds Cards by its old name; French has the words; the Privacy page still says what is shared. */
+const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
+export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
+export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
+export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
+const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
+const T = Date.now(), MKT = { ml_fill_v141: '1', ml_fill: 'empty', ml_theme: 'light' };   // as a saved style is: with its theme
+const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
+  { id: 'p', name: 'Paper', keys: { ml_fill_v141: '1', ml_linew: 'thin', ml_theme: 'light' }, at: T }, { id: 'a', name: 'Airy', keys: { ml_fill_v141: '1', ml_linew: 'bold', ml_theme: 'light' }, at: T },
+  { id: 'm', name: 'Market', keys: MKT, at: T }, { id: 'd', name: 'Dark', keys: { ml_fill_v141: '1', ml_theme: 'dark' }, at: T }] }, '*': { at: T, by: 'O', keys: MKT } };
+(async () => {
+  const [port, out] = process.argv.slice(2); const errors = []; let browser;
+  try {
+    browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 560 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB }));
+    const pg = await ctx.newPage(); pg.setDefaultTimeout(9000);
+    pg.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (/Failed to load resource|Content Security Policy|service ?worker/i.test(t)) return; errors.push(t.slice(0, 160)); });
+    pg.on('pageerror', e => errors.push('PAGEERR ' + e.message)); pg.on('dialog', d => d.accept());
+    await pg.addInitScript(`(() => { if(localStorage.getItem("ml_me")) return;
+      localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"i1",name:"Milk",cat:"fresh",qty:1,weight:"",checked:false,tags:[]}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","P"], name:"Groceries", v:2, mv:2, looks:${JSON.stringify(LOOKS)} }));
+      localStorage.setItem("ml_hist_v101", JSON.stringify([{t:Date.now()-60000,a:"add",n:"milk"}])); localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+      localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); })()`);
+    await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(3000);
+    const shot = async n => { if (out) await pg.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
+    /* where the person is: the title, a way back, how far down, and the styles on screen (* = the lit one) */
+    const at = () => pg.evaluate(() => { const v = e => e.getClientRects().length > 0; const tt = document.querySelector('#topfix .title');
+      return { title: tt ? tt.textContent.trim() : '', back: !!document.querySelector('#lookBack'), y: Math.round(scrollY), left: sessionStorage.getItem('ml_backto'),
+        chips: [...document.querySelectorAll('[data-style-use]')].filter(v).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')),
+        menu: [...document.querySelectorAll('.optpage .chipmenu > *')].filter(v).map(e => e.textContent.trim()).join('|') }; });
+    const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
+    const tap = async s => { await pg.locator(s).filter({ visible: true }).first().click(); await pg.waitForTimeout(450); };
+    /* a control that reloads the app: tapped where it is, then the new page is waited for by a mark the old one carries */
+    const tapReload = async (sel, text) => { await pg.evaluate(() => { window.__old = 1; });
+      const y = await pg.evaluate(({ sel, text }) => { const b = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && (!text || e.textContent.trim() === text)); const y = Math.round(scrollY); b.click(); return y; }, { sel, text });
+      await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(2500); return y; };
+    const home = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); };
+
+    const title = async () => (await at()).title, open = async s => { await home(); await tap(`.optsect[data-sect="${s}"]`); };
+    const areas = () => pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].filter(e => e.getClientRects().length).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join());
+    const sects = () => pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length).map(e => e.dataset.sect).join());
+    const seen = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
+    const TILE = '[data-opt-fill],[data-opt-tilebg],[data-opt-utilebg],[data-opt-num="rad"],[data-opt-num="gapx"]', HEAD = '[data-opt-cathdbg],[data-opt-reghdbg],[data-opt-num="chdr"],[data-opt-num="rhdg"]';
+
+    const title = async () => (await at()).title, open = async s => { await home(); await tap(`.optsect[data-sect="${s}"]`); };
+    const v = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
+    await open('Shopping'); await pg.evaluate(() => [...document.querySelectorAll('.optsub')].find(e => /^Prices & cards/.test(e.textContent)).scrollIntoView({ block: 'start' })); await pg.evaluate(() => scrollBy(0, -90)); await pg.waitForTimeout(250); await shot('prices');
+    const rows = () => pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.classList.contains('optsub') && /^(Prices & cards|Prix et cartes)/.test(e.textContent)), o = [];
+      for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.length - 1].id }; });
+    const r0 = await rows();
+    ok('Prices & cards, in the order asked for', r0.o.map(x => x.n).join('|') === "Read the receipt after a shop|Memberships|Cards|Share my prices with others|Weekly shelf prices", JSON.stringify(r0));
+    ok('…each name on one line', r0.o.every(x => x.h === 1), JSON.stringify(r0.o)); ok('…and shelf prices is the very last thing on the page', r0.end === 'optFeedOff', r0.end);
+    const dim = await pg.evaluate(() => { const e = document.querySelector('#optFeedOff'), s = e.querySelector('.optsw'); return { off: [...s.querySelectorAll('button')].every(b => b.disabled), on: s.querySelector('.on').textContent, op: +getComputedStyle(s).opacity, why: e.querySelector('.olb-s').textContent, grey: getComputedStyle(e.querySelector('.optlabel')).color !== getComputedStyle(document.querySelector('[data-optfold="Cards"] .optsname')).color }; });
+    ok('Weekly shelf prices is greyed, off, and says why', dim.off && dim.on === 'Off' && dim.op < .6 && dim.grey && dim.why === 'Not set up yet', JSON.stringify(dim));
+    const bx = await pg.evaluate(() => { const e = document.querySelector('#optFeedOff .optsw'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await pg.waitForTimeout(150); await shot('prices-end'); await pg.mouse.click(...bx); await pg.waitForTimeout(400);
+    ok('…a tap on it does nothing', await ls('ml_feed') === null && await title() === 'Shopping', String(await ls('ml_feed')));
+    await tap('[data-opt-sharepx="1"]'); const sp = await pg.evaluate(() => { const r = document.querySelector('[data-opt-sharepx]').closest('.optrow'), h = r.nextElementSibling; return { on: localStorage.getItem('ml_sharepx'), t: h.textContent }; });
+    ok('Share my prices with others still switches, its text short', sp.on === '1' && sp.t === 'Shares receipt prices, never your list or your card.', JSON.stringify(sp)); await tap('[data-opt-sharepx="0"]');
+    await tap('[data-opt-rcptask]:not(.on)'); const ra = await pg.evaluate(() => document.querySelector('[data-opt-rcptask].on').dataset.optRcptask); await tap('[data-opt-rcptask]:not(.on)'); ok('…and so does the receipt row', ra !== await pg.evaluate(() => document.querySelector('[data-opt-rcptask].on').dataset.optRcptask), ra);
+    await tap('[data-optfold="Memberships"]'); await shot('memberships'); ok('Memberships has its short text', await pg.evaluate(() => [...document.querySelectorAll('.optinfold')].some(e => e.getClientRects().length && e.textContent.trim() === "10% off one shop a month. Match these to your membership's rules.")), '');
+    await tap('[data-optfold="Memberships"]'); await tap('[data-optfold="Cards"]'); await shot('cards'); ok('Cards opens in place', await v('[data-opt-cardask]') === 2 && await title() === 'Shopping', '');
+    await home(); const find = async q => { await pg.fill('#optSearch', q); await pg.waitForTimeout(400); return v('[data-opt-cardask]'); }; ok('the search finds Cards by its old name too', await find('cards at the till') === 2 && await find('cards') === 2, ''); await pg.fill('#optSearch', '');
+
+    /* a phone that had shelf prices on */
+    await pg.evaluate(() => localStorage.setItem('ml_feed', '1')); const asked = []; pg.on('request', q => { if (/\/api\/prices/.test(q.url())) asked.push(q.url()); });
+    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(6000);
+    ok('a phone that had shelf prices on: off, and nothing is asked', await ls('ml_feed') === null && asked.length === 0, JSON.stringify([await ls('ml_feed'), asked]));
+    const pr = await pg.evaluate(async () => (await (await fetch('/privacy.html')).text()).replace(/<[^>]+>/g, '').replace(/\s+/g, ' '));
+    ok('the Privacy page still says what is shared, with whom, and that shelf prices send nothing', /the chain, the item's name, the unit price and the day/.test(pr) && /Other households that turned it on can read them/.test(pr) && /needs your email in Your account/.test(pr) && /not set up yet, so it is off on every phone and nothing is sent/.test(pr), '');
+
+    await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
+    await open('Shopping'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
+    ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Abonnements|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
+  } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
+  ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
+  if (browser) await browser.close();
+  results.forEach(([n, p, x]) => console.log(`${p ? 'PASS' : 'FAIL'}  ${n}${x ? '   ' + x : ''}`));
+  console.log(`\n${results.filter(r => r[1]).length}/${results.length} passed`);
+  process.exit(results.every(r => r[1]) ? 0 : 1);
+})();

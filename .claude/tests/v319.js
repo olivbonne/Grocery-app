@@ -87,12 +87,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     const openMore = async () => { await hold('#zoomer .pill[data-pill="1"]');   /* the same item reopened keeps More as it was (v3.10) */
       if(await page.getAttribute('#edMore','aria-expanded')!=='true'){ await page.click('#edMore'); await page.waitForTimeout(400); } };
     const BASE = 'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","3");';
-    const ON = BASE + 'localStorage.setItem("ml_feed","1");';
+    /* SUPERSEDED by v3.77: the price service was never set up, so the switch is greyed and off (v377.js) until it is. What follows still protects how it works once it is set up, which the suite says with __feedReady. */
+    const ON = BASE + 'window.__feedReady = true; localStorage.setItem("ml_feed","1");', READY = BASE + 'window.__feedReady = true;';
     const PRODS = [{ id:"111", name:"Coles Full Cream Milk", size:"2L", price:3.1 }, { id:"222", name:"Dairy Farmers Milk", size:"2L", price:4.2 }];
     reply = b => b.mode==='search' ? { delay:700, body:{ products:PRODS } } : { body:{ prices:[], missing:[] } };
 
     /* 1. off by default */
-    await mk({ extra:BASE });
+    await mk({ extra:READY });
     await tap('#setNav'); const sw = await page.evaluate(()=>{ const b=document.querySelector('[data-opt-feed="0"]'); return b ? b.classList.contains('on') : null; });
     ok('off by default: Settings has the Shelf prices switch, set to Off', sw===true, sw);
     await tap('#listNav').catch(()=>{}); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
