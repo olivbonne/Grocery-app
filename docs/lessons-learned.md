@@ -530,9 +530,9 @@ the household asked for is not a lesson.*
     iPhones ignored until Safari 27.3 (WebKit bug 259770). Then the window really shrank for the keyboard, and could stay short after it: the
     household's picture shows the bar and the wallpaper ending where the keyboard was. Our own check (barCheck) measured from the window's foot, so it
     saw a bar in its place. *Rule:* ask only for what the app is built for (here: the keyboard lies over the page and visualViewport says how much shows);
-    a check that something is in place needs a measure that the fault itself cannot move. *Guard:* v382 shortens an iPhone's window with nobody typing and
+    a check that something is in place needs a measure that the fault itself cannot move. *Guard:* v383 shortens an iPhone's window with nobody typing and
     looks for the bar at the full screen's foot. That O's phone obeys the line is inferred from their picture of Edit (no 24px gap at its top).
 108. **A setting that works in the code can still do nothing for the person.** Transparency said 100% for a solid bar and stopped there, so its + was dead,
     and its first step down made a glass bar more solid; Down ended 4px above the edge; Darker and Lighter were stored and never read on ten rows.
-    *Rule:* a new look setting is pressed once each way from where it starts, and the screen compared before and after. *Guard:* v382 for these; a
+    *Rule:* a new look setting is pressed once each way from where it starts, and the screen compared before and after. *Guard:* v383 for these; a
     one-off run tried every look setting on 13 screens (December 2026): Corner, Gap and Choices for Add items, My card and Other sliders change nothing.

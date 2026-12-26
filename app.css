@@ -1648,7 +1648,7 @@
     -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);
     backdrop-filter:blur(var(--glass-blur)) saturate(160%);
   }
-  /* v3.82: a bar's Transparency thins its frosting too, past halfway (--…frost, written by applyTheme only then) */
+  /* v3.83: a bar's Transparency thins its frosting too, past halfway (--…frost, written by applyTheme only then) */
   .topfix { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--topfrost, 1))) saturate(calc(100% + 60% * var(--topfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--topfrost, 1))) saturate(calc(100% + 60% * var(--topfrost, 1))); }
   .bottomnav { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--navfrost, 1))) saturate(calc(100% + 60% * var(--navfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--navfrost, 1))) saturate(calc(100% + 60% * var(--navfrost, 1))); }
   .addpill { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--srchfrost, 1))) saturate(calc(100% + 60% * var(--srchfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--srchfrost, 1))) saturate(calc(100% + 60% * var(--srchfrost, 1))); }
@@ -1658,7 +1658,7 @@
   /* v2.70: a sheet's Transparency — only when set (html[data-lka-<sheet>], written by applyTheme), so an untouched sheet paints exactly as before */
   html[data-lka-edit] .sheet[data-look="edit"], html[data-lka-smart] .sheet[data-look="smart"], html[data-lka-add] .sheet[data-look="add"], html[data-lka-card] .sheet[data-look="card"], html[data-lka-other] .sheet:not([data-look]) {
     background:color-mix(in srgb, var(--lksbg, var(--glass-bg)) calc(var(--lksa, 100) * 1%), transparent);
-    -webkit-backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); }   /* v3.82 */
+    -webkit-backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); }   /* v3.83 */
   /* v1.78: the search bar is split out of the shared list the same way v1.76 split the two bars, so it
      can take its own colour. The fallback is the glass recipe, so untouched it paints what it painted. */
   .addpill { background:var(--srchbar-bg, var(--glass-bg)); color:var(--srchbar-text, var(--muted)); }
@@ -1668,7 +1668,7 @@
      otherwise keep the theme's dark title and go blank. Unset, it inherits exactly as before. */
   .topfix header, .topfix .title { color:var(--topbar-text, inherit); }
   .topfix { box-shadow:none; border-bottom:1px solid var(--glass-brd); }
-  .bottomnav { left:var(--navleft, 12px); right:var(--navright, 12px); bottom:calc(10px + env(safe-area-inset-bottom) - var(--short, 0px)); max-width:var(--navw, 456px);   /* v3.82 --short: how far the real foot of the screen is below a window an iPhone left short (screenShort in js/app.js) */
+  .bottomnav { left:var(--navleft, 12px); right:var(--navright, 12px); bottom:calc(10px + env(safe-area-inset-bottom) - var(--short, 0px)); max-width:var(--navw, 456px);   /* v3.83 --short: how far the real foot of the screen is below a window an iPhone left short (screenShort in js/app.js) */
     border:1px solid var(--glass-brd); padding:6px 16px;
     /* v1.76 item 1: the height, added to the glass block's own 6px so zero is today's chrome. */
     padding-top:calc(6px + var(--barpadb, 0px)); padding-bottom:calc(6px + var(--barpadb, 0px));

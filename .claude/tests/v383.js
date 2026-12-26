@@ -1,4 +1,4 @@
-/* v3.82 (the household, 26 December 2026): "The bottom bar still not fixed to the bottom and recently is moving to middle of screen while scrolling. Also setting
+/* v3.83 (the household, 26 December 2026): "The bottom bar still not fixed to the bottom and recently is moving to middle of screen while scrolling. Also setting
    doesn't allow me to cover the bottom of screen, there is a thin line below the bottom bar showing behind background. Also transparency doesn't look it does anything".
 
    WHAT THESE CHECKS HAVE TO PROVE:
