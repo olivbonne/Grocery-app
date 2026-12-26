@@ -25,7 +25,7 @@ import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGon
 import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.80";   /* v3.04: the cards' logic (architecture review L17) */
 import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.80";   /* v3.05 (H2): previews use their own database */
 import { tileCols, amtText, tileFit } from "./tile.js?v=3.80";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.80";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.80";   /* v3.25: the look — see LOOK_APP */
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.80";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as alarm from "./alarm.js?v=3.80";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
 import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.80";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
@@ -1056,7 +1056,7 @@ function healStuck(){ let moved = false;
   if(_locked && !addOpen && !_addClosing){ const y = unlockPageScroll(); window.scrollTo(0, y); moved = true; }
   const ae = document.activeElement, typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"));
   if(kbOffset > 0 && !typing && !addOpen){ kbActive = false; kbOffset = 0; applyKb(); moved = true; }
-  if(moved){ uiTrail("heal"); syncZoomHeight(); } fabCheck("check"); }
+  if(moved){ uiTrail("heal"); syncZoomHeight(); } fabCheck("check"); if(_short || shortBy()) barCheck("touch"); }
 if(typeof document !== "undefined") document.addEventListener("touchstart", () => { try{ healStuck(); }catch(e){} }, { passive:true, capture:true });
 /* v2.32 (the household's item 12): the "+" still sat halfway up the page now and then. Its height above the bottom bar is
    set when the page is measured (syncZoomHeight); measured while the keyboard or a sheet had moved things, and not measured
@@ -1080,11 +1080,37 @@ function fabCheck(src){ const fw=document.getElementById("shopAddFabWrap"), bb=d
     lock:!!_locked, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) };
   try{ const a=stuckLog(); a.unshift(entry); localStorage.setItem("ml_stucklog", JSON.stringify(a.slice(0,10))); }catch(e){}
   uiTrail("fab put back ("+gap+"px)"); syncZoomHeight(); }
+/* v3.81 (the household: the bottom bar "is moving to middle of screen while scrolling"; their screenshot: the bar AND the wallpaper end
+   where the keyboard was). The page asked the phone to shrink the screen for the keyboard (interactive-widget=resizes-content). An iPhone
+   ignored that until Safari 27.3; now it does as asked, and it can stay shrunk once the keyboard has gone. The window itself is short then,
+   so barCheck, which measures from the window's foot, saw nothing wrong. So: index.html no longer asks (Android still does, below), and if
+   the window is still short with no keyboard, it is measured again; if that does not help, --short tells the stylesheet how far down the
+   real foot is, and everything pinned to the foot goes there until the window is whole. Only an iPhone held upright, and only when the
+   missing part is the size of a keyboard (Safari's own bars come and go, and are smaller). */
+var _tall = { w:0, h:0 }, _short = 0, _shortT = 0;   // var: boot-order rule
+const ON_IPHONE = typeof navigator !== "undefined" && /iPhone|iPod/.test(navigator.userAgent||"");
+if(typeof navigator !== "undefined" && /Android/.test(navigator.userAgent||"")) try{ document.querySelector('meta[name="viewport"]').content += ", interactive-widget=resizes-content"; }catch(e){}
+function fieldFocused(){ const ae=document.activeElement; return !!(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)); }
+function shortBy(){ const w=window.innerWidth, h=window.innerHeight; if(!ON_IPHONE || w > 500 || h <= 0) return 0;   // on its side: nothing to compare with
+  if(_tall.w!==w) _tall={ w, h }; if(h > _tall.h) _tall.h=h;
+  const by=_tall.h - h; return by >= 160 ? by : 0; }
+function setShort(px){ if(px===_short) return; _short=px; const s=document.documentElement.style; if(px) s.setProperty("--short", px+"px"); else s.removeProperty("--short"); }
+function screenShort(src){ const by=shortBy(); if(!by || fieldFocused()){ setShort(0); return false; }
+  if(_short){ setShort(by); return true; }
+  clearTimeout(_shortT); const y=window.scrollY;
+  try{ window.scrollTo(window.scrollX, y+1); window.scrollTo(window.scrollX, y);
+    const m=document.querySelector('meta[name="viewport"]'), c=m.content; m.content=c+", minimum-scale=1"; void document.body.offsetHeight; m.content=c; }catch(e){}
+  _shortT=setTimeout(()=>{ const b=shortBy(), typing=fieldFocused(); setShort(typing ? 0 : b);
+    try{ const a=stuckLog(), vv=window.visualViewport; a.unshift({ t:Date.now(), v:APP_VERSION, src:"short "+src, gap:by, ih:window.innerHeight, vvh:vv?Math.round(vv.height):0, vvt:vv?Math.round(vv.offsetTop):0,
+      sy:Math.round(y), healed:!b, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) }); localStorage.setItem("ml_stucklog", JSON.stringify(a.slice(0,10))); }catch(e){}
+    uiTrail("screen short "+by+(b ? ", moved down" : ", put right")); }, 250);
+  return true; }
 /* v2.59 (the household's screen log): after the keyboard closes, an iPhone can leave the bars that are pinned to the screen
    where the keyboard pushed them — fabCheck put the "+" back, but the bottom bar stayed up, and on a page with no "+"
    (Settings) nothing was checked at all. A one-pixel scroll and back makes iOS place pinned bars again; it never jumps the
    page. Logged like the "+" so the Screen log shows it. */
 function barCheck(src){ const bb=document.getElementById("bottomnav"); if(!bb) return;
+  if(screenShort(src)) return;
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const vv=window.visualViewport, b=bb.getBoundingClientRect(); if(!b.height) return;
   const off = vv ? Math.round(vv.offsetTop) : 0, high = Math.round(window.innerHeight - b.bottom);
@@ -1098,6 +1124,8 @@ if(typeof document !== "undefined"){
   document.addEventListener("focusin", e=>{ const t=e.target; uiTrail("focus "+((t&&t.tagName)||"")+((t&&t.id)?"#"+t.id:"")); });
   document.addEventListener("focusout", e=>{ const t=e.target; uiTrail("blur "+((t&&t.tagName)||"")+((t&&t.id)?"#"+t.id:""));
     setTimeout(()=>{ try{ syncZoomHeight(); fabCheck("blur"); barCheck("blur"); }catch(x){} }, 400); });   // the keyboard has closed: measure again
+  if(ON_IPHONE){ let _scT=0; const look=src=>{ clearTimeout(_scT); _scT=setTimeout(()=>{ try{ if(_short || shortBy()) barCheck(src); }catch(x){} }, 200); };
+    shortBy(); window.addEventListener("scroll", ()=>look("scroll"), { passive:true, capture:true }); window.addEventListener("resize", ()=>look("window")); window.addEventListener("pageshow", ()=>look("back")); }
   if(window.visualViewport){ let _vvT=0; window.visualViewport.addEventListener("resize", ()=>{ clearTimeout(_vvT);
     _vvT=setTimeout(()=>{ try{ uiTrail("view "+Math.round(window.visualViewport.height)); fabCheck("resize"); barCheck("resize"); }catch(x){} }, 300); }); } }
 /* v1.44 item 5: everything added while the sheet is open is provisional. The return key keeps it;
@@ -7432,7 +7460,7 @@ function optionsBody(){
   const rowNL=(label,control,ttl)=>`<div class="optrow optnl${ttl?" optttl":""}"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;   // v1.29 no dividing line
   /* v1.54 item 1: one stepper, driven by the NUMOPT table so the label, bounds and units all come
      from a single place. */
-  const numCtl=k=>`<div class="seg"><button data-opt-num="${k}" data-opt-delta="-1" aria-label="${t("Less")}">−</button><span class="numval">${numVal(k)}</span><button data-opt-num="${k}" data-opt-delta="1" aria-label="${t("More")}">+</button></div>`;
+  const numCtl=k=>`<div class="seg"><button data-opt-num="${k}" data-opt-delta="${NUMOPT[k].inv?1:-1}" aria-label="${t("Less")}">−</button><span class="numval">${numShown(k)}</span><button data-opt-num="${k}" data-opt-delta="${NUMOPT[k].inv?-1:1}" aria-label="${t("More")}">+</button></div>`;
   const numCell=k=>`<div class="numcell"><span>${t(NUMOPT[k].label)}</span>${numCtl(k)}</div>`;
   /* v1.57 item 2: one layout for every colour picker, so Auto, the steps and the swatches land in the same
      places on every row. Ten swatches cannot fit beside a label at 390px — what makes the rows look
