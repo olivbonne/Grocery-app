@@ -147,31 +147,32 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     await RF.closeSheets(page);
 
     /* ── F. Reuse a week, and Save this week ──────────────────────────── */
-    const tools = () => texts('.wktools button');
-    const t1 = await tools(); ok('Fill my week, Reuse a week and Save this week are side by side on the page', t1.length===3 && /^Fill my week/.test(t1[0]) && /^Reuse a week/.test(t1[1]) && /^Save this week/.test(t1[2]), JSON.stringify(t1));
-    const wt = await page.evaluate(()=>{ const b=[...document.querySelectorAll('.wktools button')].map(x=>{ const r=x.getBoundingClientRect(); return { h:r.height, r:r.right, over:x.scrollWidth>x.clientWidth+1 }; }); return b.every(x=>x.h>=44 && x.r<=390 && !x.over); }); ok('…all of it readable and in reach', wt, '');
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): only Fill my week is on the page, over the bar; Reuse a week, and Save or clear this week, are in the page's ⋯. Still protects: each is there when it has something to do. */
+    const reuse = async w => { await tap('#shopMenuP', 400); await tap('#smPlanReuse', w); }, menu = async() => { await tap('#shopMenuP', 400); const r = { reuse:await has('#smPlanReuse'), save:await has('#smPlanWeek') }; await page.evaluate(()=>document.querySelector('#smBg').click()); await page.waitForTimeout(300); return r; };
+    const t1 = await texts('#pwStick button'); ok('Fill my week is on the page, and Reuse and Save are in the ⋯', t1.some(x=>/^Fill my week/.test(x)) && JSON.stringify(await menu())==='{"reuse":true,"save":true}', JSON.stringify(t1));
+    const wt = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#pwStick button')].map(x=>{ const r=x.getBoundingClientRect(); return { h:r.height, r:r.right, over:x.scrollWidth>x.clientWidth+1 }; }); return b.every(x=>x.h>=44 && x.r<=390 && !x.over); }); ok('…all of it readable and in reach', wt, '');
     const before = JSON.stringify((await plan()).days);
-    await tap('#pwReuseP'); if(out) await page.screenshot({ path:shot('reuse') });
+    await reuse(); if(out) await page.screenshot({ path:shot('reuse') });
     ok('Reuse a week lists the saved week and last week, with their meals', (await texts('[data-pwapply] b')).join()==='Holiday week' && (await texts('[data-pwcopy] b')).join()==='Last week' && /3 meals · Roast chicken, Green curry, Chocolate cake/.test(await text('[data-pwapply] small')), JSON.stringify([await texts('[data-pwapply]'), await texts('[data-pwcopy]')]));
     ok('…set to fill the free days', (await text('#ruKeep.on'))==='Fill the free days', '');
     await tap('[data-pwapply="s1"]', 700);
     ok('the saved week goes on its weekdays, and Thursday keeps the meal it had', (await day('2026-12-21')).join()==='Roast chicken:dinner:0' && (await day('2026-12-24')).join().endsWith(':lunch:4') && (await day('2026-12-24')).length===1 && (await day('2026-12-25')).join()==='Chocolate cake:dinner:0' && (await day('2026-12-26')).length===2, JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo takes it all back', JSON.stringify((await plan()).days)===before, JSON.stringify((await plan()).days));
-    await tap('#pwReuseP'); await tap('#ruReplace'); await tap('[data-pwapply="s1"]', 700);
+    await reuse(); await tap('#ruReplace'); await tap('[data-pwapply="s1"]', 700);
     ok('Replace the week is the saved week alone', (await day('2026-12-24')).join()==='Green curry:dinner:0' && !(await day('2026-12-26')).length, JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo brings the old one back', JSON.stringify((await plan()).days)===before, '');
-    await tap('#pwNext'); const t2 = await tools();
-    ok('an empty week offers Fill and Reuse, with nothing to save', t2.length===2 && /^Reuse a week/.test(t2[1]), JSON.stringify(t2));
-    await tap('#pwReuseP'); ok('…with this week and last week to pick from, and no question about replacing', (await texts('[data-pwcopy] b')).join()==='This week,Last week' && !(await has('#ruReplace')), JSON.stringify(await texts('[data-pwcopy] b')));
+    await tap('#pwNext'); const t2 = await texts('#pwStick button');
+    ok('an empty week offers Fill on the page, and Reuse in the ⋯', t2.length===1 && /^Fill my week/.test(t2[0]) && (await menu()).reuse, JSON.stringify(t2));
+    await reuse(); ok('…with this week and last week to pick from, and no question about replacing', (await texts('[data-pwcopy] b')).join()==='This week,Last week' && !(await has('#ruReplace')), JSON.stringify(await texts('[data-pwcopy] b')));
     await tap('[data-pwcopy="-1"]', 700); ok('a past week that was never saved can be reused', (await day('2026-12-28')).join()==='Pumpkin soup:dinner:0' && (await day('2026-12-30')).join()==='Roast chicken:dinner:0', JSON.stringify((await plan()).days));
     const ids = Object.values((await plan()).days).flat().map(e=>e.id); ok('…as new meals', new Set(ids).size===ids.length, JSON.stringify(ids));
     await undo(); await tap('#pwNow');
-    await tap('#pwSaveP'); ok('Save this week asks for a name', await has('#pwName'), '');
-    await page.fill('#pwName','Stew week'); await tap('#pwNameGo', 600); await tap('#pwReuseP');
+    await tap('#shopMenuP', 400); await tap('#smPlanWeek'); await tap('#pwSave'); ok('Save this week asks for a name', await has('#pwName'), '');
+    await page.fill('#pwName','Stew week'); await tap('#pwNameGo', 600); await RF.closeSheets(page); await reuse();
     ok('…and it is there to reuse at once, first', (await texts('[data-pwapply] b')).join()==='Stew week,Holiday week', JSON.stringify(await texts('[data-pwapply] b')));
     await tap('#ruCancel'); await tap('#shopMenuP'); ok('the ⋯ says the same words', /Reuse a week/.test(await text('#smPlanReuse')) && /Save or clear this week/.test(await text('#smPlanWeek')), await text('#shopMenuEl'));
     await tap('#smPlanReuse'); ok('…and opens the same list', await has('#ruSheet'), ''); await tap('#ruCancel');
-    await tap('#pwPrev'); ok('a past week can be saved, and nothing is put on it', (await tools()).join().includes('Save this week') && !(await has('#pwReuseP')), JSON.stringify(await tools())); await tap('#pwNow');
+    await tap('#pwPrev'); const pm = await menu(); ok('a past week can be saved, and nothing is put on it', pm.save && !pm.reuse && !(await has('#pwFill')), JSON.stringify(pm)); await tap('#pwNow');
 
     /* ── G. the filters ───────────────────────────────────────────────── */
     await toRecipes(); await page.waitForTimeout(600);
@@ -209,7 +210,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     /* nothing to reuse: not offered */
     const p2 = await ctx.newPage(); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
     await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
-    ok('with nothing planned or saved, Reuse and Save are not offered', await p2.evaluate(()=>!document.querySelector('#pwReuseP') && !document.querySelector('#pwSaveP') && !!document.querySelector('.planweek')), ''); await p2.close();
+    await p2.locator('#shopMenuP').first().click(); await p2.waitForTimeout(400); ok('with nothing planned or saved, Reuse is not offered', await p2.evaluate(()=>!document.querySelector('#smPlanReuse') && !!document.querySelector('#smPlanWeek') && !!document.querySelector('.planweek')), ''); await p2.close();
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }
   await browser.close();

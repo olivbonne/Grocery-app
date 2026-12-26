@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.88";
-import { stepAmounts } from "./stepamts.js?v=3.88";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.89";
+import { stepAmounts } from "./stepamts.js?v=3.89";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -73,6 +73,8 @@ function planUsed(){ const P=planData(), on=new Set(), add=D=>{ for(const k of O
   add(P.days); P.saved.forEach(x=>add(x && x.days)); return on; }
 function planUnsave(id){ const P=planData(), on=planUsed();
   P.recipes=P.recipes.filter(r=>r.id===id || !r.hid || on.has(r.id)).map(r=>r.id===id ? Object.assign({}, r, { hid:true }) : r); writePlan(P); }
+/* v3.88: the day a recipe was last cooked, told by Finish in Cook view; "" takes it back */
+function planCooked(id, k){ const r=recipeById(id); if(!r) return; const n=Object.assign({}, r); if(k) n.cooked=k; else delete n.cooked; planSaveRecipe(n); }
 function planResave(id){ const r=recipeById(id); if(!r || !r.hid) return; const n=Object.assign({}, r); delete n.hid; planSaveRecipe(n); }
 function planEntryId(){ return "pe" + Date.now().toString(36) + (A._peSeq++).toString(36); }
 /* v1.97: a saved week is stored BY WEEKDAY (0 = Monday … 6 = Sunday) so it can be applied to any
@@ -207,23 +209,29 @@ function timerClock(ms){ const s=Math.max(0, Math.ceil(ms/1000)), h=Math.floor(s
 function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uFE0E "+label : T.done ? "✓ "+A.t("Done") : "■ "+timerClock(T.end-Date.now()); }
 /* v3.79 (O's ask): the method with each ingredient's amount in the sentence, for the servings shown. The saved steps are not changed, and a
    timer still goes by its place in them. */
-function planStepsHTML(steps, ing, f){ const list=stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : [], marks=stepAmounts(steps, list);
+function stepMarks(steps, ing, f){ return stepAmounts(steps, stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : []); }
+function planStepsHTML(steps, ing, f){ const marks=stepMarks(steps, ing, f);
   return `<ol class="ppsteps pasteps" role="list">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
-function planStepHTML(step, marks){ const src=String(step||""); let out="", at=0;
-  const words=(a, b)=>{ let h="", p=a; for(const m of marks||[]) if(m.at>=a && m.at<b || (m.at===b && b===src.length)){ const b_=`<b class="ppamt">${A.esc(m.total ? A.tf("{x} in total", { x:m.amt }) : m.amt)}</b>`;
-      h+=A.esc(src.slice(p, m.at))+(m.total ? " "+b_ : b_+" "); p=m.at; } return h+A.esc(src.slice(p, b)); };
-  const ms=[];
+/* the times in a step: { secs, index, end, label, key, rings } — rings: short enough for a timer */
+function stepTimes(src){ const ms=[];
   for(const m of src.matchAll(TIME_RE)){ const u=m[2][0].toLowerCase(), secs=Math.round(timeNum(m[1])*(u==="h" ? 3600 : u==="m" ? 60 : 1)), end=m.index+m[0].length, p=ms[ms.length-1];
     if(p && p.u==="h" && u==="m" && /^\s*(,|and|et)?\s*$/i.test(src.slice(p.end, m.index))){ p.secs+=secs; p.end=end; p.u="m"; }   // "1 h 30 min" is one time
     else ms.push({ u, secs, index:m.index, end }); }
-  for(const { secs, index, end } of ms){ const label=src.slice(index, end);
-    out+=words(at, index); at=end;
-    if(secs>=10 && secs<=4*3600){ const key=index+"|"+src.slice(0,80), T=_timers.get(key);
-      out+=`<button type="button" class="ptimer${T?(T.done?" done":" on"):""}" data-ptimer="${secs}" data-ptkey="${A.esc(key)}" data-ptlabel="${A.esc(label)}" aria-label="${A.esc(A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:label }))}">${A.esc(timerText(key, label))}</button>`;
-    } else out+=`<b class="ptime">${A.esc(label)}</b>`;
-  }
+  return ms.map(({ secs, index, end })=>({ secs, index, end, label:src.slice(index, end), key:index+"|"+src.slice(0,80), rings:secs>=10 && secs<=4*3600 })); }
+function timerBtn(x, cls){ const T=_timers.get(x.key);
+  return `<button type="button" class="ptimer${cls||""}${T?(T.done?" done":" on"):""}" data-ptimer="${x.secs}" data-ptkey="${A.esc(x.key)}" data-ptlabel="${A.esc(x.label)}" aria-label="${A.esc(A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:x.label }))}">${A.esc(timerText(x.key, x.label))}</button>`; }
+/* v3.88: Cook view shows one step large, so its timers are buttons of their own under the words: the step's words with each time in bold, its timers, and its plain text */
+function planCookStep(steps, i, ing, f){ const src=String(steps[i]||""), ts=stepTimes(src).filter(x=>x.rings);
+  return { html:planStepHTML(src, stepMarks(steps, ing, f)[i], true), timers:ts.map(x=>timerBtn(x, " cktimer")).join(""), text:src }; }
+/* the timers of a recipe still counting, with the step each is in */
+function planTimersIn(steps){ const L=[]; (steps||[]).forEach((s, i)=>stepTimes(String(s||"")).forEach(x=>{ const T=_timers.get(x.key); if(T && !T.done) L.push({ i, key:x.key, label:x.label, clock:timerClock(T.end-Date.now()) }); })); return L; }
+function planStepHTML(step, marks, plain){ const src=String(step||""); let out="", at=0;
+  const words=(a, b)=>{ let h="", p=a; for(const m of marks||[]) if(m.at>=a && m.at<b || (m.at===b && b===src.length)){ const b_=`<b class="ppamt">${A.esc(m.total ? A.tf("{x} in total", { x:m.amt }) : m.amt)}</b>`;
+      h+=A.esc(src.slice(p, m.at))+(m.total ? " "+b_ : b_+" "); p=m.at; } return h+A.esc(src.slice(p, b)); };
+  for(const x of stepTimes(src)){ out+=words(at, x.index); at=x.end; out+= x.rings && !plain ? timerBtn(x) : `<b class="ptime">${A.esc(x.label)}</b>`; }
   return out+words(at, src.length); }
-function timerDraw(){ document.querySelectorAll("[data-ptkey]").forEach(b=>{ const k=b.dataset.ptkey, T=_timers.get(k), l=b.dataset.ptlabel, tx=timerText(k, l);
+function timerDraw(){ document.querySelectorAll("[data-ptclk]").forEach(e=>{ const T=_timers.get(e.dataset.ptclk); e.parentNode.hidden=!T || !!T.done; if(T && !T.done) e.textContent=timerClock(T.end-Date.now()); });   // v3.88: another step's timer, in Cook view
+  document.querySelectorAll("[data-ptkey]").forEach(b=>{ const k=b.dataset.ptkey, T=_timers.get(k), l=b.dataset.ptlabel, tx=timerText(k, l);
   if(b.textContent!==tx) b.textContent=tx; b.classList.toggle("on", !!T && !T.done); b.classList.toggle("done", !!T && !!T.done);
   b.setAttribute("aria-label", A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:l })); }); }
 /* v3.78 (O's ask): a timer ticks for its last seconds, and when it ends the kitchen alarm rings until it is tapped, on the bar that says which step is done or on the timer
@@ -291,7 +299,7 @@ function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReu
     ${n ? `<div class="slotseg" role="group" aria-label="${A.t("Meals already planned")}"><button id="ruKeep" class="${rep?'':'on'}" aria-pressed="${!rep}">${A.t("Fill the free days")}</button><button id="ruReplace" class="${rep?'on':''}" aria-pressed="${rep}">${A.t("Replace the week")}</button></div>` : ""}
     ${L.saved.length ? `<p class="palabel">${A.t("Saved weeks")}</p>${L.saved.map(x=>row(x, `data-pwapply="${A.esc(x.id)}"`, `<button class="precdel" data-pwdel="${A.esc(x.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(x.name) })}">×</button>`)).join("")}` : ""}
     ${L.past.length ? `<p class="palabel">${A.t("Past weeks")}</p>${L.past.map(x=>row(x, `data-pwcopy="${x.off}"`)).join("")}` : ""}
-    ${L.saved.length ? "" : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it and tap Save this week.")}</p>`}
+    ${L.saved.length ? "" : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it, then tap ⋯ and Save or clear this week.")}</p>`}
     <button class="optaction" id="ruCancel">${A.t("Cancel")}</button>
   </div></div>`; }
 function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="replace") return planReuseSheet();
@@ -944,6 +952,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      ...(prev.ph && !(A.planAdd.src && A.planAdd.src!==prev.src) ? { ph:prev.ph } : {}),   // v3.68: its bigger picture, while the link is the same
                      steps: A.planAdd.edit ? (A.planAdd.steps||[]).map(x=>String(x||"").trim()).filter(Boolean) : (A.planAdd.steps && A.planAdd.steps.length) ? A.planAdd.steps : (prev.steps||[]),
                      course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
+                     ...(prev.cooked ? { cooked:prev.cooked } : {}),   // v3.88: the day it was last cooked, from Cook view
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
                      ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
@@ -1003,4 +1012,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts};
+export {planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};
