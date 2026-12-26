@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.81";
-import { stepAmounts } from "./stepamts.js?v=3.81";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.83";
+import { stepAmounts } from "./stepamts.js?v=3.83";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -223,9 +223,9 @@ function timerDraw(){ document.querySelectorAll("[data-ptkey]").forEach(b=>{ con
   if(b.textContent!==tx) b.textContent=tx; b.classList.toggle("on", !!T && !T.done); b.classList.toggle("done", !!T && !!T.done);
   b.setAttribute("aria-label", A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:l })); }); }
 /* v3.78 (O's ask): a timer ticks for its last seconds, and when it ends the kitchen alarm rings until it is tapped, on the bar that says which step is done or on the timer
-   itself, on whatever page the app is. It can only ring with the app open on the screen: a timer that ended while the phone was locked
-   or in another app says Done on the bar when the app is back, without ringing late. */
-const RING_LATE = 5000;
+   itself, on whatever page the app is. It can only ring with the app open on the screen: one that ended while the phone was locked or in
+   another app rings when the app is back (v3.81; it only said Done), unless that is more than ten minutes later. */
+const RING_LATE = 10*60000;
 function timerCounting(){ for(const T of _timers.values()) if(!T.done) return true; return false; }
 export function planTimersAwake(){ return timerCounting() || A.alarm.alarmOn(); }                       // the screen stays on
 export function planTimersHeld(){ for(const T of _timers.values()) if(!T.seen) return true; return false; }   // counting, or done and not yet tapped: the app does not restart itself
@@ -244,6 +244,17 @@ function timerTap(b){ const k=b.dataset.ptkey;
   if(_timers.has(k)){ _timers.delete(k); if(![..._timers.values()].some(T=>T.rung && !T.seen)) A.alarm.alarmStop(); }   // ticking for another timer: the next look starts it again
   else { _timers.set(k, { end:Date.now()+(+b.dataset.ptimer)*1000, label:b.dataset.ptlabel, done:false }); if(!_timerTick) _timerTick=setInterval(timerLoop, 500); }
   timerBar(); timerDraw(); timerSettle(); }
+/* v3.81: Settings › Planning › Recipe timer › Test: a real timer of five seconds, and under it what the phone answered, because a phone's
+   own reasons for silence cannot be seen from here */
+const TEST = "test|"; let _testSaid = "";
+export function planTimerTest(){ const k=[..._timers.keys()].find(x=>x.startsWith(TEST)); if(k){ _timers.delete(k); A.alarm.alarmStop(); _testSaid=""; }
+  else { _timers.set(TEST+A.t("The test from Settings"), { end:Date.now()+5000, label:A.t("5 seconds"), done:false }); _testSaid=A.t("It ticks, then rings in 5 seconds."); if(!_timerTick) _timerTick=setInterval(timerLoop, 500);
+    setTimeout(timerSaid, 7000); }
+  timerBar(); timerSettle(); timerSaid(); }
+function timerSaid(){ if(A.alarm.alarmOn()){ const s=A.alarm.alarmSays();
+    _testSaid = (s.playing ? A.t("The phone says it is playing. If you can't hear it, press the volume-up button while it rings.") : A.t("The phone did not play it.")) + ` (${[s.way||"none", s.err].filter(Boolean).join(", ")})`; }
+  const e=document.getElementById("tmrSay"); if(e) e.textContent=_testSaid; }
+export function planTimerSaid(){ return _testSaid; }
 function planIngAmt(x){ const n=planIngNorm(x); return n.weight || (n.qty>1 ? n.qty+"\u00d7" : ""); }
 /* v1.94: "2 lb beef" is how a person writes an ingredient, so read the amount off the front of it
    rather than making them type the name and then hunt for a picker. A leading count with no unit is
