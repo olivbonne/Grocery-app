@@ -761,7 +761,7 @@
   .undobtn { margin-left:10px; background:rgba(255,255,255,.22); border:none; color:#fff; font-weight:800;
     font-size:13px; padding:4px 12px; border-radius:999px; white-space:nowrap; flex:none; }
   .toast > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sheet-bg { position:fixed; inset:0; background:rgba(33,53,31,.45); display:flex; align-items:flex-end;
+  .sheet-bg { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); background:rgba(33,53,31,.45); display:flex; align-items:flex-end;
     justify-content:center; z-index:50; }
   .sheet { background:var(--paper); width:100%; max-width:480px; border-radius:22px 22px 0 0;
     padding:18px 18px calc(28px + env(safe-area-inset-bottom)); animation:rise .18s ease;
@@ -1008,6 +1008,7 @@
   .ppingico .ill, .ppingico .cmark{width:24px;height:24px}
   .ppingname{flex:1;min-width:0;overflow-wrap:anywhere}
   .ppingamt{flex:none;color:var(--muted);font-weight:700;font-size:13px}
+  .ppingx{flex:none;width:36px;height:36px;margin:-6px -8px -6px 0;padding:0;border:none;background:transparent;color:var(--muted2);font-size:18px}   /* v3.80: in this layer, so that a page's own rule for it counts; outside it, this one won over all of them */
   /* v2.09: receipt review + price memory */
   .rcstores{flex-wrap:wrap}
   .rcstores button{flex:0 0 auto;padding:7px 12px}
@@ -1293,10 +1294,10 @@
   body.haswall { background:transparent; }
   /* v1.54 item 1: multi-layer wallpapers (photo band over gradient) need longhands — a shorthand
      would apply position/size to the last layer only. */
-  body.haswall::before { content:""; position:fixed; inset:0; z-index:-2;
+  body.haswall::before { content:""; position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:-2;
     background-image:var(--wall); background-position:top center; background-size:cover;
     background-repeat:no-repeat; background-blend-mode:var(--wall-blend, normal); }
-  body.haswall::after { content:""; position:fixed; inset:0; z-index:-1; background:var(--paper); opacity:.32; }
+  body.haswall::after { content:""; position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:-1; background:var(--paper); opacity:.32; }
   /* v1.71: the wash exists to soften a PHOTOGRAPH behind text. A flat colour the user chose is not a
      photograph, and washing a third of the paper colour over it is exactly why "black" came out grey. */
   body.flatwall::after { display:none; }
@@ -1577,7 +1578,7 @@
   .zoomer.linelist .pills { flex-direction:column; align-items:stretch; }
   .zoomer.linelist .pills .pill, .zoomer.linelist .pills .bapill { width:100%; justify-content:flex-start; }
   /* v1.08 quantity + weight banner (planning page), fixed above the bottom nav */
-  .qbanner { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px)); max-width:480px; margin:0 auto; z-index:38;
+  .qbanner { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px)); max-width:480px; margin:0 auto; z-index:38;
     background:var(--paper); border-top:1px solid var(--line); box-shadow:0 -7px 16px -10px rgba(20,30,22,.45);
     padding:8px 14px calc(8px + env(safe-area-inset-bottom)); box-sizing:border-box; animation:rise .14s ease; }
   .qbanner-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
@@ -1647,12 +1648,17 @@
     -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(160%);
     backdrop-filter:blur(var(--glass-blur)) saturate(160%);
   }
+  /* v3.81: a bar's Transparency thins its frosting too, past halfway (--…frost, written by applyTheme only then) */
+  .topfix { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--topfrost, 1))) saturate(calc(100% + 60% * var(--topfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--topfrost, 1))) saturate(calc(100% + 60% * var(--topfrost, 1))); }
+  .bottomnav { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--navfrost, 1))) saturate(calc(100% + 60% * var(--navfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--navfrost, 1))) saturate(calc(100% + 60% * var(--navfrost, 1))); }
+  .addpill { -webkit-backdrop-filter:blur(calc(var(--glass-blur) * var(--srchfrost, 1))) saturate(calc(100% + 60% * var(--srchfrost, 1))); backdrop-filter:blur(calc(var(--glass-blur) * var(--srchfrost, 1))) saturate(calc(100% + 60% * var(--srchfrost, 1))); }
   .checkedbar, .qbanner { background:var(--glass-bg); }
   /* v2.69: a sheet's chosen background wraps the glass; unset (--lksbg invalid), the glass paints as before */
   .sheet { background:var(--lksbg, var(--glass-bg)); color:var(--lkstext, inherit); }
   /* v2.70: a sheet's Transparency — only when set (html[data-lka-<sheet>], written by applyTheme), so an untouched sheet paints exactly as before */
   html[data-lka-edit] .sheet[data-look="edit"], html[data-lka-smart] .sheet[data-look="smart"], html[data-lka-add] .sheet[data-look="add"], html[data-lka-card] .sheet[data-look="card"], html[data-lka-other] .sheet:not([data-look]) {
-    background:color-mix(in srgb, var(--lksbg, var(--glass-bg)) calc(var(--lksa, 100) * 1%), transparent); }
+    background:color-mix(in srgb, var(--lksbg, var(--glass-bg)) calc(var(--lksa, 100) * 1%), transparent);
+    -webkit-backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); backdrop-filter:blur(calc(var(--glass-blur) * min(1, var(--lksa, 100) / 50))) saturate(calc(100% + 60% * min(1, var(--lksa, 100) / 50))); }   /* v3.81 */
   /* v1.78: the search bar is split out of the shared list the same way v1.76 split the two bars, so it
      can take its own colour. The fallback is the glass recipe, so untouched it paints what it painted. */
   .addpill { background:var(--srchbar-bg, var(--glass-bg)); color:var(--srchbar-text, var(--muted)); }
@@ -1662,7 +1668,7 @@
      otherwise keep the theme's dark title and go blank. Unset, it inherits exactly as before. */
   .topfix header, .topfix .title { color:var(--topbar-text, inherit); }
   .topfix { box-shadow:none; border-bottom:1px solid var(--glass-brd); }
-  .bottomnav { left:var(--navleft, 12px); right:var(--navright, 12px); bottom:calc(10px + env(safe-area-inset-bottom)); max-width:var(--navw, 456px);
+  .bottomnav { left:var(--navleft, 12px); right:var(--navright, 12px); bottom:calc(10px + env(safe-area-inset-bottom) - var(--short, 0px)); max-width:var(--navw, 456px);   /* v3.81 --short: how far the real foot of the screen is below a window an iPhone left short (screenShort in js/app.js) */
     border:1px solid var(--glass-brd); padding:6px 16px;
     /* v1.76 item 1: the height, added to the glass block's own 6px so zero is today's chrome. */
     padding-top:calc(6px + var(--barpadb, 0px)); padding-bottom:calc(6px + var(--barpadb, 0px));
@@ -1701,7 +1707,7 @@
     .checkedbar, .qbanner { background:var(--paper); }
     .sheet { background:var(--lksbg, var(--paper)); }   /* v2.69 */
     html[data-lka-edit] .sheet[data-look="edit"], html[data-lka-smart] .sheet[data-look="smart"], html[data-lka-add] .sheet[data-look="add"], html[data-lka-card] .sheet[data-look="card"], html[data-lka-other] .sheet:not([data-look]) {
-      background:color-mix(in srgb, var(--lksbg, var(--paper)) calc(var(--lksa, 100) * 1%), transparent); }   /* v2.70 */
+      background:color-mix(in srgb, var(--lksbg, var(--paper)) calc(var(--lksa, 100) * 1%), transparent); -webkit-backdrop-filter:none; backdrop-filter:none; }   /* v2.70 */
     .addpill { background:var(--srchbar-bg, var(--paper)); }
     .topfix { background:var(--topbar-bg, var(--paper)); }
     .bottomnav { background:var(--navbar-bg, var(--paper)); }
@@ -1856,12 +1862,12 @@
      HERE, on the bar itself: the bar's own bottom (10px and the safe area), its height (--navh, told by syncZoomHeight) and its
      shift (--navy). No reading of the screen goes into it, so nothing can go stale. Width is only honoured when set, and `margin:0 auto`
      keeps an explicit width centred inside `left:0;right:0`. */
-  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 12px); margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
+  .addpill-wrap { position:fixed; left:var(--srchleft, 0px); right:var(--srchright, 0px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px) + 12px); margin:0 auto; max-width:var(--srchw, 480px); z-index:41; padding:0 var(--srchpad, 14px); display:flex;
     transform:translate(var(--srchx, 0px), var(--srchy, 0px)); width:var(--srchw, auto); }
   /* v1.80: the tile strip is a fixed, non-interactive column above the nav — only the tiles inside it
      take taps, so it can span the screen without swallowing anything behind it. Bottom-right by
      default because that is where a thumb rests; every tile's own Across/Down moves it from there. */
-  .utiles { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + var(--over, 10px)); margin:0 auto; max-width:480px; z-index:41;
+  .utiles { position:fixed; left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px) + var(--over, 10px)); margin:0 auto; max-width:480px; z-index:41;
     display:flex; flex-direction:column; align-items:flex-end; gap:8px; padding:0 14px;
     pointer-events:none; }
   .utile { pointer-events:auto; display:inline-flex; align-items:center; gap:7px; border:1px solid var(--glass-brd);
@@ -2536,7 +2542,7 @@ html[data-theme="ink"] .plansum .psbar i, html[data-theme="noir"] .plansum .psba
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
 .pghost { display:inline-flex; align-items:center; min-height:44px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
 .pwstickpad { height:78px; }
-.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
+.pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
 .pwstickbtn { pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:10px 14px; border:none; border-radius:16px; background:var(--accent); color:var(--on-accent); text-align:left; font-family:inherit; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
 .pwstickbtn .pwsh { font-weight:800; font-size:15px; }
 .pwstickbtn .pwss { font-weight:600; font-size:12.5px; opacity:.88; }
@@ -2672,7 +2678,21 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody { flex:1 0 auto; padding:16px 18px 18px; }
 .rpbody h2 { margin:0 0 2px; font-size:25px; font-weight:800; line-height:1.12; }
 .rpbody .ppsub { margin:0 0 8px; }
-.rptabs { display:flex; gap:7px; margin:4px 0 8px; }
+/* v3.78: the three boxes stay while the page scrolls. v3.79: with the recipe's name over them. .stuck is on only then: the boxes go down to
+   one line of words, and the height they lose (22px) is given back as a margin, so the page under them does not jump. */
+.rphead { position:sticky; top:calc(env(safe-area-inset-top, 0px) + 54px); z-index:1; margin:-4px -18px 0; padding:8px 18px; background:var(--paper); }
+.rptabs { display:flex; gap:7px; }
+.rpbar { position:absolute; left:0; right:0; bottom:100%; box-sizing:border-box; height:calc(env(safe-area-inset-top, 0px) + 54px); padding:calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; display:flex; align-items:center; gap:11px; background:var(--paper); visibility:hidden; }
+.rpbar span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Outfit',system-ui,sans-serif; font-size:20px; font-weight:800; line-height:1.3; color:var(--ink); }
+.rpbarback { position:relative; flex:none; width:36px; height:36px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid var(--line); border-radius:50%; background:var(--card); color:var(--ink); }
+.rpbarback::after { content:""; position:absolute; inset:-9px -7px; }   /* a full-size place to tap */
+.rpbarback svg { width:18px; height:18px; }
+.rphead.stuck { padding:0 14px 10px; margin-bottom:22px; box-shadow:0 1px 0 var(--line); }
+.rphead.stuck .rpbar { visibility:visible; }
+.rphead.stuck .rptabs > * { min-height:44px; padding:2px; font-size:14px; font-weight:800; }
+.rphead.stuck .rptabs b { display:none; }
+.rppart { display:flow-root; }   /* v3.79: its first margin stays inside, or the one .rphead.stuck adds would swallow it */
+.rppart.hold { min-height:calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
 .rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
 .rptabs > .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
@@ -2680,22 +2700,46 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody .ppingico { font-size:24px; }
 .rpbody .ppingico .ill, .rpbody .ppingico .cmark { width:34px; height:34px; }
 .rpbody .ppsteps { margin-top:12px; }
+/* v3.80 (O: "when I press edit, the size of the quantity just change ... the font is changed as well"): reading and Edit are one set of sizes, so nothing changes
+   under the finger. Fields can't go below 16px (an iPhone zooms in), so reading is 16px too. A row is 47px, its × reaches the edge of the screen,
+   and an amount ends 24px in, with or without the × beside it. */
+.rpbody .pping { box-sizing:border-box; min-height:47px; padding:6px 2px; border-bottom:none; box-shadow:inset 0 -1px 0 var(--line); font-size:16px; line-height:1.35; }
+.rpbody .pping:last-child { box-shadow:none; }
+.rpbody .ppingico { width:34px; justify-content:center; }
+.rpbody .ppingname { padding:6px 2px 7.5px; }
+.rpbody .ppingamt { box-sizing:border-box; min-width:82px; max-width:38%; margin-right:24px; padding:6px 2px 7.5px; color:var(--muted2); font-size:16px; font-weight:600; text-align:right; }
+.rpbody .ppingamt:has(+ .ppingx) { margin-right:0; }
+.rpbody .pping .ppingx { width:44px; height:44px; margin:-5px -20px -5px -10px; }
+.rppart > #paDyn { margin-top:8px; }   /* as .ppingpanel when reading */
+.rpbody .pasteps { overflow:visible; list-style:none; counter-reset:rpstep; font-size:16px; }
+.rpbody .pasteps li { position:relative; }
+.rpbody .pasteps:not(.rpstepsed) li { padding:6px 2px 7.5px; }
+.rpbody .pasteps:not(.rpstepsed) li::before { counter-increment:rpstep; content:counter(rpstep) "."; position:absolute; top:6px; right:100%; margin-right:4px; white-space:nowrap; }
 .rpnote { margin:14px 0 0; font-size:12.5px; line-height:1.45; font-weight:600; color:var(--muted2); }
 .rpnote a { color:inherit; }
 /* v3.70: the same page while it is edited: fields where the words were, a thin line under each */
 .rpin { flex:1; min-width:0; width:100%; box-sizing:border-box; margin:0; padding:6px 2px; border:none; border-bottom:1.5px solid var(--line); border-radius:0; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; line-height:1.35; -webkit-appearance:none; appearance:none; }
-.rpin:focus { border-bottom-color:var(--ink); }
+.rpin:focus { border-bottom-color:transparent; }   /* v3.80 (O's ask): the outline alone says which field is tapped, with no line under it inside */
 .rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
 .rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
-.rpin.amt { flex:0 0 82px; width:82px; text-align:right; color:var(--muted2); font-size:16px; }
+.rpin.amt { flex:0 0 82px; width:82px; text-overflow:ellipsis; text-align:right; color:var(--muted2); font-size:16px; }
 .rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
-.ppings.rpedit .pping { padding:6px 2px; border-bottom:none; }
-.ppings.rpedit .ppingico { flex:none; width:34px; text-align:center; }
-.rpage.editing .ppingx { width:44px; height:44px; margin:0 -10px 0 -4px; }
+.ppings.rpedit .pping { box-shadow:none; }
 .rpaddrow { margin:10px 0 4px; }
 .rpstepsed li { position:relative; padding-right:36px; }
-.rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
-.rpstepsed .ppingx { position:absolute; top:3px; right:0; }
+.rpstepn { position:absolute; top:-5px; right:100%; display:flex; align-items:flex-start; justify-content:flex-end; width:44px; height:44px; padding:11px 4px 0 0; box-sizing:border-box; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:400; line-height:1.45; text-align:right; white-space:nowrap;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }   /* level with the field's first line; the whole space beside it is the place to hold */
+.rpstepsed li.regdrag { z-index:20; border-radius:12px; background:var(--card); opacity:.94; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+.rpstepsed li.regdrag::before { content:""; position:absolute; top:0; bottom:0; right:100%; width:34px; border-radius:12px 0 0 12px; background:var(--card); }
+.rpstepsed li.regdropb { box-shadow:0 -6px 0 -3px var(--accent); }
+.rpstepsed li.regdropa { box-shadow:0 6px 0 -3px var(--accent); }
+.rpstepud { display:flex; gap:8px; margin:8px 0 4px; }
+.rpstepud button { flex:1; min-height:44px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:800; }
+.rpstepud button:disabled { opacity:.4; }
+.rporig { margin-top:20px; }
+.rpstephint { margin:10px 0 0; font-size:12.5px; text-align:left; }
+.rpstepsed textarea.rpin { display:block; min-height:38px; line-height:1.45; overflow:hidden; resize:none; font-weight:400; }
+.rpstepsed .ppingx { position:absolute; top:-2px; right:-18px; width:44px; height:44px; margin:0; }
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
 .rpcourse { margin-top:20px; }
 .rpwhen { margin-top:20px; }
@@ -3020,13 +3064,22 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 }
 /* v3.66: a recipe read in, shown as a recipe to check; the original's wording; the times in a step */
 .paabout { margin:8px 2px 4px; font-size:14px; line-height:1.45; color:var(--muted); }
-.ppsaid { display:block; margin-top:2px; font-size:12.5px; line-height:1.35; font-weight:500; color:var(--muted2); }
-.ppingx { flex:none; width:36px; height:36px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--muted2); font-size:18px; }
-.ppsteps.pasteps { max-height:none; font-size:15px; }
+.ppingmore { font-weight:500; color:var(--muted); }
+.ppsteps.pasteps { max-height:none; font-size:16px; padding-left:28px; }   /* room for "10.", which was cut at the edge */
 .ppsteps.pasteps li { margin:0 0 10px; }
 .ptimer { display:inline-block; min-height:30px; padding:2px 10px; margin:1px 0; border-radius:999px; border:1.5px solid var(--ink); background:var(--card); color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; line-height:1.4; font-variant-numeric:tabular-nums; vertical-align:baseline; }
+/* v3.79: an ingredient's amount in the method, the settled look (#B33F22 on #F3DDD0 on O's theme); --amtmix is lower for an accent colour that would be hard to read */
+.ppamt { padding:1px 6px; border-radius:6px; background:color-mix(in srgb, var(--accent) 13%, var(--paper)); color:color-mix(in srgb, var(--accent) var(--amtmix, 72%), var(--ink)); font-weight:800; white-space:nowrap; }
 .ptimer.on { background:var(--ink); color:var(--paper); }
 .ptimer.done { border-style:dashed; }
+/* v3.78: a timer is done, and rings until this is tapped. Over everything, at the bottom where a thumb is. */
+#timerBar { position:fixed; left:0; right:0; bottom:0; z-index:90; display:flex; justify-content:center; padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+.tbar { pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; max-width:456px; min-height:72px; padding:12px 12px 12px 16px; border:none; border-radius:20px; background:var(--ink); color:var(--paper); font-family:inherit; text-align:left; box-shadow:0 8px 26px rgba(0,0,0,.35); }
+.tbwords { flex:1; min-width:0; }
+.tbwords b, .tbwords small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tbwords b { font-size:16px; font-weight:800; }
+.tbwords small { margin:1px 0 4px; font-size:13px; font-weight:600; opacity:.8; }
+.tbstop { flex:none; display:flex; align-items:center; min-height:48px; padding:0 18px; border-radius:14px; background:var(--paper); color:var(--ink); font-size:16px; font-weight:800; }
 .ptime { font-weight:800; }
 /* v3.72: Settings in cards (the household's pick of three designs). A short first screen — search, Your account, Language and the
    seven sections — and a page per section; js/app.js (groupOptions, optCards) says which row shows and where a card starts and

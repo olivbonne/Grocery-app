@@ -12,6 +12,10 @@ function onAccent(hex){ const h=String(hex||"").replace("#","");
   if(h.length!==6) return "#fff";
   const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
   return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#000000" : "#FFFFFF"; }
+/* v3.79: how much of the accent the amounts in a recipe's method can keep (the rest is the ink) and still be read on their tint of it */
+function amtMix(ac, ink, paper){ const rgb=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)), mix=(a,b,p)=>a.map((v,i)=>v*p+b[i]*(1-p));
+  const lum=c=>c.map(v=>(v/=255)<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4)).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i], 0), a=rgb(ac), k=rgb(ink), p=rgb(paper); if([...a,...k,...p].some(isNaN)) return 72;
+  const bg=lum(mix(a, p, .13)); return [72,70,60,50,35].find(n=>{ const fg=lum(mix(a, k, n/100)); return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)>=4.5; }) || 0; }
 /* the two HSL conversions. Nothing else in the file works in HSL. */
 function rgbToHsl(r,g,b){ r/=255; g/=255; b/=255;
   const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
@@ -212,7 +216,7 @@ function bumpTile(id, k, d){ const o=TILE_NUM[k]; if(!o) return;
   t[k]=Math.max(o.min, Math.min(o.max, (parseInt(t[k],10)||0) + d*o.step));
   writeTiles(a); A.render(); }
 function bumpTileAlpha(id, d){ const a=userTiles(); const t=a.find(x=>x.id===id); if(!t) return;
-  t.alpha=Math.max(0, Math.min(100, (parseInt(t.alpha,10)||100) + d*5)); writeTiles(a); A.render(); }
+  { const a0=parseInt(t.alpha,10); t.alpha=Math.max(0, Math.min(100, (isFinite(a0)?a0:100) + d*5)); } writeTiles(a); A.render(); }
 function bumpTileShade(id, d){ const a=userTiles(); const t=a.find(x=>x.id===id); if(!t) return;
   t.shade=Math.max(-SHADE_MAX, Math.min(SHADE_MAX, (parseInt(t.shade,10)||0) + d)); writeTiles(a); A.render(); }
 function deleteTile(id){ writeTiles(userTiles().filter(t=>t.id!==id)); A.render(); }
@@ -269,7 +273,7 @@ function barAlpha(k){ const key=BARA_KEY[k]; if(!key) return 100;
 function setTopBar(v, quiet){ topBar=v; setLS("ml_topbar",v); applyTheme(); if(!quiet) A.render(); }
 function setNavBar(v, quiet){ navBar=v; setLS("ml_navbar",v); applyTheme(); if(!quiet) A.render(); }
 function bumpBarAlpha(k,d){ const key=BARA_KEY[k]; if(!key) return;
-  const v=Math.max(0, Math.min(100, barAlpha(k) + d*5));
+  const v=Math.max(0, Math.min(100, barAlpha(k) + d*5));   // how SOLID, as stored; Settings says how see-through, so its + sends -1 (v3.81)
   setLS(key, String(v)); applyTheme(); A.render(); }
 /* the composed background, or null when the bar has been left alone. `hexA` turns the resolved hex
    into rgba so the transparency is part of the colour rather than an opacity on the element — an
@@ -284,7 +288,11 @@ function barShadeKey(kind){ return kind==="top" ? "topbar" : kind==="nav" ? "nav
 function barBg(kind){
   const sel = barSel(kind);
   const a = barAlpha(kind);
-  if(sel==="auto" && a===100) return null;                 // untouched: the glass recipe still paints
+  const tinted = sel!=="auto" || (shadeOn[barShadeKey(kind)]||0);   // v3.81: Darker/Lighter alone counts too (on Auto it did nothing)
+  if(!tinted && a===100) return null;                 // untouched: the glass recipe still paints
+  /* v3.81 (the household: "transparency doesn't look it does anything"): on the glass itself, the setting thins the glass. It used to swap it
+     for the page's colour at that strength, and the glass is only about 60% solid, so the first steps made the bar MORE solid. */
+  if(!tinted) return `color-mix(in srgb, var(--glass-bg) ${a}%, transparent)`;
   const base = autoShade(barShadeKey(kind), pickHex(sel) || paperHex());
   return hexA(base, a);
 }
@@ -440,6 +448,7 @@ function numVal(k){ const o=NUMOPT[k]; if(!o) return 0;
   if(inRange(v)) return v;
   const d=numDefs(); if(d){ const dv=parseInt(d[k],10); if(inRange(dv)) return dv; }
   return o.def; }
+function numShown(k){ const o=NUMOPT[k]; return o && o.inv ? (o.max-numVal(k))+"%" : numVal(k); }   // v3.81: stored as how solid, said as how see-through
 function bumpNum(k,d){ const o=NUMOPT[k]; if(!o) return;
   const v=Math.max(o.min, Math.min(o.max, numVal(k)+d*o.step));
   try{ localStorage.setItem(o.ls, String(v)); }catch(e){}
@@ -480,10 +489,10 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
      override on <html> alone loses to it — the accent silently did nothing on dark/ink/noir. */
   const els=[document.documentElement.style, document.body.style];
   const ac=accentHex() || autoToken("accent","--accent");
-  const tx=textColHex() || autoToken("text","--text");
+  const tx=textColHex() || autoToken("text","--text"), mixPct=ac && amtMix(ac, themeToken("--ink"), themeToken("--paper"))+"%";
   els.forEach(rs=>{
-    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--on-accent", onAccent(ac)); }
-    else  { rs.removeProperty("--accent"); rs.removeProperty("--on-accent"); }
+    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--on-accent", onAccent(ac)); rs.setProperty("--amtmix", mixPct); }
+    else  { rs.removeProperty("--accent"); rs.removeProperty("--on-accent"); rs.removeProperty("--amtmix"); }
     rs.removeProperty("--text");
     if(tx) rs.setProperty("--text", tx);
     /* v1.54 item 1: geometry is always written (a number always has a value); the two surface
@@ -494,6 +503,10 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
        expressed as a number, so the escape has to be a value the var simply never takes. */
     Object.keys(NUMOPT).forEach(k=>{ const o=NUMOPT[k]; if(!o.vr) return;
       if(o.off!==undefined && numVal(k)===o.off) rs.removeProperty(o.vr);
+      /* v3.81 (the household: "a thin line below the bottom bar"): Down stops at 40, and the bar floats 10px + the phone's own foot (34px on
+         an iPhone) above the edge, so its lowest place left 4px of page showing. Its lowest place is now the edge itself, whatever the
+         phone, with the bar's own 1px outline just past it. */
+      else if(k==="navy" && numVal(k)===o.max) rs.setProperty(o.vr, "calc(11px + env(safe-area-inset-bottom, 0px))");
       else rs.setProperty(o.vr, numVal(k)+(o.unit!==undefined ? o.unit : "px")); });   // v2.70: unit "" for a plain number
     /* v1.57 item 2: six tile tokens plus the category one. Each is written only when its picker has a
        colour, so "auto" falls through to the CSS fallback and the theme keeps deciding. */
@@ -570,9 +583,12 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
     if(TB){ rs.setProperty("--topbar-bg", TB); } else { rs.removeProperty("--topbar-bg"); }
     if(NB){ rs.setProperty("--navbar-bg", NB); } else { rs.removeProperty("--navbar-bg"); }
     if(SB){ rs.setProperty("--srchbar-bg", SB); } else { rs.removeProperty("--srchbar-bg"); }
-    const tOn = (TB && barAlpha("top")>=60) ? onAccent(autoShade("topbar", pickHex(topBar)||paperHex())) : null;
-    const nOn = (NB && barAlpha("nav")>=60) ? onAccent(autoShade("navbar", pickHex(navBar)||paperHex())) : null;
-    const sOn = (SB && barAlpha("srch")>=60) ? onAccent(autoShade("srchbar", pickHex(srchBar)||paperHex())) : null;
+    /* v3.81: the frosting goes with the last half of the transparency, or a bar with no colour left would still be a blur */
+    [["top","--topfrost"],["nav","--navfrost"],["srch","--srchfrost"]].forEach(([k,v])=>{ const a=barAlpha(k); if(a<50) rs.setProperty(v, String(a/50)); else rs.removeProperty(v); });
+    const tint = k => barSel(k)!=="auto" || (shadeOn[barShadeKey(k)]||0);   // v3.81: glass keeps the theme's own text
+    const tOn = (TB && tint("top") && barAlpha("top")>=60) ? onAccent(autoShade("topbar", pickHex(topBar)||paperHex())) : null;
+    const nOn = (NB && tint("nav") && barAlpha("nav")>=60) ? onAccent(autoShade("navbar", pickHex(navBar)||paperHex())) : null;
+    const sOn = (SB && tint("srch") && barAlpha("srch")>=60) ? onAccent(autoShade("srchbar", pickHex(srchBar)||paperHex())) : null;
     if(tOn){ rs.setProperty("--topbar-text", tOn); } else { rs.removeProperty("--topbar-text"); }
     if(nOn){ rs.setProperty("--navbar-text", nOn); } else { rs.removeProperty("--navbar-text"); }
     if(sOn){ rs.setProperty("--srchbar-text", sOn); } else { rs.removeProperty("--srchbar-text"); }
@@ -719,7 +735,7 @@ export function boot(app){ A = app;
   /* v2.70: every sheet's Transparency — how opaque its background is, 0–100 %. A plain number (unit ""), off at 100, so an
    untouched sheet writes nothing; applyTheme() also marks <html data-lka-<sheet>> so the colour-mix applies only when set. */
   SHEET_LOOKS.forEach(sh=>{
-  NUMOPT["lk_"+sh+"_alpha"] = { ls:"ml_lk_"+sh+"_alpha", vr:"--lk-"+sh+"-alpha", def:100, min:0, max:100, step:5, off:100, unit:"", label:"Transparency" }; });
+  NUMOPT["lk_"+sh+"_alpha"] = { ls:"ml_lk_"+sh+"_alpha", vr:"--lk-"+sh+"-alpha", def:100, min:0, max:100, step:5, off:100, unit:"", inv:true, label:"Transparency" }; });
   /* v2.74: the gap between an editor's rows, Across and Down — only for the sheets with rows (edit, smart); off at the default */
   ["edit","smart"].forEach(sh=>{
   NUMOPT["lk_"+sh+"_rgapx"] = { ls:"ml_lk_"+sh+"_rgapx", vr:"--lk-"+sh+"-rgapx", def:8,  min:0, max:32, step:2, off:8,  label:"Across" };
@@ -751,4 +767,4 @@ else if(theme==="mono"){ theme="dark"; localStorage.setItem("ml_theme","dark"); 
   wallPos = localStorage.getItem("ml_wallpos") || "bottom";
 }
 export function set_lookSheet(v){ lookSheet = v; }
-export {ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles };
+export {ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles };

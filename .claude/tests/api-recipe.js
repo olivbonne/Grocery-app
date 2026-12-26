@@ -610,6 +610,7 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   const ttPage = (item) => '<html><body><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">' + JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.app-context': { language: 'en' },
     'webapp.video-detail': { statusCode: 0, itemInfo: { itemStruct: item } }, 'webapp.recommend': { items: [{ id: '999', desc: 'SOMEONE ELSE 500g sugar '.repeat(30), video: { cover: 'x' } }] } } }) + '<\/script></body></html>';
   const sentText = () => { const c = calls.find(x => /api\.groq\.com|generativelanguage/.test(x.url)); return c ? JSON.parse(c.opts.body).messages[1].content : ''; };
+  const asked = () => { const c = calls.find(x => /api\.groq\.com|generativelanguage/.test(x.url)); return c ? JSON.parse(c.opts.body).messages[0].content : ''; };   // the instructions sent with it
   const cover = () => { pages['https://p16-sign.tiktokcdn-us.com/c.jpeg'] = { body: JPG, type: 'image/jpeg' }; };
 
   reset(); tiktokOembed = BARE; cover();
@@ -671,6 +672,12 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   ok('…an ingredient\'s own words when the text really has them', r.body.items[0].said === '400g bread flour (I use stoneground)', JSON.stringify(r.body.items));
   ok('…and not when the model made the quotation up', !('said' in r.body.items[1]), JSON.stringify(r.body.items[1]));
   ok('…and longer steps, still capped', r.body.steps[0].length === 350, String(r.body.steps[0].length));
+  /* v3.79 (O: "make sure the ingredient is clear"): every choice a line offers is asked for, and a long list is cut between two words */
+  ok('v3.79: the reader is asked for the kind, the state and every choice', /every choice it offers/.test(asked()), asked().slice(0, 200));
+  { const CH = '* Toppings of your choice: ' + Array.from({ length: 40 }, (_, i) => 'topping' + (i + 1)).join(', ');
+    reset(); groqReply = { title: 'Bread', servings: 6, items: [{ name: 'toppings', qty: 1, weight: '', category: 'others', said: CH }], steps: ['Bake.'] };
+    r = await call({ text: LINES.join('\n') + '\n' + CH, full: true }); const s = r.body.items[0].said || '';
+    ok('…and a long list keeps as many as fit, whole', s.length > 160 && s.length <= 240 && /topping\d+,?$/.test(s) && CH.includes(s) && /[,\s]/.test(CH[CH.indexOf(s) + s.length]), JSON.stringify(s)); }
   reset(); groqReply = RICH;
   r = await call({ text: FULLTEXT });
   ok('v3.66: without full the reply is what it always was (Smart add, an older app)', Object.keys(r.body).join() === 'title,servings,items,steps' && !('said' in r.body.items[0]) && r.body.steps[0].length === 200, Object.keys(r.body).join());

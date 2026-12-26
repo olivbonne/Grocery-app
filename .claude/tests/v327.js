@@ -29,7 +29,11 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     /* SUPERSEDED by v3.30: renderPlanPage and wirePlanPage were the old Plan page, which nothing opened any more — v3.30
        deleted them with the other unused functions. What this still protects: the Plan TAB's drawing stays in js/app.js. */
     ok('the page-level drawing stays in js/app.js (renderPlanTab, wirePlanTab)', ['renderPlanTab', 'wirePlanTab'].every(n => def(app, n) === 1 && def(plan, n) === 0), '');
-    ok('plan.js imports nothing; the app imports it versioned and the worker precaches it', !/^import\s*[{*"']/m.test(plan) && app.includes(`from "./plan.js?v=${ver}"`) && sw.includes(`"/js/plan.js?v=${ver}"`), ver);
+    /* SUPERSEDED by v3.79: plan.js reads two modules of pure words (amounts.js, stepamts.js), which take nothing from the app. Still protects: it imports nothing
+       else, so it can't run before the app has booted it, and each module it needs is versioned and precached. */
+    const imps = src => [...src.matchAll(/^import\s[^;]*?from\s+"\.\/([\w-]+\.js)\?v=([\d.]+)"/gm)].map(m => [m[1], m[2]]), words = ['amounts.js', 'stepamts.js'], word = f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
+    ok('plan.js imports only the two word modules, and they nothing of the app', imps(plan).length === (plan.match(/^import\s*[{*"']/gm) || []).length && imps(plan).every(([f, v]) => words.includes(f) && v === ver) && words.every(f => imps(word(f)).every(([g]) => words.includes(g)) && !/\b(document|window|localStorage)\b/.test(word(f).replace(/\/\*[\s\S]*?\*\//g, '')) && sw.includes(`"/js/${f}?v=${ver}"`)), JSON.stringify(imps(plan)));
+    ok('the app imports it versioned and the worker precaches it', app.includes(`from "./plan.js?v=${ver}"`) && sw.includes(`"/js/plan.js?v=${ver}"`), ver);
     const lastImp = app.lastIndexOf('\nimport '), boot = app.indexOf('planBoot(PLAN_APP)'), firstOther = app.indexOf('lookBoot(LOOK_APP)');
     ok('planBoot runs right after the imports, before the look and every other start-up statement', boot > lastImp && boot < firstOther && app.split('planBoot(PLAN_APP)').length === 2, JSON.stringify([lastImp, boot, firstOther]));
     ok('the tools and checks are in the repo (gather.js, lookmove.js, names.js, perf.js and its budget)',

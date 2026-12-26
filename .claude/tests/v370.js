@@ -122,7 +122,8 @@ const seed = `(() => {
     ok('Save returns to the same recipe, on its page', await has('#lbSheet:not(.editing)') && await text('#lbSheet h2')==='Winter beef stew' && !(await has('#paSheet')), await text('#lbSheet h2'));
     ok('the steps are saved as typed, without the empty one', JSON.stringify(r.steps)===JSON.stringify(['Brown the beef well.','Season and serve.','Rest for 10 minutes.']), JSON.stringify(r.steps));
     ok('the ingredients are saved as typed', r.ing.length===3 && /beef chuck/i.test(r.ing[0].name) && r.ing[0].weight==='1.2 kg' && r.ing[0].cat==='meat' && /shallot/i.test(r.ing[1].name) && r.ing[1].qty===6 && !r.ing[1].weight && /carrot/i.test(r.ing[2].name) && r.ing[2].qty===3, JSON.stringify(r.ing));
-    ok('…without the original\'s words for the one that changed', !r.ing[0].said, JSON.stringify(r.ing[0]));
+    /* SUPERSEDED by v3.79: those words are the row itself now, so a new amount alone keeps them ("diced"); a new name still drops them */
+    ok('…a new amount keeps what the recipe says of it, a new name does not', r.ing[0].said==='2 lb beef chuck, diced' && !r.ing[1].said, JSON.stringify(r.ing[0]));
     ok('the course is saved', r.course===course && course!=='main', String(r.course));
     ok('what was not touched is kept: link, picture, servings, line and time', r.src===o.src && r.pic===o.pic && r.servings===6 && r.about===o.about && r.minutes===95, JSON.stringify(Object.assign({}, r, { pic:'…' })));
     ok('…but not "Vegetarian", which was read from ingredients that have changed', !(r.diet||[]).length, JSON.stringify(r.diet));

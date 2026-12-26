@@ -118,7 +118,7 @@ const FULL_SYSTEM = [
   '',
   'This recipe will also be shown as a recipe page, so there are extra rules and keys.',
   'Include water as an item when the recipe gives an amount for it (this replaces the rule to skip water).',
-  'Each element of "items" also has "said": string — the recipe\'s own words for that ingredient, copied exactly from the text, or "" if there are none.',
+  'Each element of "items" also has "said": string — the recipe\'s own words for that ingredient, copied exactly from the text, or "" if there are none. Copy all it says about it: the kind, the state, and every choice it offers. If one line names several ingredients, copy only the part about this one.',
   'The object also has:',
   '  "about": string — one plain sentence describing the dish, from the text only; "" if the text says nothing about it',
   '  "minutes": integer — the total time from start to finish in minutes, resting and chilling included; 0 if the text gives no times',
@@ -155,12 +155,13 @@ function clampItem(x) {
   if (!CATEGORIES.includes(category)) category = 'others';
   return { name, qty, weight, category };
 }
-/* v3.66: "The original said" is shown as a quotation, so it has to be one: a wording the text does not contain is dropped.
+/* v3.66: an ingredient's own words have to be the recipe's: a wording the text does not contain is dropped. (v3.79: they are shown as the
+   ingredient itself, no longer as a quotation under it, and a long list of choices is cut between two words, not dropped.)
    Compared on letters and digits only, since captions carry bullets, emoji and odd spaces. Without a text to compare with
    (a photo), nothing can be checked and nothing is quoted. */
 const plainWords = (t) => String(t || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 function quoted(said, source) {
-  const t = String(said || '').replace(/\s+/g, ' ').trim().replace(/^[*\-\u2022\u00b7\s]+/, '').slice(0, 160);
+  const t = String(said || '').replace(/\s+/g, ' ').trim().replace(/^[*\-\u2022\u00b7\s]+/, '').slice(0, 241).replace(/^([\s\S]{200,240})\s[\s\S]*$/, '$1').slice(0, 240);
   const k = plainWords(t);
   return k && source && (' ' + plainWords(source) + ' ').indexOf(' ' + k + ' ') >= 0 ? t : '';
 }
