@@ -11,6 +11,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
 - `js/app.js` is the app (~7,400 lines, one ES module). It imports the rest of `js/`:
   - **pure modules** (no imports, no DOM; the app passes in what they need; unit-tested by their version's suite):
     `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a recipe's method, v3.79),
+    `same.js` (ingredient names that are one thing, v3.84),
     `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `i18n.js`;
   - **doors**: `platform.js` (the only module that touches the device), `store.js` (the only one that touches Firestore),
     `photos.js` (photos on items, built to be removable);

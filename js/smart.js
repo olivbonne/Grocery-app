@@ -31,6 +31,8 @@ function wireSmartSheet(){
   A.app.querySelectorAll("[data-smart-addcat]").forEach(b=>{ b.onclick=()=>{ const it=A.smartItems[+b.dataset.smartAddcat]; if(!it) return; const nm=prompt(A.t("New category name:"),""); if(nm&&nm.trim()){ const id=A.makeCategory(nm); if(id){ it.category=id; it.sub=""; it.catPicked=true; A.smartCOpen=null; A.render(); } } }; });
   A.app.querySelectorAll("[data-smart-wstep]").forEach(b=>{ b.onclick=()=>{ const p=b.dataset.smartWstep.split("|"); const it=A.smartItems[+p[0]]; if(it){ it.weight=A.wStep(it.weight,p[1],+p[2]); renderSmart(); } }; });   // v2.76: smartWOpen stays
   A.app.querySelectorAll("[data-smart-wt]").forEach(b=>{ b.onclick=()=>{ const p=b.dataset.smartWt.split("|"); const i=+p[0], w=p[1]||""; const it=A.smartItems[i]; if(it){ it.weight = (it.weight===w ? "" : w); renderSmart(); } }; });   // v2.77: the list stays open
+  A.app.querySelectorAll("[data-smart-same]").forEach(b=>{ b.onclick=()=>{ const [i, y]=b.dataset.smartSame.split("|"), q=A.smartAsks[+i]; if(q) A.planSameAnswer(q.pairs, y==="1"); }; });
+  A.app.querySelectorAll("[data-smart-part]").forEach(b=>{ b.onclick=()=>{ const it=A.smartItems[+b.dataset.smartPart]; if(it) A.planSameAnswer(A.planSameParts(it), false); }; });
   A.app.querySelectorAll("[data-smartsort]").forEach(b=>b.onclick=()=>{ A.setIngSort(b.dataset.smartsort); A.render(); });   // v2.08
 }
 function smartSheet(){
@@ -53,7 +55,8 @@ function smartSheet(){
             return `<div class="wgrid">${chip("")}${A.wCounters("data-smart-wstep", idx, it.weight)}${A.WEIGHTS.filter(Boolean).map(chip).join("")}</div>`; })() : ""}</div>
           <div class="edcell" data-row="cat"${A.smartCOpen===idx?' data-open="1"':''}><button class="editsec" data-smart-copen="${idx}" aria-expanded="${A.smartCOpen===idx}" aria-label="${A.t("Category")}"><span class="editsec-l">${A.t("Category")}</span><span class="editsec-v"><span class="edval">${A.catIcon(c,14)} ${A.esc(A.catLabel(c))} <span class="editsec-ch">${A.smartCOpen===idx?'▾':'▸'}</span></span></span></button>
           ${A.smartCOpen===idx ? `<div class="edchips">${A.catList().map(cc=>`<button class="catchip" data-smart-cat="${idx}|${cc.id}" style="${cc.id===it.category?`background:${cc.color};border-color:${cc.color};color:#fff`:''}">${A.catIcon(cc,13)} ${A.esc(A.catLabel(cc))}</button>`).join("")}<button class="catchip" data-smart-addcat="${idx}" style="border-style:dashed;font-weight:800">${A.t("＋ New")}</button></div>` : ""}</div>
-          </div>
+          </div>${it.planParts && A.planSameParts(it).length ? `
+          <button class="optaction smartpart" data-smart-part="${idx}">${A.t("Keep separate")}</button>` : ""}
         </div>` : "";
       return `<div class="smartchip ${open?'open':''}${it.sel===false?' off':''}" style="border-left:4px solid ${c.color}">
         <div class="smartchip-top">
@@ -62,7 +65,7 @@ function smartSheet(){
                    The weight chips below it are the editor and deliberately stay literal — same split
                    as a shop pill and its quick-edit. Leaving this one alone would have shown "8 oz"
                    here and "225 g" on the pill it creates, one tap apart. */""}
-            <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${A.esc(A.showAmt(it.weight))} </b>`:""}${A.esc(A.cap(it.name))}${it.note?` <span class="smartchip-note">· ${A.esc(it.note)}</span>`:""}</span>
+            <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${A.esc(A.showAmt(it.weight))} </b>`:""}${A.esc(A.cap(it.name))}${it.note?` <span class="smartchip-note">· ${A.esc(it.note)}</span>`:""}${withHTML(it)}</span>
             ${it.sent?`<span class="smartchip-have" title="${A.t("Already added to the list from this plan")}">${A.t("already added")}</span>`
               : have?`<span class="smartchip-have" title="${A.t("Already on your list")}">${A.t("in list")}</span>`:""}
             ${it.have?`<span class="smartchip-have" title="${it.haveDays===1?A.t("Bought 1 day ago — probably still in the cupboard"):A.tf("Bought {n} days ago — probably still in the cupboard", { n:it.haveDays })}">${A.t("probably have")}</span>`:""}
@@ -92,7 +95,7 @@ function smartSheet(){
     const nSel=A.smartItems.filter(it=>it.sel!==false).length;
     const head=`<div class="smarthd" style="justify-content:flex-end">
       <button id="smartToggleAll">${nSel?A.t("Deselect all"):A.t("Select all")}</button></div>`;
-    inner=`${scaler}${listRow()}${head}${sortRow}<div class="smartchips">${chips}</div>
+    inner=`${scaler}${listRow()}${asksHTML()}${head}${sortRow}<div class="smartchips">${chips}</div>
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="optaction" id="smartCancel" style="flex:1">${A.t("Cancel")}</button>
         <button class="optaction" id="smartConfirm" style="flex:1;background:var(--accent);color:var(--on-accent);border-color:var(--accent)${nSel?'':';opacity:.4'}"${nSel?'':' disabled'}>${nSel===1?A.t('Add 1 item'):A.tf('Add {n} items', { n:nSel })}</button>
@@ -108,6 +111,16 @@ function smartSheet(){
     ${inner}
   </div></div>`;
 }
+/* the names a week's row was merged from, when they are not only its own in the plural */
+function withHTML(it){ if(!it.planParts) return ""; const S=A.same, own=S.readName(it.name).norm, seen=new Set([own]);
+  const L=(it.names||[]).filter(n=>{ const k=S.readName(n).norm; if(seen.has(k)) return false; seen.add(k); return true; });
+  return L.length ? `<small class="smartchip-with">${A.esc(A.tf("with {x}", { x:L.join(", ") }))}</small>` : ""; }
+/* two names of the week's review that may be the same thing: asked, three at a time; not answered, they stay two lines */
+function asksHTML(){ const Q=A.smartItems.some(it=>it.planWk) ? A.smartAsks : []; if(!Q.length) return "";
+  return `<div class="predict smartasks"><div class="predict-top"><span class="predict-ttl">${A.t("Are these the same?")}</span>${Q.length>3?`<span class="mergerow-into">${A.tf("{n} more", { n:Q.length-3 })}</span>`:""}</div>
+    <div class="mergelist">${Q.slice(0,3).map((q, i)=>`<div class="mergerow"><div class="mergerow-txt"><span class="mergerow-names">${A.esc(A.cap(q.a))} · ${A.esc(A.cap(q.b))}</span></div>
+      <div class="mergerow-btns"><button class="smartsame" data-smart-same="${i}|1" aria-label="${A.esc(A.tf("{a} and {b} are the same", { a:q.a, b:q.b }))}">${A.t("Same")}</button><button class="smartsame" data-smart-same="${i}|0" aria-label="${A.esc(A.tf("{a} and {b} are different", { a:q.a, b:q.b }))}">${A.t("Different")}</button></div></div>`).join("")}</div>
+    <p class="mergerow-into" style="margin:0">${A.t("Same puts them on one line. Your answer is kept for next time.")}</p></div>`; }
 /* v3.64: the lists the review can add to — only from the Plan, and only with two lists or more; this list first */
 function listRow(){ const L = A.smartListChoices(); if(!L.length) return "";
   const cur = A.smartTo || A.listCode;
@@ -120,6 +133,9 @@ function smartPutRows(rows){ let nAdd=0;
     nAdd++;
     /* v2.70: the same item with a different note is a separate item — merge only when name AND note match */
     const ex=A.itemTwin(it.name, it.category, it.note);
+    if(ex && it.planParts){   // several names, or a line that goes by another name: what is there and what is new, added so that neither is lost
+      const v=A.same.asRow(A.same.foldParts([{ name:ex.name, q:ex.qty||1, w:ex.weight }, { name:it.name, q:it.qty||1, w:it.weight }], A.mergeAmt));
+      ex.qty=Math.min(999, v.q||1); ex.weight=v.w; A.markDirty(ex.id); continue; }
     if(ex){ if(it.qty>1 || it.top) ex.qty=(ex.qty||1)+it.qty;   /* v3.53 top: the rest of a planned count, onto the line the plan already put there */
             if(it.weight) ex.weight=it.weight; if(it.sub) ex.sub=it.sub; A.markDirty(ex.id); continue; }   // the AI's own sub only, not the dictionary's
     const known=A.knownEntry(it.name);
