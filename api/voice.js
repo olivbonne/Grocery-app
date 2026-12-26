@@ -1,15 +1,18 @@
 // api/voice.js — Vercel Node serverless function (CommonJS). The recording test (O, 26 December 2026: "it'd be good to do a test").
 //
-// Turns a short recording into text with Groq's speech-to-text, for one question: can the app, opened from an iPhone's Home Screen,
+// Turns a short recording into text with Google's Gemini, the key and the model Smart add uses, for one question: can the app, opened from an iPhone's Home Screen,
 // record by itself? A trial, not a feature: only a phone that was given the private code gets an answer. The household's choice of
 // v2.64 stands for everyone else: nobody's voice is recorded or sent. To end the trial, delete this file, js/rectry.js and
 // their few lines in js/app.js, sw.js and privacy.html.
 //
 // Contract:  POST /api/voice  { code, check:true }            ->  { ok:true }            is this the right code?
-//            POST /api/voice  { code, audio, lang? }          ->  { text, secs, noSpeech, ms }
-//            audio: a data: URL (mp4, webm, ogg or wav), about 30 seconds at most; lang: "en" or "fr"
+//            POST /api/voice  { code, audio, lang? }          ->  { text, ms }
+//            audio: a data: URL, about 30 seconds at most: wav, the kind Google's page shows (the phone converts it), or what it recorded; lang: "en" or "fr"
 //            errors are { error, code }: method, signin, trial (wrong code), bad_body, missing, bad_audio, too_large, not_configured,
-//            quota, busy, model, upstream, timeout, unexpected.
+//            quota, busy, model, key (Google does not accept it), refused (a 403), upstream, unreadable, timeout, unexpected.
+//
+// WHY GOOGLE: it was Groq for its first evening (v3.85). O's iPhone recorded three times out of three, and Groq answered 403 each time; O
+// then chose the Google key (27 December 2026). Everything else the app reads already goes there.
 //
 // WHO: the app cannot tell the owner's account from another (accounts are anonymous unless an email is added, and the repo is public, so
 // no account id or email is written here). So the smallest safe way is a private code: only its scrypt hash is here, and it is checked on
@@ -20,12 +23,16 @@
 const crypto = require('crypto');
 const { guard, cors } = require('../lib/guard.js');
 const { reportFailure } = require('../lib/report');
-const URL_GROQ = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const URL_AI = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';   // the address Smart add uses
 const SALT = '72307e5123c1bdce1e02414e';
 const HASH = '386123ceecbd19b7809d815627eb784573e3144cebc90efd4dd2adf730179e37';
-const MAX_AUDIO_CHARS = 2000000;   // about 1.5 MB: 30 seconds is some 0.5 MB on an iPhone; Vercel's own limit is 4.5 MB
+const MAX_AUDIO_CHARS = 2000000;   // about 1.5 MB: 30 seconds of wav at 16 kHz is 1.3 million characters; Vercel's own limit is 4.5 MB
 const BUDGET_MS = 25000;
-const PER_DAY = 100;               // Groq's free allowance for a day, as its limits page had it in December 2026
+const PER_DAY = 100;               // a fifth of the free day's 500 that Smart add shares (docs/ai-setup.md)
+const ASK = (lang) => [
+  'Write down word for word what the person says in this recording' + (lang === 'fr' ? ', in French' : lang === 'en' ? ', in English' : '') + '. It is usually a few groceries.',
+  'Respond with a JSON object of exactly this shape: {"text": string}. Do not answer the person, add nothing, and never guess: if nobody speaks, return {"text":""}.',
+].join('\n');
 const EXT = { mp4: 'm4a', 'x-m4a': 'm4a', m4a: 'm4a', webm: 'webm', ogg: 'ogg', wav: 'wav', 'x-wav': 'wav' };
 
 let goodSha = '';   // the right code's fast hash, once this instance has seen it: scrypt is slow on purpose
@@ -71,7 +78,7 @@ module.exports = async (req, res) => {
     if (overDay(gate.uid)) return fail(res, 429, 'quota', 'Daily limit reached');
     if (!codeOk(body.code)) { console.log('[voice] wrong code'); return fail(res, 403, 'trial', 'Not the right code'); }
 
-    const key = process.env.GROQ_API_KEY;
+    const key = process.env.GEMINI_API_KEY;
     if (!key) return fail(res, 500, 'not_configured', 'Server not configured');
     if (body.check === true) { res.status(200).json({ ok: true }); return; }
 
@@ -84,35 +91,32 @@ module.exports = async (req, res) => {
     const bytes = Buffer.from(audio.slice(m[0].length), 'base64');
     if (!bytes.length) return fail(res, 400, 'bad_audio', 'Empty recording');
 
-    const form = new FormData();
-    form.append('file', new Blob([bytes], { type: ext === 'm4a' ? 'audio/mp4' : 'audio/' + ext }), 'recording.' + ext);
-    form.append('model', process.env.GROQ_SPEECH_MODEL || 'whisper-large-v3-turbo');
-    form.append('response_format', 'verbose_json');   // it says how likely it is that nobody spoke: this model makes words up from silence
-    form.append('temperature', '0');
-    if (body.lang === 'en' || body.lang === 'fr') form.append('language', body.lang);
+    const payload = { model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', temperature: 0, max_tokens: 500, response_format: { type: 'json_object' },
+      messages: [{ role: 'user', content: [{ type: 'text', text: ASK(body.lang) }, { type: 'input_audio', input_audio: { data: bytes.toString('base64'), format: ext } }] }] };
 
     const t0 = Date.now(), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), BUDGET_MS);
     let r, data = null, detail = '';
     try {
-      r = await fetch(URL_GROQ, { method: 'POST', signal: ctl.signal, headers: { authorization: 'Bearer ' + key }, body: form });
+      r = await fetch(URL_AI, { method: 'POST', signal: ctl.signal, headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       if (r.ok) data = await r.json(); else detail = await r.text().catch(() => '');
     } catch (e) {
       const late = ctl.signal.aborted;
-      console.error('[voice] groq ' + (late ? 'timed out' : 'no answer') + ', ' + bytes.length + ' bytes ' + ext);
+      console.error('[voice] gemini ' + (late ? 'timed out' : 'no answer') + ', ' + bytes.length + ' bytes ' + ext);
       return fail(res, 502, late ? 'timeout' : 'upstream', 'No answer');
     } finally { clearTimeout(timer); }
     const ms = Date.now() - t0;
     if (!r.ok) {
-      const code = r.status === 429 ? 'quota' : (r.status === 503 || r.status === 500) ? 'busy' : /model/i.test(detail) && (r.status === 404 || r.status === 400) ? 'model' : r.status === 400 ? 'bad_audio' : 'upstream';
-      console.error('[voice] groq ' + r.status + ' ' + code + ', ' + bytes.length + ' bytes ' + ext);   // never its text: it could repeat what was said
-      return fail(res, 502, code, 'Groq refused it');
+      const code = /API[ _]KEY/i.test(detail) || r.status === 401 ? 'key' : r.status === 403 ? 'refused' : r.status === 429 ? 'quota' : (r.status === 503 || r.status === 500) ? 'busy'
+        : r.status === 404 ? 'model' : r.status === 400 ? 'bad_audio' : 'upstream';
+      console.error('[voice] gemini ' + r.status + ' ' + code + ', ' + bytes.length + ' bytes ' + ext);   // never its text: it could repeat what was said
+      return fail(res, 502, code, 'Google refused it');
     }
-    if (!data || typeof data.text !== 'string') return fail(res, 502, 'upstream', 'No text');
-    const segs = Array.isArray(data.segments) ? data.segments : [];
-    const ns = segs.map((s) => +(s && s.no_speech_prob)).filter(Number.isFinite);
-    const text = data.text.trim().slice(0, 1000);
+    const said = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    let out = null; try { out = JSON.parse(String(said).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '')); } catch (e) {}
+    if (!out || typeof out.text !== 'string') { console.error('[voice] gemini unreadable, reply length ' + String(said || '').length); return fail(res, 502, 'unreadable', 'No text'); }
+    const text = out.text.trim().slice(0, 1000);
     console.log('[voice] ok, ' + bytes.length + ' bytes ' + ext + ', ' + ms + ' ms, ' + text.length + ' characters');
-    res.status(200).json({ text, secs: Number.isFinite(+data.duration) ? Math.round(+data.duration * 10) / 10 : 0, noSpeech: ns.length ? Math.round(Math.min(...ns) * 100) / 100 : null, ms });
+    res.status(200).json({ text, ms });
   } catch (e) {
     console.error('[voice] unexpected ' + String(e && e.name));
     return fail(res, 500, 'unexpected', 'Something went wrong');
