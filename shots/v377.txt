@@ -1,0 +1,3 @@
+FAIL  French has the words   {"o":[{"n":"Lire le ticket après les courses","h":1},{"n":"Adhésions","h":1},{"n":"Cartes","h":1},{"n":"Partager mes prix","h":1},{"n":"Prix en rayon chaque semaine","h":1}],"end":"optFeedOff"}
+15/16 passed
+exit 1
