@@ -80,7 +80,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.87: this opened the Lists page, which no longer exists. The Plan page is now the
      other page carrying the empty back-button placeholder, so it is what the shop bar is measured
      against — the guarantee is unchanged: every page's bar is one height with its title in one place. */
-  const lists = ()=>tap('#planNav, #planNavP, #planNavS');
+  const lists = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); };
   /* drive the real Tile display control rather than seeding ml_displays (v1.60). */
   const setLarge = async(cols)=>{ await settings();
     /* SUPERSEDED by v2.80: the "Tile display" box is gone; a column button sets the large display by itself (setLargeCols). */

@@ -88,7 +88,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
   const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
-  const plan = ()=>tap('#planNav, #planNavL, #planNavP, #planNavS');
+  const plan = async()=>{ await tap('#planNav, #planNavL, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await openPast(); };
   const shop = ()=>tap('#cartNav, #cartNavL, #cartNavP, #cartNavS');
   const nav = ()=>page.evaluate(()=>[...document.querySelectorAll('.bottomnav .navbtn')].map(b=>({
     label:(b.querySelector('span:not(.cartwrap):not(.cartnum)')||{}).textContent,
@@ -220,12 +220,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.locator('.planday').nth(4).locator('.pchip').first().click(); await page.waitForTimeout(700);
     const pick = await page.evaluate(()=>{
       const s=document.querySelector('#ppSheet'); if(!s) return null;
-      return { actions:[...s.querySelectorAll('.optaction, .newlist')].map(b=>b.textContent.trim()) }; });
+      return { actions:[...s.querySelectorAll('.optaction, .newlist, .rpfoot > button')].map(b=>b.id==='rpDay' ? 'day:'+b.textContent.trim() : b.textContent.trim()) }; });   /* SUPERSEDED by v3.86: Remove from day is behind the day */
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): a planned recipe opens the recipe's own page, where the button reads "Add to list". Still protected: both actions are on it. */
     /* SUPERSEDED by v2.08: a recipe's sheet also has an "Ingredients" fold now, and the list button reads
        "Add to shopping list". Still protected: the two ACTIONS — to the list, and off the day — are there. */
     ok('tapping what you planned offers the list and the day',
-       pick && pick.actions.includes('Add to list') && pick.actions.some(a=>/^Remove/i.test(a)),
+       pick && pick.actions.includes('Add to list') && pick.actions.some(a=>/^day:[A-Z]/.test(a)),
        JSON.stringify(pick));
     /* SUPERSEDED by v1.85: this used to write the ingredients straight to the list. They now go through
        the review sheet first, where each one can be turned off — some of a recipe is usually already in
@@ -241,7 +241,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
        JSON.stringify({before, after:after.slice(-4)}));
 
     await page.locator('.planday').nth(2).locator('.pchip').first().click(); await page.waitForTimeout(700);
-    await tap('#ppDel');
+    if(await page.locator('.rpage #rpDay').count()) await require('./_recipe-form.js').takeOff(page); else await tap('#ppDel');   // v3.86: a recipe is taken off its day from the Plan button
     w4 = await week();
     ok('…and removing takes it off that day only',
        (w4.days[2].chips||[]).length===0 && (w4.days[4].chips||[]).length===1,
@@ -253,12 +253,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* SUPERSEDED by v1.87: the page numbers moved again when Lists went, so the key is ml_lastview3 and
        Plan is index 0. The guarantee — the page you were on survives a relaunch, under a key versioned
        for the numbering that wrote it — is unchanged. */
-    const back = await page.evaluate(()=>({ onPlan:!!document.querySelector('.planweek'),
+    const back = await page.evaluate(()=>({ onPlan:!!document.querySelector('#pvWeek')   /* v3.86: Plan opens on Recipes */,
                                             key:localStorage.getItem('ml_lastview3'),
                                             old:localStorage.getItem('ml_lastview2') }));
     ok('a relaunch comes back to the Plan tab', back.onPlan===true, JSON.stringify(back));
     ok('…remembered under a versioned key, the older ones gone', back.key==='0' && back.old===null, JSON.stringify(back));
-    const kept = await week();
+    await require('./_recipe-form.js').week(page); await openPast(); const kept = await week();
     ok('…with the plan still on it', (kept.days[4].chips||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(kept.days[4].chips));
 
     /* ── 8. every tab reaches every page ────────────────────────────────── */
@@ -270,7 +270,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await tap('#setNavP');
     ok('Plan → Settings works', (await page.locator('.optpage').count())===1);
     /* SUPERSEDED by v2.13: Settings has no back arrow (the household's request); Plan is one tap away on the bar. */
-    await tap('#planNavS');
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await openPast();
     ok('…and the bar takes Settings back to Plan', (await page.locator('.planweek').count())===1);
 
     /* ── 9. a stale pre-v1.82 remembered page cannot mislead ────────────── */

@@ -69,18 +69,19 @@ const SEED = `(() => {
 
   try{
     /* ── A. the sheet, top to bottom ──────────────────────────────────── */
-    await tap('#planNav, #planNavP, #planNavS');
+    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
     await page.locator('.pchip').filter({ hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
     /* SUPERSEDED by v3.59: the sheet is Method / Ingredients / Link as tabs (Method open), then Add to shopping list and
        "Remove from <day>". Still protected: every one of them is there, in a set order, and the link goes to the recipe. */
     const seq = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return [...s.querySelectorAll('#ppMethod, #ppIng, a.ppsrc, #ppList, #ppDel')].map(e=>e.matches('a.ppsrc')?'link:'+e.textContent.trim() : e.id+':'+e.textContent.trim()); });
+      return [...s.querySelectorAll('#ppMethod, #ppIng, a.ppsrc, #lbSave, #ppList, #rpDay')].map(e=>e.matches('a.ppsrc')?'link:'+e.textContent.trim() : e.id+':'+e.textContent.trim()); });
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the order is the recipe page's, with Add to list at the bottom. */
-    ok('top to bottom: Ingredients, Method, Link, Remove from the day, Add to list',
-       seq.length===5 && JSON.stringify(seq.slice(0,3))===JSON.stringify(["ppIng:5Ingredients","ppMethod:2 stepsMethod","link:Link"]) && /^ppDel:Remove from [A-Z][a-z]+day$/.test(seq[3]) && seq[4]==='ppList:Add to list',
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): Save, Add to list and the day are the three actions; Remove from day is behind the day, and the Link box names the site */
+    ok('top to bottom: Ingredients, Method, the site, Saved, Add to list, the day',
+       seq.length===6 && JSON.stringify(seq.slice(0,2))===JSON.stringify(["ppIng:5Ingredients","ppMethod:2 stepsMethod"]) && /^link:.*recipetineats\.com$/.test(seq[2]) && seq[3]==='lbSave:Saved' && seq[4]==='ppList:Add to list' && /^rpDay:[A-Z][a-z]{2}( · Dinner)?$/.test(seq[5]),
        JSON.stringify(seq));
     ok('…Link goes to the recipe', await page.getAttribute('a.ppsrc','href')==='https://www.recipetineats.com/pad-thai/', '');
-    ok('there is an Edit (v3.71), and no field until it is tapped', await has('#ppSheet [data-predit]') && (await page.locator('#ppSheet input').count())===0, '');
+    ok('there is an Edit (v3.71), and no field until it is tapped', (await require('./_recipe-form.js').more(page), await has('.rpmenu [data-predit]')) && (await page.locator('#ppSheet input').count())===0, ''); await tap('.rpdim');
     await tap('#ppIng');
     const ing = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .ppingpanel .pping .ppingname')].map(x=>x.textContent.trim()));
     ok('the ingredients are under their button, in recipe order', JSON.stringify(ing)==='["Rice noodles","Prawns","Eggs","Bean sprouts","Lime"]' && await page.getAttribute('#ppIng','aria-selected')==='true', JSON.stringify(ing));

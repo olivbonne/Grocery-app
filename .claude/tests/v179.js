@@ -73,7 +73,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.87: the Lists page is gone. Its role here was "the page with no back button to
      go back to", which the Plan page now fills — so the alignment this version bought is still
      measured across three pages, one of which has no real back button. */
-  const lists = ()=>tap('#planNav, #planNavP, #planNavS');
+  const lists = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); };
 
   /* The INK of a glyph, not its box. The boxes were already centred — that is why this bug lived so
      long — so the only measurement that can prove the fix reads the painted pixels. Each element is

@@ -90,7 +90,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
   const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
-  const apiCalls = ()=>page.evaluate(()=>window.__api||[]);
+  const apiCalls = ()=>page.evaluate(()=>(window.__api||[]).filter(c=>!c.iconOnly));   /* v3.86: the site's icon is asked for apart */
   const planFit = ()=>page.evaluate(()=>{
     const ds=[...document.querySelectorAll('.planday')];
     const nav=document.querySelector('.bottomnav'), tf=document.querySelector('.topfix');
@@ -112,7 +112,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
        calls.length===1 && calls[0] && calls[0].url==='https://recipes.example.com/goulash',
        JSON.stringify(calls));
     let st = await page.evaluate(()=>({
-      plan:!!document.querySelector('.planweek'),
+      plan:!!document.querySelector('#pvWeek')   /* v3.86: Plan opens on Recipes */,
       sheet:!!document.querySelector('#paSheet'),
       name:(document.querySelector('#paName')||{}).value,
       ing:[...document.querySelectorAll('[data-pingrm]')].length,
@@ -143,14 +143,14 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await mk(1, "&import=" + encodeURIComponent("javascript:alert(1)"));
     ok('something that is not a web link is ignored', (await apiCalls()).length===0, JSON.stringify(await apiCalls()));
     ok('…and the app opens normally rather than breaking',
-       (await page.evaluate(()=>!!document.querySelector('#zoomer') || !!document.querySelector('.planweek'))), '');
+       (await page.evaluate(()=>!!document.querySelector('#zoomer') || !!document.querySelector('#pvWeek'))), '');
 
     await mk(1, "");
     ok('an ordinary launch imports nothing and opens no sheet',
        (await apiCalls()).length===0 && (await page.locator('#paSheet').count())===0, JSON.stringify(await apiCalls()));
 
     /* ── B. a week with a meal every day fits ───────────────────────────── */
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     let f = await planFit();
     ok('precondition: there is a meal on every day', f.days===7, JSON.stringify(f.rowH));
     /* SUPERSEDED by v3.59: the week now opens with where it stands, Tonight and a sticky add button (the household's Plan
@@ -180,7 +180,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
 
     /* two meals a day is more than was asked for, but it should degrade by wrapping, not by breaking */
     await mk(2, "");
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     f = await planFit();
     /* SUPERSEDED by v3.59: as above, the end of the week clears the sticky button rather than fitting the screen. */
     const e2 = await endFit();
@@ -188,7 +188,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     await page.evaluate(()=>window.scrollTo(0,0)); await page.waitForTimeout(300);
 
     await mk(0, "");
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     /* SUPERSEDED by v3.60: an empty day still to come offers "+ Dinner" in place of "Nothing planned" (the household's Plan
        redesign). Still protected: every day shows, on its own line, either that it is empty or the way to fill it. */
     const empty = await page.evaluate(()=>{ const ds=[...document.querySelectorAll('.planday')];
@@ -214,7 +214,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     ok('…and where the category headings start too', shop.titleL===shop.headL, JSON.stringify(shop));
     ok('…with no space held for an arrow that is not there', shop.placeholders===0, String(shop.placeholders));
 
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     const plan = await page.evaluate(()=>{
       const t=document.querySelector('.topfix .title');
       const d=document.querySelector('.planday'), w=document.querySelector('.planweek');

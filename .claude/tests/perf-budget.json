@@ -1,12 +1,12 @@
 {
   "measured": {
-    "bytes": 1926088,
-    "ms": 1186,
+    "bytes": 1928628,
+    "ms": 873,
     "on": "2026-12-26"
   },
   "budget": {
-    "bytes": 2022393,
+    "bytes": 2025059,
     "ms": 3000
   },
-  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v3.88: v3.79 to v3.84 had left 12 KB of the 5%; this one adds 20 KB (Type, Talk and Photo round the +, and what others add while you shop: addfan.js and trip.js)."
+  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v3.68: Fill my week (v3.67, fill.js, 23 KB) and the photo wall (a net 24 KB: recipes.js 34 KB, less what left app.js and plan.js) came close together and passed the old limit by 19 KB; the first tile still takes about 1 s here. The library and its photos load only when Recipes opens. | v3.78: the seven releases since v3.68 (the one recipe page, the Settings reviews, the reconnecting list) had left 6 KB of the 5%; this one adds 9 KB (the timer alarm, the boxes that stay at the top of a recipe). The alarm's sound, 8 KB more, loads only when a timer starts. | v3.86: v3.78 to v3.85 used up what was left of the 5% (merging the week's ingredients and the recording test among them), and this one adds 18 KB of code (one foot, one menu and one Plan sheet for every recipe, the site icons), about 10 KB over; the first tile still takes about 1 s here. The 60 descriptions load with the library, not at start-up."
 }

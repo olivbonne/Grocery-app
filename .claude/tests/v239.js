@@ -90,7 +90,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
     await tap('#tcCard'); await tap('#cardNudgeBig'); await tap('#cardClose'); await tap('#tcCard');
     await tap('#setNav'); await page.waitForTimeout(300);
     await tap('#optLook').catch(()=>{}); await page.waitForTimeout(300); await tap('#lookBack').catch(()=>{});
-    await tap('[id^="planNav"]:visible'); await page.waitForTimeout(400);
+    await tap('[id^="planNav"]:visible'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(400);
     await tap('[id^="cartNav"]:visible'); await page.waitForTimeout(400);
     await readCard();
     const v1 = await csp();

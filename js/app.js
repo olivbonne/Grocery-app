@@ -31,8 +31,8 @@ import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEE
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.89";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as same from "./same.js?v=3.89";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
 import * as alarm from "./alarm.js?v=3.89";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
-import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planSameAnswer, planSameParts, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.89";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.89";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=3.89";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.89";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
 import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.89";
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.89";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.89";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
@@ -64,10 +64,10 @@ cardsuiBoot(CARDSUI_APP);
 const PLAN_APP = { get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
-const RECIPES_APP = { get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get NOTE_SVG(){ return NOTE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
+const RECIPES_APP = { get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get NOTE_SVG(){ return NOTE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
 recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
-const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libMine; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
+const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libHeld; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
 fillBoot(FILL_APP);
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
@@ -210,7 +210,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -2512,10 +2512,21 @@ function undoApply(entry){ const k = undoLog.indexOf(entry); if(k < 0 || !entry)
     state[f] = cur; }
   for(const f of new Set([...Object.keys(B), ...Object.keys(A)])){ if(UNDO_KEYED[f] || UNDO_MAPS.includes(f) || UNDO_SKIP.has(f)) continue;
     if(J(B[f]) === J(A[f])) continue;
+    if(f==="plan" && J(state[f]) !== J(A[f])){ state[f] = undoPlan(B[f]||{}, A[f]||{}, state[f]||{}, J); continue; }
     if(J(state[f]) !== J(A[f])) continue;   // changed since: left as it is (not counted — the message counts things a person sees: items, Regulars, occasions)
     if(f in B) state[f] = JSON.parse(JSON.stringify(B[f])); else delete state[f]; }
   save(); render();
   showToast(tf("Undone: {x}", { x:entry.label }) + (skipped ? " · " + tf("{n} changed since, left as they are", { n:skipped }) : "")); }
+
+/* v3.86: the plan is one field, and a recipe's picture often arrives in the seconds after it is planned: Undo then said "Undone" and did nothing. When
+   the plan has changed since, only the days and recipes the action touched are put back, each where nothing but a picture changed on it. */
+function undoPlan(B, A, now, J){ const out = Object.assign({}, now), bare = r => { if(!r) return null; const o = Object.assign({}, r); delete o.pic; delete o.ph; return o; };
+  for(const m of ["days","sent"]){ const b = B[m]||{}, a = A[m]||{}, c = Object.assign({}, now[m]||{}); for(const k of new Set([...Object.keys(b), ...Object.keys(a)])) if(J(b[k])!==J(a[k]) && J(c[k])===J(a[k])){ if(k in b) c[k] = JSON.parse(J(b[k])); else delete c[k]; } out[m] = c; }
+  for(const m of ["recipes","saved"]){ const by = L => new Map((L||[]).map(x=>[x.id, x])), b = by(B[m]), a = by(A[m]), c = (now[m]||[]).slice();
+    for(const id of new Set([...b.keys(), ...a.keys()])){ const x = b.get(id), i = c.findIndex(y=>y.id===id); if(J(x)===J(a.get(id)) || J(bare(c[i]))!==J(bare(a.get(id)))) continue;
+      const pics = i>=0 && x ? Object.assign(c[i].pic ? { pic:c[i].pic } : {}, c[i].ph ? { ph:c[i].ph } : {}) : {}, v = x && Object.assign(JSON.parse(J(x)), pics); if(i<0) c.push(v); else if(v) c[i] = v; else c.splice(i, 1); }
+    out[m] = c; }
+  return out; }
 
 /* ---- actions ---- */
 function addEntries(text, override){
@@ -5414,7 +5425,7 @@ function newPlanAdd(day, kind){
    a sticky button that adds only what is new, ticks on meals already on the list, and a Recipes view. ─────────────────── */
 /* v3.60: on this week, days before today fold into one line until tapped open (this visit only) */
 var planPastOpen = false;
-var planView = "week";      // "week" | "recipes" — this visit only (var: render reads it at boot)
+var planView = "recipes";   // "week" | "recipes" — this visit only (var: render reads it at boot). v3.86 (O's ask): Recipes is on the left and opens first
 /* v3.63 (O's ask): a day's + opens the Recipes view to pick for that day — a tap on a recipe plans it there — with Add recipe and
    Just a food at the top. "" when the view is browsed on its own. */
 var planForDay = "";
@@ -5424,7 +5435,7 @@ function planPickRecipe(){ if(!planPick) return null; const e=planEntries(planPi
 function planPickFor(day){ planForDay = day; planView = "recipes"; recipesReset(); render(); window.scrollTo(0,0); }
 function planPickDone(){ planForDay = ""; planView = "week"; recipesReset(); }
 function planSegHTML(){ const w = planView!=="recipes";
-  return `<div class="pvseg" role="tablist" aria-label="${t("Plan")}"><button id="pvWeek" role="tab" aria-selected="${w}" class="${w?'on':''}">${t("Week")}</button><button id="pvRecipes" role="tab" aria-selected="${!w}" class="${w?'':'on'}">${t("Recipes")}</button></div>`; }
+  return `<div class="pvseg" role="tablist" aria-label="${t("Plan")}"><button id="pvRecipes" role="tab" aria-selected="${!w}" class="${w?'':'on'}">${t("Recipes")}</button><button id="pvWeek" role="tab" aria-selected="${w}" class="${w?'on':''}">${t("Week")}</button></div>`; }
 /* v3.71 (O's ask): what can be done with the week on screen, together on the page — fill it, reuse another, save it for later */
 function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/></svg>`; }
 function weekToolsHTML(){ const fill=fillButtonHTML(), n=planWeekCount(planWeek);
@@ -5519,7 +5530,7 @@ function renderPlanTab(){
   </div>
   ${planStickHTML(WS)}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,setId:"setNavP"})}${userTilesHTML()}
   ${planWeekOpen?planWeekSheet():""}
-  ${(planView==="recipes"||planPick)?recipePageHTML():""}${planView==="recipes"?daySheetHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}
+  ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}
   ${(planPick && !planPickRecipe())?planPickSheet():""}${fillIsOpen()?fillSheet():""}
   ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${fridge?fridgeSheet():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occSheet?occSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopMenuOpen?shopMenuHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}
@@ -6222,7 +6233,7 @@ function pageEditBarHTML(page){ if(pageEdit !== page) return "";
   return `<div class="pagedit" id="pageEditBar" role="region" aria-label="${t("Editing this page")}"><span class="pagedit-t">${t("Editing this page")}</span>`
     + `<button class="colbtn2" id="peReset">${t("Reset")}</button><button class="colbtn2 on" id="peDone">${t("Done")}</button></div>`; }
 function wirePageEdit(){
-  const pe = app.querySelector("#pwEdit"); if(pe) pe.onclick = () => { planWeekOpen = false; pageEdit = "plan"; render(); };
+  const pe = app.querySelector("#pwEdit"); if(pe) pe.onclick = () => { planWeekOpen = false; planView = "week"; pageEdit = "plan"; render(); };
   const box = app.querySelector(".pblocks.editing");
   if(box){ const page = box.dataset.page;
     const cur = () => { const L = pageLay(page); return { o:pageOrder(page), h:L.h, w:L.w, s:L.s }; };
@@ -6624,10 +6635,13 @@ function fabMoveSheet(){
   </div></div>`;
 }
 /* v3.59: the Recipes view's rows — wired apart from the page, because typing in the search redraws only the list */
-function wirePlanRecipes(){
-  app.querySelectorAll("[data-predit]").forEach(b=>b.onclick=()=>{ const r=recipeById(b.dataset.predit); if(!r) return;
+function wirePlanRecipes(){ app.querySelectorAll("[data-predit]").forEach(b=>b.onclick=()=>editRecipe(b.dataset.predit)); }
+function editRecipe(id){ const r=recipeById(id); if(!r) return;
     planAdd={ day:dayKey(weekStart(planWeek)), kind:"recipe", name:r.name, ing:(r.ing||[]).map(planIngNorm), rid:r.id, edit:true, step:"form", src:r.src||"", pic:r.pic||"", steps:Array.isArray(r.steps)?r.steps.slice():[], servings:+r.servings||0, q:"", imp:null, impVal:"", impBusy:false, impErr:"", slot:"", serves:0, course:r.course||"" };
-    planAdd.was=recipeDraft(planAdd); keepPart(render); }); }
+    planAdd.was=recipeDraft(planAdd); keepPart(render); }
+/* v3.86 (O's ask): Share on a recipe opens the phone's share sheet with the recipe as words; a browser without one copies them */
+function shareWords(title, text){ if(hasShare()){ share({ title, text }).catch(()=>{}); return; }
+  if(hasClipboard()) copyText(text).then(()=>showToast("Recipe copied"), ()=>{}); }
 /* v3.71: a recipe's ingredients go to the review sheet for the servings asked for, from a planned meal or straight from the recipe's page */
 function recipeToList(r, serves){ if(!r || !(r.ing||[]).length) return false;
     /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
@@ -6751,7 +6765,6 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const paIA=app.querySelector("#paIngAdd");
   if(paIA){ paIA.onpointerdown=e=>e.preventDefault(); paIA.onclick=paIngCommit; }
   const paG=app.querySelector("#paGo"); if(paG){ paG.onpointerdown=e=>e.preventDefault(); paG.onclick=()=>{ if(planAdd && planAdd.edit) keepPart(()=>planCommitAdd()); else planCommitAdd(); }; }
-  const paSO=app.querySelector("#paSaveOnly"); if(paSO) paSO.onclick=()=>planCommitAdd(true);   // v3.66
   app.querySelectorAll("[data-pimp]").forEach(b=>b.onclick=()=>{
     if(!planAdd || planAdd.impBusy) return;
     const k=b.dataset.pimp;
@@ -6815,17 +6828,10 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const ppMP=app.querySelector("#ppMcCopy"); if(ppMP) ppMP.onclick=()=>{ if(!planPick) return; planPick.mcMode="copy"; render(); };
   /* v2.07: the recipe sheet — course and ingredient order. (v2.08: no editing here; see [data-precipe].) */
   const ppRecipe=planPickRecipe;
-  app.querySelectorAll("[data-ppcourse]").forEach(b=>b.onclick=()=>{ const r=ppRecipe(); if(!r) return;
-    planSaveRecipe(Object.assign({}, r, { course:b.dataset.ppcourse })); planPick.set=""; render(); });   // Object.assign keeps every other field (the fixed-shape trap)
   app.querySelectorAll("[data-ppingsort]").forEach(b=>b.onclick=()=>{ setIngSort(b.dataset.ppingsort); render(); });
   app.querySelectorAll("[data-ppslot]").forEach(b=>b.onclick=()=>{ if(!planPick) return;
     const e=planEntries(planPick.day).find(x=>x.id===planPick.id); if(!e) return; const k=b.dataset.ppslot;
     planUpdateEntry(planPick.day, planPick.id, { slot: e.slot===k ? "" : k }); planPick.set=""; render(); });
-  app.querySelectorAll("[data-ppserv]").forEach(b=>b.onclick=()=>{ if(!planPick) return;
-    const e=planEntries(planPick.day).find(x=>x.id===planPick.id); if(!e) return;
-    const r=e.kind==="recipe" ? recipeById(e.rid) : null; if(!r) return;
-    const cur=e.serves||r.servings||4;
-    planUpdateEntry(planPick.day, planPick.id, { serves: Math.max(1, Math.min(99, cur+(+b.dataset.ppserv))) }); render(); });
   /* v3.54: move or copy a meal to another day of its week. */
   app.querySelectorAll("[data-ppmove],[data-ppcopy]").forEach(b=>b.onclick=()=>{ if(!planPick) return;
     const copy=!!b.dataset.ppcopy, to=copy?b.dataset.ppcopy:b.dataset.ppmove, p=planPick;
@@ -7494,7 +7500,7 @@ const MARKET_LOOK = { ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v1
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_rectry$|ml_trip$|ml_addside$|ml_addorder$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }

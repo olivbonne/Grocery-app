@@ -70,7 +70,7 @@ const seed = `(() => {
     /* ── B. Edit, on the page ─────────────────────────────────────────── */
     await tap('[data-propen="r1"]', 700);
     const b0 = await box(); if(out) await page.screenshot({ path:shot('view') });
-    await tap('#lbSheet [data-predit="r1"]', 500);
+    await RF.openEdit(page); await page.waitForTimeout(500);
     const b1 = await box(); if(out) await page.screenshot({ path:shot('edit') });
     ok('Edit opens no other screen', await has('#lbSheet.editing') && !(await has('#paSheet')) && (await page.locator('.sheet').count())===1, '');
     /* SUPERSEDED by v3.71: the meal, course and servings have a row of their own above the three boxes, which Edit takes away, so the
@@ -88,7 +88,7 @@ const seed = `(() => {
     const before = JSON.stringify(await rec('r1'));
     await tap('#edCancel');
     ok('Cancel with nothing changed goes back to the recipe and says nothing', await has('#lbSheet:not(.editing)') && !/Changes not saved/.test(await page.evaluate(()=>document.body.textContent)), '');
-    await tap('[data-predit="r1"]'); await page.fill('#paName','Oops'); await tap('#lbBack');
+    await RF.openEdit(page); await page.waitForTimeout(500); await page.fill('#paName','Oops'); await tap('#lbBack');
     ok('Back leaves the recipe as it was, still on its page', await text('#lbSheet h2')==='Beef stew' && JSON.stringify(await rec('r1'))===before && /Changes not saved/.test(await page.evaluate(()=>document.body.textContent)), await text('#lbSheet h2'));
     await page.getByRole('button', { name:'Undo' }).first().click(); await page.waitForTimeout(400);
     ok('…and Undo brings the changes back', await has('#lbSheet.editing') && (await page.inputValue('#paName'))==='Oops', '');
@@ -127,7 +127,7 @@ const seed = `(() => {
     ok('the course is saved', r.course===course && course!=='main', String(r.course));
     ok('what was not touched is kept: link, picture, servings, line and time', r.src===o.src && r.pic===o.pic && r.servings===6 && r.about===o.about && r.minutes===95, JSON.stringify(Object.assign({}, r, { pic:'…' })));
     ok('…but not "Vegetarian", which was read from ingredients that have changed', !(r.diet||[]).length, JSON.stringify(r.diet));
-    await tap('#lbMethod'); await tap('[data-predit="r1"]');
+    await tap('#lbMethod'); await RF.openEdit(page); await page.waitForTimeout(500);
     ok('Edit from Method opens on Method', (await vals('[data-pstep]')).length===3, '');
     await page.fill('[data-pstep="0"]', 'Brown it.'); await tap('#paGo', 600);
     const r1b = await rec('r1');
@@ -136,17 +136,17 @@ const seed = `(() => {
     /* ── E. the empty cases ───────────────────────────────────────────── */
     await tap('#lbBack'); await tap('[data-propen="r2"]', 600);
     ok('a recipe with no method shows it greyed', await has('#lbMethod.ppoff'), '');
-    await tap('[data-predit="r2"]'); await tap('#lbMethod');
+    await RF.openEdit(page); await page.waitForTimeout(500); await tap('#lbMethod');
     ok('…and editing opens it to add the first step', await has('#pStepAdd') && (await vals('[data-pstep]')).length===0, '');
     await tap('#pStepAdd'); await page.keyboard.type('Cook it all.'); await page.fill('#paName','  '); await tap('#paGo');
     ok('an empty name is refused, and nothing typed is lost', await has('#lbSheet.editing') && (await vals('[data-pstep]'))[0]==='Cook it all.' && (await rec('r2')).name==='Curry', '');
     await page.fill('#paName','Curry'); await tap('#paGo', 600);
     ok('…then it saves', JSON.stringify((await rec('r2')).steps)==='["Cook it all."]', JSON.stringify((await rec('r2')).steps));
-    await tap('[data-predit="r2"]'); if(await has('#lbMethod')) await tap('#lbMethod'); await tap('[data-psteprm="0"]'); await tap('#paGo', 600);
+    await RF.openEdit(page); await page.waitForTimeout(500); if(await has('#lbMethod')) await tap('#lbMethod'); await tap('[data-psteprm="0"]'); await tap('#paGo', 600);
     ok('every step can be removed', (await rec('r2')).steps.length===0, JSON.stringify((await rec('r2')).steps));
 
     /* ── F. the keyboard ──────────────────────────────────────────────── */
-    await tap('[data-predit="r2"]');
+    await RF.openEdit(page); await page.waitForTimeout(500);
     ok('…and Edit then opens on the ingredients, the list being shown', await has('#paIngIn'), '');
     await page.locator('#paIngIn').click();
     await page.evaluate(()=>{ const vv=window.visualViewport; Object.defineProperty(vv,'height',{ value:500, configurable:true }); vv.dispatchEvent(new Event('resize')); }); await page.waitForTimeout(500);

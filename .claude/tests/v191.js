@@ -93,7 +93,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
   try{
     /* ── A. switching a list leaves you where it found you ──────────────── */
     await mk();
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     ok('precondition: we are on the Plan page, showing this list\'s meal',
        (await where())==='plan' && (await meals()).some(m=>/Bolognese/i.test(m)),
        JSON.stringify({page:await where(), meals:await meals()}));
@@ -124,7 +124,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
     /* ── B. a retired model names itself ────────────────────────────────── */
     /* The recipe importer. */
     await mk(MODEL_ERR);
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await tap('[data-pimp="link"]');

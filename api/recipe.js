@@ -15,6 +15,9 @@
 //            A no_caption error also carries `caption` (the short caption that was found) and `pic`.
 //            v3.63: { url, picOnly: true } -> { pic } only: the page is fetched for its picture and the model is
 //            never called (a recipe saved without one gets it later). No picture is a 404 { code: 'no_pic' }.
+//            v3.86: { url, iconOnly: true } -> { icon?, site? } only: the site's own icon (a data: URL) and the name it gives
+//            itself, for the Link box of a recipe. Nor is the model called for it. Neither is a 404 { code: 'no_icon' }.
+//            The four social sites are never asked: the app has their logos.
 //            v3.66: { …, full: true } (the Plan page's importer) also asks for what a recipe page shows: `about` (one
 //            sentence), `minutes` (0 when unknown) with `minutesEst`, `diet` (vegan/vegetarian), water among the items, and
 //            each item's `said`: the recipe's own words for it, kept only when the text really contains them.
@@ -44,6 +47,9 @@ const MAX_PIC_BYTES = 1500000;  // a cover photo bigger than this is skipped, no
 const TIKTOK_PAGE_MS = 7000;    // v3.66: one TikTok page; at most three are asked, inside TIKTOK_TOTAL_MS together
 const TIKTOK_TOTAL_MS = 15000;
 const PIC_TYPES = /^image\/(jpeg|png|webp|gif)$/;   // never svg: it can carry script
+
+const ICON_TYPES = /^image\/(jpeg|png|webp|gif|x-icon|vnd\.microsoft\.icon)$/;   // v3.86: a site's icon may be an .ico; never svg, as above
+const MAX_ICON_BYTES = 300000;
 
 const CATEGORIES = [
   'meat', 'vegetable', 'fruit', 'fresh', 'bulk',
@@ -300,7 +306,8 @@ function pagePictures(html) {
 /* v3.61: fetch the cover picture under the page fetch's own guards — http(s) only, no private or link-local
    hosts, every redirect hop re-checked, a short timeout, an image content type, a size cap. Any failure is
    null: the import goes on without a picture. Never logs the address. */
-async function fetchPicture(raw, base) {
+async function fetchPicture(raw, base, icon) {
+  const types = icon ? ICON_TYPES : PIC_TYPES, max = icon ? MAX_ICON_BYTES : MAX_PIC_BYTES;
   let u;
   try { u = safeUrl(new URL(String(raw || ''), base).toString()); } catch (e) { u = null; }
   if (!u) return null;
@@ -311,7 +318,7 @@ async function fetchPicture(raw, base) {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       resp = await fetch(u.toString(), { redirect: 'manual', signal: ctl.signal,
         /* v3.63: no avif — a CDN that sees it in Accept sends avif, which PIC_TYPES refuses, and the picture was lost */
-        headers: { 'user-agent': BROWSER_UA, 'accept': 'image/jpeg,image/webp,image/png,image/gif;q=0.9' } });
+        headers: { 'user-agent': BROWSER_UA, 'accept': 'image/jpeg,image/webp,image/png,image/gif;q=0.9' + (icon ? ',image/x-icon;q=0.8' : '') } });
       if (resp.status >= 300 && resp.status < 400) {
         const loc = resp.headers.get('location');
         const next = loc ? safeUrl(new URL(loc, u).toString()) : null;
@@ -322,9 +329,9 @@ async function fetchPicture(raw, base) {
     }
     if (!resp || !resp.ok) return null;
     const ct = String(resp.headers.get('content-type') || '').toLowerCase().split(';')[0].trim();
-    if (!PIC_TYPES.test(ct)) return null;
+    if (!types.test(ct)) return null;
     const len = parseInt(resp.headers.get('content-length') || '0', 10);
-    if (len > MAX_PIC_BYTES) return null;
+    if (len > max) return null;
     const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
     let buf;
     if (reader) {
@@ -333,13 +340,13 @@ async function fetchPicture(raw, base) {
         const { done, value } = await reader.read();
         if (done) break;
         total += value.length;
-        if (total > MAX_PIC_BYTES) { try { await reader.cancel(); } catch (e) {} return null; }
+        if (total > max) { try { await reader.cancel(); } catch (e) {} return null; }
         chunks.push(Buffer.from(value));
       }
       buf = Buffer.concat(chunks);
     } else {
       buf = Buffer.from(await resp.arrayBuffer());
-      if (buf.length > MAX_PIC_BYTES) return null;
+      if (buf.length > max) return null;
     }
     if (!buf.length) return null;
     return 'data:' + ct + ';base64,' + buf.toString('base64');
@@ -351,16 +358,31 @@ async function fetchPicture(raw, base) {
 }
 
 /* v3.63: try a page's candidates in order, inside one overall budget; the first that fetches wins. */
-async function fetchPictureFrom(list, base) {
+async function fetchPictureFrom(list, base, icon) {
   const urls = (Array.isArray(list) ? list : [list]).filter(Boolean).slice(0, PIC_TRIES);
   const end = Date.now() + PIC_TOTAL_MS;
   for (const raw of urls) {
     if (Date.now() >= end) break;
-    const pic = await fetchPicture(raw, base);
+    const pic = await fetchPicture(raw, base, icon);
     if (pic) return pic;
   }
   return null;
 }
+
+/* v3.86: where a page says its site's icon is: the one made for a phone's home screen first, then the biggest of the others */
+function pageIcons(html) {
+  const out = [], head = String(html).slice(0, 400000), re = /<link\b[^>]*>/gi;
+  let m;
+  while ((m = re.exec(head)) && out.length < 20) {
+    const at = (n) => { const x = m[0].match(new RegExp('\\b' + n + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i')); return x ? (x[1] || x[2] || x[3] || '').replace(/&amp;/gi, '&').trim() : ''; };
+    const rel = at('rel').toLowerCase().split(/\s+/), href = at('href'), size = parseInt(at('sizes'), 10) || 0;
+    if (!href || /\.svg(\?|$)/i.test(href) || /svg/i.test(at('type'))) continue;
+    if (rel.some(x => /^apple-touch-icon/.test(x))) out.push({ href, n: 1000 + size });
+    else if (rel.indexOf('icon') >= 0) out.push({ href, n: size > 256 ? 40 : size || 16 });
+  }
+  return out.sort((a, b) => b.n - a.n).map(x => x.href).slice(0, 2);
+}
+function siteNameOf(html) { return htmlDecode(metaContent(html, /<meta[^>]+(?:property|name)=["']og:site_name["'][^>]*>/i)).replace(/\s+/g, ' ').trim().slice(0, 60); }
 
 function htmlToText(html) {
   return String(html)
@@ -626,7 +648,7 @@ async function fetchRecipeText(rawUrl) {
     if (text.replace(/\s/g, '').length < 40) return { code: 'fetch_failed', why: 'too little text (built by script?)' };
     /* v3.63: every candidate goes back (pics), resolved against the page; pic is the first, as before */
     const pics = pagePictures(body).map(p => { try { return new URL(p, u).toString(); } catch (e) { return ''; } }).filter(Boolean);
-    return { text, pic: pics[0] || '', pics };
+    return { text, pic: pics[0] || '', pics, icons: pageIcons(body).map(p => { try { return new URL(p, u).toString(); } catch (e) { return ''; } }).filter(Boolean), site: siteNameOf(body) };
   } catch (e) {
     return { code: 'fetch_failed', why: e && e.name === 'AbortError' ? 'timed out' : 'network' };
   } finally {
@@ -736,6 +758,20 @@ module.exports = async (req, res) => {
       const pic = got.pic ? await fetchPictureFrom(got.pics || [got.pic]) : null;
       if (!pic) return fail(res, 404, 'no_pic', 'No picture found');
       res.status(200).json({ pic });
+      return;
+    }
+
+    /* v3.86 (O's ask: the site's own icon and name on a recipe's Link box): one page, under the same guards. A site that refuses the page
+       may still hand out its icon at the two addresses every browser tries. */
+    if (body.iconOnly === true) {
+      const iurl = typeof body.url === 'string' ? safeUrl(body.url.trim()) : null;
+      if (!iurl) return fail(res, 400, body.url ? 'bad_url' : 'missing', 'That link cannot be opened');
+      if (TIKTOK_HOST.test(iurl.hostname) || socialKind(iurl.hostname)) return fail(res, 404, 'no_icon', 'No icon found');
+      const got = await fetchRecipeText(iurl.toString());
+      if (got.code === 'bad_url' || got.code === 'blocked_url') return fail(res, 400, got.code, 'That link cannot be opened');
+      const icon = await fetchPictureFrom((got.icons || []).concat([iurl.origin + '/apple-touch-icon.png', iurl.origin + '/favicon.ico']), undefined, true);
+      if (!icon && !got.site) return fail(res, 404, 'no_icon', 'No icon found');
+      res.status(200).json(Object.assign({}, icon ? { icon } : {}, got.site ? { site: got.site } : {}));
       return;
     }
 

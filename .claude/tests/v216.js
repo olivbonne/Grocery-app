@@ -83,7 +83,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     const icoTrue = await page.evaluate(()=>{ const p=[...document.querySelectorAll('#zoomer .pill')].find(x=>/Bananas/.test(x.textContent)); if(!p) return null;
       const ic=p.querySelector('.pemoji'), q=p.querySelector('.qty'); return { ic:ic&&getComputedStyle(ic).color, q:q&&getComputedStyle(q).color }; });
     ok('…while the icon keeps the category\'s true colour (only the text moves)', icoTrue && icoTrue.ic && icoTrue.q && icoTrue.ic!==icoTrue.q, JSON.stringify(icoTrue));
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page);
     /* SUPERSEDED by v3.60: this week's past days fold into one line and an empty day to come shows "+ Dinner" (the household's
        Plan redesign). Still protected: every date on the page, "Nothing planned", "+ Dinner" and the folded line read at 4.5:1. */
     const plan = await contrastOf('.pddate, .pdempty, .pghost, .pdpast span');
@@ -167,7 +167,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     const ax = await page.evaluate(()=>({ main:document.querySelectorAll('[role=main]').length, h1:[...document.querySelectorAll('[role=heading][aria-level="1"]')].map(e=>e.textContent.trim()),
       h2:document.querySelectorAll('[role=heading][aria-level="2"]').length, cats:document.querySelectorAll('#zoomer .chead').length }));
     ok('the Shop page has one main landmark, the list name as its heading, and a heading per category', ax.main===1 && ax.h1.length===1 && /Groceries|Sandbox/.test(ax.h1[0]) && ax.h2>=ax.cats && ax.cats>=5, JSON.stringify(ax));
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page);
     const axp = await page.evaluate(()=>({ main:document.querySelectorAll('[role=main]').length, h1:document.querySelectorAll('[role=heading][aria-level="1"]').length }));
     await tap('#setNavP');
     const axs = await page.evaluate(()=>({ main:document.querySelectorAll('[role=main]').length, h1:[...document.querySelectorAll('[role=heading][aria-level="1"]')].map(e=>e.textContent.trim()) }));
@@ -175,7 +175,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
 
     /* ── R14. Plan says what it is for ─────────────────────────────────── */
     await mk(L16);
-    await tap('#planNav');
+    await tap('#planNav'); await require('./_recipe-form.js').week(page);
     const hint = await page.evaluate(()=>{ const h=document.querySelector('.planhint'); return h ? h.textContent.replace(/\s+/g,' ').trim() : null; });
     ok('an empty week says what Plan is for, with a button to start', hint && /add every ingredient/.test(hint) && /Plan today/.test(hint), hint);
     await shot('planhint');
