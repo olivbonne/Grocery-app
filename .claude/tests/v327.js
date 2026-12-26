@@ -54,7 +54,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
       localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
-    await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(900);
+    await pg.locator('#bottomnav .navbtn').nth(0).click(); await pg.waitForTimeout(900); await require('./_recipe-form.js').week(pg);
     const days = await pg.evaluate(() => document.querySelectorAll('.planday').length);
     ok('the Plan tab draws its days', days >= 7, String(days));
     await pg.locator('.planday').nth(2).locator('[data-pd]').click(); await pg.waitForTimeout(700); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */

@@ -109,7 +109,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const t2 = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return (c.items||[]).find(i=>i.id==='2').checked; });
     ok('…out of edit mode a tap ticks again', t2===true, String(t2));
     /* Plan */
-    await page.locator('#bottomnav .navbtn').nth(0).click(); await page.waitForTimeout(900);
+    await page.locator('#bottomnav .navbtn').nth(0).click(); await page.waitForTimeout(900); await require('./_recipe-form.js').week(page);
     const tip0 = await page.evaluate(()=>!!document.querySelector('.pblock[data-pb="plan.hint"]'));
     /* SUPERSEDED by v3.60: the week sheet opens from the header ⋯ › Saved plans now. */ await page.locator('#shopMenuP').click(); await page.waitForTimeout(500); await page.locator('#smPlanWeek').click(); await page.waitForTimeout(500);
     await page.locator('#pwEdit').click(); await page.waitForTimeout(500);

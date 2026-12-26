@@ -31,11 +31,22 @@ async function openRecipes(page){
   const c = page.locator('#prForCancel'); if(await c.count()){ await c.first().click(); await wait(page, 400); }
   await page.locator('#pvRecipes').click(); await wait(page, 500);
 }
+/* v3.86: Plan opens on Recipes; a suite about the week goes there. SUPERSEDED by v3.86 (O's ask): Recipes is on the left and first. */
+async function week(page){ await page.evaluate(()=>{ const b=document.querySelector('#pvWeek'); if(b && b.getAttribute('aria-selected')!=='true') b.click(); }); await wait(page, 300); }
+/* v3.86: Edit, Share and Remove from Saved are behind the three dots of the recipe's page */
+async function more(page){ if(!(await page.locator('.rpmenu').count())){ await page.locator('.rpage .rpmore').click(); await wait(page, 300); } }
+async function openEdit(page){ await more(page); await page.locator('.rpmenu [data-predit], .rpmenu #lbEdit, .rpmenu #paEdit').first().click(); }
+/* v3.86: Plan is one sheet: seven days, the meal, one button. The sheet is open; a day further on is slid to. */
+async function sheetDay(page, day, slot){ for(let i=0;i<9 && !(await page.locator(`[data-rdday="${day}"]`).count());i++){ const f=await page.locator('.rddays [data-rdday]').first().getAttribute('data-rdday'); await page.locator(day<f ? '#rdPrev' : '#rdNext').click(); await wait(page, 250); }
+  await page.locator(`[data-rdday="${day}"]`).click(); await wait(page, 200); if(slot){ await page.locator(`[data-rdslot="${slot}"]`).click(); await wait(page, 200); } }
+async function planOn(page, day, slot, btn){ await page.waitForSelector('#rdSheet'); await sheetDay(page, day, slot); await page.locator(btn||'#rdGo').click(); await wait(page, 700); }
+/* a planned meal's page: its Plan button names the day, and opens Move, Copy instead and Remove from day */
+async function takeOff(page){ await page.locator('.rpage #rpDay').click(); await wait(page, 300); await page.locator('#rdRemove').click(); await wait(page, 500); }
 async function editRecipe(page, name){
   await openRecipes(page);
   await page.locator('#prList .rwopen', { hasText:name }).first().click();
   await page.waitForSelector('#lbSheet'); await wait(page, 300);
-  await page.locator('#lbSheet [data-predit]').click();
+  await openEdit(page);
   await page.waitForSelector('#lbSheet.editing #paName'); await wait(page, 500);
 }
 async function webSearch(page, q){   // from the open Add recipe sheet, or on the search screen already
@@ -43,11 +54,11 @@ async function webSearch(page, q){   // from the open Add recipe sheet, or on th
   await page.waitForSelector('#webQ'); await page.fill('#webQ', q); await page.locator('#webGo').click(); await wait(page, 700);
 }
 const webCards = page => page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(c=>({ t:(c.querySelector('.rwt b')||{}).textContent||'', s:(c.querySelector('.rwt small')||{}).textContent||'',
-  add:!!c.querySelector('[data-webadd]'), done:!!c.querySelector('.rwpin.ok'), msg:(c.querySelector('.rwmsg')||{}).textContent||'', pic:(c.querySelector('img')||{getAttribute:()=>''}).getAttribute('src') })));
+  add:!!c.querySelector('[data-webadd]'), done:!!c.querySelector('.rwsaved'), msg:(c.querySelector('.rwmsg')||{}).textContent||'', pic:(c.querySelector('img')||{getAttribute:()=>''}).getAttribute('src') })));
 const webNote = page => page.evaluate(()=>{ const p=document.querySelector('#webBody .pimpnote'); return p ? p.textContent.trim() : null; });
 const webOut = page => page.evaluate(()=>['#webGoogle','#webTok'].map(s=>{ const a=document.querySelector(s); return a ? { href:a.getAttribute('href'), target:a.getAttribute('target'), rel:a.getAttribute('rel')||'', tkq:a.dataset.tkq||'', svg:!!a.querySelector('svg'), txt:a.textContent.trim() } : null; }));
 async function toWeek(page){
   await closeSheets(page);
   await page.locator('#pvWeek').click(); await wait(page, 500);
 }
-module.exports = { blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };
+module.exports = { sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };

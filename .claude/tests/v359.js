@@ -19,6 +19,7 @@
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded.
    - v3.59: the week's days depend on the weekday the suite runs on: expectations are computed from today, not fixed. */
 const fs = require('fs'), path = require('path');
+const RF = require('./_recipe-form.js');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -51,7 +52,7 @@ const seed = `(() => {
   const [port,out]=process.argv.slice(2);
   const errors=[];
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('the new words have their French', ['"Recipes"','"Tonight · {d}"','"Add {n} new items to the list"','"{a} of {b} on the list"','"Move or copy to another day"','"Search your recipes"','"Plan it"'].every(k=>fr.includes(k+':')), '');
+  ok('the new words have their French', ['"Recipes"','"Tonight · {d}"','"Add {n} new items to the list"','"{a} of {b} on the list"','"Move or copy to another day"','"Search"'   /* v3.86: shorter, beside Add recipe */,'"Plan it"'].every(k=>fr.includes(k+':')), '');
 
   const now = new Date(), idx = (now.getDay()+6)%7;   // today's place in the week, Monday = 0
   const key = x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -79,7 +80,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
 
   try{
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     /* ── A. Week | Recipes ─────────────────────────────────────────────── */
     ok('the Plan page opens on Week, with a Week | Recipes switch', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await has('#pvRecipes')), '');
 
@@ -116,12 +117,12 @@ const seed = `(() => {
 
     /* ── E. the meal sheet ─────────────────────────────────────────────── */
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the course is a button on it now; its choices show only when it is tapped. */
-    ok('a planned meal shows no picker until one is asked for, and one Move or copy button', !(await has('#ppSheet [data-ppcourse]')) && !(await has('#ppSheet [data-ppmove]')) && (await has('#ppMoveCopy')), '');
-    await tap('#ppMoveCopy');
-    const e1 = await page.evaluate(()=>document.querySelectorAll('#ppSheet [data-ppmove]').length);
-    await tap('#ppMcCopy');
-    const e2 = await page.evaluate(()=>({ copy:document.querySelectorAll('#ppSheet [data-ppcopy]').length, move:document.querySelectorAll('#ppSheet [data-ppmove]').length }));
-    ok('Move or copy opens the seven days, Move first, Copy one tap away', e1===7 && e2.copy===7 && e2.move===0, JSON.stringify({ e1, e2 }));
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the day and the meal are on the sheet behind the Plan button, which names them */
+    ok('a planned meal shows no picker until its day is tapped', !(await has('#ppSheet .slotseg')) && !(await has('[data-rdday]')) && (await has('#rpDay')), '');
+    await tap('#rpDay');
+    const e1 = await page.evaluate(()=>({ days:document.querySelectorAll('[data-rdday]').length, meals:document.querySelectorAll('[data-rdslot]').length, btn:['#rdGo','#rdCopy','#rdRemove'].map(x=>(document.querySelector(x)||{textContent:''}).textContent.trim()) }));
+    ok('…which opens seven days and four meals, to move, copy or remove', e1.days===7 && e1.meals===4 && e1.btn[1]==='Copy instead' && e1.btn[2]==='Remove from day', JSON.stringify(e1));
+    await tap('#rdCancel');
     if(out) await page.screenshot({ path: out });
     await closeSheet('#ppBg');
 
@@ -133,15 +134,15 @@ const seed = `(() => {
     const f2 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent));
     ok('the search narrows the list as you type', JSON.stringify(f2)==='["Lemon tart"]', JSON.stringify(f2));
     await tap('[data-prdays="r2"]');
-    const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-prplan^="r2|"]').length);
-    ok('the calendar button on a card opens the shown week\'s seven days', f3===7, String(f3));
-    await tap(`#rdSheet [data-prplan="r2|${todayK}"]`, 800);
+    const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-rdday]').length);
+    ok('the calendar button on a card opens seven days, today first', f3===7 && (await page.locator('[data-rdday]').first().getAttribute('data-rdday'))===todayK, String(f3));
+    await RF.planOn(page, todayK);
     const p1 = await plan();
     ok('…and plans the recipe on the day tapped, with Undo', (p1.days[todayK]||[]).some(e=>e.rid==='r2') && (await has('#undoBtn')), JSON.stringify(p1.days[todayK]));
     await page.fill('#prSearch', ''); await page.waitForTimeout(300);
     await tap('[data-propen="r1"]');
     ok('a recipe\'s page says how often and how lately it was planned', /Main · planned 1× · this week/.test(await page.locator('#lbSheet').textContent()), '');
-    await page.locator('#lbSheet [data-predit="r1"]').click(); await page.waitForTimeout(700);
+    await RF.openEdit(page); await page.waitForTimeout(700);
     const f4 = await page.evaluate(()=>({ head:(document.querySelector('#lbSheet.editing')||{getAttribute:()=>''}).getAttribute('aria-label'), course:document.querySelectorAll('#lbSheet.editing [data-pacourse]').length, name:(document.getElementById('paName')||{}).value }));
     ok('Edit on a recipe\'s page opens Edit recipe, where its course is chosen', /Edit recipe/.test(f4.head) && f4.course===4 && f4.name==='Leek stew', JSON.stringify(f4));
     await tap('#edCancel'); await tap('#lbBack');

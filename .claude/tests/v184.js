@@ -81,7 +81,7 @@ const SEED = (extra)=>`(() => {
     await page.addInitScript(SEED(extra));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1300);
-    await page.locator('#planNav').click(); await page.waitForTimeout(900);
+    await page.locator('#planNav').click(); await page.waitForTimeout(900); await require('./_recipe-form.js').week(page);
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(800); };
   const hold = async(loc)=>{ await loc.scrollIntoViewIfNeeded(); const b=await loc.boundingBox();

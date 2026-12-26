@@ -72,7 +72,7 @@ const seed = `(() => {
     const h = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
     ok('At home folds again each time the menu opens', h==='false', String(h));
     await closeMenu();
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#shopMenuP');
     const p = await page.evaluate(()=>[...document.querySelectorAll('#shopMenuEl .smitem')].slice(0,4).map(b=>b.id));
     ok('on the Plan page the week\'s two actions still come first, then card and receipt', p.join()==='smPlanToList,smPlanWeek,smCard,smRcpt', JSON.stringify(p));

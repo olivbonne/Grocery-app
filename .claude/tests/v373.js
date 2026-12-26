@@ -99,7 +99,7 @@ const seed = `(() => { if(localStorage.getItem("ml_me")) return;
     ok('…and another phone\'s change arrives', await p.locator('#zoomer [data-pill="9"]').count() === 1, '');
 
     /* ── 3. a meal planned while it is stopped ───────────────────────── */
-    await tab(p, '#planNav, #planNavP');
+    await tab(p, '#planNav, #planNavP'); await require('./_recipe-form.js').week(p);
     await p.evaluate(() => window.__stop(true));
     const day = await p.evaluate(() => { const d = [...document.querySelectorAll('.pdmore[data-pd]')].pop(); return d && d.dataset.pd; });
     await tab(p, `.pdmore[data-pd="${day}"]`, 900);

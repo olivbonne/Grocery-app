@@ -73,7 +73,7 @@ const SEED = `(() => {
     await page.addInitScript(SEED);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP, #planNavS');
+    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
   };
   const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(650); };
   /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
@@ -99,7 +99,7 @@ const SEED = `(() => {
     await page.waitForTimeout(500); };
   const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS');
     await tap(`[data-opt-units="${mode}"]`); await page.waitForTimeout(350);
-    await tap('#planNavS, #planNavP, #planNav'); };
+    await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
 
   try{
     await mk();
@@ -108,7 +108,7 @@ const SEED = `(() => {
     /* Read off the real recipe chips, not the helper — a rule that holds in a unit test and not in
        the sheet the person is looking at has not actually been applied. */
     const ingAmts = async()=>{ await RF.openRecipes(page);   // SUPERSEDED by v3.66: a saved recipe is opened from the Recipes view
-      await page.locator('#prList .rwopen').first().click(); await page.waitForTimeout(400); await page.locator('#lbSheet [data-predit]').click();   // v3.68: the card opens the recipe's page, whose Edit opens the editor
+      await page.locator('#prList .rwopen').first().click(); await page.waitForTimeout(400); await require('./_recipe-form.js').openEdit(page);   // v3.68: the card opens the recipe's page, whose Edit opens the editor
       await page.waitForTimeout(500);
       const a=await page.evaluate(()=>[...document.querySelectorAll('#lbSheet.editing .pping')]   // v3.70: rows with fields, on the recipe's page
         .map(c=>(c.querySelector('[data-pinamt]')||{value:''}).value.trim()));
@@ -180,7 +180,7 @@ const SEED = `(() => {
        chip removes the lot — so remove one and count what is left. */
     const beforeRm = (await mealsOf()).length;
     await tap('.planday .pchip');
-    await page.evaluate(()=>{ const b=document.querySelector('#ppDel'); if(b) b.click(); });
+    if(await page.locator('.rpage #rpDay').count()) await require('./_recipe-form.js').takeOff(page); else await page.evaluate(()=>{ const b=document.querySelector('#ppDel'); if(b) b.click(); });   // v3.86
     await page.waitForTimeout(800);
     const afterRm = (await mealsOf()).length;
     ok('removing one meal from an applied week removes exactly one (ids are unique)',

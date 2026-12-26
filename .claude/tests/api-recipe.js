@@ -599,6 +599,29 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   ok('v3.63: picOnly keeps the page guards (no private address)',
     r.code === 400 && !calls.some(c => /169\.254/.test(c.url)), JSON.stringify({ c: r.code, b: r.body, calls: calls.map(c => c.url) }));
 
+  /* ── v3.86: a site's icon and name, for the Link box ────────────────────────── */
+  const PNG = Buffer.from('iVBORw0KGgo=', 'base64'), iconPage = head => `<html><head>${head}</head><body><p>Pancakes. 2 eggs, 1 cup flour, 1 cup milk, a pinch of salt and butter for the pan.</p></body></html>`;
+  reset();
+  pages['https://recipes.example.com/soup'] = { body: iconPage('<link rel="icon" href="/fav-32.png" sizes="32x32"><link href="/touch.png?a=1&amp;b=2" rel="apple-touch-icon"><link rel="icon" type="image/svg+xml" href="/i.svg"><meta property="og:site_name" content="Soup &amp; Co">') };
+  pages['https://recipes.example.com/touch.png?a=1&b=2'] = { body: PNG, type: 'image/png' };
+  r = await call({ url: 'https://recipes.example.com/soup', iconOnly: true });
+  ok('v3.86: iconOnly gives back the home-screen icon and the site\'s name, nothing else', r.code === 200 && r.body.icon === 'data:image/png;base64,' + PNG.toString('base64') && r.body.site === 'Soup & Co' && Object.keys(r.body).length === 2, JSON.stringify(r.body));
+  ok('…without the model', !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)), JSON.stringify(calls.map(c => c.url)));
+  reset();
+  pages['https://recipes.example.com/plain'] = { body: iconPage('<link rel="icon" href="/i.svg">') };
+  pages['https://recipes.example.com/i.svg'] = { body: Buffer.from('<svg/>'), type: 'image/svg+xml' };
+  pages['https://recipes.example.com/favicon.ico'] = { body: PNG, type: 'image/x-icon' };
+  r = await call({ url: 'https://recipes.example.com/plain', iconOnly: true });
+  ok('v3.86: with only an svg named, the browser\'s usual addresses are tried, and an svg is never passed on', r.code === 200 && /^data:image\/x-icon;base64,/.test(r.body.icon || '') && !calls.some(c => /i\.svg/.test(c.url)), JSON.stringify({ b: r.body, calls: calls.map(c => c.url) }));
+  reset();
+  pages['https://recipes.example.com/none'] = { body: iconPage('') };
+  r = await call({ url: 'https://recipes.example.com/none', iconOnly: true });
+  ok('v3.86: a site with neither says no_icon (a 404, not a reported failure)', r.code === 404 && r.body.code === 'no_icon', JSON.stringify(r.body));
+  reset();
+  r = await call({ url: 'https://www.tiktok.com/@cook/video/9', iconOnly: true });
+  const soc = calls.length; r = await call({ url: 'http://169.254.169.254/latest/', iconOnly: true });
+  ok('v3.86: iconOnly never opens a social site, nor a private address', soc === 0 && r.code === 400 && calls.length === 0, JSON.stringify({ c: r.code, calls: calls.map(c => c.url) }));
+
   /* ── v3.66: a TikTok is read from its public page; oEmbed no longer carries a caption ───────
      WHAT THESE HAVE TO PROVE: a short share link is followed to the video, and only on TikTok's own hosts; the caption comes from
      the page's data (line by line when it is there), then from the embed page; a caption without amounts is completed by the video's

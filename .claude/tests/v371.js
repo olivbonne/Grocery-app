@@ -69,7 +69,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
   const undo = ()=>tap('#undoBtn', 500);
   try{
     /* ── A. the banner ────────────────────────────────────────────────── */
-    await tap('#planNav, #planNavP', 800);
+    await tap('#planNav, #planNavP', 800); await require('./_recipe-form.js').week(page);
     const ban = () => page.evaluate(()=>{ const t=document.querySelector('.topfix'), w=document.querySelector('#pvWeek'), r=document.querySelector('#pvRecipes'); if(!t||!w||!r) return null; const b=w.getBoundingClientRect(), c=r.getBoundingClientRect(), v=t.getBoundingClientRect();
       return { inside:t.contains(w) && t.contains(r), n:document.querySelectorAll('#pvWeek').length, top:Math.round(b.top), end:Math.round(b.bottom), ban:Math.round(v.bottom), h:Math.round(Math.min(b.height,c.height)), list:!!t.querySelector('#listSwitch'), hit:document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)===w || w.contains(document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)) }; });
     const a1 = await ban(); if(out) await page.screenshot({ path:shot('week') });
@@ -85,60 +85,58 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
 
     /* ── B. one page, from both places ────────────────────────────────── */
     const look = () => page.evaluate(()=>{ const s=document.querySelector('.rpage'), r=q=>{ const e=s.querySelector(q); if(!e) return null; const b=e.getBoundingClientRect(); return [Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)]; };
-      return { hero:r('.rphero'), img:!!s.querySelector('.rphero img'), h2:r('h2'), set:r('.rpset'), tabs:r('.rptabs'), foot:r('.rpfoot'), first:(s.querySelector('.pping')||{textContent:''}).textContent.replace(/\s+/g,' ').trim(), chips:[...s.querySelectorAll('.rpchip')].map(b=>b.textContent.trim()), serves:s.querySelector('.rpset .qstep2 span').textContent, steps:s.querySelectorAll('.ppsteps li').length,
-        tabsT:[...s.querySelectorAll('.rptabs > *')].map(x=>x.textContent.trim()), btn:[...s.querySelectorAll('.rpfoot button')].map(b=>b.textContent.trim()+(b.scrollWidth>b.clientWidth+1?'!':'')), small:[...s.querySelectorAll('.rpset button, .rptabs > *, .rpfoot button, .rpback')].filter(b=>b.getBoundingClientRect().height<40).length, side:s.scrollWidth-s.clientWidth }; });
+      return { hero:r('.rphero'), img:!!s.querySelector('.rphero img'), h2:r('h2'), set:r('.rpserv'), tabs:r('.rptabs'), foot:r('.rpfoot'), first:(s.querySelector('.pping')||{textContent:''}).textContent.replace(/\s+/g,' ').trim(), chips:[...s.querySelectorAll('.rptags span:not(.sr)')].map(b=>b.lastChild.textContent.trim()), serves:s.querySelector('.rpserv .qstep2 span').textContent, steps:s.querySelectorAll('.ppsteps li').length,
+        tabsT:[...s.querySelectorAll('.rptabs > *')].map(x=>x.textContent.trim()), btn:[...s.querySelectorAll('.rpfoot button')].map(b=>b.textContent.trim()+(b.scrollWidth>b.clientWidth+1?'!':'')), small:[...s.querySelectorAll('.rpserv button, .rptabs > *, .rpfoot button, .rpback')].filter(b=>b.getBoundingClientRect().height<40).length, side:s.scrollWidth-s.clientWidth }; });
     await tap('[data-propen="r1"]', 800); const lb = await look(); if(out) await page.screenshot({ path:shot('from-recipes') });
     await tap('#lbBack'); await toWeek(); await chip('2026-12-24'); const wk = await look(); if(out) await page.screenshot({ path:shot('from-week') });
     const same = ['hero','h2'].every(k=>JSON.stringify(lb[k])===JSON.stringify(wk[k]));
     ok('a recipe opened from the week is the same page as from Recipes: picture and name in the same place', same && wk.img && lb.img, JSON.stringify({ lb, wk }));
-    ok('…with the same meal, course, servings and boxes, ingredients first', JSON.stringify([wk.chips,wk.serves,wk.tabsT,wk.first,wk.steps])===JSON.stringify([lb.chips,lb.serves,lb.tabsT,lb.first,lb.steps]) && wk.chips.join()==='Dinner▾,Main▾' && wk.serves==='4' && wk.steps===0 && Math.abs(wk.tabs[1]-lb.tabs[1])<=24, JSON.stringify({ lb, wk }));
-    ok('…on the week it has Edit, Move or copy and Add to list; in Recipes, Edit, Add to list and Plan on a day', wk.btn.join()==='Edit,Move or copy,Add to list' && lb.btn.join()==='Edit,Add to list,Plan on a day', JSON.stringify([wk.btn, lb.btn]));
+    ok(/* SUPERSEDED by v3.86 (O's picks): the meal is in the Plan button's words, the course in Edit; the tags are on the photo */ '…with the same tags, servings and boxes, ingredients first', JSON.stringify([wk.chips,wk.serves,wk.tabsT,wk.first,wk.steps])===JSON.stringify([lb.chips,lb.serves,lb.tabsT,lb.first,lb.steps]) && wk.chips.join()==='Beef,1 h 35 min' && wk.serves==='4' && wk.steps===0 && Math.abs(wk.tabs[1]-lb.tabs[1])<=24, JSON.stringify({ lb, wk }));
+    ok('…and the same three actions, the last one naming the day it is on', wk.btn.join()==='Saved,Add to list,Thu · Dinner' && lb.btn.join()===wk.btn.join(), JSON.stringify([wk.btn, lb.btn]));
     ok('…everything is big enough to tap and nothing runs off the side', !wk.small && !lb.small && wk.side<=0 && lb.side<=0, JSON.stringify([wk.small, lb.small, wk.side, lb.side]));
 
     /* ── C. changing the planned meal, on the page ────────────────────── */
-    await tap('[data-ppserv="1"]'); await tap('[data-ppserv="1"]');
+    await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]');
     const c1 = await texts('#ppSheet .pping');
-    ok('two more servings change the amounts on the page', (await text('.rpset .qstep2 span'))==='6' && /1200 g/.test(c1[0]) && /3×/.test(c1[1]) && /750 ml/.test(c1[2]) && /serves 4/.test(await text('.ppserves-note')), JSON.stringify(c1));
+    ok('two more servings change the amounts on the page', (await text('.rpserv .qstep2 span'))==='6' && /1200 g/.test(c1[0]) && /3×/.test(c1[1]) && /750 ml/.test(c1[2]) && /serves 4/.test(await text('.ppserves-note')), JSON.stringify(c1));
     ok('…and the day, not the recipe', (await day('2026-12-24')).join()==='Beef stew:dinner:6' && (await rec('r1')).servings===4, JSON.stringify(await day('2026-12-24')));
-    await tap('[data-rpset="meal"]'); if(out) await page.screenshot({ path:shot('meal') });
-    ok('the meal opens its four choices', (await texts('[data-ppslot]')).join()==='Breakfast,Lunch,Dinner,Snack', JSON.stringify(await texts('[data-ppslot]')));
-    await tap('[data-ppslot="lunch"]');
-    ok('…and one tap makes it lunch and closes them', (await day('2026-12-24')).join()==='Beef stew:lunch:6' && !(await has('[data-ppslot]')) && /^Lunch/.test(await text('[data-rpset="meal"]')), JSON.stringify(await day('2026-12-24')));
-    await tap('[data-rpset="course"]'); ok('the course opens Drinks, Entrée, Main and Dessert', (await texts('[data-ppcourse]')).join()==='Drinks,Entrée,Main,Dessert', '');
-    await tap('[data-ppcourse="entree"]'); ok('…and the choice is kept on the recipe', (await rec('r1')).course==='entree' && /^Entrée/.test(await text('[data-rpset="course"]')), '');
-    await tap('[data-rpset="course"]'); await tap('[data-ppcourse="main"]');
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the day and the meal are on the sheet its Plan button opens, the course in Edit */
+    await tap('#rpDay'); if(out) await page.screenshot({ path:shot('meal') });
+    ok('the day opens seven days and four meals, set to its own, with nothing to press yet', (await texts('[data-rdslot]')).join()==='Breakfast,Lunch,Dinner,Snack' && (await texts('[data-rdslot].on')).join()==='Dinner' && await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday==='2026-12-24' && document.querySelector('#rdGo').disabled), await text('#rdSheet'));
+    await tap('[data-rdslot="lunch"]'); ok('…another meal is offered in words', (await text('#rdGo'))==='Change to lunch', await text('#rdGo'));
+    await tap('#rdGo', 600);
+    ok('…and one tap makes it lunch, on the same page', (await day('2026-12-24')).join()==='Beef stew:lunch:6' && !(await has('#rdSheet')) && (await text('#rpDay'))==='Thu · Lunch', JSON.stringify(await day('2026-12-24')));
     await tap('#ppList', 900);
     ok('Add to list opens the review for six', (await texts('.smartchip-name')).some(x=>/1200 g beef chuck/i.test(x)), JSON.stringify(await texts('.smartchip-name')));
     await RF.closeSheets(page);
-    await chip('2026-12-24'); await tap('#ppSheet [data-predit]', 500);
+    await chip('2026-12-24'); await RF.openEdit(page); await page.waitForTimeout(500);
     ok('Edit stays on the page opened from the week', await has('#ppSheet.editing #paName') && (await page.locator('.sheet').count())===1, '');
     if(out) await page.screenshot({ path:shot('edit') });
     await tap('#edCancel'); ok('…and Cancel comes back to the meal', await has('#ppSheet') && !(await has('#ppSheet.editing')), '');
-    await tap('#ppSheet [data-predit]', 500); await page.fill('#paName','Slow beef stew'); await tap('#paGo', 600);
+    await RF.openEdit(page); await page.waitForTimeout(500); await page.fill('#paName','Slow beef stew'); await tap('#paGo', 600);
     ok('…Save too, with the new name', (await text('#ppSheet h2'))==='Slow beef stew' && (await rec('r1')).name==='Slow beef stew', await text('.rpage h2'));
-    await tap('#ppMoveCopy'); if(out) await page.screenshot({ path:shot('move') });
-    await tap('[data-ppmove="2026-12-25"]', 600);
-    ok('Move takes it to Friday, with its lunch and servings', !(await day('2026-12-24')).length && (await day('2026-12-25')).join().endsWith(':lunch:6'), JSON.stringify(await day('2026-12-25')));
+    await tap('#rpDay'); await RF.sheetDay(page, '2026-12-25'); if(out) await page.screenshot({ path:shot('move') }); await tap('#rdGo', 600);
+    ok('Move takes it to Friday, with its lunch and servings, and the page goes with it', !(await day('2026-12-24')).length && (await day('2026-12-25')).join().endsWith(':lunch:6') && (await text('#rpDay'))==='Fri · Lunch', JSON.stringify(await day('2026-12-25')));
     await undo(); ok('…and Undo puts it back', (await day('2026-12-24')).length===1 && !(await day('2026-12-25')).length, '');
-    await chip('2026-12-24'); await tap('#ppDel', 600);
+    ok('…on the page too', (await text('#rpDay'))==='Thu · Lunch', await text('.rpfoot')); await RF.takeOff(page);
     ok('Remove takes it off the day and closes the page', !(await day('2026-12-24')).length && !(await has('.rpage')), '');
     await undo(); ok('…and Undo puts it back too', (await day('2026-12-24')).length===1, '');
 
     /* ── D. from Recipes, onto a day ──────────────────────────────────── */
     await toRecipes(); await tap('[data-propen="r3"]', 600);
-    await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]'); await tap('[data-rpset="meal"]'); await tap('[data-rpslot="lunch"]');
+    await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]');
     ok('in Recipes the servings change the amounts too', /1\.5 kg/.test((await texts('#lbSheet .pping'))[0]), JSON.stringify(await texts('#lbSheet .pping')));
     await tap('#lbSheet [data-prdays]', 600); if(out) await page.screenshot({ path:shot('day') });
-    ok('Plan on a day starts from the meal and course on the page', (await texts('[data-rdslot].on')).join()==='Lunch' && (await texts('[data-rdcourse].on')).join()==='Entrée', JSON.stringify([await texts('[data-rdslot].on'), await texts('[data-rdcourse].on')]));
-    await tap('[data-rdslot="snack"]'); await tap('[data-rdcourse="main"]'); await tap('[data-prplan="r3|2026-12-27"]', 700);
-    ok('…both can be changed there, and all go on the day', (await day('2026-12-27')).join()==='Pumpkin soup:snack:6' && (await rec('r3')).course==='main', JSON.stringify([await day('2026-12-27'), (await rec('r3')).course]));
-    await undo(); ok('…one Undo takes back the day and the course', !(await day('2026-12-27')).length && (await rec('r3')).course==='entree', JSON.stringify([await day('2026-12-27'), (await rec('r3')).course]));
+    ok('Plan starts on dinner, on the first day without one', (await texts('[data-rdslot].on')).join()==='Dinner' && (await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday))==='2026-12-24', await text('#rdSheet'));
+    await RF.planOn(page, '2026-12-27', 'snack');
+    ok('…and the day, the meal and the servings picked go on the week, the page now naming them', (await day('2026-12-27')).join()==='Pumpkin soup:snack:6' && (await text('#rpDay'))==='Sun · Snack', JSON.stringify([await day('2026-12-27'), await text('.rpfoot')]));
+    await undo(); ok('…one Undo takes it back', !(await day('2026-12-27')).length && (await text('.rpfoot .go'))==='Plan', JSON.stringify(await day('2026-12-27')));
     await RF.closeSheets(page); await toRecipes(); await tap('[data-prdays="r2"]', 600);
-    ok('from a card, Plan on a day is dinner unless another is picked', (await texts('[data-rdslot].on')).join()==='Dinner', '');
-    await tap('[data-prplan="r2|2026-12-27"]', 700); ok('…and saves it so', (await day('2026-12-27')).join()==='Roast chicken:dinner:0', JSON.stringify(await day('2026-12-27')));
+    ok('from a card, Plan is dinner unless another is picked', (await texts('[data-rdslot].on')).join()==='Dinner', '');
+    await RF.planOn(page, '2026-12-27'); ok('…and saves it so', (await day('2026-12-27')).join()==='Roast chicken:dinner:0', JSON.stringify(await day('2026-12-27')));
     await undo();
     await RF.closeSheets(page); await toRecipes(); await tap('[data-propen="r1"]', 600); await tap('[data-rpserv="-1"]'); await tap('[data-rpserv="-1"]'); await tap('#rpList', 900);
-    ok('Add to list from Recipes uses the servings on the page', (await texts('.smartchip-name')).some(x=>/400 g beef chuck/i.test(x)), JSON.stringify(await texts('.smartchip-name')));
+    ok('Add to list from Recipes uses the servings on the page: six, down two (v3.86: the planned meal the Plan button names changes with it)', (await texts('.smartchip-name')).some(x=>/800 g beef chuck/i.test(x)), JSON.stringify(await texts('.smartchip-name')));
     await RF.closeSheets(page);
 
     /* ── E. what is not a recipe ──────────────────────────────────────── */
@@ -157,7 +155,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     ok('Reuse a week lists the saved week and last week, with their meals', (await texts('[data-pwapply] b')).join()==='Holiday week' && (await texts('[data-pwcopy] b')).join()==='Last week' && /3 meals · Roast chicken, Green curry, Chocolate cake/.test(await text('[data-pwapply] small')), JSON.stringify([await texts('[data-pwapply]'), await texts('[data-pwcopy]')]));
     ok('…set to fill the free days', (await text('#ruKeep.on'))==='Fill the free days', '');
     await tap('[data-pwapply="s1"]', 700);
-    ok('the saved week goes on its weekdays, and Thursday keeps the meal it had', (await day('2026-12-21')).join()==='Roast chicken:dinner:0' && (await day('2026-12-24')).join().endsWith(':lunch:6') && (await day('2026-12-24')).length===1 && (await day('2026-12-25')).join()==='Chocolate cake:dinner:0' && (await day('2026-12-26')).length===2, JSON.stringify((await plan()).days));
+    ok('the saved week goes on its weekdays, and Thursday keeps the meal it had', (await day('2026-12-21')).join()==='Roast chicken:dinner:0' && (await day('2026-12-24')).join().endsWith(':lunch:4') && (await day('2026-12-24')).length===1 && (await day('2026-12-25')).join()==='Chocolate cake:dinner:0' && (await day('2026-12-26')).length===2, JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo takes it all back', JSON.stringify((await plan()).days)===before, JSON.stringify((await plan()).days));
     await tap('#pwReuseP'); await tap('#ruReplace'); await tap('[data-pwapply="s1"]', 700);
     ok('Replace the week is the saved week alone', (await day('2026-12-24')).join()==='Green curry:dinner:0' && !(await day('2026-12-26')).length, JSON.stringify((await plan()).days));
@@ -178,11 +176,11 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     /* ── G. the filters ───────────────────────────────────────────────── */
     await toRecipes(); await page.waitForTimeout(600);
     const names = () => page.evaluate(()=>[...document.querySelectorAll('.rwall .rwc:not(.rwfind) .rwt b')].map(b=>b.textContent.trim()).sort());
-    const menus = () => page.evaluate(()=>[...document.querySelectorAll('.rfmenus button')].map(b=>{ const r=b.getBoundingClientRect(), s=b.querySelector('span'); return { t:s.textContent, y:Math.round(r.top), h:r.height, r:r.right, cut:s.scrollWidth>s.clientWidth+1 }; }));
-    const m1 = await menus(); ok('Yours has Cuisine, Course and Main ingredient side by side', m1.map(x=>x.t).join()==='Cuisine,Course,Main ingredient' && m1.every(x=>x.y===m1[0].y && x.h>=44 && x.r<=390 && !x.cut), JSON.stringify(m1));
+    const menus = () => page.evaluate(()=>[...document.querySelectorAll('.rfrow [data-rfm]')].map(b=>{ const r=b.getBoundingClientRect(), s=b.querySelector('span'); return { t:s.textContent, y:Math.round(r.top), h:r.height, r:r.right, cut:s.scrollWidth>s.clientWidth+1 }; }));
+    const m1 = await menus(); /* SUPERSEDED by v3.86 (O's pick): they are in one row that slides, after Saved and Library, so the last ones may be off the edge */ ok('Saved has Cuisine, Course and Main ingredient side by side', m1.map(x=>x.t).join()==='Cuisine,Course,Main ingredient' && m1.every(x=>x.y===m1[0].y && x.h>=44 && !x.cut), JSON.stringify(m1));
     const pick = async(k, v)=>{ await tap(`[data-rfm="${k}"]`); const n = await page.evaluate(v=>{ const b=document.querySelector(`[data-rf="${v}"]`); return b ? +b.querySelector('small').textContent : -1; }, v); await tap(`[data-rf="${v}"]`); return n; };
     let n = await pick('main','chicken'); ok('Main ingredient: Chicken keeps the two chicken ones, as its number said', n===2 && (await names()).join()==='Green curry,Roast chicken', JSON.stringify([n, await names()]));
-    ok('…and the menu says Chicken', (await menus())[2].t==='Chicken' && (await has('.rfmenus [data-rfm="main"].on')), '');
+    ok('…and the menu says Chicken', (await menus())[2].t==='Chicken' && (await has('.rfrow [data-rfm="main"].on')), '');
     n = await pick('cuisine','Thai'); ok('…with Cuisine: Thai, the one that came from the library', n===1 && (await names()).join()==='Green curry', JSON.stringify([n, await names()]));
     await tap('[data-rfm="course"]'); const gr = await page.evaluate(()=>[...document.querySelectorAll('[data-rf]')].map(b=>b.textContent.trim()+(b.disabled?' off':''))); ok('a choice that would show nothing is greyed', gr.includes('Dessert 0 off') && gr.includes('Main 1'), JSON.stringify(gr)); await tap('[data-rfm="course"]');
     await page.fill('#prSearch','zzz'); await page.waitForTimeout(300); await page.keyboard.press('Enter');
@@ -203,14 +201,14 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
 
     /* ── on a narrow phone ────────────────────────────────────────────── */
     await page.setViewportSize({ width:320, height:640 }); await page.waitForTimeout(400);
-    const nm = await menus(); ok('the menus fit a narrow phone', nm.every(x=>x.y===nm[0].y && x.r<=320), JSON.stringify(nm));
+    const nm = await menus(); ok('the menus fit a narrow phone', nm.every(x=>x.y===nm[0].y && !x.cut), JSON.stringify(nm));
     await RF.toWeek(page); await chip('2026-12-24'); const nw = await look(); if(out) await page.screenshot({ path:shot('narrow') });
     ok('…and so does the recipe opened from the week', nw.side<=0 && !nw.btn.some(b=>/!$/.test(b)), JSON.stringify(nw)); await RF.closeSheets(page);
     ok('…and the week, with nothing off the side', await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), ''); if(out) await page.screenshot({ path:shot('narrow-week') });
 
     /* nothing to reuse: not offered */
     const p2 = await ctx.newPage(); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
-    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700);
+    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
     ok('with nothing planned or saved, Reuse and Save are not offered', await p2.evaluate(()=>!document.querySelector('#pwReuseP') && !document.querySelector('#pwSaveP') && !!document.querySelector('.planweek')), ''); await p2.close();
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }

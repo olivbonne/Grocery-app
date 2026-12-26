@@ -82,8 +82,8 @@ const seed = `(() => {
   try{
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d');
       x.fillStyle='#E2502C'; x.fillRect(0,0,300,400); return c.toDataURL('image/png'); });
-    await tap('#planNav, #planNavP');
-    const form = ()=>page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(),
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    const form = ()=>page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim() || (l=>l ? 'From '+l.title : '')(document.querySelector('#paSheet .ppsrc[href]'))   /* v3.86: the Link box names the site */,
       pic:!!document.querySelector('.pafrompic[src^="data:image/jpeg;base64,"]'), ing:document.querySelectorAll('#paSheet [data-paing], #paSheet .paing').length }));
 
     /* ── 0. the add sheet's order ────────────────────────────────────────── */

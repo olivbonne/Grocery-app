@@ -72,7 +72,7 @@ const seed = `(() => {
   const cache = code=>page.evaluate(c=>JSON.parse(localStorage.getItem('ml_cache_'+c)||'null'), code);
 
   try{
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
 
     /* ── A. the meal's three buttons ───────────────────────────────────── */
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);
@@ -85,7 +85,7 @@ const seed = `(() => {
     ok('…the Link with no link is a greyed box, not a link', a1.linkTag!=='A' && a1.linkOp<0.6, JSON.stringify(a1));
     ok('a recipe with only ingredients opens with them listed', a1.ing===2 && a1.ingOn==='true', JSON.stringify(a1));
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): Move or copy sits between Edit and Add to list at the bottom of the page. */
-    ok('Edit, Move or copy and Add to list are one row of buttons, words whole', a1.foot.map(b=>b.t).join()==='Edit,Move or copy,Add to list' && a1.foot.every(b=>b.y===a1.foot[0].y && b.h===a1.foot[0].h && b.h>=44 && !b.over), JSON.stringify(a1.foot));
+    ok('Edit, Move or copy and Add to list are one row of buttons, words whole', a1.foot.map(b=>b.t).join()==='Saved,Add to list,Thu · Dinner'   /* SUPERSEDED by v3.86 (O's picks): Save, Add to list and Plan, on every recipe */ && a1.foot.every(b=>b.y===a1.foot[0].y && b.h===a1.foot[0].h && b.h>=44 && !b.over), JSON.stringify(a1.foot));
     await closeSheet('#ppBg');
     const t1 = await page.evaluate(()=>{ const c=document.querySelector('.ptonight'); if(!c) return null; const b=[...c.querySelectorAll('.ptbtns > .ptb')];
       return { t:b.map(x=>x.textContent.trim()), w:b.map(x=>Math.round(x.getBoundingClientRect().width)), off:b.map(x=>x.classList.contains('ppoff')) }; });

@@ -85,7 +85,7 @@ const seed = `(() => {
     await closeMenu();
 
     /* ── B. the Plan page's ⋯ ──────────────────────────────────────────── */
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     ok('the Plan page has a ⋯ in its header', await has('header #shopMenuP'), '');
     await tap('#shopMenuP');
     const p = await page.evaluate(()=>{ const el=document.getElementById('shopMenuEl'); if(!el) return null;

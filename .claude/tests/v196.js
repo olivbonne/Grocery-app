@@ -86,7 +86,7 @@ const SUGGESTED = { source:"model", provider:"", results:[
   };
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const calls = ()=>page.evaluate(()=>window.__api||[]);
-  const openSearch = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+  const openSearch = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]'); };   // v3.68: opens the search screen
   const RF = require('./_recipe-form.js'), find = q=>RF.webSearch(page, q);
   const titles = ()=>page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwt b')].map(t=>t.textContent.trim()));

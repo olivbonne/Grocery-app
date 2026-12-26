@@ -57,7 +57,7 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     return { ctx, page, tap, err, plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan) };
   };
   try{
-    const A = await mk(); await A.tap('#planNav, #planNavP');
+    const A = await mk(); await A.tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(A.page);
     const a = await A.err(IG); if(out) await A.page.screenshot({ path:shot('hidden') });
     ok('a caption Instagram never showed is said to be that, with the way on', a.t==="Instagram didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo." && a.ways && a.over<=0, JSON.stringify(a));
     await RF.toWeek(A.page); const b = await A.err('https://www.instagram.com/p/SHORT/');
@@ -65,14 +65,14 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     await RF.toWeek(A.page); const c = await A.err(TT);
     ok('…also when the reader answers with an empty recipe, with the same ways on', /^That TikTok's description doesn't list the ingredients/.test(c.t) && c.ways, JSON.stringify(c));
     await A.ctx.close();
-    const F = await mk('', 'fr'); await F.tap('#planNav, #planNavP'); const f = await F.err(IG); if(out) await F.page.screenshot({ path:shot('fr') });
+    const F = await mk('', 'fr'); await F.tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(F.page); const f = await F.err(IG); if(out) await F.page.screenshot({ path:shot('fr') });
     ok('…and in French', /^Instagram ne nous a pas montré la légende/.test(f.t) && f.over<=0, JSON.stringify(f)); await F.ctx.close();
 
     calls.length=0; const W = await mk('&import='+encodeURIComponent(WORDS)); await W.page.waitForSelector('#paSaveOnly', { timeout:9000 }).catch(()=>{});
-    const w = await W.page.evaluate(()=>({ name:(document.querySelector('#paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), url:location.search })); if(out) await W.page.screenshot({ path:shot('words') });
+    const w = await W.page.evaluate(()=>({ name:(document.querySelector('#paName')||{}).value, from:(l=>l ? 'From '+l.title : '')(document.querySelector('#paSheet .ppsrc[href]'))   /* SUPERSEDED by v3.86 (O's ask): the Link box names the site */, url:location.search })); if(out) await W.page.screenshot({ path:shot('words') });
     ok('the words of a recipe shared in are read as text, the link not asked for', calls.length===1 && !calls[0].url && /200 g spaghetti/.test(calls[0].text||'') && w.name==='Lemon pasta' && !/import=/.test(w.url), JSON.stringify([calls,w]));
     await W.tap('#paSaveOnly', 800); const r = ((await W.plan()).recipes||[]).find(x=>x.name==='Lemon pasta');
-    ok('…and the link among them stays as where it came from', w.from==='From instagram.com' && r && r.src===IG, JSON.stringify([w, r])); await W.ctx.close();
+    ok('…and the link among them stays as where it came from', /^From instagram/i.test(w.from) && r && r.src===IG, JSON.stringify([w, r])); await W.ctx.close();
     calls.length=0; const L = await mk('&import='+encodeURIComponent('Look at this soup, I had it every day for a week and it is so good, bake some bread with it! '+PAGE)); await L.page.waitForSelector('#paSaveOnly', { timeout:9000 }).catch(()=>{});
     ok('a link with an app\'s own line around it is still read as a link', calls.length>=1 && calls[0].url===PAGE && !calls[0].text, JSON.stringify(calls)); await L.ctx.close();
     ok('no page errors', errors.length===0, errors.join(' | '));

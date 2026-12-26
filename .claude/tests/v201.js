@@ -115,7 +115,7 @@ const seed = (units) => `(() => {
   try{
     /* ── A. the week, onto the list ────────────────────────────────────── */
     await mk();
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await openPast();
     const chips = await mondayChips();
     ok('a day is ordered by meal slot, not by when things were added',
        chips.map(c=>c.id).join(',')==='e3,e1', JSON.stringify(chips));
@@ -149,7 +149,7 @@ const seed = (units) => `(() => {
       return a ? { href:a.getAttribute('href'), target:a.target, rel:a.rel, text:a.textContent.trim(), svg:!!a.querySelector('svg') } : null; });
     ok('a planned recipe links back to where it came from', link && link.href==='https://example.com/curry', JSON.stringify(link));
     ok('…in a new tab with no opener', link && link.target==='_blank' && /noopener/.test(link.rel), JSON.stringify(link));
-    ok('…with a drawn icon, not an emoji', link && link.svg && !/[\u{1F300}-\u{1FAFF}]/u.test(link.text), JSON.stringify(link));
+    ok('…with a drawn icon, not an emoji', link && (link.svg || link.text==='Eexample.com')   /* v3.86: the site's own icon, or a letter tile until it is known */ && !/[\u{1F300}-\u{1FAFF}]/u.test(link.text), JSON.stringify(link));
     /* SUPERSEDED by v3.59: Method is the sheet's first tab and opens with it (that is what you want at the stove). */
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the ingredients are first here too, as on the recipe's page. Still protected: the method is a tab, one tap away. */
     ok('the ingredients open first, as a tab', await page.locator('.ppsteps').count()===0 && (await page.getAttribute('#ppIng','aria-selected'))==='true', '');
@@ -160,17 +160,19 @@ const seed = (units) => `(() => {
     const steps = await page.evaluate(()=>[...document.querySelectorAll('.ppsteps li')].map(l=>l.textContent.replace(/\u25B6\uFE0E?\s*/g,'')));
     ok('…and shows every step, in order', steps.length===3 && steps[2]==='Simmer for 20 minutes.', JSON.stringify(steps));
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): the meal is a button that says it, and opens the choices. */
-    ok('the meal it is planned for is on the page', /^Dinner/.test((await page.textContent('[data-rpset="meal"]')).trim()), '');
-    await tap('[data-rpset="meal"]');
-    const slotOn = await page.evaluate(()=>[...document.querySelectorAll('[data-ppslot].on')].map(b=>b.dataset.ppslot));
+    ok('the meal it is planned for is on the page', /· Dinner$/.test((await page.textContent('#rpDay')).trim()), '');
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the meal is chosen on the sheet the Plan button opens, which names the day and the meal */
+    await tap('#rpDay');
+    const slotOn = await page.evaluate(()=>[...document.querySelectorAll('[data-rdslot].on')].map(b=>b.dataset.rdslot));
     ok('the slot picker shows the meal it is planned for', JSON.stringify(slotOn)==='["dinner"]', JSON.stringify(slotOn));
-    const pickFilled = await page.evaluate(()=>[...document.querySelectorAll('#ppSheet .rpset button, #ppSheet .slotseg button')].filter(b=>{
+    const pickFilled = await page.evaluate(()=>[...document.querySelectorAll('#rdSheet .rddays button, #rdSheet .slotseg button')].filter(b=>{
       const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); if(!m) return false;
       return Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).length);
     ok('…drawn as a state, never in the commit colour', pickFilled===0, String(pickFilled));
 
-    for(let i=0;i<4;i++) await tap('[data-ppserv="1"]');
-    const serves = await page.evaluate(()=>document.querySelector('[data-ppserv="1"]').parentElement.querySelector('span').textContent);
+    await tap('#rdCancel'); await tap('#ppIng');   // v3.86: Serves is over the ingredients
+    for(let i=0;i<4;i++) await tap('[data-rpserv="1"]');
+    const serves = await page.evaluate(()=>document.querySelector('[data-rpserv="1"]').parentElement.querySelector('span').textContent);
     ok('servings step up on the planned meal', serves==='8', serves);
     await tap('#ppList');
     rs = await rows();
@@ -185,7 +187,7 @@ const seed = (units) => `(() => {
     await dismiss();
 
     await tap('[data-pchip$="|e1"]');
-    await tap('[data-rpset="meal"]'); await tap('[data-ppslot="breakfast"]');
+    await tap('#rpDay'); await tap('[data-rdslot="breakfast"]'); await tap('#rdGo');
     await dismiss();
     const moved = await mondayChips();
     ok('changing the slot relabels the chip and it stays put', moved.find(c=>c.id==='e1').slot.toLowerCase()==='breakfast', JSON.stringify(moved));
@@ -218,18 +220,18 @@ const seed = (units) => `(() => {
     ok('Settings has a Plan section', await page.evaluate(()=>/* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same: it is the Planning section */ [...document.querySelectorAll('.optsect[data-sect="Planning"] + .optgrpbody .optsub')].some(h=>h.textContent==='Plan & recipes') && !!document.querySelector('.optgrpbody[data-sc="Planning"] [data-opt-mealslots]')), '');
     await tap('[data-opt-mealslots="0"]');
     ok('…whose switch is remembered on this device', await page.evaluate(()=>localStorage.getItem('ml_mealslots'))==='0', '');
-    await tap('#planNavS, #planNav, #planNavP');
+    await tap('#planNavS, #planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     const bare = await page.evaluate(()=>document.querySelectorAll('.pcslot').length);
     ok('with slots off, no chip carries a meal label', bare===0, String(bare));
     await tap('[data-pchip$="|e1"]');
     /* SUPERSEDED by v2.07: the recipe sheet now has a COURSE picker, drawn with the same .slotseg chips.
        Still protected: with slots off there is no MEAL picker — no [data-ppslot] button. */
-    ok('…and the pick sheet has no slot picker', await page.locator('[data-ppslot]').count()===0, String(await page.locator('[data-ppslot]').count()));
+    await tap('#rpDay'); ok('…and the Plan sheet has no slot picker', await page.locator('[data-ppslot], [data-rdslot]').count()===0 && await page.locator('[data-rdday]').count()===7, ''); await tap('#rdCancel');
     await dismiss();
 
     /* ── E. Metric: pounds convert, cups never do ──────────────────────── */
     await mk('metric');
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#pwToList');
     rs = await rows();
     ok('with Metric on, 1 lb of beef reads in grams', row(rs,'beef') && /^45\d g Beef$/.test(row(rs,'beef').name), JSON.stringify(row(rs,'beef')));
@@ -237,7 +239,7 @@ const seed = (units) => `(() => {
     if(out) await page.screenshot({ path: out });
     await dismiss();
     await mk('imperial');
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#pwToList');
     rs = await rows();
     ok('…and with Imperial on, still 3 cups', row(rs,'rice') && row(rs,'rice').name==='3 cups Rice', JSON.stringify(row(rs,'rice')));
