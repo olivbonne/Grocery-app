@@ -6,36 +6,36 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.82";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.82";
-import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.82";
-import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.82";
-import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.82";
-import { compareStores, worthIt } from "./compare.js?v=3.82";
-import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.82";   /* v2.47: shared shelf prices (opt-in) */
-import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.82";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.82";
-import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.82";
-import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.82";   /* v2.43 (architecture review A3): the phone's features, one door */
-import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.82";   /* v2.43 (architecture review L17) */
-import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.82";   /* v2.46 (architecture review L17, phase 3): the text parser */
-import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.82";   /* v2.51 (architecture review S8): items merged one by one */
-import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.82";   /* v2.45 (architecture review S17): the app in French as well as English */
-import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.82";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
-import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.82";   /* v3.04: the cards' logic (architecture review L17) */
-import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.82";   /* v3.05 (H2): previews use their own database */
-import { tileCols, amtText, tileFit } from "./tile.js?v=3.82";   /* v3.24: the one tile — docs/tile-spec.md */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.82";   /* v3.25: the look — see LOOK_APP */
-import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.82";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
-import * as alarm from "./alarm.js?v=3.82";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
-import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.82";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.82";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
-import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.82";
-import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.82";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
-import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.82";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
-import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.82";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.82";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.82";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del } from "./store.js?v=3.83";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=3.83";
+import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=3.83";
+import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=3.83";
+import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=3.83";
+import { compareStores, worthIt } from "./compare.js?v=3.83";
+import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=3.83";   /* v2.47: shared shelf prices (opt-in) */
+import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=3.83";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=3.83";
+import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=3.83";
+import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText } from "./platform.js?v=3.83";   /* v2.43 (architecture review A3): the phone's features, one door */
+import { UNIT_TABLE, parseNum, roundAmt, NEUTRAL_UNITS, scaleAmt, mergeAmt } from "./amounts.js?v=3.83";   /* v2.43 (architecture review L17) */
+import { parseEntry, parseLines, pickListFromText, looksLikeSentence } from "./parse.js?v=3.83";   /* v2.46 (architecture review L17, phase 3): the text parser */
+import { itemSig, stampItems, pruneTomb, mergeItems, itemsSig, unsentPick, unsentFields, unsentPut } from "./merge.js?v=3.83";   /* v2.51 (architecture review S8): items merged one by one */
+import { tr, trf, LANGS, langOf } from "./i18n.js?v=3.83";   /* v2.45 (architecture review S17): the app in French as well as English */
+import { PHOTO_MAX_PX, PHOTO_QUALITY, newPhotoId, photoOk, photoRecord, photoGone } from "./photos.js?v=3.83";   /* v2.96: photos on items (Option B) — removable, see the PHOTOS block */
+import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, cardForStore, cardMove, cardOpenTarget, cardRoom } from "./cards.js?v=3.83";   /* v3.04: the cards' logic (architecture review L17) */
+import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.83";   /* v3.05 (H2): previews use their own database */
+import { tileCols, amtText, tileFit } from "./tile.js?v=3.83";   /* v3.24: the one tile — docs/tile-spec.md */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.83";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.83";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
+import * as alarm from "./alarm.js?v=3.83";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
+import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.83";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.83";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.83";
+import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.83";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
+import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.83";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
+import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=3.83";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
+import { boot as homesheetsBoot, fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend } from "./homesheets.js?v=3.83";   /* three At home sheets (v3.28): what we spend, what's in the fridge, occasions — see HOMESHEETS_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=3.83";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -71,7 +71,7 @@ fillBoot(FILL_APP);
    v3.05: a Vercel preview gets the preview project (js/env.js). */
 const IS_PREVIEW = (()=>{ try{ return isPreviewHost(location.hostname); }catch(e){ return false; } })();
 const firebaseConfig = firebaseConfigFor(IS_PREVIEW ? location.hostname : "", window.FIREBASE_CONFIG || { apiKey:"REPLACE_ME" });
-const APP_VERSION = "v3.82";
+const APP_VERSION = "v3.83";
 window.__mlVersion = APP_VERSION;   // v2.15: for the crash reporter at the top of the file, which runs before this module
 
 /* ═══ PHOTOS (v2.96, Option B — removable: see js/photos.js) ═══ */
@@ -1056,7 +1056,7 @@ function healStuck(){ let moved = false;
   if(_locked && !addOpen && !_addClosing){ const y = unlockPageScroll(); window.scrollTo(0, y); moved = true; }
   const ae = document.activeElement, typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"));
   if(kbOffset > 0 && !typing && !addOpen){ kbActive = false; kbOffset = 0; applyKb(); moved = true; }
-  if(moved){ uiTrail("heal"); syncZoomHeight(); } fabCheck("check"); }
+  if(moved){ uiTrail("heal"); syncZoomHeight(); } fabCheck("check"); if(_short || shortBy()) barCheck("touch"); }
 if(typeof document !== "undefined") document.addEventListener("touchstart", () => { try{ healStuck(); }catch(e){} }, { passive:true, capture:true });
 /* v2.32 (the household's item 12): the "+" still sat halfway up the page now and then. Its height above the bottom bar is
    set when the page is measured (syncZoomHeight); measured while the keyboard or a sheet had moved things, and not measured
@@ -1080,11 +1080,38 @@ function fabCheck(src){ const fw=document.getElementById("shopAddFabWrap"), bb=d
     lock:!!_locked, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) };
   try{ const a=stuckLog(); a.unshift(entry); localStorage.setItem("ml_stucklog", JSON.stringify(a.slice(0,10))); }catch(e){}
   uiTrail("fab put back ("+gap+"px)"); syncZoomHeight(); }
+/* v3.83 (the household: the bottom bar "is moving to middle of screen while scrolling"; their screenshot: the bar AND the wallpaper end
+   where the keyboard was). The page asked the phone to shrink the screen for the keyboard (interactive-widget=resizes-content). An iPhone
+   ignored that until Safari 27.3; now it does as asked, and it can stay shrunk once the keyboard has gone. The window itself is short then,
+   so barCheck, which measures from the window's foot, saw nothing wrong. So: index.html no longer asks (Android still does, below), and if
+   the window is still short with no keyboard, it is measured again; if that does not help, --short tells the stylesheet how far down the
+   real foot is, and everything pinned to the foot goes there until the window is whole. Only an iPhone held upright, and only when the
+   missing part is the size of a keyboard (Safari's own bars come and go, and are smaller). */
+var _tall = { w:0, h:0 }, _short = 0, _shortT = 0;   // var: boot-order rule
+const ON_IPHONE = typeof navigator !== "undefined" && /iPhone|iPod/.test(navigator.userAgent||"");
+if(typeof navigator !== "undefined" && /Android/.test(navigator.userAgent||"")) try{ document.querySelector('meta[name="viewport"]').content += ", interactive-widget=resizes-content"; }catch(e){}
+function fieldFocused(){ const ae=document.activeElement; return !!(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)); }
+function shortBy(){ const w=window.innerWidth, h=window.innerHeight; if(!ON_IPHONE || w > 500 || h <= 0) return 0;   // on its side: nothing to compare with
+  if(_tall.w!==w) _tall={ w, h }; if(h > _tall.h) _tall.h=h;
+  const by=_tall.h - h; return by >= 160 ? by : 0; }
+function setShort(px){ if(px===_short) return; _short=px; const s=document.documentElement.style; if(px) s.setProperty("--short", px+"px"); else s.removeProperty("--short"); }
+function screenShort(src){ const by=shortBy(); if(!by || fieldFocused()){ setShort(0); return false; }
+  if(_short){ setShort(by); return true; }
+  if(_shortT) return true;   // already being put right (its own scroll comes back here)
+  const y=window.scrollY;
+  try{ window.scrollTo(window.scrollX, y+1); window.scrollTo(window.scrollX, y);
+    const m=document.querySelector('meta[name="viewport"]'), c=m.content; m.content=c+", minimum-scale=1"; void document.body.offsetHeight; m.content=c; }catch(e){}
+  _shortT=setTimeout(()=>{ _shortT=0; const b=shortBy(), typing=fieldFocused(); setShort(typing ? 0 : b);
+    try{ const a=stuckLog(), vv=window.visualViewport; a.unshift({ t:Date.now(), v:APP_VERSION, src:"short "+src, gap:by, ih:window.innerHeight, vvh:vv?Math.round(vv.height):0, vvt:vv?Math.round(vv.offsetTop):0,
+      sy:Math.round(y), healed:!b, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) }); localStorage.setItem("ml_stucklog", JSON.stringify(a.slice(0,10))); }catch(e){}
+    uiTrail("screen short "+by+(b ? ", moved down" : ", put right")); }, 250);
+  return true; }
 /* v2.59 (the household's screen log): after the keyboard closes, an iPhone can leave the bars that are pinned to the screen
    where the keyboard pushed them — fabCheck put the "+" back, but the bottom bar stayed up, and on a page with no "+"
    (Settings) nothing was checked at all. A one-pixel scroll and back makes iOS place pinned bars again; it never jumps the
    page. Logged like the "+" so the Screen log shows it. */
 function barCheck(src){ const bb=document.getElementById("bottomnav"); if(!bb) return;
+  if(screenShort(src)) return;
   const ae=document.activeElement; if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;   // the keyboard may be up
   const vv=window.visualViewport, b=bb.getBoundingClientRect(); if(!b.height) return;
   const off = vv ? Math.round(vv.offsetTop) : 0, high = Math.round(window.innerHeight - b.bottom);
@@ -1098,6 +1125,8 @@ if(typeof document !== "undefined"){
   document.addEventListener("focusin", e=>{ const t=e.target; uiTrail("focus "+((t&&t.tagName)||"")+((t&&t.id)?"#"+t.id:"")); });
   document.addEventListener("focusout", e=>{ const t=e.target; uiTrail("blur "+((t&&t.tagName)||"")+((t&&t.id)?"#"+t.id:""));
     setTimeout(()=>{ try{ syncZoomHeight(); fabCheck("blur"); barCheck("blur"); }catch(x){} }, 400); });   // the keyboard has closed: measure again
+  if(ON_IPHONE){ let _scT=0; const look=src=>{ clearTimeout(_scT); _scT=setTimeout(()=>{ try{ if(_short || shortBy()) barCheck(src); }catch(x){} }, 200); };
+    shortBy(); window.addEventListener("scroll", ()=>look("scroll"), { passive:true, capture:true }); window.addEventListener("resize", ()=>look("window")); window.addEventListener("pageshow", ()=>look("back")); }
   if(window.visualViewport){ let _vvT=0; window.visualViewport.addEventListener("resize", ()=>{ clearTimeout(_vvT);
     _vvT=setTimeout(()=>{ try{ uiTrail("view "+Math.round(window.visualViewport.height)); fabCheck("resize"); barCheck("resize"); }catch(x){} }, 300); }); } }
 /* v1.44 item 5: everything added while the sheet is open is provisional. The return key keeps it;
@@ -7455,7 +7484,7 @@ function optionsBody(){
   const rowNL=(label,control,ttl)=>`<div class="optrow optnl${ttl?" optttl":""}"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;   // v1.29 no dividing line
   /* v1.54 item 1: one stepper, driven by the NUMOPT table so the label, bounds and units all come
      from a single place. */
-  const numCtl=k=>`<div class="seg"><button data-opt-num="${k}" data-opt-delta="-1" aria-label="${t("Less")}">−</button><span class="numval">${numVal(k)}</span><button data-opt-num="${k}" data-opt-delta="1" aria-label="${t("More")}">+</button></div>`;
+  const numCtl=k=>`<div class="seg"><button data-opt-num="${k}" data-opt-delta="${NUMOPT[k].inv?1:-1}" aria-label="${t("Less")}">−</button><span class="numval">${numShown(k)}</span><button data-opt-num="${k}" data-opt-delta="${NUMOPT[k].inv?-1:1}" aria-label="${t("More")}">+</button></div>`;
   const numCell=k=>`<div class="numcell"><span>${t(NUMOPT[k].label)}</span>${numCtl(k)}</div>`;
   /* v1.57 item 2: one layout for every colour picker, so Auto, the steps and the swatches land in the same
      places on every row. Ten swatches cannot fit beside a label at 390px — what makes the rows look
@@ -7483,6 +7512,8 @@ function optionsBody(){
                shown once it is off zero so the row says how far it has been moved. */
             const lv=shadeOn[ck]||0;
             if(cur==='auto'){
+              /* v3.83: where Auto means "no colour of its own" there is nothing to make darker or lighter, and the two buttons did nothing */
+              if(/^(cathdbg|cathdbrd|reghd|epill|lk_)/.test(ck) || (/^u?tilebg$/.test(ck) && fillMode()!=="full")) return "";
               const step=(d,lbl)=>`<button data-opt-shade="${ck}|${d}" class="colbtn2 colspan3 colstep`
                 + `${(d<0?lv<0:lv>0)?' on':''}" aria-label="${lbl}" title="${lbl}"`
                 + `${(d<0?lv<=-SHADE_MAX:lv>=SHADE_MAX)?' disabled':''}>${lbl}${(d<0?lv<0:lv>0)?' '+Math.abs(lv):''}</button>`;
