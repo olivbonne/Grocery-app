@@ -1097,10 +1097,11 @@ function shortBy(){ const w=window.innerWidth, h=window.innerHeight; if(!ON_IPHO
 function setShort(px){ if(px===_short) return; _short=px; const s=document.documentElement.style; if(px) s.setProperty("--short", px+"px"); else s.removeProperty("--short"); }
 function screenShort(src){ const by=shortBy(); if(!by || fieldFocused()){ setShort(0); return false; }
   if(_short){ setShort(by); return true; }
-  clearTimeout(_shortT); const y=window.scrollY;
+  if(_shortT) return true;   // already being put right (its own scroll comes back here)
+  const y=window.scrollY;
   try{ window.scrollTo(window.scrollX, y+1); window.scrollTo(window.scrollX, y);
     const m=document.querySelector('meta[name="viewport"]'), c=m.content; m.content=c+", minimum-scale=1"; void document.body.offsetHeight; m.content=c; }catch(e){}
-  _shortT=setTimeout(()=>{ const b=shortBy(), typing=fieldFocused(); setShort(typing ? 0 : b);
+  _shortT=setTimeout(()=>{ _shortT=0; const b=shortBy(), typing=fieldFocused(); setShort(typing ? 0 : b);
     try{ const a=stuckLog(), vv=window.visualViewport; a.unshift({ t:Date.now(), v:APP_VERSION, src:"short "+src, gap:by, ih:window.innerHeight, vvh:vv?Math.round(vv.height):0, vvt:vv?Math.round(vv.offsetTop):0,
       sy:Math.round(y), healed:!b, page:["plan","shop","settings"][curPageIdx()]||"", trail:_uiTrail.slice(-8) }); localStorage.setItem("ml_stucklog", JSON.stringify(a.slice(0,10))); }catch(e){}
     uiTrail("screen short "+by+(b ? ", moved down" : ", put right")); }, 250);
@@ -7488,6 +7489,8 @@ function optionsBody(){
                shown once it is off zero so the row says how far it has been moved. */
             const lv=shadeOn[ck]||0;
             if(cur==='auto'){
+              /* v3.81: where Auto means "no colour of its own" there is nothing to make darker or lighter, and the two buttons did nothing */
+              if(/^(cathdbg|cathdbrd|reghd|epill|lk_)/.test(ck) || (/^u?tilebg$/.test(ck) && fillMode()!=="full")) return "";
               const step=(d,lbl)=>`<button data-opt-shade="${ck}|${d}" class="colbtn2 colspan3 colstep`
                 + `${(d<0?lv<0:lv>0)?' on':''}" aria-label="${lbl}" title="${lbl}"`
                 + `${(d<0?lv<=-SHADE_MAX:lv>=SHADE_MAX)?' disabled':''}>${lbl}${(d<0?lv<0:lv>0)?' '+Math.abs(lv):''}</button>`;
