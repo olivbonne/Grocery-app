@@ -3,11 +3,16 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.79";
+import { stepAmounts } from "./stepamts.js?v=3.79";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
 function mealSlotsOn(){ try{ return localStorage.getItem("ml_mealslots")!=="0"; }catch(e){ return true; } }
 function setMealSlots(on){ try{ localStorage.setItem("ml_mealslots", on?"1":"0"); }catch(e){} A.render(); }
+/* v3.79 (O's ask: "a setting in recipe to say whether we want the quantity in the method or not"): on to start with, on this phone; ml_stepamt is in both exclusion lists too */
+function stepAmtOn(){ try{ return localStorage.getItem("ml_stepamt")!=="0"; }catch(e){ return true; } }
+function setStepAmt(on){ try{ localStorage.setItem("ml_stepamt", on?"1":"0"); }catch(e){} A.render(); }
 function playPlan(add){ if(!A.soundOn) return;
   try { A.__ac = A.__ac || new (window.AudioContext||window.webkitAudioContext)(); if(A.__ac.state==="suspended") A.__ac.resume();
     const o=A.__ac.createOscillator(), g=A.__ac.createGain(), t=A.__ac.currentTime; o.type="triangle";
@@ -152,19 +157,24 @@ function planIngNorm(x){
   const q = Math.max(1, Math.min(99, parseInt((x&&x.qty)||1, 10)||1));
   const n = { name:(x&&x.name)||"", cat:(x&&x.cat)||"",
            qty:q, weight:String((x&&x.weight)||"").trim().slice(0,24) };
-  const said = String((x&&x.said)||"").trim().slice(0,160); if(said) n.said = said;   // v3.66: the recipe's own words for it, when it was read in
+  const said = String((x&&x.said)||"").trim().slice(0,240); if(said) n.said = said;   // v3.66: the recipe's own words for it, when it was read in
   return n;
 }
 /* v3.66: a recipe lists its water; nobody shops for it, so it never goes to the list or counts as missing from it. */
 function planIsWater(name){ return /^((hot|cold|warm|lukewarm|boiling|boiled|iced?|tap|filtered|room temperature)\s+)*(water|eau( (chaude|froide|tiède|bouillante))?)$/i.test(String(name||"").trim()); }
-/* v3.66: "The original said" — only when it says more than the name and amount already on the row ("10g salt" beside Salt · 10 g
-   would be said twice). */
-function planSaidHTML(x){ const n=planIngNorm(x); if(!n.said) return "";
-  const k=v=>String(v||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""), said=k(n.said), nm=k(n.name), amt=k(n.weight);
-  if([amt+nm, nm+amt, nm, String(n.qty)+nm, String(n.qty)+nm+"s", nm+String(n.qty)].includes(said)) return "";
-  return `<span class="ppsaid">${A.t("The original said:")} “${A.esc(n.said)}”</span>`; }
-function planIngRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
-  return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(n.name))}${planSaidHTML(x)}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
+/* v3.79 (O: "it should be in the text in the ingredient itself", and "The original said" under each row "is superfluous"): a row names its
+   ingredient in the recipe's own words, choices, kind and state included, and the amount stays beside it. The short name is kept for the
+   shopping list. It is worked out from what a recipe already holds, so one read in before v3.79 is as clear without being read again.
+   A row the reader gave no words finds them on the line of another ("flaky salt and toppings of your choice"). */
+function planWords(x, all){ const n=planIngNorm(x), L=(all||[]).map(planIngNorm), others=L.map(o=>o.name).filter(o=>o && o!==n.name);
+  if(n.said) return ingWords(n.said, n.name, planIngAmt(n), others);
+  const o=LOOSE_NAME.test(n.name) && L.find(o=>o.said && o.name!==n.name && nameAt(o.said, n.name));
+  if(o) return ingWords(o.said, n.name, "", others);
+  return { main:n.name, more:"" }; }
+/* what "toppings" needs to be bought: the choices, as the item's note. Any other name says it by itself, and gets none. */
+function planIngNote(x, all){ if(!LOOSE_NAME.test(planIngNorm(x).name)) return ""; const w=planWords(x, all); return w.more.replace(/^[\s,:;–-]+/,"").replace(/^\((.*)\)$/,"$1").slice(0,140); }
+function planIngRow(x, i, all){ const w=planWords(x, all), n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
+  return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
 /* v3.70: the same row while its recipe is being edited: the name and the amount are typed where they stand. The amount shows as
    it does on the page, and is only kept in those words when it is changed. */
 function planIngEditRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid);
@@ -191,18 +201,24 @@ function timeNum(x){ const f={ "½":.5, "¼":.25, "¾":.75 }[x.slice(-1)]; if(f)
 const _timers = new Map(); let _timerTick = 0;
 function timerClock(ms){ const s=Math.max(0, Math.ceil(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=String(s%60).padStart(2,"0"); return h ? h+":"+String(m).padStart(2,"0")+":"+x : m+":"+x; }
 function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uFE0E "+label : T.done ? "✓ "+A.t("Done") : "■ "+timerClock(T.end-Date.now()); }
-function planStepHTML(step){ const src=String(step||""); let out="", at=0;
+/* v3.79 (O's ask): the method with each ingredient's amount in the sentence, for the servings shown. The saved steps are not changed, and a
+   timer still goes by its place in them. */
+function planStepsHTML(steps, ing, f){ const list=stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : [], marks=stepAmounts(steps, list);
+  return `<ol class="ppsteps pasteps">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
+function planStepHTML(step, marks){ const src=String(step||""); let out="", at=0;
+  const words=(a, b)=>{ let h="", p=a; for(const m of marks||[]) if(m.at>=a && m.at<b || (m.at===b && b===src.length)){ const b_=`<b class="ppamt">${A.esc(m.total ? A.tf("{x} in total", { x:m.amt }) : m.amt)}</b>`;
+      h+=A.esc(src.slice(p, m.at))+(m.total ? " "+b_ : b_+" "); p=m.at; } return h+A.esc(src.slice(p, b)); };
   const ms=[];
   for(const m of src.matchAll(TIME_RE)){ const u=m[2][0].toLowerCase(), secs=Math.round(timeNum(m[1])*(u==="h" ? 3600 : u==="m" ? 60 : 1)), end=m.index+m[0].length, p=ms[ms.length-1];
     if(p && p.u==="h" && u==="m" && /^\s*(,|and|et)?\s*$/i.test(src.slice(p.end, m.index))){ p.secs+=secs; p.end=end; p.u="m"; }   // "1 h 30 min" is one time
     else ms.push({ u, secs, index:m.index, end }); }
   for(const { secs, index, end } of ms){ const label=src.slice(index, end);
-    out+=A.esc(src.slice(at, index)); at=end;
+    out+=words(at, index); at=end;
     if(secs>=10 && secs<=4*3600){ const key=index+"|"+src.slice(0,80), T=_timers.get(key);
       out+=`<button type="button" class="ptimer${T?(T.done?" done":" on"):""}" data-ptimer="${secs}" data-ptkey="${A.esc(key)}" data-ptlabel="${A.esc(label)}" aria-label="${A.esc(A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:label }))}">${A.esc(timerText(key, label))}</button>`;
     } else out+=`<b class="ptime">${A.esc(label)}</b>`;
   }
-  return out+A.esc(src.slice(at)); }
+  return out+words(at, src.length); }
 function timerDraw(){ document.querySelectorAll("[data-ptkey]").forEach(b=>{ const k=b.dataset.ptkey, T=_timers.get(k), l=b.dataset.ptlabel, tx=timerText(k, l);
   if(b.textContent!==tx) b.textContent=tx; b.classList.toggle("on", !!T && !T.done); b.classList.toggle("done", !!T && !!T.done);
   b.setAttribute("aria-label", A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:l })); }); }
@@ -293,7 +309,7 @@ function planDynHTML(){
       return `<button class="catsugchip" data-psug="${A.esc(m.name)}|${A.esc(m.cat)}" style="border-color:${c.color}">${em?`<span class="pcem" aria-hidden="true" style="color:${c.color}">${em}</span> `:""}${A.esc(A.cap(m.name))}</button>`;
     }).join("")}</div>` : "";
   if(A.planAdd.edit) return `<ul class="ppings rpedit">${A.planAdd.ing.map(planIngEditRow).join("")}</ul>${sug}`;
-  if(isR && A.planAdd.read) return `<ul class="ppings">${A.planAdd.ing.map(planIngRow).join("")}</ul>${sug}`;   // v3.66
+  if(isR && A.planAdd.read) return `<ul class="ppings">${A.planAdd.ing.map((x,i)=>planIngRow(x, i, A.planAdd.ing)).join("")}</ul>${sug}`;   // v3.66
   const chips = (isR && A.planAdd.ing.length)
     ? `<div class="pdchips" style="margin-top:10px">${A.planAdd.ing.map((x,i)=>{ const n=planIngNorm(x);
         const em=A.itemIcon(n.name,n.cat); const amt=A.showAmt(planIngAmt(x));
@@ -325,7 +341,7 @@ function wirePlanDyn(){
   const each=(sel, f)=>document.querySelectorAll(sel).forEach(b=>{ b.oninput=()=>{ if(A.planAdd) f(b); }; b.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); b.blur(); } }; });
   /* the original's words for it no longer fit once it is changed, and a new name finds its own category */
   each("[data-pining]", b=>{ const i=+b.dataset.pining, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]={ name:b.value.trim(), cat:"", qty:x.qty, weight:x.weight }; });
-  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value)); });
+  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value), x.said ? { said:x.said } : {}); });   // v3.79: the words are shown without their amount, so a new amount leaves them right
 }
 /* v1.86: a photo from a phone is several megabytes and the request body is capped well below that, so
    the picture is scaled down and re-encoded here before it is ever sent. It also makes the round trip
@@ -499,7 +515,7 @@ function planReadIng(data){ const allowed=A.catList().map(c=>c.id), items=(data 
                           cat:(it && allowed.includes(String(it.category))) ? String(it.category) : "",
                           qty:Math.max(1, Math.min(99, parseInt((it&&it.qty)||1,10)||1)),
                           weight:String((it&&it.weight)||"").trim().slice(0,24),
-                          said:String((it&&it.said)||"").trim().slice(0,160) })).filter(x=>x.name); }
+                          said:String((it&&it.said)||"").trim().slice(0,240) })).filter(x=>x.name); }
 /* v3.68: one tap on a search result — read it and keep it, with no sheet. Gives back { rid }, or { code, err } in words. shown: what the
    result said (its name, and its small picture for a page that has none). */
 async function planQuickAdd(payload, shown){
@@ -658,7 +674,7 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
 /* v3.71 (O's ask: "one integrated view basically that I like, coming from the recipe, and on when I go into the week"). A planned recipe
    opens the recipe's own page (recipePageHTML, js/recipes.js). This small sheet is left for a planned food, and for a meal whose recipe
    was deleted. */
-function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), li=x=>planIngRow(x), ids=A.catList().map(c=>c.id), cat=ingSort()==="cat";
+function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), li=x=>planIngRow(x, undefined, list), ids=A.catList().map(c=>c.id), cat=ingSort()==="cat";
   const group=(h, g)=>g.length ? `<p class="palabel recgroup">${h} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : "";
   const body = cat ? A.catList().map(c=>group(A.esc(A.catLabel(c)), list.filter(x=>ingCatId(x)===c.id))).join("") + group(A.t("Others"), list.filter(x=>!ids.includes(ingCatId(x))))
                    : `<ul class="ppings">${list.map(li).join("")}</ul>`;
@@ -705,16 +721,17 @@ function planWeekRows(off){
       let add;
       if(r && (r.ing||[]).length){
         const f = e.serves ? e.serves/(r.servings||4) : 1;   // same default the pick sheet shows
-        add = r.ing.map(planIngNorm).map(x=>x.weight   // the amount scales, or else the count — never both
+        add = r.ing.map(planIngNorm).map(x=>Object.assign({ note:planIngNote(x, r.ing) }, x.weight   // the amount scales, or else the count — never both
           ? { name:x.name, cat:x.cat, qty:x.qty, weight:A.scaleAmt(x.weight, f) }
-          : { name:x.name, cat:x.cat, qty:Math.max(1, Math.round(x.qty*f)), weight:"" });
+          : { name:x.name, cat:x.cat, qty:Math.max(1, Math.round(x.qty*f)), weight:"" }));
       } else add = [{ name:e.name||(r&&r.name)||"", cat:e.cat||"", qty:1, weight:"" }];
       for(const x of add){ const nm=String(x.name||"").trim(); if(!nm || (r && planIsWater(nm))) continue; const key=nm.toLowerCase();
         const cur=byKey[key];
-        if(!cur){ byKey[key]={ name:nm, cats:[x.cat||""], qty:x.qty, weight:x.weight||"" }; rows.push(byKey[key]); }
+        if(!cur){ byKey[key]={ name:nm, cats:[x.cat||""], qty:x.qty, weight:x.weight||"", note:x.note||"" }; rows.push(byKey[key]); }
         /* An amount already says how much: "1 kg" + "500 g" is one line of 1.5 kg, not 2 × 1.5 kg.
            Counts add up only when neither side carries an amount. */
-        else { if(cur.weight || x.weight){ cur.weight=A.mergeAmt(cur.weight, x.weight); cur.qty=Math.max(cur.qty, x.qty); }
+        else { if(x.note && !cur.note.includes(x.note)) cur.note=(cur.note ? cur.note+"; " : "")+x.note;
+               if(cur.weight || x.weight){ cur.weight=A.mergeAmt(cur.weight, x.weight); cur.qty=Math.max(cur.qty, x.qty); }
                else cur.qty+=x.qty;
                cur.cats.push(x.cat||""); } }
     }
@@ -726,7 +743,7 @@ function planWeekRows(off){
     const ai = c0 || ((known && known.cat) || "others"), mapped = A.newCat(ai, x.name);
     const cat = allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others");
     const q = Math.min(999, x.qty), key = x.name.toLowerCase(), s = sentWk[key];
-    const row = { name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true,
+    const row = { name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true, note:(x.note||"").slice(0,140),
                   planWk:wk, planKey:key, planQ:q, planW:x.weight||"" };
     if(s){
       const left = x.weight ? (String(s.w||"")===x.weight ? 0 : q) : q - (+s.q||0);
@@ -902,4 +919,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};

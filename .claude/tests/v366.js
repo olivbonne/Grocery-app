@@ -92,11 +92,12 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     ok('the link is found in a pasted sentence, and the full recipe asked for', calls.some(c=>c.url===LINK && c.full===true), JSON.stringify(calls));
     const r = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), h=s.querySelector('.rphero img')   /* SUPERSEDED by v3.70: laid out like a recipe's own page */, rows=[...s.querySelectorAll('#paDyn .pping')];
       return { hero:h && h.complete && h.naturalWidth, wide:h && Math.round(h.getBoundingClientRect().width), name:s.querySelector('#paName').value, about:(s.querySelector('.paabout')||{}).textContent, facts:[...s.querySelectorAll('.libfacts span')].map(x=>x.textContent),
-        ing:rows.map(x=>[x.querySelector('.ppingname').firstChild.textContent, (x.querySelector('.ppingamt')||{}).textContent||'', (x.querySelector('.ppsaid')||{}).textContent||'']), over:s.scrollWidth-s.clientWidth }; });
+        ing:rows.map(x=>[x.querySelector('.ppingname').firstChild.textContent, (x.querySelector('.ppingamt')||{}).textContent||'', x.querySelector('.ppingname').textContent]), over:s.scrollWidth-s.clientWidth }; });
     ok('it opens on a wide picture and its name', r.hero>=400 && r.wide>300 && r.name==='Sunday flatbread', JSON.stringify(r));
     ok('…a line about it, then its time, servings and diet', r.about===BREAD.about && JSON.stringify(r.facts)==='["about 31 h 30 min","serves 8","Vegan","Vegetarian"]', JSON.stringify(r.facts));
-    ok('…each ingredient with its amount and the original\'s words', r.ing.length===4 && r.ing[0][1]==='500 g' && /The original said: “500g strong bread flour \(I use stoneground\)”/.test(r.ing[0][2]) && /435/.test(r.ing[1][1]), JSON.stringify(r.ing));
-    ok('…but not where they only repeat the row (10g salt)', r.ing[2][2]==='', JSON.stringify(r.ing[2]));
+    /* SUPERSEDED by v3.79 (O: "The original said" is superfluous, "make sure the ingredient is clear"): the recipe's own words are the row, not a second line under it. Still protects: nothing the recipe says of an ingredient is lost */
+    ok('…each ingredient with its amount, in the recipe\'s words', r.ing.length===4 && r.ing[0][1]==='500 g' && r.ing[0][2]==='Strong bread flour (I use stoneground)' && /435/.test(r.ing[1][1]) && r.ing[1][2]==='Warm water (~35°C)' && r.ing[3][2]==='Flaky salt and toppings of your choice', JSON.stringify(r.ing));
+    ok('…and once only, where they repeat the row (10g salt)', r.ing[2][2]==='Salt' && !/original said/i.test(await text('#paSheet')), JSON.stringify(r.ing[2]));
     if(out) await page.screenshot({ path:shot('read1') });
     /* SUPERSEDED by v3.70 (O's ask, the same presentation as a saved recipe): the method is behind its box, not under the list */
     await tap('#paTabMethod'); const m1 = await page.locator('#paSheet .pasteps li').count(); if(out) await page.screenshot({ path:shot('read2') }); await tap('#paTabIng');
@@ -135,7 +136,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await tap('.ptimer', 400);
     ok('…a tap clears it', /30 minutes/.test(await text('.ptimer')), await text('.ptimer'));
     await tap('#ppIng');
-    ok('its ingredients show the water and the original\'s words', /Warm water/i.test(await text('.ppings')) && /The original said/.test(await text('.ppings')), await text('.ppings'));
+    ok('its ingredients show the water and the recipe\'s words', /Warm water \(~35°C\)/i.test(await text('.ppings')) && /Strong bread flour \(I use stoneground\)/.test(await text('.ppings')) /* SUPERSEDED by v3.79: no "The original said" */ && !/original said/i.test(await text('.ppings')), await text('.ppings'));
     if(out) await page.screenshot({ path:shot('meal') });
     await tap('#ppList', 900);
     const li = await page.evaluate(()=>[...document.querySelectorAll('.smartchip-name')].map(x=>x.textContent.trim().toLowerCase()));
