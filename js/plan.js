@@ -206,17 +206,28 @@ function planStepHTML(step){ const src=String(step||""); let out="", at=0;
 function timerDraw(){ document.querySelectorAll("[data-ptkey]").forEach(b=>{ const k=b.dataset.ptkey, T=_timers.get(k), l=b.dataset.ptlabel, tx=timerText(k, l);
   if(b.textContent!==tx) b.textContent=tx; b.classList.toggle("on", !!T && !T.done); b.classList.toggle("done", !!T && !!T.done);
   b.setAttribute("aria-label", A.tf(T ? "Stop the {x} timer" : "Start a {x} timer", { x:l })); }); }
-function timerRing(){ A.vibrate(400); if(!A.soundOn) return;
-  try{ A.__ac = A.__ac || new (window.AudioContext||window.webkitAudioContext)(); if(A.__ac.state==="suspended") A.__ac.resume(); const t0=A.__ac.currentTime;
-    for(let i=0;i<4;i++){ const o=A.__ac.createOscillator(), g=A.__ac.createGain(), t=t0+i*0.45; o.type="triangle"; o.frequency.setValueAtTime(880,t);
-      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(A.__ac.destination); o.start(t); o.stop(t+0.36); } }catch(e){} }
-function timerLoop(){ const now=Date.now(); let live=0;
-  for(const T of _timers.values()){ if(T.done) continue; if(T.end<=now){ T.done=true; timerRing(); A.showToast(A.tf("Timer done: {x}", { x:T.label })); } else live++; }
+/* v3.78 (O's ask): a timer ticks for its last seconds, and when it ends the kitchen alarm rings until it is tapped, on the bar that says which step is done or on the timer
+   itself, on whatever page the app is. It can only ring with the app open on the screen: a timer that ended while the phone was locked
+   or in another app says Done on the bar when the app is back, without ringing late. */
+const RING_LATE = 5000;
+function timerCounting(){ for(const T of _timers.values()) if(!T.done) return true; return false; }
+export function planTimersAwake(){ return timerCounting() || A.alarm.alarmOn(); }                       // the screen stays on
+export function planTimersHeld(){ for(const T of _timers.values()) if(!T.seen) return true; return false; }   // counting, or done and not yet tapped: the app does not restart itself
+function timerSettle(){ if(!planTimersAwake()) A.alarm.alarmRest(); A.syncWakeLock(); }
+function timerBar(){ let el=document.getElementById("timerBar"); const L=[..._timers].filter(([,T])=>T.done && !T.seen);
+  if(!L.length){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement("div"); el.id="timerBar"; el.setAttribute("role","alert"); document.body.appendChild(el); }   // outside the app's own drawing, so no redraw takes it away
+  el.innerHTML=`<button type="button" class="tbar"><span class="tbwords">${L.map(([k,T])=>`<b>${A.esc(A.tf("Timer done: {x}", { x:T.label }))}</b><small>${A.esc(k.slice(k.indexOf("|")+1))}</small>`).join("")}</span><span class="tbstop">${A.t(A.alarm.alarmOn() ? "Stop" : "OK")}</span></button>`;
+  el.firstChild.onclick=()=>{ for(const T of _timers.values()) if(T.done) T.seen=true; A.alarm.alarmStop(); timerBar(); timerDraw(); timerSettle(); }; }
+function timerLoop(){ const now=Date.now(); let live=0, ended=false;
+  for(const T of _timers.values()){ if(T.done) continue; const left=T.end-now; if(left<=0){ T.done=ended=true; T.rung=left>-RING_LATE; } else live++;
+    if(left<=A.alarm.TICKS*1000+600 && left>-RING_LATE && !A.alarm.alarmOn()) A.alarm.alarmStart(Math.max(0, left/1000), ()=>A.vibrate(400)); }
+  if(ended){ timerBar(); timerSettle(); }
   timerDraw(); if(!live && _timerTick){ clearInterval(_timerTick); _timerTick=0; } }
 function timerTap(b){ const k=b.dataset.ptkey;
-  if(_timers.has(k)) _timers.delete(k);
+  if(_timers.has(k)){ _timers.delete(k); if(![..._timers.values()].some(T=>T.rung && !T.seen)) A.alarm.alarmStop(); }   // ticking for another timer: the next look starts it again
   else { _timers.set(k, { end:Date.now()+(+b.dataset.ptimer)*1000, label:b.dataset.ptlabel, done:false }); if(!_timerTick) _timerTick=setInterval(timerLoop, 500); }
-  timerDraw(); }
+  timerBar(); timerDraw(); timerSettle(); }
 function planIngAmt(x){ const n=planIngNorm(x); return n.weight || (n.qty>1 ? n.qty+"\u00d7" : ""); }
 /* v1.94: "2 lb beef" is how a person writes an ingredient, so read the amount off the front of it
    rather than making them type the name and then hunt for a picker. A leading count with no unit is
@@ -887,7 +898,8 @@ function applyServingsScale(){
 
 /* start-up: the initial values that read the phone or the app, and the loose statements, in their original order */
 export function boot(app){ A = app;
-  document.addEventListener("click", e=>{ const b=e.target && e.target.closest ? e.target.closest("[data-ptimer]") : null; if(b) timerTap(b); });   // v3.66: one listener, so a redraw never loses it
+  document.addEventListener("click", e=>{ const b=e.target && e.target.closest ? e.target.closest("[data-ptimer]") : null; if(b) timerTap(b); if(planTimersAwake()) A.alarm.alarmReady(); });      // v3.66: one listener, so a redraw never loses it
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
 export {planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};

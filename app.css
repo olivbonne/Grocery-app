@@ -2672,7 +2672,10 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody { flex:1 0 auto; padding:16px 18px 18px; }
 .rpbody h2 { margin:0 0 2px; font-size:25px; font-weight:800; line-height:1.12; }
 .rpbody .ppsub { margin:0 0 8px; }
-.rptabs { display:flex; gap:7px; margin:4px 0 8px; }
+.rptabs { position:sticky; top:env(safe-area-inset-top, 0px); z-index:1; display:flex; gap:7px; margin:-4px -18px 0; padding:8px 18px; background:var(--paper); }   /* v3.78: the three boxes stay while the page scrolls */
+.rptabs.stuck { box-shadow:0 7px 9px -8px rgba(0,0,0,.35); }
+.rptabs.stuck::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:env(safe-area-inset-top, 0px); background:var(--paper); }
+.rppart.hold { min-height:calc(100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
 .rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
 .rptabs > .on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
@@ -3027,6 +3030,14 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .ptimer { display:inline-block; min-height:30px; padding:2px 10px; margin:1px 0; border-radius:999px; border:1.5px solid var(--ink); background:var(--card); color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; line-height:1.4; font-variant-numeric:tabular-nums; vertical-align:baseline; }
 .ptimer.on { background:var(--ink); color:var(--paper); }
 .ptimer.done { border-style:dashed; }
+/* v3.78: a timer is done, and rings until this is tapped. Over everything, at the bottom where a thumb is. */
+#timerBar { position:fixed; left:0; right:0; bottom:0; z-index:90; display:flex; justify-content:center; padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
+.tbar { pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; max-width:456px; min-height:72px; padding:12px 12px 12px 16px; border:none; border-radius:20px; background:var(--ink); color:var(--paper); font-family:inherit; text-align:left; box-shadow:0 8px 26px rgba(0,0,0,.35); }
+.tbwords { flex:1; min-width:0; }
+.tbwords b, .tbwords small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tbwords b { font-size:16px; font-weight:800; }
+.tbwords small { margin:1px 0 4px; font-size:13px; font-weight:600; opacity:.8; }
+.tbstop { flex:none; display:flex; align-items:center; min-height:48px; padding:0 18px; border-radius:14px; background:var(--paper); color:var(--ink); font-size:16px; font-weight:800; }
 .ptime { font-weight:800; }
 /* v3.72: Settings in cards (the household's pick of three designs). A short first screen — search, Your account, Language and the
    seven sections — and a page per section; js/app.js (groupOptions, optCards) says which row shows and where a card starts and
