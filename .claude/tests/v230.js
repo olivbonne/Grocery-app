@@ -77,7 +77,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await shot('settings');
 
     /* (13) backups */
-    const bk = await page.evaluate(()=>[...document.querySelectorAll('.snapnote, .optsub + .opthint')].map(e=>e.textContent).join(' | '))   /* SUPERSEDED by v3.74: behind the (i) of Restore */;
+    const bk = await page.evaluate(()=>[...document.querySelectorAll('.snapnote, .opthint')].map(e=>e.textContent).join(' | '))   /* SUPERSEDED by v3.74: behind the (i) of Restore; by v3.77: said under the copies, in Backup › Restore › From this phone */;
     ok('(13) Settings says when backups are taken (once a day, on leaving the app, the last seven days)', /one a day/.test(bk) && /leave the app/.test(bk) && /seven days/.test(bk), bk);
 
     /* (12) price diagnostics */

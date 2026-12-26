@@ -3168,6 +3168,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optpage .optfold[aria-expanded="true"] .optcaret::after { transform:rotate(135deg); }
 .optpage:not(.flat):not(.searching) :is(.optsubat + .optinfold.optrow:not(.optingrp) > :is(.optlabel, .optic), .optinfold:not(.optingrp) .infobtn, .optsub.optinfold) { display:none; }
 .optpage .optcell.optconn { flex-direction:column; align-items:flex-start; gap:3px; } .optpage .optconn .optdiag { font-size:14px; font-weight:500; color:var(--muted2); text-align:left; }
+/* v3.77 (the household: "I would like the setting to be fitting in one page"): Shopping's rows sit a little closer, so its closed page clears the tabs on their iPhone */
+.optpage.optsec[data-pg="Shopping"]:not(.searching) .optcell:is(.optrow, .optgo, .optaction) { min-height:46px; padding-top:7px; padding-bottom:7px; }
 #verFoot { padding:14px 0 6px; }   /* v3.75: under Help, on the first screen */
 /* what a row opened: tucked in and shaded, so it reads as the row's own */
 .optpage:not(.flat):not(.searching) .optcell.optinfold { --fin:26px; border-top:none; padding-left:var(--fin); background:color-mix(in srgb, var(--ink) 8%, var(--card)); }
