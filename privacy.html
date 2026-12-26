@@ -32,13 +32,14 @@
 <main>
   <a class="back" href="/">← Back to the list</a>
   <h1>What Market List keeps, and where</h1>
-  <p class="lede">No accounts, no ads, no tracking. The short version: a list lives in one place online and anyone with its link can open it; a few features send what you give them to an AI service to be read; nothing is sold.</p>
+  <p class="lede">No accounts, no ads, no tracking. The short version: a list lives in one place online and anyone you send an invite link can join it; a few features send what you give them to an AI service to be read; nothing is sold.</p>
 
   <h2>Your list</h2>
   <p>Each list is kept in Google's <b>Firebase</b> database (Cloud Firestore), filed under the list's code — since v2.58
      its items are kept as one record each, in the same database, under the same code — the
-     long string of letters and digits in its link. <b>Anyone who has the link can open and change the list</b>; there is
-     no sign-in, so keep the link to the people you shop with (up to four).</p>
+     long string of letters and digits in its link. <b>Anyone who has an invite link can join, and then open and change the list</b>. A link
+     lasts 7 days (one made before v3.89 lasts until Share list is next opened); you can turn it off sooner, and take someone off, in Settings › Account. Send it only to the
+     people you shop with.</p>
   <div class="card">
     <p><b>In the list, shared with everyone on it:</b></p>
     <ul>
@@ -49,7 +50,7 @@
       <li>saved occasions; each shop's aisle map; your memberships' settings (which ones you have, and when this month's 10% was used);</li>
       <li>photos on items (v2.96): a small copy (about 480 pixels) is kept in your list's database, seen by the list's people; Remove deletes it from the list.</li>
       <li>"who is shopping now", only if that person turned it on: their name, the shop's name and the time, for 90 minutes.</li>
-      <li>who is on each list (since v2.44): the accounts allowed to open it, the names they chose, and the list's current link key. A removed person's phone can no longer open the list.</li>
+      <li>who is on each list (since v2.44): the accounts allowed to open it, the names they chose, and the list's current link key with the day it ends. A removed person's phone can no longer open the list; what it already showed can stay on that phone.</li>
       <li>the list's styles (since v3.44; anyone on the list can save one since v3.46): each a saved look — colours, tiles, icons, bars, no list data — with its name, the name of the person who saved it and, since v3.47, the id of their phone's sign-in — the quiet anonymous one, or their email account (so only they, or the list's owner, can change it). (Since v3.48 there are no styles kept "on this phone only": the ones a phone had became the list's styles, made by that phone's person.) Since v3.52 a style saved on one list is copied to every list your phone is on, so all your lists show the same styles.</li>
       <li>since v2.99, a weekly backup of each list is kept beside it in the database (four at most), seen only by the list's people.</li>
     </ul>
@@ -74,7 +75,7 @@
         sound (except in the recording test, next), and only the text is sent to Smart add, when Smart add is on.
         Since v2.62 the shortcut's link no longer carries a list's code or key — the phone picks the list; the per-list link
         (for when the shortcut opens Safari) does carry them, like a share link. The recipe shortcut (v3.66) always does, because
-        it opens Safari: anyone who gets that link can open the list.</li>
+        it opens Safari: anyone who gets that link can join the list while the link lasts.</li>
     <li><b>The recording test</b> (December 2026) — a trial on the phone of the person who runs the app. It opens only with a private
         code, and nobody else's phone shows it. When Record is pressed there, the recording (30 seconds at most) goes through the
         app's server to Groq, which turns it into text. The app and its server keep no recording and never log the words; what was

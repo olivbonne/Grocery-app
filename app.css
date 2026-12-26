@@ -796,6 +796,28 @@
   .share { margin-top:8px; font-size:12px; color:var(--muted); }
   .sharebtn { border:none; background:var(--chip); color:var(--text); font-weight:700; font-size:12px;
     padding:6px 12px; border-radius:999px; }
+  /* sharing a list (js/invite.js): the Share list sheet, Join with a link, the page an invite opens on */
+  #shareT, #joinT { font-weight:800; font-size:20px; overflow-wrap:anywhere; }
+  .shsub { margin-top:4px; font-size:14px; line-height:1.45; color:var(--muted2); }
+  .shlink { display:flex; align-items:center; gap:2px; margin-top:16px; min-height:54px; padding:0 6px 0 14px; border-radius:14px; background:var(--chip); color:var(--text); }
+  .shurl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; -webkit-user-select:all; user-select:all; }
+  .shlink input { flex:1; min-width:0; height:54px; border:none; outline:none; background:transparent; color:var(--text); font-size:16px; }
+  .shic { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:none; border-radius:11px; background:transparent; color:var(--text); }
+  .shic.on { background:var(--accent); color:var(--on-accent); }
+  .shpaste { flex:none; height:42px; padding:0 14px; border:none; border-radius:11px; background:var(--card); color:var(--text); font-weight:800; font-size:14px; }
+  .shnote { margin-top:8px; font-size:13px; font-weight:600; line-height:1.45; color:var(--muted2); }
+  .shqr { margin-top:12px; text-align:center; }
+  .shqr svg { display:block; width:min(236px, 66vw); margin:0 auto; border-radius:12px; }
+  .shrow { display:flex; gap:10px; margin-top:16px; }
+  .shrow .optaction { flex:1; margin:0; padding:14px 10px; border-color:var(--accent); font-size:15px; }
+  .shrow + .newlist { margin-top:10px; padding:15px; font-size:16px; }
+  .shsmall { justify-content:space-between; margin-top:6px; }
+  .shsmall .acctlink { width:auto; margin:0; min-height:44px; }
+  .shppl { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; margin-top:6px; padding:0 2px; border:none; border-top:1px solid var(--line); background:none; color:var(--text); font-size:15px; font-weight:700; text-align:left; }
+  .shppl > span:first-child { flex:1; }
+  .shgo { font-size:20px; line-height:1; color:var(--muted2); }
+  .onb p.rpterr { color:#C24A33; font-size:15px; font-weight:700; }
+  .onb .invapp { margin-top:28px; }
   .iconbtn.on { background:var(--accent); color:var(--on-accent); }
   /* v1.58 item 2: the back chevron was a 20px glyph in an 8px pad — a small target for the control
      that leaves the page. 30px glyph, 44px tall, which is the minimum comfortable touch target. */

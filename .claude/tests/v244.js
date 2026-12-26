@@ -57,7 +57,8 @@ export const onSnapshot=(ref,a,b,c)=>{ const cb=typeof a==='function'?a:b, er=ty
   return ()=>{}; };
 export const setDoc=async(ref,d,o)=>{ if(ref && ref.path && ref.path.indexOf('access/')===0){ log({ path:ref.path, d:JSON.parse(JSON.stringify(d)), merge:!!(o && o.merge) });
     if(window.__refuseJoin && !member()) throw deny();
-    window.__access = (o && o.merge) ? merge(window.__access, d) : JSON.parse(JSON.stringify(d)); } };`;
+    window.__access = (o && o.merge) ? merge(window.__access, d) : JSON.parse(JSON.stringify(d)); } };
+export const runTransaction=async(db,fn)=>{ const todo=[]; const r=await fn({ get:async ref=>({ exists:()=>!!window.__access, data:()=>JSON.parse(JSON.stringify(window.__access)) }), set:(ref,d,o)=>todo.push([ref,d,o]) }); for(const w of todo) await setDoc(...w); return r; };`;
 const AUTHSTUB = `export const indexedDBLocalPersistence={}, browserLocalPersistence={};
 const A={ currentUser:null }; let cb=null; window.__auth=A; window.__calls=[];
 const user=(uid,email)=>({ uid, email:email||null, isAnonymous:!email, getIdToken: async()=>'tok-'+uid });
@@ -111,9 +112,9 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
       c && c.path==='access/v101' && JSON.stringify(c.d.acl)==='{"anon1":true}' && c.d.names && c.d.names.anon1==='O' && typeof c.d.joinKey==='string' && c.d.joinKey.length>=16
       && Math.abs(c.d.openUntil - (Date.now()+30*864e5)) < 36e5, JSON.stringify(w1).slice(0,300));
     ok('…and the phone keeps the key', (await ls('ml_jk_v101'))===(c && c.d.joinKey), String(await ls('ml_jk_v101')));
-    await tap('#setNav'); await tap('#optShare'); await page.waitForTimeout(400);
+    await tap('#setNav'); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.89: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
     const sh = await page.evaluate(()=>window.__shared);
-    ok('the app\'s share link carries the join key', sh && new RegExp('[?&]k='+((c&&c.d.joinKey)||'x')).test(String(sh.url||sh.text||'')), JSON.stringify(sh));
+    ok('the app\'s share link carries the join key', sh && /[?&]k=[A-Za-z0-9_-]{22}\.\d{10}$/.test(sh.url) && sh.url.endsWith('k='+encodeURIComponent(await ls('ml_jk_v101'))), JSON.stringify(sh));
 
     /* ── joining with a link ─────────────────────────────────────────── */
     const KEY='abcdefghijklmnop1234';
@@ -156,8 +157,10 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     ok('Remove takes the person off AND changes the link', r && r.d.acl.u2===false && r.d.joinKey && r.d.joinKey!==KEY && r.d.openUntil===0 && (await ls('ml_jk_v101'))===r.d.joinKey, JSON.stringify(r));
     await toPeople();
     const k1 = await ls('ml_jk_v101');
+    /* SUPERSEDED by v3.89: removing someone turns the link off, so there is no button to turn it off again; Share list makes the next one. Still protects: the next link has another key, kept on this phone */
+    ok('…and leaves the link off, with nothing more to turn off', /\.0$/.test(k1) && await page.evaluate(()=>!document.querySelector('#accessNewKey') && /link is off/.test(document.querySelector('#accessBox').textContent)), k1);
     await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_awrites','[]'); });
-    await tap('#accessNewKey'); await page.waitForTimeout(500);
+    await tap('#optShare'); await page.waitForTimeout(700);
     const n = (await aw()).find(w=>w.d.joinKey);
     ok('"New link" changes the key, kept on this phone for the next share', n && n.d.joinKey!==k1 && (await ls('ml_jk_v101'))===n.d.joinKey, JSON.stringify(n));
     await mk({ access:{ acl:{ anon1:true }, names:{ anon1:'O' }, joinKey:KEY, openUntil:Date.now()+5*864e5 } });
