@@ -109,7 +109,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── E2. Account ── */
     await open('Account'); await shot('account');
     const names = () => pg.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')) { if (!k.getClientRects().length || k.matches('.snaprow, .snapnote, .rcbusy, .rpterr, #optCats13')) continue; const n = (k.querySelector('.optsname, .optlabel, .olb-t > span') || k).childNodes[0].textContent.trim(); if (k.classList.contains('cdtop')) g.push([n]); else g[g.length - 1].push(n); } return g.map(x => x.join(',')); });
-    const ac = await names(), G = ['You,Your account,Siri & Shortcuts,New versions first', 'This list,Invite someone,People,History', 'Backup,Save a backup file,Share the list as text,Restore', 'Privacy,What the app keeps, and where,Leave or erase'];
+    const ac = await names(), G = ['You,Your account,New versions first' /* SUPERSEDED by v3.77: Siri & Shortcuts is in Shopping (v377.js) */, 'This list,Invite someone,People,History', 'Backup,Save a backup file,Share the list as text,Restore', 'Privacy,What the app keeps, and where,Leave or erase'];
     ok('Account is four groups: You, This list, Backup, Privacy', JSON.stringify(ac) === JSON.stringify(G), JSON.stringify(ac));
     const val = n => pg.evaluate(n => document.querySelector(`[data-optfold="${n}"] .optval`).textContent.trim(), n);
     ok('the folded rows say what is inside: two people, and when the last backup was', await val('People') === '2' && /^Last backup: today$/.test(await val('Restore')), JSON.stringify([await val('People'), await val('Restore')]));
