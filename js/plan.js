@@ -174,7 +174,7 @@ function planWords(x, all){ const n=planIngNorm(x), L=(all||[]).map(planIngNorm)
 /* what "toppings" needs to be bought: the choices, as the item's note. Any other name says it by itself, and gets none. */
 function planIngNote(x, all){ if(!LOOSE_NAME.test(planIngNorm(x).name)) return ""; const w=planWords(x, all); return w.more.replace(/^[\s,:;–-]+/,"").replace(/^\((.*)\)$/,"$1").slice(0,140); }
 function planIngRow(x, i, all){ const w=planWords(x, all), n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
-  return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
+  return `<li class="pping"><span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em||""}</span><span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
 /* v3.70: the same row while its recipe is being edited: the name and the amount are typed where they stand. The amount shows as
    it does on the page, and is only kept in those words when it is changed. */
 function planIngEditRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid);
@@ -204,7 +204,7 @@ function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uF
 /* v3.79 (O's ask): the method with each ingredient's amount in the sentence, for the servings shown. The saved steps are not changed, and a
    timer still goes by its place in them. */
 function planStepsHTML(steps, ing, f){ const list=stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : [], marks=stepAmounts(steps, list);
-  return `<ol class="ppsteps pasteps">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
+  return `<ol class="ppsteps pasteps" role="list">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
 function planStepHTML(step, marks){ const src=String(step||""); let out="", at=0;
   const words=(a, b)=>{ let h="", p=a; for(const m of marks||[]) if(m.at>=a && m.at<b || (m.at===b && b===src.length)){ const b_=`<b class="ppamt">${A.esc(m.total ? A.tf("{x} in total", { x:m.amt }) : m.amt)}</b>`;
       h+=A.esc(src.slice(p, m.at))+(m.total ? " "+b_ : b_+" "); p=m.at; } return h+A.esc(src.slice(p, b)); };

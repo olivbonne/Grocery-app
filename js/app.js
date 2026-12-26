@@ -29,7 +29,7 @@ import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEE
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.79";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as alarm from "./alarm.js?v=3.79";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
 import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.79";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.79";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.79";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
 import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.79";
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.79";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.79";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
@@ -6541,7 +6541,7 @@ function fabMoveSheet(){
 function wirePlanRecipes(){
   app.querySelectorAll("[data-predit]").forEach(b=>b.onclick=()=>{ const r=recipeById(b.dataset.predit); if(!r) return;
     planAdd={ day:dayKey(weekStart(planWeek)), kind:"recipe", name:r.name, ing:(r.ing||[]).map(planIngNorm), rid:r.id, edit:true, step:"form", src:r.src||"", pic:r.pic||"", steps:Array.isArray(r.steps)?r.steps.slice():[], servings:+r.servings||0, q:"", imp:null, impVal:"", impBusy:false, impErr:"", slot:"", serves:0, course:r.course||"" };
-    planAdd.was=recipeDraft(planAdd); render(); }); }
+    planAdd.was=recipeDraft(planAdd); keepPart(render); }); }
 /* v3.71: a recipe's ingredients go to the review sheet for the servings asked for, from a planned meal or straight from the recipe's page */
 function recipeToList(r, serves){ if(!r || !(r.ing||[]).length) return false;
     /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
@@ -6664,7 +6664,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     paI.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); paIngCommit(); } }; }
   const paIA=app.querySelector("#paIngAdd");
   if(paIA){ paIA.onpointerdown=e=>e.preventDefault(); paIA.onclick=paIngCommit; }
-  const paG=app.querySelector("#paGo"); if(paG){ paG.onpointerdown=e=>e.preventDefault(); paG.onclick=()=>planCommitAdd(); }
+  const paG=app.querySelector("#paGo"); if(paG){ paG.onpointerdown=e=>e.preventDefault(); paG.onclick=()=>{ if(planAdd && planAdd.edit) keepPart(()=>planCommitAdd()); else planCommitAdd(); }; }
   const paSO=app.querySelector("#paSaveOnly"); if(paSO) paSO.onclick=()=>planCommitAdd(true);   // v3.66
   app.querySelectorAll("[data-pimp]").forEach(b=>b.onclick=()=>{
     if(!planAdd || planAdd.impBusy) return;

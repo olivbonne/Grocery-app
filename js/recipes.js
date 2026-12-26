@@ -146,7 +146,7 @@ function editing(){ const d = A.planAdd; if(!d || !d.edit) return null; const c 
    a step that is only a field. It is drawn from the step's place, so it follows when one is added, removed or moved, and is never in the text.
    "Each step should be able to be moved": the number is what moves it, by the app's own gesture (hold, then drag); a tap on it opens Move up and Move down,
    for a screen reader and for anyone who can't drag. d.mv is the step whose two buttons are open. */
-function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed">${d.steps.map((x,i)=>`<li${d.mv===i?` class="mv"`:""}>${d.steps.length>1 ? `<button class="rpstepn" data-pstepmv="${i}" aria-expanded="${d.mv===i}" aria-label="${A.tf("Move step {n}", { n:i+1 })}"><span>${i+1}.</span></button>` : `<span class="rpstepn" aria-hidden="true"><span>${i+1}.</span></span>`}<textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button>${d.mv===i && d.steps.length>1 ? `<div class="rpstepud"><button data-pstepgo="-1"${i?"":" disabled"}>${A.t("Move up")}</button><button data-pstepgo="1"${i<d.steps.length-1?"":" disabled"}>${A.t("Move down")}</button></div>` : ""}</li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>${d.steps.length>1 ? `<p class="hint rpstephint">${A.t("To move a step, hold its number, then drag it. Or tap the number.")}</p>` : ""}`; }
+function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed" role="list">${d.steps.map((x,i)=>`<li${d.mv===i?` class="mv"`:""}>${d.steps.length>1 ? `<button class="rpstepn" data-pstepmv="${i}" aria-expanded="${d.mv===i}" aria-label="${A.tf("Move step {n}", { n:i+1 })}"><span>${i+1}.</span></button>` : `<span class="rpstepn" aria-hidden="true"><span>${i+1}.</span></span>`}<textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button>${d.mv===i && d.steps.length>1 ? `<div class="rpstepud"><button data-pstepgo="-1"${i?"":" disabled"}>${A.t("Move up")}</button><button data-pstepgo="1"${i<d.steps.length-1?"":" disabled"}>${A.t("Move down")}</button></div>` : ""}</li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>${d.steps.length>1 ? `<p class="hint rpstephint">${A.t("To move a step, hold its number, then drag it. Or tap the number.")}</p>` : ""}`; }
 /* the app's hold and drag (450 ms, then more than 8px) for the steps. Its own hit-testing: tileDragMove goes by places measured once, and here the
    page scrolls under the finger near its edges, and a step can be many lines tall, so a step gives way once the finger is past its middle. */
 function stepsDrag(d){ const sc = A.app.querySelector(".rpage"), lis = [...A.app.querySelectorAll(".rpstepsed > li")]; if(!sc || lis.length<2) return;
@@ -180,6 +180,9 @@ function origHTML(d, r){ const o = planOriginal(r); return !o || draftIs(d, o) ?
 function origBack(d){ const o = planOriginal(recipeById(d.rid)); if(!o) return; const keys = ["name","ing","steps","course","servings"], had = Object.fromEntries(keys.map(k=>[k, d[k]]));
   keys.forEach(k=>{ d[k] = o[k]; }); d.mv = -1; A.render();
   A.showAction("The original is filled in. Press Save to keep it.", "Undo", ()=>{ if(A.planAdd===d) Object.assign(d, had); A.render(); }); }
+/* going into Edit and out of it takes the meal row away and brings it back: the list stays where it is on the screen, as far as the page can scroll */
+export function keepPart(f){ const at = () => { const p = A.app.querySelector(".rpage .rppart"); if(!p) return null; const s = p.closest(".rpage"); return { y:p.getBoundingClientRect().top, s, id:s.id, top:s.scrollTop }; }, a = at(); f(); const b = at();
+  if(a && b && a.id===b.id && a.top>0) b.s.scrollTop += b.y-a.y; }
 /* leaving without saving: nothing is asked, and Undo brings the changes back */
 function editStop(){ const d = A.planAdd, id = d.rid; A.planAdd = null;
   if(recipeDraft(d)===d.was) A.render();
@@ -388,14 +391,14 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("[data-liblight]", ()=>{ light = !light; A.render(); });
   on("#libRetry", ()=>{ libErr = false; A.render(); });
   /* the recipe's page */
-  on("#lbBack", ()=>{ if(editing()){ editStop(); return; } if(A.planPick) A.planPick = null; else page = null; A.render(); });
+  on("#lbBack", ()=>{ if(editing()){ keepPart(editStop); return; } if(A.planPick) A.planPick = null; else page = null; A.render(); });
   const c = openRecipe(), put = f => b=>{ f(b); A.render(); };   // v3.71: the choices of a recipe that is not on a day are kept with its page; app.js changes a planned meal
   if(c){ all("[data-rpset]", put(b=>{ c.o.set = c.o.set===b.dataset.rpset ? "" : b.dataset.rpset; }));
     all("[data-rpslot]", put(b=>{ c.o.slot = b.dataset.rpslot; c.o.set = ""; }));
     all("[data-rpcourse]", put(b=>{ c.o.set = ""; if(c.kind==="lib") c.o.course = b.dataset.rpcourse; else planSaveRecipe(Object.assign({}, c.r, { course:b.dataset.rpcourse })); }));
     all("[data-rpserv]", put(b=>{ c.o.serves = Math.max(1, Math.min(99, (c.o.serves || c.r.servings || 4) + (+b.dataset.rpserv))); }));
     on("#rpList", ()=>A.recipeToList(c.r, c.o.serves)); }
-  on("#edCancel", editStop);
+  on("#edCancel", ()=>keepPart(editStop));
   if(A.planAdd){ on("#paTabIng", ()=>tabTo(A.planAdd, "ing")); on("#paTabMethod", ()=>tabTo(A.planAdd, "method")); }
   const ed = editing();
   if(ed){ const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight+"px"; };   // a step's box is as tall as its words

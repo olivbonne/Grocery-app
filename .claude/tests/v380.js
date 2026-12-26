@@ -8,6 +8,8 @@
    scrolls; the page follows a drag to its edge; a tap on the number gives Move up and Move down; Cancel keeps the old order, Save the new one.
    "Keep the original, even though we have a new thing, just like go back to original": from the first change on, whatever is changed later; only
    on a recipe that differs from it; it fills the fields and saves nothing; it is in the recipe, so it syncs and is in the backups, and is small.
+   "When I press edit, the size of the quantity just change ... the font is changed as well": names, amounts and steps are the same size, weight, colour and place
+   in both, so nothing in the list moves when Edit is pressed, nor on the way out.
    And, seen in O's picture: a long amount ("390-420ml") is not cut off, as saved and as typed, and the names keep most of the row. */
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -57,14 +59,30 @@ const seed = `(() => {
     const num = () => page.evaluate(()=>[...document.querySelectorAll('.rpstepsed li')].map(l=>{ const n=l.querySelector('.rpstepn span'), f=l.querySelector('textarea'), a=n.getBoundingClientRect(), b=f.getBoundingClientRect(), o=l.closest('ol').getBoundingClientRect(); return { n:n.textContent, v:f.value, mark:getComputedStyle(l).listStyleType, level:Math.round(a.top-b.top), h:Math.round(a.height), gap:Math.round(b.left-a.right), in:a.left>=o.left, tall:f.scrollHeight<=f.clientHeight+1 }; }));
     const saved = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes[0].steps);
     const n0 = await num(); ok('every step has its number while it is edited', n0.length===11 && n0.every((x,i)=>x.n===(i+1)+'.' && x.mark==='none'), JSON.stringify(n0.map(x=>x.n)));
-    ok('…beside its first line, whole, also from 10 on', n0.every(x=>x.level===6 && x.h>=18 && x.h<=26 && x.gap>=3 && x.gap<=8 && x.in), JSON.stringify([n0[0],n0[10]]));
+    ok('…beside its first line, whole, also from 10 on', n0.every(x=>x.level===6 && x.h>=18 && x.h<=26 && x.gap>=3 && x.gap<=6 && x.in), JSON.stringify([n0[0],n0[10]]));
     ok('…and each field has exactly the step\'s words', JSON.stringify(n0.map(x=>x.v))===JSON.stringify(REC.steps) && n0.every(x=>x.tall), JSON.stringify(n0.map(x=>x.v).slice(0,3)));
     await page.locator('[data-psteprm="1"]').click(); await page.waitForTimeout(300); await page.locator('#pStepAdd').click(); await page.keyboard.type('Serve 4 people.'); const n1 = await num();
     ok('…they follow when a step goes and another comes', n1.length===11 && n1.every((x,i)=>x.n===(i+1)+'.') && n1[1].v===REC.steps[2] && n1[10].v==='Serve 4 people.', JSON.stringify(n1.map(x=>x.n+x.v)));
     await page.locator('#paGo').click(); await page.waitForTimeout(700); const want = [REC.steps[0]].concat(REC.steps.slice(2), 'Serve 4 people.');
     ok('…and what is saved is the words, no number added, none lost', JSON.stringify(await saved())===JSON.stringify(want), JSON.stringify(await saved()));
     const rd = await page.evaluate(()=>{ const o=document.querySelector('.ppsteps'); return { left:Math.round(o.querySelector('li').getBoundingClientRect().left-o.getBoundingClientRect().left), type:getComputedStyle(o.querySelector('li')).listStyleType, n:o.children.length }; });
-    ok('reading it again, the list has its numbers in the same place', rd.type==='decimal' && rd.left===28 && rd.n===11, JSON.stringify(rd));
+    ok('reading it again, the list has its numbers in the same place', rd.type==='none' /* v3.80: drawn by app.css in the same place as in Edit */ && rd.left===28 && rd.n===11, JSON.stringify(rd));
+
+    /* reading and Edit, side by side. Where the words are, not their boxes; the page itself may shift (Edit has no meal row), so places are taken from the first row */
+    const looks = async() => { const one = () => page.evaluate(()=>{ const box = e => { const c=getComputedStyle(e), b=e.getBoundingClientRect(), g=k=>parseFloat(c[k])||0; let l=b.left+g('borderLeftWidth')+g('paddingLeft'), r=b.right-g('borderRightWidth')-g('paddingRight'); return { l:Math.round(l), r:Math.round(r), t:Math.round(b.top+g('borderTopWidth')+g('paddingTop')), s:[c.fontSize, c.fontWeight, c.color, c.fontFamily.slice(0,12), Math.round(parseFloat(c.lineHeight)*10)/10].join() }; };
+        const names=[...document.querySelectorAll('.rppart .pping > .ppingname, .rppart [data-pining]')].map(box), amts=[...document.querySelectorAll('.rppart .pping > .ppingamt, .rppart [data-pinamt]')].map(box), rows=[...document.querySelectorAll('.rppart .pping')].map(x=>Math.round(x.getBoundingClientRect().height)), ico=[...document.querySelectorAll('.rppart .ppingico')].map(x=>Math.round(x.getBoundingClientRect().left));
+        const st=[...document.querySelectorAll('.pasteps > li')].map(l=>{ const f=l.querySelector('textarea')||l, b=box(f), n=l.querySelector('.rpstepn span'), c=n ? getComputedStyle(n) : getComputedStyle(l,'::before'), lr=l.getBoundingClientRect(); return { l:b.l, t:b.t, s:b.s, num:[c.fontSize,c.fontWeight,c.color].join(), nr:n ? Math.round(n.getBoundingClientRect().right-lr.left) : -Math.round(parseFloat(c.marginRight)), nt:n ? Math.round(n.getBoundingClientRect().top-lr.top) : Math.round(parseFloat(c.top)) }; });
+        const top=document.querySelector('.rppart').getBoundingClientRect().top; return { names, amts, rows, ico, st, top:Math.round(top) }; });
+      await page.locator('.rptabs [id$="Ing"]').click(); await page.waitForTimeout(350); const a = await one(); await page.locator('.rptabs [id$="Method"]').click(); await page.waitForTimeout(350); const b = await one(); await page.locator('.rptabs [id$="Ing"]').click(); await page.waitForTimeout(350); return Object.assign({}, a, { st:b.st, stTop:b.top }); };
+    const rel = (L, k, t) => L.map(x=>[x[k], x.t-t]); await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop=0; }); const v0 = await looks(); if(out) await page.screenshot({ path:shot('read') });
+    await page.locator('#lbSheet [data-predit]').click(); await page.waitForTimeout(500); const v1 = await looks(); if(out) await page.screenshot({ path:shot('same') });
+    ok('a name is the same size, weight, colour and place in reading and in Edit', v0.names.length===4 && JSON.stringify(v0.names.map(x=>x.s))===JSON.stringify(v1.names.map(x=>x.s)) && JSON.stringify(rel(v0.names,'l',v0.top))===JSON.stringify(rel(v1.names,'l',v1.top)) && JSON.stringify(v0.ico)===JSON.stringify(v1.ico), JSON.stringify([v0.names,v1.names,v0.top,v1.top,v0.ico,v1.ico]));
+    ok('…so is a quantity', v0.amts.length===4 && JSON.stringify(v0.amts.map(x=>x.s))===JSON.stringify(v1.amts.map(x=>x.s)) && JSON.stringify(rel(v0.amts,'r',v0.top))===JSON.stringify(rel(v1.amts,'r',v1.top)), JSON.stringify([v0.amts,v1.amts]));
+    ok('…each row as tall', JSON.stringify(v0.rows)===JSON.stringify(v1.rows), JSON.stringify([v0.rows,v1.rows]));
+    ok('…and a step, with its number', JSON.stringify(v0.st.map(x=>[x.l,x.s,x.num,x.nr,x.nt]))===JSON.stringify(v1.st.map(x=>[x.l,x.s,x.num,x.nr,x.nt])) && v0.st[0].t-v0.stTop===v1.st[0].t-v1.stTop, JSON.stringify([v0.st[0],v1.st[0],v0.stTop,v1.stTop]));
+    await page.locator('#edCancel').click(); await page.waitForTimeout(400); await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop=260; }); await page.waitForTimeout(200); const partY = () => page.evaluate(()=>Math.round(document.querySelector('.rppart').getBoundingClientRect().top));
+    const p0 = await partY(); await page.locator('#lbSheet [data-predit]').click(); await page.waitForTimeout(500); const p1 = await partY(); await page.locator('#edCancel').click(); await page.waitForTimeout(500); const p2 = await partY();
+    ok('scrolled down a little, the list stays where it is on the screen, in and out of Edit', Math.abs(p1-p0)<=1 && Math.abs(p2-p0)<=1, JSON.stringify([p0,p1,p2]));
 
     /* moving a step, by touch */
     const cdp = await ctx.newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type==='touchEnd' ? [] : [{ x, y }] }), wait = ms => page.waitForTimeout(ms);

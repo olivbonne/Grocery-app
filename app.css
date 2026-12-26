@@ -2694,6 +2694,21 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpbody .ppingico { font-size:24px; }
 .rpbody .ppingico .ill, .rpbody .ppingico .cmark { width:34px; height:34px; }
 .rpbody .ppsteps { margin-top:12px; }
+/* v3.80 (O: "when I press edit, the size of the quantity just change ... the font is changed as well"): reading and Edit are one set of sizes, so nothing changes
+   under the finger. Fields can't go below 16px (an iPhone zooms in), so reading is 16px too. A row is 47px, its × reaches the edge of the screen,
+   and an amount ends 24px in, with or without the × beside it. */
+.rpbody .pping { box-sizing:border-box; min-height:47px; padding:6px 2px; border-bottom:none; box-shadow:inset 0 -1px 0 var(--line); font-size:16px; line-height:1.35; }
+.rpbody .pping:last-child { box-shadow:none; }
+.rpbody .ppingico { width:34px; justify-content:center; }
+.rpbody .ppingname { padding:6px 2px 7.5px; }
+.rpbody .ppingamt { box-sizing:border-box; min-width:82px; max-width:38%; margin-right:24px; padding:6px 2px 7.5px; color:var(--muted2); font-size:16px; font-weight:600; text-align:right; }
+.rpbody .ppingamt:has(+ .ppingx) { margin-right:0; }
+.rpbody .pping .ppingx { width:44px; height:44px; margin:-5px -20px -5px -10px; }
+.rppart > #paDyn { margin-top:8px; }   /* as .ppingpanel when reading */
+.rpbody .pasteps { overflow:visible; list-style:none; counter-reset:rpstep; font-size:16px; }
+.rpbody .pasteps li { position:relative; }
+.rpbody .pasteps:not(.rpstepsed) li { padding:6px 2px 7.5px; }
+.rpbody .pasteps:not(.rpstepsed) li::before { counter-increment:rpstep; content:counter(rpstep) "."; position:absolute; top:6px; right:100%; margin-right:4px; white-space:nowrap; }
 .rpnote { margin:14px 0 0; font-size:12.5px; line-height:1.45; font-weight:600; color:var(--muted2); }
 .rpnote a { color:inherit; }
 /* v3.70: the same page while it is edited: fields where the words were, a thin line under each */
@@ -2703,15 +2718,11 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
 .rpin.amt { flex:0 0 82px; width:82px; text-overflow:ellipsis; text-align:right; color:var(--muted2); font-size:16px; }
 .rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
-.ppings.rpedit .pping { padding:6px 2px; border-bottom:none; }
-.ppings.rpedit .ppingico { flex:none; width:34px; text-align:center; }
-.rpage.editing .ppingx { width:44px; height:44px; margin:0 -10px 0 -4px; }
+.ppings.rpedit .pping { box-shadow:none; }
 .rpaddrow { margin:10px 0 4px; }
-.rpstepsed { list-style:none; }
 .rpstepsed li { position:relative; padding-right:36px; }
-.rpstepn { position:absolute; top:-5px; right:100%; display:flex; justify-content:flex-end; width:44px; height:44px; padding:11px 5px 0 0; box-sizing:border-box; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:15px; font-weight:400; line-height:21.6px; text-align:right; white-space:nowrap;
+.rpstepn { position:absolute; top:-5px; right:100%; display:flex; justify-content:flex-end; width:44px; height:44px; padding:11px 4px 0 0; box-sizing:border-box; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:400; line-height:1.45; text-align:right; white-space:nowrap;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }   /* level with the field's first line; the whole space beside it is the place to hold */
-.rpstepsed { overflow:visible; }
 .rpstepsed li.regdrag { z-index:20; border-radius:12px; background:var(--card); opacity:.94; box-shadow:0 8px 20px rgba(0,0,0,.25); }
 .rpstepsed li.regdrag::before { content:""; position:absolute; top:0; bottom:0; right:100%; width:34px; border-radius:12px 0 0 12px; background:var(--card); }
 .rpstepsed li.regdropb { box-shadow:0 -6px 0 -3px var(--accent); }
@@ -2721,8 +2732,8 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpstepud button:disabled { opacity:.4; }
 .rporig { margin-top:20px; }
 .rpstephint { margin:10px 0 0; font-size:12.5px; text-align:left; }
-.rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
-.rpstepsed .ppingx { position:absolute; top:3px; right:0; }
+.rpstepsed textarea.rpin { display:block; min-height:38px; line-height:1.45; overflow:hidden; resize:none; font-weight:400; }
+.rpstepsed .ppingx { position:absolute; top:-2px; right:-8px; width:44px; height:44px; margin:0; }
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
 .rpcourse { margin-top:20px; }
 .rpwhen { margin-top:20px; }
@@ -3049,7 +3060,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .paabout { margin:8px 2px 4px; font-size:14px; line-height:1.45; color:var(--muted); }
 .ppingmore { font-weight:500; color:var(--muted); }
 .ppingx { flex:none; width:36px; height:36px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--muted2); font-size:18px; }
-.ppsteps.pasteps { max-height:none; font-size:15px; padding-left:28px; }   /* room for "10.", which was cut at the edge */
+.ppsteps.pasteps { max-height:none; font-size:16px; padding-left:28px; }   /* room for "10.", which was cut at the edge */
 .ppsteps.pasteps li { margin:0 0 10px; }
 .ptimer { display:inline-block; min-height:30px; padding:2px 10px; margin:1px 0; border-radius:999px; border:1.5px solid var(--ink); background:var(--card); color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; line-height:1.4; font-variant-numeric:tabular-nums; vertical-align:baseline; }
 /* v3.79: an ingredient's amount in the method, the settled look (#B33F22 on #F3DDD0 on O's theme); --amtmix is lower for an accent colour that would be hard to read */
