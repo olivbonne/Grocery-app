@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.83";
-import { stepAmounts } from "./stepamts.js?v=3.83";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.84";
+import { stepAmounts } from "./stepamts.js?v=3.84";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -759,8 +759,8 @@ function planWeekRows(off){
                cur.cats.push(x.cat||""); } }
     }
   }
-  if(!rows.length) return { items:[], meals, wk };
-  const items = rows.map(x=>{
+  if(!rows.length) return { items:[], meals, wk, asks:[] };
+  const own = x=>{   // a row on its own, exactly as before
     const c0 = x.cats.find(c=>c && allowed.includes(c));
     const known = A.knownEntry(x.name);
     const ai = c0 || ((known && known.cat) || "others"), mapped = A.newCat(ai, x.name);
@@ -774,11 +774,46 @@ function planWeekRows(off){
       if(!x.weight){ row.qty=left; row.baseQty=left; row.top=true; }   // top: add even 1 to the line already on the list
     }
     return A.markHave(row);
-  });
-  return { items, meals, wk };
+  };
+  /* names that are the same thing become one row (js/same.js; O: "if they are the same thing, yeah. Should be merged, but maybe there's a to be questioned").
+     Two that this week already put on the list as two lines stay two. A name the plan no longer holds still counts for the group it was sent for. */
+  const S=A.same, ans=A.sameAns, keys=rows.map(x=>x.name.toLowerCase()), as=k=>sentWk[k] ? (sentWk[k].as||k) : "", parted=(k, l)=>!!as(k) && !!as(l) && as(k)!==as(l);
+  const G=S.groupNames(rows.map(x=>x.name), ans, (i, j)=>parted(keys[i], keys[j])), rest=Object.keys(sentWk).filter(k=>!byKey[k]);
+  const live=(A.state.items||[]).filter(i=>i && !i.checked && i.name);
+  const items=G.map(g=>{ const R=g.map(i=>rows[i]), K=g.map(i=>keys[i]), gone=rest.filter(k=>K.some(n=>S.sameNames(k, n, ans)) && !K.some(n=>parted(k, n) || S.toldApart(k, n, ans)));
+    gone.forEach(k=>rest.splice(rest.indexOf(k), 1));
+    const note=[...new Set(R.map(x=>x.note).filter(Boolean))].join("; "), onList=live.filter(i=>noteOf(i.note)===noteOf(note)), low=i=>String(i.name).trim().toLowerCase();
+    const was=K.concat(gone).map(as).filter(Boolean), there=onList.find(i=>was.includes(low(i))) || onList.find(i=>K.includes(low(i))) || onList.find(i=>K.every(k=>S.sameNames(k, i.name, ans)));
+    if(R.length===1 && !gone.length && (!there || low(there)===K[0]) && (!as(K[0]) || as(K[0])===K[0])) return own(R[0]);
+    return ownMerged(R, K, gone, there ? String(there.name).trim() : S.bestName(R.map(x=>x.name)), note); });
+  function ownMerged(R, K, gone, name, note){
+    const part=(k, q, w)=>({ name:k, q:Math.min(999, q), w:w||"" }), parts=R.map((x, i)=>part(K[i], x.qty, x.weight)).sort((a, b)=>a.name<b.name ? -1 : 1);
+    const all=S.foldParts(parts, A.mergeAmt), got=S.foldParts(K.concat(gone).filter(k=>sentWk[k]).sort().map(k=>part(k, +sentWk[k].q||0, sentWk[k].w)), A.mergeAmt);
+    const row=own({ name:R[0].name, cats:R.reduce((a, x)=>a.concat(x.cats), []), qty:1, weight:"", note });
+    const left={ n:Math.max(0, all.n-got.n), w:S.lessAmt(all.w, got.w) }, done=!left.n && !left.w, v=S.asRow(done ? all : left);
+    ["sent","have","haveDays","top"].forEach(k=>{ delete row[k]; });
+    Object.assign(row, { name, qty:v.q||1, baseQty:v.q||1, weight:v.w, baseWeight:v.w, sel:!done, planKey:K[0], planParts:parts, names:R.map(x=>x.name) });
+    if(done){ row.sent=true; return row; }
+    const have=[name].concat(row.names).map(n=>A.markHave({ name:n })).find(h=>h.have);   // at home under any of its names
+    if(have){ row.sel=false; row.have=true; row.haveDays=have.haveDays; }
+    return row; }
+  /* two rows that may be the same: put to the household in the review, unless one of them needs no buying */
+  const asks=[]; const nms=x=>x.names || [x.name];
+  items.forEach((x, i)=>items.slice(i+1).forEach(y=>{ if(!x.sel || !y.sel || nms(x).some(a=>nms(y).some(b=>S.toldApart(a, b, ans) || parted(a.toLowerCase(), b.toLowerCase())))) return;
+    const pairs=[]; nms(x).forEach(a=>nms(y).forEach(b=>{ if(S.maybeSame(a, b, ans)) pairs.push([a, b]); })); if(pairs.length) asks.push({ a:x.name, b:y.name, pairs }); }));
+  return { items, meals, wk, asks };
 }
+const noteOf=n=>String(n||"").toLowerCase().split(",").map(x=>x.trim()).filter(Boolean).sort().join(",");   // noteKey in js/app.js
+/* the answer to "Are these the same?", or a merged row's Keep separate: kept on this phone, and the review is worked out again. A row
+   that comes out the same keeps what was ticked or changed in it. */
+function planSameAnswer(pairs, yes){ let o=A.sameAns; (pairs||[]).forEach(([a, b])=>{ o=A.same.answerSame(o, a, b, yes); }); A.sameAns=o;
+  const id=x=>JSON.stringify([x.planWk, x.planKey, x.planParts||[x.planQ, x.planW]]), old={}; A.smartItems.forEach(x=>{ if(x.planWk) old[id(x)]=x; });
+  const R=planWeekRows(A.planWeek); A.smartItems=R.items.map(x=>old[id(x)] || x); A.smartAsks=R.asks; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.renderSmart(); }
+/* the names a merged row can be parted into: every two that are not one word in singular and plural */
+function planSameParts(it){ const L=[...new Set([it.name].concat(it.names||[]))], S=A.same, out=[];
+  if(it.planParts) L.forEach((a, i)=>L.slice(i+1).forEach(b=>{ if(S.readName(a).norm!==S.readName(b).norm) out.push([a, b]); })); return out; }
 function planWeekToList(){ const R=planWeekRows(A.planWeek); if(!R.items.length) return;
-  const meals=R.meals; A.smartItems = R.items;
+  const meals=R.meals; A.smartItems = R.items; A.smartAsks = R.asks;
   A.smartTitle = weekLabel(A.planWeek) + " — " + (meals===1 ? A.t("1 meal") : A.tf("{n} meals", { n:meals }));
   A.smartServings = null; A.smartOpen = true; A.smartLoading = false; A.smartError = ""; A.smartEdit = null; A.smartWOpen = null; A.smartCOpen = null;
   A.render();
@@ -789,7 +824,7 @@ function planMealSent(e, sentWk){ if(!e || !sentWk) return false;
   const r = e.kind==="recipe" ? recipeById(e.rid) : null;
   const names = (r && (r.ing||[]).length) ? r.ing.map(x=>String(planIngNorm(x).name||"").trim().toLowerCase()).filter(n=>!planIsWater(n))
     : [String(e.name||(r&&r.name)||"").trim().toLowerCase()];
-  const ns = names.filter(Boolean); return ns.length>0 && ns.every(n=>!!sentWk[n]); }
+  const ns = names.filter(Boolean); return ns.length>0 && ns.every(n=>!!sentWk[n] || Object.keys(sentWk).some(k=>A.same.sameNames(n, k, A.sameAns))); }   // merged with another name
 /* v3.59: where the shown week stands — meals, days with nothing, meals already on the list, and how many review rows are new */
 function planWeekStatus(off){ const P=planData(), ks=planWeekKeys(off), wk=A.dayKey(weekStart(off)), sentWk=P.sent[wk] || {};
   let meals=0, sent=0; const free=[];
@@ -808,8 +843,11 @@ function planRecipeStats(){ const P=planData(), o={}, end=planWeekKeys(0)[6];
 function planNoteSent(items){
   const P=planData(), sent=Object.assign({}, P.sent); let n=0;
   for(const it of items||[]){ if(!it || it.sel===false || !it.planWk || !it.planKey) continue;
-    const w=Object.assign({}, sent[it.planWk]), s=w[it.planKey] || {};
-    w[it.planKey]={ q:Math.max(+s.q||0, +it.planQ||0), w:it.planW || s.w || "" }; sent[it.planWk]=w; n++; }
+    const w=Object.assign({}, sent[it.planWk]);
+    /* a merged row: each of its names with its own amount, and the line it went on ("as") */
+    (it.planParts || [{ name:it.planKey, q:it.planQ, w:it.planW }]).forEach(p=>{ const s=w[p.name] || {}, as=it.planParts ? String(it.name||"").trim().toLowerCase() : s.as;
+      w[p.name]={ q:Math.max(+s.q||0, +p.q||0), w:p.w || s.w || "", ...(as && as!==p.name ? { as } : {}) }; });
+    sent[it.planWk]=w; n++; }
   if(!n) return;
   const cut=A.dayKey(weekStart(-8)); for(const k of Object.keys(sent)) if(k<cut) delete sent[k];
   P.sent=sent; writePlan(P); }
@@ -960,4 +998,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planSameAnswer, planSameParts, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
