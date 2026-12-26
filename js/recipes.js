@@ -2,15 +2,15 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.81";
-import { mainOf } from "./fill.js?v=3.81";
+import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.82";
+import { mainOf } from "./fill.js?v=3.82";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.81"), import("./data/library-photos.js?v=3.81").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.82"), import("./data/library-photos.js?v=3.82").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -368,6 +368,11 @@ function tabsStuck(){ const x = tabsAt(); if(!x) return; x.t.classList.toggle("s
    boxes themselves as out of view, so a tap on one moved the page */
 function tabsOff(f){ const x = tabsAt(); if(!x || !x.stuck || f!==document.activeElement || !/^(INPUT|TEXTAREA)$/.test(f.tagName) || !f.closest(".rppart")) return;
   const d = x.t.getBoundingClientRect().bottom + 6 - f.getBoundingClientRect().top; if(d>0) x.s.scrollTop -= d; }
+/* v3.82: once the foot has come up over the keyboard, the field being typed in is not left behind it: moved by what is missing, once, and
+   never so far that its first line goes behind the boxes. A step too long for that is moved only while its end is what is typed. `soon`: a keyboard of that height is on its way. */
+export function pageField(s, end, soon){ const f = document.activeElement, foot = s.querySelector(".rpfoot"); if(!foot || !f || !s.contains(f) || !/^(INPUT|TEXTAREA)$/.test(f.tagName)) return;
+  const r = f.getBoundingClientRect(), h = s.querySelector(".rphead"), top = r.top - Math.max(s.getBoundingClientRect().top, h && f.closest(".rppart") ? h.getBoundingClientRect().bottom : 0) - 6, d = Math.ceil(r.bottom + 8 - foot.getBoundingClientRect().top + (soon||0));
+  if(d>0) s.scrollTop += end ? d : Math.max(0, Math.min(d, Math.floor(top))); }
 /* changing from far down the page lands on the start of the other part, with the boxes where the finger is: `hold` keeps the page tall
    enough for that when the other part is short */
 function tabTo(o, k){ const was = tabsAt(), stuck = !!(was && was.stuck); o.tab = k; if(stuck) o.hold = true; A.render();
@@ -401,7 +406,9 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("#edCancel", ()=>keepPart(editStop));
   if(A.planAdd){ on("#paTabIng", ()=>tabTo(A.planAdd, "ing")); on("#paTabMethod", ()=>tabTo(A.planAdd, "method")); }
   const ed = editing();
-  if(ed){ const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight+"px"; };   // a step's box is as tall as its words
+  if(ed){ /* a step's box is as tall as its words. v3.82: measuring it folds it to two lines for a moment, which made the page shorter and moved it: put back */
+    const fit = t => { const s = t.closest(".rpage") || t, y = s.scrollTop, h = t.style.height; t.style.height = "auto"; const n = t.scrollHeight+"px"; t.style.height = n; if(s.scrollTop!==y) s.scrollTop = y;
+      if(h && n!==h && t===document.activeElement && t.selectionEnd===t.value.length) pageField(s, true); };
     app.querySelectorAll("[data-pstep]").forEach(t=>{ fit(t); t.oninput = ()=>{ ed.steps[+t.dataset.pstep] = t.value; fit(t); }; });
     all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); ed.mv = -1; A.render(); });
     stepsDrag(ed); on("#edOrig", ()=>origBack(ed));

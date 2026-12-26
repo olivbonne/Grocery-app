@@ -2757,6 +2757,10 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpfoot > .rpfew { flex:0 0 auto; width:auto; padding:0 15px; }
 .rpfoot { position:sticky; bottom:0; display:flex; gap:9px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
 .rpfoot { flex-wrap:wrap; }
+/* v3.82: over the keyboard there is no home bar to keep clear of, and what shows between the foot and the keyboard is the page */
+.rpage.kbup { box-shadow:0 100px 0 var(--paper); }
+.rpage.kbup .rpfoot { padding-bottom:10px; }
+@media (max-width:500px) { .rpage.editing .rphero { max-height:none; } }   /* where the keyboard makes the window itself shorter (Android), 46dvh shrank the photo and moved every line under it. Upright, no phone is short enough for the limit to matter */
 .rpfoot > button { flex:1 1 0; min-width:0; min-height:50px; margin:0; padding:0 8px; font-size:15px; font-weight:800; }
 .rpfoot > .newlist { flex-grow:1.5; }
 .rdrows { margin:0 0 4px; }
