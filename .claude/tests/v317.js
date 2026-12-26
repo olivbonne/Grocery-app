@@ -5,7 +5,7 @@
    - after the toast is gone, the ⋯ menu offers "Undo: …" for the recent actions, newest first, and it still works;
    - an undo puts back only what that action changed: another item changed since keeps its change;
    - a Smart add batch can be undone; an item from it that was changed since is left, and the toast says so. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));

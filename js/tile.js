@@ -22,7 +22,7 @@ export function amtW(text, v){ const s = String(text || ""); if(!s || !v) return
   let em = 0; for(const c of s) em += c === " " ? .26 : c === "×" ? .5 : .62;
   return Math.max(v.amth, em * v.amt + 2 * Math.round(v.amth * .3)); }
 
-/* v3.88: the New tag's width from its word (kind "new:New", "new:Nouveau"): Outfit 800 at .52 of the mark's size, .4em each side */
+/* v3.89: the New tag's width from its word (kind "new:New", "new:Nouveau"): Outfit 800 at .52 of the mark's size, .4em each side */
 export function newW(label, v){ const fs = v.flag * .52; return Math.ceil(textW(label, fs, "b") + .8 * fs); }
 /* the corner marks side by side, 2px apart: a star or clock is `flag` wide, the sale tag .72 × 1.4 of it, an aisle badge 1.4 */
 export function flagsW(kinds, v){ let w = 0;

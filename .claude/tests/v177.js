@@ -15,7 +15,7 @@
    - v1.68: a check that never triggers the thing it names is worse than no check.
    - v1.75: after a page change, wait for the transition to finish before tapping again.
    - v1.76: find a row by the control it carries, not by a label that may not be unique. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

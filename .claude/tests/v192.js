@@ -19,7 +19,7 @@
    - v1.85: plan chips are pointer-event driven; element.click() from page.evaluate fires nothing.
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH message appeared, never merely that an error appeared. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

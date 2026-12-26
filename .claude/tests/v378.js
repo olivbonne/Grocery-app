@@ -79,7 +79,7 @@ const seed = `(() => {
       ok('…at the end of a long list they are right under the clock, free to tap', a1.stuck && a1.top>=113 && a1.top<=124 && a1.free, JSON.stringify(a1));
       ok('…with nothing showing behind the clock, and the bottom buttons in place', a1.clock && a1.foot===844 && a1.side<=0, JSON.stringify(a1));
       await tap(method); const a2 = await at(59); if(out && pic) await page.screenshot({ path:shot(pic+'-method') });
-      ok('…Method opens on step 1, the boxes where they were', a2.on==='Method' && a2.top===a1.top && a2.gap>=0 && a2.gap<=40 && a2.stuck, JSON.stringify(a2));
+      ok('…Method opens on step 1, the boxes where they were', a2.on==='Method' && a2.top===a1.top && a2.gap>=0 && a2.gap<=110   /* SUPERSEDED by v3.88 (O's pick): Cook is over step 1 */ && a2.stuck, JSON.stringify(a2));
       await to(-1); await tap(ing); const a3 = await at(59);
       ok('…and Ingredients on its first line, from the last step', a3.on==='Ingredients' && a3.top===a1.top && a3.gap>=0 && a3.gap<=40, JSON.stringify(a3));
       await to(0); const a4 = await at(59); ok('…back at the top the page is as it was', a4.top===a0.top && !a4.stuck, JSON.stringify(a4)); };
@@ -89,14 +89,14 @@ const seed = `(() => {
 
     /* D. editing */
     await RF.openEdit(page); await page.waitForTimeout(600); await to(-1); const e1 = await at(59); ok('while editing they stay too', e1.stuck && e1.top>=113 && e1.top<=124 && e1.free, JSON.stringify(e1));
-    await tap('#lbMethod'); const e2 = await at(59); ok('…and change to the steps from the end of the list', e2.on==='Method' && e2.top===e1.top && e2.gap>=0 && e2.gap<=40, JSON.stringify(e2)); if(out) await page.screenshot({ path:shot('edit') });
+    await tap('#lbMethod'); const e2 = await at(59); ok('…and change to the steps from the end of the list', e2.on==='Method' && e2.top===e1.top && e2.gap>=0 && e2.gap<=110, JSON.stringify(e2)); if(out) await page.screenshot({ path:shot('edit') });
     await page.evaluate(()=>{ const f=document.querySelector('[data-pstep="1"]'); f.closest('.rpage').scrollTop += f.getBoundingClientRect().top - 130; f.focus({ preventScroll:true }); }); await page.waitForTimeout(600);
     const e3 = await page.evaluate(()=>{ const f=document.querySelector('[data-pstep="1"]'), s=f.closest('.rpage'), t=document.querySelector('.rphead'); return { top:f.getBoundingClientRect().top, boxes:t.getBoundingClientRect().bottom, margin:getComputedStyle(f).scrollMarginTop, y:s.scrollTop, page:scrollY, sheet:s.getBoundingClientRect().top }; }); ok('…a field typed in is not left behind them', e3.top>=e3.boxes, JSON.stringify(e3));
     await tap('#edCancel'); await tap('#lbBack');
 
     /* B. a short method */
     await tap('[data-propen="r2"]', 700); await to(-1); const s1 = await at(59); await tap('#lbMethod'); const s2 = await at(59); if(out) await page.screenshot({ path:shot('short') });
-    ok('a one-step method keeps the boxes at the top, its step under them', s2.top===s1.top && s2.stuck && s2.first==='Roast it.' && s2.gap>=0 && s2.gap<=40, JSON.stringify([s1, s2]));
+    ok('a one-step method keeps the boxes at the top, its step under them', s2.top===s1.top && s2.stuck && s2.first==='Roast it.' && s2.gap>=0 && s2.gap<=110, JSON.stringify([s1, s2]));
     await tap('#lbIng'); ok('…and one tap goes back', (await at(59)).on==='Ingredients' && (await at(59)).top===s1.top, ''); await tap('.rpback').catch(()=>{}); await RF.closeSheets(page);
 
     /* the library, and one just read in */
@@ -109,7 +109,7 @@ const seed = `(() => {
     /* ── E. other phones ──────────────────────────────────────────────── */
     await inset(0, 0); await page.setViewportSize({ width:320, height:640 }); await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await to(-1);
     const n1 = await at(0); if(out) await page.screenshot({ path:shot('narrow') }); ok('on a narrow phone with no clock strip they are at the top, under the name', n1.stuck && n1.top>=54 && n1.top<=64 && n1.free && n1.side<=0, JSON.stringify(n1));
-    await tap('#ppMethod'); const n2 = await at(0); ok('…and change there too', n2.on==='Method' && n2.top===n1.top && n2.gap>=0 && n2.gap<=40, JSON.stringify(n2));
+    await tap('#ppMethod'); const n2 = await at(0); ok('…and change there too', n2.on==='Method' && n2.top===n1.top && n2.gap>=0 && n2.gap<=110, JSON.stringify(n2));
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }
   await browser.close();

@@ -61,6 +61,8 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
       pg.on('console', m => { if (m.type() !== 'error' || /Failed to load resource/i.test(m.text())) return; errors.push(m.text().slice(0, 160)); }); pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
       await pg.addInitScript(seed(o)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); };
     const tap = async s => { await pg.locator(s).first().click(); await pg.waitForTimeout(500); };
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review. */
+    const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await tap('#shopMenuP'); await tap('#smPlanToList'); };
     const rows = () => pg.evaluate(() => [...document.querySelectorAll('.smartchip')].map(c => { const n = c.querySelector('.smartchip-name').cloneNode(true), w = n.querySelector('.smartchip-with'); if (w) w.remove();
       return [n.textContent.trim().replace(/\s+/g, ' '), w ? w.textContent.trim() : '', c.querySelector('.smartcheck').getAttribute('aria-checked') === 'true', [...c.querySelectorAll('.smartchip-have')].map(t => t.textContent.trim()).join()]; }));
     const asks = () => pg.evaluate(() => [...document.querySelectorAll('.smartasks .mergerow-names')].map(x => x.textContent.trim()));
@@ -70,10 +72,10 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
     const week = { meals: [[I('onion', 2), I('garlic cloves', 3), I('butter', 1, '50 g'), I('peanut butter', 1, '2 tbsp')], [I('brown onions', 3), I('garlic', 1, '2 cloves'), I('unsalted butter', 1, '100 g'), I('red onion')]] };
     await open(week);
     const btn = await pg.locator('#pwToList').textContent();
-    await tap('#pwToList'); const r1 = await rows(), a1 = await asks();
+    await toList(); const r1 = await rows(), a1 = await asks();
     ok('onion and brown onion are one row with both counts, and it says so', r1.some(r => r[0] === '5× Onion' && r[1] === 'with brown onions'), r1);
     ok('garlic and garlic cloves are one row of 5 cloves', r1.some(r => /^5 cloves Garlic$/.test(r[0])) && r1.filter(r => /garlic/i.test(r[0])).length === 1, r1);
-    ok('the Plan button counts the merged rows', new RegExp(`Add ${r1.length} new items`).test(btn) && r1.length === 6, btn);
+    ok('the Plan button counts the merged rows', new RegExp(`Add to list ?${r1.length} new items`).test(btn) && r1.length === 6, btn);
     ok('it asks about onion and red onion, and butter and unsalted butter, and about nothing else', is(a1.slice().sort(), ['Butter · Unsalted butter', 'Onion · Red onion']), a1);
     ok('until they are answered they stay two rows', r1.some(r => r[0] === '1× Red onion' || r[0] === 'Red onion') && r1.some(r => r[0] === '50 g Butter') && r1.some(r => r[0] === '100 g Unsalted butter'), r1);
     const box = await pg.evaluate(() => [...document.querySelectorAll('.smartsame')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), r.right <= innerWidth && r.left >= 0]; }));
@@ -88,40 +90,40 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
     await tap('#smartConfirm'); const l1 = await list();
     ok('the list gets one line each', is(l1, [['garlic', 1, '5 cloves'], ['onion', 5, ''], ['red onion', 1, ''], ['unsalted butter', 1, '150 g']]), l1);
     ok('both meals but the unticked one show as on the list', (await pg.locator('.pctick').count()) === 1, await pg.locator('.pctick').count());
-    await tap('#pwToList'); const r3 = await rows();
+    await toList(); const r3 = await rows();
     ok('a second tap offers none of it again', r3.filter(r => r[2]).length === 1 && r3.filter(r => r[3].includes('already added')).length === 4 && !(await asks()).length, r3);
     await tap('#smartCancel'); await tap('#cartNavP');
     ok('Possible duplicates does not ask about red onion again', !/onion/i.test(await pg.evaluate(() => (document.querySelector('.mergecard') || { textContent: '' }).textContent)), await pg.evaluate(() => (document.querySelector('.mergecard') || { textContent: '' }).textContent));
 
     /* a meal added after the week went on the list */
     const again = Object.assign({}, week, { planned: 1, meals: [[I('onion', 2), I('flour', 1, '500 g')], [I('brown onion', 3), I('flour', 1, '300 g')]] });
-    await open(again); await tap('#pwToList'); await tap('#smartConfirm');
+    await open(again); await toList(); await tap('#smartConfirm');
     await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.plan.days['2026-12-22'] = [{ id: 'e9', kind: 'recipe', name: 'Meal 2', emoji: '', cat: '', rid: 'r1', slot: 'dinner', serves: 4 }]; localStorage.setItem('ml_cache_v101', JSON.stringify(L)); });
-    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); await tap('#pwToList'); const r4 = await rows();
+    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); await toList(); const r4 = await rows();
     ok('a meal added later brings only the 3 new onions, onto the line that is there', r4.some(r => r[0] === '3× Onion' && r[2]), r4);
     await tap('#smartConfirm'); const l2 = await list();
     ok('the list then holds the week\'s 5 onions and 800 g of flour, once', is(l2, [['flour', 1, '800 g'], ['onion', 5, '']]), l2);
-    await tap('#pwToList'); ok('and nothing is left to add', (await rows()).every(r => !r[2] && r[3].includes('already added')), await rows());
+    await toList(); ok('and nothing is left to add', (await rows()).every(r => !r[2] && r[3].includes('already added')), await rows());
 
     /* what was there before: by hand, by an older version, and at home */
     await open({ items: [{ name: 'Onions', cat: 'veg', qty: 1, weight: '' }, { name: 'Zucchini', cat: 'veg', qty: 1, weight: '400 g' }], meals: [[I('brown onion', 2), I('courgettes', 2)]] });
-    await tap('#pwToList'); const r5 = await rows(); await tap('#smartConfirm'); const l3 = await list();
+    await toList(); const r5 = await rows(); await tap('#smartConfirm'); const l3 = await list();
     ok('a line already on the list takes the week\'s amount on top of its own, and loses nothing', is(l3, [['onions', 3, ''], ['zucchini', 1, '2 + 400 g']]) && r5.every(r => r[3] === 'in list'), [r5, l3]);
     await open({ items: [{ name: 'Onion', cat: 'veg', qty: 2 }, { name: 'Brown onion', cat: 'veg', qty: 3 }], sent: { '2026-12-21': { 'onion': { q: 2, w: '' }, 'brown onion': { q: 3, w: '' } } }, meals: [[I('onion', 2)], [I('brown onion', 3)]] });
-    await tap('#pwToList'); const r6 = await rows();
+    await toList(); const r6 = await rows();
     ok('two lines this week already put on the list stay two, both already added', r6.length === 2 && r6.every(r => !r[2] && r[3].includes('already added')) && !(await asks()).length, r6);
     await open({ purch: { 'brown onion|veg': { name: 'brown onion', cat: 'veg', qty: 1, weight: '', sub: '', ts: [new Date(2026, 11, 20, 12).getTime()] } }, meals: [[I('onion', 2)], [I('brown onion')]] });
-    await tap('#pwToList'); const r7 = await rows();
+    await toList(); const r7 = await rows();
     ok('bought yesterday under one of its names: probably at home, unticked', r7.length === 1 && !r7[0][2] && r7[0][3] === 'probably have', r7);
 
     /* parting a merged row, small phone, French */
     await open({ w: 320, lang: 'fr', meals: [[I('oignon', 2), I('beurre', 1, '50 g')], [I('oignons jaunes'), I('beurre doux', 1, '20 g')]] });
-    await tap('#pwToList'); const r8 = await rows();
+    await toList(); const r8 = await rows();
     ok('in French: oignon and oignons jaunes are one row, and beurre doux is asked about', r8.some(r => r[0] === '3× Oignon' && r[1] === 'avec oignons jaunes') && is(await asks(), ['Beurre · Beurre doux']), [r8, await asks()]);
     ok('nothing runs off a 320px screen', await pg.evaluate(() => [...document.querySelectorAll('.smartasks *, .smartchip *')].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1; })), '');
     await tap('[data-smart-edit="' + r8.findIndex(r => /Oignon/.test(r[0])) + '"]'); await tap('[data-smart-part]'); const r9 = await rows();
     ok('Keep separate parts a merged row, and it stays parted', r9.filter(r => /Oignon/.test(r[0])).length === 2 && !(await asks()).some(a => /Oignon/.test(a)), r9);
-    await tap('#smartCancel'); await tap('#pwToList'); ok('also when the review is opened again', (await rows()).filter(r => /Oignon/.test(r[0])).length === 2, await rows());
+    await tap('#smartCancel'); await toList(); ok('also when the review is opened again', (await rows()).filter(r => /Oignon/.test(r[0])).length === 2, await rows());
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, errors.slice(0, 5));
   if (browser) await browser.close();

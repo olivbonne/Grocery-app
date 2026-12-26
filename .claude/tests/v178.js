@@ -18,7 +18,7 @@
    - v1.76: find a row by the control it carries, not by a label that may not be unique.
    - v1.77: the Lists page's nav has its own ids; and Playwright scrolls a control into view before
      clicking it, so take any scroll baseline AFTER bringing the target into view. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -262,7 +262,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.80: the section gained a "My tiles" block for tiles of your own. The claim that
      survives is about the three BUILT-IN tiles — one subhead each, in that order, before anything the
      user has added.
-     SUPERSEDED by v3.88: the third is "Add button" (it was "Search bar"), as it can now be the round + beside the bar. */
+     SUPERSEDED by v3.89: the third is "Add button" (it was "Search bar"), as it can now be the round + beside the bar. */
   ok('…with one subhead per built-in tile, in order',
      sec.subs.slice(0,3).join(',')==='Top bar,Bottom bar,Add button', JSON.stringify(sec.subs));
   ok('…a colour row for each', sec.cols.length===3, JSON.stringify(sec.cols));

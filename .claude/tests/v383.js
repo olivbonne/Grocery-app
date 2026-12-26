@@ -8,7 +8,7 @@
    - Down at its end puts the bar on the edge, with an iPhone's 34px foot and without; the "+" stays 12px above it;
    - Transparency says 0% when solid as designed; + makes a bar more see-through at every step, from the first; at 100% nothing of it is left, frosting included;
      the same for the search bar, the top bar, the sliders and a tile of one's own; what was stored keeps its meaning; Darker/Lighter alone changes a bar. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

@@ -814,25 +814,11 @@
     font-family:'Outfit',system-ui,sans-serif; font-weight:800; font-size:15px; padding:10px 12px; border-radius:14px; }
   .planweek .pwarrow { flex:none; width:42px; height:42px; border-radius:14px; border:1.5px solid var(--line);
     background:transparent; color:var(--text); font-size:20px; font-weight:800; line-height:1; }
-  /* v1.90: one row per day, so a week with a meal on every day fits a screen without scrolling.
-     Measured before: 108px a row and 798px of content in a 704px space. The chips moved up beside the
-     day rather than under it, which is where the height was going. */
-  .planday { padding:7px 0; border-bottom:1px solid var(--line); }
-  .planday:last-of-type { border-bottom:none; }
-  .planday.today .pdname { color:var(--accent); }
-  .pdhead { display:flex; align-items:center; gap:10px; }
-  .pdwhen { flex:none; min-width:104px; display:flex; align-items:baseline; gap:7px; }
-  .pdname { font-family:'Outfit',system-ui,sans-serif; font-weight:800; font-size:15.5px; }
-  .pddate { font-size:12px; font-weight:700; color:var(--muted2); }
-  .pdchips { flex:1; min-width:0; display:flex; flex-wrap:wrap; gap:6px; margin:0; }
-  .pdempty { flex:1; min-width:0; margin:0; font-size:12.5px; color:var(--muted2); }
-  .pdmore { flex:none; width:38px; height:38px; border:none; background:transparent; color:var(--muted);
-    display:inline-flex; align-items:center; justify-content:center; border-radius:12px;
-    font-family:'Outfit',system-ui,sans-serif; font-size:24px; font-weight:700; line-height:1; }
-  .pdmore:active { background:var(--chip); color:var(--text); }
+  /* v1.90: one row per day, so a week with a meal on every day fits a screen without scrolling. v3.88: a plain list (below, by .wklist) */
+  .pdname { font-family:'Outfit',system-ui,sans-serif; font-weight:800; font-size:16px; line-height:1.15; }
+  .pddate { font-size:12.5px; font-weight:600; line-height:1.2; color:var(--muted2); }
   .pchip { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px;
     border:1.5px solid var(--line); background:var(--card); color:var(--text); font-weight:700; font-size:14px; max-width:100%; }
-  .pchip.recipe { border-style:dashed; }
   /* v1.90 */
   .pchip { padding:6px 11px; font-size:13.5px; }
   /* v1.84 */
@@ -842,7 +828,6 @@
   .pchip .pcname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* v2.01: meal slots — a label on the chip, and a picker whose selection is a STATE (ink outline),
      not an action, so it never competes with the sheet's one accent-filled button. */
-  .pchip .pcslot { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted2); font-weight:800; margin-right:5px; }
   .slotseg { display:flex; gap:6px; margin:0 0 12px; }
   /* v2.13 Report a problem */
   .rpttext { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:2px solid var(--ink); background:var(--card); color:var(--text);
@@ -925,7 +910,7 @@
   .elsebtn .cnum { color:var(--muted2); font-weight:800; }
   .elsehd { margin:10px 2px 6px; font-size:11.5px; font-weight:800; color:var(--muted2); text-transform:uppercase; letter-spacing:.04em; }
   /* v2.23 who is shopping now, above the list; occasions in their sheet */
-  /* v3.88 added while you shop: the line that counts it, and Show */
+  /* v3.89 added while you shop: the line that counts it, and Show */
   .tripnew { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; margin:0 0 10px; padding:8px 14px; box-sizing:border-box;
     border:1.5px dashed var(--accent); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:left; }
   .tripnew b { color:var(--accent); font-weight:800; }
@@ -2562,36 +2547,51 @@ html[data-theme="ink"] .tripprog i, html[data-theme="noir"] .tripprog i { backgr
 /* v3.58 at a shop, Regulars folds to one line */
 .regfoldbtn { width:100%; display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:10px 14px; border-radius:13px;
   border:1.5px dashed var(--line); background:transparent; color:var(--muted2); font-family:inherit; font-weight:800; font-size:14px; }
-/* v3.59 the Plan redesign: Week | Recipes, where the week stands, Tonight, the sticky add button, ticks, gaps, the Recipes view */
+/* v3.59 the Plan redesign: Week | Recipes, the buttons over the bar, ticks, gaps, the Recipes view */
 .pvseg { display:flex; gap:3px; padding:3px; margin:0 0 10px; border-radius:13px; background:var(--chip); }
 .pvseg button { flex:1; min-height:36px; border:none; border-radius:10px; background:transparent; color:var(--muted2); font-family:'Outfit',system-ui,sans-serif; font-weight:800; font-size:14px; }
 .pvseg button.on { background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(20,30,22,.18); }
 .planweek .pwarrow { width:44px; height:44px; }
-.plansum { display:flex; align-items:center; gap:8px; margin:-6px 2px 10px; font-size:12.5px; font-weight:700; color:var(--muted2); }
-.plansum .psleft, .plansum .psright { flex:none; white-space:nowrap; }
-.plansum .psbar { flex:1; min-width:24px; height:5px; border-radius:5px; background:var(--chip); overflow:hidden; }
-.plansum .psbar i { display:block; height:100%; background:#2F9E44; }
-html[data-theme="ink"] .plansum .psbar i, html[data-theme="noir"] .plansum .psbar i { background:var(--ink); }
-.ptonight { margin:0 0 8px; padding:10px 12px; border-radius:16px; border:1.5px solid var(--accent); background:var(--card); }
-.ptopen { display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; border:none; background:transparent; color:var(--text); padding:0; text-align:left; font-family:inherit; }
-.ptopen .ptk { font-size:12px; font-weight:800; color:var(--accent); }
-.ptopen .ptn { font-family:'Outfit',system-ui,sans-serif; font-size:18px; font-weight:800; }
-.ptopen .ptm { font-size:12.5px; font-weight:600; color:var(--muted2); }
-.ptbtns { display:flex; gap:6px; margin-top:8px; }
-.ptb { flex:1; display:inline-flex; align-items:center; justify-content:center; min-height:40px; border-radius:12px; border:1.5px solid var(--line); background:var(--paper); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; }
-.ptb.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* v3.88 (O's pick X): the week is a list, one line a day: the day's name (a tap adds to it), then its meals, each with its picture. Today is the first
+   line, larger; this week's days already gone are under the last one, by `order` */
+.planweek.plain { margin:0 0 4px; }
+.planweek.plain .pwlbl { min-height:44px; padding:0; border:none; background:transparent; font-size:19px; }
+.planweek.plain .pwarrow { border:none; font-size:26px; font-weight:500; color:var(--muted); }
+.wklist { display:flex; flex-direction:column; }
+.planday { padding:3px 0; border-top:1px solid var(--line); }
+.planday.past { order:2; }
+.pdhead { display:flex; align-items:center; gap:8px; }
+.pdmore { flex:none; width:60px; min-height:46px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:0; border:none; border-radius:10px; background:transparent; color:var(--text); font-family:inherit; text-align:left; }
+.pdmore:active { background:var(--chip); }
+.pdchips { flex:1; min-width:0; display:flex; flex-direction:column; }
+.pdempty { flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--muted2); }
 .planday.past .pdname { color:var(--muted2); }
-.planday .pdmore { width:44px; height:44px; }
-.planday .pchip { min-height:44px; }
-.pchip .pctick { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#2F9E44; color:#fff; font-size:9.5px; font-weight:900; flex:none; }
+.planday.today { margin:0 -10px 3px; padding:7px 10px; border:none; border-radius:18px; background:var(--card); box-shadow:0 1px 5px rgba(20,30,22,.16); }
+.planday.today + .planday { border-top-color:transparent; }
+.planday.today .pdname { color:color-mix(in srgb, var(--accent) var(--amtmix, 72%), var(--ink)); }
+.planday .pchip { width:100%; min-height:46px; gap:11px; padding:1px 0; border:none; border-radius:12px; background:transparent; text-align:left; font-family:inherit; }
+.planday .pchip:active { background:var(--chip); }
+.pctx { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.planday .pcname { font-size:16px; font-weight:700; line-height:1.2; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.pcslot { font-size:12.5px; font-weight:600; line-height:1.2; color:var(--muted2); }
+.pcslot.pcsr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.planday .pchip.main .pcname { font-family:'Outfit',system-ui,sans-serif; font-size:19px; font-weight:800; }
+.pcpic { flex:none; width:44px; height:44px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:13px; background:var(--chip); font-size:24px; line-height:1; color:var(--ink); --illbg:var(--card); }
+.pcpic img { width:100%; height:100%; object-fit:cover; display:block; }
+.pcpic svg { width:32px; height:32px; }
+.pchip.main .pcpic { width:64px; height:64px; border-radius:16px; }
+.pchip.main .pcpic svg { width:46px; height:46px; }
+.pchip .pctick { flex:none; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#2F7D3B; color:#fff; font-size:12px; font-weight:900; }
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
-.pghost { display:inline-flex; align-items:center; min-height:44px; padding:6px 11px; border-radius:999px; border:1.5px dashed var(--muted2); background:transparent; color:var(--muted2); font-family:inherit; font-weight:700; font-size:13.5px; }
+.pghost { display:flex; align-items:center; gap:11px; width:100%; min-height:46px; padding:1px 0; border:none; border-radius:12px; background:transparent; color:var(--muted2); font-family:inherit; font-size:16px; font-weight:600; text-align:left; }
+.pgbox { flex:none; width:44px; height:44px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:1.5px dashed var(--muted2); border-radius:13px; font-size:22px; font-weight:500; line-height:1; }
 .pwstickpad { height:78px; }
 .pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
-.pwstickbtn { pointer-events:auto; width:100%; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:10px 14px; border:none; border-radius:16px; background:var(--accent); color:var(--on-accent); text-align:left; font-family:inherit; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
-.pwstickbtn .pwsh { font-weight:800; font-size:15px; }
-.pwstickbtn .pwss { font-weight:600; font-size:12.5px; opacity:.88; }
-.pwstick.quiet .pwstickbtn { background:var(--card); color:var(--text); border:1.5px solid var(--line); box-shadow:none; }
+/* v3.88: Fill my week and Add to list side by side, each only while it has something to do */
+.pwstick { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px; }
+.pwstick > button { pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:54px; margin:0; padding:5px 8px; border:1.5px solid var(--ink); border-radius:16px; background:var(--card); color:var(--text); text-align:center; font-family:inherit; font-size:16px; font-weight:800; line-height:1.2; box-shadow:0 8px 18px -8px rgba(20,30,22,.45); }
+.pwstick > button small { font-size:13px; font-weight:600; color:inherit; }
+.pwstick > .pwstickbtn { border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
 .ppsub { margin:0 0 12px; font-size:13px; font-weight:700; color:var(--muted2); }
 .pptabs { display:flex; gap:6px; margin:12px 0 8px; }
 .pptabs > button, .pptabs > a { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; }
@@ -2609,14 +2609,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prplan { flex:none; min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .prplan.on { border-color:var(--ink); }
 /* v3.63: Add recipe (and, picking for a day, Just a food) at the top of Recipes; the day being picked for; tabs a recipe lacks */
-/* v3.67: Fill my week — its button under the week, and the sheet's rows (day, dinner, Swap, leave free) */
-.flbtn { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; margin:0 0 10px; padding:8px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:15px; text-align:left; }
-.flbtn small { font-size:12.5px; font-weight:700; color:var(--muted2); }
-/* v3.71: Fill my week, Reuse a week and Save this week side by side, the same size */
-.wktools { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:7px; margin:0 0 10px; }
-.wktools .flbtn { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; min-height:56px; margin:0; padding:7px 10px; text-align:left; }
-.wktools .flbtn span { font-size:13.5px; line-height:1.2; }
-.wktools .flbtn small { font-size:11.5px; line-height:1.2; }
+/* v3.67: Fill my week — the sheet's rows (day, dinner, Swap, leave free) */
 .rurow .precdel { border:1.5px solid var(--line); border-radius:13px; }
 .rurow { display:flex; align-items:center; gap:4px; border-bottom:1px solid var(--line); }
 .rugo { flex:1; min-width:0; min-height:56px; padding:8px 4px; border:none; background:transparent; color:var(--text); font-family:inherit; text-align:left; }
@@ -2698,6 +2691,15 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwpin.add::before { background:var(--accent); }
 .rwsaved { position:absolute; top:9px; left:9px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--paper); color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
 .rwsaved + .rwlogo { left:54px; }
+/* v3.88: how long ago, in place of the bookmark while Saved is in that order; and the sort button beside Search, with its menu */
+.rwago { position:absolute; top:9px; left:9px; max-width:calc(100% - 66px); box-sizing:border-box; padding:5px 10px; border-radius:99px; background:var(--paper); color:var(--ink); font-size:12.5px; font-weight:800; line-height:1.2; box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
+.rwsortw { position:relative; flex:none; }
+.rwsort { width:46px; height:46px; display:flex; align-items:center; justify-content:center; padding:0; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); }
+.rwsort.on { background:var(--ink); border-color:var(--ink); color:var(--paper); }
+.rwsortbg { position:fixed; inset:0; z-index:44; }
+.rwsortm { position:absolute; z-index:45; top:52px; right:0; width:220px; box-sizing:border-box; display:block; padding:5px; border-radius:18px; background:var(--card); box-shadow:0 12px 34px rgba(0,0,0,.35); }
+.rwsortm button { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:50px; padding:0 13px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:700; text-align:left; }
+.rwsortm button + button { border-top:1px solid var(--line); }
 .rwlogo { position:absolute; top:10px; left:10px; pointer-events:none; }
 .rwlogo .psocic { width:32px; height:32px; border-radius:9px; box-shadow:0 1px 4px rgba(0,0,0,.28); }
 .rwlogo .psocic img { width:19px; height:19px; }
@@ -2847,10 +2849,9 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .prfilt.libscroll button { flex:none; white-space:nowrap; }
 .libnote { font-size:12px; margin-top:14px; }
 .prfor { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 0 10px; font-weight:800; font-size:15px; color:var(--text); }
-.pptabs .ppoff, .ptbtns .ppoff { opacity:.4; pointer-events:none; }
+.pptabs .ppoff { opacity:.4; pointer-events:none; }
 /* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
 .pptabs > button, .pptabs > a, .pptabs > span { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
-.ptbtns > .ptb { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; white-space:nowrap; gap:6px; }
 #ppMoveCopy { justify-content:center; gap:8px; text-align:center; }
 /* v3.64 (O's ask): Add recipe as a list of ways in — the social apps, then a website, a photo, text and a search */
 .psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:6px 0 6px -22px; }
@@ -2874,7 +2875,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .smartto button { min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .smartto button.on { border-color:var(--ink); background:var(--paper); }
 /* v3.60: this week's past days folded into one line; the add sheet's way to the Recipes view */
-.pdpast { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin:0 0 8px; padding:0 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--muted); font-family:inherit; font-weight:700; font-size:14px; text-align:left; }
+.pdpast { order:1; display:flex; align-items:center; gap:7px; width:100%; min-height:44px; margin:0; padding:0; border:none; border-top:1px solid var(--line); background:transparent; color:var(--muted2); font-family:inherit; font-weight:600; font-size:14px; text-align:left; }
 /* v3.61: a recipe's picture opens the video or page it came from; a link that could not be read offers the next step */
 .pppic { display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:8px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-weight:800; font-size:14px; min-height:44px; }
 .pppic img { flex:none; width:72px; height:72px; border-radius:10px; object-fit:cover; display:block; }
@@ -3030,7 +3031,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
   :where(.pill.tile > .pmarks > .paisle) { position:static; top:auto; right:auto; box-sizing:border-box; height:1.67em; min-width:0; padding:0 .25em;
     border-radius:.5em; display:inline-flex; align-items:center; gap:1px; font-size:.6em; }
   :where(.pill.tile.newin) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-  /* v3.88 New: added by someone else during this trip — a tag among the marks and the accent colour round the tile. On a full
+  /* v3.89 New: added by someone else during this trip — a tag among the marks and the accent colour round the tile. On a full
      tile the tag is white with the category's colour, as the amount is */
   :where(.pill.tile > .pmarks > .pnew) { box-sizing:border-box; flex:none; display:inline-flex; align-items:center; height:1.7em; padding:0 .4em; border-radius:999px;
     font-size:.52em; font-weight:800; line-height:1; white-space:nowrap; background:var(--accent); color:var(--on-accent); }
@@ -3145,6 +3146,42 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .ppamt { padding:1px 6px; border-radius:6px; background:color-mix(in srgb, var(--accent) 13%, var(--paper)); color:color-mix(in srgb, var(--accent) var(--amtmix, 72%), var(--ink)); font-weight:800; white-space:nowrap; }
 .ptimer.on { background:var(--ink); color:var(--paper); }
 .ptimer.done { border-style:dashed; }
+/* v3.88: Cook view (O's pick 1): one step over the whole screen, and the button above the method that opens it */
+.rpcook { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; margin:12px 0 6px; padding:0 16px; border:none; border-radius:16px; background:var(--ink); color:var(--paper); font-family:inherit; font-size:18px; font-weight:800; }
+.rpcook[disabled] { opacity:.35; }
+.ckview { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:4; background:var(--paper); color:var(--text); }
+.ckin { box-sizing:border-box; height:100%; max-width:480px; margin:0 auto; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px); display:flex; flex-direction:column; }
+.ckbar { flex:none; display:flex; align-items:center; gap:11px; }
+.ckbar .rpbarback { width:46px; height:46px; }
+.ckbar .rpbarback svg { width:22px; height:22px; }
+.ckbar > span { flex:1; min-width:0; }
+.ckbar b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:'Outfit',system-ui,sans-serif; font-size:18px; font-weight:800; line-height:1.25; }
+.ckbar small { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; line-height:1.3; color:var(--muted2); }
+.ckseg { flex:none; display:flex; gap:4px; margin:14px 0 0; }
+.ckseg i { flex:1; min-width:2px; height:6px; border-radius:9px; background:var(--line); }
+.ckseg .d { background:var(--ink); }
+.ckseg .n { background:var(--accent); }
+.ckstrip { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:48px; margin:12px 0 0; padding:0 15px; border:none; border-radius:14px; background:var(--ink); color:var(--paper); font-family:inherit; font-size:15px; font-weight:700; }
+.ckstrip b { font-size:18px; font-variant-numeric:tabular-nums; }
+.ckstrip[hidden] { display:none; }
+.ckbig { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:18px; padding:16px 0; }
+.ckbig::before, .ckbig::after { content:""; flex:1 0 0; }   /* in the middle when short; from its first word when it has to scroll */
+.cktext { flex:none; margin:0; font-size:29px; font-weight:600; line-height:1.3; overflow-wrap:break-word; }
+.cktext.long { font-size:25px; }
+.cktext.longer { font-size:21px; line-height:1.36; }
+.cktimer { flex:none; width:100%; min-height:64px; margin:0; border-width:2.5px; border-radius:18px; font-size:22px; }
+.ckthen { flex:none; margin:0 0 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:600; color:var(--muted2); }
+.ckthen b { color:var(--text); }
+.cknav { flex:none; display:grid; grid-template-columns:1fr 2fr; gap:9px; }
+.cknav button { min-height:72px; padding:0 10px; border:1.5px solid var(--line); border-radius:20px; background:var(--card); color:var(--text); font-family:inherit; font-size:19px; font-weight:800; }
+.cknav .go { border-color:var(--accent); background:var(--accent); color:var(--on-accent); font-size:22px; }
+.cknav button:disabled { opacity:.4; }
+.ckfin { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+.ckfin h2 { margin:0; font-size:30px; line-height:1.12; font-weight:800; }
+.ckfin p { margin:0; font-size:17px; font-weight:600; color:var(--muted2); }
+.ckpic { flex:0 1 240px; min-height:0; overflow:hidden; border-radius:22px; background:var(--chip); }
+.ckpic img { width:100%; height:100%; object-fit:cover; display:block; }
+@media (max-height:560px) { .ckbig { padding:8px 0; } .cktext { font-size:24px; } .cktext.long, .cktext.longer { font-size:19px; } .cktimer { min-height:50px; } .cknav button { min-height:52px; } .ckpic { display:none; } }
 /* v3.78: a timer is done, and rings until this is tapped. Over everything, at the bottom where a thumb is. */
 #timerBar { position:fixed; left:0; right:0; bottom:0; z-index:90; display:flex; justify-content:center; padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events:none; }
 .tbar { pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; max-width:456px; min-height:72px; padding:12px 12px 12px 16px; border:none; border-radius:20px; background:var(--ink); color:var(--paper); font-family:inherit; text-align:left; box-shadow:0 8px 26px rgba(0,0,0,.35); }
