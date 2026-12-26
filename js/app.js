@@ -29,7 +29,7 @@ import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEE
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=3.80";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as alarm from "./alarm.js?v=3.80";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
 import { boot as planBoot, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe } from "./plan.js?v=3.80";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.80";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libMine, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, webOpen, wireRecipes } from "./recipes.js?v=3.80";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
 import { boot as fillBoot, dinnerFree, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=3.80";
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=3.80";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=3.80";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
@@ -4396,6 +4396,7 @@ function pinKbSheet(){
   const vv = (typeof window!=="undefined") ? window.visualViewport : null;
   document.querySelectorAll(".sheet-bg.kbpin > .sheet").forEach(s=>{
     if(!vv){ s.style.transform=""; s.style.maxHeight=""; return; }
+    if(s.classList.contains("rpage")){ pinKbPage(s, vv); return; }
     const raw = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)));
     /* v2.29: while a field in the sheet has focus, iOS's suggestion bar comes and goes with each word — the keyboard
        grows and shrinks by ~45px and the sheet bobbed up and down with it. Hold the higher position for small drops;
@@ -4406,6 +4407,21 @@ function pinKbSheet(){
     s.style.transform = bot>1 ? "translateY(-"+bot+"px)" : "";
     s.style.maxHeight = bot>1 ? Math.max(200, Math.round(vv.height - 24))+"px" : "";
   });
+}
+/* v3.82 (O: "While editing recipe in yours, the screen is jumping everywhere, not steady"): a page that fills the screen is held by its TOP, which
+   is where its words hang from. It was placed as the small sheets are, from the keyboard up and 24px short of the screen: the words
+   went down 24px as the keyboard came, and up and down with every change of the keyboard's height (the suggestion bar, one field to the next).
+   Now the top stays at the top of what is visible, however far iOS has moved the view, and only the foot comes up. The foot does not
+   follow the suggestion bar either, focus or no focus; the page's own colour is under it (app.css, .rpage.kbup). */
+var _kbPageH = 0, _kbPageWas = +localStorage.getItem("ml_kbh") || 0;   // the keyboard's height as the page is drawn for it, and as last seen (0: never). var: boot-order rule
+function pinKbPage(s, vv){
+  const all = window.innerHeight, raw = Math.max(0, Math.round(all - vv.height)), up = raw > 120;
+  const kb = _kbPageH = up ? (raw < _kbPageH && raw > _kbPageH - 90 ? _kbPageH : raw) : 0, was = s.style.maxHeight, off = up ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+  s.classList.toggle("kbup", up);
+  s.style.transform = up && kb !== off ? "translateY("+(off-kb)+"px)" : "";
+  s.style.maxHeight = up ? Math.max(200, all-kb)+"px" : "";
+  if(up && s.style.maxHeight !== was) pageField(s);
+  if(up) _kbPageWas = raw; else if(kbActive && _kbPageWas) pageField(s, false, _kbPageWas);   // a field low on the page goes up before the keyboard comes, so iOS has nothing to move out of its way
 }
 let kbOffset=0, kbActive=false;
 function applyKb(){ const bar=document.getElementById("botbar"); if(bar) bar.style.transform = kbOffset>1 ? `translateY(${-kbOffset}px)` : "";
