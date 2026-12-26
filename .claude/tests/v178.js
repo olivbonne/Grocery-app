@@ -261,9 +261,10 @@ const SEED = (extra)=>`(() => {
      JSON.stringify(sec.names));
   /* SUPERSEDED by v1.80: the section gained a "My tiles" block for tiles of your own. The claim that
      survives is about the three BUILT-IN tiles — one subhead each, in that order, before anything the
-     user has added. */
+     user has added.
+     SUPERSEDED by v3.88: the third is "Add button" (it was "Search bar"), as it can now be the round + beside the bar. */
   ok('…with one subhead per built-in tile, in order',
-     sec.subs.slice(0,3).join(',')==='Top bar,Bottom bar,Search bar', JSON.stringify(sec.subs));
+     sec.subs.slice(0,3).join(',')==='Top bar,Bottom bar,Add button', JSON.stringify(sec.subs));
   ok('…a colour row for each', sec.cols.length===3, JSON.stringify(sec.cols));
   ok('…a transparency for each', sec.alpha===6, String(sec.alpha));
   ok('…and every geometry number present exactly once',
