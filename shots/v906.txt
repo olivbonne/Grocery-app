@@ -1,0 +1,3 @@
+FAIL  where the keyboard makes the window shorter instead, the words hold still as well   [{"f":[308,346],"foot":[771,844],"save":[782,832],"page":[0,844],"scr":218,"on":true},{"f":[136,174],"foot":[435,508],"save":[446,496],"page":[0,508],"scr":390,"on":true},{"f":[136,174],"foot":[771,844],"save":[782,832],"page":[0,844],"scr":390,"on":true}]
+14/15 passed
+exit 1
