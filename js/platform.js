@@ -61,12 +61,17 @@ export async function recordStart(){
         finally{ clearTimeout(n); free(); }
         if(err) throw err; return new Blob(parts, { type:(r.mimeType || type || "audio/mp4").split(";")[0] }); } };
   }catch(e){ free(); throw e; } }
-/* how loud a recording is and how long: { peak 0…1, secs }, or null when the browser cannot open it. Offline, so nothing is played */
-export async function soundLevel(blob){ let n;
-  try{ const cx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100), buf = await blob.arrayBuffer();
+/* opens a recording: how loud it is, how long, and the same sound as a wav file, 16,000 samples a second in one channel, which every
+   reader takes: { peak 0…1, secs, wav }, or null when the browser cannot open it. Offline, so nothing is played */
+export async function soundOpen(blob){ let n; const HZ = 16000;
+  try{ const cx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, HZ, HZ), buf = await blob.arrayBuffer();
     const a = await Promise.race([cx.decodeAudioData(buf), new Promise(res=>{ n = setTimeout(()=>res(null), 5000); })]); if(!a) return null;
     const d = a.getChannelData(0); let peak = 0; for(let i=0;i<d.length;i++){ const v = Math.abs(d[i]); if(v>peak) peak = v; }
-    return { peak, secs:a.duration }; }catch(e){ return null; }finally{ clearTimeout(n); } }
+    const v = new DataView(new ArrayBuffer(44+2*d.length)), w = (p, s)=>{ for(let i=0;i<s.length;i++) v.setUint8(p+i, s.charCodeAt(i)); }, hz = a.sampleRate;
+    w(0, "RIFF"); v.setUint32(4, 36+2*d.length, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, hz, true); v.setUint32(28, 2*hz, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, 2*d.length, true);
+    for(let i=0;i<d.length;i++) v.setInt16(44+2*i, Math.round(32767*Math.max(-1, Math.min(1, d[i]))), true);
+    return { peak, secs:a.duration, wav:new Blob([v.buffer], { type:"audio/wav" }) }; }catch(e){ return null; }finally{ clearTimeout(n); } }
 
 export function speechRecognitionCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 

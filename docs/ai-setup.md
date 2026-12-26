@@ -411,8 +411,10 @@ working.
 
 ## The recording test (a trial, December 2026)
 
-`/api/voice` turns a short recording into text with Groq (`GROQ_API_KEY`, the same key; the model is `whisper-large-v3-turbo` unless
-`GROQ_SPEECH_MODEL` names another). It answers only a signed-in phone that sends the trial's private code. The code is not in the repo:
+`/api/voice` turns a short recording into text with Gemini, with the key and the model Smart add uses (`GEMINI_API_KEY`, `GEMINI_MODEL`),
+through the same OpenAI-style address, as an `input_audio` part. The phone sends a wav file, the one kind Google's page shows there. It was Groq's
+Whisper in v3.85: O's iPhone recorded every time, and Groq answered 403 every time (a model limit in the account, or its gateway refusing Vercel's
+address: not found out). It answers only a signed-in phone that sends the trial's private code. The code is not in the repo:
 only its scrypt hash is, in `api/voice.js`; to change it without a release, set `VOICE_TRIAL_SALT` and `VOICE_TRIAL_HASH` in Vercel and redeploy.
 
 **Said out loud:** the code is the lock, not the person's account, because the server cannot tell the owner's account from another; a phone
