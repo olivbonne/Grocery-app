@@ -27,7 +27,7 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.89 (this suite): mk() leaves the app on the Plan page, where the Shop tab is #cartNavP — the
      v1.77 note about per-page nav ids applies to the SETUP as much as to the checks. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now

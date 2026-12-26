@@ -1,4 +1,4 @@
-/* v3.88 (the household picked "bar and round +" from the mock-ups, 26 December 2026: "I definitely like the plus beside the … your pick is good"):
+/* v3.89 (the household picked "bar and round +" from the mock-ups, 26 December 2026: "I definitely like the plus beside the … your pick is good"):
    the + is a round button beside the bottom bar on Shop, in one row with it.
 
    WHAT THESE CHECKS HAVE TO PROVE:

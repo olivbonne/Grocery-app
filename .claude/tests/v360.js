@@ -79,13 +79,15 @@ const seed = `(() => {
 
     /* ── A. this week's past days fold into one line ───────────────────── */
     let w = await week();
-    ok('this week shows Thursday to Sunday under one folded line', w.days.map(d=>d.day).join()==='Thu,Fri,Sat,Sun' && !w.days.some(d=>d.past), JSON.stringify(w.days.map(d=>d.day)));
+    ok('this week shows Thursday to Sunday under one folded line', w.days.map(d=>d.day).join()==='Today,Fri,Sat,Sun' && !w.days.some(d=>d.past) /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): today's row says Today */, JSON.stringify(w.days.map(d=>d.day)));
     ok('…which reads "Mon – Wed · 2 meals ▸", closed', w.fold && w.fold.text==='Mon – Wed · 2 meals▸' && w.fold.open==='false', JSON.stringify(w.fold));
-    ok('…and sits above the days', await page.evaluate(()=>{ const b=document.querySelector('#pdPast'), d=document.querySelector('.planday');
-      return !!(b && d && b.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1); }), '');
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): today comes first, and the days already gone are after Sunday. */
+    const under = () => page.evaluate(()=>{ const b=document.querySelector('#pdPast').getBoundingClientRect(), y=s=>[...document.querySelectorAll(s)].map(d=>d.getBoundingClientRect());
+      return y('.planday:not(.past)').every(r=>r.bottom<=b.top+1) && y('.planday.past').every(r=>r.top>=b.bottom-1); });
+    ok('…and sits under the days', await under(), '');
     await tap('#pdPast');
     w = await week();
-    ok('a tap opens Monday to Wednesday, dimmed, above the rest', w.days.map(d=>d.day).join()==='Mon,Tue,Wed,Thu,Fri,Sat,Sun' && w.days.slice(0,3).every(d=>d.past) && w.fold && w.fold.open==='true' && /▾$/.test(w.fold.text), JSON.stringify(w));
+    ok('a tap opens Monday to Wednesday, dimmed, under that line', (await under()) && w.days.map(d=>d.day).join()==='Mon,Tue,Wed,Today,Fri,Sat,Sun' && w.days.slice(0,3).every(d=>d.past) && w.fold && w.fold.open==='true' && /▾$/.test(w.fold.text), JSON.stringify(w));
     ok('…Monday keeps its meal, Tuesday says "Nothing planned", and no past day offers "+ Dinner"', w.days[0].meals.join()==='Pasta' && w.days[1].empty && !w.days.slice(0,3).some(d=>d.ghost), JSON.stringify(w.days.slice(0,3)));
     await tap('#pdPast');
     w = await week();

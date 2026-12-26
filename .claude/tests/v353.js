@@ -78,10 +78,12 @@ const seed = `(() => {
     const o={}; (s.items||[]).filter(i=>!i.checked).forEach(i=>{ o[String(i.name).toLowerCase()]=(i.qty||1)+(i.weight?' '+i.weight:''); }); return o; });
   const canAdd = ()=>page.evaluate(()=>{ const b=document.querySelector('#smartConfirm'); return !!b && !b.disabled; });
 
+  /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review, which these checks are about. */
+  const toList = async()=>{ if(await page.locator('#pwToList').count()) return tap('#pwToList'); await tap('#shopMenuP'); await tap('#smPlanToList'); };
   try{
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     /* ── A. the first tap, as before ───────────────────────────────────── */
-    await tap('#pwToList');
+    await toList();
     let rs = await rows();
     ok('the first tap offers every ingredient ticked', rs.length===3 && rs.every(r=>r.on), JSON.stringify(rs));
     await tap('#smartConfirm');
@@ -90,7 +92,7 @@ const seed = `(() => {
     ok('…and 2 garlic onto the 3 added by hand make 5, as before', L.garlic==='5', JSON.stringify(L));
 
     /* ── B. the second tap ─────────────────────────────────────────────── */
-    await tap('#pwToList');
+    await toList();
     rs = await rows();
     ok('a second tap starts every row unticked', rs.length===3 && rs.every(r=>!r.on), JSON.stringify(rs));
     ok('…and each says "already added"', rs.every(r=>r.tags.includes('already added') && !r.tags.includes('in list')), JSON.stringify(rs));
@@ -104,7 +106,7 @@ const seed = `(() => {
     await tap('[data-pchip$="|e1"]');
     await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]');   // 4 → 6 servings: ×1.5
     await dismiss();
-    await tap('#pwToList');
+    await toList();
     rs = await rows();
     ok('at 6 servings, onions offer the 1 more needed, ticked', row(rs,'onions') && row(rs,'onions').on && row(rs,'onions').name==='Onions', JSON.stringify(row(rs,'onions')));
     ok('…and carrots offer the new total of 750 g', row(rs,'carrots') && row(rs,'carrots').on && row(rs,'carrots').name==='750 g Carrots', JSON.stringify(row(rs,'carrots')));
@@ -118,11 +120,11 @@ const seed = `(() => {
     await tap('#undoBtn');
     L = await list();
     ok('Undo puts the list back to 2 onions and 500 g of carrots', L.onions==='2' && L.carrots==='1 500 g' && L.garlic==='5', JSON.stringify(L));
-    await tap('#pwToList');
+    await toList();
     rs = await rows();
     ok('…and the next tap offers the 1 onion again', row(rs,'onions') && row(rs,'onions').on && row(rs,'onions').name==='Onions', JSON.stringify(row(rs,'onions')));
     await tap('#smartConfirm');
-    await tap('#pwToList');
+    await toList();
     rs = await rows();
     ok('after adding it again, a further tap offers nothing', rs.length===3 && rs.every(r=>!r.on), JSON.stringify(rs));
     if(out) await page.screenshot({ path: out });

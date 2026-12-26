@@ -13,7 +13,7 @@
      default for the Regulars"): on Auto, a Full tile's text is white on every category colour, the fruit yellow included,
      while a pale (Calm) fill keeps dark text; a Regular's Auto outline is the palette grey (#7B838C);
    - no console error. */
-/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
+/* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

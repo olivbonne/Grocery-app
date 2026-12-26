@@ -8,7 +8,7 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
-  /* v3.88 added while you shop: the line at the top of the list */
+  /* v3.89 added while you shop: the line at the top of the list */
   "1 new from {name}": "1 nouvel article de {name}",
   "{n} new from {name}": "{n} nouveaux articles de {name}",
   "{n} new": "{n} nouveaux articles",
@@ -94,11 +94,9 @@ export const FR = {
   "Replace the week": "Remplacer la semaine",
   "Reuse a week": "Réutiliser une semaine",
   "Save or clear this week": "Enregistrer ou vider la semaine",
-  "Saved or past": "Enregistrée ou passée",
   "Saved weeks": "Semaines enregistrées",
   "Tap one to put its meals on {x}.": "Touchez-en une pour mettre ses repas sur : {x}.",
-  "To keep a week for later, plan it and tap Save this week.": "Pour garder une semaine, prévoyez-la puis touchez Enregistrer cette semaine.",
-  "To reuse later": "Pour plus tard",
+  "To keep a week for later, plan it, then tap ⋯ and Save or clear this week.": "Pour garder une semaine, prévoyez-la, puis touchez ⋯ et Enregistrer ou vider la semaine.",
   "Reused {x}": "{x} : semaine réutilisée",
   "Add to list": "Ajouter à la liste",
   /* v3.70 editing on the recipe's own page */
@@ -184,21 +182,28 @@ export const FR = {
   "{n} dinners planned": "{n} dîners prévus",
   "Yes": "Oui",
   "No": "Non",
-  /* v3.59 Plan: Week | Recipes, where the week stands, Tonight, the sticky button, the Recipes view, the meal sheet */
+  /* v3.88 the calmer week, Cook view, the sort button */
+  "Today": "Auj.",
+  "1 new item": "1 nouvel article",
+  "{n} new items": "{n} nouveaux articles",
+  "Sort: {x}": "Tri : {x}",
+  "Longest ago": "Les plus anciennes",
+  "Most planned": "Les plus prévues",
+  "A to Z": "De A à Z",
+  "Cook": "Cuisiner",
+  "Cook: {x}": "Cuisiner : {x}",
+  "Screen stays on": "L’écran reste allumé",
+  "Step {n} of {m}": "Étape {n} sur {m}",
+  "Step {n} timer": "Minuteur de l’étape {n}",
+  "Then:": "Ensuite :",
+  "Last step": "Dernière étape",
+  "Next": "Suivant",
+  "Finish": "Terminer",
+  "{x} is ready": "{x} : c’est prêt",
+  "Marked as cooked today.": "Notée comme cuisinée aujourd’hui.",
+  /* v3.59 Plan: Week | Recipes, the Recipes view, the meal sheet */
   "Recipes": "Recettes",
-  "{x} free": "libre : {x}",
-  "{n} days free": "{n} jours libres",
-  "All on the list": "Tout est dans la liste",
-  "{a} of {b} on the list": "{a} sur {b} dans la liste",
   "serves {n}": "{n} portions",
-  "Tonight · {d}": "Ce soir · {d}",
-  "Everything planned is on the list": "Tout ce qui est prévu est dans la liste",
-  "Add 1 new item to the list": "Ajouter 1 nouvel article à la liste",
-  "Add {n} new items to the list": "Ajouter {n} nouveaux articles à la liste",
-  "Tap to check the week again": "Touchez pour revérifier la semaine",
-  "1 meal is already on it": "1 repas y est déjà",
-  "{n} meals are already on it": "{n} repas y sont déjà",
-  "Every meal's ingredients, in one review": "Les ingrédients de chaque repas, en une seule vérification",
   "not planned yet": "pas encore prévue",
   "this week": "cette semaine",
   "last week": "la semaine dernière",

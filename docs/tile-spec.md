@@ -17,7 +17,7 @@ The household settled these rules on drawings between 20 and 29 November 2026; t
 3. **The biggest icon that fits**, up to 64 / 44 / 32px (2 / 3 / 4 across). It gives way first when the text needs the
    room; under 16px it is left out.
 4. **The amount in the top right corner**: one pill, "3 × 500g", "3" or "500g", in the category's colour.
-5. **The marks in the top left**: aisle number, New (v3.88: added by someone else during this trip; its width comes from
+5. **The marks in the top left**: aisle number, New (v3.89: added by someone else during this trip; its width comes from
    the word, so French fits, and the tile has the accent colour round it), Urgent star, If-on-sale tag (no hole), If-convenient clock. Two or more
    sit side by side, and stack only when side by side they would reach the amount.
 6. **Icon, name and note are centred as one group**, top to bottom — never above the corner band. They move below the
