@@ -81,14 +81,14 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Sliders"];   // SU
     ok('Settings opens on the everyday sections, in order, and none of the look ones', JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify(v.names));
     ok('…with the search box at the top', v.search && await page.evaluate(()=>{ const s=document.querySelector('.optsearch'), h=document.querySelector('.optpage .optsect');
       return s.getBoundingClientRect().bottom <= h.getBoundingClientRect().top; }), '');
-    const tiles = v.secs.find(x=>x.name==='Shopping')||{rows:[]};   // SUPERSEDED by v3.74: the tiles are the first group of Shopping
+    const tiles = v.secs.find(x=>x.name==='Look')||{rows:[]};   // SUPERSEDED by v3.92: the tiles are a group of Look again (v3.74: of Shopping)
       // SUPERSEDED by v3.23: everyday Tiles is part of Look
     /* SUPERSEDED by v2.80: the display row is called "Tiles across". Still protected: everyday Tiles holds what a tile shows. */
-    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ /* SUPERSEDED by v3.48: Quick look is called Tiles */ /* SUPERSEDED by v3.51: Item icons, Category icons and Icon style are one Icons row */ ['Tiles','Group by category','Icons'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
+    ok('everyday Tiles holds what a tile shows — display, grouping, icons, Category icons, Icon style', /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look sets the display. Still protected: the same rows, Quick look first. */ /* SUPERSEDED by v3.48: Quick look is called Tiles */ /* SUPERSEDED by v3.51: Item icons, Category icons and Icon style are one Icons row */ /* v3.92: the layouts' row is named after its page */ ['Tiles','Items on Shop','Group by category','Icons'].every(l=>tiles.rows.some(r=>r.startsWith(l))), JSON.stringify(tiles.rows));
     ok('…and none of the tiles\' colours or shape', !tiles.rows.some(r=>/^(Tile appearance|Selected tiles|Unselected tiles|Tile roundness|Tile gap)/.test(r)), JSON.stringify(tiles.rows));
     /* SUPERSEDED by v3.02: the page behind this button is renamed "Advanced look" (the household's wording). Every check below
        still protects what it did: the button closes Appearance, opens its own page with a back button, and the search reaches it. */
-    ok('Appearance ends with "Advanced look"', ((v.secs.find(x=>x.name==='Look')   /* SUPERSEDED by v3.23: Look ends with it */||{rows:[]}).rows.slice(-1)[0]||'').startsWith('Advanced look'), JSON.stringify((v.secs[0]||{}).rows));
+    ok('Appearance ends with "Advanced look"', ((v.secs.find(x=>x.name==='Look')   /* SUPERSEDED by v3.23: Look ends with it */||{rows:[]}).rows.slice(-2)[0]||'').startsWith('Advanced look') /* v3.92: Advanced tile look is under it */, JSON.stringify((v.secs[0]||{}).rows));
     await shot('everyday');
 
     /* ── layer 2: the look page ─────────────────────────────────────── */
@@ -103,7 +103,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Sliders"];   // SU
     ok('…showing exactly the look sections, and no search box', JSON.stringify(byArea)===JSON.stringify(LOOK), JSON.stringify(byArea));
     /* v3.75: the tiles' own page, reached from Shopping */
     await tap('#lookBack'); await tap('#optTileLook'); headsV = await area('heads');
-    ok('Advanced tile look opens its own page from Shopping', headsV.title==='Advanced tile look' && headsV.back, headsV.title);
+    ok('Advanced tile look opens its own page (v3.92: from Look)', headsV.title==='Advanced tile look' && headsV.back, headsV.title);
     const heads = headsV.secs.find(x=>x.name==='Category headings')||{rows:[]};
     ok('Category headings is colours only now', !heads.rows.some(r=>/^(Category icons|Icon style)/.test(r)) && heads.rows.length>=6, JSON.stringify(heads.rows));
     await shot('look');

@@ -81,8 +81,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* the whole page: what is used less is folded */
     await open('Shopping'); const line = () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length).map(e => (e.querySelector('.optsname, .optlabel, .olb-t > span') || e).childNodes[0].textContent.trim()).join('|'));
-    const l0 = await line(), L0 = 'Tiles|Group by category|Group by subcategory|Show all info|Icons|Advanced tile look|Your shop|Store|Sort|Behaviour|Adding|Prices & cards';
-    ok('Shopping: the tiles, Store and Sort always show; Behaviour, Adding and Prices & cards are closed rows', l0 === L0, l0);
+    const l0 = await line(), L0 = /* SUPERSEDED by v3.92: the tiles are in Look (v392.js) */ 'Your shop|Store|Sort|Behaviour|Adding|Prices & cards';
+    ok('Shopping: Store and Sort always show; Behaviour, Adding and Prices & cards are closed rows', l0 === L0, l0);
     /* the iPhone in the household's pictures is 428 by 926, less 47 at the top and 34 at the bottom that this browser has not; 390 by 844 is the smaller one of that year */
     const fit = []; for (const [w, h] of [[428, 845], [390, 763]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350); fit.push(await pg.evaluate(() => { const e = document.querySelector('[data-optfold="Prices & cards"]').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return { last: Math.round(e.bottom + scrollY), nav: Math.round(n.top) }; })); await shot('one-screen-' + w); }
     ok('…on one screen, clear of the tabs, on a phone of 428 by 926', fit[0].last <= fit[0].nav, JSON.stringify(fit)); await pg.setViewportSize({ width: 390, height: 844 });
@@ -93,10 +93,10 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const wk = '[data-opt-smart]', i9 = await v('.optgrpbody[data-sc="Shopping"] .opthint'); await tap('[data-optfold="Adding"]'); await shot('adding-open'); const i8 = await v('.optgrpbody[data-sc="Shopping"] .opthint'), ib = await pg.evaluate(s => !!document.querySelector(s).closest('.optrow').querySelector('.infobtn').getClientRects().length, wk); ok('Adding opens with its explanations still behind their (i)', i8 === i9 && ib && await v(wk) === 2, JSON.stringify([i9, i8, ib]));
     await home(); await pg.fill('#optSearch', 'behaviour'); await pg.waitForTimeout(400); const s1 = [await v('[data-opt-sound]'), await v('[data-opt-wake]')]; await pg.fill('#optSearch', 'restock'); await pg.waitForTimeout(400); const s2 = await v('[data-pred-on]'); await pg.fill('#optSearch', ''); ok('the search finds what is in the closed rows', s1.join() === '2,2' && s2 === 2, JSON.stringify([s1, s2]));
 
-    /* Icons folds, under Tiles */
-    await open('Shopping'); const i0 = await v('[data-opt-iconstyle]'), iv = await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent); await shot('icons-closed'); await tap('[data-optfold="Icons"]'); const i1 = await v('[data-opt-iconstyle]'); await shot('icons-open');
+    /* Icons folds, under Tiles (v3.92: in Look) */
+    await open('Look'); const i0 = await v('[data-opt-iconstyle]'), iv = await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent); await shot('icons-closed'); await tap('[data-optfold="Icons"]'); const i1 = await v('[data-opt-iconstyle]'); await shot('icons-open');
     await tap('[data-opt-iconstyle="emoji"]'); const i2 = [await v('[data-opt-iconstyle]'), await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent), await title()]; await tap('[data-opt-iconstyle="drawn"]');
-    ok('Icons is closed at first and says the style; it opens in place, and a pick keeps it open and shows on the row', i0 === 0 && iv === 'Drawn' && i1 === 2 && i2.join() === '2,Emoji,Shopping', JSON.stringify([i0, iv, i1, i2]));
+    ok('Icons is closed at first and says the style; it opens in place, and a pick keeps it open and shows on the row', i0 === 0 && iv === 'Drawn' && i1 === 2 && i2.join() === '2,Emoji,Look', JSON.stringify([i0, iv, i1, i2]));
 
     /* Backup, in This list */
     await open('Account'); await tap('[data-optfold="Backup"]'); const k0 = [await v('#optBackup'), await v('[data-optfold="Restore"]'), await v('#optRestoreFile'), await v('#optExport')];
@@ -111,8 +111,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('the Privacy page still says what is shared, with whom, and that shelf prices send nothing', /the chain, the item's name, the unit price and the day/.test(pr) && /Other households that turned it on can read them/.test(pr) && /needs your email in Your account/.test(pr) && /not set up yet, so it is off on every phone and nothing is sent/.test(pr), '');
 
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
-    await open('Shopping'); await shot('fr-closed'); await tap('[data-optfold="Icons"]'); await shot('fr-icons');
-    const ig = await pg.evaluate(() => { const g = document.querySelector('.numgrid.icongrid'), b = g.getBoundingClientRect(); return [...g.querySelectorAll('button')].map(e => Math.round(b.bottom - e.getBoundingClientRect().bottom)); }); ok('Icons shows all three of its choices on a narrow phone, none cut off', ig.length === 6 && Math.min(...ig) >= 0, JSON.stringify(ig)); await tap('[data-optfold="Icons"]'); await tap('[data-optfold="Prices & cards"]'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
+    await open('Look'); await shot('fr-closed'); await tap('[data-optfold="Icons"]'); await shot('fr-icons');
+    const ig = await pg.evaluate(() => { const g = document.querySelector('.numgrid.icongrid'), b = g.getBoundingClientRect(); return [...g.querySelectorAll('button')].map(e => Math.round(b.bottom - e.getBoundingClientRect().bottom)); }); ok('Icons shows all three of its choices on a narrow phone, none cut off', ig.length === 6 && Math.min(...ig) >= 0, JSON.stringify(ig)); await tap('[data-optfold="Icons"]'); await open('Shopping'); await tap('[data-optfold="Prices & cards"]'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
     ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Adhésions|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

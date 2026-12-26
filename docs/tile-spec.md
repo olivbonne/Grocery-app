@@ -55,3 +55,12 @@ Tile colours, fill, roundness, gaps, Text size, the page editor's alignment and 
 A value: the table in `js/tile.js` (`TILE_V`, what tileFit decides from) and the matching `--t-*` line in `@layer tile`
 — both, they are the same numbers. A rule: this file first, then the layer; every selector there is in `:where()`, so the
 later rule wins.
+
+## The layouts, on Shop and on Plan (v3.92)
+
+Shop's items and Plan's recipes have the same five layouts (`QUICK_LOOKS`: list, 2, 3, 4 across, variable), set in Settings › Look › Tiles. `recipeCols()`
+says which one the recipes wear: Plan's own (`ml_rcpcols`, nothing stored = 2 across) or, with "Different look for Plan and Shop" off (`ml_looksame` = "1"),
+Shop's. Both keys are part of a style, so neither is in `APP_EXCLUDE`.
+
+A recipe is a photo card, not an item tile: its markup is one (`cardHTML`, js/recipes.js) and a layout is a class on `.rwall` (`c1`, `c3`, `c4`, `cv`; none =
+two across). Anything new on a card needs a place in all five; `v392.js` measures each, in English and French.
