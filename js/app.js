@@ -3196,8 +3196,8 @@ function snapsHTML(){ const a=snapList(listCode);
   return a.map((s,i)=>{ const L=s.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length;
     const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
     return `<div class="snaprow"><span>${esc(d)} · ${n===1?tf("{n} item",{ n }):tf("{n} items",{ n })} · ${m===1?tf("{n} regular",{ n:m }):tf("{n} regulars",{ n:m })}</span><button class="storechip" data-snaprestore="${i}">${t("Restore")}</button></div>`; }).join(""); }
-/* when the backups are taken: behind the (i) of Backup */
-function snapWhenHTML(){ const a=snapList(listCode); return `<div class="opthint">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}${configured ? ` ${t("Online, one a week is kept, the last four, for everyone on the list.")}` : ""}</div>`; }
+/* when the backups on this phone are taken: under them */
+function snapWhenHTML(){ const a=snapList(listCode); return `<div class="opthint">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}</div>`; }
 function rstSheet(){ const L=rst.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length, r=((L.plan&&L.plan.recipes)||[]).length;
   return `<div class="sheet-bg kbpin" id="rstBg"><div class="sheet" id="rstSheet">
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Restore this list?")}</div>
@@ -6836,8 +6836,9 @@ const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards":"Shopping", "People":"Account", "History":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
-const OPT_FOLD_IN = { "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the one around it is open
+const OPT_FOLD = { "Icons":"Shopping", "Store":"Shopping", "Sort":"Shopping", "Fly to cart":"Shopping", "Memberships":"Shopping", "Cards":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
+const OPT_FOLD_IN = { "Restore":"Backup", "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the ones around it are open
+const foldPath = k => { const a = []; for(let x=k; x; x=OPT_FOLD_IN[x]) a.push(x); return a; };   // the fold and those around it
 var optFolds = new Set();
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
@@ -6930,8 +6931,8 @@ function groupOptions(){
     if(layer==="main"){ h.classList.toggle("optoff", !flat && !!optPg); body.classList.toggle("optoff", !flat && sec!==name);
       let sub="", diag=false; [...body.children].forEach(k=>{ if(k.classList.contains("optsubat")){ sub=k.dataset.optsub; return; }
         k.classList.toggle("optinfold", !!OPT_FOLD[sub] || diag); if(k.id==="optDiagFold") diag=true;   // v3.74 (the household: "it doesn't tell me that's the main menu … and all the sub menu below"): the diagnostics look like what the other rows open if(OPT_FOLD[sub]) k.dataset.fold=sub;
-        k.classList.toggle("optinfold2", !!OPT_FOLD_IN[sub]);
-        if(OPT_FOLD[sub]) k.classList.toggle("optoff", !flat && (!!OPT_SUB[optPg] || !optFolds.has(sub) || (!!OPT_FOLD_IN[sub] && !optFolds.has(OPT_FOLD_IN[sub]))));
+        { const n=foldPath(sub).length; k.classList.toggle("optinfold2", n===2); k.classList.toggle("optinfold3", n>2); }
+        if(OPT_FOLD[sub]) k.classList.toggle("optoff", !flat && (!!OPT_SUB[optPg] || foldPath(sub).some(x=>!optFolds.has(x))));
         else k.classList.toggle("optoff", !flat && sub!==(OPT_SUB[optPg] ? optPg : "")); }); }
   });
   filterOptions();
@@ -7567,12 +7568,13 @@ function optionsBody(){
     ${/* v3.24: Show all info, next to the columns */""}${rowNL(t("Show all info"), `<div class="seg optsw"><button data-opt-tileall="1" class="${tileAll()?'on':''}">${t("On")}</button><button data-opt-tileall="0" class="${!tileAll()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("Every tile at its full size: the whole note and the full icon. A row grows to fit its tallest tile.")}</div>
 ` : ""}
+    ${/* v3.77 (the household: "something that's folded. So it doesn't take that much space") */""}<button class="optgo optfold" data-optfold="Icons" aria-expanded="${optFolds.has("Icons")}"><span class="optsname">${t("Icons")}</span><span class="optval">${!itemEmojiOn() && !catEmojiOn() ? t("Off") : iconStyle()==="drawn" ? t("Drawn") : t("Emoji")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Icons"></i>
     ${/* v3.51: one Icons row — items, categories, style */""}<div class="optrow optrow-wide optrow-num"><span class="optlabel">${t("Icons")}</span><div class="optwide"><div class="numgrid icongrid">
       <div class="numcell"><span>${t("Items")}</span><div class="seg"><button data-opt-itememoji="1" class="${itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico">${iconStyle()==="drawn"?illSVG("bread"):"🍞"}</span>${t("On")}</button><button data-opt-itememoji="0" class="${!itemEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico off"></span>${t("Off")}</button></div></div>
       <div class="numcell"><span>${t("Categories")}</span><div class="seg"><button data-opt-catemoji="1" class="${catEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico">${iconStyle()==="drawn"?catMarkSVG("vegetable"):"🥦"}</span>${t("On")}</button><button data-opt-catemoji="0" class="${!catEmojiOn()?'on':''}"><span class="tdswatch tdswatch-ico off"></span>${t("Off")}</button></div></div>
       <div class="numcell"><span>${t("Style")}</span><div class="seg"><button data-opt-iconstyle="drawn" class="${iconStyle()==='drawn'?'on':''}"><span class="tdswatch tdswatch-ico">${catMarkSVG("vegetable")}</span>${t("Drawn")}</button><button data-opt-iconstyle="emoji" class="${iconStyle()==='emoji'?'on':''}">${t("Emoji")}</button></div></div>
     </div></div></div>
-    <div class="opthint">${t("Drawn uses line drawings for items and the nine standard categories; categories you made keep their emoji.")}</div>
+    <div class="opthint">${t("Drawn uses line drawings for items and the nine standard categories; categories you made keep their emoji.")}</div><i class="optsubat" data-optsub=""></i>
     ${/* v3.75: the tiles' and the category headings' colours and shape, part of the same extra as Advanced look */""}${hasExtra("look") ? `<button class="optaction optlookbtn" id="optTileLook"><span class="olb-t"><span>${t("Advanced tile look")}</span><span class="olb-s">${t("Colours and shape of tiles and category headings")}</span></span><span class="olb-c" aria-hidden="true">›</span></button>` : ""}
     ${/* v3.74 (the household: "It should be maybe one group … it should be a title for it") */""}${subhead("Your shop")}
     <button class="optgo optfold" data-optfold="Store" aria-expanded="${optFolds.has("Store")}"><span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
@@ -7616,6 +7618,7 @@ function optionsBody(){
     ${subhead("Prices & cards")}${/* v3.48: receipts, prices, memberships and cards together (were under Smart features and Your data) */""}
     ${(view!=="lists") ? `
       ${row(t("Read the receipt after a shop"), `<div class="seg optsw"><button data-opt-rcptask="1" class="${rcptAskOn()?'on':''}">${t("On")}</button><button data-opt-rcptask="0" class="${!rcptAskOn()?'on':''}">${t("Off")}</button></div>`)}
+      <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const pc=Object.keys(state.prices||{}).length; return pc ? (pc===1 ? tf("{n} item with a remembered price. Kept in this list, shared only with the people on it.", { n:pc }) : tf("{n} items with a remembered price. Kept in this list, shared only with the people on it.", { n:pc })) : t("Read a receipt after a shop and the app remembers what you paid at each store. Free."); })()}</div>
       ` : ""}
     ${(view!=="lists") ? `<button class="optgo optfold" data-optfold="Memberships" aria-expanded="${optFolds.has("Memberships")}"><span class="optsname">${t("Memberships")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Memberships"></i>${subhead("Memberships")}${/* v2.20 the 10% shop: which memberships the household has, the rules (they change), this month */""}
       ${Object.keys(CHAINS).map(k=>{ const c=memb()[k], p=periodOf(new Date(), c.day), u=c.used[p.key];
@@ -7641,7 +7644,6 @@ function optionsBody(){
           not set up (feedReady), so there is nothing to switch */""}${(view!=="lists") ? `
       ${row(t("Share my prices with others"), `<div class="seg optsw"><button data-opt-sharepx="1" class="${sharePxOn()?'on':''}">${t("On")}</button><button data-opt-sharepx="0" class="${!sharePxOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Shares receipt prices, never your list or your card.")}</div>
       ${(sharePxOn() && !shareEmailAcct()) ? `<div style="margin:0 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Add your email in Your account to share yours — you can already see others'.")}</div>` : ""}
-      <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const pc=Object.keys(state.prices||{}).length; return pc ? (pc===1 ? tf("{n} item with a remembered price. Kept in this list, shared only with the people on it.", { n:pc }) : tf("{n} items with a remembered price. Kept in this list, shared only with the people on it.", { n:pc })) : t("Read a receipt after a shop and the app remembers what you paid at each store. Free."); })()}</div>
       ${/* v3.56: moved here from Your data — it is about prices */""}${(view!=="lists" && (Object.keys(state.prices||{}).length || (state.spend||[]).length)) ? `<button class="optaction" id="optPriceClear" style="margin-top:10px">${t("Clear prices and spending")}</button>` : ""}
       ${feedReady() ? `${row(t("Weekly shelf prices"), `<div class="seg optsw"><button data-opt-feed="1" class="${feedOn()?'on':''}">${t("On")}</button><button data-opt-feed="0" class="${!feedOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.19 */""}${t("Once a week the app asks a price service (Apify) for the shelf prices of the products you pinned in Edit item › More › Shelf prices. Product names and ids are sent, nothing about you. Household use only — the supermarkets' terms do not allow scraping.")}</div>`
         : `<div class="optrow optdim" id="optFeedOff"><span class="optlabel">${t("Weekly shelf prices")}<span class="olb-s">${t("Not set up yet")}</span></span><span class="optctrl"><div class="seg optsw"><button disabled>${t("On")}</button><button class="on" disabled>${t("Off")}</button></div></span></div>`}` : ""}
@@ -7653,19 +7655,19 @@ function optionsBody(){
     <div class="opthint">${t("Changes how amounts are shown on the list, in recipes and in Smart add, not what is stored — a recipe\'s own wording comes back if you turn this off. Amounts it can\'t read, like “a pinch”, are left alone.")}</div>
     ${row(t("Recipes from other apps"), `<button class="storechip" id="optShareIn">${t("Set up sharing")}</button>`)}<div class="opthint">${t("Send a recipe from TikTok, Instagram or a website to Market List with the Share button.")}</div>` : ""}
     ${sect("Account")}${/* v3.74 (the household): your account, the lists and their people, your data */""}
-    ${/* v3.75 (the household, from the mock-up they picked): four short groups — You, This list, Backup, Privacy — with the detail folded away */""}${subhead("You")}
+    ${/* v3.75 (the household, from the mock-up they picked): short groups with the detail folded away — You, This list, Privacy (v3.77: Backup is a row of This list) */""}${subhead("You")}
     ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optval">${acctEmail() ? t("Signed in") : ""}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
     <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i>
     ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
     <div class="optsub" data-find="${t("Lists & people")}">${t("This list")}</div>
     <button class="optaction" id="optShare" data-find="${t("Share link")}"><span class="optsname">${t("Invite someone")}</span><span class="optval">${t("Share link")}</span></button>
+    <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
     ${state.members.length ? `${accessLocked() ? accessHTML() : "" /* this phone was taken off the list: said where it is seen, not in the fold */}<button class="optgo optfold" data-optfold="People" aria-expanded="${optFolds.has("People")}"><span class="optsname">${t("People")}</span><span class="optval">${state.members.length}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="People"></i>${subhead("People")}
     <div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
       <div class="userlist">${state.members.map(m=>`<button class="userchip ${m===me?'on':''}" data-switch-user="${esc(m)}">${esc(m)}${m===me?`<span class="ucur">${t("you")}</span>`:""}</button>`).join("")}</div>
     </div>
     ${accessLocked() ? "" : accessHTML()}<i class="optsubat" data-optsub=""></i>` : ""}
-    ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
     <button class="optgo optfold" data-optfold="History" aria-expanded="${optFolds.has("History")}"><span class="optsname">${t("History")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="History"></i>${subhead("History")}
     ${(()=>{
       /* v1.51: the picker only appears with more than one list — a single-list user does not need to
@@ -7699,15 +7701,16 @@ function optionsBody(){
         + `<div style="margin:4px 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Kept on this device only — it is not shared with the rest of the household.")}</div>`
         + `<button class="optaction" id="optHistClear" style="margin-top:2px">${t("Clear this list’s history")}</button>`;
     })()}<i class="optsubat" data-optsub=""></i>
-    ${/* v3.74: what was one list, Your data, is groups. v3.75: saving and restoring are one group (the household: saving is "the action before restoring"), and Restore holds the three ways back */""}${yd("Backup")}${snapWhenHTML()}
+    ${/* v3.75: saving and restoring together (the household: saving is "the action before restoring"). v3.77: one row of This list, which opens to them; when each kind is
+          taken is said where its copies are */""}<button class="optgo optfold" data-optfold="Backup" aria-expanded="${optFolds.has("Backup")}"><span class="optsname">${t("Backup")}</span><span class="optval">${snapLastVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Backup"></i><div class="optsub" data-find="${t("Your data")}">${t("Backup")}</div>
     <button class="optaction optlookbtn" id="optBackup"><span class="olb-t"><span>${t("Save a backup file")}</span><span class="olb-s">${t("The whole list, to keep outside this phone")}</span></span></button>
-    <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
-    <button class="optgo optfold" data-optfold="Restore" aria-expanded="${optFolds.has("Restore")}"><span class="optsname">${t("Restore")}</span><span class="optval">${snapLastVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Restore"></i>
-    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i><div class="optsub" data-find="${t("Restore")}">${t("From this phone")}</div>
-    ${snapsHTML()}<i class="optsubat" data-optsub="Restore"></i>
-    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i><div class="optsub" data-find="${t("Restore")}">${t("From online")}</div>
-    ${srvBakHTML()}<i class="optsubat" data-optsub="Restore"></i>` : ""}
-    <button class="optaction" id="optRestoreFile" data-find="${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button><i class="optsubat" data-optsub=""></i>
+    <button class="optgo optfold" data-optfold="Restore" aria-expanded="${optFolds.has("Restore")}"><span class="optsname">${t("Restore")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Restore"></i>
+    <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i><div class="optsub" data-find="${t("Backup")} ${t("Restore")}">${t("From this phone")}</div>
+    ${snapsHTML()}${snapWhenHTML()}<i class="optsubat" data-optsub="Restore"></i>
+    ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i><div class="optsub" data-find="${t("Backup")} ${t("Restore")}">${t("From online")}</div>
+    ${srvBakHTML()}<div class="opthint">${t("Online, one a week is kept, the last four, for everyone on the list.")}</div><i class="optsubat" data-optsub="Restore"></i>` : ""}
+    <button class="optaction" id="optRestoreFile" data-find="${t("Backup")} ${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button><i class="optsubat" data-optsub=""></i>
+    ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
     ${yd("Privacy")}
     <a class="optaction" id="optPrivacy" href="/privacy.html" data-find="${t("Privacy")}">${t("What the app keeps, and where")}</a><i class="optsubat" data-optsub="Privacy"></i>${optPg==="Privacy" ? privHTML() : ""}<i class="optsubat" data-optsub=""></i>
     ${/* v3.75 (the household): under Privacy, no group of its own */""}<button class="optgo optdel optlookbtn" data-optgo="Leave or erase"><span class="olb-t"><span class="optsname">${t("Leave or erase")}</span><span class="olb-s">${t("Leave this list, empty it, or delete my account")}</span></span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Leave or erase"></i>
