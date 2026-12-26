@@ -23,7 +23,7 @@
    - v1.80: assert a count AND the identity behind it.
    - v1.85: plan chips are pointer-event driven; element.click() from page.evaluate fires nothing.
    - v1.86: dismiss whatever is open before opening the next thing. */
-/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

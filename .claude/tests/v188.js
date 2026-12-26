@@ -23,7 +23,7 @@
    - v1.81: "the element exists" says nothing about whether it can be SEEN.
    - v1.82: addInitScript re-runs on every navigation, so a seed must be idempotent.
    - v1.87: each page's nav carries its own ids — the set is Shop / Plan / Settings. */
-/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

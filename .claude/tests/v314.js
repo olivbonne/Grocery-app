@@ -6,7 +6,7 @@
    - a field being typed in (an item's name) keeps its focus and its text across a + tap;
    - what was picked is what Confirm adds;
    - the card editor's and the receipt check's in-sheet picks do the same (see their checks below). */
-/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));

@@ -8,7 +8,7 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
-  /* v3.86 added while you shop: the line at the top of the list */
+  /* v3.88 added while you shop: the line at the top of the list */
   "1 new from {name}": "1 nouvel article de {name}",
   "{n} new from {name}": "{n} nouveaux articles de {name}",
   "{n} new": "{n} nouveaux articles",
@@ -1105,6 +1105,8 @@ export const FR = {
   "No prices yet. Read a receipt after a shop and they appear here.": "Pas encore de prix. Lisez un ticket après les courses et ils apparaissent ici.",
   "Showing 300 of {n}.": "300 affichés sur {n}.",
   "Screen log": "Journal de l'écran",
+  "Recording test": "Test d'enregistrement",
+  "Couldn't open the test. Try again when you're online.": "Impossible d'ouvrir le test. Réessayez une fois en ligne.",
   "Each time the “+” was found out of place and put back, with what happened just before. Kept on this phone; send it with a report so it can be fixed for good.": "Chaque fois que le « + » a été trouvé hors de sa place et remis, avec ce qui s'est passé juste avant. Gardé sur ce téléphone ; envoyez-le avec un signalement pour que ce soit corrigé pour de bon.",
   "{n}px too high": "{n} px trop haut",
   "via {x}": "via {x}",
