@@ -3197,7 +3197,7 @@ function snapsHTML(){ const a=snapList(listCode);
     const d=new Date(s.at).toLocaleDateString(dateLoc(),{weekday:"short",day:"numeric",month:"short"});
     return `<div class="snaprow"><span>${esc(d)} · ${n===1?tf("{n} item",{ n }):tf("{n} items",{ n })} · ${m===1?tf("{n} regular",{ n:m }):tf("{n} regulars",{ n:m })}</span><button class="storechip" data-snaprestore="${i}">${t("Restore")}</button></div>`; }).join(""); }
 /* when the backups on this phone are taken: under them */
-function snapWhenHTML(){ const a=snapList(listCode); return `<div class="opthint">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}</div>`; }
+function snapWhenHTML(){ const a=snapList(listCode); return `<div class="snapnote">${t(SNAP_WHEN)}${a.length ? ` ${t("The newest was taken")} ${esc(new Date(a[0].at).toLocaleString(dateLoc(),{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.` : ""}</div>`; }
 function rstSheet(){ const L=rst.list||{}, n=(L.items||[]).length, m=(L.buyAgain||[]).length, r=((L.plan&&L.plan.recipes)||[]).length;
   return `<div class="sheet-bg kbpin" id="rstBg"><div class="sheet" id="rstSheet">
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Restore this list?")}</div>
@@ -7713,7 +7713,7 @@ function optionsBody(){
     <button class="optgo optfold" data-optfold="From this phone" aria-expanded="${optFolds.has("From this phone")}"><span class="optsname">${t("From this phone")}</span><span class="optval">${snapsVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From this phone"></i><div class="optsub" data-find="${t("Backup")} ${t("Restore")}">${t("From this phone")}</div>
     ${snapsHTML()}${snapWhenHTML()}<i class="optsubat" data-optsub="Restore"></i>
     ${configured ? `<button class="optgo optfold" data-optfold="From online" aria-expanded="${optFolds.has("From online")}"><span class="optsname">${t("From online")}</span><span class="optval">${srvBakVal()}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="From online"></i><div class="optsub" data-find="${t("Backup")} ${t("Restore")}">${t("From online")}</div>
-    ${srvBakHTML()}<div class="opthint">${t("Online, one a week is kept, the last four, for everyone on the list.")}</div><i class="optsubat" data-optsub="Restore"></i>` : ""}
+    ${srvBakHTML()}<div class="snapnote">${t("Online, one a week is kept, the last four, for everyone on the list.")}</div><i class="optsubat" data-optsub="Restore"></i>` : ""}
     <button class="optaction" id="optRestoreFile" data-find="${t("Backup")} ${t("Restore")}"><span class="optsname">${t("From a backup file")}</span><span class="optval">${t("Choose a file")}</span></button><i class="optsubat" data-optsub=""></i>
     ${catList().some(c=>c.id==="pantry") ? "" : `<button class="optaction" id="optCats13">${t("Use the new categories")}</button><div class="snapnote">${t("Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.")}</div>`}
     ${yd("Privacy")}
