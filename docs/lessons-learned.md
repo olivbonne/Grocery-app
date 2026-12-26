@@ -550,3 +550,6 @@ the household asked for is not a lesson.*
     and its first step down made a glass bar more solid; Down ended 4px above the edge; Darker and Lighter were stored and never read on ten rows.
     *Rule:* a new look setting is pressed once each way from where it starts, and the screen compared before and after. *Guard:* v383 for these; a
     one-off run tried every look setting on 13 screens (December 2026): Corner, Gap and Choices for Add items, My card and Other sliders change nothing.
+111. **A key that is only a spare has never been tried.** The recording test went out on `GROQ_API_KEY`, which no feature had used since Gemini took over; O's
+    three recordings each met a 403, and "upstream" was all that the phone and the log said. *Rule:* build on the key that production uses every day, or
+    try the spare first; and a refusal is named by its kind (key, refused, quota), so one try is enough to know. *Guard:* `api-voice.js`.
