@@ -2719,6 +2719,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpstepud { display:flex; gap:8px; margin:8px 0 4px; }
 .rpstepud button { flex:1; min-height:44px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:800; }
 .rpstepud button:disabled { opacity:.4; }
+.rporig { margin-top:20px; }
 .rpstephint { margin:10px 0 0; font-size:12.5px; text-align:left; }
 .rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
 .rpstepsed .ppingx { position:absolute; top:3px; right:0; }

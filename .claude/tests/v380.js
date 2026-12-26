@@ -4,6 +4,10 @@
    "When I edit the method, it's editing the text, but it's removing the number": every step keeps its number while it is edited, beside its first
    line, where it is when reading; it follows when a step is added or removed, and nothing of a step's text is lost or added on the way to the save.
    (An iPhone did not draw the list's own number beside a field; Chrome does, so what is checked is a number the page writes itself.)
+   "Each step should be able to be moved. And if you move it, you need to renumber": hold a step's number, then drag; a quick swipe there still
+   scrolls; the page follows a drag to its edge; a tap on the number gives Move up and Move down; Cancel keeps the old order, Save the new one.
+   "Keep the original, even though we have a new thing, just like go back to original": from the first change on, whatever is changed later; only
+   on a recipe that differs from it; it fills the fields and saves nothing; it is in the recipe, so it syncs and is in the backups, and is small.
    And, seen in O's picture: a long amount ("390-420ml") is not cut off, as saved and as typed, and the names keep most of the row. */
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -50,7 +54,7 @@ const seed = `(() => {
       await RF.closeSheets(page); }
     /* the numbers, and the words */
     await RF.editRecipe(page, 'Beef stew'); await page.locator('#lbMethod').click(); await page.waitForTimeout(400); if(out) await page.screenshot({ path:shot('steps') });
-    const num = () => page.evaluate(()=>[...document.querySelectorAll('.rpstepsed li')].map(l=>{ const n=l.querySelector('.rpstepn'), f=l.querySelector('textarea'), a=n.getBoundingClientRect(), b=f.getBoundingClientRect(), o=l.closest('ol').getBoundingClientRect(); return { n:n.textContent, v:f.value, mark:getComputedStyle(l).listStyleType, level:Math.round(a.top-b.top), h:Math.round(a.height), gap:Math.round(b.left-a.right), in:a.left>=o.left, tall:f.scrollHeight<=f.clientHeight+1 }; }));
+    const num = () => page.evaluate(()=>[...document.querySelectorAll('.rpstepsed li')].map(l=>{ const n=l.querySelector('.rpstepn span'), f=l.querySelector('textarea'), a=n.getBoundingClientRect(), b=f.getBoundingClientRect(), o=l.closest('ol').getBoundingClientRect(); return { n:n.textContent, v:f.value, mark:getComputedStyle(l).listStyleType, level:Math.round(a.top-b.top), h:Math.round(a.height), gap:Math.round(b.left-a.right), in:a.left>=o.left, tall:f.scrollHeight<=f.clientHeight+1 }; }));
     const saved = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes[0].steps);
     const n0 = await num(); ok('every step has its number while it is edited', n0.length===11 && n0.every((x,i)=>x.n===(i+1)+'.' && x.mark==='none'), JSON.stringify(n0.map(x=>x.n)));
     ok('…beside its first line, whole, also from 10 on', n0.every(x=>x.level===6 && x.h>=18 && x.h<=26 && x.gap>=3 && x.gap<=8 && x.in), JSON.stringify([n0[0],n0[10]]));
@@ -61,6 +65,49 @@ const seed = `(() => {
     ok('…and what is saved is the words, no number added, none lost', JSON.stringify(await saved())===JSON.stringify(want), JSON.stringify(await saved()));
     const rd = await page.evaluate(()=>{ const o=document.querySelector('.ppsteps'); return { left:Math.round(o.querySelector('li').getBoundingClientRect().left-o.getBoundingClientRect().left), type:getComputedStyle(o.querySelector('li')).listStyleType, n:o.children.length }; });
     ok('reading it again, the list has its numbers in the same place', rd.type==='decimal' && rd.left===28 && rd.n===11, JSON.stringify(rd));
+
+    /* moving a step, by touch */
+    const cdp = await ctx.newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type==='touchEnd' ? [] : [{ x, y }] }), wait = ms => page.waitForTimeout(ms);
+    const at = i => page.evaluate(i=>{ const h=document.querySelectorAll('[data-pstepmv]')[i], b=h.getBoundingClientRect(), l=h.closest('li').getBoundingClientRect(); return { x:b.left+b.width/2+8, y:b.top+16, w:b.width, h:b.height, top:l.top, bot:l.bottom }; }, i);
+    const order = () => page.evaluate(()=>[...document.querySelectorAll('[data-pstep]')].map(f=>f.value)), scr = y => page.evaluate(y=>{ const s=document.querySelector('.rpage'); if(y!==undefined) s.scrollTop=y; return Math.round(s.scrollTop); }, y);
+    const base = await saved(); const openEdit = async()=>{ await page.locator('#lbSheet [data-predit]').click(); await wait(500); await page.locator('#lbMethod').click(); await wait(400); }; await openEdit();
+    await page.evaluate(()=>{ const s=document.querySelector('.rpage'), l=document.querySelector('.rpstepsed li').getBoundingClientRect(); s.scrollTop += l.top-300; }); await wait(200);
+    const a0 = await at(0), a2 = await at(2); ok('the number is a place to hold big enough for a finger', a0.w>=44 && a0.h>=44, JSON.stringify(a0));
+    await T('touchStart', a0.x, a0.y); await wait(550); for(let k=1;k<=8;k++){ await T('touchMove', a0.x, a0.y+(a2.bot-6-a0.y)*k/8); await wait(30); }
+    const mid = await page.evaluate(()=>({ drag:document.querySelectorAll('.regdrag').length, mark:[...document.querySelectorAll('.rpstepsed li')].findIndex(l=>/regdrop/.test(l.className)) })); if(out) await page.screenshot({ path:shot('drag') });
+    await T('touchEnd'); await wait(400); const o1 = await order(), k1 = await num();
+    ok('held and dragged, a long step goes where it is dropped, and a line shows where', mid.drag===1 && mid.mark===3 && JSON.stringify(o1)===JSON.stringify([base[1],base[2],base[0]].concat(base.slice(3))), JSON.stringify([mid,o1.slice(0,4)]));
+    ok('…the numbers follow, and nothing else opened', k1.every((x,i)=>x.n===(i+1)+'.') && !(await page.locator('.rpstepud').count()), JSON.stringify(k1.map(x=>x.n)));
+    await scr(0); await page.evaluate(()=>{ const s=document.querySelector('.rpage'), l=document.querySelector('.rpstepsed li').getBoundingClientRect(); s.scrollTop += l.top-400; }); await wait(200);
+    const y0 = await scr(), b1 = await at(1); await T('touchStart', b1.x, b1.y); for(let k=1;k<=6;k++){ await T('touchMove', b1.x, b1.y-20*k); await wait(16); } await T('touchEnd'); await wait(500);
+    ok('a swipe that starts on a number scrolls the page, and moves no step', await scr()>y0+40 && JSON.stringify(await order())===JSON.stringify(o1) && !(await page.locator('.rpstepud').count()), JSON.stringify([y0, await scr()]));
+    await page.evaluate(()=>{ const s=document.querySelector('.rpage'), l=document.querySelector('.rpstepsed li').getBoundingClientRect(); s.scrollTop += l.top-260; }); await wait(200);
+    const c0 = await at(0), foot = await page.evaluate(()=>document.querySelector('.rpfoot').getBoundingClientRect().top), y1 = await scr(); await T('touchStart', c0.x, c0.y); await wait(550); for(let k=1;k<=10;k++){ await T('touchMove', c0.x, c0.y+(foot-6-c0.y)*k/10); await wait(20); } await wait(2500);
+    const y2 = await scr(); await T('touchMove', c0.x, foot-7); await T('touchEnd'); await wait(400); const o2 = await order(); ok('at the edge the page scrolls along, down to the last step', y2>y1+60 && o2[o2.length-1]===o1[0] && o2.length===o1.length, JSON.stringify([y1,y2,o2.map(x=>x.slice(0,9))]));
+    await page.locator('#edCancel').click(); await wait(500); ok('Cancel keeps the old order', JSON.stringify(await saved())===JSON.stringify(base), ''); 
+
+    /* a new step, moved without dragging */
+    await openEdit(); await page.locator('#pStepAdd').click(); await page.keyboard.type('Preheat the pot.'); const n = base.length;
+    await page.locator(`[data-pstepmv="${n}"]`).click(); await wait(300); const ud = await page.evaluate(()=>({ n:document.querySelectorAll('.rpstepud').length, b:[...document.querySelectorAll('.rpstepud button')].map(b=>[b.textContent, b.disabled, Math.round(b.getBoundingClientRect().height)>=44].join()), l:document.querySelector('[data-pstepmv]').getAttribute('aria-label') })); if(out) await page.screenshot({ path:shot('updown') });
+    ok('a tap on the number of a step just added gives Move up and Move down, the last one greyed', ud.n===1 && ud.b.join('|')==='Move up,false,true|Move down,true,true' && ud.l==='Move step 1', JSON.stringify(ud));
+    for(let k=0;k<n;k++){ await page.locator('[data-pstepgo="-1"]').click(); await wait(90); } ok('…it goes up one at a time to the top, its buttons with it', (await order())[0]==='Preheat the pot.' && await page.evaluate(()=>document.querySelector('.rpstepsed li').classList.contains('mv') && document.querySelector('[data-pstepgo="-1"]').disabled), JSON.stringify((await order()).slice(0,3)));
+    await page.locator('#paGo').click(); await wait(600); ok('Save keeps the new order', JSON.stringify(await saved())===JSON.stringify(['Preheat the pot.'].concat(base)), JSON.stringify(await saved()));
+
+    /* the original: the one before the first change of all, up at the top of this suite */
+    const recd = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes[0]), field = s => page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.value), s);
+    const q0 = await recd(); ok('after two saved changes to the steps, the first steps are kept, and only those', JSON.stringify(q0.orig)===JSON.stringify({ steps:REC.steps }), JSON.stringify(Object.keys(q0.orig||{})));
+    await page.locator('#lbSheet [data-predit]').click(); await wait(500); await page.locator('#lbIng').click(); await wait(300); await page.fill('#paName','Winter stew'); await page.fill('[data-pinamt="0"]','1.2 kg'); await page.locator('[data-pingrm="1"]').click(); await page.locator('#paGo').click(); await wait(600);
+    const q1 = await recd(); ok('…a later change adds the parts it touches, and never overwrites', q1.name==='Winter stew' && q1.orig.name==='Beef stew' && q1.orig.ing.length===4 && q1.orig.ing[0].weight==='900 g' && JSON.stringify(q1.orig.steps)===JSON.stringify(REC.steps) && !('pic' in q1.orig) && !('src' in q1.orig), JSON.stringify(q1.orig).slice(0,300));
+    ok('…light: less than the recipe itself', JSON.stringify(q1.orig).length<=JSON.stringify(Object.assign({}, q1, { orig:0 })).length+200, String(JSON.stringify(q1.orig).length));
+    await page.locator('#lbSheet [data-predit]').click(); await wait(500); await page.locator('#edOrig').scrollIntoViewIfNeeded(); if(out) await page.screenshot({ path:shot('orig') }); await page.locator('#edOrig').click(); await wait(500);
+    const f1 = { name:(await field('#paName'))[0], amt:await field('[data-pinamt]') }; await page.locator('#lbMethod').click(); await wait(300); const f2 = await order();
+    ok('Go back to original fills in its name, amounts and steps in their order', f1.name==='Beef stew' && f1.amt[0]==='900 g' && f1.amt.length===4 && JSON.stringify(f2)===JSON.stringify(REC.steps) && !(await page.locator('#edOrig').count()), JSON.stringify([f1,f2.slice(0,2)]));
+    ok('…saving nothing by itself', JSON.stringify(await recd())===JSON.stringify(q1), ''); await page.locator('#edCancel').click(); await wait(500); ok('…so Cancel keeps the changed recipe', JSON.stringify(await recd())===JSON.stringify(q1) && (await page.locator('#lbSheet h2').textContent())==='Winter stew', '');
+    await page.reload({ waitUntil:'domcontentloaded' }); await wait(1500); await page.locator('#planNav, #planNavP').first().click(); await wait(800); await RF.editRecipe(page, 'Winter stew'); await page.locator('#edOrig').click(); await wait(300); await page.locator('#undoBtn, .toastact').first().click().catch(()=>{}); await wait(400);
+    ok('…Undo gives back what was in the fields', (await field('#paName'))[0]==='Winter stew' && await page.locator('#edOrig').count()===1, JSON.stringify(await field('#paName')));
+    await page.locator('#edOrig').click(); await wait(300); await page.locator('#paGo').click(); await wait(600); const q2 = await recd();
+    ok('Save puts the original back, and there is nothing to go back to any more', q2.name==='Beef stew' && !('orig' in q2) && JSON.stringify(q2.steps)===JSON.stringify(REC.steps) && q2.ing.map(x=>x.name+x.weight+x.qty).join()===REC.ing.map(x=>x.name+x.weight+x.qty).join(), JSON.stringify(q2).slice(0,300));
+    await page.locator('#lbSheet [data-predit]').click(); await wait(500); ok('…no button on a recipe that was not changed', !(await page.locator('#edOrig').count()), ''); await page.locator('#paGo').click(); await wait(500); ok('…and saving it as it is makes no original', !('orig' in await recd()), '');
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.stack || e).slice(0,500)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }
   await browser.close();

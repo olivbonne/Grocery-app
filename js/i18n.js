@@ -1394,6 +1394,9 @@ export const FR = {
   // v2.49: the remaining sheets, receipt and card messages, the newer-data card
   "New list": "Nouvelle liste",
   "List name": "Nom de la liste",
+  "Go back to original": "Revenir à l'original",
+  "Fills in the recipe as it first was. Nothing changes until you press Save.": "Remet la recette telle qu'elle était au départ. Rien ne change avant d'appuyer sur Enregistrer.",
+  "The original is filled in. Press Save to keep it.": "L'original est remis. Appuyez sur Enregistrer pour le garder.",
   "Move step {n}": "Déplacer l'étape {n}",
   "To move a step, hold its number, then drag it. Or tap the number.": "Pour déplacer une étape, maintenez son numéro, puis faites-la glisser. Ou touchez le numéro.",
   "Move up": "Monter",

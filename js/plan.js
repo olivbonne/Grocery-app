@@ -846,6 +846,20 @@ function planImpGo(){
 /* v3.70: "Vegan" and "Vegetarian" were read from the ingredients, so they go when an ingredient is added or renamed */
 function planDietStill(prev, ing){ const had=new Set((prev.ing||[]).map(x=>planIngNorm(x).name.toLowerCase()));
   return ing.every(x=>had.has(x.name.toLowerCase())) ? prev : Object.assign({}, prev, { diet:[] }); }
+/* v3.80 (O: "keep the original, even though we have a new thing, just like go back to original"): r.orig holds, for each part an edit changed, what it
+   was before the first change, and nothing else, so an unchanged recipe is no heavier and a later edit never overwrites it. It is part of the recipe: it
+   syncs, and is in the backups. A part changed back drops out; with none left the recipe is its original again. What Edit cannot change (the
+   photo, the link, the time, the line about it) is not in it, nor is how a row is drawn (v3.79), which is not in the recipe at all. */
+const ORIG_OF = { name:r=>String(r.name||"").trim(), ing:r=>(Array.isArray(r.ing)?r.ing:[]).map(planIngNorm).filter(x=>x.name), steps:r=>(Array.isArray(r.steps)?r.steps:[]).map(x=>String(x||"").trim()).filter(Boolean),
+  course:r=>recipeCourse(r), servings:r=>+r.servings||4, diet:r=>planDiet(r.diet) };
+const origAll = r=>Object.fromEntries(Object.keys(ORIG_OF).map(k=>[k, ORIG_OF[k](r)])), origSame = (a, b)=>JSON.stringify(a)===JSON.stringify(b);
+const origHeld = r=>(r && r.orig && typeof r.orig==="object" && !Array.isArray(r.orig)) ? r.orig : null;
+/* the recipe as it first was, or null when it still is */
+function planOriginal(r){ const o=origHeld(r); return o && Object.keys(o).length ? origAll(Object.assign({}, r, o)) : null; }
+function planOrigKeep(prev, next){ if(!prev.id) return next; const was=origAll(Object.assign({}, prev, origHeld(prev)||{}));
+  if(was.diet.length && origSame(was.ing, ORIG_OF.ing(next))) next=Object.assign({}, next, { diet:was.diet });   // the same ingredients again: what they were found to be holds again
+  const now=origAll(next), o={}; Object.keys(was).forEach(k=>{ if(!origSame(was[k], now[k])) o[k]=was[k]; });
+  return Object.keys(o).length ? Object.assign({}, next, { orig:o }) : next; }
 function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe without planning it (the button's click event is not that)
   if(!A.planAdd) return;
   const nm=(A.planAdd.name||"").trim();
@@ -861,7 +875,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
        existing recipe so an edit that did not re-import keeps its source, method and servings. */
     const rid = A.planAdd.rid || ("pr"+Date.now().toString(36));
     const prev = recipeById(rid) || {};
-    planSaveRecipe({ id:rid, name:nm, emoji:"", ing, servings: A.planAdd.servings || prev.servings || 4,
+    planSaveRecipe(planOrigKeep(prev, { id:rid, name:nm, emoji:"", ing, servings: A.planAdd.servings || prev.servings || 4,
                      src: A.planAdd.src || prev.src || "",
                      pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      ...(prev.ph && !(A.planAdd.src && A.planAdd.src!==prev.src) ? { ph:prev.ph } : {}),   // v3.68: its bigger picture, while the link is the same
@@ -869,7 +883,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
-                     ...(prev.lib ? { lib:prev.lib } : {}) });   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
+                     ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
     if(saveOnly===true){ A.planAdd=null; A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); return; }
@@ -925,4 +939,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
