@@ -157,7 +157,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
        redesign), so a full week scrolls a little on a phone. Still protected: scrolled to the end, Sunday clears the sticky
        button and the nav — nothing planned is ever hidden behind them. */
     const endFit = async()=>{ await page.evaluate(()=>window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400);
-      return page.evaluate(()=>{ const ds=[...document.querySelectorAll('.planday')], last=ds[ds.length-1].getBoundingClientRect();
+      return page.evaluate(()=>{ const ds=[...document.querySelectorAll('.planday')], last={ bottom:Math.max(...ds.map(d=>d.getBoundingClientRect().bottom)) };   /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): the days already gone are drawn after Sunday, so the lowest one is measured */
         const st=document.getElementById('pwStick'), nav=document.querySelector('.bottomnav');
         const lim=Math.min(st ? st.querySelector('button').getBoundingClientRect().top : 1e9, nav.getBoundingClientRect().top);
         return { lastBottom:Math.round(last.bottom), lim:Math.round(lim), clear:last.bottom<=lim+1 }; }); };
@@ -169,7 +169,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
 
     const row = await page.evaluate(()=>{
       const d=document.querySelector('.planday');
-      const n=d.querySelector('.pdname'), c=d.querySelector('.pchip');
+      const n=d.querySelector('.pdwhen'), c=d.querySelector('.pchip');   /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): the date is under the day's name, in one box beside the meal */
       if(!n||!c) return null;
       const nr=n.getBoundingClientRect(), cr=c.getBoundingClientRect();
       return { nameMid:Math.round(nr.top+nr.height/2), chipMid:Math.round(cr.top+cr.height/2),
@@ -219,7 +219,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
       const t=document.querySelector('.topfix .title');
       const d=document.querySelector('.planday'), w=document.querySelector('.planweek');
       return { titleL:Math.round(t.getBoundingClientRect().left),
-               dayL:Math.round(d.getBoundingClientRect().left),
+               dayL:Math.round(d.querySelector('.pdname').getBoundingClientRect().left),   /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): today's card reaches out past its words, which are what lines up */
                weekL:Math.round(w.getBoundingClientRect().left),
                placeholders:document.querySelectorAll('.topfix span.backbtn').length };
     });

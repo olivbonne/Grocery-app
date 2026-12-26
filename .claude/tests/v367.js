@@ -189,7 +189,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('with the week full, the button is gone', !(await page.$('#pwFill')), '');
     await page.waitForTimeout(5200); await tap('#pwToList', 700); await tap('#smartConfirm', 900);
     const items = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).items.map(i=>[i.name,i.qty,i.weight].join('|')).sort().join('\n'));
-    const l1 = await items(); await tap('#pwToList', 700);
+    const l1 = await items(); /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes; the ⋯ keeps the way there */ ok('…and the button goes once they are on it', !(await page.$('#pwToList')), ''); await tap('#shopMenuP', 400); await tap('#smPlanToList', 700);
     const ticked = await page.evaluate(()=>/already added/i.test(document.querySelector('#smartSheetEl').textContent));
     ok('the week\'s ingredients go on the list, and a second tap marks them already added', l1.split('\n').length>15 && ticked, l1.split('\n').length+' items');
     ok('…and changes nothing by itself', (await items())===l1, '');

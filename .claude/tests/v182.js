@@ -146,7 +146,8 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* ── 2. the week is a real week ─────────────────────────────────────── */
     const mon = mondayOf(0);
     const expect = [...Array(7)].map((_,i)=>{ const d=new Date(mon.getTime()+i*DAY_MS);
-      return { name:fmtDayShort(d), date:fmtDate(d) }; });
+      /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): today's row says Today, with its day and number under it. */
+      return d.toDateString()===new Date().toDateString() ? { name:'Today', date:fmtDayShort(d)+' '+d.getDate() } : { name:fmtDayShort(d), date:fmtDate(d) }; });
     ok('it opens on this week', w.label==='This week', w.label);
     ok('…showing Monday to Sunday of it, in order',
        w.days.map(d=>d.name+' '+d.date).join(' | ')===expect.map(d=>d.name+' '+d.date).join(' | '),

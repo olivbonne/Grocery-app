@@ -75,7 +75,9 @@ const seed = `(() => {
   try{
     await inset(59, 34); await tap('#planNav, #planNavP', 800); await RF.toWeek(page);
     await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod');
-    const e0 = await ears(); ok('before any timer: no sound, and the screen may sleep', e0.made.length===0 && e0.plays===0 && e0.awake===0, JSON.stringify(e0));
+    /* SUPERSEDED by v3.88 (O: "when on methods, make sure the screen stays on as well"): the method is open all through these checks, so the screen is
+       kept on, timer or not. That it may sleep once nothing asks for it is checked on Ingredients, below. */
+    const e0 = await ears(); ok('before any timer: no sound, and the screen is kept on for the method', e0.made.length===0 && e0.plays===0 && e0.awake===1, JSON.stringify(e0));
 
     /* ── A. the tap that starts it ────────────────────────────────────── */
     await tap(T6, 700); const a1 = await ears();
@@ -105,7 +107,7 @@ const seed = `(() => {
     if(!(await has('#pvWeek'))) await tap('#planNav, #planNavP', 800); await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod');
     ok('back on the recipe the timer still says Done, and a tap clears it', /Done/.test(await text(T6)) && (await tap(T6, 400), /6 minutes/.test(await text(T6))) && !(await bar()), await text(T6));
     await tap(T6, 500); await pass_(361); const c1 = await ears(); await tap(T6, 600); const c2 = await ears(); await page.waitForTimeout(3600); const c3 = await ears();
-    ok('a second time, with the same element: a tap on the timer itself stops it too', c1.tag==='playback' && c1.on && c1.made.length===1 && !(await bar()) && !c3.on && c3.plays===c2.plays && c3.tag==='auto' && c3.awake===0 && /6 minutes/.test(await text(T6)), JSON.stringify([c1,c2,c3]));
+    ok('a second time, with the same element: a tap on the timer itself stops it too', c1.tag==='playback' && c1.on && c1.made.length===1 && !(await bar()) && !c3.on && c3.plays===c2.plays && c3.tag==='auto' && c3.awake===1 && /6 minutes/.test(await text(T6)), JSON.stringify([c1,c2,c3]));
 
     /* the phone stops the sound (a call, a lock) and gives it back */
     await tap(T6, 500); await pass_(361); await page.waitForTimeout(1500); await page.evaluate(()=>window.__ears.els[0].pause()); const h0 = await ears(); await page.waitForTimeout(2600); const h1 = await ears();
@@ -115,12 +117,12 @@ const seed = `(() => {
     await tap(T6, 500); await pass_(360+240); const w1 = await ears(), wb = await bar();
     ok('ended four minutes ago, while the phone was locked: it rings when the app is back', w1.on && !!wb && wb.stop==='Stop' && await loud(4500)>0.05, JSON.stringify([w1,wb])); await tap('#timerBar .tbar', 400); await tap(T6, 300);
     await tap(T6, 500); const d0 = await ears(); await pass_(360+900); const d1 = await ears(), b3 = await bar();
-    ok('ended fifteen minutes ago: the bar says so, with OK, and nothing rings', !!b3 && b3.b.join()==='Timer done: 6 minutes' && b3.stop==='OK' && !d1.on && d1.plays===d0.plays && d1.tag==='auto' && d1.awake===0, JSON.stringify([b3,d0,d1]));
+    ok('ended fifteen minutes ago: the bar says so, with OK, and nothing rings', !!b3 && b3.b.join()==='Timer done: 6 minutes' && b3.stop==='OK' && !d1.on && d1.plays===d0.plays && d1.tag==='auto' && d1.awake===1, JSON.stringify([b3,d0,d1]));
     await tap('#timerBar .tbar', 400); ok('…a tap puts the bar away', !(await bar())); await tap(T6, 300);
 
     /* ── the ticking stopped: by a tap, and for another timer that is close behind ── */
     await tap(T6, 300); await pass_(360-TICKS); const t1 = await ears(); await tap(T6, 700); const t2 = await ears();
-    ok('a tap while it ticks stops it', t1.tag==='playback' && t2.tag==='auto' && t2.awake===0 && !(await bar()), JSON.stringify([t1,t2]));
+    ok('a tap while it ticks stops it', t1.tag==='playback' && t2.tag==='auto' && t2.awake===1 && !(await bar()), JSON.stringify([t1,t2]));
 
     await tap(T20, 300); await pass_(837); await tap(T6, 300); await pass_(360-TICKS); await tap(T6, 300); const n0 = await ears(); await pass_(3); const n1 = await ears();
     ok('…and the one close behind it still ticks', n0.tag==='auto' && n1.tag==='playback', JSON.stringify([n0,n1])); await tap(T20, 400);
@@ -130,10 +132,10 @@ const seed = `(() => {
 
     /* ── D. two at once, one stopped early, an update ─────────────────── */
     await tap(T6, 300); await tap(T20, 300); await tap(T6, 400); const f1 = await ears(); await tap(T20, 400); const f2 = await ears();
-    ok('stopped early: the screen stays on for the other, then may sleep, and nothing rings', f1.awake===1 && f2.awake===0 && !f2.on && f2.plays===f1.plays && f2.tag==='auto' && !(await bar()), JSON.stringify([f1,f2]));
+    ok('stopped early: the screen stays on for the other, and nothing rings', f1.awake===1 && f2.awake===1 && !f2.on && f2.plays===f1.plays && f2.tag==='auto' && !(await bar()), JSON.stringify([f1,f2]));
     await tap(T20, 300); await pass_(840); await tap(T6, 300); await pass_(361); const g = await bar(); if(out) await page.screenshot({ path:shot('two') });
     ok('two that end together share one bar', !!g && g.b.length===2 && g.stop==='Stop' && g.free, JSON.stringify(g)); await tap('#timerBar .tbar', 400); const g2 = await ears(); await page.waitForTimeout(3500);
-    ok('…and one tap', !(await bar()) && (await ears()).plays===g2.plays && !g2.on && g2.awake===0, JSON.stringify(g2)); await tap(T6, 300); await tap(T20, 300);
+    ok('…and one tap', !(await bar()) && (await ears()).plays===g2.plays && !g2.on && g2.awake===1, JSON.stringify(g2)); await tap('.rptabs [id$="Ing"]', 500); ok('with no timer and the method closed, the screen may sleep', (await ears()).awake===0, JSON.stringify(await ears())); await tap('.rptabs [id$="Method"]', 500); await tap(T6, 300); await tap(T20, 300);
     let loads = 0; page.on('load', ()=>loads++);
     await ctx.route('**/index.html', r => r.request().resourceType()==='fetch' ? r.fulfill({ status:200, contentType:'text/html', body:'<script src="js/app.js?v=9.99"></script>' }) : r.continue());
     const away = async()=>{ await page.evaluate(()=>{ Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}); document.dispatchEvent(new Event('visibilitychange')); }); await pass_(90);

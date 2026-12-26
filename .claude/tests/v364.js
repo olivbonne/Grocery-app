@@ -87,9 +87,8 @@ const seed = `(() => {
     /* SUPERSEDED by v3.71 (O's ask, one recipe view everywhere): Move or copy sits between Edit and Add to list at the bottom of the page. */
     ok('Edit, Move or copy and Add to list are one row of buttons, words whole', a1.foot.map(b=>b.t).join()==='Saved,Add to list,Thu · Dinner'   /* SUPERSEDED by v3.86 (O's picks): Save, Add to list and Plan, on every recipe */ && a1.foot.every(b=>b.y===a1.foot[0].y && b.h===a1.foot[0].h && b.h>=44 && !b.over), JSON.stringify(a1.foot));
     await closeSheet('#ppBg');
-    const t1 = await page.evaluate(()=>{ const c=document.querySelector('.ptonight'); if(!c) return null; const b=[...c.querySelectorAll('.ptbtns > .ptb')];
-      return { t:b.map(x=>x.textContent.trim()), w:b.map(x=>Math.round(x.getBoundingClientRect().width)), off:b.map(x=>x.classList.contains('ppoff')) }; });
-    ok('Tonight shows the same three, the same size, greyed where the recipe has none', t1 && JSON.stringify(t1.t)==='["Method","Ingredients","Link"]' && Math.max(...t1.w)-Math.min(...t1.w)<=2 && JSON.stringify(t1.off)==='[true,false,true]', JSON.stringify(t1));
+    /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): there is no Tonight box with a second set of the three; the meal's own page, checked above, is the one place. */
+    ok('the week has no second set of the three', !(await page.evaluate(()=>!!document.querySelector('.ptonight, .ptbtns'))), '');
 
     /* ── D. Add recipe ─────────────────────────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-26"]', 800);
