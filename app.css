@@ -2701,7 +2701,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpin:focus { border-bottom-color:transparent; }   /* v3.80 (O's ask): the outline alone says which field is tapped, with no line under it inside */
 .rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
 .rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
-.rpin.amt { flex:0 0 82px; width:82px; text-align:right; color:var(--muted2); font-size:16px; }
+.rpin.amt { flex:0 0 82px; width:82px; text-overflow:ellipsis; text-align:right; color:var(--muted2); font-size:16px; }
 .rpin.box { height:46px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
 .ppings.rpedit .pping { padding:6px 2px; border-bottom:none; }
 .ppings.rpedit .ppingico { flex:none; width:34px; text-align:center; }

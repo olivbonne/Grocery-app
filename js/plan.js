@@ -341,8 +341,14 @@ function wirePlanDyn(){
   const each=(sel, f)=>document.querySelectorAll(sel).forEach(b=>{ b.oninput=()=>{ if(A.planAdd) f(b); }; b.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); b.blur(); } }; });
   /* the original's words for it no longer fit once it is changed, and a new name finds its own category */
   each("[data-pining]", b=>{ const i=+b.dataset.pining, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]={ name:b.value.trim(), cat:"", qty:x.qty, weight:x.weight }; });
-  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value), x.said ? { said:x.said } : {}); });   // v3.79: the words are shown without their amount, so a new amount leaves them right
+  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value), x.said ? { said:x.said } : {}); amtFit(b); });   // v3.79: the words are shown without their amount, so a new amount leaves them right
+  document.querySelectorAll("[data-pinamt]").forEach(amtFit);
 }
+/* v3.80: a long amount ("390-420ml") gets the room it needs, on its own row, up to about a third of it; the name has the rest */
+let _amtPen=null;
+function amtFit(b){ const row=b.closest(".pping"), c=getComputedStyle(b); if(!row || !row.clientWidth) return;
+  _amtPen=_amtPen || document.createElement("canvas").getContext("2d"); if(!_amtPen) return; _amtPen.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  b.style.flexBasis=Math.max(82, Math.min(Math.ceil(_amtPen.measureText(b.value).width)+9, Math.round(row.clientWidth*.38)))+"px"; }
 /* v1.86: a photo from a phone is several megabytes and the request body is capped well below that, so
    the picture is scaled down and re-encoded here before it is ever sent. It also makes the round trip
    quick enough to wait for. */

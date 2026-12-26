@@ -1,6 +1,7 @@
 /* v3.80 — O, on a call: "when I press something, put an orange line around it, but there's also like a black ... line below. It's not
    necessary." While a field of a recipe being edited is tapped, the outline is the only mark: no line under it inside the outline; at rest each
-   field keeps its grey line; in the black and white themes the outline still says which one it is. */
+   field keeps its grey line; in the black and white themes the outline still says which one it is.
+   And, seen in O's picture: a long amount ("390-420ml") is not cut off, as saved and as typed, and the names keep most of the row. */
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');
@@ -9,7 +10,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const REC = { id:"r1", name:"Beef stew", emoji:"", servings:4, course:"main", src:"", ing:[{ name:"beef chuck", cat:"meat", qty:1, weight:"900 g" }, { name:"onion", cat:"produce", qty:2, weight:"" }], steps:["Brown the beef.","Simmer for 20 minutes."] };
+const REC = { id:"r1", name:"Beef stew", emoji:"", servings:4, course:"main", src:"", ing:[{ name:"beef chuck", cat:"meat", qty:1, weight:"900 g" }, { name:"onion", cat:"produce", qty:2, weight:"" }, { name:"extra virgin olive oil", cat:"others", qty:1, weight:"390-420ml" }, { name:"mint leaves", cat:"produce", qty:1, weight:"1 large handful" }], steps:["Brown the beef.","Simmer for 20 minutes."] };
 const seed = `(() => {
   if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", plan:{ days:{}, saved:[], recipes:${JSON.stringify([REC])} } }));
@@ -35,6 +36,12 @@ const seed = `(() => {
       const tapAll = async(tab, sels)=>{ await page.locator(tab).click(); await page.waitForTimeout(400); for(const s of sels){ const r=await see(s); await page.locator(s).first().click(); await page.waitForTimeout(200); const f=await see(s); first[s]=f;
         if(!(f.on && clear(f.line) && f.o==='solid' && f.ow>=2 && f.oc===f.acc && f.oc!==f.paper && !clear(r.line) && r.lw>0 && r.h===f.h)) bad.push([s, r, f]); } };
       await tapAll('#lbIng', ['[data-pining="0"]','[data-pinamt="0"]','#paName']); if(out){ await page.locator('[data-pinamt="0"]').click(); await page.screenshot({ path:shot(th+'-'+ac) }); }
+      if(th==='light' && ac==='orange') for(const w of [390, 320]){ await page.setViewportSize({ width:w, height:844 }); await page.locator('#lbMethod').click(); await page.locator('#lbIng').click(); await page.waitForTimeout(400);
+        const fit = () => page.evaluate(()=>[...document.querySelectorAll('[data-pinamt]')].map(e=>{ const r=e.getBoundingClientRect(), n=e.previousElementSibling.getBoundingClientRect(); return { v:e.value, cut:e.scrollWidth>e.clientWidth, w:Math.round(r.width), right:Math.round(r.right), name:Math.round(n.width), side:document.querySelector('.rpage').scrollWidth-document.querySelector('.rpage').clientWidth }; }));
+        const f0 = await fit(); if(out) await page.screenshot({ path:shot('amounts-'+w) });
+        ok(w+' px: no amount is cut off, short ones keep their width, all end on one line', f0[2].v==='390-420ml' && !f0[2].cut && (w<390 || !f0[3].cut) && f0[0].w===82 && f0[1].w===82 && new Set(f0.map(x=>x.right)).size===1 && f0.every(x=>x.side<=0), JSON.stringify(f0));
+        ok('…and every name keeps the wider part, or close to it', f0[2].name>f0[2].w && f0.every(x=>x.name>=(w<390 ? 70 : 115)), JSON.stringify(f0.map(x=>[x.name,x.w])));
+        if(w===390){ await page.fill('[data-pinamt="0"]', '1.25-1.5 kg'); const f1 = await fit(); ok('…one being typed grows with its words', !f1[0].cut && f1[0].w>82, JSON.stringify(f1[0])); } else await page.setViewportSize({ width:390, height:844 }); }
       await tapAll('#lbMethod', ['[data-pstep="0"]']);
       ok(`${th}, ${ac}: a tapped name, amount, title or step has the outline alone, and its line back after`, !bad.length, JSON.stringify(bad));
       await RF.closeSheets(page); }
