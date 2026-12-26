@@ -6,6 +6,8 @@
    - the texts are the short ones, and each switch still does what it did;
    - Weekly shelf prices is last, greyed, says why, and nothing happens when it is tapped; a phone that had it on is off, Edit item offers no Shelf prices, and nothing is asked;
    - Siri & Shortcuts is under Adding, next to Smart add ("maybe you should bring it to shopping"), not in Account, and opens its set-up;
+   - Icons is one row under Tiles, closed at first ("something that's folded"), which opens in place;
+   - in Account, Backup is a row of This list, after History, opening to Save a backup file and Restore; Share the list as text is right under Invite someone;
    - the search still finds Cards by its old name; French has the words; the Privacy page still says what is shared. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -75,6 +77,16 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('Siri & Shortcuts is in Shopping, under Adding, next to Smart add, and no longer in Account', s0 === 0 && ad === 'Smart add|Siri & Shortcuts|New items in Regulars|Ideas for each category', JSON.stringify([s0, ad]));
     await tap('#optSiri'); ok('…and still opens its set-up', await pg.evaluate(() => /Shortcut/.test((document.querySelector('.sheet, [role="dialog"]') || {}).textContent || '')), ''); await shot('siri'); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2000);
 
+    /* Icons folds, under Tiles */
+    await open('Shopping'); const i0 = await v('[data-opt-iconstyle]'), iv = await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent); await shot('icons-closed'); await tap('[data-optfold="Icons"]'); const i1 = await v('[data-opt-iconstyle]'); await shot('icons-open');
+    await tap('[data-opt-iconstyle="emoji"]'); const i2 = [await v('[data-opt-iconstyle]'), await pg.evaluate(() => document.querySelector('[data-optfold="Icons"] .optval').textContent), await title()]; await tap('[data-opt-iconstyle="drawn"]');
+    ok('Icons is closed at first and says the style; it opens in place, and a pick keeps it open and shows on the row', i0 === 0 && iv === 'Drawn' && i1 === 2 && i2.join() === '2,Emoji,Shopping', JSON.stringify([i0, iv, i1, i2]));
+
+    /* Backup, in This list */
+    await open('Account'); await tap('[data-optfold="Backup"]'); const k0 = [await v('#optBackup'), await v('[data-optfold="Restore"]'), await v('#optRestoreFile'), await v('#optExport')];
+    ok('Backup opens to Save a backup file and Restore, and no more', k0.join() === '1,1,0,1' && await pg.evaluate(() => { const a = document.querySelector('#optShare'), b = document.querySelector('#optExport'); return b.previousElementSibling === a && !b.classList.contains('optinfold'); }), JSON.stringify(k0));
+    const dl = pg.waitForEvent('download', { timeout: 6000 }).catch(() => null); await tap('#optBackup'); ok('…and Save a backup file still gives the file', /\.json$/.test(((await dl) || { suggestedFilename: () => '' }).suggestedFilename()), '');
+
     /* a phone that had shelf prices on */
     await pg.evaluate(() => localStorage.setItem('ml_feed', '1')); const asked = []; pg.on('request', q => { if (/\/api\/prices/.test(q.url())) asked.push(q.url()); });
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(6000);
@@ -84,7 +96,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
     await open('Shopping'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
-    ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Abonnements|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
+    ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Adhésions|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();
