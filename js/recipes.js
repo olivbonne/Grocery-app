@@ -2,15 +2,15 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepHTML, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.77";
-import { mainOf } from "./fill.js?v=3.77";
+import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepHTML, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.78";
+import { mainOf } from "./fill.js?v=3.78";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.77"), import("./data/library-photos.js?v=3.77").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.78"), import("./data/library-photos.js?v=3.78").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -170,10 +170,11 @@ export function readPageHTML(){ const d = A.planAdd; if(!d || d.edit || d.kind!=
       ${busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Reading the recipe…")}</div>` : `${planFactsHTML(d, d.servings||0)}
       ${d.about ? `<p class="paabout">${A.esc(d.about)}</p>` : ""}
       ${tabsHTML("paTabIng", "paTabMethod", tab, n, ns, link, false)}
+      <div class="rppart${d.hold?" hold":""}">
       ${tab==="method" ? `<ol class="ppsteps pasteps">${steps.map(x=>`<li>${planStepHTML(x)}</li>`).join("")}</ol>` : ingEditHTML(d)}
       <div class="rpwhen">${mealSlotsOn() ? `<p class="palabel">${A.t("Meal")}</p>${slotPicker("paslot", d.slot||"")}` : ""}
         <p class="palabel">${A.t("Course")}</p>${coursePicker("pacourse", d.course || guessCourse(d.name))}
-        <div class="servrow"><span class="servlbl">${A.t("Serves")}</span><div class="qstep2"><button data-paserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${d.serves||d.servings||4}</span><button data-paserv="1" aria-label="${A.t("More servings")}">+</button></div></div></div>`}
+        <div class="servrow"><span class="servlbl">${A.t("Serves")}</span><div class="qstep2"><button data-paserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${d.serves||d.servings||4}</span><button data-paserv="1" aria-label="${A.t("More servings")}">+</button></div></div></div></div>`}
     </div>
     ${busy ? "" : `<div class="rpfoot"><button class="optaction" id="paSaveOnly">${A.t("Save")}</button><button class="newlist" id="paGo">${A.esc(A.tf("Add to {x}", { x:dayN }))}</button></div>`}
   </div></div>`; }
@@ -217,12 +218,14 @@ export function recipePageHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) 
       ${!isLib && r.about ? `<p class="paabout">${A.esc(r.about)}</p>` : ""}
       ${ed ? "" : setHTML(c, v)}
       ${tabsHTML(on ? "ppIng" : "lbIng", on ? "ppMethod" : "lbMethod", tab, n, ns, link, !!ed)}
+      <div class="rppart${o.hold?" hold":""}">
       ${!ed && v.serves!==written && n && tab==="ing" ? `<div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(written)) })}</div>` : ""}
       ${ed ? (tab==="method" ? stepsEditHTML(ed) : ingEditHTML(ed)) : tab==="method" ? `<ol class="ppsteps pasteps">${steps.map(x=>`<li>${planStepHTML(x)}</li>`).join("")}</ol>` : tab==="ing" ? planIngListHTML(ing, v.serves/written) : `<p class="hint" style="text-align:left">${A.t("Nothing written yet. Tap Edit to add the ingredients.")}</p>`}
       ${ed ? `<p class="palabel rpcourse">${A.t("Course")}</p>${coursePicker("pacourse", ed.course || guessCourse(ed.name))}<button class="optaction ppdel" data-precdel="${id}">${A.t("Delete recipe")}</button>` : ""}
       ${on && !ed ? planRemoveHTML(c.day) : ""}
       ${isLib || ed ? "" : `<p class="rpnote">${A.esc(recipeMeta(r, planRecipeStats()[r.id]))}</p>`}
-      ${cr && !ed ? `<p class="rpnote">${A.tf("Photo: {a}, {b}, cropped", { a:`<a href="${A.esc(cr.src)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.by)}</a>`, b: cr.url ? `<a href="${A.esc(cr.url)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.lic)}</a>` : A.esc(cr.lic) })}. ${A.t("It shows the dish, not this exact recipe.")}</p>` : ""}
+      ${cr && !ed ? `<p class="rpnote">${A.tf("Photo: {a}, {b}, cropped", { a:`<a href="${A.esc(cr.src)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.by)}</a>`, b: cr.url ? `<a href="${A.esc(cr.url)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.lic)}</a>` : A.esc(cr.lic) })}. ${A.t("It shows the dish, not this exact recipe.")} ${A.tf("Timer sound: {a}, Pixabay.", { a:"Fronbondi_Skegs" })}</p>` : ""}
+      </div>
     </div>
     <div class="rpfoot">${foot}</div>
   </div></div>`; }
@@ -312,6 +315,23 @@ async function webAdd(x){ if(x.st==="busy") return; const day = A.planForDay; x.
 function webInside(x){ const day = A.planForDay || (A.planWeek===0 ? A.dayKey(new Date()) : planWeekKeys(A.planWeek)[0]); A.planAdd = Object.assign(A.newPlanAdd(day, "recipe"), { imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" });
   planImport(x.url ? { url:x.url } : { dish:x.title }); }
 
+/* v3.78 (O's ask: "the ingredient, method, link ... remains at the top of the screen so I can always change one to the other"). The three
+   boxes stick under the status bar while the page scrolls. .stuck is on only then: it paints the strip behind the clock, which would
+   cover the servings row the rest of the time. */
+function tabsAt(){ const t = A.app.querySelector(".rpage .rptabs"), s = t && t.closest(".rpage"); if(!t) return null;
+  const top = parseFloat(getComputedStyle(t).top)||0, at = t.getBoundingClientRect().top - s.getBoundingClientRect().top; return { t, s, top, stuck: s.scrollTop>0 && at<=top+1 }; }
+function tabsStuck(){ const x = tabsAt(); if(x) x.t.classList.toggle("stuck", x.stuck); }
+/* a field being typed in is not left behind the boxes, now or once the keyboard is up. By hand: a scroll-padding on the page counts the
+   boxes themselves as out of view, so a tap on one moved the page */
+function tabsOff(f){ const x = tabsAt(); if(!x || !x.stuck || f!==document.activeElement || !/^(INPUT|TEXTAREA)$/.test(f.tagName) || !f.closest(".rppart")) return;
+  const d = x.t.getBoundingClientRect().bottom + 6 - f.getBoundingClientRect().top; if(d>0) x.s.scrollTop -= d; }
+/* changing from far down the page lands on the start of the other part, with the boxes where the finger is: `hold` keeps the page tall
+   enough for that when the other part is short */
+function tabTo(o, k){ const was = tabsAt(), stuck = !!(was && was.stuck); o.tab = k; if(stuck) o.hold = true; A.render();
+  const x = stuck && tabsAt(); if(!x) return;
+  x.t.style.position = "static"; const y = x.s.scrollTop + x.t.getBoundingClientRect().top - x.s.getBoundingClientRect().top - x.top; x.t.style.position = "";
+  x.s.scrollTop = Math.ceil(y); tabsStuck(); }
+
 /* ── wiring ─────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s), on = (s, f) => { const b = $(s); if(b) b.onclick = f; }, all = (s, f) => app.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>f(b); });
   wireCards();
@@ -335,14 +355,14 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
     all("[data-rpserv]", put(b=>{ c.o.serves = Math.max(1, Math.min(99, (c.o.serves || c.r.servings || 4) + (+b.dataset.rpserv))); }));
     on("#rpList", ()=>A.recipeToList(c.r, c.o.serves)); }
   on("#edCancel", editStop);
-  on("#paTabIng", ()=>{ A.planAdd.tab = "ing"; A.render(); }); on("#paTabMethod", ()=>{ A.planAdd.tab = "method"; A.render(); });
+  if(A.planAdd){ on("#paTabIng", ()=>tabTo(A.planAdd, "ing")); on("#paTabMethod", ()=>tabTo(A.planAdd, "method")); }
   const ed = editing();
   if(ed){ const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight+"px"; };   // a step's box is as tall as its words
     app.querySelectorAll("[data-pstep]").forEach(t=>{ fit(t); t.oninput = ()=>{ ed.steps[+t.dataset.pstep] = t.value; fit(t); }; });
     all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); A.render(); });
     on("#pStepAdd", ()=>{ ed.steps.push(""); A.render(); const t = [...app.querySelectorAll("[data-pstep]")].pop(); if(t) t.focus(); }); }
-  on("#lbMethod", ()=>{ page.tab = "method"; A.render(); });
-  on("#lbIng", ()=>{ page.tab = "ing"; A.render(); });
+  if(c) for(const p of ["lb","pp"]){ on(`#${p}Ing`, ()=>tabTo(c.o, "ing")); on(`#${p}Method`, ()=>tabTo(c.o, "method")); }
+  const sh = $(".rpage"); if(sh){ sh.addEventListener("scroll", tabsStuck, { passive:true }); sh.addEventListener("focusin", e=>[0,400].forEach(ms=>setTimeout(()=>tabsOff(e.target), ms))); tabsStuck(); }
   on("#lbSave", ()=>{ const L = page && libById(page.id); if(!L) return; const prev = A.snapState(); libAdopt(L); A.render(); A.showUndo(prev, A.tf("{x} saved to your recipes", { x:L.name })); });
   /* Plan on a day */
   const bg = $("#rdBg"); if(bg) bg.onclick = e=>{ if(e.target===bg){ daySheet = null; A.render(); } };
