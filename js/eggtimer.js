@@ -20,9 +20,9 @@ tk.forEach(function(t,i){mix(tv[i%4],t-0.085,0.0759);});
 var bells=[0,1,2,3].map(function(){return hit([[678,.016,.1],[1476,.014,.25],[3208,.0075,.8],[5226,.014,.3],[7614,.015,.4],[10460,.01,.25],[13760,.036,.25],[17530,.016,.15]]);});
 rg.forEach(function(t,i){mix(bells[i%4],t,2.5*(0.92+0.08*rnd()));});
 return { data:out, at:rg[0] }; }
-/* cx: the app's sound engine. data: the samples; at: the second where the bell starts; gain: how loud to play it. Should the phone not
-   read the ticks, the bell comes after silence. */
-export async function eggTimer(cx){ let ticks = [0,1,2,3].map(()=>new Float32Array(8));
-  try{ const s = atob(TICKS_MP3), u = new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
-    ticks = ticksFrom((await cx.decodeAudioData(u.buffer)).getChannelData(0), cx.sampleRate); }catch(e){}
-  return { ...eggSound(cx.sampleRate, ticks), gain:GAIN }; }
+/* data: the samples, sr of them a second; at: the second where the bell starts; gain: how loud to play it. Read and made away from the
+   phone's speaker (v3.81). Should the phone not read the ticks, the bell comes after silence. */
+export async function eggTimer(){ const sr = 44100; let ticks = [0,1,2,3].map(()=>new Float32Array(8));
+  try{ const s = atob(TICKS_MP3), u = new Uint8Array(s.length), O = window.OfflineAudioContext||window.webkitOfflineAudioContext; for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
+    const d = await new O(1, 1, sr).decodeAudioData(u.buffer); ticks = ticksFrom(d.getChannelData(0), d.sampleRate); }catch(e){}
+  return { ...eggSound(sr, ticks), gain:GAIN, sr }; }
