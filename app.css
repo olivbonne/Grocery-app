@@ -902,7 +902,7 @@
   .elsebtn .cnum { color:var(--muted2); font-weight:800; }
   .elsehd { margin:10px 2px 6px; font-size:11.5px; font-weight:800; color:var(--muted2); text-transform:uppercase; letter-spacing:.04em; }
   /* v2.23 who is shopping now, above the list; occasions in their sheet */
-  /* v3.86 added while you shop: the line that counts it, and Show */
+  /* v3.88 added while you shop: the line that counts it, and Show */
   .tripnew { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; margin:0 0 10px; padding:8px 14px; box-sizing:border-box;
     border:1.5px dashed var(--accent); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:left; }
   .tripnew b { color:var(--accent); font-weight:800; }
@@ -2985,7 +2985,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
   :where(.pill.tile > .pmarks > .paisle) { position:static; top:auto; right:auto; box-sizing:border-box; height:1.67em; min-width:0; padding:0 .25em;
     border-radius:.5em; display:inline-flex; align-items:center; gap:1px; font-size:.6em; }
   :where(.pill.tile.newin) { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-  /* v3.86 New: added by someone else during this trip — a tag among the marks and the accent colour round the tile. On a full
+  /* v3.88 New: added by someone else during this trip — a tag among the marks and the accent colour round the tile. On a full
      tile the tag is white with the category's colour, as the amount is */
   :where(.pill.tile > .pmarks > .pnew) { box-sizing:border-box; flex:none; display:inline-flex; align-items:center; height:1.7em; padding:0 .4em; border-radius:999px;
     font-size:.52em; font-weight:800; line-height:1; white-space:nowrap; background:var(--accent); color:var(--on-accent); }

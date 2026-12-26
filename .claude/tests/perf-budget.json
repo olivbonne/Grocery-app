@@ -8,5 +8,5 @@
     "bytes": 2022393,
     "ms": 3000
   },
-  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v3.86: v3.79 to v3.84 had left 12 KB of the 5%; this one adds 20 KB (Type, Talk and Photo round the +, and what others add while you shop: addfan.js and trip.js)."
+  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v3.88: v3.79 to v3.84 had left 12 KB of the 5%; this one adds 20 KB (Type, Talk and Photo round the +, and what others add while you shop: addfan.js and trip.js)."
 }

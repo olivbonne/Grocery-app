@@ -8,7 +8,7 @@ A vanilla-JS PWA for one household: no build step, no framework. iPhone home-scr
 Firebase Firestore syncs the list live; Vercel serves `main` as static files plus the functions in `api/`.
 
 - `index.html` is the shell: markup, the public Firebase config, three small boot scripts (one reports crashes). Styles: `app.css`.
-- `js/app.js` is the app (~7,400 lines, one ES module). It imports the rest of `js/`:
+- `js/app.js` is the app (one ES module). It imports the rest of `js/`:
   - **pure modules** (no imports, no DOM; the app passes in what they need; unit-tested by their version's suite):
     `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a recipe's method, v3.79),
     `same.js` (ingredient names that are one thing, v3.84),
@@ -26,8 +26,8 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   fixed line. An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
 - **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
   them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays in app.js too.
-- `api/` — nine CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
-  `card`, `fridge`, `prices`, `feedback`. Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
+- `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
+  `card`, `fridge`, `prices`, `feedback`, `voice` (a trial). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
   GitHub issue per function and code (`lib/report.js`). Keys and settings are env vars: `docs/ai-setup.md`.
   The photo/receipt/card/fridge/aisle functions never log the photo or what they read (card: never the number);
   `prices` never logs the search or the products.

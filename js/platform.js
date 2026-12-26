@@ -37,6 +37,37 @@ export function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 export function barcodeSupported(){ return typeof BarcodeDetector!=="undefined"; }
 export function detectBarcodes(source){ return new BarcodeDetector().detect(source); }
 
+/* The recording test (js/rectry.js): the phone's own microphone, recorded by the page. A Home Screen app on an iPhone may not turn
+   speech into text itself, but it may record. */
+export function canRecord(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder!=="undefined"); }
+/* "granted", "prompt", "denied", or "" where the browser does not say */
+export async function micPermission(){ try{ return (await navigator.permissions.query({ name:"microphone" })).state || ""; }catch(e){ return ""; } }
+/* Call inside a tap. Resolves, once the microphone is on, with { type, stop() → Promise<Blob>, cancel() }; rejects with the browser's
+   own error (its .name says why). The microphone is let go on stop, on cancel and on a failure. */
+export async function recordStart(){
+  const as = navigator.audioSession; let kept = "";   // left at "playback" by another sound, an iPhone gives no microphone
+  try{ if(as && as.type && as.type!=="auto" && as.type!=="play-and-record"){ kept = as.type; as.type = "play-and-record"; } }catch(e){}
+  let stream = null, dead = false;
+  const free = ()=>{ if(dead) return; dead = true; if(stream) stream.getTracks().forEach(x=>x.stop()); if(kept) try{ as.type = kept; }catch(e){} };
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } }) || "";
+    const r = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond:64000 }, type ? { mimeType:type } : {})), parts = []; let err = null;
+    r.ondataavailable = e=>{ if(e.data && e.data.size) parts.push(e.data); };
+    const ended = new Promise(res=>{ r.onstop = res; r.onerror = e=>{ err = (e && e.error) || new Error("recorder"); res(); }; });
+    r.start();
+    return { type:(r.mimeType || type).split(";")[0], cancel(){ try{ if(r.state!=="inactive") r.stop(); }catch(e){} free(); },
+      async stop(){ let n; try{ if(r.state!=="inactive") r.stop(); await Promise.race([ended, new Promise((_, rej)=>{ n = setTimeout(()=>rej(Object.assign(new Error("stop"), { name:"NeverStopped" })), 5000); })]); }
+        finally{ clearTimeout(n); free(); }
+        if(err) throw err; return new Blob(parts, { type:(r.mimeType || type || "audio/mp4").split(";")[0] }); } };
+  }catch(e){ free(); throw e; } }
+/* how loud a recording is and how long: { peak 0…1, secs }, or null when the browser cannot open it. Offline, so nothing is played */
+export async function soundLevel(blob){ let n;
+  try{ const cx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100), buf = await blob.arrayBuffer();
+    const a = await Promise.race([cx.decodeAudioData(buf), new Promise(res=>{ n = setTimeout(()=>res(null), 5000); })]); if(!a) return null;
+    const d = a.getChannelData(0); let peak = 0; for(let i=0;i<d.length;i++){ const v = Math.abs(d[i]); if(v>peak) peak = v; }
+    return { peak, secs:a.duration }; }catch(e){ return null; }finally{ clearTimeout(n); } }
+
 export function speechRecognitionCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 
 // v2.49 S13: true inside a Capacitor shell (the future iPhone/Android app); the web app is never one

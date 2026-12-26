@@ -1,4 +1,4 @@
-/* v3.86 — added while you shop, in its place with a New tag (the household, 26 December 2026, from the Shop mock-ups: "in its place with a new tag").
+/* v3.88 — added while you shop, in its place with a New tag (the household, 26 December 2026, from the Shop mock-ups: "in its place with a new tag").
 
    WHAT THESE CHECKS HAVE TO PROVE:
    - js/trip.js in Node: a trip begins with a sign and is over 90 minutes after the last one, or on another list; only an unticked item that this phone did

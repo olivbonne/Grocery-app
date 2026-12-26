@@ -7,7 +7,7 @@
    - an ingredient used again later, or only in part ("half the oil", "the remaining flour"), has its amount marked as the total;
    - a name two ingredients could answer to ("oil" beside olive oil and sesame oil) gets none, nor does a word that is part of another
      thing ("jalapeño pepper", "butter the tin", "tomato paste"). */
-import { nameAt, NUMS, MEASURE } from "./amounts.js?v=3.86";
+import { nameAt, NUMS, MEASURE } from "./amounts.js?v=3.88";
 const W = s=>new Set(s.split(" "));
 /* parts of a thing, dropped to find what a method calls it: "garlic cloves" is "the garlic", "chicken thigh fillets" is "the chicken" */
 const PARTS = W("clove cloves fillet fillets breast breasts thigh thighs leaf leaves mince floret florets stalk stalks stick sticks sprig sprigs steak steaks chunks pieces drumsticks wings cutlets shoulder belly loin tenderloin chuck rump sirloin neck leg legs shank shanks");

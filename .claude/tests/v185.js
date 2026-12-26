@@ -26,7 +26,7 @@
    - v1.85 (this suite): plan chips are driven by pointerdown/pointerup (v1.84 gave them a press-and-hold),
      so an element.click() from inside page.evaluate fires nothing at all. Drive them through a real
      Playwright click, which dispatches the pointer events. */
-/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});

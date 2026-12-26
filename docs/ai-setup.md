@@ -408,3 +408,14 @@ anything is committed. Each chip expands to edit **Quantity → Weight → Categ
 Subcategory**. Nothing is added silently — the user reviews and confirms first. If
 the key isn't set (or the call fails), Smart-add says so and plain typing keeps
 working.
+
+## The recording test (a trial, December 2026)
+
+`/api/voice` turns a short recording into text with Groq (`GROQ_API_KEY`, the same key; the model is `whisper-large-v3-turbo` unless
+`GROQ_SPEECH_MODEL` names another). It answers only a signed-in phone that sends the trial's private code. The code is not in the repo:
+only its scrypt hash is, in `api/voice.js`; to change it without a release, set `VOICE_TRIAL_SALT` and `VOICE_TRIAL_HASH` in Vercel and redeploy.
+
+**Said out loud:** the code is the lock, not the person's account, because the server cannot tell the owner's account from another; a phone
+that is told the code can use the test. Its daily count (100 a phone) is in the instance's memory, so it is a guard rail only. A real feature would need a
+counter in the database's rules, and the household's yes to its voice leaving the phone. To end the trial, delete `api/voice.js`,
+`js/rectry.js` and their two suites, and the lines that name them in `js/app.js`, `js/platform.js`, `js/i18n.js`, `sw.js`, `privacy.html` and `CLAUDE.md`.

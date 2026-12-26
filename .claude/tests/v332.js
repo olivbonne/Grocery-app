@@ -14,7 +14,7 @@
    - pasting the household's text into + opens Smart add with it and adds nothing raw; the blue tick on it does the same;
      a plain comma list pasted still goes on the list at once, as before; with Smart add off, the message stays in the box;
    - no console error. */
-/* v3.86: the + is a round button beside the bar now (v386b.js). SUPERSEDED by v3.86 only as the default: the wide button over the list is still a choice
+/* v3.88: the + is a round button beside the bar now (v388b.js). SUPERSEDED by v3.88 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
