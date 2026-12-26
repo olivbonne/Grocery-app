@@ -71,10 +71,15 @@
         With the "Voice adds go through Smart add" setting off (the default), the words stay on the phone and become items on
         your list. With it on, they go to the AI reader like any Smart add. Text shared into the app on Android works the same way.
         On an iPhone (v2.64) the app's microphone uses the keyboard's own dictation, which is Apple's; the app never records
-        sound, and only the text is sent to Smart add, when Smart add is on.
+        sound (except in the recording test, next), and only the text is sent to Smart add, when Smart add is on.
         Since v2.62 the shortcut's link no longer carries a list's code or key — the phone picks the list; the per-list link
         (for when the shortcut opens Safari) does carry them, like a share link. The recipe shortcut (v3.66) always does, because
         it opens Safari: anyone who gets that link can open the list.</li>
+    <li><b>The recording test</b> (December 2026) — a trial on the phone of the person who runs the app. It opens only with a private
+        code, and nobody else's phone shows it. When Record is pressed there, the recording (30 seconds at most) goes through the
+        app's server to Groq, which turns it into text. The app and its server keep no recording and never log the words; what was
+        heard stays on that phone, in the test. Groq says that it keeps nothing it is sent, except for up to 30 days when it looks
+        into a fault or suspected abuse. Everyone else talks through the keyboard, as above.</li>
     <li><b>A recipe</b> from text, a photo, a web page or a TikTok — the text or photo goes to Gemini or Groq; for a link,
         the server fetches that page (for TikTok, the video's public page, for its caption, and its subtitles when the caption
         has no amounts) and sends its text. For a link it also fetches the
