@@ -17,16 +17,16 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     `photos.js` (photos on items, built to be removable);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
-    `fill.js` (Fill my week: the choosing is pure and tested in Node, the sheet under it),
-    `recipes.js` (Recipes as a photo wall: your recipes, the library, a recipe's page, the web search; the library's photos are
-    `img/library/` with their credits in `js/data/library-photos.js`),
+    `fill.js` (Fill my week),
+    `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
+    `js/data/library-photos.js`),
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
-    `invite.js` (Share list, the invite page; pure: `sharekey.js`, `qr.js`).
+    `invite.js` (Share list; pure: `sharekey.js`, `qr.js`).
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
   `.claude/tools/lookmove.js` (moves a block; never overwrites a module). A block's start is the gather marker, never a
   fixed line. An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
 - **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
-  them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays in app.js too.
+  them needs a redesign (each feature owning its rows), not a move. So does the Plan TAB's drawing.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
   `card`, `fridge`, `prices`, `feedback`, `voice` (a trial). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
   GitHub issue per function and code (`lib/report.js`). Keys and settings are env vars: `docs/ai-setup.md`.
@@ -122,7 +122,8 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `APP_CHECK=require`. App Check starts BEFORE the database and sign-in (`startAppCheck(app).then(...)`).
 - Firestore rules live in `firebase/firestore.rules`; the owner publishes them (`docs/firestore-rules.md`). Previews
   (`*.vercel.app`) use the empty project `market-list-preview-fcccf`; the AI functions refuse previews.
-- **Invites (v3.89):** `?list=<code>&k=<key>`; the key carries its own end (`js/sharekey.js`). Read and change it through `tx` (js/store.js), never from the phone's copy.
+- **Invites:** the link's key carries its own end (`js/sharekey.js`). Change it only through `tx` (js/store.js), never from
+  the phone's copy.
 - New list codes come from `newListCode()`. `privacy.html` says what each feature sends where: a change to that changes
   the page in the same PR.
 
