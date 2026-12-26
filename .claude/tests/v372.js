@@ -132,7 +132,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── H. the styles and Advanced look belong to Look ── */
     await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
     await tap('#optLook'); await shot('advanced'); ok('Advanced look opens', await title()==='Advanced look', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
-    await tap('#planNavS'); await page.waitForTimeout(600); await tap('#setNavP'); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await tap('#setNavP'); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
 
     /* ── I. a phone that had folded sections, dark, French, narrow ── */
     await mk(`localStorage.setItem("ml_optcoll", JSON.stringify(["Look","Help"])); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_lang","fr");`, 360); await shot('fr-home');

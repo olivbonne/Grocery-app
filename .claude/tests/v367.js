@@ -128,7 +128,7 @@ function brute(pool, W, R, F){ let best=[0,0];
       sum: ()=>page.evaluate(()=>(document.querySelector('#flSheet .flsum b')||{}).textContent||""),
       msgs: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flmsg')].map(x=>x.textContent)),
       openFill: async()=>{ await h.tap('#pwFill', 100); await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
-    await h.tap('#planNav, #planNavP', 700); return h; };
+    await h.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(page); return h; };
 
   try{
     const A = await open(seedOf(RECIPES, DAYS)); const { page, tap } = A;
@@ -144,7 +144,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('Tuesday to Thursday from the library are 30 minutes or less', slow.length===0, slow.map(r=>r.name).join());
     const vegOf = rs=>rs.filter(r=>!r.off && /[Vv]egetarian/.test(r.meta)).length;
     ok('the line at the top counts what is shown', (await A.sum())===`5 dinners, ${vegOf(r1)} vegetarian` && vegOf(r1)>=2, await A.sum());
-    ok('a saved recipe says its time is not known, and only looks vegetarian', r1.filter(r=>r.src==="Yours").every(r=>/time not known/.test(r.meta) && !/· Vegetarian/.test(r.meta)), JSON.stringify(r1.filter(r=>r.src==="Yours")));
+    ok('a saved recipe says its time is not known, and only looks vegetarian', r1.filter(r=>r.src==="Saved").every(r=>/time not known/.test(r.meta) && !/· Vegetarian/.test(r.meta)), JSON.stringify(r1.filter(r=>r.src==="Saved")));
 
     /* Swap changes one day only */
     await tap('[data-flswap="2026-12-26"]'); const r2 = await A.rows();
@@ -215,7 +215,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('…with no English left on the sheet', !/\b(Swap|dinners|Plan these|Change the rules|free|time not known)\b/.test(await C.page.textContent('#flSheet')), '');
     await C.ctx.close();
     const D = await open(seedOf(RECIPES, {}), { noLib:true }); await D.openFill();
-    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Yours") && /library didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
+    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Saved") && /library didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
     await D.ctx.close();
     const E = await open(seedOf(RECIPES, DAYS, 'localStorage.setItem("ml_mealslots","0");'));
     ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), await E.page.textContent('#pwFill'));
@@ -227,7 +227,7 @@ function brute(pool, W, R, F){ let best=[0,0];
       const c=await caches.open('ml-shell-1'); for(const f of ['firebase-app.js','firebase-firestore.js']) await c.put('/vendor/firebasejs/10.12.2/'+f, new Response(stub,{headers:{'content-type':'text/javascript'}}));   // as v219.js: never the real SDK
       return !!navigator.serviceWorker.controller; }, STUB);
     await G.ctx.setOffline(true); await G.page.reload({ waitUntil:'domcontentloaded' }); await G.page.waitForSelector('#planNav, #planNavP'); await G.page.waitForTimeout(900);
-    await G.tap('#planNav, #planNavP', 700); await G.openFill(); const o1 = await G.rows();
+    await G.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(G.page); await G.openFill(); const o1 = await G.rows();
     ok('with no connection it still fills six days from the library', held && o1.length===6 && o1.every(r=>r.name && r.src==="New") && (await G.msgs()).length===0, JSON.stringify(o1.map(r=>r.name)));
     await G.tap('#flGo', 500); ok('…and plans them', Object.keys((await G.plan()).days).length===6, '');
     await G.ctx.close();

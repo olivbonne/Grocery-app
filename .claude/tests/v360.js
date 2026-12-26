@@ -75,7 +75,7 @@ const seed = `(() => {
 
   try{
     ok('precondition: the page\'s clock reads Thursday 24 Dec', (await page.evaluate(()=>{ const d=new Date(); return d.getDay()===4 && d.getDate()===24; })), '');
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
 
     /* ── A. this week's past days fold into one line ───────────────────── */
     let w = await week();
@@ -113,7 +113,7 @@ const seed = `(() => {
     ok('the week strip is ‹, the week and › — its own ⋯ is gone', JSON.stringify(strip)==='["pwPrev","pwNow","pwNext"]', JSON.stringify(strip));
     await tap('#shopMenuP'); await tap('#smPlanWeek');
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
-    ok('the header ⋯ › Saved plans opens the week sheet, with Your recipes', rb==='Your recipes · 2', String(rb));
+    ok('the header ⋯ › Saved plans opens the week sheet, with Your recipes', rb==='Saved recipes · 2'   /* SUPERSEDED by v3.86 (O's ask): Yours is Saved */, String(rb));
     await tap('#pwRecipes');
     const rv = await page.evaluate(()=>({ sel:(document.querySelector('#pvRecipes')||{getAttribute:()=>null}).getAttribute('aria-selected'), sheet:!!document.querySelector('.sheet-bg'),
       rows:[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()).sort() }));

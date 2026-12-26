@@ -65,7 +65,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
 
   try{
-    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
 
     /* ── A. opening: a choice, no keyboard ─────────────────────────────── */
     ok('opening Add recipe focuses nothing, so no keyboard comes up', (await focusedField())===null, String(await focusedField()));

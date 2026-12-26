@@ -137,7 +137,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     const look = await page.evaluate(()=>document.body.innerText);
     ok('(B) the "Customise the look" page reads in French', /Couleurs|Mise en page/.test(look) && !/\bBars and overlays\b/.test(look), look.slice(0,200));
     await tap('#lookBack').catch(()=>{});
-    await tap('[id^="planNav"]:visible'); await page.waitForTimeout(500);
+    await tap('[id^="planNav"]:visible'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(500);
     const plan = await page.evaluate(()=>document.body.innerText);
     ok('(B) the Plan page reads in French', !/\bNothing planned\b/.test(plan) && /Menus/.test(plan), plan.slice(0,200));
     await shot('fr-plan');

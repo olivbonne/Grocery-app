@@ -81,7 +81,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_v101')||'{}').plan)||{});
 
   try{
-    await tap('#planNav, #planNavP');
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await openPast();
     let w = await week();
     ok('the seed is on screen: Bolognese on Monday, Tacos on Wednesday',
        w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos', JSON.stringify(w.map(d=>d.meals)));
@@ -116,28 +116,27 @@ const seed = `(() => {
     ok('picking Pasta bake from Your recipes and adding it plans it on Friday and closes the sheet', w[4].meals.join()==='Pasta bake' && !(await has('#paSheet')), JSON.stringify(w[4].meals));
     const pf = (await plan()).days[w[4].key] || [];
     ok('…as dinner', pf.length===1 && pf[0].rid==='r2' && pf[0].slot==='dinner', JSON.stringify(pf));
-    await tap(`[data-pchip^="${w[4].key}|"]`); await tap('#ppDel');
+    await tap(`[data-pchip^="${w[4].key}|"]`); await RF.takeOff(page);   // v3.86: behind the day on the page's Plan button
     w = await week();
     ok('Remove takes it off again', w[4].meals.length===0, JSON.stringify(w[4].meals));
 
     /* ── B. move and copy ──────────────────────────────────────────────── */
     /* SUPERSEDED by v3.59: Move and Copy share one "Move or copy" row, which opens the days (Move first, Copy one tap away). */
-    await tap('[data-pchip$="|e1"]'); await tap('#ppMoveCopy');
-    const monOff = await page.evaluate(k=>{ const b=document.querySelector(`[data-ppmove="${k}"]`); return b ? b.disabled : null; }, w[0].key);
-    const nDays = await page.locator('[data-ppmove]').count();
-    ok('the pick sheet offers Move to the seven days, with the day it is on not pickable', nDays===7 && monOff===true, JSON.stringify({ nDays, monOff }));
-    await tap(`[data-ppmove="${w[1].key}"]`);
+    /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the day on the Plan button opens one sheet to move, copy or remove. Still protects: seven days, and nothing to press while the day and meal are the ones it has */
+    await tap('[data-pchip$="|e1"]'); await tap('#rpDay');
+    const nDays = await page.locator('[data-rdday]').count(), stay = await page.evaluate(k=>{ const b=document.querySelector(`[data-rdday="${k}"]`); return !!b && b.classList.contains('on') && document.querySelector('#rdGo').disabled && document.querySelector('#rdCopy').disabled; }, w[0].key);
+    ok('the sheet offers seven days, the meal\'s own chosen, and nothing to move to yet', nDays===7 && stay===true, JSON.stringify({ nDays, stay }));
+    await RF.planOn(page, w[1].key); await RF.closeSheets(page);
     w = await week();
     ok('Move to Tuesday puts Bolognese on Tuesday and takes it off Monday', w[0].meals.length===0 && w[1].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));
     await tap('#undoBtn');
     w = await week();
     ok('…and Undo puts it back on Monday', w[0].meals.join()==='Bolognese' && w[1].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
-    await tap('[data-pchip$="|e1"]'); await tap('#ppMoveCopy'); await tap('#ppMcCopy');
-    await tap(`[data-ppcopy="${w[5].key}"]`);
+    await tap('[data-pchip$="|e1"]'); await tap('#rpDay'); await RF.planOn(page, w[5].key, '', '#rdCopy'); await RF.closeSheets(page);
     w = await week();
     ok('Copy to Saturday leaves Bolognese on Monday and adds it to Saturday', w[0].meals.join()==='Bolognese' && w[5].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));
     await page.locator('.planday').nth(5).locator('.pchip').first().click(); await page.waitForTimeout(600);
-    await tap('#ppDel');
+    await RF.takeOff(page);
     w = await week();
     ok('…as a separate meal: removing the copy leaves the original', w[0].meals.join()==='Bolognese' && w[5].meals.length===0, JSON.stringify(w.map(d=>d.meals)));
 
@@ -194,7 +193,7 @@ const seed = `(() => {
     /* ── E. your recipes ───────────────────────────────────────────────── */
     await openWeekSheet();
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
-    ok('the week sheet offers Your recipes, with their count', rb==='Your recipes · 2', String(rb));
+    ok('the week sheet offers Your recipes, with their count', rb==='Saved recipes · 2'   /* SUPERSEDED by v3.86 (O's ask): Yours is Saved */, String(rb));
     await tap('#pwRecipes');
     /* SUPERSEDED by v3.60: Your recipes opens the Recipes view beside Week (the household's Plan redesign), not a sheet. Still
        protected: both recipes are listed, nothing there adds to a day by itself, and a tap opens the recipe's editor. */

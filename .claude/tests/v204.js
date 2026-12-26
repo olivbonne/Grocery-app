@@ -142,7 +142,7 @@ const seed = (fill) => `(() => {
 
     /* ── D. nothing drawn is ever saved ─────────────────────────────────── */
     await mk();
-    await tap('#planNav, #planNavP'); await tap('.pdmore'); await tap('#prFood'); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prFood'); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await page.fill('#paName', 'chicken'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const stored = await page.evaluate(()=>{ let s=''; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); s+=localStorage.getItem(k)||''; } return s; });
     ok('a planned meal is saved with an emoji, never markup — no "<svg" anywhere in storage', !/<svg/i.test(stored), '');
