@@ -273,7 +273,7 @@ function barAlpha(k){ const key=BARA_KEY[k]; if(!key) return 100;
 function setTopBar(v, quiet){ topBar=v; setLS("ml_topbar",v); applyTheme(); if(!quiet) A.render(); }
 function setNavBar(v, quiet){ navBar=v; setLS("ml_navbar",v); applyTheme(); if(!quiet) A.render(); }
 function bumpBarAlpha(k,d){ const key=BARA_KEY[k]; if(!key) return;
-  const v=Math.max(0, Math.min(100, barAlpha(k) + d*5));   // how SOLID, as stored; Settings says how see-through, so its + sends -1 (v3.81)
+  const v=Math.max(0, Math.min(100, barAlpha(k) + d*5));   // how SOLID, as stored; Settings says how see-through, so its + sends -1 (v3.82)
   setLS(key, String(v)); applyTheme(); A.render(); }
 /* the composed background, or null when the bar has been left alone. `hexA` turns the resolved hex
    into rgba so the transparency is part of the colour rather than an opacity on the element — an
@@ -288,9 +288,9 @@ function barShadeKey(kind){ return kind==="top" ? "topbar" : kind==="nav" ? "nav
 function barBg(kind){
   const sel = barSel(kind);
   const a = barAlpha(kind);
-  const tinted = sel!=="auto" || (shadeOn[barShadeKey(kind)]||0);   // v3.81: Darker/Lighter alone counts too (on Auto it did nothing)
+  const tinted = sel!=="auto" || (shadeOn[barShadeKey(kind)]||0);   // v3.82: Darker/Lighter alone counts too (on Auto it did nothing)
   if(!tinted && a===100) return null;                 // untouched: the glass recipe still paints
-  /* v3.81 (the household: "transparency doesn't look it does anything"): on the glass itself, the setting thins the glass. It used to swap it
+  /* v3.82 (the household: "transparency doesn't look it does anything"): on the glass itself, the setting thins the glass. It used to swap it
      for the page's colour at that strength, and the glass is only about 60% solid, so the first steps made the bar MORE solid. */
   if(!tinted) return `color-mix(in srgb, var(--glass-bg) ${a}%, transparent)`;
   const base = autoShade(barShadeKey(kind), pickHex(sel) || paperHex());
@@ -448,7 +448,7 @@ function numVal(k){ const o=NUMOPT[k]; if(!o) return 0;
   if(inRange(v)) return v;
   const d=numDefs(); if(d){ const dv=parseInt(d[k],10); if(inRange(dv)) return dv; }
   return o.def; }
-function numShown(k){ const o=NUMOPT[k]; return o && o.inv ? (o.max-numVal(k))+"%" : numVal(k); }   // v3.81: stored as how solid, said as how see-through
+function numShown(k){ const o=NUMOPT[k]; return o && o.inv ? (o.max-numVal(k))+"%" : numVal(k); }   // v3.82: stored as how solid, said as how see-through
 function bumpNum(k,d){ const o=NUMOPT[k]; if(!o) return;
   const v=Math.max(o.min, Math.min(o.max, numVal(k)+d*o.step));
   try{ localStorage.setItem(o.ls, String(v)); }catch(e){}
@@ -503,7 +503,7 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
        expressed as a number, so the escape has to be a value the var simply never takes. */
     Object.keys(NUMOPT).forEach(k=>{ const o=NUMOPT[k]; if(!o.vr) return;
       if(o.off!==undefined && numVal(k)===o.off) rs.removeProperty(o.vr);
-      /* v3.81 (the household: "a thin line below the bottom bar"): Down stops at 40, and the bar floats 10px + the phone's own foot (34px on
+      /* v3.82 (the household: "a thin line below the bottom bar"): Down stops at 40, and the bar floats 10px + the phone's own foot (34px on
          an iPhone) above the edge, so its lowest place left 4px of page showing. Its lowest place is now the edge itself, whatever the
          phone, with the bar's own 1px outline just past it. */
       else if(k==="navy" && numVal(k)===o.max) rs.setProperty(o.vr, "calc(11px + env(safe-area-inset-bottom, 0px))");
@@ -583,9 +583,9 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
     if(TB){ rs.setProperty("--topbar-bg", TB); } else { rs.removeProperty("--topbar-bg"); }
     if(NB){ rs.setProperty("--navbar-bg", NB); } else { rs.removeProperty("--navbar-bg"); }
     if(SB){ rs.setProperty("--srchbar-bg", SB); } else { rs.removeProperty("--srchbar-bg"); }
-    /* v3.81: the frosting goes with the last half of the transparency, or a bar with no colour left would still be a blur */
+    /* v3.82: the frosting goes with the last half of the transparency, or a bar with no colour left would still be a blur */
     [["top","--topfrost"],["nav","--navfrost"],["srch","--srchfrost"]].forEach(([k,v])=>{ const a=barAlpha(k); if(a<50) rs.setProperty(v, String(a/50)); else rs.removeProperty(v); });
-    const tint = k => barSel(k)!=="auto" || (shadeOn[barShadeKey(k)]||0);   // v3.81: glass keeps the theme's own text
+    const tint = k => barSel(k)!=="auto" || (shadeOn[barShadeKey(k)]||0);   // v3.82: glass keeps the theme's own text
     const tOn = (TB && tint("top") && barAlpha("top")>=60) ? onAccent(autoShade("topbar", pickHex(topBar)||paperHex())) : null;
     const nOn = (NB && tint("nav") && barAlpha("nav")>=60) ? onAccent(autoShade("navbar", pickHex(navBar)||paperHex())) : null;
     const sOn = (SB && tint("srch") && barAlpha("srch")>=60) ? onAccent(autoShade("srchbar", pickHex(srchBar)||paperHex())) : null;
