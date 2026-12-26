@@ -246,6 +246,7 @@ export const FR = {
   "Advanced look will be an extra. Your styles, and everything on this page, keep working.": "L'apparence avancée sera un supplément. Vos styles, et tout ce qui est sur cette page, continuent de fonctionner.",
   "Your shop": "Votre magasin",
   "Adding": "Ajouts",
+  "Behaviour": "Comportement",
   "Planning": "Planning",
   "Account": "Compte",
   "Privacy": "Confidentialité",
