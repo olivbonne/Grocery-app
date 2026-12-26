@@ -2,15 +2,15 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.79";
-import { mainOf } from "./fill.js?v=3.79";
+import { planEntries, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planFactsHTML, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel } from "./plan.js?v=3.80";
+import { mainOf } from "./fill.js?v=3.80";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.79"), import("./data/library-photos.js?v=3.79").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.80"), import("./data/library-photos.js?v=3.80").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -142,8 +142,47 @@ function openRecipe(){ const p = A.planPick;
   if(p){ const e = planEntries(p.day).find(x=>x.id===p.id), r = e && e.kind==="recipe" ? recipeById(e.rid) : null; return r ? { on:e, day:p.day, o:p, kind:"mine", r } : null; }
   const r = !page ? null : page.kind==="lib" ? libById(page.id) : recipeById(page.id); return r ? { on:null, o:page, kind:page.kind, r } : null; }
 function editing(){ const d = A.planAdd; if(!d || !d.edit) return null; const c = openRecipe(); return c && c.kind==="mine" && c.r.id===d.rid ? d : null; }
-function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed">${d.steps.map((x,i)=>`<li><textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button></li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>`; }
+/* v3.80 (O: "when I edit the method ... it's removing the number"): the number is written out, not left to the list: an iPhone draws none beside
+   a step that is only a field. It is drawn from the step's place, so it follows when one is added, removed or moved, and is never in the text.
+   "Each step should be able to be moved": the number is what moves it, by the app's own gesture (hold, then drag); a tap on it opens Move up and Move down,
+   for a screen reader and for anyone who can't drag. d.mv is the step whose two buttons are open. */
+function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed" role="list">${d.steps.map((x,i)=>`<li${d.mv===i?` class="mv"`:""}>${d.steps.length>1 ? `<button class="rpstepn" data-pstepmv="${i}" aria-expanded="${d.mv===i}" aria-label="${A.tf("Move step {n}", { n:i+1 })}"><span>${i+1}.</span></button>` : `<span class="rpstepn" aria-hidden="true"><span>${i+1}.</span></span>`}<textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button>${d.mv===i && d.steps.length>1 ? `<div class="rpstepud"><button data-pstepgo="-1"${i?"":" disabled"}>${A.t("Move up")}</button><button data-pstepgo="1"${i<d.steps.length-1?"":" disabled"}>${A.t("Move down")}</button></div>` : ""}</li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>${d.steps.length>1 ? `<p class="hint rpstephint">${A.t("To move a step, hold its number, then drag it. Or tap the number.")}</p>` : ""}`; }
+/* the app's hold and drag (450 ms, then more than 8px) for the steps. Its own hit-testing: tileDragMove goes by places measured once, and here the
+   page scrolls under the finger near its edges, and a step can be many lines tall, so a step gives way once the finger is past its middle. */
+function stepsDrag(d){ const sc = A.app.querySelector(".rpage"), lis = [...A.app.querySelectorAll(".rpstepsed > li")]; if(!sc || lis.length<2) return;
+  const go = (from, to) => { d.steps.splice(to, 0, d.steps.splice(from, 1)[0]); };
+  lis.forEach((li, from)=>{ const h = li.querySelector("[data-pstepmv]"); if(!h) return; let down = null, g = null, held = false;
+    const draw = () => { const y = g.y+sc.scrollTop; li.style.transform = `translateY(${y-g.y0}px)`; g.to = g.others.filter(o=>o.mid<y).length;
+      g.others.forEach((o, i)=>{ o.el.classList.toggle("regdropb", i===g.to); o.el.classList.toggle("regdropa", g.to===g.others.length && i===g.to-1); }); };
+    const edge = () => { if(!g || !li.isConnected) return; const top = sc.querySelector(".rphead").getBoundingClientRect().bottom+34, bot = sc.querySelector(".rpfoot").getBoundingClientRect().top-34;
+      const by = g.y<top ? g.y-top : g.y>bot ? g.y-bot : 0; if(by){ sc.scrollTop += Math.sign(by)*Math.min(14, 2+Math.abs(by)/5); draw(); } requestAnimationFrame(edge); };
+    h.oncontextmenu = e => e.preventDefault();
+    h.onpointerdown = e => { if(e.button) return; held = false; A.pressStart(); down = { x:e.clientX, y:e.clientY }; };
+    h.onmousedown = e => e.preventDefault();   // a field being typed in keeps its keyboard
+    h.onpointermove = e => { if(!down) return;
+      if(!g){ const far = Math.hypot(e.clientX-down.x, e.clientY-down.y)>8; if(!A.longFired){ if(far){ A.pressCancel(); down = null; } return; } if(!far) return;   // moved before the hold: the page scrolls
+        g = { y:e.clientY, y0:down.y+sc.scrollTop, to:from, others:lis.filter(x=>x!==li).map(el=>{ const r = el.getBoundingClientRect(); return { el, mid:r.top+r.height/2+sc.scrollTop }; }) };
+        li.classList.add("regdrag"); try{ h.setPointerCapture(e.pointerId); }catch(_){} requestAnimationFrame(edge); }
+      g.y = e.clientY; draw(); };
+    h.addEventListener("touchmove", e=>{ if(down && A.longFired) e.preventDefault(); }, { passive:false });
+    const end = ok => { A.pressCancel(); held = !!g || (!!down && A.longFired); down = null; if(!g) return; const to = g.to, others = g.others; g = null;
+      li.classList.remove("regdrag"); li.style.transform = ""; others.forEach(o=>o.el.classList.remove("regdropb","regdropa"));
+      if(ok && to!==from){ go(from, to); d.mv = -1; A.render(); } };
+    h.onpointerup = () => end(true); h.onpointercancel = () => end(false); h.onpointerleave = () => { if(!g){ A.pressCancel(); } };
+    h.onclick = () => { if(held){ held = false; return; } d.mv = d.mv===from ? -1 : from; A.render(); const b = A.app.querySelector(`[data-pstepmv="${from}"]`); if(b) b.focus({ preventScroll:true }); }; });
+  A.app.querySelectorAll("[data-pstepgo]").forEach(b=>{ b.onclick = ()=>{ const by = +b.dataset.pstepgo, to = d.mv+by; if(!(to>=0 && to<d.steps.length)) return; go(d.mv, to); d.mv = to; A.render();
+    const n = A.app.querySelector(`[data-pstepgo="${by}"]:not(:disabled)`) || A.app.querySelector("[data-pstepgo]:not(:disabled)"); if(n) n.focus({ preventScroll:true }); const l = A.app.querySelector(".rpstepsed > li.mv"); if(l) l.scrollIntoView({ block:"nearest" }); }; }); }
 function ingEditHTML(d){ return `<div id="paDyn">${planDynHTML()}</div><div class="pingrow rpaddrow"><input class="rpin box" id="paIngIn" placeholder="${A.t("Add an ingredient — “2 lb beef”")}" value="${A.esc(d.q||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" /><button class="pimpgo" id="paIngAdd" aria-label="${A.t("Add this ingredient")}">${A.t("Add")}</button></div>`; }
+/* v3.80: Go back to original fills the fields with the recipe as it first was. Nothing is saved by it: Save does that, Cancel leaves the recipe as it is, and
+   Undo gives back what was in the fields. */
+const draftIs = (d, o) => recipeDraft(Object.assign({}, d, { ing:(d.ing||[]).map(planIngNorm).filter(x=>x.name), course:d.course||guessCourse(d.name) }))===recipeDraft(o);
+function origHTML(d, r){ const o = planOriginal(r); return !o || draftIs(d, o) ? "" : `<button class="optaction rporig" id="edOrig">${A.t("Go back to original")}</button><p class="hint rpstephint">${A.t("Fills in the recipe as it first was. Nothing changes until you press Save.")}</p>`; }
+function origBack(d){ const o = planOriginal(recipeById(d.rid)); if(!o) return; const keys = ["name","ing","steps","course","servings"], had = Object.fromEntries(keys.map(k=>[k, d[k]]));
+  keys.forEach(k=>{ d[k] = o[k]; }); d.mv = -1; A.render();
+  A.showAction("The original is filled in. Press Save to keep it.", "Undo", ()=>{ if(A.planAdd===d) Object.assign(d, had); A.render(); }); }
+/* going into Edit and out of it takes the meal row away and brings it back: the list stays where it is on the screen, as far as the page can scroll */
+export function keepPart(f){ const at = () => { const p = A.app.querySelector(".rpage .rppart"); if(!p) return null; const s = p.closest(".rpage"); return { y:p.getBoundingClientRect().top, s, id:s.id, top:s.scrollTop }; }, a = at(); f(); const b = at();
+  if(a && b && a.id===b.id && a.top>0) b.s.scrollTop += b.y-a.y; }
 /* leaving without saving: nothing is asked, and Undo brings the changes back */
 function editStop(){ const d = A.planAdd, id = d.rid; A.planAdd = null;
   if(recipeDraft(d)===d.was) A.render();
@@ -223,7 +262,7 @@ export function recipePageHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) 
       <div class="rppart${o.hold?" hold":""}">
       ${!ed && v.serves!==written && n && tab==="ing" ? `<div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(written)) })}</div>` : ""}
       ${ed ? (tab==="method" ? stepsEditHTML(ed) : ingEditHTML(ed)) : tab==="method" ? planStepsHTML(steps, ing, v.serves/written) : tab==="ing" ? planIngListHTML(ing, v.serves/written) : `<p class="hint" style="text-align:left">${A.t("Nothing written yet. Tap Edit to add the ingredients.")}</p>`}
-      ${ed ? `<p class="palabel rpcourse">${A.t("Course")}</p>${coursePicker("pacourse", ed.course || guessCourse(ed.name))}<button class="optaction ppdel" data-precdel="${id}">${A.t("Delete recipe")}</button>` : ""}
+      ${ed ? `<p class="palabel rpcourse">${A.t("Course")}</p>${coursePicker("pacourse", ed.course || guessCourse(ed.name))}${origHTML(ed, r)}<button class="optaction ppdel" data-precdel="${id}">${A.t("Delete recipe")}</button>` : ""}
       ${on && !ed ? planRemoveHTML(c.day) : ""}
       ${isLib || ed ? "" : `<p class="rpnote">${A.esc(recipeMeta(r, planRecipeStats()[r.id]))}</p>`}
       ${cr && !ed ? `<p class="rpnote">${A.tf("Photo: {a}, {b}, cropped", { a:`<a href="${A.esc(cr.src)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.by)}</a>`, b: cr.url ? `<a href="${A.esc(cr.url)}" target="_blank" rel="noopener noreferrer">${A.esc(cr.lic)}</a>` : A.esc(cr.lic) })}. ${A.t("It shows the dish, not this exact recipe.")} ${A.tf("Timer sound: {a}, Pixabay.", { a:"Fronbondi_Skegs" })}</p>` : ""}
@@ -352,20 +391,21 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("[data-liblight]", ()=>{ light = !light; A.render(); });
   on("#libRetry", ()=>{ libErr = false; A.render(); });
   /* the recipe's page */
-  on("#lbBack", ()=>{ if(editing()){ editStop(); return; } if(A.planPick) A.planPick = null; else page = null; A.render(); });
+  on("#lbBack", ()=>{ if(editing()){ keepPart(editStop); return; } if(A.planPick) A.planPick = null; else page = null; A.render(); });
   const c = openRecipe(), put = f => b=>{ f(b); A.render(); };   // v3.71: the choices of a recipe that is not on a day are kept with its page; app.js changes a planned meal
   if(c){ all("[data-rpset]", put(b=>{ c.o.set = c.o.set===b.dataset.rpset ? "" : b.dataset.rpset; }));
     all("[data-rpslot]", put(b=>{ c.o.slot = b.dataset.rpslot; c.o.set = ""; }));
     all("[data-rpcourse]", put(b=>{ c.o.set = ""; if(c.kind==="lib") c.o.course = b.dataset.rpcourse; else planSaveRecipe(Object.assign({}, c.r, { course:b.dataset.rpcourse })); }));
     all("[data-rpserv]", put(b=>{ c.o.serves = Math.max(1, Math.min(99, (c.o.serves || c.r.servings || 4) + (+b.dataset.rpserv))); }));
     on("#rpList", ()=>A.recipeToList(c.r, c.o.serves)); }
-  on("#edCancel", editStop);
+  on("#edCancel", ()=>keepPart(editStop));
   if(A.planAdd){ on("#paTabIng", ()=>tabTo(A.planAdd, "ing")); on("#paTabMethod", ()=>tabTo(A.planAdd, "method")); }
   const ed = editing();
   if(ed){ const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight+"px"; };   // a step's box is as tall as its words
     app.querySelectorAll("[data-pstep]").forEach(t=>{ fit(t); t.oninput = ()=>{ ed.steps[+t.dataset.pstep] = t.value; fit(t); }; });
-    all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); A.render(); });
-    on("#pStepAdd", ()=>{ ed.steps.push(""); A.render(); const t = [...app.querySelectorAll("[data-pstep]")].pop(); if(t) t.focus(); }); }
+    all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); ed.mv = -1; A.render(); });
+    stepsDrag(ed); on("#edOrig", ()=>origBack(ed));
+    on("#pStepAdd", ()=>{ ed.steps.push(""); ed.mv = -1; A.render(); const t = [...app.querySelectorAll("[data-pstep]")].pop(); if(t) t.focus(); }); }
   if(c) for(const p of ["lb","pp"]){ on(`#${p}Ing`, ()=>tabTo(c.o, "ing")); on(`#${p}Method`, ()=>tabTo(c.o, "method")); }
   const sh = $(".rpage"); if(sh){ sh.addEventListener("scroll", tabsStuck, { passive:true }); on(".rpbarback", ()=>{ const b = $("#lbBack, #paBack"); if(b) b.click(); }); sh.addEventListener("focusin", e=>[0,400].forEach(ms=>setTimeout(()=>tabsOff(e.target), ms))); tabsStuck(); }
   on("#lbSave", ()=>{ const L = page && libById(page.id); if(!L) return; const prev = A.snapState(); libAdopt(L); A.render(); A.showUndo(prev, A.tf("{x} saved to your recipes", { x:L.name })); });

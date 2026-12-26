@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.79";
-import { stepAmounts } from "./stepamts.js?v=3.79";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.80";
+import { stepAmounts } from "./stepamts.js?v=3.80";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -174,7 +174,7 @@ function planWords(x, all){ const n=planIngNorm(x), L=(all||[]).map(planIngNorm)
 /* what "toppings" needs to be bought: the choices, as the item's note. Any other name says it by itself, and gets none. */
 function planIngNote(x, all){ if(!LOOSE_NAME.test(planIngNorm(x).name)) return ""; const w=planWords(x, all); return w.more.replace(/^[\s,:;–-]+/,"").replace(/^\((.*)\)$/,"$1").slice(0,140); }
 function planIngRow(x, i, all){ const w=planWords(x, all), n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
-  return `<li class="pping">${em?`<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em}</span>`:""}<span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
+  return `<li class="pping"><span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em||""}</span><span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
 /* v3.70: the same row while its recipe is being edited: the name and the amount are typed where they stand. The amount shows as
    it does on the page, and is only kept in those words when it is changed. */
 function planIngEditRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid);
@@ -204,7 +204,7 @@ function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uF
 /* v3.79 (O's ask): the method with each ingredient's amount in the sentence, for the servings shown. The saved steps are not changed, and a
    timer still goes by its place in them. */
 function planStepsHTML(steps, ing, f){ const list=stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : [], marks=stepAmounts(steps, list);
-  return `<ol class="ppsteps pasteps">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
+  return `<ol class="ppsteps pasteps" role="list">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
 function planStepHTML(step, marks){ const src=String(step||""); let out="", at=0;
   const words=(a, b)=>{ let h="", p=a; for(const m of marks||[]) if(m.at>=a && m.at<b || (m.at===b && b===src.length)){ const b_=`<b class="ppamt">${A.esc(m.total ? A.tf("{x} in total", { x:m.amt }) : m.amt)}</b>`;
       h+=A.esc(src.slice(p, m.at))+(m.total ? " "+b_ : b_+" "); p=m.at; } return h+A.esc(src.slice(p, b)); };
@@ -341,8 +341,14 @@ function wirePlanDyn(){
   const each=(sel, f)=>document.querySelectorAll(sel).forEach(b=>{ b.oninput=()=>{ if(A.planAdd) f(b); }; b.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); b.blur(); } }; });
   /* the original's words for it no longer fit once it is changed, and a new name finds its own category */
   each("[data-pining]", b=>{ const i=+b.dataset.pining, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]={ name:b.value.trim(), cat:"", qty:x.qty, weight:x.weight }; });
-  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value), x.said ? { said:x.said } : {}); });   // v3.79: the words are shown without their amount, so a new amount leaves them right
+  each("[data-pinamt]", b=>{ const i=+b.dataset.pinamt, x=planIngNorm(A.planAdd.ing[i]); A.planAdd.ing[i]=Object.assign({ name:x.name, cat:x.cat }, planAmtTyped(b.value), x.said ? { said:x.said } : {}); amtFit(b); });   // v3.79: the words are shown without their amount, so a new amount leaves them right
+  document.querySelectorAll("[data-pinamt]").forEach(amtFit);
 }
+/* v3.80: a long amount ("390-420ml") gets the room it needs, on its own row, up to about a third of it; the name has the rest */
+let _amtPen=null;
+function amtFit(b){ const row=b.closest(".pping"), c=getComputedStyle(b); if(!row || !row.clientWidth) return;
+  _amtPen=_amtPen || document.createElement("canvas").getContext("2d"); if(!_amtPen) return; _amtPen.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  b.style.flexBasis=Math.max(82, Math.min(Math.ceil(_amtPen.measureText(b.value).width)+9, Math.round(row.clientWidth*.38)))+"px"; }
 /* v1.86: a photo from a phone is several megabytes and the request body is capped well below that, so
    the picture is scaled down and re-encoded here before it is ever sent. It also makes the round trip
    quick enough to wait for. */
@@ -840,6 +846,20 @@ function planImpGo(){
 /* v3.70: "Vegan" and "Vegetarian" were read from the ingredients, so they go when an ingredient is added or renamed */
 function planDietStill(prev, ing){ const had=new Set((prev.ing||[]).map(x=>planIngNorm(x).name.toLowerCase()));
   return ing.every(x=>had.has(x.name.toLowerCase())) ? prev : Object.assign({}, prev, { diet:[] }); }
+/* v3.80 (O: "keep the original, even though we have a new thing, just like go back to original"): r.orig holds, for each part an edit changed, what it
+   was before the first change, and nothing else, so an unchanged recipe is no heavier and a later edit never overwrites it. It is part of the recipe: it
+   syncs, and is in the backups. A part changed back drops out; with none left the recipe is its original again. What Edit cannot change (the
+   photo, the link, the time, the line about it) is not in it, nor is how a row is drawn (v3.79), which is not in the recipe at all. */
+const ORIG_OF = { name:r=>String(r.name||"").trim(), ing:r=>(Array.isArray(r.ing)?r.ing:[]).map(planIngNorm).filter(x=>x.name), steps:r=>(Array.isArray(r.steps)?r.steps:[]).map(x=>String(x||"").trim()).filter(Boolean),
+  course:r=>recipeCourse(r), servings:r=>+r.servings||4, diet:r=>planDiet(r.diet) };
+const origAll = r=>Object.fromEntries(Object.keys(ORIG_OF).map(k=>[k, ORIG_OF[k](r)])), origSame = (a, b)=>JSON.stringify(a)===JSON.stringify(b);
+const origHeld = r=>(r && r.orig && typeof r.orig==="object" && !Array.isArray(r.orig)) ? r.orig : null;
+/* the recipe as it first was, or null when it still is */
+function planOriginal(r){ const o=origHeld(r); return o && Object.keys(o).length ? origAll(Object.assign({}, r, o)) : null; }
+function planOrigKeep(prev, next){ if(!prev.id) return next; const was=origAll(Object.assign({}, prev, origHeld(prev)||{}));
+  if(was.diet.length && origSame(was.ing, ORIG_OF.ing(next))) next=Object.assign({}, next, { diet:was.diet });   // the same ingredients again: what they were found to be holds again
+  const now=origAll(next), o={}; Object.keys(was).forEach(k=>{ if(!origSame(was[k], now[k])) o[k]=was[k]; });
+  return Object.keys(o).length ? Object.assign({}, next, { orig:o }) : next; }
 function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe without planning it (the button's click event is not that)
   if(!A.planAdd) return;
   const nm=(A.planAdd.name||"").trim();
@@ -855,7 +875,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
        existing recipe so an edit that did not re-import keeps its source, method and servings. */
     const rid = A.planAdd.rid || ("pr"+Date.now().toString(36));
     const prev = recipeById(rid) || {};
-    planSaveRecipe({ id:rid, name:nm, emoji:"", ing, servings: A.planAdd.servings || prev.servings || 4,
+    planSaveRecipe(planOrigKeep(prev, { id:rid, name:nm, emoji:"", ing, servings: A.planAdd.servings || prev.servings || 4,
                      src: A.planAdd.src || prev.src || "",
                      pic: planPicOk(A.planAdd.pic) ? A.planAdd.pic : (A.planAdd.src && A.planAdd.src!==prev.src ? "" : (planPicOk(prev.pic) ? prev.pic : "")),   // v3.61
                      ...(prev.ph && !(A.planAdd.src && A.planAdd.src!==prev.src) ? { ph:prev.ph } : {}),   // v3.68: its bigger picture, while the link is the same
@@ -863,7 +883,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      course: A.planAdd.course || prev.course || guessCourse(nm),   // v2.05
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
-                     ...(prev.lib ? { lib:prev.lib } : {}) });   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
+                     ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }
     if(saveOnly===true){ A.planAdd=null; A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); return; }
@@ -919,4 +939,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
+export {planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, planFactsHTML, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe};
