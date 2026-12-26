@@ -2685,6 +2685,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rphead.stuck .rpbar { visibility:visible; }
 .rphead.stuck .rptabs > * { min-height:44px; padding:2px; font-size:14px; font-weight:800; }
 .rphead.stuck .rptabs b { display:none; }
+.rppart { display:flow-root; }   /* v3.79: its first margin stays inside, or the one .rphead.stuck adds would swallow it */
 .rppart.hold { min-height:calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .rptabs > * { flex:1 1 0; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:60px; padding:6px 4px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-size:12.5px; font-weight:700; text-decoration:none; }
 .rptabs b { font-family:'Outfit',system-ui,sans-serif; font-size:16px; font-weight:800; line-height:1.25; display:flex; align-items:center; min-height:20px; }
