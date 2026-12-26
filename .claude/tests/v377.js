@@ -5,6 +5,7 @@
    - the group is, in order: Read the receipt after a shop, Memberships, Cards, Share my prices with others, Weekly shelf prices; each on one line at 390 px;
    - the texts are the short ones, and each switch still does what it did;
    - Weekly shelf prices is last, greyed, says why, and nothing happens when it is tapped; a phone that had it on is off, Edit item offers no Shelf prices, and nothing is asked;
+   - Siri & Shortcuts is under Adding, next to Smart add ("maybe you should bring it to shopping"), not in Account, and opens its set-up;
    - the search still finds Cards by its old name; French has the words; the Privacy page still says what is shared. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -44,7 +45,6 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(2500); return y; };
     const home = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); };
 
-    const title = async () => (await at()).title, open = async s => { await home(); await tap(`.optsect[data-sect="${s}"]`); };
     const areas = () => pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].filter(e => e.getClientRects().length).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join());
     const sects = () => pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length).map(e => e.dataset.sect).join());
     const seen = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
@@ -68,6 +68,12 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await tap('[data-optfold="Memberships"]'); await shot('memberships'); ok('Memberships has its short text', await pg.evaluate(() => [...document.querySelectorAll('.optinfold')].some(e => e.getClientRects().length && e.textContent.trim() === "10% off one shop a month. Match these to your membership's rules.")), '');
     await tap('[data-optfold="Memberships"]'); await tap('[data-optfold="Cards"]'); await shot('cards'); ok('Cards opens in place', await v('[data-opt-cardask]') === 2 && await title() === 'Shopping', '');
     await home(); const find = async q => { await pg.fill('#optSearch', q); await pg.waitForTimeout(400); return v('[data-opt-cardask]'); }; ok('the search finds Cards by its old name too', await find('cards at the till') === 2 && await find('cards') === 2, ''); await pg.fill('#optSearch', '');
+
+    /* Siri & Shortcuts */
+    await open('Account'); const s0 = await v('#optSiri'); await open('Shopping'); const ad = await pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.classList.contains('optsub') && /^Adding/.test(e.textContent)); return k.slice(i + 1, i + 5).map(e => e.querySelector('.optlabel').childNodes[0].textContent.trim()).join('|'); });
+    await pg.evaluate(() => document.querySelector('#optSiri').scrollIntoView({ block: 'center' })); await shot('adding');
+    ok('Siri & Shortcuts is in Shopping, under Adding, next to Smart add, and no longer in Account', s0 === 0 && ad === 'Smart add|Siri & Shortcuts|New items in Regulars|Ideas for each category', JSON.stringify([s0, ad]));
+    await tap('#optSiri'); ok('…and still opens its set-up', await pg.evaluate(() => /Shortcut/.test((document.querySelector('.sheet, [role="dialog"]') || {}).textContent || '')), ''); await shot('siri'); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2000);
 
     /* a phone that had shelf prices on */
     await pg.evaluate(() => localStorage.setItem('ml_feed', '1')); const asked = []; pg.on('request', q => { if (/\/api\/prices/.test(q.url())) asked.push(q.url()); });
