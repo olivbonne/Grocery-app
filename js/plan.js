@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.89";
-import { stepAmounts } from "./stepamts.js?v=3.89";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.90";
+import { stepAmounts } from "./stepamts.js?v=3.90";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */

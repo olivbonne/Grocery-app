@@ -80,7 +80,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 2, 3 the card sheet ─────────────────────────────────────────── */
     await mk({ store:'dand', extra:cardsLS(CARDS) });
-    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.89: at a shop the button brings its card down; a tap on that shows it big */
+    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.90: at a shop the button brings its card down; a tap on that shows it big */
     const b = await page.evaluate(()=>{ const f=document.querySelector('#cardSwipe'), band=f && f.firstElementChild, svg=f && f.querySelector('.bc128');
       return { cls:band && band.className, t:band && band.textContent, bg:band && getComputedStyle(band).backgroundColor, above:!!(band && svg && band.getBoundingClientRect().bottom<=svg.getBoundingClientRect().top+1),
         img:!!document.querySelector('#cardSheet img:not(.bc128)') }; });

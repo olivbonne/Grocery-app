@@ -61,7 +61,7 @@ const ITEMS = [it("1", "Milk", "dairy", { note: "Soy, high protein, VitaSoy, the
       /* SUPERSEDED by v3.57: the card and receipt moved up to follow Sort, and the look rows (More display options among them)
          sit under a Display heading after them — the household's choice. Still protected: More display options comes after
          the looks and before At home, outside it, with At home closed. */
-      /* SUPERSEDED by v3.89: the card is in the top bar, not here */
+      /* SUPERSEDED by v3.90: the card is in the top bar, not here */
       m0.look >= 0 && m0.more > m0.look && m0.card < 0 && m0.more < m0.home && !m0.inHome && m0.homeOpen === 'false', JSON.stringify(m0));
     /* quick looks = 1–4 */
     await pg.click('[data-sm-look="simple"]'); await pg.waitForTimeout(500);

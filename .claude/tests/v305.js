@@ -78,7 +78,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('a preview gets the preview project; everything else the config it was given', E.firebaseConfigFor(yes[0], live).projectId==='market-list-preview-fcccf' && E.firebaseConfigFor('grocery-app-2-sage.vercel.app', live)===live && E.firebaseConfigFor('', live)===live);
     ok('js/env.js is pure, imported versioned and precached; index.html still carries the live project', !/^\s*import\s/m.test(fs.readFileSync(path.join(ROOT,'js','env.js'),'utf8')) && /from "\.\/env\.js\?v=\d+\.\d+"/.test(src) && /"\/js\/env\.js\?v=\d+\.\d+"/.test(sw) && /projectId: "grocery-list-88109"/.test(html));
     const D = DOC({ items:[ it("1","Milk","dairy") ] });
-    const look = ()=>page.evaluate(()=>{ const v=document.querySelector('.topfix .appver');   /* SUPERSEDED by v3.89: on the live app the version is in the ⋯ (v272.js), so the top bar carries only a preview's label */ const r=v?v.getBoundingClientRect():null;
+    const look = ()=>page.evaluate(()=>{ const v=document.querySelector('.topfix .appver');   /* SUPERSEDED by v3.90: on the live app the version is in the ⋯ (v272.js), so the top bar carries only a preview's label */ const r=v?v.getBoundingClientRect():null;
       return { project:(window.__fbConfig||{}).projectId, ver:v?v.textContent.trim():'', inside:r ? (r.left>=0 && r.right<=391) : null, ac:!!window.__acStarted, host:location.hostname }; });
     /* as usual (the test server) */
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:'localStorage.setItem("ml_nosmall","1");' });

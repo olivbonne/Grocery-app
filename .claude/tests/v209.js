@@ -70,7 +70,7 @@ const SEED = `(() => {
   try{
     /* ── A. reading ────────────────────────────────────────────────────── */
     await tap('#setNav, #setNavP, #setNavS');
-    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu; by v3.89: it is in Shop's top bar. Still protects: it is offered and reads the photo */
+    await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu; by v3.90: it is in Shop's top bar. Still protects: it is offered and reads the photo */
     ok('the Shop page offers "Read receipt"', await has('#tcRcpt'), '');
     await readReceipt('#tcRcpt');
     ok('the photo goes to /api/receipt, as an image the phone has already shrunk', sent.length===1 && /^data:image\/jpeg;base64,/.test(sent[0].image||''), JSON.stringify(sent.map(s=>String(s.image||'').slice(0,30))));
@@ -124,7 +124,7 @@ const SEED = `(() => {
     await tap('#setNav, #setNavP, #setNavS');
     await page.evaluate(()=>{ const d=new Date(); const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); localStorage.setItem('ml_rcptday', k+'|30'); });   // SUPERSEDED by v2.29: the day's limit is 30, not 10
     const before = sent.length;
-    await tap('#cartNav, #cartNavP'); await readReceipt('#tcRcpt');   /* SUPERSEDED by v3.89: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the limit and the error message */
+    await tap('#cartNav, #cartNavP'); await readReceipt('#tcRcpt');   /* SUPERSEDED by v3.90: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the limit and the error message */
     const capMsg = await page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ') : ''; });
     /* SUPERSEDED by v2.29: the limit is 30 a day (it was 10) and the message says to keep the receipt. Still protects: the
        receipt past the limit is stopped before any request, with a message. */
@@ -132,7 +132,7 @@ const SEED = `(() => {
     await tap('#rcOk');
     await page.evaluate(()=>localStorage.removeItem('ml_rcptday'));
     replyStatus=500; replyBody={ error:'Server not configured', code:'not_configured' };
-    await tap('#cartNav, #cartNavP'); await readReceipt('#tcRcpt');   /* SUPERSEDED by v3.89: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the limit and the error message */
+    await tap('#cartNav, #cartNavP'); await readReceipt('#tcRcpt');   /* SUPERSEDED by v3.90: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the limit and the error message */
     const errMsg = await page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ') : ''; });
     ok('a server that is not set up says so plainly', /isn't set up/.test(errMsg), errMsg.slice(0,120));
     await tap('#rcOk');

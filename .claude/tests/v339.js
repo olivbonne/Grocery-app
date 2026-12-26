@@ -64,7 +64,7 @@ async function page(browser, port, errors, ls, items) {
     ok('…picking Everyday Rewards ties it, and only it, to this shop', w2.name === 'Everyday Rewards' && w2.st.join('|') === 'Flybuys:|Everyday Rewards:dand', JSON.stringify(w2));
     await pg.click('#cardWrong'); await pg.waitForTimeout(300); await pg.click('#cardNudge #cardNudgeNone'); await pg.waitForTimeout(400);
     const w3 = await pg.evaluate(() => ({ card: !!document.getElementById('tcCard'), rc: !!document.getElementById('tcRcpt') }));
-    /* SUPERSEDED by v3.89: the Card and Receipt buttons are always there (the household: "a quick button to show the cards regardless of whether I'm at the shop"). Still protects: that shop's
+    /* SUPERSEDED by v3.90: the Card and Receipt buttons are always there (the household: "a quick button to show the cards regardless of whether I'm at the shop"). Still protects: that shop's
        card no longer comes down: the button opens the cards */
     await pg.click('#tcCard'); await pg.waitForTimeout(500);
     ok('…after "No card at this shop" the button shows My cards, not a card for this shop', w3.card && w3.rc && await pg.evaluate(() => !document.getElementById('cardNudge') && !!document.getElementById('cardSheet')), JSON.stringify(w3));
@@ -72,7 +72,7 @@ async function page(browser, port, errors, ls, items) {
     /* 3. no tie by a word every market shares */
     pg = await page(browser, port, errors, { ml_store: 'dmkt', ml_cards: JSON.stringify([{ id: 'm1', name: 'Market Place Fresh', num: '123456789' }]) }, [it('1', 'Bananas', 'fruit')]);
     await pg.click('#tcCard'); await pg.waitForTimeout(400);
-    const m = await pg.evaluate(() => ({ card: !!document.getElementById('cardNudge') /* v3.89: the button is always there; what it must not do is offer this card as the market's */, loc: (document.querySelector('#topfix .hshop') || {}).textContent || '' }));
+    const m = await pg.evaluate(() => ({ card: !!document.getElementById('cardNudge') /* v3.90: the button is always there; what it must not do is offer this card as the market's */, loc: (document.querySelector('#topfix .hshop') || {}).textContent || '' }));
     ok('Market Place Fresh does not show at Dandenong market ("market" ties nothing)', !m.card && /Dandenong market/.test(m.loc), JSON.stringify(m));
     await pg.close();
     /* 5. the + sheet, option B */

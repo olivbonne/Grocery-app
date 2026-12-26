@@ -75,7 +75,7 @@ const seed = `(() => {
       const labels=[...el.querySelectorAll('.smtlabel')].map(l=>l.textContent.trim());
       return { labels, more:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'),
         sorts:[...el.querySelectorAll('[data-sm-sort]')].map(b=>b.dataset.smSort), inBox:!!el.querySelector('#smMoreBox [data-sm-sort]') }; });
-    ok('Sort is the menu\'s first row' /* SUPERSEDED by v3.89: the Store row left Shop\'s ⋯ for the pin in the top bar */, m && m.labels[0]==='Sort', JSON.stringify(m && m.labels));
+    ok('Sort is the menu\'s first row' /* SUPERSEDED by v3.90: the Store row left Shop\'s ⋯ for the pin in the top bar */, m && m.labels[0]==='Sort', JSON.stringify(m && m.labels));
     ok('…shown with More display options closed', m && m.more==='false' && m.sorts.includes('alpha') && m.sorts.includes('cat'), JSON.stringify(m));
     await tap('[data-sm-sort="alpha"]');
     const s1 = await page.evaluate(()=>({ sorts:localStorage.getItem('ml_sorts')||'', open:!!document.getElementById('shopMenuEl') }));
