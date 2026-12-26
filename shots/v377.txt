@@ -1,3 +1,0 @@
-FAIL  …on one screen, clear of the tabs, on a phone of 428 by 926   [{"last":779,"nav":766},{"last":779,"nav":684}]
-25/26 passed
-exit 1

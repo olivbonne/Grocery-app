@@ -1,3 +1,0 @@
-FAIL  (13) Settings says when backups are taken (once a day, on leaving the app, the last seven days)   On this phone only. A card comes up when you finish a shop at its store, and from the Shop page's menu. | Backups on this phone: none yet. | Moves this list to the thirteen categories, in the order a shop is walked (Bakery, Deli, Dairy, Pantry, Frozen…). Items and Regulars move to where shops shelve them; categories you made stay. A backup is taken first.
-18/19 passed
-exit 1
