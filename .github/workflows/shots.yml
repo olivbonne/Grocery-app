@@ -1,0 +1,26 @@
+name: shots
+on: { push: { branches: [recipes-photo-wall-shots] } }
+permissions: { contents: write }
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
+      - run: |
+          python3 -m http.server 8971 >/dev/null 2>&1 &
+          sleep 2; mkdir -p shots
+          timeout 300 node .claude/tests/perf.js 8971 > shots/perf.txt 2>&1 || true
+          for v in 384; do node .claude/tests/v$v.js 8971 shots/v$v.png > shots/v$v.txt 2>&1 || true; done
+          run(){ timeout 280 node .claude/tests/$1.js 8971 2>&1 | grep -v '^PASS' > shots/$1.txt; }
+          export -f run; printf '%s\n' $(cat .claude/tests/shots.list) | xargs -P3 -I{} bash -c 'run {}' || true
+      - run: |
+          git config user.name shots; git config user.email shots@users.noreply.github.com
+          git add -f shots && git commit -q -m "shots" && git push -q
