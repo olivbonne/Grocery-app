@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.81";
-import { stepAmounts } from "./stepamts.js?v=3.81";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.82";
+import { stepAmounts } from "./stepamts.js?v=3.82";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -386,7 +386,9 @@ function planShrinkImage(file, maxPx, quality){
    "couldn't read that" sends someone hunting in the wrong place — the whole reason the endpoint
    returns a code alongside its message. */
 function isTikTok(u){ return /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(String(u||"")); }
-function planImpMessage(code, url){
+/* v3.82: the site a link is on, by the name the person knows it by, or "" for any other page */
+function viaOf(url){ let h=""; try{ h=new URL(String(url||"")).hostname.toLowerCase(); }catch(e){} const k=Object.keys(VIA).find(k=>h===k+".com" || h.endsWith("."+k+".com")) || ({ "youtu.be":"youtube", "fb.watch":"facebook" })[h]; return k ? VIA[k][0] : ""; }
+function planImpMessage(code, url, hidden){
   switch(code){
     case "signin":         return A.t("This phone isn't signed in yet. Check your connection and try again.");
     case "appcheck":       return A.t("The app couldn't prove it's the real app. Close it completely and open it again.");
@@ -399,7 +401,8 @@ function planImpMessage(code, url){
     case "vision_model":   return A.t("Reading photos needs a vision model set up (GROQ_VISION_MODEL — see docs/ai-setup.md). A link or pasted text works now.");
     case "bad_url": case "blocked_url": return A.t("That link can't be opened. Paste the recipe's web address.");
     case "not_a_page":     return A.t("That link isn't a web page.");
-    case "no_caption":     return isTikTok(url)
+    case "no_caption":     if(hidden) return A.tf("{x} didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo.", { x:viaOf(url)||A.t("The site") });   // v3.82: the words never reached us, so nothing is said about what is in them
+      return isTikTok(url)
       ? A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.")
       : A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: Instagram, Facebook and YouTube say "post"
     case "fetch_failed":   if(isTikTok(url)) return A.t("TikTok didn't show this video's caption just now. Try again in a minute, or take a screenshot of the caption and use From a photo.");
@@ -572,7 +575,7 @@ async function planImport(payload){
                             cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
     }
     A.planAdd.impBusy=false;
-    A.planAdd.impErr=planImpMessage(code, payload && payload.url);
+    A.planAdd.impErr=planImpMessage(code, payload && payload.url, !!(data && data.hidden));
     A.render(); return;
   }
   /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */
@@ -581,7 +584,10 @@ async function planImport(payload){
   if(A.planAdd!==me) return;
   const ing=planReadIng(data);
   A.planAdd.impBusy=false;
-  if(!ing.length){ A.planAdd.impErr="No ingredients found in that."; A.render(); return; }
+  if(!ing.length){ A.planAdd.impErr="No ingredients found in that.";
+    if(isUrl && viaOf(payload.url)){ A.planAdd.impErr=planImpMessage("no_caption", payload.url); A.planAdd.pic=pic;   // v3.82: a caption that came through without a recipe in it: said so, with the same ways on
+      A.planAdd.impFail={ code:"no_caption", src:payload.url.trim(), cap:String((data && data.title) || "").replace(/\s+/g," ").trim().slice(0,120) }; }
+    A.render(); return; }
   A.planAdd.ing = A.planAdd.ing.concat(ing);
   if(!(A.planAdd.name||"").trim() && data && data.title) A.planAdd.name=String(data.title).slice(0,80);
   if(!A.planAdd.edit) A.planAdd.rid="";
@@ -821,8 +827,12 @@ function sharedRecipeURL(){
     if(u.protocol!=="http:" && u.protocol!=="https:") return "";
     return u.toString(); }catch(e){ return ""; }
 }
+/* v3.82 (O asked what else the Shortcut could pass on): the words of a recipe, selected in Notes, Safari or a screenshot and shared, are read as
+   pasted text is. A link in them stays the recipe's source. Only words that read like a recipe: apps add a line of their own to a shared link. */
+function sharedRecipeText(){ const raw=String(A.params.get("import") || "").trim().slice(0,12000);
+  return raw.replace(/https?:\/\/\S+/g,"").trim().length>=60 && looksLikeRecipe(raw) ? raw : ""; }
 function takeSharedRecipe(){
-  const u = sharedRecipeURL(); if(!u) return;
+  const txt = sharedRecipeText(), u = sharedRecipeURL(); if(!u && !txt) return;
   /* Strip it out of the address bar before doing anything with it: a reload must not import the same
      page a second time, and the link is not ours to keep in a URL people may share onward. */
   try{ ["import","url","text","title"].forEach(k=>A.params.delete(k));
@@ -833,17 +843,17 @@ function takeSharedRecipe(){
      Firebase can still import a recipe. Guarding on `configured` would have refused them for no reason,
      and would have made this whole path untestable, since the suites run local-only by design. */
   /* v3.66: a browser opened by the iPhone Shortcut for the first time asks for a name first; the link waits for it */
-  if(!A.me){ try{ sessionStorage.setItem("ml_pendingrecipe", u); }catch(e){} return; }
-  openSharedRecipe(u);
+  if(!A.me){ try{ sessionStorage.setItem("ml_pendingrecipe", txt || u); }catch(e){} return; }
+  openSharedRecipe(u, txt);
 }
 function takePendingRecipe(){ let u=""; try{ u=sessionStorage.getItem("ml_pendingrecipe")||""; sessionStorage.removeItem("ml_pendingrecipe"); }catch(e){}
-  if(/^https?:\/\//i.test(u)) openSharedRecipe(u); }
-function openSharedRecipe(u){
+  if(/^https?:\/\/\S+$/i.test(u)) openSharedRecipe(u); else if(u){ const m=u.match(/https?:\/\/[^\s"'<>]+/); openSharedRecipe(m ? m[0] : "", u); } }
+function openSharedRecipe(u, txt){
   A.optOpen=false; A.listsOpen=false; A.view="plan"; A.planWeek=0;
   A.planAdd = { day:A.dayKey(new Date()), kind:"recipe", name:"", ing:[], rid:"", edit:false, step:"choose", q:"",
-              imp:"link", impVal:u, impBusy:false, impErr:"", impFail:null, src:"", pic:"", steps:[], servings:0, slot:"", serves:0, course:"" };
+              imp:txt ? "paste" : "link", impVal:txt || u, impBusy:false, impErr:"", impFail:null, src:txt ? u : "", pic:"", steps:[], servings:0, slot:"", serves:0, course:"" };
   A.render();
-  planImport({ url:u });
+  planImport(txt ? { text:txt.slice(0,7900) } : { url:u });
 }
 function planImpGo(){
   if(!A.planAdd || A.planAdd.impBusy) return;

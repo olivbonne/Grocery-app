@@ -716,6 +716,25 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
     r.code === 502 && r.body.code === 'no_caption' && /^data:image\/jpeg;base64,/.test(r.body.pic || '') && !calls.some(c => /api\.groq\.com|generativelanguage/.test(c.url)),
     JSON.stringify({ c: r.code, code: r.body.code, pic: !!r.body.pic }));
 
+  /* ── v3.82: O shared eight Instagram posts; each came back with no caption at all, and the app said the caption "doesn't list the ingredients". ── */
+  const seen81 = [], e81 = console.error; console.error = (m) => seen81.push(String(m));
+  for (const [what, head] of [['no words at all', ''], ['only the site\'s own name', '<meta property="og:title" content="Instagram"><meta property="og:description" content="">'], ['a sign-in title', '<meta property="og:title" content="Log in • Instagram">']]) {
+    reset(); pages['https://www.instagram.com/reel/HID/'] = { body: '<html><head>' + head + '</head><body><div id="app"></div></body></html>' };
+    r = await call({ url: 'https://www.instagram.com/reel/HID/' });
+    ok('v3.82: Instagram gives ' + what + ': the answer says the caption was hidden', r.code === 502 && r.body.code === 'no_caption' && r.body.hidden === true && !r.body.caption, JSON.stringify(r.body));
+  }
+  ok('…and one fixed line per failed read says which site and why, never the address', seen81.filter(m => m === '[read] instagram: caption hidden').length === 3 && !seen81.some(m => /HID/.test(m)), JSON.stringify(seen81));
+  for (const [t, hid] of [['簡単な餃子', false], ['Soup!', false], ['', true]]) {
+    reset(); pages['https://www.instagram.com/reel/SH/'] = { body: '<html><head><meta property="og:title" content="' + t + '"></head><body></body></html>' };
+    r = await call({ url: 'https://www.instagram.com/reel/SH/' });
+    ok('v3.82: a short caption is still a caption ("' + t + '")', r.body.code === 'no_caption' && !!r.body.hidden === hid && (hid || r.body.caption === t), JSON.stringify(r.body));
+  }
+  reset(); seen81.length = 0; groqReply = { title: 'My day', servings: 4, items: [], steps: [] };
+  tiktokOembed = { title: 'Come and spend the day with me in the kitchen, full recipe is on my website, link in bio' };
+  r = await call({ url: 'https://www.tiktok.com/@cook/video/123' });
+  ok('v3.82: a caption that comes through without a recipe in it is written down too (it left no trace before)', r.code === 200 && r.body.items.length === 0 && seen81.includes('[read] tiktok: no ingredients in its text'), JSON.stringify([r.body, seen81]));
+  console.error = e81; reset();
+
   reset();
   pages['https://www.youtube.example.com/watch'] = { body: '<html><body><p>Pancakes. 2 eggs, 1 cup flour, 1 cup milk, a pinch of salt and butter for the pan.</p></body></html>' };
   r = await call({ url: 'https://www.youtube.example.com/watch' });
