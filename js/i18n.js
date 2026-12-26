@@ -1394,6 +1394,8 @@ export const FR = {
   // v2.49: the remaining sheets, receipt and card messages, the newer-data card
   "New list": "Nouvelle liste",
   "List name": "Nom de la liste",
+  "Move step {n}": "Déplacer l'étape {n}",
+  "To move a step, hold its number, then drag it. Or tap the number.": "Pour déplacer une étape, maintenez son numéro, puis faites-la glisser. Ou touchez le numéro.",
   "Move up": "Monter",
   "Move down": "Descendre",
   "Rename": "Renommer",

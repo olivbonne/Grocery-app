@@ -143,8 +143,35 @@ function openRecipe(){ const p = A.planPick;
   const r = !page ? null : page.kind==="lib" ? libById(page.id) : recipeById(page.id); return r ? { on:null, o:page, kind:page.kind, r } : null; }
 function editing(){ const d = A.planAdd; if(!d || !d.edit) return null; const c = openRecipe(); return c && c.kind==="mine" && c.r.id===d.rid ? d : null; }
 /* v3.80 (O: "when I edit the method ... it's removing the number"): the number is written out, not left to the list: an iPhone draws none beside
-   a step that is only a field. It is drawn from the step's place, so it follows when one is added or removed, and is never in the text */
-function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed">${d.steps.map((x,i)=>`<li><span class="rpstepn" aria-hidden="true">${i+1}.</span><textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button></li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>`; }
+   a step that is only a field. It is drawn from the step's place, so it follows when one is added, removed or moved, and is never in the text.
+   "Each step should be able to be moved": the number is what moves it, by the app's own gesture (hold, then drag); a tap on it opens Move up and Move down,
+   for a screen reader and for anyone who can't drag. d.mv is the step whose two buttons are open. */
+function stepsEditHTML(d){ return `<ol class="ppsteps pasteps rpstepsed">${d.steps.map((x,i)=>`<li${d.mv===i?` class="mv"`:""}>${d.steps.length>1 ? `<button class="rpstepn" data-pstepmv="${i}" aria-expanded="${d.mv===i}" aria-label="${A.tf("Move step {n}", { n:i+1 })}"><span>${i+1}.</span></button>` : `<span class="rpstepn" aria-hidden="true"><span>${i+1}.</span></span>`}<textarea class="rpin" data-pstep="${i}" rows="1" aria-label="${A.tf("Step {n}", { n:i+1 })}">${A.esc(x)}</textarea><button class="ppingx" data-psteprm="${i}" aria-label="${A.tf("Remove step {n}", { n:i+1 })}">×</button>${d.mv===i && d.steps.length>1 ? `<div class="rpstepud"><button data-pstepgo="-1"${i?"":" disabled"}>${A.t("Move up")}</button><button data-pstepgo="1"${i<d.steps.length-1?"":" disabled"}>${A.t("Move down")}</button></div>` : ""}</li>`).join("")}</ol><button class="optaction rpaddstep" id="pStepAdd">${PLUS} ${A.t("Add a step")}</button>${d.steps.length>1 ? `<p class="hint rpstephint">${A.t("To move a step, hold its number, then drag it. Or tap the number.")}</p>` : ""}`; }
+/* the app's hold and drag (450 ms, then more than 8px) for the steps. Its own hit-testing: tileDragMove goes by places measured once, and here the
+   page scrolls under the finger near its edges, and a step can be many lines tall, so a step gives way once the finger is past its middle. */
+function stepsDrag(d){ const sc = A.app.querySelector(".rpage"), lis = [...A.app.querySelectorAll(".rpstepsed > li")]; if(!sc || lis.length<2) return;
+  const go = (from, to) => { d.steps.splice(to, 0, d.steps.splice(from, 1)[0]); };
+  lis.forEach((li, from)=>{ const h = li.querySelector("[data-pstepmv]"); if(!h) return; let down = null, g = null, held = false;
+    const draw = () => { const y = g.y+sc.scrollTop; li.style.transform = `translateY(${y-g.y0}px)`; g.to = g.others.filter(o=>o.mid<y).length;
+      g.others.forEach((o, i)=>{ o.el.classList.toggle("regdropb", i===g.to); o.el.classList.toggle("regdropa", g.to===g.others.length && i===g.to-1); }); };
+    const edge = () => { if(!g || !li.isConnected) return; const top = sc.querySelector(".rphead").getBoundingClientRect().bottom+34, bot = sc.querySelector(".rpfoot").getBoundingClientRect().top-34;
+      const by = g.y<top ? g.y-top : g.y>bot ? g.y-bot : 0; if(by){ sc.scrollTop += Math.sign(by)*Math.min(14, 2+Math.abs(by)/5); draw(); } requestAnimationFrame(edge); };
+    h.oncontextmenu = e => e.preventDefault();
+    h.onpointerdown = e => { if(e.button) return; held = false; A.pressStart(); down = { x:e.clientX, y:e.clientY }; };
+    h.onmousedown = e => e.preventDefault();   // a field being typed in keeps its keyboard
+    h.onpointermove = e => { if(!down) return;
+      if(!g){ const far = Math.hypot(e.clientX-down.x, e.clientY-down.y)>8; if(!A.longFired){ if(far){ A.pressCancel(); down = null; } return; } if(!far) return;   // moved before the hold: the page scrolls
+        g = { y:e.clientY, y0:down.y+sc.scrollTop, to:from, others:lis.filter(x=>x!==li).map(el=>{ const r = el.getBoundingClientRect(); return { el, mid:r.top+r.height/2+sc.scrollTop }; }) };
+        li.classList.add("regdrag"); try{ h.setPointerCapture(e.pointerId); }catch(_){} requestAnimationFrame(edge); }
+      g.y = e.clientY; draw(); };
+    h.addEventListener("touchmove", e=>{ if(down && A.longFired) e.preventDefault(); }, { passive:false });
+    const end = ok => { A.pressCancel(); held = !!g || (!!down && A.longFired); down = null; if(!g) return; const to = g.to, others = g.others; g = null;
+      li.classList.remove("regdrag"); li.style.transform = ""; others.forEach(o=>o.el.classList.remove("regdropb","regdropa"));
+      if(ok && to!==from){ go(from, to); d.mv = -1; A.render(); } };
+    h.onpointerup = () => end(true); h.onpointercancel = () => end(false); h.onpointerleave = () => { if(!g){ A.pressCancel(); } };
+    h.onclick = () => { if(held){ held = false; return; } d.mv = d.mv===from ? -1 : from; A.render(); const b = A.app.querySelector(`[data-pstepmv="${from}"]`); if(b) b.focus({ preventScroll:true }); }; });
+  A.app.querySelectorAll("[data-pstepgo]").forEach(b=>{ b.onclick = ()=>{ const by = +b.dataset.pstepgo, to = d.mv+by; if(!(to>=0 && to<d.steps.length)) return; go(d.mv, to); d.mv = to; A.render();
+    const n = A.app.querySelector(`[data-pstepgo="${by}"]:not(:disabled)`) || A.app.querySelector("[data-pstepgo]:not(:disabled)"); if(n) n.focus({ preventScroll:true }); const l = A.app.querySelector(".rpstepsed > li.mv"); if(l) l.scrollIntoView({ block:"nearest" }); }; }); }
 function ingEditHTML(d){ return `<div id="paDyn">${planDynHTML()}</div><div class="pingrow rpaddrow"><input class="rpin box" id="paIngIn" placeholder="${A.t("Add an ingredient — “2 lb beef”")}" value="${A.esc(d.q||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" /><button class="pimpgo" id="paIngAdd" aria-label="${A.t("Add this ingredient")}">${A.t("Add")}</button></div>`; }
 /* leaving without saving: nothing is asked, and Undo brings the changes back */
 function editStop(){ const d = A.planAdd, id = d.rid; A.planAdd = null;
@@ -366,8 +393,9 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   const ed = editing();
   if(ed){ const fit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight+"px"; };   // a step's box is as tall as its words
     app.querySelectorAll("[data-pstep]").forEach(t=>{ fit(t); t.oninput = ()=>{ ed.steps[+t.dataset.pstep] = t.value; fit(t); }; });
-    all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); A.render(); });
-    on("#pStepAdd", ()=>{ ed.steps.push(""); A.render(); const t = [...app.querySelectorAll("[data-pstep]")].pop(); if(t) t.focus(); }); }
+    all("[data-psteprm]", b=>{ ed.steps.splice(+b.dataset.psteprm, 1); ed.mv = -1; A.render(); });
+    stepsDrag(ed);
+    on("#pStepAdd", ()=>{ ed.steps.push(""); ed.mv = -1; A.render(); const t = [...app.querySelectorAll("[data-pstep]")].pop(); if(t) t.focus(); }); }
   if(c) for(const p of ["lb","pp"]){ on(`#${p}Ing`, ()=>tabTo(c.o, "ing")); on(`#${p}Method`, ()=>tabTo(c.o, "method")); }
   const sh = $(".rpage"); if(sh){ sh.addEventListener("scroll", tabsStuck, { passive:true }); on(".rpbarback", ()=>{ const b = $("#lbBack, #paBack"); if(b) b.click(); }); sh.addEventListener("focusin", e=>[0,400].forEach(ms=>setTimeout(()=>tabsOff(e.target), ms))); tabsStuck(); }
   on("#lbSave", ()=>{ const L = page && libById(page.id); if(!L) return; const prev = A.snapState(); libAdopt(L); A.render(); A.showUndo(prev, A.tf("{x} saved to your recipes", { x:L.name })); });

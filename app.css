@@ -2709,7 +2709,17 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpaddrow { margin:10px 0 4px; }
 .rpstepsed { list-style:none; }
 .rpstepsed li { position:relative; padding-right:36px; }
-.rpstepn { position:absolute; top:6px; right:100%; margin-right:5px; font-size:15px; line-height:21.6px; white-space:nowrap; }   /* level with the field's first line */
+.rpstepn { position:absolute; top:-5px; right:100%; display:flex; justify-content:flex-end; width:44px; height:44px; padding:11px 5px 0 0; box-sizing:border-box; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:15px; font-weight:400; line-height:21.6px; text-align:right; white-space:nowrap;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }   /* level with the field's first line; the whole space beside it is the place to hold */
+.rpstepsed { overflow:visible; }
+.rpstepsed li.regdrag { z-index:20; border-radius:12px; background:var(--card); opacity:.94; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+.rpstepsed li.regdrag::before { content:""; position:absolute; top:0; bottom:0; right:100%; width:34px; border-radius:12px 0 0 12px; background:var(--card); }
+.rpstepsed li.regdropb { box-shadow:0 -6px 0 -3px var(--accent); }
+.rpstepsed li.regdropa { box-shadow:0 6px 0 -3px var(--accent); }
+.rpstepud { display:flex; gap:8px; margin:8px 0 4px; }
+.rpstepud button { flex:1; min-height:44px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:800; }
+.rpstepud button:disabled { opacity:.4; }
+.rpstephint { margin:10px 0 0; font-size:12.5px; text-align:left; }
 .rpstepsed textarea.rpin { display:block; min-height:38px; overflow:hidden; resize:none; font-weight:400; }
 .rpstepsed .ppingx { position:absolute; top:3px; right:0; }
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
