@@ -2698,7 +2698,7 @@ html[data-theme="ink"] .rwpin.ok::before, html[data-theme="noir"] .rwpin.ok::bef
 .rpnote a { color:inherit; }
 /* v3.70: the same page while it is edited: fields where the words were, a thin line under each */
 .rpin { flex:1; min-width:0; width:100%; box-sizing:border-box; margin:0; padding:6px 2px; border:none; border-bottom:1.5px solid var(--line); border-radius:0; outline:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:600; line-height:1.35; -webkit-appearance:none; appearance:none; }
-.rpin:focus { border-bottom-color:var(--ink); }
+.rpin:focus { border-bottom-color:transparent; }   /* v3.80 (O's ask): the outline alone says which field is tapped, with no line under it inside */
 .rpin::placeholder { color:var(--muted2); font-weight:600; text-overflow:ellipsis; }
 .rpin.rpname { margin:0 0 6px; padding:0 0 4px; font-family:'Outfit',system-ui,sans-serif; font-size:25px; font-weight:800; line-height:1.12; }
 .rpin.amt { flex:0 0 82px; width:82px; text-align:right; color:var(--muted2); font-size:16px; }
