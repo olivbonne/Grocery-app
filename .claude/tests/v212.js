@@ -84,14 +84,14 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
         bl:cs.borderBottomLeftRadius, br:cs.borderBottomRightRadius, listTop:Math.round(z.getBoundingClientRect().top - tf.getBoundingClientRect().bottom), over:Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top - r.bottom),
         btn:document.querySelector('#sweepBtn').textContent.trim(), tri:(()=>{ const t=c.querySelector('.cbtri'); return t ? { h:t.getBoundingClientRect().height, col:getComputedStyle(t).color } : null; })(),
         ink:getComputedStyle(c.querySelector('.chk-n')).color, arrows:/[▸▾]/.test(c.textContent) }; });
-    /* SUPERSEDED by v3.87: the cart stands above the bottom bar, not under the header (the household, top bar A). Still protects: it is fixed, whole,
+    /* SUPERSEDED by v3.89: the cart stands above the bottom bar, not under the header (the household, top bar A). Still protects: it is fixed, whole,
        and does not move when it opens or the list scrolls */
     ok('the cart is fixed just above the bottom bar', cb.pos==='fixed' && cb.over>=5 && cb.over<=24, JSON.stringify(cb));
     ok('…its bottom corners are rounded', parseFloat(cb.bl)>=12 && parseFloat(cb.br)>=12, JSON.stringify(cb));
     ok('…and the list starts right under the header', cb.listTop>=0 && cb.listTop<=2, JSON.stringify(cb));
     /* SUPERSEDED by v3.41: "Done" (the household), still one button that saves the cart to Regulars */
     ok('one button, "Done" (was Save to Regulars, before that Finish)', cb.btn==='Done', cb.btn);
-    ok('the triangle is drawn, as tall as the "t" in "cart", in the same ink as the words', cb.tri && !cb.arrows && cb.tri.h>=7.5 /* it points up now (v3.87), so its width is its height */ && cb.tri.h<=10.5 && cb.tri.col===cb.ink, JSON.stringify(cb));
+    ok('the triangle is drawn, as tall as the "t" in "cart", in the same ink as the words', cb.tri && !cb.arrows && cb.tri.h>=7.5 /* it points up now (v3.89), so its width is its height */ && cb.tri.h<=10.5 && cb.tri.col===cb.ink, JSON.stringify(cb));
     await shot('cart-shut');
     await tap('#checkedHead');
     const cbo = await page.evaluate(()=>{ const s=document.querySelector('#checkedbar .checkedscroll'), cs=getComputedStyle(s);
@@ -135,7 +135,7 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
       return { dot:!!t.querySelector('.dot'), tileBg:g(G,'backgroundColor'), radius:g(G,'borderTopLeftRadius'), chevH:ch.getBoundingClientRect().height, chevCol:g(ch,'color'), chevOp:g(t.querySelector('.lschev'),'opacity'),
         tCol:g(t,'color'), tSize:g(t,'fontSize'), cSize:c&&g(c,'fontSize'), cCol:c&&g(c,'color'), lSize:l&&g(l,'fontSize'), lCol:l&&g(l,'color'), lFont:l&&g(l,'fontFamily').split(',')[0]+g(l,'fontWeight'), tFont:g(t,'fontFamily').split(',')[0]+g(t,'fontWeight'), shopSize:g(shop,'fontSize') }; });
     ok('the list name has no orange full stop', !hd.dot, JSON.stringify(hd));
-    /* SUPERSEDED by v3.87: the name is plain in the row, with the count beside it; the tile is under the three buttons. Still protects: the buttons read as one control */
+    /* SUPERSEDED by v3.89: the name is plain in the row, with the count beside it; the tile is under the three buttons. Still protects: the buttons read as one control */
     ok('…the location, receipt and card buttons sit in one tile', !/rgba\(0, 0, 0, 0\)|transparent/.test(hd.tileBg) && parseFloat(hd.radius)>0, JSON.stringify(hd));
     ok('…the chevron is not small (11px once) and is the name\'s own colour', hd.chevH>=14 && hd.chevCol===hd.tCol, JSON.stringify(hd));
     ok('the count is the name\'s colour, and not much smaller', parseFloat(hd.cSize)>=parseFloat(hd.tSize)-6 && hd.cCol===hd.tCol, JSON.stringify(hd));

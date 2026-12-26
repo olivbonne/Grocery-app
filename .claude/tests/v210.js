@@ -106,7 +106,7 @@ const seed = (extra, checkedStore) => `(() => {
     const pos = await page.evaluate(()=>{ const cb=document.querySelector('#checkedbar'), tf=document.querySelector('#topfix'), h1=document.querySelector('#zoomer .chead, #zoomer section');
       return cb ? { cbTop:Math.round(cb.getBoundingClientRect().top), cbBottom:Math.round(cb.getBoundingClientRect().bottom), tfBottom:Math.round(tf.getBoundingClientRect().bottom), firstTop:h1?Math.round(h1.getBoundingClientRect().top):null,
         open:!!document.querySelector('.checkedscroll') } : null; });
-    /* SUPERSEDED by v3.87: the cart stands above the bottom bar (the household, top bar A). Still protects: it covers neither the top bar nor the list's first category */
+    /* SUPERSEDED by v3.89: the cart stands above the bottom bar (the household, top bar A). Still protects: it covers neither the top bar nor the list's first category */
     ok('the cart is on the page, clear of the header and of the first category', pos && pos.firstTop!==null && pos.firstTop>=pos.tfBottom-1 && pos.cbTop>pos.firstTop, JSON.stringify(pos));
     ok('…folded on load, even though it was left open last time', pos && pos.open===false, JSON.stringify(pos));
     await tap('#checkedHead');

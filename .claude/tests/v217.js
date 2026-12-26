@@ -66,7 +66,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: a
      waiting receipt is shown (now as #tcRcpt.on in the header) and only when one is waiting. */
-  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tcRcpt.on'); return c ? c.getAttribute('aria-label') : null; });   /* v3.87: an icon in the top bar, named for screen readers */
+  const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tcRcpt.on'); return c ? c.getAttribute('aria-label') : null; });   /* v3.89: an icon in the top bar, named for screen readers */
   const checked = L17.map((x,i)=>Object.assign({},x,{checked:i<4}));
 
   try{
@@ -126,7 +126,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await mk(checked, withPrices+'localStorage.setItem("ml_store","dand");');
     const h1 = await headOf();
     ok('the cart shows what it is likely to cost: unit price × quantity, at the store you are in, and how many items were priced',
-       /* SUPERSEDED by v3.87: "4 of 5 in cart", so the strip says how far the trip is */ h1.n==='4 of 5 in cart' && h1.est==='about $22.00 for 3 of 4', JSON.stringify(h1));
+       /* SUPERSEDED by v3.89: "4 of 5 in cart", so the strip says how far the trip is */ h1.n==='4 of 5 in cart' && h1.est==='about $22.00 for 3 of 4', JSON.stringify(h1));
     ok('"4 of 5 in cart" stays on one line, the total sits on its own line under it, uncut, and the row is about as tall as the button',
        h1.nLines===1 && h1.estBelow && !h1.estCut && h1.row<=60, JSON.stringify(h1));
     await shot('carttotal');

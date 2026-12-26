@@ -133,7 +133,7 @@ const SEED = (solo,nm)=>`(() => {
       const r=c.getBoundingClientRect();
       const top=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
       return { w:Math.round(r.width), h:Math.round(r.height),
-               mine: !!(top && (top===c || c.contains(top) || top===c.closest('button'))),   /* v3.87: the button's own larger tap area may be on top of its chevron; the count may not */
+               mine: !!(top && (top===c || c.contains(top) || top===c.closest('button'))),   /* v3.89: the button's own larger tap area may be on top of its chevron; the count may not */
                covered: top && !(top===c || c.contains(top)) ? (top.className.baseVal||top.className||top.tagName) : null };
     });
     ok('…that is actually painted, not buried under the count pill',
@@ -149,7 +149,7 @@ const SEED = (solo,nm)=>`(() => {
 
     /* The pill keeps its v1.37 dead-centre position whenever the title leaves room for it, and only
        slides when it would otherwise overlap — so prove both halves, not just the one that was broken. */
-    /* SUPERSEDED by v3.87: the count is beside the name, after its chevron, no longer centred in the bar (the household: "number beside the name").
+    /* SUPERSEDED by v3.89: the count is beside the name, after its chevron, no longer centred in the bar (the household: "number beside the name").
        Still protects: the count is never over the name or its chevron, whatever the name's length. */
     const pill = await page.evaluate(()=>{
       const c=document.querySelector('.topfix .hcount'), v=document.querySelector('.topfix .lschev'); if(!c||!v) return null;

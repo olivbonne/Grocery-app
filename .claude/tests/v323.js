@@ -73,7 +73,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     if (!(await pg.$('#shopMenu'))) { await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`); await pg.waitForTimeout(1200); if (!(await pg.$('#shopMenu'))) { await pg.locator('.navbtn').nth(1).click(); await pg.waitForTimeout(500); } }
     await pg.click('#shopMenu'); await pg.waitForTimeout(400); await pg.click('#smHome'); await pg.waitForTimeout(400);
     const m = await pg.evaluate(() => ['tcCard', 'tcRcpt', 'smCompare', 'smSend', 'smOcc', 'smSpend'].filter(id => !document.getElementById(id)));
-    ok('every action is still on the Shop page: card and receipt in its top bar (v3.87), cheaper store, send, occasions, spending in its ⋯', m.length === 0, JSON.stringify(m));
+    ok('every action is still on the Shop page: card and receipt in its top bar (v3.89), cheaper store, send, occasions, spending in its ⋯', m.length === 0, JSON.stringify(m));
     const fr = fs.readFileSync(path.join(ROOT, 'js', 'i18n.js'), 'utf8');
     ok('the new words have their French', /"Lists & people":/.test(fr) && /"Diagnostics":/.test(fr) && /"Look":/.test(fr), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

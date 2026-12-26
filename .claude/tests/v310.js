@@ -93,7 +93,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('the next item opens folded again, with an empty More value', e2 && e2.more && e2.more.exp==='false' && e2.flags===0 && e2.more.val.replace(/[▸▾]/g,'').trim()==='', JSON.stringify(e2));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     /* the ⋯ menu */
-    /* SUPERSEDED by v3.87: on Shop the pin picks the shop (v387.js); the Store row is in the Plan page's ⋯ */
+    /* SUPERSEDED by v3.89: on Shop the pin picks the shop (v389.js); the Store row is in the Plan page's ⋯ */
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE }); await page.click('#planNav'); await page.waitForTimeout(700); await page.click('#shopMenuP'); await page.waitForTimeout(500);
     const menu = () => page.evaluate(() => { const m = document.querySelector('#shopMenuEl'); const r = m.getBoundingClientRect();
       return { cur:[...m.querySelectorAll('[data-sm-storecur]')].map(b => b.textContent.trim()), change:!!m.querySelector('#smStoreChange'), shops:m.querySelectorAll('[data-sm-store]').length,

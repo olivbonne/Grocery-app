@@ -2457,7 +2457,7 @@ function syncChip(){
   else return "";
   return `<span class="syncchip ${cls}"><span class="dotind"></span>${label}</span>`;
 }
-/* v3.87 (the household, from the top bar mock-ups: A): one row on Shop and Plan. The list's name with what is left to buy beside it, then the
+/* v3.89 (the household, from the top bar mock-ups: A): one row on Shop and Plan. The list's name with what is left to buy beside it, then the
    shop, the receipt and the cards (on Plan only the cards), then ⋯. Under the name, small: the shop you are at, or what is wrong with saving.
    A long name is cut and the count is not (they used to run into each other, and both under the ⋯). While a save is on its way
    there is only a dot in the margin, so the name does not move at every tick. */
@@ -4434,7 +4434,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
      positioned and measured FIRST, and the checked bar's bottom is derived from it. */
   const fabw=document.getElementById("shopAddFabWrap"); if(fabw) fabw.style.bottom = "";   // v3.74: its place is the stylesheet's
   const fabH = fabw ? fabw.getBoundingClientRect().height + 12 : 0;   // v1.29 reserve room so the last rows clear the shop search pill
-  /* v3.87: the cart and its Done stand above the bottom bar (and above the wide Add items button, for who keeps it). The stylesheet puts them
+  /* v3.89: the cart and its Done stand above the bottom bar (and above the wide Add items button, for who keeps it). The stylesheet puts them
      on the bar, as v3.74 asks; only the button's height is told. The list leaves room for the row, not for the cart when it is open. */
   const cb=document.getElementById("checkedbar"), cbf=cb && cb.querySelector(".checkedfoot");
   if(cb) cb.style.setProperty("--over", Math.ceil(fabH + 10) + "px");
@@ -5239,7 +5239,7 @@ function renderMain(){ tripByPlace();   // v3.86
   const regAtShopFolded = atShop && state.buyAgain.length>0 && _regShopOpen !== (activeStore()||{}).id;
   const openHere = state.items.filter(i=>!i.checked && listHere(i)).length;
   const tripPct = Math.round(done/Math.max(1, done+openHere)*100);
-  /* v3.87 (the household, from the top bar mock-ups: A): the cart and Done above the bottom bar, by the thumb, so the top bar is one row
+  /* v3.89 (the household, from the top bar mock-ups: A): the cart and Done above the bottom bar, by the thumb, so the top bar is one row
      whatever is in the cart. A tap on the words opens the cart upwards; the line under them fills as the trip's items go in. */
   const checkedBar = done>0 ? `<div class="checkedbar shop${cartDrop?' drop':''}" id="checkedbar">
       ${checkedOpen?`<div class="checkedscroll"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${tileAll()?' tileall':''}" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">${pillsMixed(checkedItems.slice().sort((a,b)=>(b.checkedAt||0)-(a.checkedAt||0)))}</div></div>`:""}
@@ -6247,7 +6247,7 @@ function wirePageEdit(){
   const ep = app.querySelector("#optEditPlan"); if(ep) ep.onclick = () => { pageEdit = "plan"; gotoPage(0); };
   const ra = app.querySelector("#optPageReset"); if(ra) ra.onclick = () => { if(!confirm(t("Put the Shop and Plan pages back as they were?"))) return; try{ localStorage.removeItem("ml_pagelay"); }catch(e){} render(); };
 }
-var shopPick = false;   // v3.87: the "Which shop are you at?" sheet, from the pin in the top bar. var: render() reads it at boot
+var shopPick = false;   // v3.89: the "Which shop are you at?" sheet, from the pin in the top bar. var: render() reads it at boot
 function shopChoices(){ return [{id:"auto",name:t("Auto-detect")},{id:"home",name:t("Home")},...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)),...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden),{id:"other",name:t("Other")}].filter(Boolean); }   // v3.10
 function newShopHTML(){ return smStoreAdding ? `<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>` : ""; }
 /* the same shops, in the same order, as Settings › Shopping › Store and the Plan page's ⋯; a pick closes it. On Auto-detect it says what was found */
@@ -6268,7 +6268,7 @@ function shopMenuHTML(){ const st = activeStore(), real = !!(st && st.id && isRe
   return `<div class="smbg" id="smBg"><div class="smenu" id="shopMenuEl" role="menu" aria-label="${t("More")}">
     ${onPlan ? `<div class="smgroup">${esc(weekLabel(planWeek))}</div>${wkN ? item("smPlanToList", CART_SVG, t("Add this week to the list")) : ""}${(planWeek>=0 && planReuseHas(planWeek)) ? item("smPlanReuse", REUSE_SVG(18), t("Reuse a week")) : ""}${item("smPlanWeek", SAVE_SVG(18), t("Save or clear this week"))}` : ""}
     ${/* v3.22 (the household): what is used in the shop first — the store, the look, the card, the receipt, undo; the rest folds under "At home" (closed each time the menu opens); Send feedback stays last */""}<div class="smgroup">${t("At the shop")}</div>
-    ${/* v2.72: choose the shop here, as Settings › Shopping › Store does — the menu stays open. v3.87: on Shop the pin, the receipt and the cards are in the top bar, so they are not here a second time */""}${!onPlan ? "" : `<div class="smtiles smtext"><span class="smtlabel">${t("Store")}</span>${(!smStoreOpen && !smStoreAdding) ? `<div class="smcols smstores"><button class="colbtn on" data-sm-storecur aria-expanded="false">${esc(cur ? cur.name : t("Auto-detect"))}</button><button class="colbtn smchange" id="smStoreChange" aria-expanded="false">${t("Change")}</button></div>` : `<div class="smcols smstores">${shops.map(s=>`<button class="colbtn ${storeSel===s.id?'on':''}" data-sm-store="${esc(s.id)}">${esc(s.name)}</button>`).join("")}<button class="colbtn smadd" data-sm-storeadd>${t("＋ New shop")}</button></div>`}${newShopHTML()}</div>`}
+    ${/* v2.72: choose the shop here, as Settings › Shopping › Store does — the menu stays open. v3.89: on Shop the pin, the receipt and the cards are in the top bar, so they are not here a second time */""}${!onPlan ? "" : `<div class="smtiles smtext"><span class="smtlabel">${t("Store")}</span>${(!smStoreOpen && !smStoreAdding) ? `<div class="smcols smstores"><button class="colbtn on" data-sm-storecur aria-expanded="false">${esc(cur ? cur.name : t("Auto-detect"))}</button><button class="colbtn smchange" id="smStoreChange" aria-expanded="false">${t("Change")}</button></div>` : `<div class="smcols smstores">${shops.map(s=>`<button class="colbtn ${storeSel===s.id?'on':''}" data-sm-store="${esc(s.id)}">${esc(s.name)}</button>`).join("")}<button class="colbtn smadd" data-sm-storeadd>${t("＋ New shop")}</button></div>`}${newShopHTML()}</div>`}
     ${/* v3.55: Sort sits right under Store — it changes how you walk the shop (it was folded under More display options) */""}${(()=>{ const cs=(displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // as Settings reads it
       const sb=(v,l)=>`<button class="colbtn ${cs===v?'on':''}" data-sm-sort="${v}">${l}</button>`;
       return `<div class="smtiles smtext"><span class="smtlabel">${t("Sort")}</span><div class="smcols">${(displayFor()==="flat" && shopMode && aiSortOK())?sb("ai",t("✨ AI")):""}${displayFor()==="flat"?sb("location",t("Location")):""}${sb("cat",t("Category"))}${sb("alpha",t("A–Z"))}</div></div>`; })()}
@@ -6298,7 +6298,7 @@ ${/* v3.38 (the household): the Undo rows left the ⋯ menu — the toast's Undo
     </div>` : ""}
     <div class="smsep"></div>
     ${item("smReport", REPORT_SVG(18), t("Send feedback"))}
-    <p class="smver" id="appVer">${esc(tf("Version {v}", { v:APP_VERSION.slice(1) }))}</p>${/* v2.72 (the household): it was under the ⋯ itself; v3.87: at the foot of what the ⋯ opens */""}
+    <p class="smver" id="appVer">${esc(tf("Version {v}", { v:APP_VERSION.slice(1) }))}</p>${/* v2.72 (the household): it was under the ⋯ itself; v3.89: at the foot of what the ⋯ opens */""}
   </div></div>`; }
 /* v2.30 price diagnostics (item 12): every price the receipts have left in the memory, item by item — store, date,
    amount and quantity — newest first, so a wrong read can be found. Read-only. */
@@ -6342,7 +6342,7 @@ function wireShopMenu(){
   on("smAisle", () => { const st = activeStore(); amOpen = st ? st.id : ""; amDraft = null; amRead = null; render(); });
   on("smSend", () => { render(); shareListText(); });
   on("smOcc", () => { occSheet = { mode:"add" }; render(); });
-  /* v3.87: the top bar's own buttons. The card: at a shop, its own card comes down from the top with "Wrong card?" and a second tap puts it away
+  /* v3.89: the top bar's own buttons. The card: at a shop, its own card comes down from the top with "Wrong card?" and a second tap puts it away
      (v3.39); anywhere else, or at a shop with no card, the sheet: the only card, else My cards, else adding one (v3.03) */
   { const c = app.querySelector("#tcCard"); if(c) c.onclick = () => { if(app.querySelector("#cardNudge")){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} cardWrongOpen = false; } else if(view !== "plan" && cardHere().c) cardNudgeSet(); else cardShow = cardOpenTarget(cardHere().c, cardsGet()); render(); };
     const r = app.querySelector("#tcRcpt"); if(r) r.onclick = () => { rcptNudgeClear(); render(); rcPick(); };
@@ -8107,7 +8107,7 @@ function wire(){
   wireCatSuggest();
   if(cab){ cab.onpointerdown=e=>e.preventDefault(); cab.onclick=()=>{ const v=app.querySelector("#catInput").value; addEntries(v,catEntry); draftCatText=""; render(); const x=app.querySelector("#catInput"); if(x){ x.focus(); grow(x); } }; }
 
-  const sb=app.querySelector("#sweepBtn"); if(sb) sb.onclick=()=>{ if(Date.now()-_cartDropAt < 250) return; sweep(); };   /* v3.87: it comes up near the thumb, so not on the second half of the double tap that brought it */   // v2.13: not onclick=sweep — the click event became the toast's text ("[object PointerEvent]")
+  const sb=app.querySelector("#sweepBtn"); if(sb) sb.onclick=()=>{ if(Date.now()-_cartDropAt < 250) return; sweep(); };   /* v3.89: it comes up near the thumb, so not on the second half of the double tap that brought it */   // v2.13: not onclick=sweep — the click event became the toast's text ("[object PointerEvent]")
   app.querySelectorAll("[data-merge-go]").forEach(b=>b.onclick=()=>mergeCluster(b.dataset.mergeGo));   // v1.15 merge-duplicates card now lives on the combined page
   app.querySelectorAll("[data-merge-x]").forEach(b=>b.onclick=()=>mergeDismiss(b.dataset.mergeX));
   const mHide=app.querySelector("[data-merge-hide]"); if(mHide) mHide.onclick=mergeHideAll;

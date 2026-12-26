@@ -178,7 +178,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── (13) the card above "Got the receipt?" ──────────────────────── */
     await mk({ store:'dand' });
-    await pill('1').click(); await page.waitForTimeout(700);   // v3.87: Done does nothing in the first quarter second after the cart comes in (the second half of a double tap)
+    await pill('1').click(); await page.waitForTimeout(700);   // v3.89: Done does nothing in the first quarter second after the cart comes in (the second half of a double tap)
     await tap('#sweepBtn');
     /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at a
        Coles with no card the top panel offers Flybuys (no sheet forced open), with the receipt waiting in the header. */

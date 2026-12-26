@@ -68,7 +68,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   try{
     /* ── 1–3 the card ────────────────────────────────────────────────── */
     await mk({ store:'dand', extra:`localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(CARDS))});` });
-    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.87: at a shop the button brings its card down; a tap on that shows it big */
+    await tap('#tcCard'); await tap('#cardNudgeBig');   /* v3.89: at a shop the button brings its card down; a tap on that shows it big */
     const g = await page.evaluate(()=>{ const bg=document.querySelector('#cardBg'), sh=document.querySelector('#cardSheet'), f=sh.firstElementChild;
       return { top:bg.classList.contains('sheettop'), y:Math.round(sh.getBoundingClientRect().top), first:f && f.id, bar:!!f.querySelector('.bc128'), dots:document.querySelectorAll('.carddot').length }; });
     ok('(1) "Show my card" comes down from the top, barcode first', g.top && g.y<=2 && g.first==='cardSwipe' && g.bar, JSON.stringify(g));

@@ -85,7 +85,7 @@ const seed = (o) => { o=o||{}; return `(() => {
          Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.55: Sort left More display options for the row right under Store. Still protected: the order, the fold closed, Report last */
       /* SUPERSEDED by v3.57: Card and Receipt follow Sort, and the look rows sit under a Display heading (the household's choice). Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.87: the shop, the card and the receipt are in the top bar (v387.js). Still protected: the order, the fold closed, Report last */
+      /* SUPERSEDED by v3.89: the shop, the card and the receipt are in the top bar (v389.js). Still protected: the order, the fold closed, Report last */
       seqHome==='#At the shop Sort #Display Tiles smMore smHome smReport' && homeExp==='false', seqHome);
     await page.locator('#smHome').click(); await page.waitForTimeout(400);
     const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
