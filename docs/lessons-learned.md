@@ -516,3 +516,9 @@ the household asked for is not a lesson.*
     number that must be read comes from layout (offsetHeight, the CSS value), not from where something is on the screen (lesson from v3.29,
     for the header). *Guard:* the "+", the Plan page's button and your own tiles stand on the bar in app.css (`--navh`); v374b feeds the app the
     log's numbers, and v3.73 fails it with exactly 510, 96 and 59px. The cause on the phone is inferred from the log until its Screen log stays empty.
+105. **A number the browser draws, and a width chosen for a short word, are not there for every phone and every recipe.** While a method was
+    edited its steps had no numbers on O's iPhone: the list drew them, and each step held only a field, with no line of text for the number
+    to stand beside (the cause is inferred: the same page showed them in the test browser). And an amount had 82px, enough for "500 g" and not
+    for "390-420ml". *Rule:* what the reader needs is an element of the page, or drawn by our own rule in a place we set, never left to the
+    list's own marker; a box that holds a recipe's words is measured with the longest that recipes have, on 390 and 320px. *Guard:* v380
+    checks each number's place beside its field, "390-420ml" at both widths, and that reading and Edit put every word at the same place.
