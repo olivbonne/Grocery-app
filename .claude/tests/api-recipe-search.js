@@ -42,7 +42,7 @@ let serper = { status: 200, body: { organic: [
   { title: 'Serper Goulash', link: 'https://recipes.example.com/ser', snippet: 'A stew, from Serper' } ] } };
 let serperImg = { status: 200, body: { images: [] } };
 let thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
-let noSite = false;   // v3.81: the search refuses every query held to one site by site:
+let noSite = false;   // v3.82: the search refuses every query held to one site by site:
 let badThumb = null;   // v3.70: which photos Google's picture host does not have
 let groqErrBody = '{}';   /* v1.91: what a failing upstream SAYS decides which error the app shows */
 let groq = { status: 200, content: JSON.stringify({ results: [
@@ -65,7 +65,7 @@ globalThis.fetch = async (url, opts) => {
   }
   /* v3.68: Serper's image search, and Google's own small copy of each photo. */
   if (String(url).indexOf('google.serper.dev/images') >= 0) {
-    if (noSite && /site:/.test(opts.body)) return new Response(JSON.stringify({ message: 'Query pattern not allowed: ' + JSON.parse(opts.body).q, statusCode: 400 }), { status: 400 });   // v3.81
+    if (noSite && /site:/.test(opts.body)) return new Response(JSON.stringify({ message: 'Query pattern not allowed: ' + JSON.parse(opts.body).q, statusCode: 400 }), { status: 400 });   // v3.82
     const pg = (JSON.parse(opts.body) || {}).page || 1;   // v3.70: a second page, when a test has one
     return new Response(JSON.stringify(pg > 1 ? (serperImg.page2 || { images: [] }) : serperImg.body), { status: serperImg.status, headers: { 'content-type': 'application/json' } });
   }
@@ -492,7 +492,7 @@ const reset = () => { calls = []; modelQueue = []; };
   r = await call({ q: 'beef goulash', pics: true });
   ok('with no search key pics changes nothing: ideas, labelled as ideas', r.code === 200 && r.body.source === 'model' && r.body.results.every(x => !x.url && !x.pic), JSON.stringify(r.body.source));
 
-  /* ── v3.81: O: "only google search provide pictures". A photo search held to one site by site: was refused, silently, and plain results took its
+  /* ── v3.82: O: "only google search provide pictures". A photo search held to one site by site: was refused, silently, and plain results took its
      place. It is asked again with the site's name as a word, and only that site's posts are kept. ── */
   process.env.SERPER_API_KEY = 'test-serper-key'; noSite = true;
   const errs = [], err0 = console.error; console.error = (m) => errs.push(String(m));
@@ -500,7 +500,7 @@ const reset = () => { calls = []; modelQueue = []; };
   reset(); serperImg = { status: 200, body: { images: mixed } };
   r = await call({ q: 'mushroom quiche', scope: 'tiktok', pics: true });
   const asked = () => calls.filter(c => /serper\.dev/.test(c.url)).map(c => c.url.split('/').pop() + ' ' + JSON.parse(c.opts.body).q);
-  ok('v3.81: a photo search refused for one site is asked again with the site\'s name, and gives that site\'s posts with photos', r.body.results.map(x => x.title + (x.pic ? '+' : '')).join() === 'T1+,T2+,T3+,T4+'
+  ok('v3.82: a photo search refused for one site is asked again with the site\'s name, and gives that site\'s posts with photos', r.body.results.map(x => x.title + (x.pic ? '+' : '')).join() === 'T1+,T2+,T3+,T4+'
     && asked().join('|') === 'images mushroom quiche recipe site:tiktok.com|images mushroom quiche recipe tiktok', JSON.stringify([r.body, asked()]).slice(0, 400));
   ok('…the refusal is logged with its reason and without the words searched for', errs.some(e => /photo search refused: 400 Query pattern not allowed/.test(e)) && !errs.some(e => /quiche/.test(e)), JSON.stringify(errs));
   reset(); r = await call({ q: 'mushroom quiche', scope: 'tiktok', pics: true });

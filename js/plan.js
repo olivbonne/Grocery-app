@@ -375,7 +375,7 @@ function planShrinkImage(file, maxPx, quality){
    "couldn't read that" sends someone hunting in the wrong place — the whole reason the endpoint
    returns a code alongside its message. */
 function isTikTok(u){ return /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(String(u||"")); }
-/* v3.81: the site a link is on, by the name the person knows it by, or "" for any other page */
+/* v3.82: the site a link is on, by the name the person knows it by, or "" for any other page */
 function viaOf(url){ let h=""; try{ h=new URL(String(url||"")).hostname.toLowerCase(); }catch(e){} const k=Object.keys(VIA).find(k=>h===k+".com" || h.endsWith("."+k+".com")) || ({ "youtu.be":"youtube", "fb.watch":"facebook" })[h]; return k ? VIA[k][0] : ""; }
 function planImpMessage(code, url, hidden){
   switch(code){
@@ -390,7 +390,7 @@ function planImpMessage(code, url, hidden){
     case "vision_model":   return A.t("Reading photos needs a vision model set up (GROQ_VISION_MODEL — see docs/ai-setup.md). A link or pasted text works now.");
     case "bad_url": case "blocked_url": return A.t("That link can't be opened. Paste the recipe's web address.");
     case "not_a_page":     return A.t("That link isn't a web page.");
-    case "no_caption":     if(hidden) return A.tf("{x} didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo.", { x:viaOf(url)||A.t("The site") });   // v3.81: the words never reached us, so nothing is said about what is in them
+    case "no_caption":     if(hidden) return A.tf("{x} didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo.", { x:viaOf(url)||A.t("The site") });   // v3.82: the words never reached us, so nothing is said about what is in them
       return isTikTok(url)
       ? A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.")
       : A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: Instagram, Facebook and YouTube say "post"
@@ -574,7 +574,7 @@ async function planImport(payload){
   const ing=planReadIng(data);
   A.planAdd.impBusy=false;
   if(!ing.length){ A.planAdd.impErr="No ingredients found in that.";
-    if(isUrl && viaOf(payload.url)){ A.planAdd.impErr=planImpMessage("no_caption", payload.url); A.planAdd.pic=pic;   // v3.81: a caption that came through without a recipe in it: said so, with the same ways on
+    if(isUrl && viaOf(payload.url)){ A.planAdd.impErr=planImpMessage("no_caption", payload.url); A.planAdd.pic=pic;   // v3.82: a caption that came through without a recipe in it: said so, with the same ways on
       A.planAdd.impFail={ code:"no_caption", src:payload.url.trim(), cap:String((data && data.title) || "").replace(/\s+/g," ").trim().slice(0,120) }; }
     A.render(); return; }
   A.planAdd.ing = A.planAdd.ing.concat(ing);
@@ -816,7 +816,7 @@ function sharedRecipeURL(){
     if(u.protocol!=="http:" && u.protocol!=="https:") return "";
     return u.toString(); }catch(e){ return ""; }
 }
-/* v3.81 (O asked what else the Shortcut could pass on): the words of a recipe, selected in Notes, Safari or a screenshot and shared, are read as
+/* v3.82 (O asked what else the Shortcut could pass on): the words of a recipe, selected in Notes, Safari or a screenshot and shared, are read as
    pasted text is. A link in them stays the recipe's source. Only words that read like a recipe: apps add a line of their own to a shared link. */
 function sharedRecipeText(){ const raw=String(A.params.get("import") || "").trim().slice(0,12000);
   return raw.replace(/https?:\/\/\S+/g,"").trim().length>=60 && looksLikeRecipe(raw) ? raw : ""; }

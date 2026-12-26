@@ -269,7 +269,7 @@ async function serperImages(query, key, pageNo) {
       body: JSON.stringify(Object.assign({ q: query, num: PIC_TRY }, pageNo > 1 ? { page: pageNo } : {})),
     });
     if (!r.ok) {
-      /* v3.81: a refused photo search used to leave no trace, and the plain results took its place without photos. The words searched for are
+      /* v3.82: a refused photo search used to leave no trace, and the plain results took its place without photos. The words searched for are
          taken out of the reason before it is logged. */
       let msg = ''; try { const j = JSON.parse(await r.text()); msg = String((j && j.message) || ''); } catch (e) {}
       console.error('[recipe-search] photo search refused: ' + r.status + (msg ? ' ' + msg.split(query).join('…').slice(0, 100) : ''));
@@ -285,7 +285,7 @@ async function serperImages(query, key, pageNo) {
    first eight that have their photo. Too few, and a second page of the photo search is asked for (one more credit). `rest` holds the
    pages without a photo, used only when there is too little else. How many photos came, and why the others didn't, is logged: counts
    only, never the search. */
-/* v3.81 (O: "only google search provide pictures"): the photo search refused every search held to one site by site:, so that filter showed plain
+/* v3.82 (O: "only google search provide pictures"): the photo search refused every search held to one site by site:, so that filter showed plain
    results. It is asked again with the site's name as a word; `fits` still lets only that site's own posts through, as before. A refusal is
    remembered for as long as this server instance lives, so the next search does not ask twice. */
 let _noSiteWord = false;
@@ -365,7 +365,7 @@ async function webSearch(q, scope, provider) {
         headers: { 'x-api-key': provider.key, 'content-type': 'application/json' },
         body: JSON.stringify({ q: query, num: MAX_RESULTS }),
       });
-      if (OWN(SITES, scope) && refused(r.status)) {   // v3.81: as the photo search: the site's name as a word, and `fits` below
+      if (OWN(SITES, scope) && refused(r.status)) {   // v3.82: as the photo search: the site's name as a word, and `fits` below
         r = await fetch(SERPER_URL, { method: 'POST', signal: ctl.signal, headers: { 'x-api-key': provider.key, 'content-type': 'application/json' },
           body: JSON.stringify({ q: q + ' recipe ' + scope, num: 20 }) });
       }

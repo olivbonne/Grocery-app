@@ -543,13 +543,13 @@ function socialKind(host) {
   if (/(^|\.)facebook\.com$/.test(h) || /(^|\.)fb\.watch$/.test(h)) return 'facebook';
   return '';
 }
-/* v3.81: which site a read was for, in one word, so that failures can be counted per site. Vercel groups equal error lines and keeps
+/* v3.82: which site a read was for, in one word, so that failures can be counted per site. Vercel groups equal error lines and keeps
    the groups for 7 days (its plain log lasts an hour): each failed read writes one fixed line, "[read] site: reason", and never the
    address, the account or the text. Before this a caption that came through without ingredients was written down nowhere. */
 function siteWord(raw) {
   try { const h = new URL(raw).hostname; return TIKTOK_HOST.test(h) ? 'tiktok' : (socialKind(h) || 'website'); } catch (e) { return 'link'; }
 }
-/* v3.81: did the site give us any of the post's words at all? Instagram's page can come with an empty title and no description, and a
+/* v3.82: did the site give us any of the post's words at all? Instagram's page can come with an empty title and no description, and a
    sign-in page says only its own name. That is not "a caption without ingredients", and the app must not say it is. */
 function noWords(cap) {
   return !String(cap || '').replace(/\b(?:instagram|facebook|youtube|tiktok|threads|watch|videos?|reels?|photos?|posts?|log ?in|sign ?up|login|or|and|to|into|on|see|view|more|your|account)\b/gi, ' ').replace(/[^\p{L}]+/gu, '');
