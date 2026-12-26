@@ -1338,6 +1338,7 @@
   .numcell .seg button { min-width:30px; }
   /* v3.51: the Icons row (Items, Categories, Style) — each caption above its two buttons, two groups a line */
   .icongrid { grid-template-columns:repeat(auto-fit, minmax(min(100%, 142px), max-content)); gap:8px 18px; }
+  .numgrid.icongrid { max-height:none; overflow:visible; }   /* v3.77: the emoji picker's .icongrid is 148px high and scrolls; here that hid Style on a narrow screen */
   .icongrid .numcell { flex-direction:column; align-items:flex-start; gap:4px; }
   .numval { min-width:34px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
   /* v1.58 item 2: the grid starts at a fixed column rather than after each label, so the swatches all

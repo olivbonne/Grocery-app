@@ -111,7 +111,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('the Privacy page still says what is shared, with whom, and that shelf prices send nothing', /the chain, the item's name, the unit price and the day/.test(pr) && /Other households that turned it on can read them/.test(pr) && /needs your email in Your account/.test(pr) && /not set up yet, so it is off on every phone and nothing is sent/.test(pr), '');
 
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); localStorage.setItem('ml_theme', 'dark'); }); await pg.setViewportSize({ width: 360, height: 760 }); await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200);
-    await open('Shopping'); await shot('fr-closed'); await tap('[data-optfold="Prices & cards"]'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
+    await open('Shopping'); await shot('fr-closed'); await tap('[data-optfold="Icons"]'); await shot('fr-icons');
+    const ig = await pg.evaluate(() => { const g = document.querySelector('.numgrid.icongrid'), b = g.getBoundingClientRect(); return [...g.querySelectorAll('button')].map(e => Math.round(b.bottom - e.getBoundingClientRect().bottom)); }); ok('Icons shows all three of its choices on a narrow phone, none cut off', ig.length === 6 && Math.min(...ig) >= 0, JSON.stringify(ig)); await tap('[data-optfold="Icons"]'); await tap('[data-optfold="Prices & cards"]'); const rf = await rows(); await pg.evaluate(() => scrollTo(0, 99999)); await pg.waitForTimeout(250); await shot('fr');
     ok('French has the words', rf.o.map(x => x.n).join('|') === 'Lire le ticket après les courses|Adhésions|Cartes|Partager mes prix|Prix en rayon chaque semaine', JSON.stringify(rf));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
