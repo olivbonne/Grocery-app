@@ -532,3 +532,11 @@ the household asked for is not a lesson.*
     and moved it by up to 252px. v370 only checked that Save was above the keyboard. *Rule:* what fills the screen is held where its words hang
     from, the top; measuring puts the scroll place back; and a check for the keyboard follows one word through its coming, changing and
     going, in both ways it comes (laid over the page, or making the window shorter). *Guard:* v381 does that; v3.80 fails 11 of its checks.
+108. **"We did not get it" and "it is not there" are two messages.** Eight Instagram posts in a row (26 December 2026) came back without their
+    caption, and the app told O that the caption "doesn't list the ingredients"; it did. The reader knew only "too short", for a caption that was
+    missing as for one that said "So good". A read that came through with an empty recipe was logged nowhere, so an empty log was taken for
+    success; and a photo search that failed was replaced by plain results without a word (the household saw pictures on Google's results only).
+    Lesson 100 again, one step on. *Rule:* what a source withheld and what it said are told apart where they are read, all the way to the message;
+    a fallback that hides a failure logs it; every way a read can end leaves a line. *Guard:* api-recipe.js feeds the reader a post with no words,
+    with the site's own name, and with a short caption; api-recipe-search.js refuses `site:` and expects photos and a logged reason; v382 reads
+    the messages, in French too. That Serper refuses `site:` is a guess until the log says so.
