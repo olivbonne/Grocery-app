@@ -9,7 +9,7 @@ export const TICKS = 3;   // seconds of ticking before the bell; js/eggtimer.js 
 let cx = null, egg = null, buf = null, asking = false, src = null, buzz = 0, was = null;
 
 function load(){ if(egg || asking) return; asking = true;
-  import("./eggtimer.js?v=3.81").then(m=>m.eggTimer(cx)).then(s=>{ egg = s; }).catch(()=>{}).then(()=>{ asking = false; }); }
+  import("./eggtimer.js?v=3.82").then(m=>m.eggTimer(cx)).then(s=>{ egg = s; }).catch(()=>{}).then(()=>{ asking = false; }); }
 /* should the sound file not have come: one plain bell */
 function plain(sr){ const d = new Float32Array(sr); for(let i=0;i<sr;i++) d[i] = Math.sin(2*Math.PI*1180*i/sr)*Math.exp(-5*i/sr)*Math.min(1, i/200); return { data:d, at:0, gain:.4 }; }
 export function alarmReady(){ try{
