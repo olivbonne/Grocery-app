@@ -1,0 +1,17 @@
+FAIL base missing: card flaky: 
+FAIL ml_navsel | #1E8E3E → shop:6240 shopend:6240 edit:10676 editmore:10691 lists:5564 menu:6240 smart:7208 smartedit:7208 plan:6199 settings:6199
+FAIL ml_srchbar | #1E8E3E → shop:20282 shopend:20282 edit:31013 editmore:28195 lists:15517 menu:20282 smart:15392 smartedit:15392
+FAIL ml_topx | -60 → shop:14011 shopend:13474 edit:13910 editmore:13910 lists:13910 menu:10758 add:13910 addtyped:13910 smart:13910 smartedit:13910 plan:15975 settings:4548 | 60 → shop:14010 shopend:14325 edit:13910 editmore:13910 lists:13910 add:13910 addtyped:13910 smart:13910 smartedit:13910 plan:15973 settings:4548
+FAIL ml_padl | 0 → shop:18291 shopend:16455 edit:15455 editmore:14642 lists:16478 menu:10746 add:12709 addtyped:11567 smart:15959 smartedit:12658 plan:15218 settings:15979 | 40 → shop:20403 shopend:19514 edit:24198 editmore:23939 lists:18612 menu:9930 add:17808 addtyped:16646 smart:21639 smartedit:16218 plan:18738 settings:21258
+FAIL ml_srchbarshade | 3 → shop:20103 shopend:20103 edit:104 menu:20103
+FAIL ml_epgap | 0 → edit:1359 editmore:1371 | 16 → edit:1635 editmore:1643
+FAIL ml_lk_card_rad | 0 → NOTHING | 28 → NOTHING
+FAIL ml_lk_add_chcols | 2 → NOTHING | 5 → NOTHING
+FAIL ml_tilebg | #1E8E3E → shop:15113 shopend:21456 edit:15106 editmore:15106 lists:15106 menu:3824 add:15095 addtyped:18356 smart:15106 smartedit:15106
+FAIL ml_lk_smart_rows | 1 → smartedit:81921 | 3 → smartedit:93285
+FAIL ml_reghdtext | #1E8E3E → shop:3411 shopend:3411 edit:2519 editmore:2269 lists:3297 menu:3089 add:901 addtyped:397 smart:3155 smartedit:152
+FAIL ml_gapy | 0 → shop:18896 shopend:18896 edit:10668 editmore:9093 lists:15053 menu:12222 add:7763 addtyped:5481 smart:12421 smartedit:5071 | 28 → shop:24006 shopend:24434 edit:14167 editmore:13152 lists:19109 menu:15559 add:12186 addtyped:10562 smart:16128 smartedit:10443
+FAIL ml_cathdbgshade | 3 → NOTHING | -3 → NOTHING
+FAIL ml_textcolshade | 3 → shop:6611 shopend:6557 edit:9336 editmore:10375 lists:6418 menu:10911 add:3438 addtyped:2615 smart:6771 smartedit:6424 plan:5567 settings:4201 | -3 → shop:6417 shopend:6364 edit:8424 editmore:9270 lists:6066 menu:10516 add:2775 addtyped:2123 smart:5985 smartedit:5906 plan:5357 settings:3953
+FAIL ml_epillbgshade | 3 → NOTHING | -3 → NOTHING
+exit 0
