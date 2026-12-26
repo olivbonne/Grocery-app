@@ -550,7 +550,10 @@ the household asked for is not a lesson.*
     and its first step down made a glass bar more solid; Down ended 4px above the edge; Darker and Lighter were stored and never read on ten rows.
     *Rule:* a new look setting is pressed once each way from where it starts, and the screen compared before and after. *Guard:* v383 for these; a
     one-off run tried every look setting on 13 screens (December 2026): Corner, Gap and Choices for Add items, My card and Other sliders change nothing.
-111. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
+111. **A key that is only a spare has never been tried.** The recording test went out on `GROQ_API_KEY`, which no feature had used since Gemini took over; O's
+    three recordings each met a 403, and "upstream" was all that the phone and the log said. *Rule:* build on the key that production uses every day, or
+    try the spare first; and a refusal is named by its kind (key, refused, quota), so one try is enough to know. *Guard:* `api-voice.js`.
+112. **A row whose parts can grow needs one part that gives way.** The top bar held the name, a count placed over the middle, a message about saving, and the
     ⋯, and grew a second row for the shop, the card and the receipt. A long list name ran under the count, and a script moved the count aside after each draw,
     sometimes under the ⋯. *Rule:* in a one-line bar every part has its own room in the layout and only the name may shrink; nothing is placed on top and
     moved later. *Guard:* v389 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.
