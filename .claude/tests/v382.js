@@ -72,7 +72,7 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     const w = await W.page.evaluate(()=>({ name:(document.querySelector('#paName')||{}).value, from:((document.querySelector('.pafrom')||{}).textContent||'').trim(), url:location.search })); if(out) await W.page.screenshot({ path:shot('words') });
     ok('the words of a recipe shared in are read as text, the link not asked for', calls.length===1 && !calls[0].url && /200 g spaghetti/.test(calls[0].text||'') && w.name==='Lemon pasta' && !/import=/.test(w.url), JSON.stringify([calls,w]));
     await W.tap('#paSaveOnly', 800); const r = ((await W.plan()).recipes||[]).find(x=>x.name==='Lemon pasta');
-    ok('…and the link among them stays as where it came from', w.from==='From www.instagram.com' && r && r.src===IG, JSON.stringify([w, r])); await W.ctx.close();
+    ok('…and the link among them stays as where it came from', w.from==='From instagram.com' && r && r.src===IG, JSON.stringify([w, r])); await W.ctx.close();
     calls.length=0; const L = await mk('&import='+encodeURIComponent('Look at this soup, I had it every day for a week and it is so good, bake some bread with it! '+PAGE)); await L.page.waitForSelector('#paSaveOnly', { timeout:9000 }).catch(()=>{});
     ok('a link with an app\'s own line around it is still read as a link', calls.length>=1 && calls[0].url===PAGE && !calls[0].text, JSON.stringify(calls)); await L.ctx.close();
     ok('no page errors', errors.length===0, errors.join(' | '));
