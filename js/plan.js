@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.01";
-import { stepAmounts } from "./stepamts.js?v=4.01";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.02";
+import { stepAmounts } from "./stepamts.js?v=4.02";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -55,12 +55,12 @@ function planRemoveEntry(k, id){ const P=planData();
   P.days[k] = (P.days[k]||[]).filter(e=>e.id!==id);
   if(!P.days[k].length) delete P.days[k];
   writePlan(P); }
-function planSaveRecipe(r){ const P=planData();
+function planSaveRecipe(r){ const P=planData(), had=P.recipes.find(x=>x.id===r.id); if(!r.hid && !(had && !had.hid)) A.recSaved(r, true);   // counted among everyone's saves (js/social.js)
   P.recipes = P.recipes.filter(x=>x.id!==r.id).concat([r]); writePlan(P); }
 /* v1.89: a recipe can be thrown away. Days that had it keep their entry — the chip falls back to the
    name stored on the entry, so a deleted recipe leaves the plan readable instead of blank. */
 function planDeleteRecipe(id){
-  const P=planData();
+  const P=planData(), was=P.recipes.find(r=>r.id===id); if(was) A.recSaved(was, false);
   P.recipes = P.recipes.filter(r=>r.id!==id);
   writePlan(P);
 }
@@ -71,7 +71,7 @@ function recipeById(id){ return planData().recipes.find(r=>r.id===id) || null; }
 function planSaved(){ return planData().recipes.filter(r=>r && !r.hid); }
 function planUsed(){ const P=planData(), on=new Set(), add=D=>{ for(const k of Object.keys(D||{})) for(const e of (Array.isArray(D[k])?D[k]:[])) if(e && e.rid) on.add(e.rid); };
   add(P.days); P.saved.forEach(x=>add(x && x.days)); return on; }
-function planUnsave(id){ const P=planData(), on=planUsed();
+function planUnsave(id){ const P=planData(), on=planUsed(), was=P.recipes.find(r=>r.id===id); if(was) A.recSaved(was, false);
   P.recipes=P.recipes.filter(r=>r.id===id || !r.hid || on.has(r.id)).map(r=>r.id===id ? Object.assign({}, r, { hid:true }) : r); writePlan(P); }
 /* v3.88: the day a recipe was last cooked, told by Finish in Cook view; "" takes it back */
 function planCooked(id, k){ const r=recipeById(id); if(!r) return; const n=Object.assign({}, r); if(k) n.cooked=k; else delete n.cooked; planSaveRecipe(n); }

@@ -30,6 +30,12 @@ export function del(r){ return (r && has("deleteDoc")) ? _fs.deleteDoc(r) : Prom
    Never answers from the phone's copy, and never waits in a queue: with no signal it fails. gone(): the value that removes a field in a merge. */
 export function tx(r, fn){ return _fs.runTransaction(_db, async t => { const s = await t.get(r), d = s.exists() ? s.data() : null, part = fn(d);
   if(part) t.set(r, part, { merge:true }); return part ? merged(d, part) : d; }); }
+/* likes and dislikes: a sum and this account's own vote change in one step, the sum by exactly what the vote moved (firebase/firestore.rules checks it). → the sums */
+export function tally(sum, vote, next){ return _fs.runTransaction(_db, async t => { const a = await t.get(sum), b = await t.get(vote), o = a.exists() ? a.data() : {}, w = b.exists() ? b.data() : {}, out = {};
+  for(const k in next) out[k] = (o[k] || 0) + next[k] - (w[k] || 0); t.set(sum, out); t.set(vote, next); return out; }); }
+/* the records of a collection with these ids (thirty at most), from the server: a Map of those that exist */
+export async function many(name, ids){ if(!storeReady() || !has("getDocs")) return new Map();
+  const s = await _fs.getDocs(_fs.query(_fs.collection(_db, name), _fs.where(_fs.documentId(), "in", ids), _fs.limit(30))); return new Map(s.docs.map(d => [d.id, d.data()])); }
 export function gone(){ return has("deleteField") ? _fs.deleteField() : false; }
 function merged(a, b){ const o = Object.assign({}, a || {}); for(const k in b){ const v = b[k]; if(v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) o[k] = merged(o[k], v);
   else if(v && typeof v === "object" && !Array.isArray(v)) delete o[k]; else o[k] = v; } return o; }

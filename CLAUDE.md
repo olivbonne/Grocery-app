@@ -18,7 +18,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
     `fill.js` (Fill my week),
     `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
-    `js/data/library-photos.js`),
+    `js/data/library-photos.js`), `social.js` (likes),
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
     `invite.js` (Share list; pure: `sharekey.js`, `qr.js`).
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
@@ -46,7 +46,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `html[data-theme=…]` — never inline. In `tiles` and `tile` every selector is in `:where()` (weight zero): the later rule
   wins, so a new rule goes after what it must beat. A rule that must beat the tiles goes in a later layer with plain
   selectors — never a repeated class, never `!important` there. `v321.js` caps the weighting rules left in `app` at 15.
-  Prove any stylesheet refactor with `.claude/tools/cssdiff.js` (snap base and changed, diff; 0 differences is the bar;
+  Prove a stylesheet refactor with `.claude/tools/cssdiff.js` (snap base and changed, diff to 0;
   normalise the port when the two trees run on different servers). The bars' frosted glass is a designed system: leave it.
 - **The tile** (`docs/tile-spec.md`): every item tile comes from `tileHTML()`; its size is CSS, its corner and text
   decisions come from `tileFit()` (js/tile.js) from the text alone. Never measure tiles on a render.
