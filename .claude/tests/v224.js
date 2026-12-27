@@ -15,6 +15,7 @@ const fs = require('fs'), path = require('path');
 const { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -118,7 +119,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
     /* a receipt read now is logged, once */
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: a receipt read now is logged once */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG });
     await page.waitForTimeout(1500);
     await tap('#rcSaveBtn');

@@ -21,6 +21,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.07 the app reopens on the
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -113,7 +114,7 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     let release; const held = new Promise(r=>{ release=r; });
     await mk([it("1","Eggs","fresh")], '', async r=>{ await held; r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ store:'', date:'', total:0, items:[{raw:'EGGS',name:'eggs',qty:1,weight:'',price:5,category:'fresh'}] }) }); });
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     const attached = await page.evaluate(()=>!!document.querySelector('body > input[type=file]'));
     ok('the photo picker is attached to the page while it is open (iOS skips "change" on a detached one)', attached, '');
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(500);
@@ -124,7 +125,7 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
     ok('…and then the review', await page.evaluate(()=>!!document.querySelector('[data-rcname]')), '');
     await mk([it("1","Eggs","fresh")], '', r=>r.abort('failed'));
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the picker is attached and the wait shows and ends */
-    const [fc2] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc2] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fc2.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1200);
     const fail = await page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; });
     ok('a request that fails ends in a message, never a silent nothing', /Couldn't read that receipt|No connection/.test(fail||''), fail);

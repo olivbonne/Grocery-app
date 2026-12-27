@@ -88,7 +88,7 @@ const seed = `(() => {
       return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, size:b[0].width, square:b.every(r=>Math.abs(r.height-r.width)<1 && Math.abs(r.width-b[0].width)<1), rows:b.every((r,i)=>Math.abs(r.top-b[i-i%2].top)<1) }; });
     ok('Library is a wall of sixty cards, two across, each a photo or a drawing', wall.n===60 && wall.cols===2 && wall.photo===E.length && wall.photo+wall.draw===60, JSON.stringify(wall));
     /* SUPERSEDED by v3.70 (O's ask): the cards were tall and stepped */
-    ok('…every tile the same square, Find one on the web too, in even rows, and nothing off the side of the phone', wall.square && wall.rows && wall.wide<=390, JSON.stringify(wall));
+    ok('…every tile the same square, in even rows, and nothing off the side of the phone', wall.square && wall.rows && wall.wide<=390, JSON.stringify(wall));
     await page.evaluate(async()=>{ for(let y=0; y<document.body.scrollHeight; y+=600){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } window.scrollTo(0,0); });
     await page.waitForTimeout(700);
     const loaded = await page.evaluate(()=>[...document.querySelectorAll('#libList img')].filter(i=>i.complete && i.naturalWidth>100).length);
@@ -156,7 +156,7 @@ const seed = `(() => {
     await RF.closeSheets(page);
 
     /* ── F. the ways out ──────────────────────────────────────────────── */
-    if(!(await has('#webQ'))) await tap('[data-webq]', 500);
+    if(!(await has('#webQ'))){ await tap('#planAddFab', 500); await page.evaluate(()=>document.querySelector('#addFan [data-way="search"]').click()); await page.waitForTimeout(500); }   /* SUPERSEDED by v3.97 (the household: "Remove the search on web tile"): the web search opens from the + */
     await RF.webSearch(page, 'mushroom pie');
     /* SUPERSEDED by v3.70 (O, on a call): two big buttons became a row of small logos, one for each site, each opening that site's own search */
     const doors = await page.evaluate(()=>[...document.querySelectorAll('[data-webout]')].map(a=>{ const r=a.getBoundingClientRect(), i=a.querySelector('img'); return { k:a.dataset.webout, t:a.textContent.trim(), href:a.getAttribute('href'), target:a.target, rel:a.rel, logo:i ? i.naturalWidth>0 : !!a.querySelector('svg'), w:r.width, h:r.height, top:Math.round(r.top) }; }));

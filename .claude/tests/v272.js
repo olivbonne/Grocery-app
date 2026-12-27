@@ -13,6 +13,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
 const FSTUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -57,7 +58,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 1–4. the receipt */
     await mk({ doc:DOC({ items:BEEF }) });
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.93: Read receipt is in Shop's top bar, not its ⋯ */
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);   /* SUPERSEDED by v3.93: Read receipt is in Shop's top bar, not its ⋯ */
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const rv = await page.evaluate(()=>({ opts:[...document.querySelectorAll('[data-rccart="0"] option')].map(o=>o.textContent.trim()), raw:[...document.querySelectorAll('.rcraw')].map(r=>r.textContent), picks:[...document.querySelectorAll('[data-rccart]')].map(x=>x.value), how:[...document.querySelectorAll('[data-rccart]')].map(x=>x.classList.contains('guess')) }));
     ok('the receipt\'s choices tell the two beef items apart by weight and note', rv.opts.includes('1. Beef · 800g · Cubes') && rv.opts.includes('2. Beef · 3× 200g · Topside steak'), JSON.stringify(rv.opts));

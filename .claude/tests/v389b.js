@@ -9,7 +9,7 @@
      button sits, and the order, are in Advanced look. The checks below ask the same of the column: in O's order from the bottom, clear of each other, its x on the +;
    - a tap opens Type, Talk and Photo round the + ("I want f2 with type, talk, photo in that order starting from the bottom"): Type level with it, Talk at
      45 degrees, Photo straight above, at one distance, a thumb wide, clear of each other and of the screen's edges; its x stands exactly on the +;
-   - Type opens the add sheet with its field focused (the keyboard rule), Talk the box to dictate in on an iPhone, Photo the phone's own photo choice; the x, the
+   - Type opens the add sheet with its field focused (the keyboard rule), Talk the box to dictate in on an iPhone, Photo the three ways to one (v397.js); the x, the
      dimmed page and Escape close it; a change from another phone does not; a hold asks where the + should sit, and the old places still work;
    - "make that an option. To say to have the plus on the left or the right": on the left everything is mirrored; the order can be changed; both are this phone's own,
      and no look carries them;
@@ -18,6 +18,7 @@
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -75,7 +76,7 @@ const ITEMS = ['Milk', 'Butter', 'Eggs', 'Feta', 'Tomato', 'Onion', 'Carrot', 'A
     await pg.locator('#fanX').click(); await pg.waitForTimeout(150); const x1 = await fan(pg); await press(pg); await pg.mouse.click(60, 200); await pg.waitForTimeout(150); const x2 = await fan(pg); await press(pg); await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
     ok('the ×, the dimmed page and Escape close it, and the page did nothing', !x1 && !x2 && !(await fan(pg)) && !(await pg.evaluate(() => document.querySelector('.sheet'))), '');
     const fo = await press(own); await shot(own, 'fan-own'); ok('…round their own bar too', good(fo, -1), JSON.stringify(fo));
-    await press(pg); const ch = pg.waitForEvent('filechooser', { timeout: 4000 }).catch(() => null); await pg.locator('[data-way="photo"]').click(); const fc = await ch;
+    await press(pg); const ch = pg.waitForEvent('filechooser', { timeout: 4000 }).catch(() => null); await pickPhoto(pg, '[data-way="photo"]'); const fc = await ch;   /* v3.97: Camera, Photo library, File first; Photo library is the phone's own choice */
     ok('Photo asks the phone for a picture, camera or album', !!fc && await fc.element().evaluate(e => e.accept === 'image/*' && !e.hasAttribute('capture')) && !(await fan(pg)), String(!!fc));
 
     await press(pg); await pg.locator('[data-way="type"]').click(); await pg.waitForTimeout(1500);

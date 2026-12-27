@@ -17,6 +17,7 @@
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const NEWER_V = +fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8').match(/const LIST_V = (\d+);/)[1] + 1;   // v2.78 (lesson 44): "a newer app" is always one past the app's own version, never a literal
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -164,7 +165,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
     const rcTry = async(route)=>{ await mk({ srv:{ "lists/v101": TD }, cache:TD, extra:BASE });
       await ctx.route('**/api/receipt', route);
-      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   /* SUPERSEDED by v3.93: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */
+      const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);   /* SUPERSEDED by v3.93: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */
       await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1800);
       return page.evaluate(()=>{ const s=document.querySelector('#rcSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; }); };
     const e1 = await rcTry(r=>r.fulfill({ status:502, contentType:'application/json', body:JSON.stringify({ error:'Parse failed', code:'unreadable' }) }));

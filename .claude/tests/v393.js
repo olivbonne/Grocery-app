@@ -7,10 +7,11 @@
    - a long name is cut, the count is whole, and nothing in the row touches anything else (the name used to run into the count, and both under the ⋯);
    - the row keeps its height with a shop, with things in the cart, while saving and offline;
    - each icon does its job from home too: the pin opens the shops and a pick closes them, the receipt opens the photo choice, the cards open;
-   - Plan has the name, the cards and ⋯; its ⋯ keeps the Store and Read receipt that Shop's no longer repeats; the version is at the foot of the ⋯;
+   - Plan has the name and ⋯ (its cards went in v3.97); its ⋯ keeps the Store and Read receipt that Shop's no longer repeats; the version is at the foot of the ⋯;
    - the cart and Done stand just above the bottom bar, clear of the round + on either side, with a narrower bar, and with the wide Add items button;
    - the cart opens upwards and stays on the screen; Done empties it and lights the receipt; the list's last row can still be scrolled clear. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -53,7 +54,7 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
       if (long) ok(`${w}: …the shop's name is under it, inside the bar and clear of the icons`, r.sub === 'Coles Vic Garden' && r.subIn, brief(r)); }
     ok('the bar is as tall at a shop with a cart as at home with none', new Set(wide.map(s => s.r.h)).size === 1, wide.map(s => s.r.h).join());
     const pg = wide.find(s => s.w === 390 && !s.long).pg, sh = wide.find(s => s.w === 390 && s.long).pg, H = wide[0].r.h;
-    ok('at home there is nothing under the name, and the count is said in words to a screen reader', wide[4].r.sub === '' && wide[4].r.label === 'Groceries, 25 to buy', wide[4].r.label);
+    ok('at home it says Home under the name' /* SUPERSEDED by v3.97 (the household: "show home below the list when at home"): it said nothing */+', and the count is said in words to a screen reader', wide[4].r.sub === 'Home' && wide[4].r.label === 'Groceries, 25 to buy', wide[4].r.label);
     if (out) { await pg.screenshot({ path: out.replace(/\.png$/, '-home.png') }); await sh.screenshot({ path: out.replace(/\.png$/, '-shop.png') }); }
 
     /* the count follows a tick; the bar does not move while that is being saved */
@@ -85,15 +86,15 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     ok('with no card it says so, and opens the page to add one', lab === 'Add a membership card' && await none.evaluate(() => !!document.querySelector('#cardSheet #cardPhotoGo') && !!document.querySelector('#cardSheet #cardTypeGo')), lab);
 
     /* the receipt */
-    const rc = wide.find(s => s.w === 360 && !s.long).pg, fc = rc.waitForEvent('filechooser', { timeout: 6000 }).catch(() => null); await rc.locator('#tcRcpt').click();
-    ok('the receipt icon opens the photo choice, from home too', !!(await fc), '');
+    const rc = wide.find(s => s.w === 360 && !s.long).pg, fc = rc.waitForEvent('filechooser', { timeout: 6000 }).catch(() => null); await pickPhoto(rc, '#tcRcpt');
+    ok('the receipt icon opens the photo choice (after Camera, Photo library, File: v3.97), from home too', !!(await fc), '');
 
     /* ⋯ */
     const menu = async (p, b) => { await p.locator(b).click(); await p.waitForTimeout(400); const m = await p.evaluate(() => { const e = document.querySelector('#shopMenuEl'), v = document.querySelector('#appVer'); return { t: e.textContent, store: !!e.querySelector('#smStoreChange, [data-sm-store]'), card: !!e.querySelector('#smCard'), rcpt: !!e.querySelector('#smRcpt'), ver: v ? v.textContent : '', last: e.lastElementChild === v }; }); return m; };
     const m1 = await menu(rc, '#shopMenu');
     ok('Shop\'s ⋯ does not repeat the shop, the receipt or the cards; the version is its last line', !m1.store && !m1.card && !m1.rcpt && m1.last && /^Version \d+\.\d+/.test(m1.ver), JSON.stringify({ ...m1, t: '' }));
     await none.keyboard.press('Escape'); const pl = wide.find(s => s.w === 320 && !s.long).pg; await pl.locator('#planNav').click(); await pl.waitForTimeout(700); r = await row(pl);
-    ok('Plan at 320: the name, the cards and ⋯ in one row, no count', r.order === 'name,chev,card,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
+    ok('Plan at 320: the name and ⋯ in one row, no count and no cards' /* SUPERSEDED by v3.97 (the household: "on plan page remove card") */, r.order === 'name,chev,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
     const m2 = await menu(pl, '#shopMenuP'); ok('…its ⋯ has no Store and no Read receipt either (SUPERSEDED by v3.96: it kept them)', !m2.store && !m2.rcpt && m2.last, JSON.stringify({ ...m2, t: '' }));
 
     /* the cart, above the bar */

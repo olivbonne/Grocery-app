@@ -20,6 +20,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -113,7 +114,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at the
        day's limit the prompt still shows, and reading one says so (the limit is 30). */
     const capOn = await page.evaluate(()=>!!document.querySelector('#tcRcpt.on'));
-    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForTimeout(800);
     const capCard = await page.evaluate(()=>document.body.innerText||'');
     ok('(11) at the day\'s limit the Receipt button still shows, and tapping it says so (the limit is 30)', capOn && /30 receipts read on this phone today/.test(capCard), capCard.replace(/\s+/g,' ').slice(0,200));
@@ -121,7 +122,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* (8) the receipt's total */
     await mk({ store:'dand' });
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt's total */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const sum = await page.evaluate(()=>(document.querySelector('.rcsum')||{}).textContent||'');
     ok('(8) the receipt sheet shows the total on the receipt, and what the lines read add up to', /Total on the receipt: \$42\.50/.test(sum) && /1 item kept · \$7\.50/.test(sum) && /\$35\.00 not in the lines read/.test(sum), sum);

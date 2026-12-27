@@ -69,13 +69,13 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
   const cut = sel => page.evaluate(s=>[...document.querySelectorAll(s)].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent.trim()), sel);
   const side = () => page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   const week = () => page.evaluate(()=>[...document.querySelectorAll('.planday')].map(d=>({ n:d.querySelector('.pdname').textContent.trim(), d:d.querySelector('.pddate').textContent.trim(), y:Math.round(d.getBoundingClientRect().top), b:Math.round(d.getBoundingClientRect().bottom), today:d.classList.contains('today'),
-    m:[...d.querySelectorAll('.pchip')].map(c=>c.querySelector('.pcname').textContent.trim()+(c.querySelector('.pcslot:not(.pcsr)')?'/'+c.querySelector('.pcslot').textContent.trim():'')+(c.querySelector('.pctick')?' ✓':'')), pic:[...d.querySelectorAll('.pcpic')].map(p=>p.querySelector('img')?'photo':p.querySelector('svg')?'drawing':p.textContent.trim()?'emoji':'none'), g:!!d.querySelector('.pghost') })));
+    m:[...d.querySelectorAll('.pchip')].map(c=>c.querySelector('.pcname').textContent.trim()+(c.querySelector('.pcslot')?'/'+c.querySelector('.pcslot').textContent.trim():'')+(c.querySelector('.pctick')?' ✓':'')), pic:[...d.querySelectorAll('.pcpic')].map(p=>p.querySelector('img')?'photo':p.querySelector('svg')?'drawing':p.textContent.trim()?'emoji':'none'), g:!!d.querySelector('.pghost') })));
   try{
     /* ── A. the week ──────────────────────────────────────────────────── */
     await open({ size:{width:390,height:844} }); await RF.week(page); await pic('week');
     let w = await week();
     ok('the week is Today, then Wednesday to Sunday', w.map(x=>x.n).join()==='Today,Wed,Thu,Fri,Sat,Sun' && w[0].d==='Tue 29' && w[0].today, JSON.stringify(w.map(x=>[x.n,x.d])));
-    ok('…with each day\'s meals, a lunch named as one, and + Dinner on the free days', w[0].m.join()==='Shakshuka' && w[2].m.join()==='Leftovers/Lunch,Fish tacos' && w[3].g && w[5].g && !w[4].g, JSON.stringify(w));
+    ok('…with each day\'s meals, each named as lunch or dinner,' /* SUPERSEDED by v3.97 (the household: "it doesn't show dinner below name of meal"): a dinner says so too */+' and + Dinner on the free days', w[0].m.join()==='Shakshuka/Dinner' && w[2].m.join()==='Leftovers/Lunch,Fish tacos/Dinner' && w[3].g && w[5].g && !w[4].g, JSON.stringify(w));
     ok('…each meal has a picture: a photo when its recipe has one', w[0].pic[0]==='photo' && w[1].pic[0]==='photo' && w[2].pic.every(p=>p!=='none'), JSON.stringify(w.map(x=>x.pic)));
     ok('the totals line, the Tonight box and the three buttons are gone', !(await has('.plansum')) && !(await has('.ptonight')) && !(await has('.wktools')), '');
     const top = await page.evaluate(()=>{ const s=document.querySelector('#pwStick').getBoundingClientRect(), a=document.querySelector('.planday.today .pcpic').getBoundingClientRect(), b=document.querySelectorAll('.planday')[1].querySelector('.pcpic').getBoundingClientRect(); return { stick:Math.round(s.top), today:a.width, other:b.width }; });
@@ -83,7 +83,7 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     const fold = await page.evaluate(()=>{ const f=document.querySelector('#pdPast'), l=[...document.querySelectorAll('.planday')].pop(); return { t:f.textContent.replace(/\s+/g,' ').trim(), under:f.getBoundingClientRect().top>=l.getBoundingClientRect().bottom-1 }; });
     ok('the day already gone is one line under Sunday', /^Mon · 1 meal/.test(fold.t) && fold.under, JSON.stringify(fold));
     await tap('#pdPast'); w = await week(); const mon = w.find(x=>x.n==='Mon'), sun = w.find(x=>x.n==='Sun');
-    ok('…and opens under it, with no + Dinner', mon && mon.y>sun.y && mon.m.join()==='Fish tacos' && !mon.g, JSON.stringify(w.map(x=>[x.n,x.y]))); await tap('#pdPast');
+    ok('…and opens under it, with no + Dinner', mon && mon.y>sun.y && mon.m.join()==='Fish tacos/Dinner' && !mon.g, JSON.stringify(w.map(x=>[x.n,x.y]))); await tap('#pdPast');
     const add = await page.evaluate(()=>{ const b=document.querySelector('[data-pd="2026-12-31"]'); return { a:b.getAttribute('aria-label'), t:b.textContent.replace(/\s+/g,' ').trim() }; });
     ok('a day\'s name says that it adds to it', add.a==='Add to Thursday' && /Thu/.test(add.t), JSON.stringify(add));
     await tap('[data-pd="2026-12-31"]'); ok('…and a tap picks a recipe for that day', (await text('.prfor span'))==='Adding to Thursday', await text('.prfor')); await tap('#prForCancel'); await RF.week(page);

@@ -22,6 +22,7 @@
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -61,7 +62,7 @@ const SEED = `(() => {
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
   const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'));
-  const readReceipt = async(sel)=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator(sel).first().click()]);
+  const readReceipt = async(sel)=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, sel)]);
     await fc.setFiles({ name:'receipt.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1200); };
   /* SUPERSEDED by v2.19: the app's module lives in js/app.js now (the module split, byte for byte) — read from there. */
   const src = fs.readFileSync(path.join(__dirname,'..','..','js','app.js'),'utf8');

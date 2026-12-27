@@ -569,3 +569,7 @@ the household asked for is not a lesson.*
     ⋯, and grew a second row for the shop, the card and the receipt. A long list name ran under the count, and a script moved the count aside after each draw,
     sometimes under the ⋯. *Rule:* in a one-line bar every part has its own room in the layout and only the name may shrink; nothing is placed on top and
     moved later. *Guard:* v393 measures every gap in the row at 320 to 428 px, with a long name, at a shop, with a cart, and offline.
+116. **A rule written twice drifts.** A recipe's page had its own short version of how an ingredient gets its category, with a note saying that it was the same as
+    Add to list's. Add to list learned to go by the name (v2.33); the page did not, so the household saw ten ingredients under Others that Add to list
+    had under Meat, Vegetables and Pantry. *Rule:* one function decides, and every place that shows or stores the answer calls it; a comment that says "the
+    same as" is where to look for the second copy. *Guard:* v397 compares the two groupings, heading by heading, on both kinds of list.

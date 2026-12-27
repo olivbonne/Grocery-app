@@ -13,6 +13,7 @@
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -82,7 +83,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     ok('…and still asks after the app is closed and opened again', (await card())!==null, '');
     /* SUPERSEDED by v3.39: there is no "Not now" — tapping the Receipt button clears the waiting flag (the picker is left unanswered).
        Still protects: once dealt with, the prompt goes away for good. */
-    await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]); await page.waitForTimeout(400);
+    await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]); await page.waitForTimeout(400);
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);   // the tap clears the flag without a redraw
     ok('tapping Receipt puts the waiting prompt away', (await card())===null, '');
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
@@ -91,7 +92,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     let release=null;
     await mk(checked, '', async r=>{ r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ store:'', date:today(), total:4.5, items:[{raw:'MILK 2L',name:'milk',qty:1,weight:'',price:4.5,category:'fresh'}] }) }); });
     await tap('#sweepBtn');
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);   // SUPERSEDED by v3.39: the Receipt button in the header (the household); still protects: it opens the picker straight away
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);   // SUPERSEDED by v3.39: the Receipt button in the header (the household); still protects: it opens the picker straight away
     ok('"Read receipt" opens the photo picker straight away', !!fc, '');
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') });
     await page.waitForTimeout(1500);
@@ -110,7 +111,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     /* SUPERSEDED by v3.39: the receipt prompt is the Receipt button beside the shop's name (the household); still protects: at the
        limit the prompt still shows, and reading one says so (30) instead of reading. */
     const capOn = (await card())!==null;
-    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForTimeout(800);
     const capTxt = await page.evaluate(()=>document.body.innerText||'');
     ok('at today\'s receipt limit the Receipt button still shows, and reading one says so', capOn && /30 receipts read on this phone today/.test(capTxt), capTxt.replace(/\s+/g,' ').slice(0,160));
