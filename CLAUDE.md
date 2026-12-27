@@ -27,7 +27,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
 - **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
   them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays too.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
-  `card`, `fridge`, `prices`, `feedback`, `voice` (a trial). Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
+  `card`, `fridge`, `prices`, `feedback`, `voice`. Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
   GitHub issue per function and code (`lib/report.js`). Keys and settings are env vars: `docs/ai-setup.md`.
   The photo/receipt/card/fridge/aisle functions never log the photo or what they read (card: never the number);
   `prices` never logs the search or the products.

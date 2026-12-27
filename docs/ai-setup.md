@@ -409,15 +409,19 @@ Subcategory**. Nothing is added silently — the user reviews and confirms first
 the key isn't set (or the call fails), Smart-add says so and plain typing keeps
 working.
 
-## The recording test (a trial, December 2026)
+## Talk without the keyboard (a record button, from December 2026)
 
-`/api/voice` turns a short recording into text with Gemini, with the key and the model Smart add uses (`GEMINI_API_KEY`, `GEMINI_MODEL`),
-through the same OpenAI-style address, as an `input_audio` part. The phone sends a wav file, the one kind Google's page shows there. It was Groq's
-Whisper in v3.85: O's iPhone recorded every time, and Groq answered 403 every time (a model limit in the account, or its gateway refusing Vercel's
-address: not found out). It answers only a signed-in phone that sends the trial's private code. The code is not in the repo:
-only its scrypt hash is, in `api/voice.js`; to change it without a release, set `VOICE_TRIAL_SALT` and `VOICE_TRIAL_HASH` in Vercel and redeploy.
+`/api/voice` turns a recording of 30 seconds at most into text with Gemini, with the key and the model Smart add uses (`GEMINI_API_KEY`,
+`GEMINI_MODEL`), through the same OpenAI-style address, as an `input_audio` part. The phone sends a wav file, the one kind Google's page shows there.
+A busy Google (503, 500 or 429) is tried again after 0.7 and 2.2 seconds, as Smart add does.
 
-**Said out loud:** the code is the lock, not the person's account, because the server cannot tell the owner's account from another; a phone
-that is told the code can use the test. Its daily count (100 a phone) is in the instance's memory, so it is a guard rail only. A real feature would need a
-counter in the database's rules, and the household's yes to its voice leaving the phone. To end the trial, delete `api/voice.js`,
-`js/rectry.js` and their two suites, and the lines that name them in `js/app.js`, `js/platform.js`, `js/i18n.js`, `sw.js`, `privacy.html` and `CLAUDE.md`.
+**Who it is for:** iPhones, where a Home Screen app cannot turn speech into text by itself. It is **off on every phone** until its person turns it on, on a
+sheet that says the voice goes to Google (in Talk, or Settings › Shopping › Adding). The choice stays on that phone (`ml_talkrec`), and is never copied with an account.
+
+**What guards the key:** a signed-in phone (always, whatever `API_AUTH` says), App Check when `APP_CHECK=require`, and a daily count. A recording adds to
+Smart add's own count, because the published database rules know no other name, and stops at 150 of it (`QUOTA_VOICE` changes that) while typing goes on to 200.
+Like every count here it is per phone: a new anonymous sign-in starts a new one, and App Check is what makes that hard for a script.
+
+**How it got here:** a trial on O's iPhone (v3.85 to v3.93). It recorded six times out of six, also after a restart. Groq's Whisper answered 403 every time (not
+found out why); Gemini heard two of three, and was busy for the third.
+

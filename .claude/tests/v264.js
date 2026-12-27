@@ -62,13 +62,12 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#dictBox').fill('two litres of milk and bread'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const call = api.find(a=>/api\/parse/.test(a.url));
     ok('return sends the TEXT to Smart add, and its review opens', call && /two litres of milk and bread/.test(call.body) && !(await page.locator('#dictBox').count()), call ? call.body.slice(0,80) : 'no call');
-    /* SUPERSEDED by the recording test (v3.85, O: "keep the keyboard microphone. But it'd be good to do a test"): this read that nothing
-       records anywhere. What it still protects: the household's own talking is text only, and the one place that can record is the
-       trial, which nothing but its private code (or a phone that already gave it) opens. */
+    /* SUPERSEDED twice: this read that nothing records anywhere (v2.64), then that only the trial's code could (v3.85). O, 27 December 2026, chose a
+       record button in Talk. What it still protects: the household's talking is text only until a person turns recording on, on that phone, and one file can record. */
     const jsAll = {}; (function walk(d){ for(const e of fs.readdirSync(d, { withFileTypes:true })){ const f=path.join(d, e.name); if(e.isDirectory()) walk(f); else if(e.name.endsWith('.js')) jsAll[path.relative(path.join(ROOT,'js'), f)]=fs.readFileSync(f,'utf8'); } })(path.join(ROOT,'js'));
     const has = re => Object.keys(jsAll).filter(k=>re.test(jsAll[k])).sort().join();
-    ok('…and nothing but text: the app records no sound, but in the trial that only its code opens', has(/getUserMedia|MediaRecorder/)==='platform.js' && has(/recordStart/)==='platform.js,rectry.js' && has(/rectry\.js\?v=/)==='app.js'
-      && await page.evaluate(()=>!localStorage.getItem('ml_rectry') && !performance.getEntriesByType('resource').some(e=>/rectry/.test(e.name))), JSON.stringify([has(/getUserMedia|MediaRecorder/), has(/recordStart/), has(/rectry\.js\?v=/)]));
+    ok('…and nothing but text: the app records no sound on a phone where nobody turned that on', has(/getUserMedia|MediaRecorder/)==='platform.js' && has(/recordStart/)==='platform.js,talkrec.js'
+      && await page.evaluate(()=>!localStorage.getItem('ml_talkrec')) && !api.some(a=>/api\/voice/.test(a.url)), JSON.stringify([has(/getUserMedia|MediaRecorder/), has(/recordStart/)]));
 
     /* the keyboard bar's Done (a blur) sends a filled box; × and an empty box send nothing */
     await mk({}, IPHONE);
@@ -95,7 +94,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({});
     await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
     ok('other phones keep the listening sheet', await page.locator('.voicesheet').count()===1 && !(await page.locator('#dictBox').count()), '');
-    ok('the privacy page says the app records no sound and only text goes to Smart add', /never\s+records\s+sound/i.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
+    ok('the privacy page says the app records no sound unless a person turns that on', /never\s+records\s+sound,\s+unless\s+you\s+turn\s+on/i.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

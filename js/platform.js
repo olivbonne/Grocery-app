@@ -37,11 +37,9 @@ export function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 export function barcodeSupported(){ return typeof BarcodeDetector!=="undefined"; }
 export function detectBarcodes(source){ return new BarcodeDetector().detect(source); }
 
-/* The recording test (js/rectry.js): the phone's own microphone, recorded by the page. A Home Screen app on an iPhone may not turn
+/* Talk's record button (js/talkrec.js): the phone's own microphone, recorded by the page. A Home Screen app on an iPhone may not turn
    speech into text itself, but it may record. */
 export function canRecord(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder!=="undefined"); }
-/* "granted", "prompt", "denied", or "" where the browser does not say */
-export async function micPermission(){ try{ return (await navigator.permissions.query({ name:"microphone" })).state || ""; }catch(e){ return ""; } }
 /* Call inside a tap. Resolves, once the microphone is on, with { type, stop() → Promise<Blob>, cancel() }; rejects with the browser's
    own error (its .name says why). The microphone is let go on stop, on cancel and on a failure. */
 export async function recordStart(){
