@@ -105,7 +105,7 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
       const d = await same(pg, a, b), d2 = await same(pg, a2, b2);
       ok(`with ${nm}: from the cart down the screen is the same with the list and without it; just above, it is not`, d <= 20 && d2 > 500, d + ' / ' + d2);
       await pg.evaluate(() => { document.querySelector('.barfade').style.display = 'none'; }); await pg.waitForTimeout(200);
-      ok(`…and what fades into is the page's own background, to the pixel`, await same(pg, b, await strip(pg, top, 844 - top)) <= 20, '');
+      const d3 = await same(pg, b, await strip(pg, top, 844 - top)); ok(`…and what fades into is the page's own background, to the pixel`, d3 <= 20, d3);
       if (nm === 'a wallpaper') { await pg.evaluate(() => { document.querySelector('.zoomwrap').style.visibility = ''; document.querySelector('.barfade').style.display = ''; window.scrollTo(0, 99999); }); await pg.waitForTimeout(500);
         const last = await pg.evaluate(() => Math.max(...[...document.querySelectorAll('#zoomer .pill')].map(e => e.getBoundingClientRect().bottom))), cart = (await box(pg, '#checkedbar'));
         ok('the last tile scrolls clear of the fade', last <= cart.t - 24, last + ' ' + cart.t); ok('the cart\'s row is slimmer (it was 58), its buttons still 44', cart.h <= 53 && (await box(pg, '#sweepBtn')).h >= 44 && (await box(pg, '#checkedHead')).h >= 44, cart.h); }

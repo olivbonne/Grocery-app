@@ -1306,7 +1306,8 @@
      again over the list and masked, so it sits exactly on the one behind; under the bars, whose frosted glass is as it was. */
   .barfade { --fh:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + var(--fadeo, 0px)); position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:20; pointer-events:none; background:var(--paper);
     -webkit-mask-image:linear-gradient(to top, #000 var(--fh), transparent calc(var(--fh) + 40px)); mask-image:linear-gradient(to top, #000 var(--fh), transparent calc(var(--fh) + 40px)); }
-  body.haswall .barfade::before { content:""; position:absolute; inset:0; background-image:var(--wall); background-position:top center; background-size:cover; background-repeat:no-repeat; background-blend-mode:var(--wall-blend, normal); }
+  /* fixed to the screen like the wallpaper itself (body.haswall::before): held by .barfade, Chromium 141 drew the copy a fraction of a pixel off (lesson 118) */
+  body.haswall .barfade::before { content:""; position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); background-image:var(--wall); background-position:top center; background-size:cover; background-repeat:no-repeat; background-blend-mode:var(--wall-blend, normal); }
   body.haswall:not(.flatwall) .barfade::after { content:""; position:absolute; inset:0; background:var(--paper); opacity:.32; }
   .wallrow { display:flex; gap:6px; width:100%; }   /* v3.74: one line (six of them, seven where a dropped one is still worn) */
   .wallbtn { flex:1 1 0; min-width:0; padding:0; height:36px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
