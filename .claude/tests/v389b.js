@@ -9,7 +9,7 @@
      button sits, and the order, are in Advanced look. The checks below ask the same of the column: in O's order from the bottom, clear of each other, its x on the +;
    - a tap opens Type, Talk and Photo round the + ("I want f2 with type, talk, photo in that order starting from the bottom"): Type level with it, Talk at
      45 degrees, Photo straight above, at one distance, a thumb wide, clear of each other and of the screen's edges; its x stands exactly on the +;
-   - Type opens the add sheet with its field focused (the keyboard rule), Talk the box to dictate in on an iPhone, Photo the three ways to one (v397.js); the x, the
+   - Type opens the add sheet with its field focused (the keyboard rule), Talk listens on an iPhone (it was the box to dictate in), Photo the three ways to one (v397.js); the x, the
      dimmed page and Escape close it; a change from another phone does not; a hold asks where the + should sit, and the old places still work;
    - "make that an option. To say to have the plus on the left or the right": on the left everything is mirrored; the order can be changed; both are this phone's own,
      and no look carries them;
@@ -109,10 +109,11 @@ const ITEMS = ['Milk', 'Butter', 'Eggs', 'Feta', 'Tomato', 'Onion', 'Carrot', 'A
     const appjs = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'app.js'), 'utf8'); ok('they are this phone\'s own: no look carries them', (appjs.match(/\|ml_addside\$\|ml_addorder\[23\]\?\$\|ml_addlast\[23\]\?\$\|ml_addslid\$\)\//g) || []).length === 2, '');
     const M = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'addfan.js'), 'utf8')));
     ok('whatever was stored, each way is there once', M.addOrder('shop', 'talk,talk,x').join() === 'talk,type,photo' && M.addOrder('shop', '').join() === 'type,talk,photo' && M.addOrder('plan', 'photo').join() === 'photo,social,link,paste,search', '');
-    /* an iPhone: Talk is the box with the keyboard's microphone; and in French */
+    /* an iPhone: Talk listens by itself (SUPERSEDED, O, 27 December 2026: it was the box with the keyboard's microphone); and in French */
     const ip = await open(390, { ml_lang: 'fr' }, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E148 Safari/604.1'), ff = await press(ip); await shot(ip, 'fan-fr');
     ok('in French, each word fits its button', good(ff, -1) && ff.words === 'Écrire,Parler,Photo', JSON.stringify(ff)); await ip.locator('[data-way="talk"]').click(); await ip.waitForTimeout(600);
-    ok('Talk on an iPhone opens the box to dictate in, focused so the keyboard and its microphone come up', await ip.evaluate(() => (document.activeElement || {}).id) === 'dictBox', '');
+    ok('Talk on an iPhone opens the sheet that listens, with no keyboard, and the box to dictate in one press away', await ip.evaluate(() => !!document.querySelector('#talkSheet') && !document.querySelector('#dictBox')), ''); await ip.locator('#talkKbd').click(); await ip.waitForTimeout(300);
+    ok('…focused, so the keyboard and its microphone come up', await ip.evaluate(() => (document.activeElement || {}).id) === 'dictBox', '');
     const src = await pg.evaluate(async () => { const u = [...performance.getEntriesByType('resource')].map(e => e.name).find(n => /js\/lookpage\.js/.test(n)); return (await fetch(u)).text(); });
     ok('beside the bar, Settings leaves out the rows that would do nothing', /srchAlign\(\)==="bar" \?/.test(src), '');
   } catch (e) { ok('the suite ran to the end', false, e.message.slice(0, 300)); }

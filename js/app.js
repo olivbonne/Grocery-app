@@ -26,7 +26,7 @@ import { CARD_MAX, cardChainOf, cardChain, cardWords, cardNumFmt, cardsParse, ca
 import { isPreviewHost, firebaseConfigFor } from "./env.js?v=3.99";   /* v3.05 (H2): previews use their own database */
 import { tileCols, amtText, tileFit } from "./tile.js?v=3.99";   /* v3.24: the one tile — docs/tile-spec.md */
 import { TRIP_MS, tripOn, tripTouch, tripArrivals, tripSeen, tripLine } from "./trip.js?v=3.99";   /* v3.89: what others add while you shop */
-import { canTalkRec, talkRecOn, setTalkRec, talkBusy, talkHead, talkOnClass, wireTalk, talkCancel, talkThen, askTalkRec } from "./talkrec.js?v=3.99";   /* Talk's record button on an iPhone, off until a person turns it on */
+import { canTalkRec, talkRecOn, setTalkRec, openTalk } from "./talkrec.js?v=3.99";   /* Talk without the keyboard on an iPhone */
 import { ADD_COLS, addSide, setAddSide, addCol, setAddCol, addOrder, addOrderUp, openFan, closeFan, fanIsOpen, wirePlus, quickWay } from "./addfan.js?v=3.99";   /* the round +, on Shop and on Plan, and the column of ways it opens */
 import { askPhoto, closePhotoAsk, photoAskOpen } from "./photoask.js?v=3.99";   /* Camera, Photo library, File */
 import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=3.99";   /* v3.25: the look — see LOOK_APP */
@@ -4319,42 +4319,44 @@ function voiceStop(){ voiceOn=false; const r=voiceRec; voiceRec=null;
    phone's Settings itself (only an App Store app can). The refusal is remembered (ml_micdenied), so the next tap shows the
    steps straight away; "Try again" still asks, inside the tap; the first words heard forget the refusal. */
 var micHelpOpen=false, micHelpWhy="";   // var: render reads it at boot
-/* v2.64: iOS refuses speech recognition to home-screen web apps, and the household won't send their voice to an AI. The
-   keyboard's own 🎤 is Apple's dictation and always works, so on an iPhone the microphone opens a box that is already
-   focused (keyboard up) with a hint pointing at that 🎤; return / Done sends the TEXT to Smart add. A store app replaces
+/* v2.64: iOS refuses speech recognition to home-screen web apps, so the app records and Google writes (js/talkrec.js, on for everyone since O's
+   choice of 27 December 2026). Where a person turned that off, or presses "Use the keyboard", the keyboard's own 🎤 (Apple's dictation) does it: a box
+   that is already focused (keyboard up) with a hint pointing at that 🎤; return / Done sends the TEXT to Smart add. A store app replaces
    this with Apple's speech recognition (docs/native-app.md). */
-var dictOpen=false, _dictCancel=false, dictText="";   // dictText: what is in the box, so a render in between keeps it
-const TALK_APP = { get t(){ return t; }, get esc(){ return esc; }, get mic(){ return MIC_SVG(30); }, get apiFetch(){ return apiFetch; }, lang:()=>appLang==="fr" ? "fr" : "en",
-  onText(x){ const b=document.getElementById("dictBox"); dictText = (dictText.trim() ? dictText.trim().replace(/[,.;]$/, "")+", " : "") + x; if(b){ b.value=dictText; b.scrollTop=b.scrollHeight; } } };   // js/talkrec.js
+var dictOpen=false, _dictCancel=false;
+const TALK_APP = { get t(){ return t; }, get tf(){ return tf; }, get esc(){ return esc; }, get cap(){ return cap; }, get apiFetch(){ return apiFetch; }, lang:()=>appLang==="fr" ? "fr" : "en",
+  icons:{ get mic(){ return MIC_SVG(30); }, get bin(){ return TRASH_SVG(19); }, tick:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` },
+  icon:(n, c)=>itemIcon(n, c), amt:w=>showAmt(w), has:n=>state.items.some(i=>!i.checked && (i.name||"").toLowerCase()===n.toLowerCase()), keyboard:()=>openDictation(),
+  plain:x=>parseInput(x.replace(/\s+(and|et|then|puis)\s+/gi, ", ")).map(e=>({ name:e.name, note:"", qty:e.qty, baseQty:e.qty, sub:"", sel:true, category:e.cat || (knownEntry(e.name)||{}).cat || guessCat(e.name) || "others", weight:e.weight, baseWeight:e.weight })),
+  async read(x){ if(!smartOn()) return null; onbSet(o=>{ o.smart=1; });   // null: the app splits the words itself (plain)
+    const r = await apiFetch("/api/parse", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ text:x }) }); if(!r.ok) return null;
+    const d = await r.json(); return d && Array.isArray(d.items) ? smartRows(d.items) : null; },
+  add(rows){ const prev = snapState(), n = smartPutRows(rows); save(); render(); if(n) showUndo(prev, n===1 ? t("Added 1 item") : tf("Added {n} items", { n })); },
+  edit(rows, i){ smartTo=""; smartOpen=true; smartLoading=false; smartStep=""; smartError=""; smartItems=rows; smartEdit=i; smartWOpen=null; smartCOpen=null; smartServings=null; smartTitle=""; smartFromPhoto=false; render(); } };   // js/talkrec.js
 function useDictation(){ return isAppleMobile() && !isNativeApp(); }
 function openDictation(){
-  micHelpOpen=false; voiceOpen=false; dictOpen=true; _dictCancel=false; dictText=""; talkCancel(); render();
-  if(talkRecOn()) return;   // the record button is the way in there; a tap on the box still brings the keyboard and its microphone
+  micHelpOpen=false; voiceOpen=false; dictOpen=true; _dictCancel=false; render();
   const b=document.getElementById("dictBox"); if(b){ b.focus(); } }   // synchronously, inside the tap: iOS raises the keyboard only then
-function dictClose(){ talkCancel(); dictOpen=false; dictText=""; render(); }
 function dictSheetHTML(){
-  const own=talkRecOn(), x=`<button class="voiceclose" id="dictClose" aria-label="${t("Close")}">×</button>`;
-  return `<div class="sheet-bg kbpin" id="dictBg"><div class="sheet dictsheet${own ? " voicesheet"+talkOnClass() : ""}" role="dialog" aria-labelledby="dictT">
-    ${own ? talkHead(TALK_APP, x) : `<div class="voicehead">
+  return `<div class="sheet-bg kbpin" id="dictBg"><div class="sheet dictsheet" role="dialog" aria-labelledby="dictT">
+    <div class="voicehead">
       <span class="dictmark" aria-hidden="true">${KBD_MIC_SVG(34)}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 9v8H9"/></svg></span>
       <div class="voicettl"><div class="voicetitle" id="dictT">${t("Say what you need")}</div></div>
-      ${x}
-    </div>`}
-    <textarea id="dictBox" class="dictbox" aria-label="${t("Say what you need")}" rows="3" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" placeholder="${t("e.g. “two litres of milk, butter, six eggs…”")}">${esc(dictText)}</textarea>
+      <button class="voiceclose" id="dictClose" aria-label="${t("Close")}">×</button>
+    </div>
+    <textarea id="dictBox" class="dictbox" aria-label="${t("Say what you need")}" rows="3" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" placeholder="${t("e.g. “two litres of milk, butter, six eggs…”")}"></textarea>
     <button id="dictGo" style="width:100%;padding:13px;border-radius:14px;border:none;background:var(--btn);color:#fff;font-weight:800;font-size:15px">${smartOn() ? t("✨ Add with Smart add") : t("Add")}</button>
-    ${!own && canTalkRec() ? `<button id="talkOffer" style="display:block;width:100%;margin-top:6px;padding:10px;border:none;background:transparent;color:var(--muted);font-weight:600;font-size:14px;text-decoration:underline">${t("Talk without the keyboard…")}</button>` : ""}
   </div></div>`; }
 function dictSubmit(){
   if(!dictOpen) return;
-  if(talkBusy()){ talkThen(dictSubmit); return; }   // Add pressed while speaking: the words first
-  const b=document.getElementById("dictBox"); const text=((b&&b.value)||"").trim(); dictClose(); if(!text) return;
+  const b=document.getElementById("dictBox"); const text=((b&&b.value)||"").trim(); dictOpen=false; render(); if(!text) return;
   if(smartOn()) smartAddText(text);
   else stageAdds(()=>addEntries(text.replace(/\s+(and|et|then|puis)\s+/gi, ", "), null)); }
 function micDenied(){ try{ return localStorage.getItem("ml_micdenied")==="1"; }catch(e){ return false; } }
 function setMicDenied(on){ try{ if(on) localStorage.setItem("ml_micdenied","1"); else localStorage.removeItem("ml_micdenied"); }catch(e){} }
 function micRefused(){ setMicDenied(true); voiceOpen=false; voiceOn=false; micHelpWhy="denied"; micHelpOpen=true; render(); }
 function openVoice(force){
-  if(useDictation()){ openDictation(); return; }
+  if(useDictation()){ if(talkRecOn()) openTalk(TALK_APP); else openDictation(); return; }
   const SR = speechRecognitionCtor();
   if(!SR){ micHelpWhy="nosr"; micHelpOpen=true; render(); return; }
   if(!force && micDenied()){ micHelpWhy="denied"; micHelpOpen=true; render(); return; }
@@ -4405,13 +4407,11 @@ function wireVoice(){
   const msi=app.querySelector("#micSiri"); if(msi) msi.onclick=()=>{ micHelpOpen=false; siriOpen=true; render(); };   // v2.61
   const mkb=app.querySelector("#micKbd"); if(mkb) mkb.onclick=()=>{ openDictation(); };   // v2.64
   const dbx=app.querySelector("#dictBox");   // v2.64 the dictation sheet
-  if(dbx){ dbx.oninput=()=>{ dictText=dbx.value; }; wireTalk();
-    const tof=app.querySelector("#talkOffer"); if(tof){ tof.onpointerdown=()=>{ _dictCancel=true; }; tof.onclick=()=>askTalkRec(TALK_APP, on=>{ _dictCancel=false; if(on) render(); else dbx.focus(); }); }
-    dbx.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); dictSubmit(); } };
-    dbx.onblur=()=>{ setTimeout(()=>{ if(dictOpen && !_dictCancel && !talkRecOn()){ const b=document.getElementById("dictBox"); if(b && b.value.trim()) dictSubmit(); } }, 250); }; }   // the keyboard bar's Done only blurs
+  if(dbx){ dbx.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); dictSubmit(); } };
+    dbx.onblur=()=>{ setTimeout(()=>{ if(dictOpen && !_dictCancel){ const b=document.getElementById("dictBox"); if(b && b.value.trim()) dictSubmit(); } }, 250); }; }   // the keyboard bar's Done only blurs
   const dgo=app.querySelector("#dictGo"); if(dgo){ dgo.onpointerdown=e=>e.preventDefault(); dgo.onclick=()=>dictSubmit(); }
-  const dcl=app.querySelector("#dictClose"); if(dcl){ dcl.onpointerdown=()=>{ _dictCancel=true; }; dcl.onclick=()=>dictClose(); }
-  const dbg=app.querySelector("#dictBg"); if(dbg){ dbg.onpointerdown=e=>{ if(e.target===dbg) _dictCancel=true; }; dbg.onclick=e=>{ if(e.target===dbg) dictClose(); }; }
+  const dcl=app.querySelector("#dictClose"); if(dcl){ dcl.onpointerdown=()=>{ _dictCancel=true; }; dcl.onclick=()=>{ dictOpen=false; render(); }; }
+  const dbg=app.querySelector("#dictBg"); if(dbg){ dbg.onpointerdown=e=>{ if(e.target===dbg) _dictCancel=true; }; dbg.onclick=e=>{ if(e.target===dbg){ dictOpen=false; render(); } }; }
   const mty=app.querySelector("#micType"); if(mty) mty.onclick=()=>{ micHelpOpen=false; render(); openAdd(); };
   const mic=app.querySelector("#voiceMic");
   if(mic) mic.onclick=()=>{ if(voiceOn){ voiceStop(); mic.setAttribute("aria-label", t("Start listening")); return; }
@@ -7172,7 +7172,7 @@ function wireOptions(){
   app.querySelectorAll("[data-memb-num]").forEach(b=>b.onclick=()=>{ const [k,f,d]=b.dataset.membNum.split("|"); const m=memb(); m[k][f]=(+m[k][f]||0)+(+d); state.memb=membNorm(m); save(); render(); });
   app.querySelectorAll("[data-memb-used]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.membUsed.split("|"); const m=memb(); membMark(m,k,v==="1"); membSave(m); });
   app.querySelectorAll("[data-memb-list]").forEach(b=>b.onclick=()=>tenOpen(b.dataset.membList));
-  app.querySelectorAll("[data-opt-talkrec]").forEach(b=>b.onclick=()=>{ if(b.dataset.optTalkrec==="0"){ setTalkRec(false); render(); } else if(!talkRecOn()) askTalkRec(TALK_APP, on=>{ if(on) render(); }); });   // on only through the sheet that says where the voice goes
+  app.querySelectorAll("[data-opt-talkrec]").forEach(b=>b.onclick=()=>{ setTalkRec(b.dataset.optTalkrec==="1"); render(); });
   app.querySelectorAll("[data-pred-on]").forEach(b=>b.onclick=()=>{ predictCfg.on=(b.dataset.predOn==="1"); savePredictCfg(); render(); });   // B4 predictions
   app.querySelectorAll("[data-pred-freq]").forEach(b=>b.onclick=()=>{ predictCfg.freq=b.dataset.predFreq; savePredictCfg(); render(); });
   app.querySelectorAll("[data-pred-day]").forEach(b=>b.onclick=()=>{ predictCfg.day=+b.dataset.predDay; savePredictCfg(); render(); });
@@ -7325,6 +7325,19 @@ function smartPhoto(){
         return Promise.race([smartRequest("/api/recipe", { image:img, kind:"list" }, true),
           new Promise(r=>setTimeout(()=>{ if(smartLoading && smartStep){ smartLoading=false; smartStep=""; smartError="Reading the photo took too long. Try again, or type the list."; render(); } r(); }, 75000))]); })
       .catch(()=>{ smartLoading=false; smartStep=""; smartError="Couldn't open that photo."; render(); }); }); }
+/* what the reader answered, as rows of the review (Smart add and Talk) */
+function smartRows(raw){
+  const allowed=catList().map(c=>c.id);
+  return raw.map(it=>{ const nm0=String(it&&it.name||"").trim(), ai=String(it&&it.category||"others"), mapped=newCat(ai, nm0);
+    const q=(Number.isFinite(+(it&&it.qty))&&+it.qty>=1)?Math.min(999,Math.round(+it.qty)):1;
+    const w=(it&&typeof it.weight==="string")?it.weight.trim().slice(0,16):"";
+    const nt=(it&&typeof it.note==="string")?it.note.replace(/[\r\n]+/g," ").trim().slice(0,140):"";   // v2.70: what tells it apart
+    return {
+      name:nm0, note:nt,
+      qty:q, baseQty:q, sub:"", sel:true,
+      category:allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others"),   // v2.67: the AI speaks the nine
+      weight:w, baseWeight:w,
+    }; }).filter(it=>it.name); }
 async function smartRequest(path, payload, recipe){
   let res, data;
   try{
@@ -7359,17 +7372,7 @@ async function smartRequest(path, payload, recipe){
   try{ data=await res.json(); }catch(e){ data=null; }
   const raw=(data&&Array.isArray(data.items))?data.items:null;
   if(!raw){ smartLoading=false; smartError="Couldn't read that — try rephrasing, or just type your items."; render(); return; }
-  const allowed=catList().map(c=>c.id);
-  smartItems=raw.map(it=>{ const nm0=String(it&&it.name||"").trim(), ai=String(it&&it.category||"others"), mapped=newCat(ai, nm0);
-    const q=(Number.isFinite(+(it&&it.qty))&&+it.qty>=1)?Math.min(999,Math.round(+it.qty)):1;
-    const w=(it&&typeof it.weight==="string")?it.weight.trim().slice(0,16):"";
-    const nt=(it&&typeof it.note==="string")?it.note.replace(/[\r\n]+/g," ").trim().slice(0,140):"";   // v2.70: what tells it apart
-    return {
-      name:nm0, note:nt,
-      qty:q, baseQty:q, sub:"", sel:true,
-      category:allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others"),   // v2.67: the AI speaks the nine
-      weight:w, baseWeight:w,
-    }; }).filter(it=>it.name);
+  smartItems=smartRows(raw);
   if(recipe){ const src=(data&&+data.servings>=1)?Math.round(+data.servings):4;
     smartServings={ src, target:src, title:(data&&data.title)?String(data.title).slice(0,80):"" }; }
   smartTitle = smartServings ? (smartServings.title||"") : "";
@@ -7725,7 +7728,7 @@ function optionsBody(){
     ${/* the round +: this phone's own side and order */srchAlign()==="bar" ? `${row(t("The + sits on the"), `<div class="seg"><button data-opt-addside="l" class="${addSide()==="l"?'on':''}">${t("Left")}</button><button data-opt-addside="r" class="${addSide()==="r"?'on':''}">${t("Right")}</button></div>`)}
     <div class="opthint">${t("On Shop and on Plan. Its colours, and the order of what it opens, are in Look › Advanced look › + button.")}</div>` : ""}
     ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
-    ${canTalkRec() ? `${row(t("Talk without the keyboard"), `<div class="seg optsw"><button data-opt-talkrec="1" class="${talkRecOn()?'on':''}">${t("On")}</button><button data-opt-talkrec="0" class="${!talkRecOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Talk listens with the app's own microphone, and your voice goes to Google to be turned into text; the app keeps no recording. Off, Talk uses the keyboard's microphone. Each phone has its own choice.")}</div>` : ""}
+    ${canTalkRec() ? `${row(t("Talk without the keyboard"), `<div class="seg optsw"><button data-opt-talkrec="1" class="${talkRecOn()?'on':''}">${t("On")}</button><button data-opt-talkrec="0" class="${!talkRecOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Talk listens as soon as you press it, and your voice goes to Google to become text; the app keeps no recording. Off, Talk opens the keyboard, whose own microphone is Apple's. Each phone has its own choice.")}</div>` : ""}
     ${/* v3.77 (the household: "maybe you should bring it to shopping"): it adds to a list, so it is next to Smart add */""}${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
     ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("What you add with + is kept in Regulars straight away, not only after a shop.")}</div>

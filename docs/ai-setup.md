@@ -409,14 +409,18 @@ Subcategory**. Nothing is added silently — the user reviews and confirms first
 the key isn't set (or the call fails), Smart-add says so and plain typing keeps
 working.
 
-## Talk without the keyboard (a record button, from December 2026)
+## Talk without the keyboard (it listens by itself, from December 2026)
 
 `/api/voice` turns a recording of 30 seconds at most into text with Gemini, with the key and the model Smart add uses (`GEMINI_API_KEY`,
 `GEMINI_MODEL`), through the same OpenAI-style address, as an `input_audio` part. The phone sends a wav file, the one kind Google's page shows there.
 A busy Google (503, 500 or 429) is tried again after 0.7 and 2.2 seconds, as Smart add does.
 
-**Who it is for:** iPhones, where a Home Screen app cannot turn speech into text by itself. It is **off on every phone** until its person turns it on, on a
-sheet that says the voice goes to Google (in Talk, or Settings › Shopping › Adding). The choice stays on that phone (`ml_talkrec`), and is never copied with an account.
+**Who it is for:** iPhones, where a Home Screen app cannot turn speech into text by itself. It is **on for everyone** (O's choice, 27 December 2026), with a line
+on the sheet that says the voice goes to Google. Settings › Shopping › Adding turns it off for one phone (`ml_talkrec` = "0"), never copied with an account.
+
+**How it listens** (`listenStart` in `js/platform.js`, the sheet in `js/talkrec.js`): Google takes a finished sound, not a stream, so the phone cuts the recording at each
+pause (0.8 s, or 1.5 s when the piece is under 3.5 s long, 20 s at most) and sends that piece while it goes on listening. The words of all pieces so far then go to
+`/api/parse`. It ends by itself after 3.5 s of quiet, 8 s if nothing was said, or 90 s. So one Talk makes about two calls for each pause.
 
 **What guards the key:** a signed-in phone (always, whatever `API_AUTH` says), App Check when `APP_CHECK=require`, and a daily count. A recording adds to
 Smart add's own count, because the published database rules know no other name, and stops at 150 of it (`QUOTA_VOICE` changes that) while typing goes on to 200.

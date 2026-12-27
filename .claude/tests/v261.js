@@ -48,10 +48,11 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1400);
     /* SUPERSEDED by v2.64: on an iPhone the microphone no longer ends at the refusal card — it opens a box ready for the
        keyboard's own dictation (v264.js). Still protected: an iPhone is never sent through settings that cannot help, and the
-       card's "keyboard's microphone" button (still there for any other way in) leads to that same box. */
+       card's "keyboard's microphone" button (still there for any other way in) leads to that same box.
+       SUPERSEDED again (O, 27 December 2026): it listens by itself, with the keyboard one press away (vtalkrec.js). */
     await page.locator('#emptyMic').click(); await page.waitForTimeout(500);
-    const c = await page.evaluate(()=>({ help:!!document.querySelector('#micHelpSheet .michelp li'), dict:!!document.querySelector('#dictBox') }));
-    ok('on an iPhone, the microphone never sends people through settings that cannot help (it opens the dictation box)', c.dict && !c.help, JSON.stringify(c));
+    const c = await page.evaluate(()=>({ help:!!document.querySelector('#micHelpSheet .michelp li'), dict:!!document.querySelector('#talkSheet #talkKbd') }));
+    ok('on an iPhone, the microphone never sends people through settings that cannot help (it opens Talk, which has the keyboard too)', c.dict && !c.help, JSON.stringify(c));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-iphone.png') });
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
     ok('the card\'s "keyboard\'s microphone" button opens the same dictation box', /#micKbd"\); if\(mkb\) mkb\.onclick=\(\)=>\{[^}]*openDictation\(\)/.test(src), '');

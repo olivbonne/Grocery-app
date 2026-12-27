@@ -1,84 +1,116 @@
-/* Talk's record button (O, 27 December 2026: "Yeah, let's do that", after a trial on O's iPhone heard two recordings of three; the third met a
-   busy Google). On an iPhone the Talk sheet can listen with the app's own microphone: press it, speak, press again (or press Add), and the words
-   land in the box, to be read before they are added. The keyboard's microphone stays, in the same box.
+/* Talk without the keyboard, on an iPhone. O, 27 December 2026: "make the option to talk directly on for everyone. The listening shall be automatic as
+   soon user press the talk microphone, make a small animation showing listening. The transcription should send it directly to the smart add without user
+   having to do anything".
 
-   OFF until a person turns it on, on this phone, on a sheet that says where the voice goes: the household chose in v2.64 not to send voices to
-   an AI, and one person's yes is not another's. So ml_talkrec is in both APP_EXCLUDE lists and never follows an account to a second phone.
-   The sound goes to api/voice.js only after a recording is stopped; nothing keeps it. Other phones keep their listening sheet (v2.57).
+   Pressing Talk opens this sheet and listens. At each pause the words said so far go to Google (api/voice.js) and what comes back goes to Smart add by
+   itself, so the items show while the person goes on; a few seconds of quiet end it. Then one press adds them all. A bin takes a row away, a press on
+   a row opens it in Smart add's own review. Google gets whole pieces of sound, not a stream, so words cannot show in the middle of a sentence.
 
-   What shows is drawn from the state below, so a render in mid-recording (another phone ticked something) redraws the same sheet. */
-import { canRecord, recordStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=3.99";
+   ON unless a person turns it off on their phone (ml_talkrec = "0", in both APP_EXCLUDE lists): O's choice, which replaced the start switched off of v3.95.
+   The line that says where the voice goes stays on the sheet, and the keyboard's microphone is one press away. Other phones keep their own listening
+   sheet (v2.57).
 
-const KEY = "ml_talkrec", MAX_S = 30, QUIET = 0.01;   // the longest recording; below this level nothing was picked up, and a model makes words up from silence
+   The sheet is its own element in <body>, so a render (another phone ticked something) never touches it. */
+import { canRecord, listenStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=3.99";
+
+const KEY = "ml_talkrec", DONE = 3500, NOTHING = 8000, MAX = 90000, BLIND = 28000, QUIET = 0.01, BARS = 24;   // ms; QUIET: below this peak nothing was picked up, and a model makes words up from silence
 const WHY = { quota:"Today's readings are used up. The keyboard's microphone still works.", busy:"Google is busy right now. Try again, or use the keyboard's microphone.", offline:"You're offline. The keyboard's microphone still works." };
-let st = "", err = "", secs = 0, rec = null, run = 0, tick = 0, after = null, A = null;   // st: "" | mic | rec | text; run: the number of this recording, so a late answer to an abandoned one is dropped
-
+const LOST = "The words didn't come back. Try again, or use the keyboard's microphone.", NONE = "Nothing was heard. Try again, a little closer.";
 export function canTalkRec(){ return isAppleMobile() && !isNativeApp() && canRecord(); }
-export function talkRecOn(){ try{ return canTalkRec() && localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
-export function setTalkRec(on){ try{ if(on) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); }catch(e){} }
-export function talkBusy(){ return !!st; }
+export function talkRecOn(){ try{ return canTalkRec() && localStorage.getItem(KEY)!=="0"; }catch(e){ return canTalkRec(); } }
+export function setTalkRec(on){ try{ localStorage.setItem(KEY, on ? "1" : "0"); }catch(e){} }
 
-const stateText = t => st==="mic" ? t("Waiting for the microphone…") : st==="rec" ? t("Listening… Tap again to stop") : st==="text" ? t("Turning it into text…") : t("Tap the microphone and speak");
-const btnLabel = t => st==="rec" ? t("Stop listening") : t("Start listening");
-const STOP = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>';
-const icon = ()=> st==="rec" ? STOP : st==="text" || st==="mic" ? '<span class="spin" aria-hidden="true"></span>' : A.mic;
+let A = null, box = null, st = "", mic = null, run = 0, err = "", began = 0, blind = false, back = null;   // st: mic (asking the phone) | on (listening) | off
+let said = [], kept = [], fresh = [], from = 0, upto = 0, asking = false, ending = false, gen = 0, adding = false, bars = [];
+/* said: one { text, done } per piece, in the order spoken. The rows are kept (what a person has changed) then fresh (Smart add's answer for the pieces
+   from..upto): each new piece is read together with the ones before it, so "two litres of… milk" is one item */
+const rows = ()=>kept.concat(fresh), waiting = ()=>ending || said.some(x=>!x.done) || asking, live = ()=>st==="mic" || st==="on";
 
-/* the head of the Talk sheet, in place of the picture of the keyboard's key. app: { t, tf, esc, lang, mic, apiFetch, onText } */
-export function talkHead(app, close){ A = app; const { t, esc } = A;
-  return `<div class="voicehead" id="talkHead"><button class="voicemic" id="talkMic" aria-label="${esc(btnLabel(t))}"${st==="text" || st==="mic" ? " disabled" : ""}>${icon()}</button>
-      <div class="voicettl"><div class="voicetitle" id="dictT">${esc(t("Say what you need"))}</div><div class="voicestatus"><span id="talkState" role="status">${esc(stateText(t))}</span> <span id="talkSecs" aria-hidden="true">${st==="rec" ? "· "+secs+" s" : ""}</span></div></div>${close}</div>
-    <div class="rpterr" id="talkErr" role="alert"${err ? "" : " hidden"}>${esc(err)}</div>`; }
-export function talkOnClass(){ return st==="rec" ? " on" : ""; }
-function paint(){ const q = id => document.getElementById(id), b = q("talkMic"); if(!b) return;
-  b.innerHTML = icon(); b.setAttribute("aria-label", btnLabel(A.t)); b.disabled = st==="text" || st==="mic"; b.closest(".sheet").classList.toggle("on", st==="rec");
-  q("talkState").textContent = stateText(A.t); q("talkSecs").textContent = st==="rec" ? "· "+secs+" s" : ""; q("talkErr").textContent = err; q("talkErr").hidden = !err; }
-export function wireTalk(){ const b = document.getElementById("talkMic"); if(b) b.onclick = ()=>{ if(st==="rec") stop(); else if(!st) start(); }; }
+/* app: { t, tf, esc, cap, lang(), icons:{ mic, bin, tick }, icon(name, cat), amt(w), has(name), apiFetch, read(text) → rows or null, plain(text) → rows, add(rows), edit(rows, i), keyboard() } */
+export function openTalk(app){ if(box) return; A = app; back = document.activeElement;
+  said = []; kept = []; fresh = []; from = upto = 0; asking = adding = ending = false; err = ""; gen++; bars = Array(BARS).fill(0);
+  box = document.createElement("div"); box.className = "sheet-bg"; box.id = "talkBg"; const { t, esc } = A;
+  box.innerHTML = `<div class="sheet voicesheet talksheet" id="talkSheet" role="dialog" aria-modal="true" aria-labelledby="talkT">
+    <div class="voicehead"><span class="voicemic" id="talkDot" aria-hidden="true">${A.icons.mic}</span>
+      <div class="voicettl"><div class="voicetitle" id="talkT"></div><div class="voicestatus" id="talkState" role="status"></div></div>
+      <button class="voiceclose" id="talkX" aria-label="${esc(t("Close"))}">×</button></div>
+    <div class="rpterr" id="talkErr" role="alert" hidden></div>
+    <div class="voicehint" id="talkHint">${esc(t("e.g. “two litres of milk, butter, six eggs…”"))}</div>
+    <div class="voicelist" id="talkRows"></div>
+    <div class="voicebottom" id="talkFoot"></div>
+    <div class="talknote">${esc(t("Your voice goes to Google to become text. The app keeps no recording."))} <button id="talkKbd">${esc(t("Use the keyboard"))}</button></div></div>`;
+  box.onclick = e=>{ if(e.target===box && !rows().length && !waiting()) closeTalk(); };   // a press beside it does not throw items away
+  document.body.appendChild(box); document.addEventListener("keydown", key, true); document.addEventListener("visibilitychange", away);
+  box.querySelector("#talkX").onclick = closeTalk; box.querySelector("#talkKbd").onclick = keys;
+  listen(); box.querySelector("#talkX").focus({ preventScroll:true }); }
+export function closeTalk(){ if(!box) return; hush(); run++; gen++; st = ""; document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", away);
+  box.remove(); box = null; const b = back; back = null; if(b && b.isConnected) try{ b.focus({ preventScroll:true }); }catch(e){} }
+function keys(){ closeTalk(); A.keyboard(); }   // inside the tap: an iPhone raises the keyboard only then
+function hush(){ if(mic){ mic.cancel(); mic = null; } }
+function away(){ if(!document.hidden || !live()) return; hush(); run++; st = "off"; ending = false; said.forEach(x=>{ x.done = true; }); err = A.t("The app was left while listening, so it stopped."); draw(); }
+function key(e){ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); closeTalk(); return; }
+  if(e.key!=="Tab") return; const f = [...box.querySelectorAll("button")].filter(b=>!b.disabled), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i+(e.shiftKey ? -1 : 1)+f.length)%f.length].focus(); }
 
-/* the sheet was closed, or the app left: let the microphone go, send nothing */
-export function talkCancel(){ run++; if(rec){ rec.cancel(); rec = null; } clearInterval(tick); document.removeEventListener("visibilitychange", away); st = ""; err = ""; after = null; }
-function away(){ if(!document.hidden || !(st==="rec" || st==="mic")) return; talkCancel(); err = A.t("The app was left while recording, so it stopped."); paint(); }
-/* Add pressed while still speaking: stop, and go on once the words are in the box. cb is not called when there are none */
-export function talkThen(cb){ if(st==="mic") return; after = cb; if(st==="rec") stop(); }
-function end(why){ st = ""; err = why || ""; const cb = after; after = null; document.removeEventListener("visibilitychange", away); paint(); if(!why && cb) cb(); }
+async function listen(){ const me = ++run, t = A.t; let n, late = false; err = ""; st = "mic"; adding = ending = false; bars.fill(0);
+  const ask = listenStart({ piece:b=>{ if(me===run) piece(b); }, tick:x=>{ if(me===run && st==="on") tick(x); }, lost:()=>{ if(me===run){ mic = null; st = "off"; settle(); } } });   // first of all: inside the tap
+  draw();
+  try{ const got = await Promise.race([ask, new Promise((_, rej)=>{ n = setTimeout(()=>{ late = true; rej(new Error("wait")); }, 60000); })]);
+    if(me!==run){ got.cancel(); return; } mic = got; st = "on"; began = Date.now(); blind = false; draw(); }
+  catch(e){ if(late) ask.then(g=>g.cancel(), ()=>{}); if(me!==run) return; st = "off";
+    err = e && e.name==="NotAllowedError" ? t("Your phone didn't let the app use the microphone. The keyboard's microphone still works.") : t("The microphone didn't start. Try again, or use the keyboard's microphone."); draw(); }
+  finally{ clearTimeout(n); } }
+let shown = 0, shownN = 0;
+function tick(x){ const now = Date.now(), old = now-began;
+  const no = !x.measured && old>1500; if(no!==blind){ blind = no; draw(); }   // no level (yet): ✓ ends it
+  if(blind ? old>=BLIND : (x.spoke ? x.quiet>=DONE : x.quiet>=NOTHING) || old>=MAX){ finish(); return; }
+  if(now-shown<90) return; shown = now; bars.push(x.level); bars.shift(); const e = box.querySelectorAll("#talkWave i"); bars.forEach((v, i)=>{ if(e[i]) e[i].style.transform = `scaleY(${(.12+.88*v).toFixed(2)})`; }); }
+async function finish(){ if(st!=="on" || !mic) return; const m = mic, me = run; mic = null; st = "off"; ending = true; draw(); await m.finish(); if(me!==run) return; ending = false; settle(); }   // ending: the last words are still on their way, so Add waits
 
-async function start(){ const me = ++run, t = A.t; let n, gone = false; err = ""; st = "mic"; secs = 0; after = null;
-  const ask = recordStart(); paint(); document.addEventListener("visibilitychange", away);   // recordStart first: an iPhone wants the microphone asked for inside the tap
-  try{ const got = await Promise.race([ask, new Promise((_, rej)=>{ n = setTimeout(()=>{ gone = true; rej(new Error("wait")); }, 60000); })]);
-    if(me!==run){ got.cancel(); return; } rec = got; }
-  catch(e){ if(gone) ask.then(r=>r.cancel(), ()=>{}); if(me===run) end(e && e.name==="NotAllowedError" ? t("Your phone didn't let the app use the microphone. The keyboard's microphone still works.") : t("The microphone didn't start. Try again, or use the keyboard's microphone.")); return; }
-  finally{ clearTimeout(n); }
-  st = "rec"; const from = Date.now(); paint();
-  clearInterval(tick); tick = setInterval(()=>{ const s = Math.floor((Date.now()-from)/1000); if(s===secs) return; secs = s; const e = document.getElementById("talkSecs"); if(e) e.textContent = "· "+s+" s"; if(s>=MAX_S) stop(); }, 200); }
-
-async function stop(){ if(st!=="rec" || !rec) return; const me = run, r = rec, t = A.t; rec = null; clearInterval(tick); st = "text"; paint();
-  let why = "", text = "";
-  try{ const blob = await r.stop(), lv = blob.size ? await soundOpen(blob) : null;
-    if(me!==run) return;
-    if(!blob.size || (lv && lv.peak<QUIET)) why = t("Nothing was heard. Try again, a little closer.");
-    else{ const url = await new Promise((res, rej)=>{ const f = new FileReader(); f.onload = ()=>res(String(f.result)); f.onerror = ()=>rej(f.error || new Error("read")); f.readAsDataURL(lv ? lv.wav : blob); });
-      const j = await post({ audio:url, lang:A.lang() }); if(me!==run) return;
-      if(j.err) why = t(WHY[j.err] || "The words didn't come back. Try again, or use the keyboard's microphone.");
-      else if(!(text = String(j.text||"").trim().replace(/\.$/, ""))) why = t("Nothing was heard. Try again, a little closer."); } }
-  catch(e){ if(me!==run) return; why = t("The microphone didn't start. Try again, or use the keyboard's microphone."); }
-  if(text) A.onText(text);
-  end(why); }
+/* one piece of speech: its words, then Smart add */
+async function piece(blob){ const me = run, p = { text:"", done:false }; said.push(p); draw(); let why = "";
+  try{ const lv = blob.size ? await soundOpen(blob) : null;
+    if(blob.size && !(lv && lv.peak<QUIET)){
+      const url = await new Promise((res, rej)=>{ const f = new FileReader(); f.onload = ()=>res(String(f.result)); f.onerror = ()=>rej(f.error || new Error("read")); f.readAsDataURL(lv ? lv.wav : blob); });
+      const j = await post({ audio:url, lang:A.lang() }); if(j.err) why = A.t(WHY[j.err] || LOST); else p.text = String(j.text||"").trim().replace(/[.,;]+$/, ""); } }
+  catch(e){ why = A.t(LOST); }
+  if(!box || p.done) return;   // closed, or left, meanwhile
+  p.done = true; if(why) err = why; if(p.text) read(); settle(); }
 async function post(body){ if(navigator.onLine===false) return { err:"offline" }; const ctl = new AbortController(), n = setTimeout(()=>ctl.abort(), 40000);
   try{ const r = await A.apiFetch("/api/voice", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify(body) });
     const j = await r.json().catch(()=>null); return r.ok && j ? j : { err:(j && j.code) || "http" }; }
   catch(e){ return { err:"net" }; }finally{ clearTimeout(n); } }
+async function read(){ if(asking) return;   // it asks again when it ends
+  let to = said.findIndex(x=>!x.done); if(to<0) to = said.length;   // only as far as the pieces have come back, in order
+  const text = said.slice(from, to).map(x=>x.text).filter(Boolean).join(", "); if(!text || to<=upto) return;
+  asking = true; const g = gen, got = await A.read(text).catch(()=>null) || A.plain(text);
+  if(!box) return; if(g===gen){ fresh = got; upto = to; } asking = false; read(); settle(); }
+function settle(){ if(!box) return; if(st==="off" && !waiting()){
+    if(!rows().length && !err){ const x = said.map(y=>y.text).filter(Boolean).join(", "); err = x ? A.tf("Heard “{x}”, but found nothing to add.", { x }) : A.t(NONE); }
+    if(adding && rows().length){ add(); return; } adding = false; }
+  draw(); }
+/* a row taken away: what is left is the person's, and Smart add reads only what comes after it */
+function drop(i){ kept = rows(); kept.splice(i, 1); fresh = []; from = upto; gen++; draw(); if(said.length>from) read(); }
+function add(){ if(live()) finish(); if(waiting() || st==="on"){ adding = true; draw(); return; } const r = rows(); if(!r.length) return; closeTalk(); A.add(r); }
 
-/* what a person reads before the first recording on this phone; done(true) once they have turned it on. Its own element in <body>: Settings opens it too */
-export function askTalkRec(app, done){ const { t, esc } = app, d = document.createElement("div"), was = document.activeElement;
-  d.className = "sheet-bg"; d.id = "talkAsk"; d.style.zIndex = "70";
-  const P = x => `<div class="michint" style="margin-top:10px">${esc(x)}</div>`, B = (id, x, k) => `<button id="${id}" style="padding:13px;border-radius:14px;font-weight:800;font-size:15px;${k}">${esc(x)}</button>`;
-  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="talkAskT"><div class="disp" id="talkAskT" style="font-weight:800;font-size:17px">${esc(t("Talk without the keyboard?"))}</div>
-    ${P(t("Press the microphone and speak, and the app writes it down. You read it before it is added."))}
-    <div style="margin-top:10px;font-weight:700;font-size:15px;line-height:1.45">${esc(t("Each time you record, your voice goes to Google to be turned into text. The app keeps no recording."))}</div>
-    ${P(t("If the app is on Google's free plan, Google may use what you say to improve its products, and people may review it."))}
-    ${P(t("This is for this phone only. You can turn it off in Settings › Shopping › Adding."))}
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">${B("talkYes", t("Turn it on"), "border:none;background:var(--btn);color:#fff")}${B("talkNo", t("Keep the keyboard's microphone"), "border:2px solid var(--ink);background:transparent;color:var(--text)")}</div></div>`;
-  const bye = on => { document.removeEventListener("keydown", key, true); d.remove(); if(on) setTalkRec(true); if(!on && was && was.isConnected) try{ was.focus(); }catch(e){} done(on); };   // the focus first: done may draw the sheet again
-  const key = e => { if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); bye(false); } else if(e.key==="Tab"){ e.preventDefault(); const y = d.querySelector("#talkYes"), n = d.querySelector("#talkNo"); (document.activeElement===y ? n : y).focus(); } };
-  document.body.appendChild(d); document.addEventListener("keydown", key, true);
-  d.onclick = e => { if(e.target===d) bye(false); }; d.querySelector("#talkYes").onclick = ()=>bye(true); d.querySelector("#talkNo").onclick = ()=>bye(false);
-  if(was && was.blur) was.blur(); d.querySelector("#talkAskT").tabIndex = -1; d.querySelector("#talkAskT").focus({ preventScroll:true }); }
+const skel = '<div class="voicerow voiceskel" aria-hidden="true"><span class="voiceico"></span><span class="voicebar"></span></div>';
+function draw(){ if(!box) return; const { t, tf, esc } = A, q = id=>box.querySelector(id), r = rows(), n = r.length, on = st==="on", busy = waiting();
+  q("#talkSheet").classList.toggle("on", on); q("#talkSheet").classList.toggle("idle", !live());
+  q("#talkT").textContent = n ? (n===1 ? t("1 item") : tf("{n} items", { n })) : live() ? t("Speak now!") : t("Say what you need");
+  q("#talkState").textContent = st==="mic" ? t("Waiting for the microphone…") : on ? t(blind ? "Listening… Tap ✓ when you're done" : "Listening…") : busy ? t("Turning it into items…") : n ? t("Ready to add") : "";
+  q("#talkErr").textContent = err; q("#talkErr").hidden = !err; q("#talkHint").hidden = !!n || !live();
+  q("#talkRows").innerHTML = r.map((it, i)=>`<div class="voicerow talkrow"><span class="voiceico" aria-hidden="true">${A.icon(it.name, it.category)}</span>
+      <button class="talkname" data-talk-edit="${i}" aria-label="${esc(tf("Edit {x}", { x:A.cap(it.name) }))}">${it.qty>1 ? `<b>${it.qty}× </b>` : ""}${it.weight ? `<b>${esc(A.amt(it.weight))} </b>` : ""}${esc(A.cap(it.name))}${it.note ? ` <span class="smartchip-note">· ${esc(it.note)}</span>` : ""}${A.has(it.name) ? ` <span class="smartchip-have">${t("in list")}</span>` : ""}</button>
+      <button class="talkbin" data-talk-bin="${i}" aria-label="${esc(tf("Remove {x}", { x:A.cap(it.name) }))}">${A.icons.bin}</button></div>`).join("") + (on || busy ? skel : "");
+  if(n>shownN) q("#talkRows").scrollTop = 1e6; shownN = n;   // the newest in view
+  box.querySelectorAll("[data-talk-bin]").forEach(b=>b.onclick = ()=>drop(+b.dataset.talkBin));
+  box.querySelectorAll("[data-talk-edit]").forEach(b=>b.onclick = ()=>{ const i = +b.dataset.talkEdit, all = rows(); closeTalk(); A.edit(all, i); });
+  const was = document.activeElement && document.activeElement.closest && document.activeElement.closest("#talkFoot"), mode = live() ? "live" : n || busy ? "add" : "none";
+  const foot = q("#talkFoot"), again2 = `<button class="voicedone talkagain" id="talkMore" aria-label="${esc(t(n ? "Add more by voice" : "Try again"))}">${A.icons.mic}</button>`;
+  if(mode!=="live" || foot.dataset.mode!=="live") foot.innerHTML = mode==="live"
+    ? `<div class="voicewave" id="talkWave" aria-hidden="true">${bars.map(()=>"<i></i>").join("")}</div><button class="voicedone" id="talkDone" aria-label="${esc(t("Done"))}">${A.icons.tick}</button>`
+    : mode==="add" ? `<button class="optaction talkadd" id="talkAdd"${n || busy ? "" : " disabled"}>${adding || !n ? `<span class="spin" aria-hidden="true"></span>` : ""}${esc(!n ? t("Turning it into items…") : n===1 ? t("Add 1 item") : tf("Add {n} items", { n }))}</button>${again2}`
+    : `<button class="optaction talkadd" id="talkKbd2">${esc(t("Use the keyboard's microphone"))}</button>${again2}`;
+  foot.dataset.mode = mode; const on2 = (id, f)=>{ const b = q(id); if(b) b.onclick = f; };
+  if(q("#talkDone")) q("#talkDone").disabled = !on;
+  on2("#talkDone", finish); on2("#talkAdd", add); on2("#talkMore", ()=>{ if(!live()) listen(); }); on2("#talkKbd2", keys);
+  if(was && !foot.contains(document.activeElement)){ const f = foot.querySelector("button:not([disabled])"); if(f) f.focus({ preventScroll:true }); } }
