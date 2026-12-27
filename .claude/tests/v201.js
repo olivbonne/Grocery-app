@@ -31,6 +31,7 @@
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: the whole page's text is a haystack — read the one row being tested.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -213,7 +214,7 @@ const seed = (units) => `(() => {
     await dismiss();
 
     /* ── D. meal slots can be switched off ─────────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). */
     /* SUPERSEDED by v3.23: Plan & recipes is a subhead of Smart features. Still protects: Settings has it, with Meal slots */
     /* SUPERSEDED by v3.48: Plan & recipes is a subhead of Adding & planning (Smart features is gone). Still protects: the plan's settings have their place */

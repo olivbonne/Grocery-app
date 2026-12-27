@@ -26,6 +26,7 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: the whole page's text is a haystack — read the one surface being tested. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -81,7 +82,7 @@ const IDEAS = { source:"model", provider:"", results:[
   try{
     /* ── A. Settings opens on settings ─────────────────────────────────── */
     await mk();
-    await tap('#setNav, #setNavP');
+    await openSettings(page);
     const s = await sections();
     /* SUPERSEDED by v3.49: the look page's sections no longer fold (an area is picked at its top), so "folded" is now "kept off
        everyday Settings": the heavy sections are not on screen when Settings opens. Still protects the same six, by name. */

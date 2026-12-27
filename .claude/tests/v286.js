@@ -16,6 +16,7 @@
    - the new words have their French.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -164,7 +165,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* Settings: discarded places gone; the disc's row and the border disabled with their reasons; the disc moves the unit */
     await mk({ doc:TD, extra:BASE+'localStorage.setItem("ml_largecols","3");'+cu({ style:'sep' }) });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
     /* SUPERSEDED by v3.24: Count and unit left the Advanced look page with its places, border switch, preview and corners.
        Each check keeps its name and now proves the section is gone: no [data-cu] control, no .cuprev preview, nothing stored. */

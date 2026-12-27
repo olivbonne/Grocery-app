@@ -9,6 +9,7 @@
    - the note's suggestions still show only while the note is being typed.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -59,7 +60,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 2. the look page */
     await page.keyboard.press('Escape'); await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1200);
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     const ctl = await page.evaluate(()=>({ rows:[...document.querySelectorAll('[data-lk-rows^="edit|"]')].map(b=>b.dataset.lkRows.split('|')[1]), ch:document.querySelectorAll('[data-lk-chcols^="edit|"]').length, names:document.querySelectorAll('[data-lk-names^="edit|"]').length,
       gap:!!document.querySelector('[data-num="lk_edit_rgapx"], [data-numkey="lk_edit_rgapx"], #num_lk_edit_rgapx') || /Row gap/.test(document.body.innerText) }));

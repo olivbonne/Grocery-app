@@ -14,6 +14,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.07 the app reopens on the
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
+const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -63,7 +64,8 @@ const SMALL = n => SMALL0(n);
   try{
     /* ── 1. the gear: whole, and no bigger than its neighbours ─────────── */
     await mk(LIST, SMALL(3));
-    const g = await page.evaluate(()=>{ const sv=document.querySelectorAll('#bottomnav .navbtn')[2].querySelector('svg'), vb=sv.viewBox.baseVal, p=sv.querySelector('path'), b=p.getBBox(), sw=parseFloat(sv.getAttribute('stroke-width'))/2;
+    await tap('#shopMenu');   // SUPERSEDED by v3.96: the gear is in the ⋯ now, beside More settings
+    const g = await page.evaluate(()=>{ const sv=document.querySelector('#smSettings svg'), vb=sv.viewBox.baseVal, p=sv.querySelector('path'), b=p.getBBox(), sw=parseFloat(sv.getAttribute('stroke-width'))/2;
       const cal=document.querySelectorAll('#bottomnav .navbtn')[0].querySelector('svg');
       const ext=s=>{ const r=s.getBoundingClientRect(), v=s.viewBox.baseVal, bb=s.getBBox(); return (bb.height)*(r.height/v.height); };
       return { inside: b.x-sw>=vb.x && b.y-sw>=vb.y && b.x+b.width+sw<=vb.x+vb.width && b.y+b.height+sw<=vb.y+vb.height, gearH:ext(sv), calH:ext(cal) }; });
@@ -104,8 +106,8 @@ const SMALL = n => SMALL0(n);
     /* SUPERSEDED by v2.30: the top-right button is the Shop page's menu; Report a problem is its last item. Still protects:
        Report a problem is one tap from the top-right of the Shop page (plus the menu), and the share button stays out of the banner. */
     const hb = await page.evaluate(()=>({ report:!!document.querySelector('#shopMenu'), share:!!document.querySelector('#shopShare') }));
-    ok('the top-right button reports a problem; the share button has gone from the banner', hb.report && !hb.share, JSON.stringify(hb));
-    await tap('#shopMenu'); await tap('#smReport');
+    ok('the top-right button is the ⋯; the share button has gone from the banner', hb.report && !hb.share, JSON.stringify(hb));
+    await moved(page, 'smReport');   // SUPERSEDED by v3.96: Send feedback is in Settings › Help only. Still protects: the sheet, from there
     /* SUPERSEDED by v2.32: "A complaint" was removed at the household's request — three kinds. Still protects: the sheet opens with its kinds. */
     /* SUPERSEDED by v3.74 (the household): it is Send feedback, one box with its hint in it, nothing to pick and nothing to tick; a line says what goes with it. */
     const rs = await page.evaluate(()=>{ const s=document.querySelector('#rptSheet'), a=s&&s.querySelector('#rptText'); return s && { title:s.querySelector('.disp').textContent.trim(), fields:s.querySelectorAll('textarea,input,select,[role="checkbox"]').length, btns:[...s.querySelectorAll('button')].map(b=>b.textContent.trim()).join(), hint:a.placeholder, label:a.getAttribute('aria-label'), info:(document.getElementById(a.getAttribute('aria-describedby'))||{}).textContent }; });
@@ -124,23 +126,23 @@ const SMALL = n => SMALL0(n);
     const pb = posted[0]||{};
     ok('…and the request carries the kind, the words and the app details (no list)', pb.kind==='feedback' && Object.keys(pb.diag||{}).join()==='version,page,layout,icons,theme,screen,ua' && pb.text==='The gear is cut off' && pb.diag && pb.diag.version && !JSON.stringify(pb).includes('Beef'), JSON.stringify(pb));
     await tap('#rptOk');
-    fail=true; await tap('#shopMenu'); await tap('#smReport'); await page.fill('#rptText', 'Again'); await page.locator('#rptSend').click(); await page.waitForTimeout(900);
-    const fl = await page.evaluate(()=>({ txt:(document.querySelector('.rpterr')||{}).textContent||'', share:!!document.querySelector('#rptShare'), text:(document.querySelector('#rptText')||{}).value }));
+    fail=true; await moved(page, 'smReport'); await page.fill('#rptText', 'Again'); await page.locator('#rptSend').click(); await page.waitForTimeout(900);
+    const fl = await page.evaluate(()=>({ txt:(document.querySelector('#rptSheet .rpterr')||{}).textContent||'', share:!!document.querySelector('#rptShare'), text:(document.querySelector('#rptText')||{}).value }));
     ok('a send that fails ends in a message, a way to share it instead, and the words kept', /Couldn't send/.test(fl.txt) && fl.share && fl.text==='Again', JSON.stringify(fl));
     await tap('#rptCancel');
 
     /* ── 6 + 7. Settings ───────────────────────────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     const sh = await page.evaluate(()=>({ back:!!document.querySelector('#setBack'), dot:!!document.querySelector('.topfix .dot'), title:document.querySelector('.topfix .title').textContent.trim(),
       other:!!document.querySelector('[data-optact="send"]') && /* SUPERSEDED by v3.23: Send left Settings; the search still finds it */ !!document.querySelector('#optReport') && !!document.querySelector('#optExport') }));
-    ok('Settings has no back arrow and no orange full stop', !sh.back && !sh.dot && sh.title==='Settings', JSON.stringify(sh));
+    ok('Settings has a back arrow again (SUPERSEDED by v3.96: it is opened from the ⋯, no longer a tab) and no orange full stop', sh.back && !sh.dot && sh.title==='Settings', JSON.stringify(sh));
     ok('Settings › Other keeps "send what\'s to buy to another app", the export, and a report button', sh.other, JSON.stringify(sh));
     const pick = async(attr)=>page.evaluate(a=>{ const b=[...document.querySelectorAll(`button[data-opt-${a}]`)].find(x=>!['auto','page'].includes(x.getAttribute('data-opt-'+a))); if(!b) return null; b.click(); return b.getAttribute('data-opt-'+a); }, attr);
     const k1 = await page.evaluate(()=>!!document.querySelector('button[data-opt-toptile]') && !!document.querySelector('button[data-opt-navsel]'));
     ok('Bars and overlays has "Buttons at the top" (top; "Name, count and store" until v3.93) and "Selected tab" (bottom) colour rows', k1, '');
     await page.evaluate(()=>{ document.querySelector('button[data-opt-toptile]').scrollIntoView(); }); await page.waitForTimeout(200);
     const c1 = await pick('toptile'); await page.waitForTimeout(400);
-    const c2 = await pick('navsel'); await page.waitForTimeout(400);
+    const c2 = await pick('navsel'); await page.waitForTimeout(400); await tap('#cartNav'); await page.waitForTimeout(600);   // SUPERSEDED by v3.96: no tab is lit on Settings
     const navBg = await page.evaluate(()=>({ v:getComputedStyle(document.documentElement).getPropertyValue('--navsel-bg').trim(), bg:getComputedStyle(document.querySelector('#bottomnav .navbtn.active')).backgroundColor }));
     await tap('#cartNav');
     const topBg = await page.evaluate(()=>({ v:getComputedStyle(document.documentElement).getPropertyValue('--toptile-bg').trim(), ls:getComputedStyle(document.querySelector('.topfix .hgrp')).backgroundColor, hc:getComputedStyle(document.querySelector('#shopMenu')).backgroundColor, chip:getComputedStyle(document.body).getPropertyValue('--chip').trim() }));

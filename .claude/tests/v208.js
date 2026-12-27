@@ -21,6 +21,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v1.86 dismiss before opening; v1.91 assert WHICH value; v2.00 the seed
    returns early once seeded; v2.07 the app reopens on the last page. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
@@ -117,7 +118,7 @@ const SEED = `(() => {
     await tap('#cartNavP, #cartNav');
     const s0 = await stroke();
     ok('at S, Regular draws the v2.04 line (1.4px)', s0 && Math.abs(s0.w-1.4)<0.01, JSON.stringify(s0));
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     ok('Settings has Line weight, Fine to Bold', (await page.locator('[data-opt-linew]').count())===4, '');
     await page.evaluate(()=>document.querySelector('[data-opt-linew="fine"]').click()); await page.waitForTimeout(400);
     ok('…remembered, and published on the page', await page.evaluate(()=>localStorage.getItem('ml_linew')+'|'+document.documentElement.dataset.linew)==='fine|fine', '');

@@ -9,6 +9,7 @@
      label says "Preview data" inside the screen;
    - opened as usual: initializeApp receives the live project from index.html and there is no marker;
    - index.html still carries the live config (previews never replace it). */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -101,7 +102,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       p0.host===HOST && p0.project==='market-list-preview-fcccf' && /Preview data/.test(p0.ver) && p0.inside===true, JSON.stringify(p0));
     ok('…App Check is not started there, and nothing outside the page\'s own address was contacted', !reqs.includes('app-check') && reqs.filter(x=>x!=='app-check').length===0, JSON.stringify(reqs.slice(0,6)));
     if(out) await page.screenshot({ path: out });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const vf = await page.evaluate(()=>(document.getElementById('verFoot')||{}).textContent||'');
     ok('…Settings\' version line says it too', /Preview data/.test(vf), vf);
     ok('the marker has its French', /"Preview data":/.test(fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8')));

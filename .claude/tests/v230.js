@@ -13,6 +13,7 @@
    - (13) Settings says when backups are taken, and when the newest was.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -61,7 +62,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   try{
     /* ── Settings ─────────────────────────────────────────────────────── */
     await mk({ doc:{ prices:PRICES } });
-    await tap('#setNav');
+    await openSettings(page);
     const S = await page.evaluate(()=>{ const vis=e=>!!e && e.offsetParent!==null;
       const secs=[...document.querySelectorAll('.optpage .optsect')].filter(vis);
       const shop=secs.find(h=>h.dataset.sect==='Shopping'), b=shop && shop.nextElementSibling;
@@ -100,29 +101,23 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* ── (17) the Shop page's menu ────────────────────────────────────── */
     await mk({ store:'dand', doc:{ prices:PRICES, stores:STORES } });
     ok('(17) the Shop page has a menu button top right, and no separate Report button', await page.evaluate(()=>!!document.querySelector('#shopMenu') && !document.querySelector('#shopReport')), '');
+    /* SUPERSEDED by v3.96 (O: "way too complex"): the ⋯ has Share list and More settings under Sort and the styles; each thing it held is checked where it is now */
     await tap('#shopMenu');
     const m0 = await page.evaluate(()=>[...document.querySelectorAll('.smenu .smitem')].map(b=>b.id));
-    await tap('#smHome');   // SUPERSEDED by v3.22: card and receipt first, the rest under "At home", Report a problem last. Still protects: every item is there and Report is last
-    const m = await page.evaluate(()=>[...document.querySelectorAll('.smenu .smitem')].map(b=>b.id));
-    ok('…it lists read a receipt, cheaper store, spending, this shop\'s aisle map, send, occasion and Report a problem (last)',
-       JSON.stringify(m0)==='["smReport"]' && JSON.stringify(m)==='["smCompare","smAisle","smFridge","smSend","smOcc","smSpend","smEditPage","smReport"]', JSON.stringify([m0,m]));   // SUPERSEDED by v3.08: grouped — At the shop (card, receipt, cheaper store, aisle map, fridge), then Your list (send, occasions, spending, edit this page). Still protects: every item is there and Report is last · SUPERSEDED by v2.35: the card item is always there ("Add a membership card" when none). Still protects: the menu's items and Report last · SUPERSEDED by v2.94: "What's in the fridge?" (smFridge) follows Read a receipt · SUPERSEDED by v3.93: the card and the receipt are in the top bar (v393.js) · SUPERSEDED by v2.95: "Edit this page" (smEditPage) follows Occasions
+    ok('…it lists Share list and More settings, and no action that is in Settings or under the pin', JSON.stringify(m0)==='["smShare","smSettings"]', JSON.stringify(m0));
     await shot('menu');
     await page.mouse.click(20, 820); await page.waitForTimeout(400);
     ok('…a tap outside closes it', await page.evaluate(()=>!document.querySelector('.smenu')), '');
-    const opens = async(id, sel)=>{ await tap('#shopMenu'); if(id!=='smReport') await tap('#smHome'); /* SUPERSEDED by v3.22: At home opens first */ await tap('#'+id); const r = await page.evaluate(s=>!!document.querySelector(s) && !document.querySelector('.smenu'), sel); return r; };
-    ok('…Report a problem opens the report sheet', await opens('smReport', '#rptSheet'), ''); await tap('#rptCancel');
-    ok('…Which store is cheaper opens its sheet', await opens('smCompare', '#cmpBg, .cmpbg, [id^=cmp]'), '');
+    const opens = async(id, sel)=>{ await moved(page, id); return page.evaluate(s=>!!document.querySelector(s) && !document.querySelector('.smenu'), sel); };
+    ok('Settings › Help › Send feedback opens the report sheet', await opens('smReport', '#rptSheet'), ''); await tap('#rptCancel');
+    ok('Settings › Shopping › Which store is cheaper opens its sheet', await opens('smCompare', '#cmpBg, .cmpbg, [id^=cmp]'), '');
     await mk({ store:'dand', doc:{ prices:PRICES, stores:STORES } });
     ok('…What we spend opens its sheet', await opens('smSpend', '[id^=spend]'), '');
     await mk({ store:'dand', doc:{ prices:PRICES, stores:STORES } });
-    ok('…the aisle map opens for this shop', await opens('smAisle', '#amBg'), '');
-    await mk({ store:'dand', doc:{ prices:PRICES, stores:STORES } });
-    ok('…Add an occasion opens the occasions sheet', await opens('smOcc', '[id^=occ]'), '');
+    ok('the pin\'s aisle map opens for this shop', await opens('smAisle', '#amBg'), '');
     await mk({ store:'home' });
-    await tap('#shopMenu');
-    await tap('#smHome');   // SUPERSEDED by v3.22: the aisle map would be under At home
-    const m2 = await page.evaluate(()=>[...document.querySelectorAll('.smenu .smitem')].map(b=>b.id));
-    ok('…away from a real store there is no aisle map in it', !m2.includes('smAisle') && m2.includes('smReport'), JSON.stringify(m2));
+    await tap('#tcShop');
+    ok('…away from a real store there is no aisle map in it', await page.evaluate(()=>!!document.querySelector('#spSheet') && !document.querySelector('#spAisle')), '');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   await browser.close();

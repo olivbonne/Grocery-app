@@ -13,6 +13,7 @@
      why; with the auth library missing altogether (the other suites' stub), nothing breaks either.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -76,7 +77,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
     const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#cardPhotoGo').click()]);
     await fc.setFiles({ name:'card.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500); };
   /* SUPERSEDED by v2.40: the note is now the first line of "Your account" (#acctBox). Still protects what it says. */
-  const yourData = async()=>{ await tap('#setNav'); return page.evaluate(()=>{ const n=document.querySelector('#authNote') || document.querySelector('#acctBox .acctline'); return n ? n.textContent : ''; }); };
+  const yourData = async()=>{ await openSettings(page); return page.evaluate(()=>{ const n=document.querySelector('#authNote') || document.querySelector('#acctBox .acctline'); return n ? n.textContent : ''; }); };
 
   try{
     /* ── the headers ─────────────────────────────────────────────────── */
@@ -88,7 +89,7 @@ export async function signInAnonymously(){ if(window.__authMode==='off'){ const 
     ok('the app starts under it', await page.evaluate(()=>!!document.querySelector('#zoomer .pill[data-pill]')), '');
     await shot('start');
     await tap('#tcCard'); await tap('#cardNudgeBig'); await tap('#cardClose'); await tap('#tcCard');
-    await tap('#setNav'); await page.waitForTimeout(300);
+    await openSettings(page); await page.waitForTimeout(300);
     await tap('#optLook').catch(()=>{}); await page.waitForTimeout(300); await tap('#lookBack').catch(()=>{});
     await tap('[id^="planNav"]:visible'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(400);
     await tap('[id^="cartNav"]:visible'); await page.waitForTimeout(400);

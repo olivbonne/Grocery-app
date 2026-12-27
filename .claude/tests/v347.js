@@ -19,6 +19,7 @@
    - no console error.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -91,7 +92,7 @@ const seed = (o) => `(() => {
     const menu = async () => { await pg.evaluate(() => { const c = document.querySelector('#cartNav,#cartNavL,#cartNavP'); if(c && !document.getElementById('shopMenu')) c.click(); }); await pg.waitForTimeout(600);
       if(!(await pg.$('#shopMenuEl'))) { await pg.click('#shopMenu'); await pg.waitForTimeout(500); } };
     const advanced = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
-      await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700); };
+      await openSettings(pg, true); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700); };
     const srv = () => pg.evaluate(() => ({ docs:window.__srv.docs, writes:window.__srv.writes, refused:window.__srv.listensRefused || 0 }));
 
     /* SUPERSEDED by v3.48: "On this phone only" styles are gone — the household found them doing what styles do. Sections 1–4
@@ -100,7 +101,7 @@ const seed = (o) => `(() => {
        the ⋯ menu wears a style; a starting point is the phone's own look; Delete takes a style away. */
     const listStyles = async () => { const c = JSON.parse(await ls('ml_cache_v101') || '{}'); return (((c.looks || {})['#styles'] || {}).list || []); };
     const stylesPage = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
-      await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
+      await openSettings(pg, true); await pg.waitForTimeout(700);
       await pg.evaluate(() => { const b = document.getElementById('lookBack'); if(b) b.click(); }); await pg.waitForTimeout(400); /* Settings reopens on the page it was left on */ /* SUPERSEDED by v3.74: no page of their own; they are on Look */ };
     /* 1. the slots move over; the start slot is gone */
     const SLOTS = [{ ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, null, null, { ml_theme:'dark', ml_linew:'bold', ml_fill_v141:'1' }, { __preset:'Market', ml_theme:'light' }];

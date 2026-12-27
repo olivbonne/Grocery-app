@@ -11,6 +11,7 @@
      until someone has, the list's first member. Anyone else sees who can, instead of the button;
    - this release is urgent too (every phone must stop offering the button to everyone);
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -71,7 +72,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const y4 = await label(); await pg.waitForTimeout(2300); await pg.evaluate(() => window.scrollBy(0, 120)); await pg.waitForTimeout(500);
     ok('the hold ends 2 s after the sheet closes (the page scrolls freely again)', Math.abs((await label()) - (y4 - 120)) <= 2, '');
     /* 2 — only the owner gives a look to every phone */
-    const look = async (p) => { await p.evaluate(() => localStorage.setItem('ml_gapx', '9')); await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); /* SUPERSEDED by v3.44: the owner's "Use this look on every phone" button became the list's styles. SUPERSEDED by v3.74: "the button" is "Make default"
+    const look = async (p) => { await p.evaluate(() => localStorage.setItem('ml_gapx', '9')); await openSettings(p, true); await p.waitForTimeout(700); /* SUPERSEDED by v3.44: the owner's "Use this look on every phone" button became the list's styles. SUPERSEDED by v3.74: "the button" is "Make default"
          in the menu of a style (here one just saved from this phone's look). Still protects who the owner is and that others are told who can. */
       p.on('dialog', d => d.accept());
       await ST.saveOwn(p, '.optpage', 'Look 1'); const id = await p.evaluate(() => document.querySelector('.optpage [data-style-use]').dataset.styleUse), m = await ST.menuOf(p, '.optpage', id);

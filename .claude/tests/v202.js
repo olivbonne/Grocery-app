@@ -20,6 +20,7 @@
    - v1.77: each page's nav carries its own ids.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -73,7 +74,7 @@ const SHARE = (mode) => `(() => {
     await page.addInitScript(SEED); await page.addInitScript(SHARE(mode));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600);
-    await page.locator('#setNav, #setNavP, #setNavS').first().click(); await page.waitForTimeout(600);
+    await openSettings(page); await page.waitForTimeout(600);
   };
   const today = () => { const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
 

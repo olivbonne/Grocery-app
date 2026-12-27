@@ -11,6 +11,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.07 the app reopens on the
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -100,7 +101,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await mk(checked, 'localStorage.setItem("ml_rcptask","0"); localStorage.setItem("ml_optcoll","[]");');
     await tap('#sweepBtn');
     ok('Settings › Prices › Ask after a shop, Off: no card', (await card())===null, '');
-    await tap('#setNav');
+    await openSettings(page);
     ok('…and the setting is there', await page.evaluate(()=>!!document.querySelector('[data-opt-rcptask="0"].on')), '');
     /* SUPERSEDED by v2.29: at the day's limit the card still shows and SAYS so (the household found it silently missing),
        and the limit is 30. Still protects: no "Read receipt" button is offered past the limit. */

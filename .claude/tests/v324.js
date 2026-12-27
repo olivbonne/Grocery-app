@@ -14,6 +14,7 @@
      a Show all info switch that sets ml_tileall and the zoomer's tileall; the ⋯ menu has the same switch and columns;
    - a phone stored at 6 across shows 4 (grid4);
    - the new words have their French; no console or page errors. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), os = require('os');
 const { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -135,7 +136,7 @@ const seed = ls => `(() => { if(localStorage.getItem("t_seeded")) return; localS
 
     /* Settings › Look and the ⋯ menu */
     s = await open({ ml_largecols: "3" }); const pg = s.pg;
-    await pg.click('#setNav'); await pg.waitForTimeout(600);
+    await openSettings(pg); await pg.waitForTimeout(600);
     const st = await pg.evaluate(() => { const shown = e => e.offsetParent !== null; const labels = [...document.querySelectorAll('.optpage .optlabel')].filter(shown).map(e => e.textContent.trim());
       return { labels, cols: [...document.querySelectorAll('[data-opt-cols]')].map(b => b.dataset.optCols), all: document.querySelectorAll('[data-opt-tileall]').length }; });
     ok('Settings › Look: no Tile height or Icon size row', !st.labels.some(l => /^(Tile height|Icon size)/.test(l)), JSON.stringify(st.labels.slice(0, 20)));
@@ -153,14 +154,12 @@ const seed = ls => `(() => { if(localStorage.getItem("t_seeded")) return; localS
     await pg.click('#cartNav'); await pg.waitForTimeout(600);
     const z1 = await pg.evaluate(() => { const z = document.querySelector('#zoomer'); return z ? z.className : ''; });
     ok('…tapping On sets ml_tileall "1" and the Shop zoomer gets tileall', on1 === "1" && /\btileall\b/.test(z1), JSON.stringify([on1, z1]));
-    await pg.click('#shopMenu'); await pg.waitForTimeout(400);
-    if (!(await pg.$('#smMore'))) { await pg.click('#smHome'); await pg.waitForTimeout(300); }
-    if ((await pg.getAttribute('#smMore', 'aria-expanded')) !== 'true') { await pg.click('#smMore'); await pg.waitForTimeout(300); }
-    const sm = await pg.evaluate(() => ({ all: [...document.querySelectorAll('[data-sm-tileall]')].map(b => b.dataset.smTileall), lines: document.querySelectorAll('[data-sm-lines]').length,
-      cols: [...document.querySelectorAll('[data-sm-look]')].map(b => ({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.smLook]) }));
-    /* SUPERSEDED by v3.32: the menu's Tiles row is gone; the columns are the five quick looks. Still protected: Show all info pair, no Height row, 1–4 + Variable offered. */
-    ok('⋯ menu: a Show all info pair, no Height row, columns 1–4 + Variable', sm.all.join(',') === '1,0' && sm.lines === 0 && sm.cols.join(',') === '1,2,3,4,0', JSON.stringify(sm));
-    await pg.click('[data-sm-tileall="0"]'); await pg.waitForTimeout(400);
+    /* SUPERSEDED by v3.96: the ⋯ has no display rows; the pair and the looks are in Settings › Look. Still protected: Show all info pair, no Height row, 1–4 + Variable offered. */
+    await openLook(pg);
+    const sm = await pg.evaluate(() => ({ all: [...document.querySelectorAll('[data-opt-tileall]')].map(b => b.dataset.optTileall), lines: document.querySelectorAll('[data-opt-lines]').length,
+      cols: [...document.querySelectorAll('[data-opt-qlook]')].map(b => ({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.optQlook]) }));
+    ok('Settings: a Show all info pair, no Height row, columns 1–4 + Variable', sm.all.join(',') === '1,0' && sm.lines === 0 && sm.cols.join(',') === '1,2,3,4,0', JSON.stringify(sm));
+    await pg.click('[data-opt-tileall="0"]'); await pg.waitForTimeout(400); await pg.click('#cartNav'); await pg.waitForTimeout(900);
     const off = await pg.evaluate(() => ({ ls: localStorage.getItem('ml_tileall'), z: document.querySelector('#zoomer').className }));
     ok('…Off removes ml_tileall and the zoomer\'s tileall', off.ls === null && !/\btileall\b/.test(off.z), JSON.stringify(off));
     await s.ctx.close();

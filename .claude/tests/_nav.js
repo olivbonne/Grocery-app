@@ -1,0 +1,27 @@
+/* The way to Settings, for the suites. Until v3.94 they pressed the bottom bar's Settings tab (#setNav, #setNavP, #setNavS); since v3.96 Settings is
+   in the ⋯ of Shop and Plan. openSettings(page): on Shop or Plan it presses the ⋯, then More settings, as a person does; on Settings it goes back to
+   its first page with the search over, as a second press of that tab did. openSettings(page, true) does the same with element.click(), for the
+   suites that did so because something else is over the page. v396.js checks the way itself. */
+const SETS = '.optpage', DOTS = '#shopMenu, #shopMenuP';
+async function openSettings(page, js){
+  const has = s => page.evaluate(s => !!document.querySelector(s), s);
+  const press = async s => { if(js) await page.evaluate(s => { const e = document.querySelector(s); if(!e) throw new Error('openSettings: no ' + s); e.click(); }, s); else await page.locator(s).first().click(); };
+  if(await has(SETS)){
+    if(await page.evaluate(() => { const i = document.querySelector('#optSearch'); return !!(i && i.value); })) await press('#optSearchClear');
+    for(let i = 0; i < 4 && await has('#lookBack'); i++){ await press('#lookBack'); await page.waitForTimeout(260); }
+    return; }
+  if(!await has('#smSettings')) await press(DOTS);
+  await press('#smSettings'); await page.waitForTimeout(700); }
+/* What the ⋯ held until v3.94, at the place it moved to: the suites that check a sheet reach it here by the old row's name. */
+const AT = { smFridge:['Shopping', '#optFridge'], smCompare:['Shopping', '#optCompare'], smSpend:['Shopping', '#optSpend'], smReport:['Help', '#optReport'], smEditPage:['Look', '#optLook', '#optEditShop'] };
+async function toMoved(page, id){   // everything up to the last press: returns what to press
+  if(id === 'smAisle'){ if(await page.evaluate(s => !!document.querySelector(s) || !document.querySelector('#tcShop'), SETS)){ await page.locator('#cartNav, #cartNavP').first().click(); await page.waitForTimeout(900); }
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400); return '#spAisle'; }
+  if(id === 'smSend'){ await openSettings(page); await page.locator('#optSearch').fill('to another app'); await page.waitForTimeout(300); return '[data-optact="send"]'; }   // only the Settings search has it now
+  const way = AT[id].slice(), last = way.pop(); await openSettings(page); await page.locator(`.optsect[data-sect="${way.shift()}"]`).click(); await page.waitForTimeout(500);
+  for(const s of way){ await page.locator(s).click(); await page.waitForTimeout(500); }
+  return last; }
+async function moved(page, id){ await page.locator(await toMoved(page, id)).click(); await page.waitForTimeout(500); }
+/* a display option the ⋯ had: Settings › Look */
+async function openLook(page){ await openSettings(page); await page.locator('.optsect[data-sect="Look"]').click(); await page.waitForTimeout(500); }
+module.exports = { openSettings, moved, toMoved, openLook };

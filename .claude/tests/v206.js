@@ -18,6 +18,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v1.60 drive the real control; v1.91 assert WHICH drawing (path
    data); v2.00 the seed returns early once seeded, and the cart drawer starts closed. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -116,7 +117,7 @@ const SEED = `(() => {
     ok('no chrome emoji (🏠 📍 🔁 🔬 🗑) as text on the Shop screen', !CHROME_EMOJI.test(await screenText()), '');
     if(out) await page.screenshot({ path: out });
 
-    await tap('#setNav, #setNavP, #setNavS'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: AI diagnostics is in Help › Diagnostics. Still protects the drawn marks
+    await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: AI diagnostics is in Help › Diagnostics. Still protects the drawn marks
     const st = await page.evaluate(()=>{
       const home=[...document.querySelectorAll('[data-opt-store]')].find(b=>b.dataset.optStore==='home');
       const pin=document.querySelector('#optSetStore'), diag=document.querySelector('#optDiag');
@@ -137,7 +138,7 @@ const SEED = `(() => {
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1400);
 
     /* ── C. the emoji style is still the opt-out ─────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS'); await tap('[data-opt-iconstyle="emoji"]');
+    await openSettings(page); await tap('[data-opt-iconstyle="emoji"]');
     const emSw = await page.evaluate(()=>['[data-opt-catemoji="1"]','[data-opt-itememoji="1"]'].map(q=>{ const s=document.querySelector(q+' .tdswatch-ico'); return !s ? null : (s.querySelector('svg')?'svg':s.textContent.trim()); }));
     ok('with Icon style › Emoji the two swatches go back to 🥦 and 🍞', JSON.stringify(emSw)==='["🥦","🍞"]', JSON.stringify(emSw));
     await tap('[data-opt-iconstyle="drawn"]');

@@ -135,16 +135,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('Smart add: "Yogurt · Greek" ×2 adds to the Greek one, "Yogurt · Mango" is new, the plain Yogurt is untouched',
       s1.join(' ; ')==='leeks||1 ; yogurt|Greek|3 ; yogurt|Mango|1 ; yogurt||1', JSON.stringify(s1));
 
-    /* ── U4: an occasion ── */
-    const OCC = [{ id:'t1', name:'Camping', at:1, items:[{name:'Yogurt',cat:'dairy',qty:4,weight:'',note:'Greek',where:''},{name:'Dates',cat:'fruit',qty:3,weight:'',note:'',where:''}] }];
-    const DO = DOC({ items:[ it("1","Yogurt","dairy"), it("2","Dates","fruit") ], templates:OCC });
-    await mk({ srv:{ "lists/v101": DO }, cache:DO, extra:BASE });
-    for(const s of ['#cartNav','#shopMenu','#smHome','#smOcc']){ await page.locator(s).first().click(); await page.waitForTimeout(400); }   /* SUPERSEDED by v3.23: Add an occasion left Settings for the Shop ⋯ menu. Still protects: adding one */
-    await page.locator('[data-occadd="t1"]').click(); await page.waitForTimeout(800);
-    const o1 = await all();
-    ok('an occasion: "Yogurt · Greek" ×4 sits beside the plain Yogurt with its note; Dates takes the larger count (3)',
-      o1.join(' ; ')==='dates||3 ; yogurt|Greek|4 ; yogurt||1', JSON.stringify(o1));
-
+    /* U4, an occasion: SUPERSEDED by v3.96 — occasions are off the screens; the larger count ("max") is still checked with the 10% shop (v220.js) */
     /* ── source ── */
     const pushes = (src.match(/state\.items\.push\(/g)||[]).length;
     ok('items are pushed onto the list in two places only: putItem and the duplicates merge', pushes===2 && /function putItem\(/.test(src) && /function itemTwin\(/.test(src), String(pushes));

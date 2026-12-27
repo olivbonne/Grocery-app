@@ -9,6 +9,7 @@
    - the category "+" chips (the household's screenshot: five "Yogurt" chips that could not be told apart): a Regular's chip shows
      its note and amount, and tapping it adds that Regular with its note — not a bare "Yogurt";
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -38,7 +39,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const a = await m();
     ok('untouched, both headings look as before', a.reg && a.cat && a.reg.rad === '13px' && a.reg.pl === '11px' && a.reg.pt === '7px' && a.reg.mt === '10px'
       && a.cat.rad === '13px' && a.cat.pl === '4px' && a.cat.pt === '7px' && a.chead === '0px', JSON.stringify(a));
-    await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700);
+    await openSettings(pg, true); await pg.waitForTimeout(700);
     await pg.click('#optTileLook') /* SUPERSEDED by v3.75: Advanced tile look, from Shopping */; await pg.waitForTimeout(700); /* SUPERSEDED by v3.49: the Headings area, not a folded header */ await pg.click('[data-lk-area="heads"]'); await pg.waitForTimeout(500);
     const rows = await pg.evaluate(() => ['chdr', 'chdx', 'chdy', 'chdg', 'rhdr', 'rhdx', 'rhdy', 'rhdg'].map(k => { const b = document.querySelector(`[data-opt-num="${k}"]`); return b ? b.closest('.numcell').querySelector('span').textContent.trim() : null; }));
     ok('Advanced look › Category headings: a Shape row for the list and for Regulars — Corner, Across, Height, Gap', rows.join('|') === 'Corner|Across|Height|Gap|Corner|Across|Height|Gap', rows.join('|'));

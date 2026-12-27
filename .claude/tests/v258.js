@@ -18,6 +18,7 @@
    literal at the start of a statement in a seed is a block — assign it first. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -153,21 +154,20 @@ const seed = (o) => { o=o||{}; return `(() => {
     let o1 = await one();
     ok('variable: every tile is one line (drawing, name, note or amount side by side)', o1.length===3 && o1.every(x=>x.sameLine && x.h<64), JSON.stringify(o1));
     /* the ⋯ menu */
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
     /* SUPERSEDED by v3.32: the menu's Tiles row is gone; tiles across are the five quick looks (List 1, Simple 2, Comfortable 3, Compact 4, Variable 0). Still protected: every column choice and variable offered in the menu, the current one (variable) marked; tapping List gives one per row with the menu open. */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-look]')].map(b=>({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.smLook]+(b.classList.contains('on')?'*':'')));
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-qlook]')].map(b=>({list:'1',simple:'2',comfy:'3',compact:'4',variable:'0'})[b.dataset.optQlook]+(b.classList.contains('on')?'*':'')));
     /* SUPERSEDED by v3.24: columns stop at 4; still protects every column choice and variable, the current one marked */
-    ok('the Shop ⋯ menu offers 1–6 and variable, with the current one marked', mb.join()==='1,2,3,4,0*', JSON.stringify(mb));
-    await page.locator('[data-sm-look="list"]').click(); await page.waitForTimeout(500);
-    const after = await page.evaluate(()=>({ lc:localStorage.getItem('ml_largecols'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-look].on')||{}).dataset }));
-    ok('…tapping 1 shows one tile per row at once, and the menu stays open to compare', after.lc==='1' && /linelist/.test(after.z) && after.open && after.on && after.on.smLook==='list', JSON.stringify(after));
+    ok('Settings › Look offers 1–6 and variable, with the current one marked', mb.join()==='1,2,3,4,0*', JSON.stringify(mb));
+    await page.locator('[data-opt-qlook="list"]').click(); await page.waitForTimeout(500); const picked = await page.evaluate(()=>!!document.querySelector('.optpage [data-opt-qlook="list"].on')); await page.locator('#cartNav').first().click(); await page.waitForTimeout(900);
+    const after = await page.evaluate(()=>({ lc:localStorage.getItem('ml_largecols'), z:document.querySelector('#zoomer').className })); after.open = picked;
+    ok('…tapping 1 shows one tile per row at once, and the page stays', after.lc==='1' && /linelist/.test(after.z) && after.open, JSON.stringify(after));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-tilemenu.png') });
-    await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     o1 = await one();
     ok('1 per row: one line too — the note sits beside the name, not under it', o1.length===3 && o1.every(x=>x.sameLine && x.h<64), JSON.stringify(o1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-oneline.png') });
     /* Settings */
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const st = await page.evaluate(()=>({ small:document.querySelectorAll('[data-tiledisp="small"], [data-opt-smallcols]').length, label:document.querySelectorAll('[data-opt-qlook]').length===5 && !document.querySelector('[data-opt-cols]'), large:/Large tiles/.test(document.body.textContent) }));
     /* SUPERSEDED by v2.80: the row is called "Tiles across" and the box that named it is gone. Still protected: no Small tiles,
        no Large tiles, one row for how many tiles go across. */

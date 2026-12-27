@@ -11,6 +11,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -85,7 +86,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('…and off (the default), nothing is sent anywhere', api.length===0 && (await names()).length>=1, JSON.stringify(api));
 
     /* the set-up sheet */
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.evaluate(()=>{ document.querySelectorAll('.optgrpbody.coll').forEach(b=>b.classList.remove('coll')); });
     const btn = page.locator('button', { hasText:'Set up Siri' }).first();
     await btn.click(); await page.waitForTimeout(500);

@@ -10,6 +10,7 @@
    - silence is not sent; a refused microphone, a busy Google, being offline, leaving the app and closing the sheet each let the microphone go, and say so;
      a late answer to a closed sheet is dropped; a render in mid-recording loses nothing;
    - the keyboard still works in the same box; it fits an iPhone's width, in English and in French. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -96,14 +97,14 @@ const SEED = `(() => { if(localStorage.getItem("ml_seeded")) return; localStorag
     await B.ctx.close();
 
     /* Settings, and whose choice it is */
-    const C = await mk(), c = C.page; const row = v => c.locator(`[data-opt-talkrec="${v}"]`); await c.locator('#setNav, #setNavP, #setNavS').first().click(); await c.waitForSelector('#optSearch'); await c.waitForTimeout(400);
+    const C = await mk(), c = C.page; const row = v => c.locator(`[data-opt-talkrec="${v}"]`); await openSettings(c); await c.waitForSelector('#optSearch'); await c.waitForTimeout(400);
     await c.fill('#optSearch', 'keyboard'); await c.waitForTimeout(400); ok('Settings has it, off', await row(0).evaluate(b=>b.classList.contains('on')) && await row(1).isVisible()); await C.shot('settings');
     await row(1).click(); await c.waitForSelector('#talkAsk'); await c.click('#talkNo'); s = await C.see(); const kept = s.on; await row(1).click(); await c.click('#talkYes'); await c.waitForTimeout(300); s = await C.see();
     ok('On goes through the same sheet', kept===null && s.on==='1' && await row(1).evaluate(b=>b.classList.contains('on')), JSON.stringify([kept, s.on]));
     await row(0).click(); await c.waitForTimeout(300); s = await C.see(); ok('…and Off is at once', s.on===null && await row(0).evaluate(b=>b.classList.contains('on')), JSON.stringify(s.on)); await C.ctx.close();
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'); ok('the choice never follows an account to another phone', (src.match(/^const APP_EXCLUDE(_BOOT)? = .*\|ml_talkrec\$\|/gm)||[]).length===2);
 
-    const D = await mk({ ua:null }); await D.page.locator('#setNav, #setNavP, #setNavS').first().click(); await D.page.waitForSelector('#optSearch'); ok('another phone is not offered it', !(await D.page.$('[data-opt-talkrec]'))); await D.ctx.close();
+    const D = await mk({ ua:null }); await openSettings(D.page); await D.page.waitForSelector('#optSearch'); ok('another phone is not offered it', !(await D.page.$('[data-opt-talkrec]'))); await D.ctx.close();
     const F = await mk({ lang:'fr' }); calls = []; await F.talk(); await F.page.click('#talkOffer'); await F.page.waitForTimeout(500); const fr = await F.page.textContent('#talkAsk'); await F.shot('fr'); await F.page.click('#talkYes'); await F.page.waitForSelector('#talkMic'); await F.say(); s = await F.see();
     ok('in French too, within the width', /votre voix part chez Google/.test(fr) && !/\b(your|the)\b/i.test(fr) && calls[0].lang==='fr' && s.box===HEARD && s.over<=0, JSON.stringify([fr.slice(0,90), s])); await F.ctx.close();
     ok('no page errors', errors.length===0, errors.join(' | '));

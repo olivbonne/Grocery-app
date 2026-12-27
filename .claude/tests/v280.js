@@ -15,6 +15,7 @@
    - Settings: "Tiles across", no [data-tiledisp] box, and its 2 still sets two columns.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -70,7 +71,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       ok(`square, ${cols} columns, icons off: every tile a column wide and as tall as wide`, sq.t.length===6 && sq.t.every(([w,h])=>Math.abs(w-sq.col)<=1 && Math.abs(h-w)<=1), JSON.stringify(sq));
       if(out && cols==='3') await page.screenshot({ path: out.replace(/\.png$/,'-square.png') });
     }
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
     /* SUPERSEDED by v2.81: the ↕ glyph looked unlike the ↔ beside it; the button is the width's ↔ turned 90°. Still protected:
        the variable-height button is visibly vertical. */
     /* SUPERSEDED by v2.82: the arrow is a drawn mark (iOS drew the characters as emoji), turned upright for height. */
@@ -78,9 +79,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
        drawn mark, on the variable-WIDTH button only, not turned, and no height button is left. */
     /* SUPERSEDED by v3.32: the menu's Tiles row (and its arrow button) is gone; variable width is the Variable quick look.
        Still protects: the menu offers Variable, no arrow character and no turned arrow in it, no height button. */
-    const vb = await page.evaluate(()=>({ w:!!document.querySelector('[data-sm-look="variable"]') && !/[↔↕⬍⇕]/.test(document.querySelector('#shopMenuEl').textContent), up:document.querySelectorAll('svg.arrowmk.up').length, lines:document.querySelectorAll('[data-sm-lines]').length }));
-    ok('the ⋯ menu\'s variable-height button is the arrow turned upright', vb.w && vb.up===0 && vb.lines===0, JSON.stringify(vb));
-    await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(300);
+    const vb = await page.evaluate(()=>({ w:!!document.querySelector('[data-opt-qlook="variable"]') && !/[↔↕⬍⇕]/.test(document.querySelector('[data-opt-qlook="variable"]').parentElement.textContent), up:document.querySelectorAll('svg.arrowmk.up').length, lines:document.querySelectorAll('[data-sm-lines]').length }));
+    ok('Settings\' variable-height button is the arrow turned upright', vb.w && vb.up===0 && vb.lines===0, JSON.stringify(vb));
+    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900);
 
     /* the note in the one-line layouts, filled tiles */
     for (const [cols,name] of [['1','1 per row'],['0','variable width']]) {
@@ -108,7 +109,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* Settings › Tiles */
     await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","3");' });
-    await page.locator('#setNav').click(); await page.waitForTimeout(600);
+    await openSettings(page); await page.waitForTimeout(600);
     /* SUPERSEDED by v3.35: "Tiles across" left Settings; Quick look (five pictured buttons) sets the columns, and its
        Variable button is a picture, not an arrow. Still protected: no "Tile display" box, no height buttons, one columns row. */
     const st = await page.evaluate(()=>({ across:document.querySelectorAll('[data-opt-qlook]').length===5 && !document.querySelector('[data-opt-cols]'), old:/Tile display/.test(document.body.textContent), box:document.querySelectorAll('[data-tiledisp], .tdopt').length,

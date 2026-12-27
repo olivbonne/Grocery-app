@@ -15,6 +15,7 @@
    - a list on the nine categories gets them where those fall (Fresh: bakery, deli and dairy ideas; Others: frozen);
    - in French the ideas are French (Bananes), and that is the name stored when tapped;
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -76,11 +77,11 @@ const C13 = [["fruit","Fruit","#C98A06"],["vegetable","Vegetables","#3E7C3A"],["
     ok('Undo brings them back', (await row(pg, 'vegetable'))[0] === `IDEAS:Ideas/${IDEAS.vegetable.length} typical`, JSON.stringify(await row(pg, 'vegetable')));
     /* Settings: Off hides all, On brings back the hidden */
     await pg.evaluate(() => localStorage.setItem('ml_ideashide', JSON.stringify(['bakery'])));
-    await pg.click('#setNav'); await pg.waitForTimeout(600);
+    await openSettings(pg); await pg.waitForTimeout(600);
     const hasRow = await pg.$('[data-opt-ideas="0"]'); if (hasRow) { await pg.evaluate(() => document.querySelector('[data-opt-ideas="0"]').click()); await pg.waitForTimeout(300); }
     await pg.locator('#bottomnav .navbtn').nth(1).click(); await pg.waitForTimeout(700);
     const offN = await pg.evaluate(() => document.querySelectorAll('[data-ideas], [data-idea]').length);
-    await pg.click('#setNav'); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('[data-opt-ideas="1"]').click()); await pg.waitForTimeout(300);
+    await openSettings(pg); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelector('[data-opt-ideas="1"]').click()); await pg.waitForTimeout(300);
     await pg.locator('#bottomnav .navbtn').nth(1).click(); await pg.waitForTimeout(700);
     const bk = await row(pg, 'bakery');
     ok('Settings › Shopping › Ideas Off hides every idea; On brings back the hidden ones', !!hasRow && offN === 0 && bk[0] === `IDEAS:Ideas/${IDEAS.bakery.length} typical`, JSON.stringify({ hasRow: !!hasRow, offN, bk }));

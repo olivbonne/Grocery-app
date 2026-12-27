@@ -13,6 +13,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -107,7 +108,7 @@ const SPLIT = (o) => { const d = DOC(Object.assign({ v:3, parts:["items"],
     ok('another phone\'s Regular arrives here', ((await cache()).buyAgain||[]).some(b=>b.name==='Eggs'), JSON.stringify(((await cache()).buyAgain||[]).map(b=>b.name)));
 
     /* 4. forget every price reaches every phone */
-    await page.evaluate(()=>{ const b=document.querySelector('#setNav'); if(b) b.click(); }); await page.waitForTimeout(600);
+    await openSettings(page, true); await page.waitForTimeout(600);
     const had = await page.evaluate(()=>{ const b=document.querySelector('#optPriceClear'); if(b){ b.click(); return true; } return false; });
     await page.waitForTimeout(900);
     s = await srv();

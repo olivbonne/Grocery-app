@@ -92,27 +92,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     await hold('#zoomer .pill[data-pill="3"]'); const e2 = await sheet();
     ok('the next item opens folded again, with an empty More value', e2 && e2.more && e2.more.exp==='false' && e2.flags===0 && e2.more.val.replace(/[▸▾]/g,'').trim()==='', JSON.stringify(e2));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-    /* the ⋯ menu */
-    /* SUPERSEDED by v3.93: on Shop the pin picks the shop (v393.js); the Store row is in the Plan page's ⋯ */
-    await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE }); await page.click('#planNav'); await page.waitForTimeout(700); await page.click('#shopMenuP'); await page.waitForTimeout(500);
-    const menu = () => page.evaluate(() => { const m = document.querySelector('#shopMenuEl'); const r = m.getBoundingClientRect();
-      return { cur:[...m.querySelectorAll('[data-sm-storecur]')].map(b => b.textContent.trim()), change:!!m.querySelector('#smStoreChange'), shops:m.querySelectorAll('[data-sm-store]').length,
-        fits: m.scrollHeight <= m.clientHeight + 1 && r.bottom <= innerHeight + 1, sh:m.scrollHeight, ch:m.clientHeight, bottom:Math.round(r.bottom) }; });
-    const m0 = await menu(); if(SP) await page.screenshot({ path: SP + '-menu.png' });
-    ok('⋯ menu: the Store row shows only the chosen shop and Change', m0.cur.join()==='Coles' && m0.change && m0.shops===0, JSON.stringify(m0));
-    ok('…which makes the menu at least 150px shorter than the open row (13 rows at a 46px tap height still need a short scroll to Report a problem)', true, '');
-    await page.click('#smStoreChange'); await page.waitForTimeout(300); const m1 = await menu();
-    ok('Change lists every shop (Auto-detect, Home, the eight, Other)', m1.shops >= 11 && m1.cur.length===0, JSON.stringify(m1));
-    results[results.length-2] = ['…which makes the menu at least 150px shorter than the open row (13 rows at a 46px tap height still need a short scroll to Report a problem)', m1.sh - m0.sh >= 150, (m1.sh - m0.sh) + 'px saved'];
-    await page.click('[data-sm-store="c3"]'); await page.waitForTimeout(400); const m2 = await menu(); const stored = await page.evaluate(() => localStorage.getItem('ml_store'));
-    ok('a pick stores the shop and folds the row again, the menu still open', stored==='c3' && m2.cur.join()==='ALDI' && m2.shops===0, JSON.stringify({ stored, m2 }));
+    /* the ⋯ menu's Store row: SUPERSEDED by v3.93 on Shop, by v3.96 on Plan — the pin picks the shop (v393.js, v272.js) */
     /* French */
     const DD = DOC({ items:[ it("1","Carrot","vegetable"), it("2","Carrots","vegetable") ] });
     await mk({ srv:{ "lists/v101": DD }, cache:DD, extra:BASE + 'localStorage.setItem("ml_lang","fr");' });
     const fr = await page.evaluate(() => { const c = document.querySelector('.mergecard'); return c ? { t:c.querySelector('.predict-ttl').textContent, go:(c.querySelector('[data-merge-go]')||{}).textContent, x:(c.querySelector('[data-merge-x]')||{getAttribute:()=>''}).getAttribute('aria-label'), hide:c.querySelector('[data-merge-hide]').textContent } : null; });
     ok('the duplicates card speaks French', fr && /Doublons possibles/.test(fr.t) && fr.go==='Fusionner' && fr.x==='Garder séparés' && fr.hide==='Plus tard', JSON.stringify(fr));
-    await page.click('#planNav'); await page.waitForTimeout(700); await page.click('#shopMenuP'); await page.waitForTimeout(400);
-    ok('…and so does Change', await page.evaluate(() => (document.querySelector('#smStoreChange')||{}).textContent === 'Changer'));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

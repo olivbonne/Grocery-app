@@ -17,6 +17,7 @@
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded.
    - v3.58: one MutationObserver per page — watching twice counted each flight twice. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -123,7 +124,7 @@ const seedOf = (items, extra) => `(() => {
     await watchFly(); await tap('#zoomer [data-pill="1"]', 1200);
     const e1 = await page.evaluate(()=>window.__fly);
     ok('by default a ticked item flies, and its copy is fixed on screen (not left at the end of the page)', e1.length===1 && e1[0]==='fixed', JSON.stringify(e1));
-    await tap('#setNav', 900);
+    await openSettings(page);
     const e2 = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-fly]')].map(b=>b.dataset.optFly+(b.classList.contains('on')?'*':'')).join());
     ok('Settings › While shopping offers Fly to cart: Off, Fast, Normal (picked), Slow', e2==='off,fast,normal*,slow', e2);
     await tap('[data-opt-fly="off"]');

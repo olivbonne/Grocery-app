@@ -17,6 +17,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -59,7 +60,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1500); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
-  const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
+  const menu = async id=>{ if(id.startsWith('smTen')){ await tap('#cartNav, #cartNavP'); await tap('#tcCard'); await tap('#'+id); } else await moved(page, id); };   // SUPERSEDED by v3.96: the ⋯ no longer has these; the stock-up list is under the cards, the rest in _nav.js
   const ls = k=>page.evaluate(k=>localStorage.getItem(k), k);
   const pill = id=>page.locator(`#zoomer .pill[data-pill="${id}"]:visible`).first();   // visible: the urgent strip keeps hidden copies
 
@@ -71,7 +72,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   try{
     /* ── (2) the (i)s ─────────────────────────────────────────────────── */
     await mk({ store:'dand' });
-    await tap('#setNav');
+    await openSettings(page);
     const ib = await page.evaluate(()=>{ const rowOf=t=>[...document.querySelectorAll('.optpage .optrow')].find(r=>{ const l=r.querySelector(':scope > .optlabel'); return l && l.firstChild && l.firstChild.textContent.trim()===t; });
       const sa=rowOf('Smart add'), so=rowOf('Sort');
       return { smart:!!(sa && sa.querySelector('.infobtn')), sort:!!(so && so.querySelector('.infobtn')), n:document.querySelectorAll('.optpage .infobtn').length,
@@ -90,24 +91,13 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── (6) three kinds ─────────────────────────────────────────────── */
     await tap('#cartNav, #shopNav, #navShop');
-    await tap('#shopMenu'); await tap('#smReport');
+    await moved(page, 'smReport');   // SUPERSEDED by v3.96: from Settings › Help
     const kinds = await page.evaluate(()=>[...document.querySelectorAll('[data-rptkind]')].map(b=>b.dataset.rptkind));
     ok('(6) Send feedback has no kinds to pick (SUPERSEDED by v3.74: were three, none of them "complaint")', kinds.length===0 && await page.evaluate(()=>!!document.querySelector('#rptText')), JSON.stringify(kinds));
     await tap('#rptCancel');
 
-    /* ── (5) occasions ───────────────────────────────────────────────── */
-    await tap('#shopMenu'); await tap('#smHome');   // SUPERSEDED by v3.22: Occasions is under At home
-    ok('(5) the menu item says what it is', /Occasions/.test(await page.evaluate(()=>document.querySelector('#smOcc').textContent)), '');
-    await tap('#smOcc');
-    const oc = await page.evaluate(()=>({ intro:(document.querySelector('#occSheet .hint')||{}).textContent||'', save:!!document.querySelector('#occToSave'), kb:document.querySelector('#occBg').classList.contains('kbpin') }));
-    ok('(5) with none saved, the sheet explains occasions and offers to save one', /set of things you buy together/.test(oc.intro) && oc.save, JSON.stringify(oc));
-    ok('(3) the occasion sheet follows the keyboard', oc.kb, '');
-    await tap('#occToSave');
-    await page.locator('#occName').fill('BBQ'); await tap('#occSaveGo');
-    await tap('#shopMenu'); await tap('#smHome'); await tap('#smOcc');   // SUPERSEDED by v3.22: At home first
-    ok('(5) …saving from there puts it in the list of occasions, ready to Add', await page.evaluate(()=>[...document.querySelectorAll('.occ-n')].some(e=>/BBQ/.test(e.textContent)) && !!document.querySelector('[data-occadd]')), '');
-    await tap('#occClose');
-
+    /* (5) occasions: SUPERSEDED by v3.96 — off the screens; v396.js checks that, and that saved sets are kept */
+    await tap('#cartNav');
     /* ── (10) Add to Regulars ────────────────────────────────────────── */
     await tap('#shopAddFab');
     await page.locator('#mainInput').fill('Zzyzx tea'); await page.waitForTimeout(400);
@@ -138,14 +128,14 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── (11) the 10% sheet ──────────────────────────────────────────── */
     await mk({ doc:{ memb:{ coles:{ on:true } }, prices:PRICES } });
-    await tap('#setNav');
-    await menu('smTen-coles', 1);   /* SUPERSEDED by v3.23: The stock-up list left Settings for the Shop ⋯ menu. Still protects: the 10% sheet buttons */
+    await openSettings(page);
+    await menu('smTen-coles');   /* SUPERSEDED by v3.23: The stock-up list left Settings for the Shop ⋯ menu. Still protects: the 10% sheet buttons */
     const hb = await page.evaluate(()=>{ const a=document.querySelector('#tenAdd'), c=document.querySelector('#tenClose'); return a && c ? [Math.round(a.getBoundingClientRect().height), Math.round(c.getBoundingClientRect().height), Math.round(a.getBoundingClientRect().top), Math.round(c.getBoundingClientRect().top)] : null; });
     ok('(11) the 10% sheet\'s Add and Close buttons are the same height, side by side', hb && Math.abs(hb[0]-hb[1])<=1 && hb[2]===hb[3], JSON.stringify(hb));
     await tap('#tenClose');
 
     /* ── (7) price diagnostics ───────────────────────────────────────── */
-    await tap('#setNav'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: the diagnostics fold in Help (and the 10% sheet now closes to the Shop page)
+    await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: the diagnostics fold in Help (and the 10% sheet now closes to the Shop page)
     await tap('#optPriceDiag');
     const pd = await page.evaluate(()=>({ s:(document.querySelector('.pdrow .pd-s')||{}).textContent||'' }));
     await page.locator('.pdrow summary').first().click(); await page.waitForTimeout(250);
@@ -168,7 +158,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       return { gap:Math.round(b.top-f.bottom), log:JSON.parse(localStorage.getItem('ml_stucklog')||'[]') }; });
     ok('(12) a "+" out of place is put back on the next touch', st.gap>=0 && st.gap<=40, JSON.stringify({gap:st.gap}));
     ok('(12) …and written down, with how far out it was and what led up to it', st.log.length===1 && st.log[0].gap>300 && Array.isArray(st.log[0].trail) && st.log[0].src==='check', JSON.stringify(st.log[0]).slice(0,240));
-    await tap('#setNav'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: Screen log is in Help › Diagnostics
+    await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: Screen log is in Help › Diagnostics
     await tap('#optStuck');
     ok('(12) Settings › Help › Screen log lists it', await page.evaluate(()=>document.querySelectorAll('#stSheet .strow').length===1), '');
     await tap('#stSend');

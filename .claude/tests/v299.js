@@ -16,6 +16,7 @@
    5. the rules file: no "!hasAccess" left, memberOf requires the record, sizes on note/weight/where/cat/ph/tags, the backups match. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -143,7 +144,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const samSlot = "w" + ((isoN + 2) % 4);
     await mk({ srv:{ "lists/v101": LEG, "access/v101": MEM, ["lists/v101/backups/" + samSlot]: { at:Date.now()-8*864e5, v:"v2.98", by:"Sam", json:JSON.stringify(OLD), left:[] } }, cache:LEG, authNow:true, extra:BASE+'localStorage.setItem("ml_srvbak_v101","2099-W1");' });
     await page.waitForTimeout(1200);
-    await page.locator('#bottomnav .navbtn').nth(2).click(); await page.waitForTimeout(2000);
+    await openSettings(page); await page.waitForTimeout(1500);
     const sb = await page.evaluate(()=>{ const t=document.body.textContent; const b=document.querySelector('[data-srvrestore]'); if(b) b.scrollIntoView({ block:'center' });
       return { head:/From online/.test(t) && /2 weekly backups/.test(t) /* SUPERSEDED by v3.74: Restore › From online, with how many */, btn:document.querySelectorAll('[data-srvrestore]').length, by:/by Sam/.test(t) }; });
     await page.locator('[data-srvrestore]').first().click(); await page.waitForTimeout(600);

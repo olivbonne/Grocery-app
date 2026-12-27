@@ -12,6 +12,7 @@
      layout; counters show none; another sort shows none.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -132,7 +133,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 6 location diagnostics ──────────────────────────────────────── */
     await mk({ store:'dand', doc:{ aislemap:{ dand:{ aisles:[{ n:'5', t:'Bread & bakery' }, { n:'6', t:'Snacks' }] } } } });
-    await tap('#setNav'); await tap('#optDiagFold'); await tap('#optLocDiag');   // SUPERSEDED by v3.23: Help › Diagnostics folds it
+    await openSettings(page); await tap('#optDiagFold'); await tap('#optLocDiag');   // SUPERSEDED by v3.23: Help › Diagnostics folds it
     const ld = await page.evaluate(()=>{ const s=document.querySelector('#ldSheet'); if(!s) return null;
       const row=[...s.querySelectorAll('.pdrow')].map(r=>({ n:r.querySelector('.pd-n').textContent, s:r.querySelector('.pd-s').textContent, t:r.textContent.replace(/\s+/g,' ') }));
       return { now:s.querySelector('.ldrec').textContent, row }; });

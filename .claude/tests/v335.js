@@ -6,6 +6,7 @@
    - Group by category is the row right after Quick look and its hint; with it on, Group by subcategory follows it;
    - it still works: tapping Off makes the Shop one list, and the Quick look pictures lose their headings;
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -29,7 +30,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
       localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","1"); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
-    await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(800);
+    await openSettings(pg, true); await pg.waitForTimeout(800);
     const s = await pg.evaluate(() => { const labels = [...document.querySelectorAll('.optpage .optlabel')].map(l => l.textContent.trim());
       const ql = labels.findIndex(l => l.startsWith('Items on Shop')); /* v3.92: named after its page, with the recipes' row under it */ /* SUPERSEDED by v3.48: Quick look is called Tiles, as in the ⋯ menu */ return { labels: labels.slice(Math.max(0, ql), ql + 5), tiles: labels.includes('Tiles across'), preview: labels.includes('Preview') || !!document.querySelector('.optpage .tlprev'), cols: !!document.querySelector('.optpage [data-opt-cols]') }; });
     ok('Settings › Look has no Tiles across row and no Preview', !s.tiles && !s.preview && !s.cols, JSON.stringify(s));

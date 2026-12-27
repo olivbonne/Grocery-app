@@ -11,6 +11,7 @@
    - while the styles records are refused (the v3.47 rules not published), all of this works in the list record;
    - no console error.
    The database is a stub that keeps its documents across reloads (sessionStorage); the records of styles are refused. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -79,7 +80,7 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
     const open = async code => { await pg.evaluate(c => { sessionStorage.removeItem('ml_backto'); localStorage.setItem('ml_lastlist', c); }, code).catch(() => {}); /* the app opens the list it was last on (a ?list= link alone is a join) */ await pg.goto(`http://127.0.0.1:${port}/index.html?list=${code}`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200); };
     const srv = code => pg.evaluate(c => { const d = JSON.parse(sessionStorage.getItem('t_srv'))['lists/' + c] || {}; const S = (d.looks || {})['#styles'] || {}; return { ids: (S.list || []).map(s => s.name), def: S.def || '', tomb: S.tomb || {}, star: ((d.looks || {})['*'] || {}).at || 0 }; }, code);
     const chips = () => pg.evaluate(() => [...(document.querySelector('.stylechips') || document.createElement('i')).querySelectorAll('[data-style-use]')].map(b => b.textContent.trim()));
-    const settings = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP,#setNavS').click()); await pg.waitForTimeout(800); };
+    const settings = async () => { await openSettings(pg, true); await pg.waitForTimeout(800); };
     const toShop = async () => { await pg.evaluate(() => { const b = document.querySelector('[id^="cartNav"]'); if (b) b.click(); }); await pg.waitForTimeout(700); };
 
     /* ── 2. Groceries shows Sandbox's styles ─────────────────────────── */

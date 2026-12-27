@@ -17,6 +17,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. v2.20: a row is
    found by a name anchored at the start — Playwright's hasText ignores case, and "no pRICE yet" contains "rice". The clock is
    moved with a Date subclass installed before the app loads (FAKE), so "the last week" is a fixed day, not today. */
+const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -105,7 +106,7 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
       await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
       await page.waitForTimeout(1500); };
     const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
-    const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
+    const menu = async id=>{ if(id.startsWith('smTen')){ await tap('#cartNav, #cartNavP'); await tap('#tcCard'); await tap('#'+id); } else await moved(page, id); };   // SUPERSEDED by v3.96: the ⋯ no longer has these; the stock-up list is under the cards, the rest in _nav.js
     const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'));
     const card = ()=>page.evaluate(()=>{ const c=document.querySelector('#tenCard'); return c ? c.textContent.replace(/\s+/g,' ').trim() : null; });
     const sheet = ()=>page.evaluate(()=>{ const s=document.querySelector('#tenSheet'); if(!s) return null;
@@ -113,7 +114,7 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
         sum:(s.querySelector('.tensum')||{}).textContent, add:(s.querySelector('#tenAdd')||{}).textContent }; });
 
     await mk({});
-    await tap('#setNav');
+    await openSettings(page);
     const order = await page.evaluate(()=>[...document.querySelectorAll('.optpage .optsect')].filter(h=>h.offsetParent!==null).map(h=>h.dataset.sect));
     /* SUPERSEDED by v2.30: Settings was regrouped (Sort+Sound → Shopping, Predictions/Prices/Memberships → Smart features, Plan → Plan & recipes, Users → People, Other → Lists & sharing + Help). Memberships is a subhead of Smart features, after Receipts and prices. Still protects: memberships are in everyday Settings, next to prices. */
     /* SUPERSEDED by v3.48: Memberships is the first subhead of Prices & cards (after the price rows; "Receipts and prices" is the section itself now). Still protects: memberships are in everyday Settings, next to prices */
@@ -129,7 +130,7 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
     const c2 = (await cache()).memb.coles;
     ok('the rules are settings, because the chains change them (11%, month from the 2nd)', c2.pct===11 && c2.day===2, JSON.stringify(c2));
     await tap('[data-memb-num="coles|pct|-1"]'); await tap('[data-memb-num="coles|day|-1"]');
-    await menu('smTen-coles', 1);   /* SUPERSEDED by v3.23: The stock-up list left Settings for the Shop ⋯ menu. Still protects: the 10% sheet it opens */
+    await menu('smTen-coles');   /* SUPERSEDED by v3.23: The stock-up list left Settings for the Shop ⋯ menu. Still protects: the 10% sheet it opens */
     let sh = await sheet();
     ok('the stock-up list opens from Settings, titled for the chain and the month', sh && /Coles 10% shop · October/.test(sh.title), JSON.stringify(sh&&sh.title));
     ok('…rice and toilet paper ticked, chicken unticked ("keeps if frozen"), shampoo with no price yet and no box to tick',
@@ -163,7 +164,7 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
     await tap('#tenCardUsed');
     ok('"Used it" marks October used, for the household', (await card())===null && !!(((await cache()).memb||{}).coles||{}).used['2026-10'], JSON.stringify((await cache()).memb));
     await mk({ coles:{ on:true, pct:10, cap:50, day:1, used:{'2026-10':1} } }, { date:[2026,9,27] });
-    await tap('#setNav');
+    await openSettings(page);
     const st2 = await page.evaluate(()=>(document.querySelector('[data-memb-stat="coles"]')||{}).textContent||'');
     ok('Settings says so, and "Not used yet" undoes it', /October: used on/.test(st2), st2);
     await tap('[data-memb-used="coles|0"]');
@@ -186,7 +187,7 @@ const COLES_ON = { coles:{ on:true, pct:10, cap:50, day:1, used:{} } };
 
     /* it travels in the list */
     await mk(COLES_ON);
-    await tap('#setNav');
+    await openSettings(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
     ok('a backup carries the memberships (they are in the list, like its prices)', bk && bk.list && bk.list.memb && bk.list.memb.coles && bk.list.memb.coles.on===true, JSON.stringify(bk && bk.list && bk.list.memb));

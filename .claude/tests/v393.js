@@ -94,7 +94,7 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     ok('Shop\'s ⋯ does not repeat the shop, the receipt or the cards; the version is its last line', !m1.store && !m1.card && !m1.rcpt && m1.last && /^Version \d+\.\d+/.test(m1.ver), JSON.stringify({ ...m1, t: '' }));
     await none.keyboard.press('Escape'); const pl = wide.find(s => s.w === 320 && !s.long).pg; await pl.locator('#planNav').click(); await pl.waitForTimeout(700); r = await row(pl);
     ok('Plan at 320: the name, the cards and ⋯ in one row, no count', r.order === 'name,chev,card,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
-    const m2 = await menu(pl, '#shopMenuP'); ok('…its ⋯ still has the Store and Read receipt', m2.store && m2.rcpt && m2.last, JSON.stringify({ ...m2, t: '' }));
+    const m2 = await menu(pl, '#shopMenuP'); ok('…its ⋯ has no Store and no Read receipt either (SUPERSEDED by v3.96: it kept them)', !m2.store && !m2.rcpt && m2.last, JSON.stringify({ ...m2, t: '' }));
 
     /* the cart, above the bar */
     const cart = p => p.evaluate(() => { const b = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height) }; };

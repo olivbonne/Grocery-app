@@ -10,6 +10,7 @@
    - the CSP lets reCAPTCHA and App Check through, the SDK file is vendored and precached, and the privacy page says so.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -88,7 +89,8 @@ const seed = `(() => { if(localStorage.getItem("t_seeded")) return; localStorage
       if(key) await page.addInitScript(`window.__appCheckKey=${JSON.stringify(key)};`);
       await page.addInitScript(seed);
       await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500); };
-    const report = async()=>{ await page.locator('#shopMenu').click(); await page.waitForTimeout(300); await page.locator('#smReport').click(); await page.waitForTimeout(400);
+    const report = async()=>{ await moved(page, 'smReport');   // SUPERSEDED by v3.96: from Settings › Help
+     
       await page.fill('#rptText', 'test report'); await page.locator('#rptSend').click(); await page.waitForTimeout(1500); };
     await mk('');
     await report();

@@ -28,6 +28,7 @@
      "the app imported twice" when it had imported once. What the app did is counted in the page. 
    SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
    the page where the + is over Shop's list, so that place is chosen here and every check below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -230,7 +231,7 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     ok('…and holds no space either', plan.placeholders===0, String(plan.placeholders));
 
     /* Settings HAS somewhere to go back to, so its arrow — and the offset it causes — stays. */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     const set = await page.evaluate(()=>{
       const t=document.querySelector('.topfix .title'), b=document.querySelector('#setBack');
       return { titleL:Math.round(t.getBoundingClientRect().left), back:!!b,
@@ -238,8 +239,9 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     });
     /* SUPERSEDED by v2.13: the household asked for Settings' arrow to go as well, so Settings now lines up with
        the others. Still protects v1.90's point: no page reserves room for an arrow it does not have. */
-    ok('Settings has no back arrow now (v2.13)', set.back===false, JSON.stringify(set));
-    ok('…so its title starts where Plan\'s does', set.titleL===plan.titleL, JSON.stringify(set));
+    /* SUPERSEDED by v3.96: the arrow is back, as Settings is opened from the ⋯ and no longer a tab */
+    ok('Settings has its back arrow, a finger wide', set.back===true && set.backW>=44, JSON.stringify(set));
+    ok('…and its title starts after it', set.titleL>=plan.titleL+44, JSON.stringify(set));
 
     ok('no console errors anywhere in the run', errors.length===0, errors.slice(0,3).join(' | '));
     if(out) await page.screenshot({ path: out, fullPage:false });

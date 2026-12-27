@@ -6,6 +6,7 @@
    - after a relaunch the card still shows its photo;
    - "No photo" + Save removes it from the store too;
    - Forget everything on this phone deletes the photos (the app starts again with an empty store). */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -94,7 +95,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('"No photo" + Save removes it from the store and from ml_cards', l2.join()==='c1:,c2:' && !('c1' in d2), JSON.stringify({ l2, d2 }));
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:withCards(CARDS2) }); await page.waitForTimeout(1500);
     page.once('dialog', d => d.accept());
-    await page.locator('#setNav').click(); await page.waitForTimeout(600);
+    await openSettings(page); await page.waitForTimeout(600);
     await page.evaluate(() => document.getElementById('optForget').click()); await page.waitForTimeout(2500);
     const d3 = await idb(), l3 = await lsCards();   // the app starts again after Forget, and opens an empty store
     ok('Forget everything on this phone deletes the photos (and the cards)', Object.keys(d3).length===0 && l3.length===0, JSON.stringify({ d3, l3 }));

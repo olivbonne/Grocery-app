@@ -9,6 +9,7 @@
    - each module's boot call comes before the look's and the rest of start-up;
    - on the phone, from the Shop ⋯ menu: the card sheet, What we spend and Occasions each open (the fridge asks for a photo first, so its sheet is proved by v294) (their
      markup now comes from the modules), with no console error. */
+const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -18,7 +19,7 @@ export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const MODS = { cardsui: ['cardShowHTML', 'wireCards', 'cardEditHTML', 'renderCardEdit'], receiptui: ['rcptSheet', 'wireRcptSheet', 'renderRcpt', 'rcSave'],
-  smart: ['smartSheet', 'wireSmartSheet', 'renderSmart'], homesheets: ['spendSheetHTML', 'wireSpend', 'fridgeSheet', 'wireFridge', 'occSheetHTML', 'wireOcc'],
+  smart: ['smartSheet', 'wireSmartSheet', 'renderSmart'], homesheets: ['spendSheetHTML', 'wireSpend', 'fridgeSheet', 'wireFridge']   /* SUPERSEDED by v3.96: occasions are gone */,
   onboarding: ['onbCardHTML', 'onbGet', 'onbSet'] };
 (async () => {
   const [port, out] = process.argv.slice(2); const errors = []; let browser;
@@ -48,12 +49,9 @@ const MODS = { cardsui: ['cardShowHTML', 'wireCards', 'cardEditHTML', 'renderCar
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
       localStorage.setItem("ml_cards", JSON.stringify([{id:"c1",name:"Flybuys",chain:"coles",num:"6008123412341234",photo:""}])); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
-    const openFrom = async (btn, home) => { await pg.click('#shopMenu'); await pg.waitForTimeout(400); if (home) { await pg.click('#smHome'); await pg.waitForTimeout(300); }
-      await pg.click(btn); await pg.waitForTimeout(700); };
     const close = async () => { await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1200); };
     await pg.click('#tcCard'); await pg.waitForTimeout(700); /* SUPERSEDED by v3.93: the card icon in the top bar */ ok('the card button opens the card sheet (js/cardsui.js)', !!(await pg.$('#cardSheet')), ''); if (out) await pg.screenshot({ path: out }); await close();
-    await openFrom('#smSpend', true); ok('What we spend opens (js/homesheets.js)', !!(await pg.$('#spendSheet')), ''); await close();
-    await openFrom('#smOcc', true); ok('Occasions opens (js/homesheets.js)', !!(await pg.$('#occSheet')), '');
+    await moved(pg, 'smSpend'); /* SUPERSEDED by v3.96: from Settings › Shopping › Tools */ ok('What we spend opens (js/homesheets.js)', !!(await pg.$('#spendSheet')), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

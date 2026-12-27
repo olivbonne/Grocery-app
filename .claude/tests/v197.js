@@ -27,6 +27,7 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v1.94: prompt()/confirm() block the page — a dialog handler must be armed BEFORE the tap. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -97,7 +98,7 @@ const SEED = `(() => {
   const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
   const closeSheet = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); });
     await page.waitForTimeout(500); };
-  const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS');
+  const setUnits = async(mode)=>{ await openSettings(page);
     await tap(`[data-opt-units="${mode}"]`); await page.waitForTimeout(350);
     await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
 

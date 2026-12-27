@@ -14,6 +14,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -105,7 +106,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* the bottom bar after the keyboard */
     await mk({ docs:{ v101:DOC() } });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const bar = await page.evaluate(async()=>{ const bb=document.getElementById('bottomnav'); bb.style.transform='translateY(-300px)';
       const calls=[]; const real=window.scrollTo.bind(window); window.scrollTo=(x,y)=>{ calls.push([x,y]); real(x,y); };
       const i=document.createElement('input'); document.body.appendChild(i); i.focus(); i.blur(); i.remove();

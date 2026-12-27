@@ -14,6 +14,7 @@
    - ml_onb is in BOTH appearance-slot exclusion lists, and Settings brings the questions back.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -151,7 +152,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('a waiting receipt is the header Receipt button, and the first-time card is no longer held back by it', await has('#tcRcpt.on') && await has('#onbGuide') && !(await has('#rcNudge')), '');
     ok('ml_onb is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_onb\$/.test(x)).length===2, '');
     await mk({ onb:{ fresh:1, shops:'skip', tip:1, visits:{ c1:[DAY(0)] } } });
-    await tap('#setNav'); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics
+    await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics
     await page.locator('#optOnbReset').scrollIntoViewIfNeeded(); await tap('#optOnbReset');
     const o2 = await onb();
     ok('Settings › First-time questions › Ask again clears the answers and keeps the visit days', o2.fresh===1 && !o2.shops && !o2.tip && o2.visits && o2.visits.c1, JSON.stringify(o2));

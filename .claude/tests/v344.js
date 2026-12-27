@@ -11,6 +11,7 @@
      to the default when its style is deleted;
    - only the owner can add or change styles (others are told who can); the v3.41 single button is gone;
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -39,7 +40,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
       return { ctx, pg };
     };
     const looksOf = p => p.evaluate(() => (JSON.parse(localStorage.getItem('ml_cache_v101')).looks) || {});
-    const advanced = async p => { await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
+    const advanced = async p => { await openSettings(p, true); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
     /* the owner */
     const O = await phone('O', {}, 'localStorage.setItem("ml_fill_v141","1");');
     O.pg.on('dialog', d => d.accept());
@@ -61,7 +62,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const P = await phone('P', styles());
     const p1 = await P.pg.evaluate(() => ({ fill: localStorage.getItem('ml_fill'), seen: +localStorage.getItem('ml_lookall') }));
     ok('another phone takes the default style by itself', p1.fill === 'empty' && p1.seen === T, JSON.stringify(p1));
-    await P.pg.evaluate(() => document.getElementById('setNav').click()); await P.pg.waitForTimeout(800);
+    await openSettings(P.pg, true); await P.pg.waitForTimeout(800);
     const chips = await P.pg.evaluate(() => [...document.querySelectorAll('[data-style-use]')].filter(b => b.offsetParent !== null).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('Settings › Look shows the list\'s styles, ★ on the default, which this phone uses', JSON.stringify(chips) === JSON.stringify(['★ Market*', 'Bold']), JSON.stringify(chips));
     await P.pg.evaluate(() => document.querySelector('[data-style-use="b"]').click()); await P.pg.waitForTimeout(2500);
@@ -83,7 +84,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const p5 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), fill: localStorage.getItem('ml_fill'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));
     ok('…and goes back to the default when its style is deleted', p5.lw !== 'bold' && p5.fill === 'full' && p5.mine === '', JSON.stringify(p5));
     await advanced(P.pg);
-    const m6 = await ST.menuOf(P.pg, '.optpage', 'm'); await P.pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await P.pg.evaluate(() => document.getElementById('setNav').click()); await P.pg.waitForTimeout(500);
+    const m6 = await ST.menuOf(P.pg, '.optpage', 'm'); await P.pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await openSettings(P.pg, true); await P.pg.waitForTimeout(500);
     const p6 = { save: /save/.test((await ST.menuOf(P.pg, '.optpage', 'own') || {}).acts), def: /\bdef\b/.test(m6.acts), who: m6.note };
     /* SUPERSEDED by v3.46 (the household: anyone can make styles; only the owner picks the default): another member now has
        "Save my look as a style", still no "Make default", and is told who chooses the default. Still protects: the default is

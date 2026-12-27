@@ -5,6 +5,7 @@
    - an Undo row sits in "At the shop" (before At home), and still undoes;
    - Tile height offers 1–6, variable and square in Settings; a phone that had 7 or 8 stored shows 6 (data-tilelines="6",
      the 6 button marked), and the stored value is left alone until the person picks another. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -31,8 +32,9 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     const m0 = await pg.evaluate(() => { const m = document.querySelector('#shopMenuEl'), g = m.firstElementChild, h = m.querySelector('#smHome');
       return { first: g.className, text: g.textContent.trim(), tt: getComputedStyle(g).textTransform, home: h && h.getAttribute('aria-expanded'), box: !!m.querySelector('#smHomeBox'), homeText: h && h.textContent.trim() }; });
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-menu.png') });
-    ok('"At the shop" is the first thing in the ⋯ menu, not in capitals', m0.first === 'smgroup' && m0.text === 'At the shop' && m0.tt === 'none', JSON.stringify(m0));
-    ok('"At home" is there, closed', m0.homeText === 'At home' && m0.home === 'false' && !m0.box, JSON.stringify(m0));
+    /* SUPERSEDED by v3.96: the ⋯ is one short list, with no group names and no "At home" fold */
+    ok('Sort is the first thing in the ⋯ menu, not in capitals', m0.first === 'smtiles smtext' && /^Sort/.test(m0.text) && m0.tt === 'none', JSON.stringify(m0));
+    ok('"At home" is gone, with nothing folded away', m0.homeText === null && !m0.box, JSON.stringify(m0));
     /* finish the shop (Bread is ticked) → an Undo row */
     await pg.keyboard.press('Escape'); await pg.evaluate(() => { const b = document.querySelector('#smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     const sw = pg.locator('#sweepBtn, .sweepbtn').first(); await sw.click(); await pg.waitForTimeout(800);
@@ -49,7 +51,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     const h8 = await pg.evaluate(() => ({ attr: document.documentElement.getAttribute('data-tilelines'), stored: localStorage.getItem('ml_tilelines') }));
     /* SUPERSEDED by v3.24: Tile height is gone — no data-tilelines at all; still protects that the stored value is left alone */
     ok('a phone that had height 8 shows 6 (the stored value untouched)', h8.attr === null && h8.stored === '8', JSON.stringify(h8));
-    await pg.click('#setNav'); await pg.waitForTimeout(500);
+    await openSettings(pg); await pg.waitForTimeout(500);
     /* SUPERSEDED by v3.24: Settings' Tile height row became Show all info (On / Off, Off marked); still protects that no height is offered */
     const hs = await pg.evaluate(() => [...document.querySelectorAll('[data-opt-lines], [data-opt-tileall]')].map(b => (b.dataset.optLines !== undefined ? 'h' + b.dataset.optLines : b.dataset.optTileall) + (b.classList.contains('on') ? '*' : '')).join(','));
     ok('Settings › Tile height offers 1–6, variable and square — no 7 or 8 — with 6 marked', hs === '1,0*', hs);

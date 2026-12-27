@@ -14,6 +14,7 @@
      match, a phone that has cards is offered "Use one of your cards here?", and the choice is remembered.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -55,7 +56,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 1 ─ Language */
     await mk();
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const lang = await page.evaluate(()=>{ const r=document.querySelector('.optlangtop'); const firstSect=document.querySelector('.optsect, .sect, [data-sect]');
       return { has:!!r, btns:r?r.querySelectorAll('[data-opt-lang]').length:0, before: !!(r && firstSect && (r.compareDocumentPosition(firstSect) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
     ok('1 · the Language row is in Settings with a button per language, ahead of the first section', lang.has && lang.btns>=2 && lang.before, JSON.stringify(lang));

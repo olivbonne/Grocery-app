@@ -7,6 +7,7 @@
    - nothing else changes (theme, text size, tile height keys untouched), and Undo puts back exactly what was there;
    - the ⋯ menu on the Shop page offers the same four, marks the one in use, and stays open;
    - the look page is called "Advanced look". */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -76,7 +77,7 @@ const seed = (o) => { o=o||{}; return `(() => {
         notes:ps.filter(p=>{ const n=p.querySelector('.pnote'); return n && n.getBoundingClientRect().height>0 && /Greek|Sourdough/.test(n.textContent); }).length,
         keys:{ cols:localStorage.getItem('ml_largecols'), emo:localStorage.getItem('ml_emoji_item'), ico:localStorage.getItem('ml_icosize'), theme:localStorage.getItem('ml_theme'), rad:localStorage.getItem('ml_tilerad') } }; });
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE });
-    await page.locator('#setNav').click(); await page.waitForTimeout(600);
+    await openSettings(page); await page.waitForTimeout(600);
     const st = await page.evaluate(()=>{ const bs=[...document.querySelectorAll('[data-opt-qlook]')]; const row=bs[0] && bs[0].closest('.optrow, .optrownl, div'); const seg=bs[0]&&bs[0].parentElement;
       const first=[...document.querySelectorAll('.optsect, [data-sect]')].find(e=>/Look/.test(e.textContent)||e.dataset.sect==='Look' /* SUPERSEDED by v3.23: Appearance is Look */);
       return { labels:bs.map(b=>b.textContent.trim()), cut:bs.some(b=>b.scrollWidth>b.clientWidth+1), inside:seg ? seg.getBoundingClientRect().right<=391 && seg.getBoundingClientRect().left>=0 : false, on:bs.filter(b=>b.classList.contains('on')).length, onId:(bs.find(b=>b.classList.contains('on'))||{dataset:{}}).dataset.optQlook,
@@ -96,7 +97,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       const on = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-qlook].on')].map(b=>b.dataset.optQlook));
       await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(700);
       got[id] = Object.assign(await lay(), { on }); await shot(id);
-      await page.locator('#setNav').click(); await page.waitForTimeout(500); }
+      await openSettings(page); await page.waitForTimeout(500); }
     const good = id => { const g=got[id], w=want[id]; return g.across===w[0] && (w[1] ? g.icons===5 : g.icons===0) && g.notes===2 && g.on.join()===id
       && (w[2]==='s' ? g.keys.ico==='s' : w[2]==='big' ? g.keys.ico!=='s' : true) && g.keys.theme==='dark' && g.keys.rad==='17' && g.keys.emo===null; };
     ok('List: 1 across, no icons, notes show; nothing else changed', good('list'), JSON.stringify(got.list));
@@ -113,18 +114,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.24: the icon size is untouched (XL) — still protects that Undo puts back Compact exactly */
     /* SUPERSEDED by v3.26: item icons are never written by a quick look (ml_emoji_item stays unset) */
     ok('…Undo puts back exactly what was there (Compact)', k3.cols==='4' && k3.ico==='xl' && k3.emo===null && k3.on.join()==='compact', JSON.stringify(k3));
-    /* the ⋯ menu */
-    await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(600);
-    await page.locator('#shopMenu').first().click(); await page.waitForTimeout(500);
-    const m0 = await page.evaluate(()=>{ const bs=[...document.querySelectorAll('#shopMenuEl [data-sm-look]')]; const m=document.getElementById('shopMenuEl').getBoundingClientRect();
-      return { labels:bs.map(b=>b.textContent.trim()), on:bs.filter(b=>b.classList.contains('on')).map(b=>b.dataset.smLook), inside:bs.every(b=>{ const r=b.getBoundingClientRect(); return r.left>=m.left-1 && r.right<=m.right+1; }) }; });
-    /* SUPERSEDED by v3.32: the same five (Variable added). Still protected: same as Settings, inside the menu, Compact marked. */
-    ok('the ⋯ menu offers the same four, inside the menu, with Compact marked', m0.labels.join()==='List,Simple,Comfy,Compact,Variable' /* SUPERSEDED by v3.34: the short label */ && m0.on.join()==='compact' && m0.inside, JSON.stringify(m0));
-    await shot('menu');
-    await page.locator('#shopMenuEl [data-sm-look="simple"]').click(); await page.waitForTimeout(600);
-    const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), on:[...document.querySelectorAll('#shopMenuEl [data-sm-look].on')].map(b=>b.dataset.smLook), cols:localStorage.getItem('ml_largecols'), emo:localStorage.getItem('ml_emoji_item') }));
-    /* SUPERSEDED by v3.26: Simple is 2 across only — item icons untouched */
-    ok('…tapping Simple there applies it (2 across, icons untouched), marks it, and the menu stays open', m1.open && m1.on.join()==='simple' && m1.cols==='2' && m1.emo===null, JSON.stringify(m1));
+    /* the ⋯ menu's looks: SUPERSEDED by v3.96 — they are in Settings only, checked above */
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['"Advanced look"','"Tiles"'/* SUPERSEDED by v3.48: Quick look became Tiles */,'"Look: {x}"','"Comfortable"','"Compact"','"Simple"'].every(k=>fr.includes(k+':')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }

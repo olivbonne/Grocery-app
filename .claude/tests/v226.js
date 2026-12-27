@@ -9,6 +9,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded (here a non-ml_ flag, since "Use it" reloads
    and applying a look rewrites ml_ keys); v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -56,7 +57,7 @@ const seed = (looks, extra) => `(() => {
        sent look is never put on you; no card is offered any more; the looks travel in backups; the exclude lists still name
        ml_lookseen; the sync names the field. */
     await mk('{}');
-    await tap('#setNav'); await tap('#optLook');
+    await openSettings(page); await tap('#optLook');
     ok('the look page no longer has "Send this look to my other phones"', await page.locator('#optLookSend').count()===0, '');
     const LOOK = `{ O:{ at:${T}, keys:{ ml_theme:"dark", ml_icosize:"xl" } } }`;
     await mk(LOOK); await toShop(); await page.waitForTimeout(400);
@@ -71,7 +72,7 @@ const seed = (looks, extra) => `(() => {
     ok('someone else\'s sent look is left alone, never put on you', c.looks && c.looks.Sam && !(c.looks['#styles']) && await ls('ml_theme')!=='dark', JSON.stringify(c.looks));
     /* it travels, and its record survives */
     await mk(LOOK);
-    await tap('#setNav');
+    await openSettings(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
     /* SUPERSEDED by v3.46: the sent look is a style now (looks["#styles"]). Still protects: a backup carries the looks field. */

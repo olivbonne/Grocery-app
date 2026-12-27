@@ -82,15 +82,14 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
 - **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look and Advanced tile look (both from Look). Everyday Settings is five sections that
-  follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, then the closed rows Behaviour, Adding and Prices & cards, so it fits one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, Amounts in the method, Recipes from other apps),
+  follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, then the closed rows Behaviour, Adding and Prices & cards, then Tools, on one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, Amounts in the method, Recipes from other apps),
   Account (You, This list, Privacy), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
-  `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
+  `hasExtra("look")` (a paid extra joins `EXTRAS`; the switch is on the phone, not a paywall yet).
   A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, + button, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
-  section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
-  they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
-  `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a
-  look control opens the Advanced look page first.
+  section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Other actions are
+  on Shop's top bar (Settings search: `.optacts`). **The ⋯ is short on purpose** (v3.96): ask before adding a row. `openSettings()` is the only way in; suites use `.claude/tests/_nav.js`. Occasions are gone, `state.templates` stays saved. An explanation under a row is
+  `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it.
 - **Redraws:** a pick inside Edit item calls `renderSheet()`; a change shown only inside a sheet uses
   `renderOnly(id, draw, wire)` (`renderSmart`, `renderCardEdit`, `renderRcpt`…); opening, closing, or anything the page
   shows uses `render()`. A wire function using `addEventListener` guards each element (`_w`). Edit item's photo, Where to buy

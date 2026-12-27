@@ -15,6 +15,7 @@
      and no look carries them;
    - a place saved under the old key (ml_srchalign) does not bring the pill back; Plan and Settings keep the full bar and have no +;
    - Settings shows only what does something: beside the bar, no size, transparency or background rows for the button. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -52,7 +53,7 @@ const ITEMS = ['Milk', 'Butter', 'Eggs', 'Feta', 'Tomato', 'Onion', 'Carrot', 'A
     for (const { g, w } of sizes) {
       ok(`${w}: the + is a round button in the bar's row, and the pill is gone`, row(g), JSON.stringify(g));
       ok(`${w}: …centred with the bar, 10 px or more from both edges, nothing sideways`, middle(g) && g.bar.l >= 10 && g.vw - g.plus.r >= 10 && g.sw <= g.vw, JSON.stringify([g.bar.l, g.plus.r, g.sw]));
-      ok(`${w}: …every tab a finger wide with its whole name`, g.tabs.length === 3 && g.tabs.every(t => t.w >= 60 && t.fits), JSON.stringify(g.tabs)); }
+      ok(`${w}: …every tab a finger wide with its whole name`, g.tabs.length === 2 /* SUPERSEDED by v3.96: Settings is in the ⋯ */ && g.tabs.every(t => t.w >= 60 && t.fits), JSON.stringify(g.tabs)); }
     const { pg, g } = sizes[1];
     ok('it wears the accent colour', g.bg === g.acc, g.bg + ' ' + g.acc);
     const end = await pg.evaluate(async () => { window.scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 300)); const t = [...document.querySelectorAll('#zoomer .pill')].filter(e => e.getClientRects().length).pop().getBoundingClientRect(), b = document.querySelector('#bottomnav').getBoundingClientRect(); window.scrollTo(0, 0); return Math.round(b.top - t.bottom); });
@@ -85,7 +86,7 @@ const ITEMS = ['Milk', 'Butter', 'Eggs', 'Feta', 'Tomato', 'Onion', 'Carrot', 'A
     const hold = async () => { const b = await pg.locator('#shopAddFab').boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await pg.mouse.down(); await pg.waitForTimeout(700); await pg.mouse.up(); await pg.waitForTimeout(500); };
     await hold(); ok('a hold opens the one used last, with no column', await pg.evaluate(() => !!document.querySelector('#addSheet') && !document.querySelector('.addfan')), ''); await pg.locator('#addDone').click(); await pg.waitForTimeout(1500);
     /* where it sits is in Advanced look now; the wide button over the list keeps its hold */
-    const place = async q => { await pg.evaluate(() => document.querySelector('#setNav').click()); await pg.waitForTimeout(900); await pg.evaluate(() => document.querySelector('#optLook').click()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('[data-lk-area="plus"]').click()); await pg.waitForTimeout(400); await pg.evaluate(q => document.querySelector(q).click(), q); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('#bottomnav .navbtn:nth-child(2)').click()); await pg.waitForTimeout(900); };
+    const place = async q => { await openSettings(pg, true); await pg.waitForTimeout(900); await pg.evaluate(() => document.querySelector('#optLook').click()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('[data-lk-area="plus"]').click()); await pg.waitForTimeout(400); await pg.evaluate(q => document.querySelector(q).click(), q); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('#bottomnav .navbtn:nth-child(2)').click()); await pg.waitForTimeout(900); };
     await place('.addplace [data-opt-srchalign="left"]'); await hold();
     const places = await pg.evaluate(() => [...document.querySelectorAll('[data-fabside], [data-fabalign]')].map(b => (b.dataset.fabside || b.dataset.fabalign) + (b.classList.contains('on') ? '*' : '')).join());
     ok('…and a hold on the wide one still asks where it should sit', places === 'l,r,left*,center,right' && !(await fan(pg)), places); await shot(pg, 'hold');
@@ -97,7 +98,7 @@ const ITEMS = ['Milk', 'Butter', 'Eggs', 'Feta', 'Tomato', 'Onion', 'Carrot', 'A
     ok('…and the three open the other way, in the same order', good(lf, 1) && lf.order === 'type,talk,photo', JSON.stringify(lf)); await pg.locator('#fanX').click();
     await pg.locator('#planNav').click(); await pg.waitForTimeout(900); const pl = await geo(pg);
     ok('Plan has its + in the same place (v3.94; it had none)', !pl.plus && !pl.pill && Math.abs(pl.bar.l - lg.bar.l) < 1 && await pg.evaluate(l => Math.abs(document.querySelector('#planAddFab').getBoundingClientRect().left - l) < 1, lg.plus.l), JSON.stringify([pl.bar, lg.bar]));
-    await pg.locator('#setNavP').click(); await pg.waitForTimeout(900); const st = await geo(pg);
+    await openSettings(pg); await pg.waitForTimeout(900); const st = await geo(pg);
     ok('Settings too', !st.plus && st.bar.w > 340, JSON.stringify(st.bar));
     const opt = s => pg.evaluate(q => { const e = document.querySelector(q); e.click(); }, s);
     const adding = await pg.evaluate(() => document.querySelectorAll('.optctrl > .seg > [data-opt-addside]').length); await opt('#optLook'); await pg.waitForTimeout(500); await opt('[data-lk-area="plus"]'); await pg.waitForTimeout(400); const say = () => pg.evaluate(() => [...document.querySelectorAll('.optctrl > .seg > [data-opt-addside]')].filter(b => b.classList.contains('on')).map(b => b.dataset.optAddside).join() + '|' + [...document.querySelectorAll('.addord')].pop().textContent.replace(/\d/g, ' ').trim().split(/\s+/).join());

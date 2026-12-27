@@ -5,6 +5,7 @@
      and the amount, the price and the total follow;
    - What we spend: picking another month patches the sheet in place and shows that month;
    - Occasions: "Save the list as an occasion" switches the open sheet to its name step in place. */
+const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -104,19 +105,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…unticking a row too, and the total drops to the other row', t2.sheet && t2.page && /\$12\.00/.test(sum2) && !/\$42/.test(sum2), JSON.stringify({ t2, sum2 }));
     await page.locator('#tenClose').click(); await page.waitForTimeout(300);
     /* What we spend */
-    for(const s of ['#cartNav','#shopMenu','#smHome','#smSpend']){ await page.locator(s).first().click(); await page.waitForTimeout(450); }   /* SUPERSEDED by v3.23: What we spend left Settings for the Shop ⋯ menu. Still protects: the sheet patches in place */
+    await moved(page, 'smSpend');   /* SUPERSEDED by v3.96: from Settings › Shopping › Tools. Still protects: the sheet patches in place */
     await markP('spendSheet');
     await page.locator('[data-spend-m="2026-09"]').click(); await page.waitForTimeout(400);
     const s1 = await sameP('spendSheet'); const on = await page.evaluate(() => [...document.querySelectorAll('[data-spend-m].on')].map(b => b.dataset.spendM).join());
     ok('What we spend: another month patches the sheet in place and shows that month', s1.sheet && on==='2026-09', JSON.stringify({ s1, on }));
     await page.locator('#spendClose').click(); await page.waitForTimeout(300);
-    /* Occasions */
-    for(const s of ['#shopMenu','#smHome','#smOcc']){ await page.locator(s).first().click(); await page.waitForTimeout(450); }   /* SUPERSEDED by v3.23: Occasions left Settings for the Shop ⋯ menu. Still protects: the sheet changes mode in place */
-    const toSave = await page.locator('#occToSave').count();
-    if(toSave){ await markP('occSheet'); await page.locator('#occToSave').click(); await page.waitForTimeout(400);
-      const o1 = await sameP('occSheet'); const nm = await page.locator('#occName').count();
-      ok('Occasions: "save the list" switches the open sheet to its name step in place', o1.sheet && nm===1, JSON.stringify({ o1, nm })); }
-    else ok('Occasions: "save the list" switches the open sheet to its name step in place', false, 'no #occToSave in the add step');
+    /* Occasions: SUPERSEDED by v3.96 — off the screens */
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

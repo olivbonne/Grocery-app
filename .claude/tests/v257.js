@@ -13,6 +13,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -66,7 +67,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 1 + 2 ─ Language looks like a heading; Connection check in Help */
     await mk();
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const lf = await page.evaluate(()=>{ const l=document.querySelector('.optlangtop .optlabel'), h=document.querySelector('.optsect');
       const f=e=>{ const s=getComputedStyle(e); return [s.fontSize, s.fontWeight]; }; return { l:f(l), h:f(h) }; });
     ok('1 · the Language label is set like the section headings beside it', JSON.stringify(lf.l)===JSON.stringify(lf.h), JSON.stringify(lf));
@@ -169,7 +170,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 4 ─ moving a list to the thirteen categories */
     await mk({ docs:{ v101:DOC({ items:[it("1","Milk","fresh"), it("2","Rice","bulk"), it("3","Wine","alcohol"), it("4","Thing","mine")],
       categories:null, buyAgain:[{name:"Cheese",cat:"fresh",qty:1,ts:1}] }) } });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.evaluate(()=>{ const s=document.querySelector('#optSearch, .optsearch input, input[type=search]'); });
     const btn = page.locator('#optCats13'); const has = await btn.count();
     if(has){ await page.evaluate(()=>{ document.querySelectorAll('.optgrpbody.coll').forEach(b=>b.classList.remove('coll')); }); await btn.click(); await page.waitForTimeout(700); }

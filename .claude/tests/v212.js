@@ -69,12 +69,12 @@ const LIST = [["Frozen raspberries","frozen",2],["Ginger beer no sugar","drinks"
        n99 && Math.abs(c99-57.24) <= 0.6 && n99.size==='35px' && n99.psize==='26px', JSON.stringify({c99, size:n99&&n99.size, psize:n99&&n99.psize}));
 
     /* ── 2. the bottom bar ─────────────────────────────────────────────── */
-    const nav = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#bottomnav .navbtn')]; if(b.length!==3) return null;
+    const nav = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#bottomnav .navbtn')]; if(b.length!==2 /* SUPERSEDED by v3.96: Settings left the bar */) return null;
       const svg=x=>x.querySelector('svg').getBoundingClientRect(), lab=x=>x.querySelector(':scope > span:last-child').getBoundingClientRect();
       const cs=svg(b[1]); return { h:b.map(x=>Math.round(svg(x).height)), w:b.map(x=>Math.round(svg(x).width)), labTop:b.map(x=>Math.round(lab(x).top*2)/2),
         basket: cs.left + (57.24-10)/80*cs.width, shop:(lab(b[1]).left+lab(b[1]).right)/2 }; });
-    ok('Plan and Settings are drawn as tall as the cart (26px), and about as wide', nav && nav.h.every(h=>h===26) && nav.w.every(w=>w>=26&&w<=29), JSON.stringify(nav));
-    ok('…so Plan, Shop and Settings sit on one line', nav && new Set(nav.labTop).size===1, JSON.stringify(nav&&nav.labTop));
+    ok('Plan is drawn as tall as the cart (26px), and about as wide', nav && nav.h.every(h=>h===26) && nav.w.every(w=>w>=26&&w<=29), JSON.stringify(nav));
+    ok('…so Plan and Shop sit on one line', nav && new Set(nav.labTop).size===1, JSON.stringify(nav&&nav.labTop));
     ok('"Shop" is centred under the cart\'s basket', nav && Math.abs(nav.basket-nav.shop) <= 0.75, JSON.stringify(nav));
 
     /* ── 3 + 6. the cart hangs from the header ─────────────────────────── */

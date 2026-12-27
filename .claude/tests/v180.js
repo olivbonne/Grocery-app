@@ -19,6 +19,7 @@
      clicking, so take any scroll baseline after that. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -74,7 +75,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v2.18: tiles of your own (Bars and overlays) and the colour rows live on the "Customise the look"
      page now, so opening Settings for this suite means Settings and then that page — unless Settings reopens on it
      (it remembers, in memory). Still protects everything below unchanged: the same controls, one tap further in. */
-  const settings = async()=>{ await tap('#setNav, #setNavP, #setNavS'); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
+  const settings = async()=>{ await openSettings(page); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
     /* SUPERSEDED by v3.49: the Advanced look page shows one area at a time — the bars are under Bars. Still protects the same checks. */
     await page.evaluate(()=>{ const b=document.querySelector('[data-lk-area="bars"]'); if(b && !b.classList.contains('on')) b.click(); }); await page.waitForTimeout(400); };
   const shop = ()=>tap('#cartNav, #cartNavP, #cartNavS');

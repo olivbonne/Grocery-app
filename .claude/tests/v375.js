@@ -16,6 +16,7 @@
    - the version number is under Help on the first screen, seen without opening anything or scrolling past the tabs, and holding it still opens the diagnostics;
    - with the extra off, neither page is offered; French has the new words.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -52,7 +53,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const tapReload = async (sel, text) => { await pg.evaluate(() => { window.__old = 1; });
       const y = await pg.evaluate(({ sel, text }) => { const b = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && (!text || e.textContent.trim() === text)); const y = Math.round(scrollY); b.click(); return y; }, { sel, text });
       await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(2500); return y; };
-    const home = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); };
+    const home = async () => { await openSettings(pg, true); await pg.waitForTimeout(500); };
 
     const title = async () => (await at()).title, open = async s => { await home(); await tap(`.optsect[data-sect="${s}"]`); };
     const areas = () => pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].filter(e => e.getClientRects().length).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join());

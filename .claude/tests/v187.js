@@ -23,6 +23,7 @@
    - v1.83: not every action closes its sheet — dismiss explicitly rather than assuming.
    - v1.85: plan chips are pointer-event driven, so element.click() from page.evaluate fires nothing.
    - v1.86: dismiss whatever is open before opening the next thing. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -79,9 +80,10 @@ const SEED = (extra)=>`(() => {
     /* ── 1. three tabs, and no way back to the page ─────────────────────── */
     await mk();
     let n = await nav();
-    ok('the nav is three tabs', n.length===3, JSON.stringify(n.map(b=>b.label)));
-    ok('…Plan · Shop · Settings, with Lists gone',
-       n.map(b=>b.label).join('|')==='Plan|Shop|Settings', JSON.stringify(n.map(b=>b.label)));
+    /* SUPERSEDED by v3.96: two; Settings is in the ⋯ */
+    ok('the nav is two tabs', n.length===2, JSON.stringify(n.map(b=>b.label)));
+    ok('…Plan · Shop, with Lists gone',
+       n.map(b=>b.label).join('|')==='Plan|Shop', JSON.stringify(n.map(b=>b.label)));
     ok('we start on the shop', (await where())==='shop', await where());
     const gone = await page.evaluate(()=>({
       grid:document.querySelectorAll('.listgrid').length,
@@ -111,14 +113,14 @@ const SEED = (extra)=>`(() => {
 
     /* ── 3. every tab from every page ───────────────────────────────────── */
     ok('Shop → Plan', (await where())==='plan', await where());
-    await tap('#setNavP');
+    await openSettings(page);
     ok('Plan → Settings', (await where())==='settings', await where());
     /* SUPERSEDED by v2.13: Settings has no back arrow any more; the bar's own tab returns to each page. */
     await tap('#planNavS'); await require('./_recipe-form.js').week(page);
     ok('…and the bar takes Settings back to Plan', (await where())==='plan', await where());
     await tap('#cartNavP');
     ok('Plan → Shop', (await where())==='shop', await where());
-    await tap('#setNav');
+    await openSettings(page);
     ok('Shop → Settings', (await where())==='settings', await where());
     await tap('#cartNav');
     ok('…and back to the shop this time', (await where())==='shop', await where());

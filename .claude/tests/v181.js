@@ -35,6 +35,7 @@
    - v1.81 (this suite): "the element exists" said nothing about whether it could be SEEN. The chevron was
      in the DOM, sized, visible and opaque — and painted under the absolutely-centred "N to buy" pill, so
      it never appeared on screen at all. Any check for a new mark must ask what is on top of it. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -271,9 +272,7 @@ const SEED = (solo,nm)=>`(() => {
       return !b ? 'missing' : (b.tagName==='SPAN' && !b.textContent.trim() ? 'placeholder' : 'button');
     });
     ok('the ‹ back arrow is gone, and so is the space it held', backWorks==='missing', String(backWorks));
-    const settingsSw = await page.evaluate(async()=>{
-      const s=document.querySelector('#setNav'); if(!s) return null;
-      s.click(); await new Promise(r=>setTimeout(r,900));
+    await openSettings(page); const settingsSw = await page.evaluate(()=>{
       return { opt:!!document.querySelector('.optpage'), sw:!!document.querySelector('#listSwitch') };
     });
     ok('Settings has no switcher either', settingsSw && settingsSw.opt===true && settingsSw.sw===false, JSON.stringify(settingsSw));

@@ -13,6 +13,7 @@
      without doubles; a file that is not such a copy is refused with a word;
    - the urgent-release mark is gone (it was for v3.41 / v3.42 only);
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -69,7 +70,7 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
       if (/brought back/.test(r3.toast)) break; }
     ok('cards gone from the phone\'s storage come back from the copy by themselves, with a word', r3.n === 2 && /2 cards brought back/.test(r3.toast), JSON.stringify(r3));
     /* 4 — a copy as a file */
-    const openData = async () => { await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(800); };
+    const openData = async () => { await openSettings(pg, true); await pg.waitForTimeout(800); };
     await openData();
     const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 6000 }), pg.evaluate(() => document.getElementById('optCardsCopy').click())]);
     const fileTxt = fs.readFileSync(await dl.path(), 'utf8'); let fo = null; try { fo = JSON.parse(fileTxt); } catch (e) {}

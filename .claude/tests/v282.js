@@ -10,6 +10,7 @@
    - every Tiles and Height button in the ⋯ menu sits inside it (the square button ran off the edge after v2.79 added 1 and 2).
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -55,7 +56,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const TX = 'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0");';
     for (const cols of ['3','5']) {
       await mk({ doc:TD, extra:TX+`localStorage.setItem("ml_largecols","${cols}"); localStorage.setItem("ml_tilelines","sq");` });
-      await page.locator('#setNav').click(); await page.waitForTimeout(600);
+      await openSettings(page); await page.waitForTimeout(600);
       await page.addStyleTag({ content:'.tlprev .tlptile { justify-self:start; }' }); await page.waitForTimeout(200);   // play Safari (lesson 48)
       /* SUPERSEDED by v3.35: the Preview row left Settings (tilePrevHTML deleted); Quick look's pictures replace it. Still
          protected: Settings draws the looks as pictures, each at its full size (none squashed or cut). */
@@ -71,15 +72,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v3.24: Tile height is gone, so only the width's arrow is left. Still protects: no arrow characters, the arrow a drawn mark. */
     /* SUPERSEDED by v3.35: the width buttons left Settings; Quick look's five buttons carry pictures, no arrow. Still protected: no arrow characters, no turned arrow, no height buttons. */
     ok('Settings: no arrow characters; width ↔ and height are drawn marks, height turned', btn.every(b=>!/[↔↕⬍⇕]/.test(b.t)) && btn.length===5 && btn.filter(b=>b.svg).length===0 && btn.filter(b=>b.up).length===0, JSON.stringify(btn.filter(b=>b.svg||!/^\d$/.test(b.t))));
-    await mk({ doc:TD, extra:TX+'localStorage.setItem("ml_largecols","3");' });
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-look], [data-sm-lines]')].map(b=>({ t:b.textContent.trim(), svg:!!b.querySelector('svg.arrowmk') })));
-    /* SUPERSEDED by v3.24: one drawn arrow (width) — the Height row is gone */
-    /* SUPERSEDED by v3.32: the menu's Tiles row and its arrow button are gone (Look row: five named looks). Still protected: no arrow characters in the menu's look buttons, no height buttons, five looks. */
-    ok('the ⋯ menu: no arrow characters either, two drawn arrows', mb.every(b=>!/[↔↕⬍⇕]/.test(b.t)) && mb.length===5, JSON.stringify(mb.filter(b=>b.svg)));
-    const clip = await page.evaluate(()=>{ const m=document.querySelector('#shopMenuEl').getBoundingClientRect(); return [...document.querySelectorAll('[data-sm-look], [data-sm-lines]')].filter(b=>{ const r=b.getBoundingClientRect(); return r.right>m.right-2 || r.left<m.left; }).map(b=>b.dataset.smLines ?? b.dataset.smLook); });
-    ok('the ⋯ menu: every Tiles and Height button sits inside the menu (square was cut off since v2.79)', clip.length===0, JSON.stringify(clip));
-    if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
+    /* the ⋯ menu's look buttons: SUPERSEDED by v3.96 — the ⋯ has none; Settings' (above) are the only ones */
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

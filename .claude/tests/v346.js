@@ -16,6 +16,7 @@
      their own style but not someone else's, cannot take another's style's name, and never see Make default;
    - the owner can change or delete anyone's style and make any one the default;
    - no console error. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -47,7 +48,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const menu = async p => { await p.evaluate(() => { const c = document.getElementById('cartNav'); if (c && !document.getElementById('zoomer')) c.click(); }); await p.waitForTimeout(500);
       if (!(await p.$('#shopMenuEl'))) { await p.click('#shopMenu'); await p.waitForTimeout(500); } };
     const menuChips = p => p.evaluate(() => { const r = document.querySelector('#shopMenuEl .smstylerow'); return r ? [...r.querySelectorAll('.colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) : null; });
-    const advanced = async p => { await p.evaluate(() => document.getElementById('setNav').click()); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
+    const advanced = async p => { await openSettings(p, true); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
     const T = Date.now();
     const styles = (over) => Object.assign({ '#styles': { at: T, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: MKT, at: T }, { id: 'b', name: 'Bold', keys: BOLD, at: T }] }, '*': { at: T, by: 'O', keys: MKT } }, over || {});
 
@@ -56,11 +57,10 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     P.pg.on('dialog', d => d.accept());
     await menu(P.pg);
     const m1 = await menuChips(P.pg), tilesLbl = await P.pg.evaluate(() => { const r = document.querySelector('#shopMenuEl .smlookrow .smtlabel'); return r ? r.textContent.trim() : ''; });
-    ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and nothing else while no look is its own; the row below is Tiles', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold']) && tilesLbl === 'Tiles', JSON.stringify({ m1, tilesLbl }));
+    ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and nothing else while no look is its own (SUPERSEDED by v3.96: no Tiles row below)', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold']) && tilesLbl === '', JSON.stringify({ m1, tilesLbl }));
 
-    /* a change by hand: the theme, from the same menu */
-    await P.pg.click('#smMore'); await P.pg.waitForTimeout(400);
-    await P.pg.click('[data-sm-theme="dark"]'); await P.pg.waitForTimeout(700);
+    /* a change by hand: the theme (SUPERSEDED by v3.96: in Settings › Look, no longer in the menu) */
+    await P.pg.evaluate(() => document.querySelector('#smBg').click()); await openLook(P.pg); await P.pg.click('[data-opt-theme="dark"]'); await P.pg.waitForTimeout(700); await P.pg.click('#cartNav'); await P.pg.waitForTimeout(900);
     await menu(P.pg);
     const m2 = await menuChips(P.pg);
     ok('a look changed by hand is this phone\'s own: the menu lights "Your own", no style', m2 && m2.includes('Your own*') && !m2.some(c => /Market\*|Bold\*/.test(c)), JSON.stringify(m2));
