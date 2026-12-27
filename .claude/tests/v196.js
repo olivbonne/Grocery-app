@@ -87,7 +87,7 @@ const SUGGESTED = { source:"model", provider:"", results:[
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(700); };
   const calls = ()=>page.evaluate(()=>window.__api||[]);
   const openSearch = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="search"]'); };   // v3.68: opens the search screen
+    /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap('[data-pimp="type"]'); };   // v3.68: opens the search screen
   const RF = require('./_recipe-form.js'), find = q=>RF.webSearch(page, q);
   const titles = ()=>page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwt b')].map(t=>t.textContent.trim()));
 
@@ -98,9 +98,10 @@ const SUGGESTED = { source:"model", provider:"", results:[
     /* SUPERSEDED by v3.68 (O's photo wall): the approved design has All sites | TikTok | Saved. Still protected: it starts on the whole web, and the box asks what to cook. */
     const toggle = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>b.dataset.webscope+(b.classList.contains('on')?'*':'')));
     /* SUPERSEDED by v3.70 (O's ask): Google, TikTok, YouTube, Instagram, Facebook, Saved, in that order */
-    ok('the search has Google, the four sites and Saved, in that order, starting on Google', toggle.join()==='web*,tiktok,youtube,instagram,facebook,saved', JSON.stringify(toggle));
-    ok('…and the box asks what to cook, not where to look',
-       /what do you want to cook/i.test(await page.getAttribute('#webQ','placeholder')||''), String(await page.getAttribute('#webQ','placeholder')));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Saved is gone from here; Recipes' own Search finds what is saved. */
+    ok('the search has Google and the four sites, in that order, starting on Google', toggle.join()==='web*,tiktok,youtube,instagram,facebook', JSON.stringify(toggle));
+    ok('…and the box asks for a dish, a link or a recipe, not where to look',
+       /a dish, a link or a recipe/i.test(await page.getAttribute('#webQ','placeholder')||''), String(await page.getAttribute('#webQ','placeholder')));
 
     await find('beef goulash');
     let c = await calls();

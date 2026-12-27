@@ -1706,7 +1706,6 @@
   .plusn { position:absolute; top:-5px; right:-3px; min-width:26px; height:26px; box-sizing:border-box; padding:0 5px; border:2px solid var(--paper); border-radius:99px; display:grid; place-items:center; background:var(--text); color:var(--paper); font-size:14px; font-weight:800; line-height:1; }
   body:has(> #addFan) .plusn { visibility:hidden; }
   .plusl > .fanb > .fanw { right:auto; left:calc(100% + 8px); }
-  .fanlogos { display:grid; grid-template-columns:22px 22px; gap:3px; } .fanlogos .psocic { width:22px; height:22px; border-radius:6px; border:none; } .fanlogos .psocic img { width:15px; height:15px; }
   /* which three are in view: a dot for each way, at the screen's edge */
   .fandot { position:absolute; left:calc(100% + var(--mid) + 39px); top:calc(50% - var(--first) - 52px - var(--i) * 11px); width:7px; height:7px; margin:-3.5px; border-radius:50%; background:#fff; opacity:.4; }
   .fandot.on { opacity:1; background:#FFB79E; }
@@ -2673,8 +2672,26 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwq input { flex:1; min-width:0; width:100%; height:42px; padding:0; border:none; outline:none; background:transparent; color:var(--text); font-size:16px; -webkit-appearance:none; appearance:none; }
 .rwq input::placeholder { text-overflow:ellipsis; }
 #webForm { gap:6px; }
-#webForm .rwq { padding:0 9px; gap:6px; }
-#webForm .rwadd { padding:0 13px; }
+/* Add a recipe, one page: the box, the five sites as filters, and one button that says what it will do */
+.rwtop { display:flex; align-items:center; gap:4px; margin:0 0 8px; }
+.rwtop h2 { margin:0; font-size:21px; font-weight:800; }
+.rwbox { display:flex; align-items:flex-start; gap:4px; min-height:54px; box-sizing:border-box; padding:4px 4px 4px 14px; border:2px solid var(--ink); border-radius:18px; background:var(--card); }
+.rwbox textarea { flex:1; min-width:0; min-height:42px; max-height:170px; box-sizing:border-box; padding:10px 0; border:none; outline:none; resize:none; background:transparent; color:var(--text); font-family:inherit; font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+.rwbox textarea::placeholder { color:var(--muted2); font-weight:600; opacity:1; }
+#webClear { flex:none; display:grid; place-items:center; width:44px; height:42px; border:none; background:transparent; color:var(--muted2); }
+#webClear[hidden] { display:none; }
+.rwsites { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin:12px 0; }
+.rwsites button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:70px; padding:7px 0; border:1.5px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); font-family:inherit; font-size:11.5px; font-weight:700; line-height:1.1; }
+.rwsites button.on { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+.rwsites button:disabled { opacity:.4; }
+.rwsites .psocic { width:32px; height:32px; border-radius:9px; } .rwsites .psocic img { width:20px; height:20px; } .rwsites .psocic svg { width:19px; height:19px; color:#222; }
+@media (max-width:359px) { .rwsites { gap:2px; } .rwsites button { font-size:10.5px; } }
+.rwkind { display:flex; align-items:center; gap:13px; margin:0 0 10px; padding:14px; border:1.5px solid var(--line); border-radius:18px; background:var(--card); }
+.rwkind > div { min-width:0; } .rwkind b { display:block; font-size:17px; overflow-wrap:anywhere; } .rwkind small { font-size:14px; color:var(--muted2); }
+.rwkind .psocic { flex:none; } .rwkind .psocic svg { color:#222; }
+.newlist.rwgo { width:100%; margin:0; }
+.rwsay { font-size:15px; line-height:1.45; }
+.talkheard { margin:0; padding:4px 6px 8px; font-size:18px; font-weight:700; line-height:1.4; }
 .rwadd { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap; }
 .rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
 .rwfindrow.two > .rwadd { flex:1; }
@@ -2791,9 +2808,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwall.c1 .rwsaved { top:5px; left:5px; width:24px; height:24px; }
 .rwall.c1 .rwsaved svg { width:13px; height:13px; }
 .rwall.c1 .rwsaved + .rwlogo { top:auto; bottom:5px; }
-.prfilt .psocic { width:24px; height:24px; margin:0 6px 0 -4px; border-radius:7px; flex:none; }
-.prfilt .psocic img { width:15px; height:15px; }
-.prfilt.sites button { display:inline-flex; align-items:center; flex:none; min-height:44px; }
 .rwout { margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--line); }
 .rwouts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
 .rwouts .psocic svg { width:20px; height:20px; color:#222; }
@@ -3001,24 +3015,17 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 /* v3.64 (O's ask): Method, Ingredients and Link the same size, in the meal sheet and on Tonight, greyed ones too; Move or copy centred */
 .pptabs > button, .pptabs > a, .pptabs > span { flex:1 1 0; min-width:0; box-sizing:border-box; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; text-decoration:none; white-space:nowrap; }
 #ppMoveCopy { justify-content:center; gap:8px; text-align:center; }
-/* v3.64 (O's ask): Add recipe as a list of ways in — the social apps, then a website, a photo, text and a search */
-.psocial { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:6px 0 6px -22px; }
+/* Add recipe as a list, where Plan has no round +; and a site's logo with its name (.psoc, "Or look on the site itself") */
 .psoc { display:flex; flex-direction:column; align-items:center; gap:5px; min-height:64px; padding:6px 0; color:var(--text); font-family:inherit; font-weight:700; font-size:12.5px; text-decoration:none; }
 /* v3.66: a service's own logo on a white tile, so it reads the same on every theme (TikTok's is black) */
 .psocic { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; box-sizing:border-box; border-radius:12px; border:1px solid var(--line); background:var(--br-tile); }
 .psocic img { display:block; width:26px; height:26px; object-fit:contain; }
-.pwlogos { display:flex; gap:6px; margin-top:4px; }
-.pwlogos .psocic { width:28px; height:28px; border-radius:8px; }
-.pwlogos .psocic img { width:17px; height:17px; }
 .pways { display:flex; flex-direction:column; border:1.5px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden; }
 .pway { display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:10px 14px; border:none; border-top:1px solid var(--line); background:transparent; color:var(--text); text-align:left; font-family:inherit; }
 .pways > .pway:first-child { border-top:none; }
 .pway .pwt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .pway .pwt b { font-size:15px; font-weight:800; }
 .pway .pwt small { font-size:12.5px; font-weight:600; color:var(--muted2); }
-.pvia { margin:8px 0 6px; }
-.pvhd { display:flex; align-items:center; gap:10px; margin:0 0 6px; font-size:16px; }
-.pvsteps { margin:0 0 10px; padding-left:22px; font-size:14px; line-height:1.6; }
 .smartto { display:flex; flex-wrap:wrap; gap:6px; }
 .smartto button { min-height:40px; padding:0 14px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--text); font-family:inherit; font-weight:800; font-size:13px; }
 .smartto button.on { border-color:var(--ink); background:var(--paper); }

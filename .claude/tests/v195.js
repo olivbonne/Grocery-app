@@ -101,13 +101,13 @@ const NO_CAPTION = { status:502, body:{ error:'That TikTok description has no in
     await openRecipe();
     /* SUPERSEDED by v3.66 (O's ask): TikTok has its own tile, From social media, so that panel names it, above the same link box.
        Still protected: the page says a TikTok link can be pasted, and the website box reads one too. */
-    await tap('[data-pimp="social"]');
-    const ph = await page.evaluate(()=>({ apps:[...document.querySelectorAll('#paSheet [data-pvopen]')].map(a=>a.textContent.trim()), box:!!document.querySelector('#paImpVal') }));
-    ok('the social media panel names TikTok, over a box for its link', ph.apps.includes('TikTok') && ph.box, JSON.stringify(ph));
-    await tap('#paBackChoose'); await tap('[data-pimp="link"]');
+    /* SUPERSEDED by v4.03 (O's pick, one page): the box says it takes a link, and names TikTok once one is in it. */
+    await tap('[data-pimp="type"]'); await page.fill('#webQ', 'https://www.tiktok.com/@cook/video/123');
+    const ph = await page.evaluate(()=>({ box:document.querySelector('#webQ').placeholder, kind:(document.querySelector('.rwkind b')||{}).textContent }));
+    ok('the box takes a link, and knows one from TikTok', /link/.test(ph.box) && ph.kind==='Link from TikTok', JSON.stringify(ph));
 
-    await page.fill('#paImpVal', 'https://www.tiktok.com/@cook/video/123');
-    await tap('#paImpGo');
+    await page.fill('#webQ', 'https://www.tiktok.com/@cook/video/123');
+    await tap('#webGo');
     const msg = await page.evaluate(()=>{ const e=document.querySelector('.pimpnote.err'); return e?e.textContent.trim():null; });
     /* The failure mode that matters: the recipe was spoken, not written. Saying "couldn't read that"
        would send someone back to try the same link again. */

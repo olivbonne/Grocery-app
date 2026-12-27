@@ -90,9 +90,9 @@ const SUGGESTED = { source:"model", results:[
     /* ── A. the amount survives the import ─────────────────────────────── */
     await mk();
     await openRecipe();
-    await tap('[data-pimp="link"]');
-    await page.fill('#paImpVal', 'https://recipes.example.com/goulash');
-    await tap('#paImpGo');
+    await tap('[data-pimp="type"]');
+    await page.fill('#webQ', 'https://recipes.example.com/goulash');
+    await tap('#webGo');
     let cs = await chips();
     ok('an imported ingredient keeps the weight the reader found',
        cs.some(c=>/2 lb/.test(c.amt) && /Beef/i.test(c.name)), JSON.stringify(cs));
@@ -154,9 +154,9 @@ const SUGGESTED = { source:"model", results:[
 
     await mk();
     await openRecipe();
-    await tap('[data-pimp="link"]');
-    await page.fill('#paImpVal', 'https://recipes.example.com/goulash');
-    await tap('#paImpGo');
+    await tap('[data-pimp="type"]');
+    await page.fill('#webQ', 'https://recipes.example.com/goulash');
+    await tap('#webGo');
     await tap('#paGo');
     await page.waitForTimeout(700);
 

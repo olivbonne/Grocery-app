@@ -95,7 +95,8 @@ const seed = `(() => {
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
     /* SUPERSEDED by v3.66 (O's ask): From social media is a tile like the others, so five. */
-    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===5 && !(await has('#pmSheet')), JSON.stringify(sheet));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo, so three. */
+    ok('a day\'s + opens the add sheet straight away, on the recipe step', sheet && sheet.imports===3 && !(await has('#pmSheet')), JSON.stringify(sheet));
     ok('…naming the day it adds to', sheet && sheet.head.includes(friday), sheet && sheet.head);
     ok('…with no Recipe | Just a food switch (v3.64)', sheet && sheet.kinds.length===0, JSON.stringify(sheet && sheet.kinds));
     /* SUPERSEDED by v3.62: O asked for the "Plan again in one tap" chips to go; Your recipes (folded) sits right under Recipe |
@@ -107,7 +108,7 @@ const seed = `(() => {
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await require('./_recipe-form.js').add(page);
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
+    ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===3 && !(await has('#paName')), '');
     /* SUPERSEDED by v3.66 (O's ask): no Your recipes on the add sheet; the day's + lists them and a tap plans one */
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600);

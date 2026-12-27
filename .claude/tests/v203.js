@@ -103,7 +103,9 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
     await RF.blankRecipe(page);
     ok('an empty form opens without raising the keyboard', (await focusedField())===null, String(await focusedField()));
     await tap('#paBack');
-    ok('Back returns to the choice', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
+    /* SUPERSEDED by v4.03 (O's pick, one page): Back is the page it was typed on, with the box as it was. */
+    ok('Back returns to the box', (await has('#webQ')) && !(await has('#paSheet')), '');
+    await tap('#webBack'); await require('./_recipe-form.js').add(page);
     await RF.blankRecipe(page);
     await page.fill('#paName','Pad Thai for six');
 

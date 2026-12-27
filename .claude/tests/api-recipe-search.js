@@ -42,6 +42,7 @@ let serper = { status: 200, body: { organic: [
   { title: 'Serper Goulash', link: 'https://recipes.example.com/ser', snippet: 'A stew, from Serper' } ] } };
 let serperImg = { status: 200, body: { images: [] } };
 let thumb = { status: 200, type: 'image/jpeg', bytes: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]) };
+let account = { status: 200, body: '{"balance":2180,"rateLimit":5}' };   // what the search service says is left
 let noSite = false;   // v3.82: the search refuses every query held to one site by site:
 let badThumb = null;   // v3.70: which photos Google's picture host does not have
 let groqErrBody = '{}';   /* v1.91: what a failing upstream SAYS decides which error the app shows */
@@ -63,6 +64,7 @@ globalThis.fetch = async (url, opts) => {
   if (String(url).indexOf('api.tavily.com') >= 0) {
     return new Response(JSON.stringify(tavily.body), { status: tavily.status, headers: { 'content-type': 'application/json' } });
   }
+  if (String(url).indexOf('google.serper.dev/account') >= 0) { if (account.net) throw new Error('net'); return new Response(account.body, { status: account.status }); }
   /* v3.68: Serper's image search, and Google's own small copy of each photo. */
   if (String(url).indexOf('google.serper.dev/images') >= 0) {
     if (noSite && /site:/.test(opts.body)) return new Response(JSON.stringify({ message: 'Query pattern not allowed: ' + JSON.parse(opts.body).q, statusCode: 400 }), { status: 400 });   // v3.82
@@ -508,7 +510,13 @@ const reset = () => { calls = []; modelQueue = []; };
   reset(); serper = { status: 200, body: { organic: [{ title: 'P1', link: 'https://www.tiktok.com/@a/video/21', snippet: '' }, { title: 'Blog', link: 'https://blog.example.com/t', snippet: '' }] } };
   r = await call({ q: 'mushroom quiche', scope: 'tiktok' });
   ok('…the plain search does the same', r.body.results.map(x => x.title).join() === 'P1' && asked().join('|') === 'search mushroom quiche recipe site:tiktok.com|search mushroom quiche recipe tiktok', JSON.stringify([r.body, asked()]));
+  /* what is left on the plan, for Diagnostics (O: "add search number done vs remaining") */
+  reset(); r = await call({ left: true }); const ac = calls[0];
+  ok('what is left is read from the search service, with the key in a header and nowhere else', r.code === 200 && r.body.left === 2180 && r.body.free === 2500 && calls.length === 1 && ac.opts.headers['x-api-key'] === 'test-serper-key' && !/test-serper-key/.test(ac.url + JSON.stringify(r.body)), JSON.stringify([r.body, ac && ac.url]));
+  const none = []; for (const a of [{ status: 404, body: 'no' }, { status: 200, body: '{}' }, { status: 200, body: 'x' }, { status: 200, body: '{"balance":"2180"}' }, { net: true }]) { account = a; reset(); r = await call({ left: true }); none.push(r.code + ':' + r.body.left); }
+  ok('…and when it doesn\'t say, the answer is that it isn\'t known, never a guess', none.every(x => x === '200:null'), none.join());
   serper = serperWas; console.error = err0; noSite = false; delete process.env.SERPER_API_KEY;
+  reset(); r = await call({ left: true }); ok('…nor with no search key, and nobody is asked', r.body.left === null && calls.length === 0, JSON.stringify(r.body));
 
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });
   console.log(`\n${pass}/${results.length} passed`);

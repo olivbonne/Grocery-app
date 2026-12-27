@@ -4,26 +4,31 @@
    any more. What the older suites protect is the FORM and the EDITOR behind those buttons, which are still there; these are the
    ways a person reaches them now:
    - blankRecipe: from the open Add recipe sheet, a link that cannot be read, then "Keep the link and write it yourself". The text
-     typed is not a web address, so no link is kept and the form is empty, as Write it yourself left it. The reader is stubbed for
+     typed was not a web address, so no link was kept (v4.03: it is one, and is kept) and the form is empty, as Write it yourself left it. The reader is stubbed for
      that one call only, over whatever stub the suite has.
    - editRecipe: Recipes view, a tap on the recipe's card, then Edit on its page (v3.68: O's photo wall; the tap opened the editor).
      v3.70: that page itself becomes the form (#lbSheet.editing); it was the Edit recipe sheet (#paSheet).
    - webSearch / webCards: v3.68, Search the web is its own screen in Recipes, with a photo card for each result.
    - toWeek: back to the week.
-   - add: SUPERSEDED by v3.94 (O's ask): Recipes has no Add recipe button; the round + opens the five ways, each on its own step. What the older suites
-     protect is the sheet with the five ways, which is still where Back from a step leads: add() goes there that way. */
+   - add: SUPERSEDED by v3.94 (O's ask): Recipes has no Add recipe button; the round + opens the five ways, each on its own step, and Back from a step is the page
+     (O, Dec 27: "after pressing + for social and then back it shows the previous menu"). What the older suites protect is the sheet with the five ways, which is
+     still what Add recipe opens where the + is the wide button over Shop's list: add() goes there with that place, and puts the phone's own back.
+     SUPERSEDED by v4.03 (O's pick A, one page, Dec 27: "talk, type, photo same as shop, under type then the options/ filter are all the socials, and google, and user can paste
+     links from any of these, or input text"): that sheet has three ways, Type, Talk and Photo. Type ([data-pimp="type"]) is the page Add a recipe, where a link and a recipe's text
+     go in the search box (#webQ) and are read with #webGo; the boxes for a link and for text (#paImpVal, #paImpGo) are now only what is shown when a link can't be read. */
 const wait = (page, ms) => page.waitForTimeout(ms);
 async function add(page){ const old = page.locator('#prNew'); if(await old.count()){ await old.click(); await wait(page, 500); return; }   /* the wide button over Shop's list: Plan has no round +, and keeps its Add recipe */
-  await page.locator('#planAddFab').click(); await wait(page, 350); await page.locator('#addFan [data-way="link"]').click(); await wait(page, 350); await page.locator('#paBackChoose').click(); await wait(page, 500); }
+  const place = v => page.evaluate(async v=>{ const m = await import('/js/look.js' + (document.querySelector('script[src*="js/app.js"]').src.match(/\?.*/)||[''])[0]), was = m.srchAlign(); m.setSrchAlign(v); return was; }, v);
+  const was = await place('center'); await wait(page, 300); await page.locator('#prNew').click(); await wait(page, 300); await place(was); await wait(page, 300); }
 async function blankRecipe(page){
   const stub = r => r.fulfill({ status:502, contentType:'application/json', body:JSON.stringify({ error:'no', code:'fetch_failed' }) });
   await page.route('**/api/recipe', stub);
-  await page.locator('#paSheet [data-pimp="link"]').click(); await wait(page, 400);
-  await page.locator('#paImpVal').fill('nothing to read');
-  await page.locator('#paImpGo').click();
+  await page.locator('#paSheet [data-pimp="type"]').click(); await wait(page, 400);
+  await page.locator('#webQ').fill('https://nothing.example.com/to-read');
+  await page.locator('#webGo').click();
   await page.waitForSelector('#paImpKeep');
   await page.unroute('**/api/recipe', stub);
-  await page.locator('#paImpKeep').click();
+  await page.locator('#paImpKeep').click();   /* v4.03: what is typed there without a link is a dish or a recipe, so the form is reached with a link, which it keeps */
   await page.waitForSelector('#paName'); await wait(page, 400);
 }
 /* v3.94 (O's pick A for Week): Dinner, Fill my week, Add to list, Reuse a week and Just a food are in the round + on Week (din, fill, list, reuse, food) */
@@ -55,8 +60,8 @@ async function editRecipe(page, name){
   await page.waitForSelector('#lbSheet.editing #paName'); await wait(page, 500);
 }
 async function webSearch(page, q){   // from the open Add recipe sheet, or on the search screen already
-  const b = page.locator('[data-pimp="search"]'); if(await b.count()){ await b.first().click(); await wait(page, 400); }
-  await page.waitForSelector('#webQ'); await page.fill('#webQ', q); await page.locator('#webGo').click(); await wait(page, 700);
+  const b = page.locator('[data-pimp="type"]'); if(await b.count()){ await b.first().click(); await wait(page, 400); }
+  await page.waitForSelector('#webQ'); await page.fill('#webQ', q); const go = page.locator('#webGo'); if(await go.count()) await go.click(); else await page.press('#webQ', 'Enter'); await wait(page, 700);   // v4.03: no button once these words have been searched
 }
 const webCards = page => page.evaluate(()=>[...document.querySelectorAll('.rwall.web .rwc')].map(c=>({ t:(c.querySelector('.rwt b')||{}).textContent||'', s:(c.querySelector('.rwt small')||{}).textContent||'',
   add:!!c.querySelector('[data-webadd]'), done:!!c.querySelector('.rwsaved'), msg:(c.querySelector('.rwmsg')||{}).textContent||'', pic:(c.querySelector('img')||{getAttribute:()=>''}).getAttribute('src') })));

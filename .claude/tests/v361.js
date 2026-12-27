@@ -82,8 +82,8 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   const recipe = async nm=>((await plan()).recipes||[]).find(r=>r.name===nm) || null;
   const picSize = p=>page.evaluate(src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res(null); i.src=src; }), p);
-  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
-    await page.fill('#paImpVal', url); await tap('#paImpGo', 1200); };
+  const linkImport = async(day, url)=>{ await require('./_recipe-form.js').week(page); /* v4.03: closing what was read leaves the page it was typed on */ await tap(`.pdmore[data-pd="${day}"]`); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="type"]');
+    await page.fill('#webQ', url); await tap('#webGo', 1200); };
 
   try{
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=400; c.height=300; const x=c.getContext('2d');
@@ -150,7 +150,7 @@ const seed = `(() => {
     const bl = await page.evaluate(()=>({ err:((document.querySelector('#paSheet .pimpnote.err')||{}).textContent||''), paste:!!document.querySelector('#paImpPaste'), dish:!!document.querySelector('#paImpDish') }));
     ok('a page that could not be read offers "Paste the recipe text", and no dish idea', /Couldn't read that page/.test(bl.err) && bl.paste && !bl.dish, JSON.stringify(bl));
     await tap('#paImpPaste');
-    const ps = await page.evaluate(()=>({ box:(document.getElementById('paImpVal')||{}).tagName, on:!!document.querySelector('[data-pimp="paste"].on'), err:!!document.querySelector('#paSheet .pimpnote.err') }));
+    const ps = await page.evaluate(()=>({ box:(document.getElementById('paImpVal')||{}).tagName, on:!!document.querySelector('[data-pimp="type"].on'), err:!!document.querySelector('#paSheet .pimpnote.err') }));
     /* SUPERSEDED by v3.64: an open way in replaces the list of ways, so there is no lit Paste text button to look for */
     ok('…one tap opens the paste box, and the error goes', ps.box==='TEXTAREA' && !ps.err, JSON.stringify(ps));
     await page.fill('#paImpVal', 'Pasted soup: 1 onion, 2 cups of stock, salt and pepper, simmer for twenty minutes.');

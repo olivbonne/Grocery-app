@@ -116,7 +116,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('.rpbarmore'); ok('the three dots hold only Edit', (await texts('.rpmenu button')).join()==='Edit', JSON.stringify(await texts('.rpmenu button'))); await tap('.rpdim');
     await tap('#lbSave', 600); ok('a tap on Saved takes the recipe out', (await text('#lbSave'))==='Save' && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
     ok('…and Undo puts it back', (await text('#lbSave'))==='Saved' && !(await rec('r1')).hid, await text('#lbSave')); await RF.closeSheets(page);
-    await RF.add(page); await tap('[data-pimp="link"]'); await page.fill('#paImpVal','https://goulash.example.com/r'); await tap('#paImpGo', 1500); await page.waitForSelector('#paSaveOnly');
+    await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly');
     await tap('.rpshare'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
     await tap('.rpmore'); ok('…its dots hold only Edit', (await texts('.rpmenu button')).join()==='Edit', ''); await ctx.close();
 
@@ -154,7 +154,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     const under = g => JSON.stringify([g.cook,g.serves].map(b=>[b[0],b[1]-g.tabs,b[2],b[3]]).concat(g.part-g.tabs));   // from the boxes: the name's own field is 5 px taller than the name, as before
     ok('in Edit both are in the same place under the boxes, Cook greyed and the number without buttons', under(g7)===under(g8) && g8.n==='4' && await has('.rprow .rpcook[disabled]') && !(await has('.rprow .qstep2 button')), JSON.stringify([g7,g8]));
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); const g9 = await duo(); ok('…and they go up with the page there, to leave room for the keyboard', g9.stuck && g9.cook[1]<g9.tabs, JSON.stringify(g9)); await tap('#edCancel'); await RF.closeSheets(page);
-    await RF.add(page); await tap('[data-pimp="link"]'); await page.fill('#paImpVal','https://goulash.example.com/r'); await tap('#paImpGo', 1500); await page.waitForSelector('#paSaveOnly'); await pic('side-read');
+    await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly'); await pic('side-read');
     const h1 = await duo(); await tap('[data-paserv="1"]'); await tap('#paTabMethod'); const h2 = await duo();
     ok('a recipe just read in has Serves across the page, on Ingredients and Method', !h1.cook && h1.serves[2]>=300 && +h2.n===+h1.n+1 && JSON.stringify(h1.serves)===JSON.stringify(h2.serves), JSON.stringify([h1,h2])); await ctx.close();
 

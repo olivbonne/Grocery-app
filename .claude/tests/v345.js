@@ -6,8 +6,8 @@
    - a list item opened in Edit item (long press), kept open a while, then saved: the page is put back where it was, even
      when it is thrown up during the edit and again after;
    - the same when the item is deleted from Edit item (its neighbour holds the place);
-   - a "+" tile sits at the end of the list, after the last item, in a row of its own, and opens the + sheet;
-   - an empty list has no such tile (it has its own "+");
+   - no "+" tile at the end of the list (SUPERSEDED by v4.03: O asked for it to go), with the bar's + there to add;
+   - an empty list keeps its own "+";
    - the "+" beside a category name (the household: "scroll so the category name is on top of the screen") puts that
      category just under the top bar, with its box open and focused;
    - no console error. */
@@ -66,15 +66,11 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     const r2 = await longEdit('i35', async () => { await pg.click('#delBtn'); });
     const n1 = await top(`[data-pill="${nb}"]`), gone = await pg.evaluate(() => !document.querySelector('[data-pill="i35"]'));
     ok('…and when the item is deleted from Edit item, its neighbour stays where it was', r2.open && gone && n0 !== null && Math.abs(n1 - n0) <= 2, JSON.stringify({ nb, n0, n1, gone }));
-    /* 3 — the + tile */
-    const t3 = await pg.evaluate(() => { const a = document.getElementById('listAdd'); if (!a) return null;
-      const all = [...document.querySelectorAll('.zoomer [data-pill], #listAdd')].filter(e => !e.closest('.plansec, .elsewhere, #checkedbar'));
-      const last = [...document.querySelectorAll('.zoomer section.cat [data-pill]')].filter(e => !e.closest('.plansec')).pop();
-      return { lastIs: all[all.length - 1] === a, own: a.closest('section').querySelectorAll('[data-pill]').length === 0, below: last ? a.getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1 : false }; });
-    ok('a "+" tile sits at the end of the list, after the last item, in a row of its own', t3 && t3.lastIs && t3.own && t3.below, JSON.stringify(t3));
-    await pg.evaluate(() => document.getElementById('listAdd').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200);
-    await pg.click('#listAdd'); await pg.waitForTimeout(900);
-    ok('…and opens the + sheet', await pg.evaluate(() => !!document.getElementById('addSheet')), '');
+    /* 3 — the end of the list */
+    /* SUPERSEDED by v4.03 (O, 27 December 2026: "On shop page remove the + below items"): v3.45 put a "+" tile there. Still protects:
+       the list ends with its last item, and adding is one tap away, on the bar's + */
+    const t3 = await pg.evaluate(() => ({ tile: !!document.querySelector('#listAdd, .zoomer section.cat:not(.regcat) .baadd:not([data-ba-new])'), plus: !!document.getElementById('shopAddFab') }));
+    ok('no "+" tile under the last item; the round or wide + is what adds', !t3.tile && t3.plus, JSON.stringify(t3));
     await ctx.close();
     /* 5 — the "+" beside a category name puts that name at the top of the screen, and keeps it there */
     const C = await phone(items);
@@ -89,8 +85,8 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     await C.ctx.close();
     /* 4 — an empty list has its own "+" */
     const E = await phone([]);
-    const e4 = await E.pg.evaluate(() => ({ list: !!document.getElementById('listAdd'), empty: !!document.getElementById('emptyAdd') }));
-    ok('an empty list has no end "+" tile (it has its own)', !e4.list && e4.empty, JSON.stringify(e4));
+    const e4 = await E.pg.evaluate(() => ({ empty: !!document.getElementById('emptyAdd') }));
+    ok('an empty list has its own "+"', e4.empty, JSON.stringify(e4));
     await E.ctx.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

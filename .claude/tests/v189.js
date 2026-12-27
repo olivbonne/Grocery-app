@@ -133,8 +133,9 @@ const IMPORTED = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
     /* SUPERSEDED by v3.66 (O's ask): social media is a tile in the same list, so five. */
-    ok('the recipe sheet offers its ways to start', s.imports.length===5, JSON.stringify(s.imports));
-    ok('…with Search among them', /search/i.test(s.imports.join('|')), JSON.stringify(s.imports));
+    /* SUPERSEDED by v4.03 (O's pick, one page): three, and the search is behind Type. */
+    ok('the recipe sheet offers its ways to start', s.imports.length===3, JSON.stringify(s.imports));
+    ok('…with looking for a dish among them', /Type.*dish/i.test(s.imports.join('|')), JSON.stringify(s.imports));
     /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen in Recipes with a card for each result; the photo opens the same check-and-add
        sheet, and + adds in one tap (v368.js). Still protected: what is sent, that web pages and AI ideas are told apart, and the words. */
     searchSent=null; searchReply={ status:200, body:WEB };
