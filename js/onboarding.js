@@ -9,7 +9,7 @@ function onbGet(){ try{ const o=JSON.parse(localStorage.getItem("ml_onb")||"{}")
 function onbSet(fn){ try{ const o=onbGet(); fn(o); localStorage.setItem("ml_onb", JSON.stringify(o)); }catch(e){} }
 function onbVisit(id){ const d=A.dayKey(new Date()); onbSet(o=>{ o.visits=o.visits||{}; const a=(o.visits[id]||[]).filter(x=>x!==d); a.push(d); o.visits[id]=a.slice(-3); }); }
 function onbCard(id, title, body, btns){ return `<div class="installcard" id="${id}" role="note"><div class="ic-t">${title}</div>${body}<div class="ic-btns">${btns}</div></div>`; }
-/* v4.05 (O: "This screen doesn't look good"; from the Shop and Week mock-ups: 2): "Which shop are you in?" was a card a third of the screen tall over
+/* v4.06 (O: "This screen doesn't look good"; from the Shop and Week mock-ups: 2): "Which shop are you in?" was a card a third of the screen tall over
    the list. It is asked under the list's name now, where the shop's name goes once it is known (topRowHTML), and its shops open under the
    bar. When it is asked has not changed: auto-detect looked, knows no shop here, and something went in the cart in the last three hours.
    Gives the shops to offer; none: nothing to ask. "Not now" holds for the day (it came back each time the app was opened). */

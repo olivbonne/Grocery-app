@@ -581,4 +581,4 @@ the household asked for is not a lesson.*
 118. **A copy of a picture has to be placed the way the original is.** The foot of the page fades into a copy of the wallpaper laid over the one behind. The same size
     and position were not enough: the original is fixed to the screen, the copy hung in a box that was, and Chromium 141 rounded the two differently, a fraction of a pixel
     apart. Giving the copy a layer of its own mended 141 and broke 158. *Rule:* what must match to the pixel is positioned by the same rule, not an equivalent one, and is
-    checked in the browser CI uses, not only in the one at hand. *Guard:* v405 compares the two on four backgrounds (CI found this one before it was released).
+    checked in the browser CI uses, not only in the one at hand. *Guard:* v406 compares the two on four backgrounds (CI found this one before it was released).

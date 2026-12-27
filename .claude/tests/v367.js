@@ -217,7 +217,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('…with no English left on the sheet', !/\b(Swap|dinners|Plan these|Change the rules|free|time not known)\b/.test(await C.page.textContent('#flSheet')), '');
     await C.ctx.close();
     const D = await open(seedOf(RECIPES, {}), { noLib:true }); await D.openFill();
-    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Saved") && /library didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
+    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Library") && /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): new words */ /Ideas didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
     await D.ctx.close();
     const E = await open(seedOf(RECIPES, DAYS, 'localStorage.setItem("ml_mealslots","0");'));
     ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), await E.page.textContent('#pwFill'));

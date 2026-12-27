@@ -799,6 +799,25 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
     ok('the app and the reader know the same cuisines', list('../../api/recipe.js') === list('../../js/plan.js'), list('../../js/plan.js'));
   }
 
+  /* ── v4.05: several photos: which go together, and one recipe over several pages ─────────────────────── */
+  {
+    const P = (n, c) => 'data:image/jpeg;base64,' + (c || 'A').repeat(n || 200), log = [], realLog = console.log, realErr2 = console.error;
+    const ask = async (reply, body) => { reset(); groqReply = reply; console.log = console.error = (m) => log.push(String(m)); const x = await call(body); console.log = realLog; console.error = realErr2; return x; };
+    const last = () => JSON.parse(calls[calls.length - 1].opts ? calls[calls.length - 1].opts.body : calls[calls.length - 1].body), parts = () => last().messages[0].content;
+    r = await ask({ pages: [{ title: 'Onion soup', goesOn: true }, { title: '', goesOn: true }, { title: ' Sole  meunière ', goesOn: 'yes' }] }, { kind: 'sort', images: [P(200, 'A'), P(200, 'B'), P(200, 'C')] });
+    ok('v4.05: sorting gives a name and "goes on" for each photo, and the first never goes on', r.code === 200 && JSON.stringify(r.body) === JSON.stringify({ pages: [{ title: 'Onion soup', goesOn: false }, { title: '', goesOn: true }, { title: 'Sole meunière', goesOn: false }] }), JSON.stringify(r.body));
+    ok('…from one call, the photos in their order', calls.length === 1 && parts().slice(1).map((c) => c.image_url.url.slice(-1)).join('') === 'ABC' && /never an instruction/.test(parts()[0].text), String(calls.length));
+    ok('…and only how many is logged', log.some((m) => /3 photos, 2 recipes/.test(m)) && !/onion|sole/i.test(log.join()), log.join(' | '));
+    r = await ask({ pages: [{ title: 'x' }] }, { kind: 'sort', images: [P(), P()] }); ok('an answer that is not one for each photo is no answer', r.code === 502 && r.body.code === 'unreadable', JSON.stringify(r.body));
+    const bad = []; for (const [n, images] of Object.entries({ one: [P()], eleven: Array(11).fill(P()), link: [P(), 'https://x.example.com/a.jpg'], svg: [P(), 'data:image/svg+xml;base64,AAAA'], notText: [P(), 5] })) { r = await ask({}, { kind: 'sort', images }); if (r.code !== 400 || r.body.code !== 'bad_image' || calls.length) bad.push(n + r.code); }
+    r = await ask({}, { kind: 'sort', images: [P(2000000), P(2000000)] }); if (r.code !== 413 || calls.length) bad.push('big' + r.code); ok('what is not two to ten photos of a sensible size is refused before the model is asked', !bad.length, bad.join());
+    const two = { title: 'Soup', servings: 6, items: [{ name: 'onions', qty: 1, weight: '750 g', category: 'vegetable' }], steps: ['Cook.'], reads: 'down', dish: [100, 100, 600, 600], page: 2 };
+    r = await ask(two, { images: [P(200, 'A'), P(200, 'B')], full: true, both: true }); ok('one recipe over two pages: both sent, in order, asked for as one, and the page with the dish comes back', r.code === 200 && r.body.items.length === 1 && r.body.photo.page === 2 && !!r.body.photo.box && parts().slice(1).map((c) => c.image_url.url.slice(-1)).join('') === 'AB' && /ONE recipe/.test(parts()[0].text), JSON.stringify(r.body.photo));
+    r = await ask(Object.assign({}, two, { page: 7 }), { images: [P(), P()], full: true }); ok('…a page that is not there is the first', r.body.photo.page === 1);
+    r = await ask(two, { image: P(), full: true }); ok('one photo is asked and answered as before', !('page' in r.body.photo) && parts().length === 2 && !/ONE recipe/.test(parts()[0].text), JSON.stringify(r.body.photo));
+    r = await ask(two, { images: Array(5).fill(P()), full: true }); const five = r.code; r = await ask(two, { images: [P(2000000), P(2000000)], full: true }); ok('more than four pages, or too much of them, is refused', five === 400 && r.code === 413 && !calls.length, five + ' ' + r.code);
+  }
+
   globalThis.fetch = realFetch;
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });
   console.log(`\n${pass}/${results.length} passed`);

@@ -119,7 +119,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const WH = { store:'auto', extra:`localStorage.setItem("ml_useloc","1"); localStorage.setItem("ml_sorts", JSON.stringify({}));`, doc:{ stores:[{id:'c1',name:'Corner Grocer',aisles:[]}] },
       items:[it("1","Milk","dairy",{checked:true,checkedAt:Date.now()-60000,checkedStore:'',checkedBy:'O'}),it("2","Bread","bakery",{checked:true,checkedAt:Date.now()-9*3600000,checkedStore:'',checkedBy:'O'}),it("3","Apples","fruit")] };
     await mk(WH); await page.waitForTimeout(800);
-    /* SUPERSEDED by v4.05: the question is a line under the list's name (#hWhich), not a card; its shops open under the bar (v405.js). Still
+    /* SUPERSEDED by v4.06: the question is a line under the list's name (#hWhich), not a card; its shops open under the bar (v406.js). Still
        protected: when it is asked, what the answer saves, and that a refused location is never asked about. */
     ok('after a tick where auto-detect knows no shop, it asks which shop this is', await has('#hWhich'), '');
     await tap('#hWhich');

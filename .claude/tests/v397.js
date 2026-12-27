@@ -115,7 +115,7 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
     const slots = p => p.evaluate(() => [...document.querySelectorAll('.pchip')].map(c => { const s = c.querySelector('.pcslot'), n = c.querySelector('.pcname').getBoundingClientRect(), r = s && s.getBoundingClientRect(); return s ? s.textContent.trim() + (r.width > 20 && r.height > 8 && r.top >= n.bottom - 1 ? '' : ' (unseen)') : '-'; }).join());
     ok('Week: Dinner is under the name of the meal, as Lunch is', (await slots(pl)) === 'Dinner,Lunch,Dinner', await slots(pl));
     await tap(off, '#planNav, #planNavP', 900); await week(off); ok('…and not with Meal slots off', (await slots(off)) === '-,-,-', await slots(off));
-    await tap(none, '#planNav, #planNavP', 900); await openRecipes(none); await tap(none, '[data-prsrc="mine"]'); const nw = await wall(none); ok('with nothing saved: the words, and no tile', nw.n === 0 && !nw.web && /Nothing saved yet/.test(await none.locator('#prList').textContent()), JSON.stringify(nw));
+    await tap(none, '#planNav, #planNavP', 900); await openRecipes(none); await tap(none, '[data-prsrc="mine"]'); const nw = await wall(none); ok('with nothing saved: the words, and no tile', nw.n === 0 && !nw.web && /Nothing here yet/.test(await none.locator('#prList').textContent()), JSON.stringify(nw));
 
     /* ── the same categories on the recipe as in Add to list ── */
     for (const nine of [false, true]) {
