@@ -30,6 +30,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
   const docs=${JSON.stringify(o.docs||{ v101:DOC() })}; Object.entries(docs).forEach(([c,d])=>localStorage.setItem("ml_cache_"+c, JSON.stringify(d)));
   localStorage.setItem("ml_lastlist", ${JSON.stringify(o.last||"v101")}); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_installhint","1");
+  localStorage.setItem("ml_talkrec","0");   // SUPERSEDED (O, 27 December 2026): Talk listens by itself on an iPhone; the box below is the one of a person who turned that off
   localStorage.setItem("ml_store", ${JSON.stringify(o.store||"home")});
   ${o.extra||''} })()`; };
 

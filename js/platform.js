@@ -37,27 +37,41 @@ export function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 export function barcodeSupported(){ return typeof BarcodeDetector!=="undefined"; }
 export function detectBarcodes(source){ return new BarcodeDetector().detect(source); }
 
-/* Talk's record button (js/talkrec.js): the phone's own microphone, recorded by the page. A Home Screen app on an iPhone may not turn
-   speech into text itself, but it may record. */
+/* Talk (js/talkrec.js): the phone's own microphone, recorded by the page. A Home Screen app on an iPhone may not turn speech into text
+   itself, but it may record. */
 export function canRecord(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder!=="undefined"); }
-/* Call inside a tap. Resolves, once the microphone is on, with { type, stop() → Promise<Blob>, cancel() }; rejects with the browser's
-   own error (its .name says why). The microphone is let go on stop, on cancel and on a failure. */
-export async function recordStart(){
-  const as = navigator.audioSession; let kept = "";   // left at "playback" by another sound, an iPhone gives no microphone
-  try{ if(as && as.type && as.type!=="auto" && as.type!=="play-and-record"){ kept = as.type; as.type = "play-and-record"; } }catch(e){}
-  let stream = null, dead = false;
-  const free = ()=>{ if(dead) return; dead = true; if(stream) stream.getTracks().forEach(x=>x.stop()); if(kept) try{ as.type = kept; }catch(e){} };
-  try{
-    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-    const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } }) || "";
-    const r = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond:64000 }, type ? { mimeType:type } : {})), parts = []; let err = null;
+/* Listens, and hands over what is said a piece at a time: a piece ends at each pause, so its words can come back while the person goes on.
+   Call inside a tap. on: { piece(blob), tick({ level 0…1, quiet ms since the last sound, spoke, measured }), lost() }. Resolves, once the
+   microphone is on, with { finish() → Promise (the last piece has been handed over), cancel() }; rejects with the browser's own error (its .name
+   says why). The level comes from a second path beside the recorder; where a browser gives none, measured is false, nothing is cut at a pause and
+   all of it comes at finish(). The microphone is let go on finish, on cancel and on a failure. */
+export async function listenStart(on){
+  const as = navigator.audioSession, AC = window.AudioContext || window.webkitAudioContext, PAUSE = 800, SHORT = 1500, WORD = 150, LONG = 20000; let kept = "";
+  try{ if(as && as.type && as.type!=="auto" && as.type!=="play-and-record"){ kept = as.type; as.type = "play-and-record"; } }catch(e){}   // left at "playback" by another sound, an iPhone gives no microphone
+  let stream = null, dead = false, cx = null, clock = 0, cur = null, line = Promise.resolve();   // line: the pieces are handed over in the order they were said
+  try{ cx = new AC(); if(cx.state!=="running") cx.resume().catch(()=>{}); }catch(e){ cx = null; }   // made inside the tap: later it could stay silent
+  const free = ()=>{ if(dead) return; dead = true; clearInterval(clock); if(stream) stream.getTracks().forEach(x=>x.stop()); if(cx) try{ cx.close().catch(()=>{}); }catch(e){} if(kept) try{ as.type = kept; }catch(e){} };
+  const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } }) || "";
+  const take = ()=>{ const r = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond:64000 }, type ? { mimeType:type } : {})), parts = []; let n;
     r.ondataavailable = e=>{ if(e.data && e.data.size) parts.push(e.data); };
-    const ended = new Promise(res=>{ r.onstop = res; r.onerror = e=>{ err = (e && e.error) || new Error("recorder"); res(); }; });
-    r.start();
-    return { type:(r.mimeType || type).split(";")[0], cancel(){ try{ if(r.state!=="inactive") r.stop(); }catch(e){} free(); },
-      async stop(){ let n; try{ if(r.state!=="inactive") r.stop(); await Promise.race([ended, new Promise((_, rej)=>{ n = setTimeout(()=>rej(Object.assign(new Error("stop"), { name:"NeverStopped" })), 5000); })]); }
-        finally{ clearTimeout(n); free(); }
-        if(err) throw err; return new Blob(parts, { type:(r.mimeType || type || "audio/mp4").split(";")[0] }); } };
+    const ended = new Promise(res=>{ r.onstop = r.onerror = res; }); r.start();
+    return { from:Date.now(), said:0, drop(){ try{ if(r.state!=="inactive") r.stop(); }catch(e){} },
+      async end(){ try{ if(r.state!=="inactive") r.stop(); }catch(e){} await Promise.race([ended, new Promise(res=>{ n = setTimeout(res, 5000); })]); clearTimeout(n);
+        return new Blob(parts, { type:(r.mimeType || type || "audio/mp4").split(";")[0] }); } }; };
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+    let an = null; if(cx) try{ if(cx.state!=="running") cx.resume().catch(()=>{}); an = cx.createAnalyser(); an.fftSize = 1024; cx.createMediaStreamSource(stream).connect(an); }catch(e){ an = null; }
+    cur = take(); const buf = new Float32Array(1024), low = []; let last = Date.now(), prev = last, spoke = false, measured = false;
+    clock = setInterval(()=>{ const now = Date.now(), gone = Math.min(200, now-prev); prev = now; let v = 0;
+      if(an){ an.getFloatTimeDomainData(buf); let q = 0; for(let i=0;i<buf.length;i++) q += buf[i]*buf[i]; v = Math.sqrt(q/buf.length); if(v>0) measured = true; }
+      low.push(v); if(low.length>60) low.shift();   // the quietest of the last three seconds is the room itself, so a loud shop raises the bar a voice must pass
+      const talk = measured && v > Math.min(.05, Math.max(.008, Math.min(...low)*2.8));
+      if(talk){ cur.said += gone; last = now; if(cur.said>=WORD) spoke = true; }
+      if((cur.said>=WORD && now-last>=(now-cur.from<3500 ? SHORT : PAUSE)) || (measured && cur.said && now-cur.from>=LONG)){ const old = cur;   // a pause (a longer one when little was said: Google takes only so many calls a minute), or a very long breath
+        try{ cur = null; const done = old.end(); line = line.then(()=>done).then(on.piece); cur = take(); }catch(e){ clearInterval(clock); line.then(()=>{ free(); on.lost(); }); return; } }
+      on.tick({ level:Math.min(1, v*7), quiet:now-last, spoke, measured }); }, 50);
+    return { cancel(){ const c = cur; cur = null; if(c) c.drop(); free(); },
+      async finish(){ clearInterval(clock); const c = cur; cur = null; if(!c){ free(); return; } const b = await c.end(); if(dead) return; free(); await line; if(c.said>=WORD || !measured) on.piece(b); } };
   }catch(e){ free(); throw e; } }
 /* opens a recording: how loud it is, how long, and the same sound as a wav file, 16,000 samples a second in one channel, which every
    reader takes: { peak 0…1, secs, wav }, or null when the browser cannot open it. Offline, so nothing is played */

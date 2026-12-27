@@ -1,7 +1,7 @@
 /* v2.64 — on an iPhone the microphone opens a box ready for the keyboard's own dictation.
 
    WHAT THESE CHECKS HAVE TO PROVE: iOS refuses speech recognition to home-screen web apps, and the household won't send their
-   voice to an AI, so on an iPhone the empty list's microphone opens a sheet whose text box is ALREADY FOCUSED (so the keyboard,
+   voice to an AI, so on an iPhone (where Talk without the keyboard is turned off) the empty list's microphone opens a sheet whose text box is ALREADY FOCUSED (so the keyboard,
    with its 🎤, is up — the focus has to happen inside the tap), with a hint pointing at that 🎤. Return (Done) sends the TEXT to
    Smart add — and only text: the app records nothing. The keyboard bar's Done (a blur) sends a filled box; an empty box, ×
    and the scrim send nothing. With Smart add off, the words are added directly ("and"/"et" split them). Other phones keep
@@ -29,6 +29,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
   const docs=${JSON.stringify(o.docs||{ v101:DOC() })}; Object.entries(docs).forEach(([c,d])=>localStorage.setItem("ml_cache_"+c, JSON.stringify(d)));
   localStorage.setItem("ml_lastlist", ${JSON.stringify(o.last||"v101")}); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_installhint","1");
+  localStorage.setItem("ml_talkrec","0");   // SUPERSEDED: Talk without the keyboard is on for everyone; these checks are the box of someone who turned it off
   localStorage.setItem("ml_store", ${JSON.stringify(o.store||"home")});
   ${o.extra||''} })()`; };
 
@@ -62,12 +63,13 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#dictBox').fill('two litres of milk and bread'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
     const call = api.find(a=>/api\/parse/.test(a.url));
     ok('return sends the TEXT to Smart add, and its review opens', call && /two litres of milk and bread/.test(call.body) && !(await page.locator('#dictBox').count()), call ? call.body.slice(0,80) : 'no call');
-    /* SUPERSEDED twice: this read that nothing records anywhere (v2.64), then that only the trial's code could (v3.85). O, 27 December 2026, chose a
-       record button in Talk. What it still protects: the household's talking is text only until a person turns recording on, on that phone, and one file can record. */
+    /* SUPERSEDED three times: nothing records anywhere (v2.64), only the trial's code could (v3.85), only where a person turned it on (v3.95). O, 27 December
+       2026: "make the option to talk directly on for everyone" (vtalkrec.js proves that). What this still protects: where a person turned it off, their talking is
+       text only, and one file can record. */
     const jsAll = {}; (function walk(d){ for(const e of fs.readdirSync(d, { withFileTypes:true })){ const f=path.join(d, e.name); if(e.isDirectory()) walk(f); else if(e.name.endsWith('.js')) jsAll[path.relative(path.join(ROOT,'js'), f)]=fs.readFileSync(f,'utf8'); } })(path.join(ROOT,'js'));
     const has = re => Object.keys(jsAll).filter(k=>re.test(jsAll[k])).sort().join();
-    ok('…and nothing but text: the app records no sound on a phone where nobody turned that on', has(/getUserMedia|MediaRecorder/)==='platform.js' && has(/recordStart/)==='platform.js,talkrec.js'
-      && await page.evaluate(()=>!localStorage.getItem('ml_talkrec')) && !api.some(a=>/api\/voice/.test(a.url)), JSON.stringify([has(/getUserMedia|MediaRecorder/), has(/recordStart/)]));
+    ok('…and nothing but text: the app records no sound on a phone where that is turned off', has(/getUserMedia|MediaRecorder/)==='platform.js' && has(/listenStart/)==='platform.js,talkrec.js'
+      && await page.evaluate(()=>localStorage.getItem('ml_talkrec')==='0') && !api.some(a=>/api\/voice/.test(a.url)), JSON.stringify([has(/getUserMedia|MediaRecorder/), has(/listenStart/)]));
 
     /* the keyboard bar's Done (a blur) sends a filled box; × and an empty box send nothing */
     await mk({}, IPHONE);
@@ -94,7 +96,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({});
     await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
     ok('other phones keep the listening sheet', await page.locator('.voicesheet').count()===1 && !(await page.locator('#dictBox').count()), '');
-    ok('the privacy page says the app records no sound unless a person turns that on', /never\s+records\s+sound,\s+unless\s+you\s+turn\s+on/i.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
+    ok('the privacy page says when the app records sound, and how to turn it off', /records\s+sound\s+only\s+while\s+Talk\s+is\s+listening/i.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

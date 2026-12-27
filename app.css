@@ -2220,6 +2220,24 @@
   @keyframes voicewave { 0%,100% { height:8px; } 50% { height:30px; } }
   .voicedone { flex:none; width:52px; height:52px; border-radius:50%; border:none; background:var(--accent); color:var(--on-accent, #fff);
     display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  /* Talk on an iPhone (js/talkrec.js): the same sheet, listening by itself; the bars follow the voice */
+  .talksheet .voicemic { width:52px; height:52px; cursor:default; }
+  .talksheet .voicemic svg { width:25px; height:25px; }
+  .talksheet.idle .voicemic { background:var(--line); color:var(--text); }
+  .talksheet .voicelist { margin-top:12px; max-height:46vh; }
+  .talksheet .rpterr { margin-top:10px; }
+  body:has(#talkBg) #shopAddFab { visibility:hidden; }   /* its colour showed through the sheet */
+  .talkrow { padding:4px 4px 4px 10px; }
+  .talkname { flex:1; min-width:0; min-height:40px; padding:4px 0; border:none; background:transparent; color:var(--text); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
+  .talkbin { flex:none; width:44px; height:44px; border:none; background:transparent; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .talksheet .voicewave { gap:4px; color:var(--accent); }
+  .talksheet .voicewave i, .talksheet.on .voicewave i { width:4px; height:34px; opacity:1; transform:scaleY(.12); transition:transform .09s linear; animation:none; }
+  .talkadd { flex:1; margin:0; min-height:52px; background:var(--accent); color:var(--on-accent, #fff); border-color:var(--accent); display:flex; align-items:center; justify-content:center; gap:8px; }
+  .talkadd[disabled] { opacity:.5; }
+  .talkagain { background:var(--card); color:var(--text); border:1px solid var(--line); }
+  .talkagain svg { width:25px; height:25px; }
+  .talknote { margin-top:12px; font-size:12.5px; line-height:1.45; color:var(--muted); }
+  .talknote button { padding:6px 0; border:none; background:transparent; color:var(--text); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
   @media (prefers-reduced-motion: reduce){ .voicesheet.on .voicemic::after, .voicesheet.on .voicewave i { animation:none !important; } }
   /* v2.58 the Shop menu's tile choice: 1–6 and ↔ in one line, about 34px each, so it fits at 390px */
   .smtiles { display:flex; flex-direction:column; gap:6px; padding:6px 8px 4px; }
