@@ -14,6 +14,7 @@
      the privacy page says what the record keeps.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -96,13 +97,13 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
   const ls = k=>page.evaluate(k=>localStorage.getItem(k), k);
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   const box = ()=>page.evaluate(()=>{ const b=document.querySelector('#acctBox'); return b ? b.textContent.replace(/\s+/g,' ').trim() : ''; });
-  const toAcct = async()=>{ await tap('#setNav'); await page.evaluate(()=>{ const b=document.querySelector('#acctBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
+  const toAcct = async()=>{ await openSettings(page); await page.evaluate(()=>{ const b=document.querySelector('#acctBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
   const lists = async()=>JSON.parse(await ls('ml_lists')||'[]').map(l=>l.code);
   const writes = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('t_writes')||'[]'));   // in storage: leaving a list reloads the page
 
   const aw = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('t_awrites')||'[]'));
   const ppl = ()=>page.evaluate(()=>{ const b=document.querySelector('#accessBox'); return b ? b.textContent.replace(/\s+/g,' ').trim() : ''; });
-  const toPeople = async()=>{ await tap('#setNav'); await page.evaluate(()=>{ const b=document.querySelector('#accessBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
+  const toPeople = async()=>{ await openSettings(page); await page.evaluate(()=>{ const b=document.querySelector('#accessBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
   try{
     /* ── the first phone makes the record ────────────────────────────── */
     await mk({});
@@ -112,7 +113,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
       c && c.path==='access/v101' && JSON.stringify(c.d.acl)==='{"anon1":true}' && c.d.names && c.d.names.anon1==='O' && typeof c.d.joinKey==='string' && c.d.joinKey.length>=16
       && Math.abs(c.d.openUntil - (Date.now()+30*864e5)) < 36e5, JSON.stringify(w1).slice(0,300));
     ok('…and the phone keeps the key', (await ls('ml_jk_v101'))===(c && c.d.joinKey), String(await ls('ml_jk_v101')));
-    await tap('#setNav'); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.91: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
+    await openSettings(page); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.91: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
     const sh = await page.evaluate(()=>window.__shared);
     ok('the app\'s share link carries the join key', sh && /[?&]k=[A-Za-z0-9_-]{22}\.\d{10}$/.test(sh.url) && sh.url.endsWith('k='+encodeURIComponent(await ls('ml_jk_v101'))), JSON.stringify(sh));
 
@@ -133,7 +134,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     const msg = await page.evaluate(()=>document.body.textContent.replace(/\s+/g,' '));
     ok('refused for good, the phone says so in plain words', /not on this list any more/.test(msg) && !/publish Firestore rules/.test(msg), (msg.match(/.{0,40}not on this list.{0,60}/)||[''])[0]);
 
-    await page.evaluate(()=>{ localStorage.removeItem('ml_optcoll'); const b=document.querySelector('#setNav,#setNavP,#setNavS'); if(b) b.click(); }); await page.waitForTimeout(500);
+    await page.evaluate(()=>localStorage.removeItem('ml_optcoll')); await openSettings(page, true); await page.waitForTimeout(500);
     const lk = await page.evaluate(async()=>{ const s=document.querySelector('.optsect[data-sect="Account"]'); if(!s) return null; s.click(); await new Promise(r=>setTimeout(r,500));
       const a=[...document.querySelectorAll('.optgrpbody[data-sc="Account"] [role="alert"]')].find(e=>/not on this list any more/.test(e.textContent)); return !!a && a.getClientRects().length>0; });
     ok('…and Settings › Account says it too, without anything to open (v3.75)', lk===true, String(lk));
@@ -147,7 +148,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     ok('…and says the list is still open to its code for now, with Close now', /anyone with the list's code can still join/.test(p1) && await page.evaluate(()=>!!document.querySelector('#accessClose')), p1);
     await shot('people');
     /* v3.75: People folds under This list. As a person sees it (not the suites' one-page view): folded, it says how many; open, everything in the box is there */
-    await page.evaluate(()=>localStorage.removeItem('ml_optcoll')); await tap('#setNav'); await tap('.optsect[data-sect="Account"]');
+    await page.evaluate(()=>localStorage.removeItem('ml_optcoll')); await openSettings(page); await tap('.optsect[data-sect="Account"]');
     const fold = ()=>page.evaluate(()=>{ const v=e=>!!e && e.getClientRects().length>0, r=document.querySelector('[data-optfold="People"]'); return { row:v(r) && r.textContent.trim(), box:v(document.querySelector('#accessBox')), rm:v(document.querySelector('[data-access-rm="u2"]')), close:v(document.querySelector('#accessClose')), key:v(document.querySelector('#accessNewKey')), names:v(document.querySelector('[data-switch-user]')) }; });
     const f0 = await fold(); await tap('[data-optfold="People"]'); const f1 = await fold(); await shot('people-open');
     ok('People is folded until tapped, then shows the names, Remove, Close now and Make a new link', /^People\s*\d+$/.test(f0.row) && !f0.box && !f0.names && f1.box && f1.rm && f1.close && f1.key && f1.names, JSON.stringify([f0,f1]));

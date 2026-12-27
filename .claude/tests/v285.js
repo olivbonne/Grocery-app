@@ -17,6 +17,7 @@
    - the new words have their French.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -124,7 +125,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('one-line layout: the count shows, as the chosen disc', !l1.disc && l1.meta && l1.meta.t==='3', JSON.stringify({ disc:l1.disc, meta:l1.meta }));
 
     await mk({ doc:TD, extra:TX });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
     /* still protects: what the look page offers — no Count and unit controls are left to set keys or attributes */
     const st = await page.evaluate(()=>({ cu:document.querySelectorAll('[data-cu]').length, style:localStorage.getItem('ml_cu_style'), a:document.documentElement.getAttribute('data-cu-style') }));

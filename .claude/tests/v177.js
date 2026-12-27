@@ -17,6 +17,7 @@
    - v1.76: find a row by the control it carries, not by a label that may not be unique. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -75,7 +76,7 @@ const SEED = (extra)=>`(() => {
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(900); };
   /* v1.87: each page's nav carries its own ids (the v1.77 note above) — with the Lists page gone the
      set is Shop / Plan / Settings, so the helpers name all three variants rather than the old L pair. */
-  const settings = ()=>tap('#setNav, #setNavP, #setNavS');
+  const settings = ()=>openSettings(page);
   const shop = ()=>tap('#cartNav, #cartNavP, #cartNavS');
   /* SUPERSEDED by v1.87: this opened the Lists page, which no longer exists. The Plan page is now the
      other page carrying the empty back-button placeholder, so it is what the shop bar is measured

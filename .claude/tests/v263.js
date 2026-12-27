@@ -10,6 +10,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.56 an object
    literal at the start of a statement in a seed is a block — assign it first. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -59,7 +60,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('a phone on Ink opens on Light', await page.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='light', await page.evaluate(()=>document.documentElement.getAttribute('data-theme')));
     await mk({ docs:D(), extra:'localStorage.setItem("ml_theme","noir");' }, '');
     ok('a phone on Noir opens on Dark', await page.evaluate(()=>document.documentElement.getAttribute('data-theme'))==='dark', '');
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const th = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-theme]')].map(b=>b.dataset.optTheme));
     ok('Settings offers Light and Dark only', JSON.stringify(th.sort())==='["dark","light"]', JSON.stringify(th));
 
@@ -76,11 +77,11 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* Text size in the Shop menu */
     await mk({ docs:D() }, '');
     const z0 = await page.evaluate(()=>localStorage.getItem('ml_density')||'');
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(500); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const pct0 = await page.locator('#shopMenuEl .smzpct').innerText().catch(()=>'');
-    await page.locator('#shopMenuEl [data-sm-zoom="1"]').click(); await page.waitForTimeout(500);
-    const pct1 = await page.locator('#shopMenuEl .smzpct').innerText().catch(()=>'');
-    ok('the ⋯ menu has Text size; + makes the text bigger and the menu stays open', !!pct0 && parseInt(pct1)>parseInt(pct0), pct0+' → '+pct1);
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
+    const pct = ()=>page.locator('.seg:has(#optZoomPlus) span').innerText(); const pct0 = await pct().catch(()=>'');
+    await page.locator('#optZoomPlus').click(); await page.waitForTimeout(500);
+    const pct1 = await pct().catch(()=>'');
+    ok('Settings › Look has Text size; + makes the text bigger', !!pct0 && parseInt(pct1)>parseInt(pct0), pct0+' → '+pct1);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
 
     /* Edit item */

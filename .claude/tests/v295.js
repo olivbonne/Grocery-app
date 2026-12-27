@@ -9,6 +9,7 @@
      hiding a block keeps it (dimmed) while editing and removes it after Done; all of it survives a relaunch;
    - the Plan page's week menu has Edit this page too; hiding the Tip there hides it;
    - Reset (after its question) puts the page back; the setting is a look (not in either exclude list), and has its French. */
+const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -82,13 +83,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     const o0 = await order();
     const outl0 = await page.evaluate(()=>!!document.querySelector('.pblocks.editing, .pblbl, #pageEditBar'));
     ok('out of edit mode: Your list before Regulars, no outlines or toolbars', o0.indexOf('shop.list')>=0 && o0.indexOf('shop.list') < o0.indexOf('shop.regulars') && !outl0, JSON.stringify(o0));
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smHome').click(); await page.waitForTimeout(300); /* SUPERSEDED by v3.22: Edit this page is under At home */
-    await page.locator('#smEditPage').click(); await page.waitForTimeout(500);
+    await moved(page, 'smEditPage'); await page.waitForTimeout(900);   /* SUPERSEDED by v3.96: from Settings › Look › Advanced look */
+   
     const ed = await page.evaluate(()=>({ bar:(document.getElementById('pageEditBar')||{}).textContent||'', labels:[...document.querySelectorAll('.pblocks.editing .pblbl')].map(x=>x.textContent) }));
     await page.locator('#zoomer .pill[data-pill="1"]').click({ force:true }); await page.waitForTimeout(500);
     const ticked = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return (c.items||[]).some(i=>i.checked); });
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-edit.png') });
-    ok('⋯ › Edit this page: the blocks are named ("Your list", "Regulars"), a bar says "Editing this page", and a tap on a tile does not tick it',
+    ok('Edit this page: the blocks are named ("Your list", "Regulars"), a bar says "Editing this page", and a tap on a tile does not tick it',
       /Editing this page/.test(ed.bar) && ed.labels.includes('Your list') && ed.labels.includes('Regulars') && !ticked, JSON.stringify({ ed, ticked }));
     await page.locator('.pblock[data-pb="shop.regulars"] [data-pbmove="-1"]').click(); await page.waitForTimeout(400);
     const o1 = await order();
@@ -120,7 +121,8 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* Reset */
     await page.locator('#bottomnav .navbtn').nth(1).click(); await page.waitForTimeout(900);
     page.once('dialog', d=>d.accept());
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smHome').click(); await page.waitForTimeout(300); /* SUPERSEDED by v3.22: Edit this page is under At home */ await page.locator('#smEditPage').click(); await page.waitForTimeout(400);
+    await moved(page, 'smEditPage'); await page.waitForTimeout(900);   /* SUPERSEDED by v3.96: from Settings › Look › Advanced look */
+   
     await page.locator('#peReset').click(); await page.waitForTimeout(500);
     const o5 = await order(); const lay2 = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_pagelay')||'{}'));
     ok('Reset puts the Shop page back (Your list before Regulars, nothing hidden or narrowed) and leaves the Plan page\'s choice', o5.indexOf('shop.list') < o5.indexOf('shop.regulars') && !o5.some(x=>/\(h\)/.test(x)) && !lay2.shop && !!lay2.plan, JSON.stringify({ o5, lay2 }));

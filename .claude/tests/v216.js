@@ -14,6 +14,7 @@
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -89,7 +90,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     const plan = await contrastOf('.pddate, .pdempty, .pghost, .pdpast span');
     const shownDays = await page.locator('.planday').count();
     ok('Plan\'s dates and "Nothing planned" read at 4.5:1 or better', shownDays>=1 && plan.length>=shownDays && worst(plan)>=4.5, JSON.stringify({n:plan.length, days:shownDays, worst:worst(plan).toFixed(2)}));
-    await tap('#setNavP');
+    await openSettings(page);
     const sect = await contrastOf('.optsect');
     ok('Settings\' section names read at 4.5:1 or better', sect.length>=5 && worst(sect)>=4.5, JSON.stringify({n:sect.length, worst:worst(sect).toFixed(2)}));
     for(const th of ['dark','ink','noir']){
@@ -159,7 +160,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     ok('…and lets it go once the cart is empty', w2.rel>=1, JSON.stringify(w2));
     await mk(L16.map((x,i)=>Object.assign({},x,{checked:i<2})), 'localStorage.setItem("ml_wakelock","0"); localStorage.setItem("ml_optcoll","[]");', wakeInit);
     ok('Settings › Keep screen on, Off: it never asks', (await page.evaluate(()=>window.__wl.req))===0, '');
-    await tap('#setNav');
+    await openSettings(page);
     ok('…and the setting is there, under Sound', await page.evaluate(()=>!!document.querySelector('[data-opt-wake="1"]') && !!document.querySelector('[data-opt-wake="0"].on')), '');
 
     /* ── R13. built for VoiceOver ──────────────────────────────────────── */
@@ -169,7 +170,7 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     ok('the Shop page has one main landmark, the list name as its heading, and a heading per category', ax.main===1 && ax.h1.length===1 && /Groceries|Sandbox/.test(ax.h1[0]) && ax.h2>=ax.cats && ax.cats>=5, JSON.stringify(ax));
     await tap('#planNav'); await require('./_recipe-form.js').week(page);
     const axp = await page.evaluate(()=>({ main:document.querySelectorAll('[role=main]').length, h1:document.querySelectorAll('[role=heading][aria-level="1"]').length }));
-    await tap('#setNavP');
+    await openSettings(page);
     const axs = await page.evaluate(()=>({ main:document.querySelectorAll('[role=main]').length, h1:[...document.querySelectorAll('[role=heading][aria-level="1"]')].map(e=>e.textContent.trim()) }));
     ok('…and so do Plan and Settings', axp.main===1 && axp.h1===1 && axs.main===1 && axs.h1.join()==='Settings', JSON.stringify({axp, axs}));
 

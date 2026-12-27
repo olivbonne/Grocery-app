@@ -11,6 +11,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -57,7 +58,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* the look page */
     await mk('localStorage.setItem("ml_optcoll","[]");');
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600); await page.locator('[data-lk-area="sheets"]').click(); await page.waitForTimeout(500);   /* SUPERSEDED by v3.49: the Sheets area is picked at the page's top */
     const ch = await page.evaluate(()=>[...document.querySelectorAll('[data-lk-sheet]')].map(b=>b.dataset.lkSheet));
     ok('Customise the look › Sheets: the chooser offers Edit item, Smart add, Add items, My card, Other sheets', JSON.stringify(ch)==='["edit","smart","add","card","other"]', JSON.stringify(ch));

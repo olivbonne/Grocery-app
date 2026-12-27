@@ -20,6 +20,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.07 the app reopens on the
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -131,7 +132,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     const ydayKey = yday.getFullYear()+"-"+String(yday.getMonth()+1).padStart(2,"0")+"-"+String(yday.getDate()).padStart(2,"0");
     const snapList = [{ day:ydayKey, at:yday.getTime(), v:'v2.14', list:{ items:[it('s1','Snapshot apple','fruit'),it('s2','Snapshot pear','fruit'),it('s3','Snapshot plum','fruit')], buyAgain:[{name:'Old regular',cat:'others',qty:1,weight:'',sub:'',ts:1}], plan:{days:{},recipes:[],saved:[]}, prices:{} } }];
     await mk(LIST15, `localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_snap_v101", ${JSON.stringify(JSON.stringify(snapList))});`, { init:shareInit });
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     await tap('#optBackup');
     const file = await page.evaluate(()=>({ name:window.__sharedName, text:window.__sharedFile }));
     let bk=null; try{ bk=JSON.parse(file.text); }catch(e){}
@@ -162,9 +163,9 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await page.evaluate(()=>{ Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForTimeout(200);
     ok('…and only one a day', (await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_snap_v101')||'[]').length))===2, '');
-    await tap('#optHistClear, #setNavP').catch(()=>{});
+    await tap('#optHistClear').catch(()=>{});
     await page.evaluate(()=>{ Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true}); });
-    await tap('#cartNav'); await tap('#setNav');
+    await tap('#cartNav'); await openSettings(page);
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.snaprow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()));
     ok('Settings › Other lists the copies on this phone', rows.length===2 && /5 items/.test(rows[0]) && /3 items/.test(rows[1]), JSON.stringify(rows));
     await tap('[data-snaprestore="1"]');

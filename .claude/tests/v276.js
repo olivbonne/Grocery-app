@@ -131,12 +131,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 5. the ⋯ menu's shop list */
     const many = Array.from({length:16},(_,i)=>({ id:'c'+i, name:'Shop number '+(i+1), aisles:[] }));
     await mk({ doc:D({ stores:many }) });
-    /* SUPERSEDED by v3.93: on Shop the pin picks the shop; the row is in the Plan page's ⋯ */
-    await page.locator('#planNav').click(); await page.waitForTimeout(700); await page.locator('#shopMenuP').click(); await page.waitForTimeout(400);
-    /* SUPERSEDED by v3.10: the Store row is folded to the chosen shop and Change — open it. Still protects: every shop shows, unclipped. */
-    await page.locator('#smStoreChange').click(); await page.waitForTimeout(300);
-    const sm = await page.evaluate(()=>{ const b=document.querySelector('.smstores'); return { clip:b.scrollHeight>b.clientHeight+1, n:b.querySelectorAll('[data-sm-store]').length }; });
-    ok('the Shop ⋯ menu shows every shop (no clipped box)', !sm.clip && sm.n>=19, JSON.stringify(sm));
+    /* SUPERSEDED by v3.93, again by v3.96: the pin's sheet has the shops, no menu has. Still protects: every shop shows, and the last can be reached */
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400);
+    const sm = await page.evaluate(()=>{ const s=document.querySelector('#spSheet'), b=s.querySelectorAll('[data-sm-store]'), l=b[b.length-1]; l.scrollIntoView({ block:'center' }); const r=l.getBoundingClientRect(), o=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return { hit:l.contains(o), n:b.length }; });
+    ok('the pin shows every shop (none out of reach)', sm.hit && sm.n>=19, JSON.stringify(sm));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

@@ -10,6 +10,7 @@
    E. a layout is part of a style: the look a style saves has both keys, and Reset look takes them away;
    F. the web's results have the layout too, and one that could not be read says why in full;
    G. picking a recipe for a day works from every layout. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -44,7 +45,7 @@ const seed = x => `(() => { if(localStorage.getItem("ml_me")) return;
       ls:k=>page.evaluate(k=>localStorage.getItem(k), k), n:sel=>page.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).length, sel), text:sel=>page.evaluate(s=>{ const e=document.querySelector(s); return e ? e.textContent.replace(/\s+/g,' ').trim() : ''; }, sel),
       shot:async n=>{ if(out) await page.screenshot({ path:out.replace(/\.png$/,'')+'-'+n+'.png' }); } };
     P.plan = () => P.tap('#planNav, #planNavP, #planNavS', 1300); P.shop = () => P.tap('#cartNav, #cartNavP, #shopNavP', 1300);
-    P.sett = async s => { await P.js('#setNavP, #setNav, #setNavS', 1200); if(await P.n('#lookBack')) await P.js('#setNav, #setNavS', 500); await P.js(`.optsect[data-sect="${s}"]`, 400); };
+    P.sett = async s => { await openSettings(page, true); await openSettings(page, true); await P.js(`.optsect[data-sect="${s}"]`, 400); };
     /* the wall as it is drawn: how many cards on its fullest row, and what is wrong with any card */
     P.wall = () => page.evaluate(() => { const w=document.querySelector('.rwall'), cs=[...w.querySelectorAll('.rwc')].filter(c=>c.getClientRects().length), R=e=>e.getBoundingClientRect(), rows={}, bad=[];
       for(const c of cs){ const r=R(c), k=Math.round(r.top); rows[k]=(rows[k]||0)+1; const nm=(c.querySelector('b')||c).textContent; if(r.left<0 || r.right>innerWidth+.5) bad.push('off the side: '+nm);
@@ -66,7 +67,7 @@ const seed = x => `(() => { if(localStorage.getItem("ml_me")) return;
     ok('Look has the tiles in one card, then Advanced look and Advanced tile look', l.endsWith(`Text size|${TI}|Advanced look|Advanced tile look`), l); await P.page.evaluate(()=>document.querySelector('[data-opt-rlook]').scrollIntoView({ block:'center' })); await P.shot('look');
     ok('the switch is on, Shop\'s row shows Comfy and Plan\'s shows Simple', await P.n('[data-opt-apart="1"].on')===1 && await P.n('[data-opt-qlook="comfy"].on')===1 && await P.n('[data-opt-rlook="simple"].on')===1 && await P.n('.seglook .on')===2, '');
     await P.js('#optTileLook'); ok('Advanced tile look opens from there, and Back returns to Look', (await P.text('.topfix .title, .title.disp'))==='Advanced tile look', await P.text('.title.disp')); await P.js('#lookBack'); ok('…to Look', (await P.text('.title.disp'))==='Look', await P.text('.title.disp'));
-    await P.sett('Shopping'); const sh = await names('Shopping'); ok('Shopping has no tile setting left', sh==='Your shop|Store|Sort|Behaviour|Adding|Prices & cards', sh);
+    await P.sett('Shopping'); const sh = await names('Shopping'); ok('Shopping has no tile setting left', sh==='Your shop|Store|Sort|Behaviour|Adding|Prices & cards|Tools|What\'s in the fridge?|Which store is cheaper|What we spend' /* v3.96: Tools */, sh);
     /* D: Plan's pick leaves Shop alone; the switch */
     await P.sett('Look'); await P.js('[data-opt-rlook="compact"]'); ok('a pick for the recipes is kept', (await P.ls('ml_rcpcols'))==='4' && (await P.ls('ml_largecols'))==='3' && await P.n('[data-opt-rlook="compact"].on')===1, ''); await P.js('#undoBtn'); ok('…Undo puts it back, with nothing stored', (await P.ls('ml_rcpcols'))===null && await P.n('[data-opt-rlook="simple"].on')===1, '');
     await P.js('[data-opt-rlook="compact"]'); await P.shop(); ok('…and Shop is as it was', (await shop())===s0, '');

@@ -9,6 +9,7 @@
    - the language registry: tr() reads LANGS, an unknown code falls back to English, every table carries every key of the
      French one; in the app the Language row is built from LANGS and a stored code that is not in it means English;
    - the app still loads, shows the list, and writes through the door (a tick reaches the stub's setDoc). */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -80,11 +81,11 @@ const seed = (lang) => `(() => { if(localStorage.getItem("t_seeded")) return; lo
     const w = await page.evaluate(() => window.__writes || []);
     ok('the app loads, and a tick is written through the door to lists/{code}', w.includes('lists/v101'), JSON.stringify(w));
     await mk('xx');
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     const langBtns = await page.evaluate(() => [...document.querySelectorAll('[data-opt-lang]')].map(b => [b.dataset.optLang, b.classList.contains('on')]));
     ok('a stored language the app does not know means English; the setting shows one button per language', langBtns.length === 2 && langBtns.find(b => b[0] === 'en')[1] === true, JSON.stringify(langBtns));
     await mk('fr');
-    ok('French still works', /Réglages|Paramètres|Acheter|Liste/.test(await page.evaluate(() => document.body.innerText)), '');
+    ok('French still works', /Menus/.test(await page.evaluate(() => document.querySelector('#bottomnav').textContent)) /* SUPERSEDED by v3.96: Settings' name is not in the bar */ && /Courses/.test(await page.evaluate(() => document.body.innerText)), '');
   } catch (e) { ok('suite ran to the end', false, (e.stack || e.message).slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

@@ -16,6 +16,7 @@
    E. People: read from the server, not this phone's old copy; more than four people; Remove takes the name off the list record too (put back as this phone had
       written it before) and turns the link off; a phone taken off settles on its note, without redrawing for ever; a link past its end is turned off by the first phone to open;
    F. French, a 320px phone, dark: nothing cut, every button big enough. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -71,7 +72,7 @@ const IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/60
     P.tap=async(s,w)=>{ await page.locator(s).first().click(); await page.waitForTimeout(w||350); }; P.has=s=>page.evaluate(s=>!!document.querySelector(s),s); P.ls=k=>page.evaluate(k=>localStorage.getItem(k),k);
     P.txt=s=>page.evaluate(s=>{ const e=document.querySelector(s||'#app'); return e?e.innerText.replace(/\s+/g,' ').trim():''; },s); P.db=p=>page.evaluate(p=>window.__srv.docs[p],p);
     P.set=(p,v)=>page.evaluate(([p,v])=>{ Object.assign(window.__srv.docs[p],v); window.__fire(); },[p,v]); P.shot=async n=>{ if(out) await page.screenshot({ path:out.replace(/\.png$/,'')+'-'+n+'.png' }); };
-    P.account=async()=>{ await page.evaluate(()=>[...document.querySelectorAll('.navbtn')].pop().click()); await page.waitForTimeout(500); await page.evaluate(()=>[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Account').click()); await page.waitForTimeout(350); };
+    P.account=async()=>{ await openSettings(page, true); await page.waitForTimeout(500); await page.evaluate(()=>[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Account').click()); await page.waitForTimeout(350); };
     P.code=()=>P.ls('ml_lastlist'); P.items=()=>page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_'+localStorage.getItem('ml_lastlist'))||'{}').items||[]).map(i=>i.name).sort().join());
     await P.go(o.q, o.wait); return P; };
   const ACL=(ids,k,x)=>Object.assign({ acl:Object.fromEntries(ids.map(([u])=>[u,true])), names:Object.fromEntries(ids), joinKey:k, openUntil:0, joinProof:{} }, x||{});

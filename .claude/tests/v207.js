@@ -23,6 +23,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v1.86 dismiss before opening; v1.91 assert WHICH value; v2.00 the seed
    returns early once seeded. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
@@ -80,7 +81,7 @@ const SEED = `(() => {
   try{
     /* ── A. Icon size ──────────────────────────────────────────────────── */
     const s0 = await tile('Croissant');
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     /* SUPERSEDED by v2.87: Fill joins S to XL (and is the default); still protects: the Icon size row with its sizes */
     /* SUPERSEDED by v3.24: Icon size is gone (the one tile: each layout has its own largest icon). Still protects: Settings
        offers no Icon size row, and a phone that stored XL draws its tiles exactly as before — the choice stays, unread. */

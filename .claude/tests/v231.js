@@ -13,6 +13,7 @@
      records prices under the cart's names and forgets the cart.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -61,7 +62,6 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1500); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
-  const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
   const ls = k=>page.evaluate(k=>localStorage.getItem(k), k);
   const pill = id=>page.locator(`#zoomer .pill[data-pill="${id}"]:visible`).first();   // visible: the urgent strip keeps hidden copies
 
@@ -86,7 +86,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── a card in Settings ──────────────────────────────────────────── */
     await mk({ store:'dand' });
-    await tap('#setNav');
+    await openSettings(page);
     /* SUPERSEDED by v2.35: "Add a membership card" opens the add panel (scan, photo, or type it in), and the form no longer asks which
        shop — it is worked out from the name or number. Still protects: the form asks for a name, refuses a card with
        nothing to show, and saves a typed number without its spaces, as a Coles card. */
@@ -105,7 +105,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await tap('#cardClose');
     const saved = JSON.parse(await ls('ml_cards')||'[]');
     ok('…with its number it is saved on this phone (spaces dropped)', saved.length===1 && saved[0].num==='6008943218616910' && saved[0].chain==='coles', JSON.stringify(saved));
-    await tap('#setNav');   // SUPERSEDED by v3.23: the card was added from the Shop ⋯ menu; the list of cards is in Settings
+    await openSettings(page);   // SUPERSEDED by v3.23: the card was added from the Shop ⋯ menu; the list of cards is in Settings
     /* SUPERSEDED by v3.48: Cards at the till is under Prices & cards. Still protects: the cards are listed in Settings, each with Show */
     /* SUPERSEDED by v3.77: the group is called Cards (the household's word) */ ok('…and listed under Prices & cards › Cards', await page.evaluate(()=>{ const h=[...document.querySelectorAll('.optsect')].find(x=>x.dataset.sect==='Shopping' /* SUPERSEDED by v3.74: in the group Prices & cards of Shopping */), b=h&&h.nextElementSibling;
       return !!(b && [...b.querySelectorAll('.optsub')].some(e=>/^Cards$/.test(e.textContent.trim())) && b.querySelector('[data-card-open]')); }), '');

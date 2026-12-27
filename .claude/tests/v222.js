@@ -10,6 +10,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.20 a row is
    found by an anchored name (hasText ignores case). Long-press = pointerdown, 600 ms, pointerup (the app waits 450). */
+const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -45,7 +46,7 @@ const seed = (store, extra) => `(() => {
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1500); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
-  const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
+  const menu = id=>moved(page, id);   // SUPERSEDED by v3.96: the ⋯ no longer has these: where each one is now is in _nav.js
   const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'));
   /* every tile on the list (not the cart): its name, its last line, the section it sits in */
   const tiles = ()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill]')].filter(p=>p.offsetParent!==null).map(p=>{ const s=p.closest('section');
@@ -121,7 +122,7 @@ const seed = (store, extra) => `(() => {
     if(await page.locator('#mainInput').count()){ await page.locator('#mainInput').press('Enter'); await page.waitForTimeout(1600); }
 
     /* ── text that leaves the app ───────────────────────────────────────── */
-    await menu('smSend', 1);   /* SUPERSEDED by v3.23: Send what's to buy left Settings for the Shop ⋯ menu. Still protects: the text that leaves the app */
+    await menu('smSend');   /* SUPERSEDED by v3.23: Send what's to buy left Settings for the Shop ⋯ menu. Still protects: the text that leaves the app */
     const shared = await page.evaluate(()=>window.__shared && window.__shared.text || '');
     ok('"Send what\'s to buy" says the shop and the note', /• Tofu \(Asian Richmond\) — firm/.test(shared) && /• Milk \(Asian Glenferrie\) — 2L full cream/.test(shared) && /• Rice — jasmine 5kg/.test(shared), shared.slice(0,300));
 

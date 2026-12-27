@@ -13,6 +13,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.15 the
    worker's own requests cannot be stubbed, so its cached SDK is swapped for the stub before going offline — the
    real SDK must never run in a test. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { spawnSync } = require('child_process');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -130,7 +131,7 @@ async function swUnit(){
     ok('it boots: the list is there', /Croissant/.test(l1.txt) && /Chicken thigh/.test(l1.txt), l1.txt.replace(/\s+/g,' ').slice(0,80));
     ok('…its styles apply (Outfit, the bar fixed at the bottom)', /Outfit/.test(l1.font) && l1.nav==='fixed', JSON.stringify(l1));
     ok('…the drawings come from the data module (a drawn croissant, drawn category marks)', l1.drawn && l1.mark, JSON.stringify(l1));
-    await page.locator('#setNav').click(); await page.waitForTimeout(700);
+    await openSettings(page); await page.waitForTimeout(700);
     ok('…and so do the stores (Settings › Sort lists Coles Dandenong)', await page.evaluate(()=>[...document.querySelectorAll('.storechip')].some(b=>/Coles Dandenong/.test(b.textContent))), '');
 
     /* ── offline, with the worker ─────────────────────────────────────── */

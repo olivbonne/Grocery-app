@@ -10,6 +10,7 @@
      while it is folded;
    - Look ends with the Advanced look button; Line weight is not on the everyday page;
    - the new words have their French. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -33,7 +34,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
       localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
-    await pg.click('#setNav'); await pg.waitForTimeout(600);
+    await openSettings(pg); await pg.waitForTimeout(600);
     const vis = sel => pg.evaluate(sel => { const e = document.querySelector(sel); return !!(e && e.offsetParent !== null && e.getBoundingClientRect().height > 0); }, sel);
     const s0 = await pg.evaluate(() => { const shown = e => e.offsetParent !== null;
       const secs = [...document.querySelectorAll('.optpage .optsect')].filter(shown).map(h => h.dataset.sect);
@@ -44,7 +45,8 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-top.png') });
     /* SUPERSEDED by v3.48: seven sections — Smart features split into Adding & planning and Prices & cards. Still protects: exactly the everyday sections, in order */
     ok('everyday Settings has six sections: Look, Shopping, Smart features, Lists & people, Your data, Help', s0.secs.join('|') === 'Look|Shopping|Planning|Account|Help' /* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same */, s0.secs.join('|'));
-    ok('no action is a button in Settings any more', s0.acts.length === 0, JSON.stringify(s0.acts));
+    /* SUPERSEDED by v3.96: the cheaper store and spending are back, in Shopping › Tools; the rest are still not in Settings */
+    ok('of the actions, only the cheaper store and spending are buttons in Settings', s0.acts.join() === 'Which store is cheaper,What we spend', JSON.stringify(s0.acts));
     ok('Look ends with the two Advanced look buttons, and Line weight is not on the everyday page', /* SUPERSEDED by v3.92: Advanced tile look is under it, from Shopping */ s0.lookLast === 'optTileLook' && !s0.lineW, JSON.stringify([s0.lookLast, s0.lineW]));
     /* Diagnostics */
     await pg.evaluate(() => document.querySelector('#optDiagFold').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(200);
@@ -65,15 +67,14 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     /* SUPERSEDED by v3.41: the action is called "Read receipt" now (the household); still protects: the search finds it, focus kept */
     ok('typing "receipt" shows "→ Read receipt", the field still focused (no redraw)', a1.shown.length === 1 && /Read receipt/.test(a1.shown[0]) && a1.focus === 'optSearch', JSON.stringify(a1));
     await pg.fill('#optSearch', ''); await pg.click('#optSearch'); await pg.keyboard.type('spend', { delay: 20 }); await pg.waitForTimeout(400);
-    await pg.locator('[data-optact]:not([hidden])').first().click(); await pg.waitForTimeout(600);
+    await pg.locator('#optSpend').click();   /* SUPERSEDED by v3.96: a row of Shopping again, no action of the search */ await pg.waitForTimeout(600);
     ok('…and "spend" → What we spend opens its sheet from there', !!(await pg.$('#spendSheet')), '');
     await pg.keyboard.press('Escape'); await pg.evaluate(() => { const c = document.querySelector('#spendClose'); if (c) c.click(); }); await pg.waitForTimeout(400);
-    /* the ⋯ menu still has them */
     await pg.evaluate(() => { const b = document.querySelector('.bottomnav [data-nav="shop"], #shopNav'); if (b) b.click(); }); await pg.waitForTimeout(500);
     if (!(await pg.$('#shopMenu'))) { await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`); await pg.waitForTimeout(1200); if (!(await pg.$('#shopMenu'))) { await pg.locator('.navbtn').nth(1).click(); await pg.waitForTimeout(500); } }
-    await pg.click('#shopMenu'); await pg.waitForTimeout(400); await pg.click('#smHome'); await pg.waitForTimeout(400);
-    const m = await pg.evaluate(() => ['tcCard', 'tcRcpt', 'smCompare', 'smSend', 'smOcc', 'smSpend'].filter(id => !document.getElementById(id)));
-    ok('every action is still on the Shop page: card and receipt in its top bar (v3.93), cheaper store, send, occasions, spending in its ⋯', m.length === 0, JSON.stringify(m));
+    /* SUPERSEDED by v3.96: the cheaper store, the fridge and spending are in Settings › Shopping › Tools; occasions are off the screens */
+    const m = await pg.evaluate(() => ['tcCard', 'tcRcpt'].filter(id => !document.getElementById(id)));
+    ok('the card and the receipt are in the Shop page\'s top bar (v3.93)', m.length === 0, JSON.stringify(m));
     const fr = fs.readFileSync(path.join(ROOT, 'js', 'i18n.js'), 'utf8');
     ok('the new words have their French', /"Lists & people":/.test(fr) && /"Diagnostics":/.test(fr) && /"Look":/.test(fr), '');
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

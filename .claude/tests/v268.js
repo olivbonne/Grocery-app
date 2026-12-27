@@ -13,6 +13,7 @@
    - the line under an item's name is as big as its quantity (13px).
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -99,17 +100,18 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('no "✨ AI order · …" line above the Shop list', !/AI order ·/.test(await page.evaluate(()=>document.body.innerText)), '');
 
     /* D. the Shop menu */
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    const m0 = await page.evaluate(()=>({ theme:document.querySelectorAll('[data-sm-theme]').length, cat:document.querySelectorAll('[data-sm-caton]').length, sort:[...document.querySelectorAll('[data-sm-sort]')].map(b=>b.dataset.smSort) }));
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
+    const m0 = await page.evaluate(()=>({ theme:document.querySelectorAll('[data-opt-theme]').length, cat:document.querySelectorAll('[data-opt-caton]').length, sort:[...document.querySelectorAll('[data-opt-sort]')].map(b=>b.dataset.optSort) }));
     /* SUPERSEDED by v3.34: Group by category is one switch, not an On/Off pair (data-sm-caton carries the state it turns to). Still protected: all three are in the menu */
-    ok('the ⋯ menu has Theme, Group by category and Sort', m0.theme===2 && m0.cat===1 && m0.sort.includes('cat') && m0.sort.includes('alpha'), JSON.stringify(m0));
-    await page.locator('[data-sm-theme="dark"]').click(); await page.waitForTimeout(300);
-    await page.locator('[data-sm-caton="1"]').click(); await page.waitForTimeout(300);
-    const m1 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), caton:localStorage.getItem('ml_caton'), open:!!document.querySelector('#shopMenuEl') }));
-    ok('…they work, and the menu stays open', m1.theme==='dark' && m1.caton==='1' && m1.open, JSON.stringify(m1));
+    ok('Settings has Theme, Group by category and Sort', m0.theme===2 && m0.cat===2 && m0.sort.includes('cat') && m0.sort.includes('alpha'), JSON.stringify(m0));
+    await page.locator('[data-opt-theme="dark"]').click(); await page.waitForTimeout(300);
+    await page.locator('[data-opt-caton="1"]').click(); await page.waitForTimeout(300);
+    const m1 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), caton:localStorage.getItem('ml_caton'), open:!!document.querySelector('.optpage') }));
+    ok('…they work, and the page stays', m1.theme==='dark' && m1.caton==='1' && m1.open, JSON.stringify(m1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
+    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
     await page.locator('[data-sm-sort="alpha"]').click(); await page.waitForTimeout(300);
-    ok('…Sort too', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), await page.evaluate(()=>localStorage.getItem('ml_sorts')));
+    ok('…Sort in the ⋯ too', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), await page.evaluate(()=>localStorage.getItem('ml_sorts')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

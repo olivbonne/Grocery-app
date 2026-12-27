@@ -11,6 +11,7 @@
    - Advanced look goes back to Look, and the styles are on it (v3.74); in French the titles are in French; nothing is wider than a 360px phone.
 
    This suite never stores ml_optcoll "[]" (the one-page view the older suites use): it is the check of the way there. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -40,14 +41,14 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message)); page.on('dialog',d=>d.dismiss().catch(()=>{}));
     await page.addInitScript(seed(extra));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    await tap('#setNav, #setNavP, #setNavS'); await page.waitForTimeout(500); };
+    await openSettings(page); await page.waitForTimeout(500); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(450); };
   const shot = async(n)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
   const title = ()=>page.evaluate(()=>document.querySelector('#topfix .title').textContent.trim());
   const open = async(n)=>{ await tap(`.optsect[data-sect="${n}"]`); };
   const go = async(n)=>{ await tap(n==='Privacy' ? '#optPrivacy' : `.optgo:is([data-optgo="${n}"], [data-optfold="${n}"])`); };
   const back = async()=>{ await tap('#lookBack'); };
-  const home = async()=>{ await tap('#setNav'); };
+  const home = async()=>{ await openSettings(page); };
   const vis = `(e=>!!e && e.getClientRects().length>0 && getComputedStyle(e).visibility!=='hidden')`;
   /* the controls of the everyday sections, by what they are; only=true: the ones on screen now */
   const controls = (only)=>page.evaluate(({only,vis})=>{ const v=eval(vis);
@@ -132,7 +133,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── H. the styles and Advanced look belong to Look ── */
     await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
     await tap('#optLook'); await shot('advanced'); ok('Advanced look opens', await title()==='Advanced look', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
-    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await tap('#setNavP'); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await openSettings(page); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
 
     /* ── I. a phone that had folded sections, dark, French, narrow ── */
     await mk(`localStorage.setItem("ml_optcoll", JSON.stringify(["Look","Help"])); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_lang","fr");`, 360); await shot('fr-home');

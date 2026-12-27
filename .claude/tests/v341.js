@@ -11,6 +11,7 @@
    - "Use this look on every phone in the list" keeps the look in the list for everyone, and another phone takes it by itself;
    - this release is urgent (index.html carries <meta name="ml-release" content="now">) — every phone takes it at once;
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -72,7 +73,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
        (by O) for every phone, this phone marks it taken, and another phone takes it by itself (below). */
     /* SUPERSEDED again by v3.74: no Manage styles page; a look changed by hand is saved from the menu of "Your own", and made the default from its own chip's. */
     pg.on('dialog', d => d.accept());
-    await pg.evaluate(() => { localStorage.setItem('ml_gapx', '9'); document.getElementById('setNav').click(); }); await pg.waitForTimeout(700);
+    await pg.evaluate(() => localStorage.setItem('ml_gapx', '9')); await openSettings(pg, true); await pg.waitForTimeout(700);
     await ST.saveOwn(pg, '.optpage', 'Mine'); const mine = await pg.evaluate(() => document.querySelector('.optpage [data-style-use]').dataset.styleUse);
     await ST.act(pg, '.optpage', mine, 'def', null, 1500);
     const L = await pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('ml_cache_v101')); const a = c.looks && c.looks['*']; return a ? { by: a.by, n: Object.keys(a.keys || {}).length, seen: +localStorage.getItem('ml_lookall') === a.at } : null; });

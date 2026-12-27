@@ -16,6 +16,7 @@
    - no console error. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -50,24 +51,11 @@ const MSG = "Can you get baguette  , feta cheeese, our fav cheese on your way ba
 
     /* the ⋯ menu */
     let { ctx, pg } = await open();
-    await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const m = await pg.evaluate(() => { const rows = [...document.querySelectorAll('.smtiles .smtlabel')].map(l => l.textContent);
-      const look = [...document.querySelectorAll('[data-sm-look]')].map(b => b.textContent);
-      const lookRow = document.querySelector('[data-sm-look]').closest('.smtiles'), next = lookRow.nextElementSibling;
-      const prev = lookRow.previousElementSibling; return { rows, look, nextIsGroup: !!(next && next.querySelector('[data-sm-caton]')), prevIsGroup: !!(prev && prev.querySelector('[data-sm-caton]')), groupInMore: !!document.querySelector('#smMoreBox [data-sm-caton]') }; });
-    await pg.click('#smMore'); await pg.waitForTimeout(400);
-    /* SUPERSEDED by v3.46: the looks row itself is labelled "Tiles" now ("Style" is a saved whole look). Still protects: no
-       separate tiles-across row (data-sm-cols), and only one row says Tiles — the looks' own. */
-    const tilesRow = await pg.evaluate(() => [...document.querySelectorAll('.smtiles .smtlabel')].filter(l => l.textContent === 'Tiles' && !l.closest('.smlookrow')).length > 0 || !!document.querySelector('[data-sm-cols]'));
-    ok('⋯ menu: Look offers List, Simple, Comfortable, Compact, Variable; Group by category is the row right after it, outside More',
-      /* SUPERSEDED by v3.34: the short label Comfy, and Group by category is a switch right ABOVE Look (the pictures follow it). Still
-         protected: the five looks in order, Group by category beside Look, outside More */
-      JSON.stringify(m.look) === '["List","Simple","Comfy","Compact","Variable"]' && m.nextIsGroup /* SUPERSEDED by v3.35: below Look again */ && !m.groupInMore, JSON.stringify(m));
-    ok('⋯ menu: no Tiles row (the looks set the tiles), even with More display options open', !tilesRow, '');
-    await pg.click('[data-sm-look="variable"]'); await pg.waitForTimeout(600);
-    const v = await pg.evaluate(() => ({ var: !!document.querySelector('#zoomer.largevar'), grid: !!document.querySelector('#zoomer.gridmode'), on: !!document.querySelector('[data-sm-look="variable"].on'), cols: localStorage.getItem('ml_largecols') }));
+    /* SUPERSEDED by v3.96: the looks and Group by category left the ⋯ for Settings › Look. Still protected: Variable gives variable-width tiles and is shown chosen. */
+    await openLook(pg); await pg.click('[data-opt-qlook="variable"]'); await pg.waitForTimeout(600); const on = await pg.evaluate(() => !!document.querySelector('[data-opt-qlook="variable"].on')); await pg.click('#cartNav'); await pg.waitForTimeout(900);
+    const v = await pg.evaluate(() => ({ var: !!document.querySelector('#zoomer.largevar'), grid: !!document.querySelector('#zoomer.gridmode'), cols: localStorage.getItem('ml_largecols') })); v.on = on;
     ok('Variable gives the variable-width tiles, and is shown chosen', v.var && !v.grid && v.on && v.cols === '0', JSON.stringify(v));
-    await pg.keyboard.press('Escape'); await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(700);
+    await pg.keyboard.press('Escape'); await openSettings(pg, true); await pg.waitForTimeout(700);
     const q = await pg.evaluate(() => { const bs = [...document.querySelectorAll('[data-opt-qlook]')]; const row = bs[0] && bs[0].parentElement.getBoundingClientRect();
       return { labels: bs.map(b => b.textContent), fit: bs.every(b => { const r = b.getBoundingClientRect(); return r.left >= row.left - 1 && r.right <= row.right + 1 && b.scrollWidth <= b.clientWidth + 1; }) }; });
     ok('Settings › Quick look has the same five, and they fit in the row', q.labels.length === 5 && q.labels[4] === 'Variable' && q.fit, JSON.stringify(q));

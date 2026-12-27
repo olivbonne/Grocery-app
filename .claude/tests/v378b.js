@@ -9,6 +9,7 @@
 
    SUPERSEDED by v3.81 (O: "can't hear timer when finished, I wasn't on silent"): the sound is an <audio> element's, as a phone plays music.
    The sound engine, all there was until then, comes in only when the element is refused or stands still (F). C did not ring at all. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');
@@ -165,7 +166,7 @@ const seed = `(() => {
       const lp = await page.evaluate(()=>window.__ears.at.slice(0,2)); ok('…the bell and the pause again and again, not the ticking', lp[0]>TICKS-.3 && lp[1]-lp[0]>4 && lp[1]-lp[0]<5, JSON.stringify(lp));
       await tap('#timerBar .tbar', 400); const q2 = await ears(); ok('…and stops', !(await bar()) && q2.tag==='auto' && q2.state==='suspended', JSON.stringify(q2)); }
     for(const deny of [false, true]){
-      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await page.locator('.navbtn', { hasText:'Settings' }).first().click(); await page.waitForTimeout(700);
+      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await openSettings(page); await page.waitForTimeout(700);
       if(!(await page.locator('#optTimerTest').isVisible().catch(()=>false))){ await page.locator('[data-optgo="Planning"], .optgo', { hasText:'Planning' }).first().click(); await page.waitForTimeout(600); }
       await tap('#optTimerTest', 600); const x0 = await text('#tmrSay'); if(deny) await page.evaluate(()=>{ const E=window.__ears; E.deny = true; E.cx.resume = ()=>Promise.reject(new Error('no')); });
       await pass_(5.5); await page.waitForTimeout(6500); const x1 = await text('#tmrSay'), q = await ears(); if(out) await page.screenshot({ path:shot('test-'+(deny?'no':'yes')) });

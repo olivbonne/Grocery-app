@@ -12,6 +12,7 @@
      app's render through A), and the Advanced look page's sheet picker (the one name the app assigns, set_lookSheet)
      switches sheets;
    - the tool that did the move is in the repo and still parses the app. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -53,7 +54,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     const s0 = await pg.evaluate(() => ({ dark: document.body.classList.contains('dark') || document.documentElement.classList.contains('dark'),
       accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), tiles: document.querySelectorAll('#zoomer .pill[data-pill]').length }));
     ok('it starts with the stored look: dark theme on, the stored accent applied, the list drawn', s0.dark && s0.accent && s0.tiles === 2, JSON.stringify(s0));
-    await pg.click('#setNav'); await pg.waitForTimeout(600);
+    await openSettings(pg); await pg.waitForTimeout(600);
     await pg.click('[data-opt-theme="light"]'); await pg.waitForTimeout(500);
     const s1 = await pg.evaluate(() => ({ dark: document.body.classList.contains('dark') || document.documentElement.classList.contains('dark'), stored: localStorage.getItem('ml_theme'),
       on: !!document.querySelector('[data-opt-theme="light"].on') }));

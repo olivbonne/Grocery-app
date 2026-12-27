@@ -71,64 +71,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     const D = DOC({ items:[ it("1","Milk","dairy"), it("2","Bread","bakery") ] });
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:'localStorage.setItem("ml_nosmall","1");' });
     await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    /* SUPERSEDED by v3.22: the shop's things first, the rest under the "At home" fold (closed each time the menu opens); the
-       display options' fold now sits inside it. Still protects: the order, Report last, the display rows folded away */
-    const seqOf = ()=>page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim()).join(' '));
-    const seqHome = await seqOf(), homeExp = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
-    /* SUPERSEDED by v3.26: More display options sits right under Look, outside At home; still protects the order and Report last */
-    ok('closed, the menu reads At the shop: Sort, then Display, then the At home fold (marked closed), then Report a problem last',
-      /* SUPERSEDED by v3.32: Group by category left More display options for the row right after Look (always shown). Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.34: Group by category is a switch row above Look, with no row label of its own (it reads its own title), so the
-         labels read Store, Look. Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.74: the Style row shows once there is a style or a look of your own (this list has neither; "＋ Save mine" is gone). */
-      /* SUPERSEDED by v3.46: a Style row (the list's styles) sits between Store and the looks row, which is labelled Tiles now.
-         Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.55: Sort left More display options for the row right under Store. Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.57: Card and Receipt follow Sort, and the look rows sit under a Display heading (the household's choice). Still protected: the order, the fold closed, Report last */
-      /* SUPERSEDED by v3.93: the shop, the card and the receipt are in the top bar (v393.js). Still protected: the order, the fold closed, Report last */
-      seqHome==='#At the shop Sort #Display Tiles smMore smHome smReport' && homeExp==='false', seqHome);
-    await page.locator('#smHome').click(); await page.waitForTimeout(400);
-    const m0 = await page.evaluate(()=>{ const m=document.getElementById('shopMenuEl');
-      const seq=[...m.querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel')].map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():e.id||e.textContent.trim());
-      return { seq, h:m.scrollHeight, client:m.clientHeight, display:m.querySelectorAll('[data-sm-cols],[data-sm-lines],[data-sm-tileall],[data-sm-zoom],[data-sm-theme],[data-sm-itememoji]').length,   /* SUPERSEDED by v3.55: Sort is always shown, under Store */
-        exp:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'), more:(document.getElementById('smMore')||{}).textContent||'', svg:!!document.querySelector('#smMore svg') }; });
-    const seq = m0.seq.join(' ');
-    /* SUPERSEDED by v3.26: More display options moved under Look, so At home no longer lists it */
-    ok('At home opened, the menu reads At the shop (Sort), Display, At home (cheaper store, fridge, send, occasions, spending, edit this page), then Report a problem last',
-      /^#At the shop Sort #Display Tiles smMore smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(seq), seq);   /* SUPERSEDED by v3.55: Sort under Store; v3.57: Card, Receipt, then Display */   /* SUPERSEDED by v3.34: as above; v3.46: Style, then Tiles */
-    /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category is always shown; five rows are left behind the fold
-       (Show all info, Text size, Theme, Item icons, Sort). Still protected: closed, none of them is shown. */
-    ok('closed, none of the seven display rows is shown', m0.display===0, String(m0.display));
-    ok('the opener says "More display options", is marked closed, and its mark is drawn', /More display options/.test(m0.more) && m0.exp==='false' && m0.svg && !/[›→▸▾⌄]/.test(m0.more), m0.more);
+    /* SUPERSEDED by v3.96 (O: "way too complex"): no groups and no folds any more — Sort, Share list, the styles, More settings. The seven display rows are in Settings › Look.
+       Still protects: the order, and that no display row is shown here. */
+    const seq = await page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, .smtlabel')].map(e=>e.id||e.textContent.trim()).join(' '));
+    ok('the menu reads Sort, Share list, More settings (no Style row on a list with no style), with nothing folded away', seq==='Sort smShare smSettings' && await page.evaluate(()=>!document.querySelector('#shopMenuEl [aria-expanded]')), seq);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
-    await page.locator('#smMore').click(); await page.waitForTimeout(400);
-    const m1 = await page.evaluate(()=>({ open:!!document.getElementById('shopMenuEl'), exp:document.getElementById('smMore').getAttribute('aria-expanded'), more:document.getElementById('smMore').textContent,
-      rows:['tileall','zoom','theme','itememoji'].map(k=>document.querySelectorAll('#smMoreBox [data-sm-'+k+']').length>0) }));
-    const hOpen = await page.evaluate(()=>document.getElementById('shopMenuEl').scrollHeight);
-    /* SUPERSEDED by v3.32: the Tiles row is gone and Group by category moved out of the fold, so the fold hides less: measured
-       closed 786 px of 1111 px open (0.71). The bar is now three quarters. Still protected: closing the fold makes the menu clearly shorter. */
-    /* SUPERSEDED by v3.55: Sort moved out of the fold (it sits under Store), so the fold hides one row less — the bar is four
-       fifths. Still protected: closing the fold makes the menu clearly shorter. (The rows list above no longer names sort.) */
-    ok('…and closed it is at most two thirds the height of the menu with everything shown (as it was before v3.08)', m0.h <= hOpen*4/5, JSON.stringify({ closed:m0.h, everything:hOpen }));
-    /* SUPERSEDED by v3.24: the Height row (data-sm-lines) became Show all info (data-sm-tileall); still protects all seven rows behind the fold */
-    /* SUPERSEDED by v3.32: Tiles is gone and Group by category moved out — the fold holds five rows; still protects every one of them opens */
-    ok('"More display options" opens all seven rows in the menu, which stays open, and then reads "Fewer display options"', m1.open && m1.exp==='true' && m1.rows.every(Boolean) && /Fewer display options/.test(m1.more), JSON.stringify(m1));
-    if(out) await page.screenshot({ path: out.replace(/\.png$/,'-open.png') });
-    /* SUPERSEDED by v3.32: the Tiles row left the box; Show all info is the row tried. Still protected: a row inside works and the box stays open */
-    await page.locator('#smMoreBox [data-sm-tileall="1"]').click(); await page.waitForTimeout(400);
-    const m2 = await page.evaluate(()=>({ cols:localStorage.getItem('ml_tileall'), open:!!document.getElementById('smMoreBox') }));
-    ok('…a row inside still works and the box stays open', m2.cols==='1' && m2.open, JSON.stringify(m2));
-    await page.mouse.click(20, 820); await page.waitForTimeout(300);
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    const m3h = await page.evaluate(()=>({ home:document.getElementById('smHome').getAttribute('aria-expanded'), box:!!document.getElementById('smHomeBox') }));
-    ok('…reopening the menu closes At home again', m3h.home==='false' && !m3h.box, JSON.stringify(m3h));   // v3.22
-    await page.locator('#smHome').click(); await page.waitForTimeout(400);
-    const m3 = await page.evaluate(()=>!!document.getElementById('smMoreBox'));
-    ok('…closing and reopening the menu keeps More display options as it was left, while the app is open', m3);   // SUPERSEDED by v3.22: checked after opening At home
-    await page.locator('#smMore').click(); await page.waitForTimeout(300);
-    ok('…and "Fewer display options" folds it away again', await page.evaluate(()=>!document.getElementById('smMoreBox')));
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-    ok('the new words have their French', ['"At the shop"','"At home"','"Display"','"More display options"','"Fewer display options"','"Your list"'].every(k=>fr.includes(k+':')));
+    ok('the new words have their French', ['"More settings"','"Share list"','"Style"','"Sort"','"Your list"'].every(k=>fr.includes(k+':')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

@@ -16,6 +16,7 @@
    a look control taps [data-lk-area=…] first. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -61,7 +62,7 @@ async function openEdit(pg) {
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);   /* Escape does not close Edit item */
 
     /* 2. Settings › Look: one Icons row */
-    await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP,#setNavS').click()); await pg.waitForTimeout(800);
+    await openSettings(pg, true); await pg.waitForTimeout(800);
     const iconsRow = () => pg.evaluate(() => { const r = [...document.querySelectorAll('.optrow')].find(x => /^Icons\s*i?$/.test(((x.querySelector('.optlabel') || {}).textContent || '').trim()));
       const labels = [...document.querySelectorAll('.optlabel')].map(l => l.textContent.trim());
       if (!r) return { found: false, old: labels.filter(l => /^(Item icons|Category icons|Icon style)$/.test(l)) };

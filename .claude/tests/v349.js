@@ -14,6 +14,7 @@
    - the new words have their French; no console error.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -43,7 +44,7 @@ const AREAS = { page:['Layout & motion', 'Colour'], bars:['Bars and overlays'], 
       pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
       await pg.addInitScript(seed(extra)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2500); };
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
-    const look = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
+    const look = async () => { await openSettings(pg, true); await pg.waitForTimeout(700);
       /* SUPERSEDED by v3.72: Advanced look is on Look's own page, one tap further */ if(!(await pg.locator('#optLook').isVisible())){ await pg.click('.optsect[data-sect="Look"]'); await pg.waitForTimeout(500); }
       await pg.click('#optLook'); await pg.waitForTimeout(600); };
     const area = async a => { await pg.click(`[data-lk-area="${a}"]`); await pg.waitForTimeout(400); };

@@ -15,6 +15,7 @@
    - the kill switch text in the header is unchanged;
    - Settings › Help: "New versions first (tester)" is Off by default and stores ml_tester (in both exclude lists); with
      no worker nothing waits and nothing breaks; the new words have their French. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
@@ -181,7 +182,7 @@ export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export defaul
         localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
         localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);
-      await pg.locator('#setNav').click(); await pg.waitForTimeout(500);
+      await openSettings(pg); await pg.waitForTimeout(500);
       const s0 = await pg.evaluate(() => { const b = document.querySelector('[data-opt-tester="0"]'); return { off: b && b.classList.contains('on'), get: !!document.querySelector('#optSwGet') }; });
       ok('Settings: "New versions first (tester)" is Off by default; with no worker nothing waits', s0.off === true && !s0.get, JSON.stringify(s0));
       await pg.evaluate(() => document.querySelector('[data-opt-tester="1"]').scrollIntoView({ block: 'center' }));
@@ -197,7 +198,7 @@ export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export defaul
           setTimeout(() => ports && ports[0] && ports[0].postMessage(r), 20); } };
         try { Object.defineProperty(navigator, 'serviceWorker', { configurable:true, value: { controller: ctl, ready: Promise.resolve({}), register: () => Promise.resolve({}) } }); } catch(e) {} })()`);
       await pg2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg2.waitForTimeout(1500);
-      await pg2.locator('#setNav').click(); await pg2.waitForTimeout(800);
+      await openSettings(pg2); await pg2.waitForTimeout(800);
       const w1 = await pg2.evaluate(() => { const g = document.querySelector('#optSwGet'); const l = g && g.previousElementSibling;
         if (g) g.scrollIntoView({ block: 'center' }); return { line: l ? l.textContent.trim() : null, btn: g ? g.textContent.trim() : null, shown: !!(g && l && l.offsetHeight > 0 && g.offsetHeight > 0) }; });
       if (out) await pg2.screenshot({ path: out.replace(/\.png$/, '-waiting.png') });

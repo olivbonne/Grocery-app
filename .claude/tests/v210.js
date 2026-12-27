@@ -18,6 +18,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v1.60 drive the real control; v1.91 assert WHICH value; v2.00 the seed
    returns early once seeded; v2.07 the app reopens on the last page. */
+const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -59,7 +60,7 @@ const seed = (extra, checkedStore) => `(() => {
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
-  const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
+  const menu = id=>moved(page, id);   // SUPERSEDED by v3.96: the ⋯ no longer has these: where each one is now is in _nav.js
   const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'));
   const heights = ()=>page.evaluate(()=>[...document.querySelectorAll('#zoomer .pill[data-pill]')].map(p=>Math.round(p.getBoundingClientRect().height)));
 
@@ -149,13 +150,13 @@ const seed = (extra, checkedStore) => `(() => {
     /* ── E. share the list ─────────────────────────────────────────────── */
     /* SUPERSEDED by v2.13: the banner's share button became "Report a problem"; sending the list to another app
        moved to Settings › Other. Still protects the text that is sent: what is to buy, grouped, with amounts. */
-    await menu('smSend', 1);   /* SUPERSEDED by v3.23: Send what's to buy left Settings for the Shop ⋯ menu. Still protects: the text that is sent */
+    await menu('smSend');   /* SUPERSEDED by v3.23: Send what's to buy left Settings for the Shop ⋯ menu. Still protects: the text that is sent */
     const sh = await page.evaluate(()=>window.__shared);
     ok('Settings › Other shares the list with another app', sh && /^Sandbox — 6 to buy/.test(sh.text||''), JSON.stringify(sh && sh.text && sh.text.slice(0,60)));
     ok('…what is still to buy, grouped, with amounts — not the cart', sh && /• 4× Small can corn kernel/.test(sh.text) && /• 1 kg Chicken thigh/.test(sh.text) && !/Milk|Bread/.test(sh.text), JSON.stringify(sh && sh.text));
 
     /* ── F. Settings ───────────────────────────────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     const grown = await page.evaluate(async ()=>{ const z=document.getElementById('zoomer'), zw=z.parentElement;
       const before=zw.getBoundingClientRect().height; const d=document.createElement('div'); d.style.height='900px'; z.appendChild(d);
       await new Promise(r=>setTimeout(r,250)); return { before:Math.round(before), after:Math.round(zw.getBoundingClientRect().height), zoomerBottom:Math.round(z.getBoundingClientRect().bottom), wrapBottom:Math.round(zw.getBoundingClientRect().bottom) }; });

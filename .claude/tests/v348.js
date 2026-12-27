@@ -16,6 +16,7 @@
    - ml_noextras is in both exclude lists; the new words have their French; no console error.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -50,7 +51,7 @@ const SEVEN = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED by 
       pg.on('dialog', d => d.accept());
       await pg.addInitScript(seed(extra)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2500); };
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
-    const settings = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700); };
+    const settings = async () => { await openSettings(pg, true); await pg.waitForTimeout(700); };
     const view = () => pg.evaluate(() => { const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
       const title = document.querySelector('.title.disp'); return { title:title ? title.textContent.trim() : '', back:!!document.querySelector('#lookBack'), search:vis(document.querySelector('.optsearch')),
         names:[...document.querySelectorAll('.optsect')].filter(vis).map(b => b.dataset.sect),

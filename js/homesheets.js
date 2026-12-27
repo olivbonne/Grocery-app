@@ -1,44 +1,10 @@
-/* Market List — three At home sheets (v3.28): what we spend, what's in the fridge, occasions. Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
+/* Market List — two At home sheets (v3.28): what we spend, what's in the fridge (occasions left in v3.96). Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
    statement, in the same order. What it needs from the app comes through A — one object (HOMESHEETS_APP) the app hands to
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 12 functions (moved here unchanged; declarations are hoisted) ==== */
-function occSave(name){ const nm=String(name||"").trim().slice(0,40); if(!nm) return;
-  const items=A.state.items.filter(i=>!i.checked).slice(0,150).map(i=>({ name:i.name, cat:i.cat, qty:i.qty||1, weight:i.weight||"", note:i.note||"", where:i.where||"" }));
-  if(!items.length){ A.showToast("Nothing to save — the list is empty"); return; }
-  const t=(Array.isArray(A.state.templates)?A.state.templates:[]).filter(x=>String(x.name||"").toLowerCase()!==nm.toLowerCase());
-  t.unshift({ id:A.uid(), name:nm, at:Date.now(), items }); A.state.templates=t.slice(0,30);
-  A.occSheet=null; A.save(); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm }) + " · " + (items.length===1 ? A.tf("{n} item", { n:1 }) : A.tf("{n} items", { n:items.length }))); }
-function occAdd(id){ const t=(A.state.templates||[]).find(x=>x.id===id); if(!t) return; let n=0; const prev=A.snapState();   // a whole occasion at once, so it can be undone
-  for(const x of t.items){ const r=A.putItem({...x}, {qty:"max", quiet:true}); if(r && r.added) n++; }   // v3.00: the add flow, "max"
-  A.occSheet=null; A.save(); A.render(); A.showUndo(prev, A.tf("Added {n} from “{x}”", { n, x:t.name }) + (n<t.items.length ? " · " + A.tf("{n} already on the list", { n:t.items.length-n }) : "")); }
-function occDelete(id){ const prev=A.snapState(); const t=(A.state.templates||[]).find(x=>x.id===id); if(!t) return;
-  A.state.templates=(A.state.templates||[]).filter(x=>x.id!==id); A.save(); A.render(); A.showUndo(prev, A.tf("“{x}” deleted", { x:t.name })); }   // the toast is escaped where it is drawn
-function occSheetHTML(){ const o=A.occSheet; if(!o) return ""; const ts=Array.isArray(A.state.templates)?A.state.templates:[];
-  const body = o.mode==="save"
-    ? `<div class="hint" style="text-align:left;margin:0 0 10px">${(n=>n===1?A.tf("What is still to buy ({n} item), saved under a name — a BBQ, camping, Christmas — to drop into the list another time.",{ n }):A.tf("What is still to buy ({n} items), saved under a name — a BBQ, camping, Christmas — to drop into the list another time.",{ n }))(A.state.items.filter(i=>!i.checked).length)}</div>
-       <input id="occName" value="${A.esc(o.name||"")}" maxlength="40" placeholder="${A.t("Name it — “BBQ”")}" aria-label="${A.t("Occasion name")}" style="width:100%;box-sizing:border-box;height:46px;padding:0 12px;border-radius:12px;border:none;outline:none;background:var(--chip);color:var(--text);font-size:16px" />
-       <div class="ppedbtns"><button class="newlist" id="occSaveGo">${A.t("Save")}</button><button class="optaction" id="occClose" style="margin-top:0">${A.t("Cancel")}</button></div>`
-    : `<div class="hint" style="text-align:left;margin:0 0 10px">${A.t("An occasion is a set of things you buy together — a BBQ, camping, Christmas. Save one from the list once; next time, Add puts all of it back on the list in one tap.")}</div>` + (ts.length ? `<div class="occrows">${ts.map(o=>`<div class="occrow"><span class="occ-n">${A.esc(o.name)}<span class="occ-s">${o.items.length===1 ? A.t("1 item") : A.tf("{n} items", { n:o.items.length })}</span></span>
-         <button class="storechip" data-occadd="${A.esc(o.id)}">${A.t("Add")}</button><button class="storechip" data-occdel="${A.esc(o.id)}" aria-label="${A.esc(A.tf("Delete {name}", { name:o.name }))}">${A.BIN_SVG(14)}</button></div>`).join("")}</div>`
-       : `<div class="hint" style="text-align:left;margin:0">${A.t("None saved yet.")}</div>`)
-      + `<button class="optaction" id="occToSave">${A.SAVE_SVG(16)} ${A.t("Save what's on the list now as an occasion")}</button>
-         <div style="display:flex;gap:8px;margin-top:12px"><button class="optaction" id="occClose" style="margin-top:0">${A.t("Close")}</button></div>`;
-  return `<div class="sheet-bg kbpin" id="occBg"><div class="sheet" id="occSheet" role="dialog" aria-labelledby="occTitle">
-    <div class="disp" id="occTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${o.mode==="save"?A.t("Save as an occasion"):A.t("Add an occasion")}</div>${body}</div></div>`; }
-function wireOcc(){
-  const sv=A.app.querySelector("#optOccSave"); if(sv) sv.onclick=()=>{ A.occSheet={mode:"save", name:""}; A.render(); };
-  const ad=A.app.querySelector("#optOccAdd"); if(ad) ad.onclick=()=>{ A.occSheet={mode:"add"}; A.render(); };
-  const nm=A.app.querySelector("#occName"); if(nm){ nm.oninput=e=>{ if(A.occSheet) A.occSheet.name=e.target.value; }; nm.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); occSave(nm.value); } }; }
-  const go=A.app.querySelector("#occSaveGo"); if(go) go.onclick=()=>occSave((A.app.querySelector("#occName")||{}).value);
-  A.app.querySelectorAll("[data-occadd]").forEach(b=>b.onclick=()=>occAdd(b.dataset.occadd));
-  A.app.querySelectorAll("[data-occdel]").forEach(b=>b.onclick=()=>occDelete(b.dataset.occdel));
-  const ts2=A.app.querySelector("#occToSave"); if(ts2) ts2.onclick=()=>{ A.occSheet={mode:"save", name:""}; A.renderOnly("occSheet", occSheetHTML, wireOcc); };   // v3.15 (H4): the sheet changes mode in place   // v2.32
-  const c=A.app.querySelector("#occClose"); if(c) c.onclick=()=>{ A.occSheet=null; A.render(); };
-  const bg=A.app.querySelector("#occBg"); if(bg) bg.onclick=e=>{ if(e.target===bg){ A.occSheet=null; A.render(); } };
-}
 function fridgeSheet(){
   const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${A.FRIDGE_SVG(18)} ${A.t("In the photo")}</div>`;
   if(A.fridge.busy) return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">${head}
@@ -115,4 +81,4 @@ function wireSpend(){
 export function boot(app){ A = app;
 }
 
-export { fridgeSheet, occSheetHTML, spendSheetHTML, wireFridge, wireOcc, wireSpend };
+export { fridgeSheet, spendSheetHTML, wireFridge, wireSpend };

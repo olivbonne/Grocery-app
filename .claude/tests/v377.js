@@ -11,6 +11,7 @@
    - Icons is one row under Tiles, closed at first ("something that's folded"), which opens in place;
    - in Account, Backup is a row of This list, after History, opening to Save a backup file and Restore; Share the list as text is right under Invite someone;
    - the search still finds Cards by its old name; French has the words; the Privacy page still says what is shared. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -47,7 +48,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const tapReload = async (sel, text) => { await pg.evaluate(() => { window.__old = 1; });
       const y = await pg.evaluate(({ sel, text }) => { const b = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && (!text || e.textContent.trim() === text)); const y = Math.round(scrollY); b.click(); return y; }, { sel, text });
       await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(2500); return y; };
-    const home = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); };
+    const home = async () => { await openSettings(pg, true); await pg.waitForTimeout(500); };
 
     const areas = () => pg.evaluate(() => [...document.querySelectorAll('[data-lk-area]')].filter(e => e.getClientRects().length).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')).join());
     const sects = () => pg.evaluate(() => [...document.querySelectorAll('.optsect')].filter(e => e.getClientRects().length).map(e => e.dataset.sect).join());
@@ -58,10 +59,10 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const v = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
     await open('Shopping'); await tap('[data-optfold="Prices & cards"]'); await pg.evaluate(() => document.querySelector('[data-optfold="Prices & cards"]').scrollIntoView({ block: 'start' })); await pg.evaluate(() => scrollBy(0, -90)); await pg.waitForTimeout(250); await shot('prices');
     const rows = () => pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.dataset.optfold === 'Prices & cards'), o = [];
-      for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.length - 1].id }; });
+      for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.findIndex(e => e.id === 'optFridge') - 2].id }; });   // SUPERSEDED by v3.96: Tools comes after it
     const r0 = await rows();
     ok('Prices & cards, in the order asked for', r0.o.map(x => x.n).join('|') === "Read the receipt after a shop|Memberships|Cards|Share my prices with others|Weekly shelf prices", JSON.stringify(r0));
-    ok('…each name on one line', r0.o.every(x => x.h === 1), JSON.stringify(r0.o)); ok('…and shelf prices is the very last thing on the page', r0.end === 'optFeedOff', r0.end);
+    ok('…each name on one line', r0.o.every(x => x.h === 1), JSON.stringify(r0.o)); ok('…and shelf prices is the last of Prices & cards', r0.end === 'optFeedOff', r0.end);
     const dim = await pg.evaluate(() => { const e = document.querySelector('#optFeedOff'), s = e.querySelector('.optsw'); return { off: [...s.querySelectorAll('button')].every(b => b.disabled), on: s.querySelector('.on').textContent, op: +getComputedStyle(s).opacity, why: e.querySelector('.olb-s').textContent, grey: getComputedStyle(e.querySelector('.optlabel')).color !== getComputedStyle(document.querySelector('[data-optfold="Cards"] .optsname')).color }; });
     ok('Weekly shelf prices is greyed, off, and says why', dim.off && dim.on === 'Off' && dim.op < .6 && dim.grey && dim.why === 'Not set up yet', JSON.stringify(dim));
     const bx = await pg.evaluate(() => { const e = document.querySelector('#optFeedOff .optsw'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await pg.waitForTimeout(150); await shot('prices-end'); await pg.mouse.click(...bx); await pg.waitForTimeout(400);
@@ -81,10 +82,10 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* the whole page: what is used less is folded */
     await open('Shopping'); const line = () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length).map(e => (e.querySelector('.optsname, .optlabel, .olb-t > span') || e).childNodes[0].textContent.trim()).join('|'));
-    const l0 = await line(), L0 = /* SUPERSEDED by v3.92: the tiles are in Look (v392.js) */ 'Your shop|Store|Sort|Behaviour|Adding|Prices & cards';
+    const l0 = await line(), L0 = /* SUPERSEDED by v3.92: the tiles are in Look (v392.js) */ "Your shop|Store|Sort|Behaviour|Adding|Prices & cards|Tools|What's in the fridge?|Which store is cheaper|What we spend";   // v3.96: Tools
     ok('Shopping: Store and Sort always show; Behaviour, Adding and Prices & cards are closed rows', l0 === L0, l0);
     /* the iPhone in the household's pictures is 428 by 926, less 47 at the top and 34 at the bottom that this browser has not; 390 by 844 is the smaller one of that year */
-    const fit = []; for (const [w, h] of [[428, 845], [390, 763]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350); fit.push(await pg.evaluate(() => { const e = document.querySelector('[data-optfold="Prices & cards"]').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return { last: Math.round(e.bottom + scrollY), nav: Math.round(n.top) }; })); await shot('one-screen-' + w); }
+    const fit = []; for (const [w, h] of [[428, 845], [390, 763]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350); fit.push(await pg.evaluate(() => { const e = document.querySelector('#optSpend').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return { last: Math.round(e.bottom + scrollY), nav: Math.round(n.top) }; })); await shot('one-screen-' + w); }
     ok('…on one screen, clear of the tabs, on a phone of 428 by 926', fit[0].last <= fit[0].nav, JSON.stringify(fit)); await pg.setViewportSize({ width: 390, height: 844 });
     await tap('[data-optfold="Behaviour"]'); const l1 = await line(); await shot('behaviour');
     ok('Behaviour opens in place to Fly to cart, Sound, Keep screen on, Say when I\'m shopping and First-time questions', l1 === L0.replace('Behaviour', "Behaviour|Fly to cart|Sound|Keep screen on|Say when I'm shopping|First-time questions") && await title() === 'Shopping', l1);

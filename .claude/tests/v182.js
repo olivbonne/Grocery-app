@@ -30,6 +30,7 @@
      reload, so "did the plan survive a relaunch" was really asking "did the seed run again". The seed
      is idempotent now: it writes only into a device that has never been set up, which is what a seed
      is meant to describe. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');   // v3.66: how a recipe is written or opened now
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -128,9 +129,10 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     let n = await nav();
     /* SUPERSEDED by v1.87: the Lists tab is gone, so the nav is three. Plan being to the LEFT of Shop —
        what this version was actually asked for — is unchanged and still checked. */
-    ok('the nav has three tabs (v1.87: was four, Lists went)', n.length===3, JSON.stringify(n.map(b=>b.label)));
-    ok('…in the order Plan · Shop · Settings',
-       n.map(b=>b.label).join('|')==='Plan|Shop|Settings', JSON.stringify(n.map(b=>b.label)));
+    /* SUPERSEDED by v3.96: two; Settings is in the ⋯ */
+    ok('the nav has two tabs (v1.87: three, Lists went; v3.96: Settings went)', n.length===2, JSON.stringify(n.map(b=>b.label)));
+    ok('…in the order Plan · Shop',
+       n.map(b=>b.label).join('|')==='Plan|Shop', JSON.stringify(n.map(b=>b.label)));
     ok('…with Plan to the LEFT of Shop, as asked', n[0].x < n[1].x, JSON.stringify({plan:n[0].x, shop:n[1].x}));
     ok('…and Shop is the tab we are on', n[1].active===true && n[0].active===false,
        JSON.stringify(n.map(b=>({l:b.label,a:b.active}))));
@@ -268,7 +270,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* SUPERSEDED by v1.87: there is no Lists page to pass through, so the walk is Shop → Plan direct. */
     await plan();
     ok('Shop → Plan works', (await page.locator('.planweek').count())===1);
-    await tap('#setNavP');
+    await openSettings(page);
     ok('Plan → Settings works', (await page.locator('.optpage').count())===1);
     /* SUPERSEDED by v2.13: Settings has no back arrow (the household's request); Plan is one tap away on the bar. */
     await tap('#planNavS'); await require('./_recipe-form.js').week(page); await openPast();

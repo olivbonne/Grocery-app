@@ -60,22 +60,14 @@ const seed = `(() => {
   try{
     await tap('#cartNav, #cartNavP');
     await tap('#shopMenu');
-    const seq = ()=>page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, #smHome, #smMore, .smtlabel, [data-sm-caton]')]
-      .map(e=>e.classList.contains('smgroup')?'#'+e.textContent.trim():(e.dataset && e.dataset.smCaton!==undefined)?'group':(e.id||e.textContent.trim())).join(' '));
-    const s0 = await seq();
-    ok('the menu reads At the shop (Sort; the shop, card and receipt are in the top bar since v3.93), then Display, then At home, then Report a problem',
-       s0==='#At the shop Sort #Display Tiles group smMore smHome smReport' /* SUPERSEDED by v3.74: no Style row on a list with no style and no look of your own */, s0);
-    await tap('#smHome');
-    ok('…with every At home row still there', /smHome smCompare smFridge smSend smOcc smSpend smEditPage smReport$/.test(await seq()), await seq());
+    /* SUPERSEDED by v3.96 (O, drawing 9): Sort, Share list, the styles, More settings and the version, with no groups and no At home */
+    const s0 = await page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, .smtlabel')].map(e=>e.id||e.textContent.trim()).join(' '));
+    ok('the menu reads Sort, Share list, More settings (no Style row on a list with no style and no look of your own)', s0==='Sort smShare smSettings', s0);
     await page.mouse.click(20, 820); await page.waitForTimeout(400);
-    await tap('#shopMenu');
-    const h = await page.evaluate(()=>document.getElementById('smHome').getAttribute('aria-expanded'));
-    ok('At home folds again each time the menu opens', h==='false', String(h));
-    await closeMenu();
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#shopMenuP');
     const p = await page.evaluate(()=>[...document.querySelectorAll('#shopMenuEl .smitem')].slice(0,4).map(b=>b.id));
-    ok('on the Plan page the week\'s two actions still come first, then the receipt (the cards are in its top bar since v3.93)', p.slice(0,3).join()==='smPlanToList,smPlanWeek,smRcpt' && await has('#tcCard'), JSON.stringify(p));
+    ok('on the Plan page the week\'s two actions still come first, then More settings (the cards are in its top bar since v3.93)', p.join()==='smPlanToList,smPlanWeek,smSettings' && await has('#tcCard'), JSON.stringify(p));
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

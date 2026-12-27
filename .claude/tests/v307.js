@@ -9,6 +9,7 @@
    - the privacy page, served with its policy, shows its text in the app's font with no violation;
    - the live-check tool passes against this tree served locally, and fails when the served version is not this commit's;
    - the workflow runs it on every push to main and daily; the rollback page exists and names the four ways back. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -88,7 +89,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       await page.goto(`http://127.0.0.1:${port}${pth}${pth==='/index.html'?'?list=v101':''}`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800); };
     await withPolicy('/index.html', A, `localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_wall","wall-3"); localStorage.setItem("ml_cards", ${JSON.stringify(JSON.stringify(CARDS))});`);
     const up = await page.evaluate(()=>({ tiles:document.querySelectorAll('#zoomer .pill[data-pill]').length, font:getComputedStyle(document.body).fontFamily, bg:getComputedStyle(document.body).backgroundImage.slice(0,40) }));
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#cartNav, #cartNavS').first().click(); await page.waitForTimeout(400);
     await page.locator('#tcCard').click(); await page.waitForTimeout(400);
     await page.locator('#cardSheet [data-card-pick="c1"]').click(); await page.waitForTimeout(400);

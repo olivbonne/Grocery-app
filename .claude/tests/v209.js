@@ -19,6 +19,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v1.60 drive the real control; v1.91 assert WHICH value; v2.00 the seed
    returns early once seeded, and the cart drawer starts closed; v2.07 the app reopens on the last page. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -58,7 +59,6 @@ const SEED = `(() => {
   const load = async()=>{ await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500); };
   await load();
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
-  const menu = async(id, home)=>{ await tap('#cartNav, #cartNavP'); await tap('#shopMenu'); if(home) await tap('#smHome'); if(id) await tap('#'+id); };   // v3.23: the actions left Settings for the Shop ⋯ menu
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
   const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'));
   const readReceipt = async(sel)=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator(sel).first().click()]);
@@ -69,7 +69,7 @@ const SEED = `(() => {
 
   try{
     /* ── A. reading ────────────────────────────────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu; by v3.93: it is in Shop's top bar. Still protects: it is offered and reads the photo */
     ok('the Shop page offers "Read receipt"', await has('#tcRcpt'), '');
     await readReceipt('#tcRcpt');
@@ -121,7 +121,7 @@ const SEED = `(() => {
     ok('the sync\'s state rebuild carries prices (the fixed-shape trap)', /prices:\s*d\.prices\s*\|\|\s*\{\}/.test(src) || /prices:\s*moved\("prices"\)\s*\?[^:]+:\s*\(d\.prices\s*\|\|\s*\{\}\)/.test(src), '');
 
     /* ── D. the cap, and a server that says no ────────────────────────── */
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     await page.evaluate(()=>{ const d=new Date(); const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); localStorage.setItem('ml_rcptday', k+'|30'); });   // SUPERSEDED by v2.29: the day's limit is 30, not 10
     const before = sent.length;
     await tap('#cartNav, #cartNavP'); await readReceipt('#tcRcpt');   /* SUPERSEDED by v3.93: on Shop the receipt, the cards and the shop are in the top bar, not in the ⋯ (the household, top bar mock-ups A). Still protects the same thing */   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the limit and the error message */

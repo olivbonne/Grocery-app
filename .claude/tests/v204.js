@@ -19,6 +19,7 @@
    - v1.60: drive the real control; seeds are preconditions only.  v1.77: nav ids differ per page.
    - v1.91: assert WHICH drawing appeared — compare the path data, not merely that an <svg> exists.
    - v2.00: the seed returns early once seeded. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -121,7 +122,7 @@ const seed = (fill) => `(() => {
 
     /* ── C. the switch ─────────────────────────────────────────────────── */
     await mk();
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     ok('Settings has Icon style', await page.locator('[data-opt-iconstyle="emoji"]').count()===1, '');
     await tap('[data-opt-iconstyle="emoji"]');
     ok('…whose choice is remembered', await page.evaluate(()=>localStorage.getItem('ml_icons'))==='emoji', '');
@@ -129,7 +130,7 @@ const seed = (fill) => `(() => {
     const em = await pill('Chicken thigh'), emh = await heading('Meat / Seafood');
     ok('Emoji brings the emoji back on tiles', em && em.kind==='emoji' && em.text==='🍗', JSON.stringify(em));
     ok('…and on headings', emh && emh.mark===false && emh.text==='🥩', JSON.stringify(emh));
-    await tap('#setNav, #setNavP, #setNavS'); await tap('[data-opt-iconstyle="drawn"]');
+    await openSettings(page); await tap('[data-opt-iconstyle="drawn"]');
     await page.evaluate(()=>{ const b=document.querySelector('[data-opt-itememoji="0"]'); if(b) b.scrollIntoView(); });
     const hasItemToggle = await page.locator('[data-opt-itememoji="0"]').count();
     /* TEST BUG, v2.04: a forced pointer click landed on whatever covered the row (the bottom bar), so the

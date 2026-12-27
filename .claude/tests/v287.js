@@ -18,6 +18,7 @@
    - Settings: four styles with their new names, no disabled unit place; the new words have their French.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -171,7 +172,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* Settings */
     await set({ ml_largecols:'3', ml_cu_style:'sep', ml_cu_uw:'top' });
-    await page.locator('#setNav').click(); await page.waitForTimeout(500);
+    await openSettings(page); await page.waitForTimeout(500);
     await page.locator('#optLook').click(); await page.waitForTimeout(600);
     /* SUPERSEDED by v3.24: Count and unit left the look page; still protects what the page offers — none of its controls is left */
     const s1 = await page.evaluate(()=>({ cu:document.querySelectorAll('[data-cu]').length, sect:[...document.querySelectorAll('.optsect')].map(e=>e.dataset.sect||'').filter(x=>/Count and unit/.test(x)).length }));

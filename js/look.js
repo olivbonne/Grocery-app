@@ -256,7 +256,7 @@ function wireUserTiles(){
       case "lists":    A.listsOpen=true; A.render(); break;
       case "plan":     A.gotoPage(0); break;
       case "shop":     A.gotoPage(1); break;
-      case "settings": A.settingsFrom=A.curPageIdx(); A.gotoPage(2); break;
+      case "settings": A.openSettings(); break;
       case "finish":   if(A.state.items.some(i=>i.checked)){ A.finishOpen=true; A.render(); } else { A.gotoPage(1); } break;
       case "cat":      { const c=t.cat ? A.catList().find(x=>x.id===t.cat) : null; if(!c) return;
                          if(A.curPageIdx()!==1){ A.gotoPage(1); }

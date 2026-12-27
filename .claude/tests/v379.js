@@ -11,6 +11,7 @@
    D. the setting is in Settings › Planning, on to start with, and hides and shows them; in French too;
    E. scrolled, the recipe's name is on one line with a way back, over one-line Ingredients, Method and Link, on the week, in the library and while
       editing; at the top of the page it is not there; nothing under it jumps when it comes. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');
@@ -80,7 +81,7 @@ const seed = extra => `(() => {
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const texts = sel => page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\u25B6\uFE0E?\s*/g,'').replace(/\s+/g,' ').trim()), sel);
   const saved = () => page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes.map(r=>[r.steps, r.ing])));
-  const settings = async s => { await page.evaluate(()=>document.querySelector('#setNav,#setNavP,#setNavS').click()); await page.waitForTimeout(500); await tap(`.optsect[data-sect="${s}"]`); };
+  const settings = async s => { await openSettings(page, true); await page.waitForTimeout(500); await tap(`.optsect[data-sect="${s}"]`); };
   const week = async()=>{ await RF.closeSheets(page); if(!(await has('#pvWeek'))) await tap('#planNav, #planNavP, #planNavS', 800); await RF.toWeek(page); };
   const meal = async k => { await week(); await tap(`.pchip[data-pchip^="${k}|"]`, 700); };
   try{

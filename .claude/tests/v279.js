@@ -16,6 +16,7 @@
    - the ⋯ menu offers 1–8; the Settings preview draws the chosen columns × height.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openLook, openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -119,12 +120,12 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
        2 may be up to 8px taller than 3; still protects: 1 is shorter than 2, and 2 is not meaningfully taller than 3 */
     /* SUPERSEDED by v3.24: stored heights are not read — 1, 2 and 3 draw the same tile */
     ok('1 < 2, and 2 within a row\'s difference of 3', H['1']===H['2'] && H['2']===H['3'], JSON.stringify(H));
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
     /* SUPERSEDED by v3.24: the Height row became Show all info (On / Off); still protects that the menu offers the tile choice */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-tileall]')].map(b=>b.dataset.smTileall).concat([...document.querySelectorAll('[data-sm-lines]')].map(b=>'lines')));
-    /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('the ⋯ menu offers 1–6, variable and square', mb.join()==='1,0', JSON.stringify(mb));
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-tileall]')].map(b=>b.dataset.optTileall).concat([...document.querySelectorAll('[data-sm-lines]')].map(b=>'lines')));
+    /* SUPERSEDED by v3.22: 7 and 8 removed — 1–6 */ ok('Settings offers Show all info, On and Off', mb.join()==='1,0', JSON.stringify(mb));
     /* the preview in Settings: as many mini tiles per row as columns, as many bars as lines */
-    const prev = async(extra)=>{ await mk({ doc:TD, extra:TX+extra }); await page.locator('#bottomnav').getByText(/Settings/).click(); await page.waitForTimeout(700);
+    const prev = async(extra)=>{ await mk({ doc:TD, extra:TX+extra }); await openSettings(page); await page.waitForTimeout(700);
       /* SUPERSEDED by v3.35: the Preview row left Settings; Quick look's pictures show the looks, the chosen one marked. Still
          protected: Settings shows the tile choice in pictures, and follows the stored columns. */
       return page.evaluate(()=>({ gone:!document.querySelector('.tlprev'), pics:document.querySelectorAll('[data-opt-qlook] svg.lookpic').length,

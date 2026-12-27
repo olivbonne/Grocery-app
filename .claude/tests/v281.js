@@ -9,6 +9,7 @@
    - Settings' variable-height button holds ↔ turned 90°.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -71,7 +72,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const s5 = await sizes();
     /* SUPERSEDED by v3.24: 5 across shows as 4 (14 / 10 / 10); still protects the 10px floor and the note never above the name */
     ok('5 columns: never under 10px, and the note never bigger than the name', s5.note===10 && s5.meta===10 && s5.note<=s5.name && /\bgrid4\b/.test(s5.z), JSON.stringify(s5));
-    await page.locator('#setNav').click(); await page.waitForTimeout(600);
+    await openSettings(page); await page.waitForTimeout(600);
     /* SUPERSEDED by v2.82: both arrows are the same drawn mark (iOS drew ↕ as an emoji box); height turns it 90°. */
     /* SUPERSEDED by v3.24: Tile height is gone, so there is no variable-height button. Still protects: the width's button is the
        drawn arrow, and no turned copy is left behind. */

@@ -8,6 +8,7 @@
    - the ⋯ menu has Item icons On/Off: Off hides every item drawing, the menu stays open, Settings agrees; On brings them back.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -100,13 +101,13 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:BASE+'localStorage.setItem("ml_largecols","3");' });
     const ico = ()=>page.evaluate(()=>document.querySelectorAll('#zoomer .pill[data-pill] .pemoji').length);
     const i0 = await ico();
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
-    await page.locator('[data-sm-itememoji="0"]').click(); await page.waitForTimeout(400);
-    const i1 = await ico(), open1 = await page.locator('[data-sm-itememoji]').count();
-    const stored = await page.evaluate(()=>localStorage.getItem('ml_emoji_item'));
-    await page.locator('[data-sm-itememoji="1"]').click(); await page.waitForTimeout(400);
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
+    await page.locator('[data-optfold="Icons"]').first().click().catch(()=>{}); await page.waitForTimeout(400);
+    await page.locator('[data-opt-itememoji="0"]').click(); await page.waitForTimeout(400); const stored = await page.evaluate(()=>localStorage.getItem('ml_emoji_item'));
+    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); const i1 = await ico();
+    await openLook(page); await page.locator('[data-optfold="Icons"]').first().click().catch(()=>{}); await page.waitForTimeout(400); await page.locator('[data-opt-itememoji="1"]').click(); await page.waitForTimeout(400); await page.locator('#cartNav').first().click(); await page.waitForTimeout(900);
     const i2 = await ico();
-    ok('⋯ menu › Item icons: Off hides every drawing (the menu stays open, the setting is saved), On brings them back', i0===3 && i1===0 && open1===2 && stored==='0' && i2===3, JSON.stringify({ i0, i1, open1, stored, i2 }));
+    ok('Settings › Look › Icons › Items: Off hides every drawing and is saved, On brings them back', i0===3 && i1===0 && stored==='0' && i2===3, JSON.stringify({ i0, i1, stored, i2 }));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

@@ -25,6 +25,7 @@
    - v1.85: plan chips are pointer-event driven; element.click() from page.evaluate fires nothing.
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -81,7 +82,7 @@ const SUGGESTED = { source:"model", results:[
   /* TEST BUG, v1.94: this first went back with '#planNav', which does not exist on the Settings
      page — its Plan tab is #planNavS (the v1.77 note at the top of this file is about exactly this,
      which is why it is written down). Every id the walk touches is listed, not assumed. */
-  const setUnits = async(mode)=>{ await tap('#setNav, #setNavP, #setNavS'); await tap(`[data-opt-units="${mode}"]`);
+  const setUnits = async(mode)=>{ await openSettings(page); await tap(`[data-opt-units="${mode}"]`);
     await page.waitForTimeout(400); await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
   const openRecipe = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
 

@@ -9,6 +9,7 @@
    - the new words have their French and the old keys are gone; no console error.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -39,7 +40,7 @@ const seed = (extra) => `(() => {
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
 
     ok('a 6 chosen before becomes 5 (Rows and Choices)', await ls('ml_lk_edit_rows') === '5' && await ls('ml_lk_edit_chcols') === '5', JSON.stringify({ r:await ls('ml_lk_edit_rows'), c:await ls('ml_lk_edit_chcols') }));
-    await pg.evaluate(() => document.querySelector('#setNav,#setNavL,#setNavP').click()); await pg.waitForTimeout(700);
+    await openSettings(pg, true); await pg.waitForTimeout(700);
     await pg.click('#optLook'); await pg.waitForTimeout(600);
     await pg.click('[data-lk-area="sheets"]'); await pg.waitForTimeout(500);
     const w = await pg.evaluate(() => { const vis = e => e.getClientRects().length > 0;

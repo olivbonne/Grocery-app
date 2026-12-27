@@ -10,6 +10,7 @@
      the same for the search bar, the top bar, the sliders and a tile of one's own; what was stored keeps its meaning; Darker/Lighter alone changes a bar. */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -65,7 +66,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
 
     /* ── C. Transparency ── */
     const alpha = s => pg.evaluate(s => { const c = getComputedStyle(document.querySelector(s)), m = /[,/] *([\d.]+)\)$/.exec(c.backgroundColor), rgb = /^(rgba|color)/.test(c.backgroundColor); return { a: rgb && m ? +(+m[1]).toFixed(3) : 1, blur: c.backdropFilter, bg: c.backgroundColor }; }, s);
-    const bars = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('.optsect[data-sect="Look"]').click()); await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector('#optLook').click()); await pg.waitForTimeout(500); };
+    const bars = async () => { await openSettings(pg, true); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('.optsect[data-sect="Look"]').click()); await pg.waitForTimeout(400); await pg.evaluate(() => document.querySelector('#optLook').click()); await pg.waitForTimeout(500); };
     const area = async a => { await pg.evaluate(a => document.querySelector(`[data-lk-area="${a}"]`).click(), a); await pg.waitForTimeout(400); };
     const press = async (sel, n = 1) => { for (let i = 0; i < n; i++) { await pg.evaluate(s => document.querySelector(s).click(), sel); await pg.waitForTimeout(90); } await pg.waitForTimeout(250); };
     const says = sel => pg.evaluate(s => document.querySelector(s).parentElement.querySelector('.numval').textContent, sel), plus = k => `[data-opt-bara="${k}|-1"]`, minus = k => `[data-opt-bara="${k}|1"]`;

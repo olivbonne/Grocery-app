@@ -13,6 +13,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.07 the app reopens on the
    last page; v2.10 a fresh profile runs the v1.63 slot migration and reloads — seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -61,7 +62,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","The + button","Sli
     await page.addInitScript(seed(coll, extra));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1400);
-    await page.locator('#setNav').click(); await page.waitForTimeout(700); };
+    await openSettings(page); await page.waitForTimeout(700); };
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(500); };
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   /* what is on screen: the section headers shown, and the rows shown under each */
@@ -116,7 +117,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","The + button","Sli
     await tap('#lookBack');
     v = await view();
     ok('‹ goes back to Settings', v.title==='Settings' && JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify({t:v.title,n:v.names}));
-    await tap('#optLook'); await tap('#setNav');
+    await tap('#optLook'); await openSettings(page);
     v = await view();
     ok('…and so does the Settings tab, from the look page', v.title==='Settings' && !v.back, v.title);
 
@@ -173,7 +174,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","The + button","Sli
     const coll = await page.evaluate(()=>localStorage.getItem('ml_optcoll'));
     v = await view();
     ok('a header tap while searching folds nothing', coll==='[]' && (v.secs.find(s=>s.name==='Shopping')||{rows:[]}).rows.some(r=>/^Sound/.test(r)), JSON.stringify({coll, sort:v.secs.find(s=>s.name==='Shopping')}));
-    await tap('#cartNav'); await tap('#setNav');
+    await tap('#cartNav'); await openSettings(page);
     v = await view();
     ok('leaving Settings clears the search', v.q==='' && JSON.stringify(v.names)===JSON.stringify(EVERYDAY), JSON.stringify({q:v.q,n:v.names}));
 

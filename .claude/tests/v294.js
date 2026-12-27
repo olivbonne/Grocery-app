@@ -11,6 +11,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. The fake database is
    v2.58's (writes echo back). */
+const { toMoved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -109,14 +110,14 @@ const seed = (o) => { o=o||{}; return `(() => {
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
     const fridgeTry = async(route)=>{ await mk({ srv:{ "lists/v101": F }, cache:F, extra:BASE });
       await ctx.route('**/api/fridge', route);
-      await page.locator('#shopMenu').click(); await page.waitForTimeout(400); await page.locator('#smHome').click(); await page.waitForTimeout(300);   // SUPERSEDED by v3.22: the fridge is under At home
-      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#smFridge').click()]);
+      const at = await toMoved(page, 'smFridge');   // SUPERSEDED by v3.96: the fridge is in Settings › Shopping › Tools
+      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator(at).click()]);
       await fc.setFiles({ name:'f.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1800);
       return page.evaluate(()=>{ const s=document.querySelector('#fridgeSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; }); };
     const f1 = await fridgeTry(r=>r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ items:[ { name:'milk', brand:'Pauls', size:'2L', qty:1, category:'fresh' }, { name:'eggs', brand:'', size:'', qty:6, category:'fresh' }, { name:'mustard', brand:'Maille', size:'', qty:1, category:'others' } ] }) }));
     const checks = await page.evaluate(()=>[...document.querySelectorAll('#fridgeSheet [aria-checked]')].map(c=>c.getAttribute('aria-checked')==='true'));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-fridge.png') });
-    ok('⋯ › What\'s in the fridge?: Milk and Eggs are matched to the list (ticked to take off), mustard is shown as also seen',
+    ok('What\'s in the fridge?: Milk and Eggs are matched to the list (ticked to take off), mustard is shown as also seen',
       f1 && /On your list/.test(f1) && /Milk/.test(f1) && /Eggs/.test(f1) && /Also seen/.test(f1) && /mustard/i.test(f1) && checks.length===2 && checks.every(Boolean), JSON.stringify({ f1, checks }));
     const before = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return { purch:JSON.stringify(c.purch||{}), regs:(c.buyAgain||[]).length }; });
     await page.locator('#fridgeSheet button', { hasText:/Take 2 off the list/ }).click(); await page.waitForTimeout(800);

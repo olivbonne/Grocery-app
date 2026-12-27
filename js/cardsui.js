@@ -39,6 +39,7 @@ function cardShowHTML(){ const all=cardsGet();
       <div class="cardgrid" role="list">${all.map((c,k)=>{ const br=A.cardBrand(c.name, A.cardChain(c));
         return `<div class="cardtile" role="listitem" data-card-id="${A.esc(c.id)}" style="background:${br.bg};color:${br.fg}"><button class="cardtile-open" data-card-pick="${A.esc(c.id)}" ${A.cardShow.edit?'tabindex="-1" aria-hidden="true" disabled':''}><span class="cardtile-n">${A.esc(c.name)}</span></button>${A.cardShow.edit ? `<span class="cardtile-tools">${k>0?`<button data-card-mv="${A.esc(c.id)}|-1" aria-label="${A.tf("Move {x} earlier", { x:A.esc(c.name) })}">${A.PREV_SVG}</button>`:""}${k<all.length-1?`<button data-card-mv="${A.esc(c.id)}|1" aria-label="${A.tf("Move {x} later", { x:A.esc(c.name) })}">${A.NEXT_SVG}</button>`:""}<button data-card-edit="${A.esc(c.id)}" aria-label="${A.tf("Edit {x}", { x:A.esc(c.name) })}">${A.PENCIL_SVG(16)}</button></span>` : ""}</div>`; }).join("")}${all.length<A.CARD_MAX ? `<button class="cardtile cardtile-add" data-card-addpanel="1">+ ${A.t("Add card")}</button>` : ""}</div>
       <div class="hint" style="margin-top:2px">${A.t("Kept on this phone only — never shared with the list or sent anywhere.")}</div>
+      ${A.tenRows()}
       <div style="display:flex;gap:8px;margin-top:10px"><button class="optaction" id="cardClose" style="margin-top:0">${A.t("Done")}</button></div>
     </div></div>`; }
   let ix=A.cardShow.add ? all.length : all.findIndex(x=>x.id===A.cardShow.id); if(ix<0) ix=0;
@@ -55,6 +56,7 @@ function cardShowHTML(){ const all=cardsGet();
       <div class="cardaddbtns"><div class="ppedbtns" style="margin-top:0"><button class="optaction" id="cardPhotoGo" ${rd&&rd.busy?"disabled":""}>${A.t("Choose photo")}</button><button class="optaction${typing?" on":""}" id="cardTypeGo" aria-expanded="${typing}">${A.t("Type it")}</button></div></div>
       ${typing ? `<div id="ceSheet" class="cardtype" role="group" aria-label="${A.t("The card's name and number")}">${cardEditBody()}</div>` : ""}
       ${all.length ? dots : ""}
+      ${typing ? "" : A.tenRows()}
       ${typing ? "" : `<div style="display:flex;gap:8px;margin-top:10px"><button class="optaction" id="cardClose" style="margin-top:0">${A.t("Done")}</button></div>`}
     </div></div>`; }
   const c=all[ix];
@@ -66,6 +68,7 @@ function cardShowHTML(){ const all=cardsGet();
     ${dots}
     <div class="hint" style="margin-top:2px">${all.length>1 ? A.t("Swipe the card for your other cards, or to add one") : A.t("Swipe the card to add one")}</div>
     <div class="hint" style="margin-top:8px">${A.t("Turn the brightness up if the scanner struggles.")}${bc && !c.photo ? A.t(" If it won't scan, add a photo of the card.") : ""}</div>
+    ${A.tenRows()}
     <div style="display:flex;gap:8px;margin-top:10px">${all.length>1 ? `<button class="optaction" id="cardAll" style="margin-top:0;flex:1">${A.t("All cards")}</button>` : ""}<button class="optaction" id="cardEditThis" data-card-edit="${A.esc(c.id)}" style="margin-top:0;flex:1">${A.t("Edit")}</button><button class="optaction" id="cardClose" style="margin-top:0;flex:1">${A.t("Done")}</button></div>
   </div></div>`; }
 function cardScan(capture){ A.pickFile({ accept:"image/*", capture:capture?"environment":"" }).then(file=>{ if(file) cardReadPhoto(file); }); }   // attached to the page, for iOS (js/platform.js)

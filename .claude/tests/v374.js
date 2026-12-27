@@ -34,6 +34,7 @@
    - Rows and Choices: Variable first, no Default or Classic, on every slider;
    - nothing in Settings or Advanced look runs past its frame: 360 and 390 px, French, text at 130%.
    This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets: the check v3.72 lacked. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js'), WIDE = require('./_wide.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -71,7 +72,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const tapReload = async (sel, text) => { await pg.evaluate(() => { window.__old = 1; });
       const y = await pg.evaluate(({ sel, text }) => { const b = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length && (!text || e.textContent.trim() === text)); const y = Math.round(scrollY); b.click(); return y; }, { sel, text });
       await pg.waitForFunction(() => !window.__old && document.querySelector('#topfix'), null, { timeout: 8000 }); await pg.waitForTimeout(2500); return y; };
-    const home = async () => { await pg.evaluate(() => document.querySelector('#setNav,#setNavP,#setNavS').click()); await pg.waitForTimeout(500); };
+    const home = async () => { await openSettings(pg, true); await pg.waitForTimeout(500); };
 
     /* ── A. Look ── */
     await home(); await tap('.optsect[data-sect="Look"]');
@@ -204,7 +205,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* a group's name looks the same on every page, at the top of its card */
     const names = async () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody .optcell.cdtop:is(.optttl, .optsub)')].filter(e => e.getClientRects().length).map(e => { const s = getComputedStyle(e.querySelector('.optlabel') || e); return [s.fontSize, s.fontWeight, s.color, Math.round((e.querySelector('.optlabel') || e).getBoundingClientRect().left + (e.matches('.optsub') ? parseFloat(getComputedStyle(e).paddingLeft) : 0))].join(' '); }));
     const nm = []; for (const p of ['Look', 'Shopping', 'Planning', 'Account']) { await cards(p); nm.push(await names()); }
-    ok('every group has its name at the top of its card, set the same on every page, and no coloured icons', nm.map(x => x.length).join() === '3,1,1,3' /* v3.92: Tiles is a group of Look; v3.77: Account has three groups, and Shopping two with a name: Adding and Prices & cards are rows that fold */ && new Set(nm.flat()).size === 1 && await pg.evaluate(() => !document.querySelector('.optgrpbody .optic')), JSON.stringify(nm));
+    ok('every group has its name at the top of its card, set the same on every page, and no coloured icons', nm.map(x => x.length).join() === '3,2,1,3' /* v3.96: Shopping has Tools; v3.92: Tiles is a group of Look; v3.77: Account has three groups, and Shopping two with a name: Adding and Prices & cards are rows that fold */ && new Set(nm.flat()).size === 1 && await pg.evaluate(() => !document.querySelector('.optgrpbody .optic')), JSON.stringify(nm));
     await look();
     const wall = () => pg.evaluate(() => { const r = document.querySelector('.wallrow'), b = [...r.children]; return { v: b.map(x => x.classList.contains('wallcustom') ? 'any' : x.dataset.optWall).join(), on: b.filter(x => x.classList.contains('on')).map(x => x.dataset.optWall || (x.classList.contains('wallcustom') ? 'any' : 'none')).join(), lines: new Set(b.map(x => Math.round(x.getBoundingClientRect().top))).size, steps: [...document.querySelectorAll('.wallstep')].map(x => x.textContent.trim()).join() }; });
     const g1 = await wall(); ok('the wallpapers are one line: None, purple, teal, peach, green, any colour', g1.v === ',wall-4,wall-1,wall-2,wall-3,any' && g1.lines === 1 && g1.on === 'none' && !g1.steps, JSON.stringify(g1));
@@ -228,7 +229,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('the first screen: Language, then Look, Shopping, Planning and Account in one card, then Help on its own', first === 'Language^_,Look^,Shopping,Planning,Account_,Help^_', first);
     const gs = await cards('Shopping'); await shot('shopping');
     /* SUPERSEDED by v3.77 ("I would like the setting to be fitting in one page"): Behaviour, Adding and Prices & cards are closed rows; what each holds is checked in v377.js. SUPERSEDED by v3.75: Convert amounts is in Planning, and Advanced tile look ends Tiles */
-    ok('Shopping: Your shop with Store, Sort and Behaviour, then Adding and Prices & cards', /* SUPERSEDED by v3.92: the tiles are in Look; still protects the same */ gs.length === 2 && gs[0] === 'Your shop, Store, Sort, Behaviour' && gs[1] === 'Adding, Prices & cards', JSON.stringify(gs));
+    ok('Shopping: Your shop with Store, Sort and Behaviour, then Adding and Prices & cards', /* SUPERSEDED by v3.92: the tiles are in Look; still protects the same */ /* v3.96: and Tools, last */ gs.length === 3 && gs[0] === 'Your shop, Store, Sort, Behaviour' && gs[1] === 'Adding, Prices & cards' && gs[2] === "Tools, What's in the fridge?, Which store is cheaper, What we spend", JSON.stringify(gs));
     const spill = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0; return [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .opthint, .optgrpbody[data-sc="Shopping"] > .optinfold')].filter(v).map(e => e.textContent.trim().slice(0, 40)); });
     ok('…and with every row folded, nothing of what they open shows', spill.length === 0, JSON.stringify(spill));
     const gp = await cards('Planning'); await shot('planning'); ok('Planning: Meal slots, Convert amounts (v3.75), Amounts in the method (SUPERSEDED by v3.79, O\'s ask), Recipe timer (SUPERSEDED by v3.81), then Recipes from other apps', JSON.stringify(gp) === '["Plan & recipes, Meal slots, Convert amounts, Amounts in the method, Recipe timer, Recipes from other apps"]', JSON.stringify(gp));
@@ -301,7 +302,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       await p.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500); return p; };
     const n = await other(LOOKS); const nw = await n.evaluate(() => [localStorage.getItem('ml_fill'), document.querySelector('.optpage') === null]);
     ok('a new phone on the list wears the ★ style without being asked', nw[0] === 'empty', JSON.stringify(nw)); await n.context().close();
-    const q = await other(null); await q.evaluate(() => { localStorage.setItem('ml_theme', 'dark'); document.querySelector('#setNav,#setNavP,#setNavS').click(); }); await q.waitForTimeout(500);
+    const q = await other(null); await q.evaluate(() => localStorage.setItem('ml_theme', 'dark')); await openSettings(q, true); await q.waitForTimeout(500);
     await q.locator('.optsect[data-sect="Look"]').click(); await q.waitForTimeout(400);
     await q.evaluate(() => document.querySelector('#styleReset').click()); await q.waitForTimeout(3000);
     const qw = await q.evaluate(() => ['ml_theme', 'ml_accent', 'ml_fill', 'ml_tilerad'].map(k => localStorage.getItem(k)).join());

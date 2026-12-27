@@ -85,25 +85,19 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.evaluate(()=>localStorage.setItem("ml_cardnudge", String(Date.now()))); await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1300);
     ok('"No card at this shop" stops the question at that shop only', had===1 && nc.list.includes('cdan') && nc.ask!=='0' && await page.locator('#cardNudge').count()===0, JSON.stringify(nc));
 
-    /* 6. ⋯ › Store. SUPERSEDED by v3.93: on Shop the pin in the top bar picks the shop (v393.js), so this is the Plan page's ⋯, which keeps the row */
+    /* 6. the shop. SUPERSEDED by v3.93, again by v3.96: the pin in the top bar picks it (v393.js), and Plan's ⋯ has no Store row either. Still protects: the pick is stored;
+       "＋ New shop" adds and picks a shop. */
     await mk({ doc:DOC() });
-    await page.locator('#planNav').click(); await page.waitForTimeout(700); await page.locator('#shopMenuP').click(); await page.waitForTimeout(400);
-    /* SUPERSEDED by v3.10: the Store row is folded to the chosen shop and Change — open it to pick, and a pick folds it again
-       (the chosen shop then shows as the row's one button). Still protects: the pick is stored, the menu stays open, the
-       chosen shop is the one shown as chosen; "＋ New shop" (behind Change) still adds and picks a shop. */
-    await page.locator('#smStoreChange').click(); await page.waitForTimeout(300);
-    await page.locator('[data-sm-store="cdan"]').click(); await page.waitForTimeout(400);
-    const m1 = await page.evaluate(()=>{ const c=document.querySelector('[data-sm-storecur]'), d=[...document.querySelectorAll('.smstores [data-sm-store]')];
-      return { sel:localStorage.getItem('ml_store'), open:!!document.querySelector('#shopMenuEl'), on: !!(c && /Dandenong|cdan/i.test(c.textContent)) || !!document.querySelector('[data-sm-store="cdan"].on'), cur:c && c.textContent }; });
-    ok('⋯ › Store picks a shop, and the menu stays open', m1.sel==='cdan' && m1.open && m1.on, JSON.stringify(m1));
-    await page.locator('#smStoreChange').click(); await page.waitForTimeout(300);
-    await page.locator('[data-sm-storeadd]').click(); await page.waitForTimeout(300);
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('[data-sm-store="cdan"]').click(); await page.waitForTimeout(400);
+    ok('the pin picks a shop', await page.evaluate(()=>localStorage.getItem('ml_store')==='cdan' && !document.querySelector('#spSheet')), '');
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('[data-sm-storeadd]').click(); await page.waitForTimeout(300);
     await page.locator('#smStoreName').fill('Corner deli'); await page.locator('#smStoreName').press('Enter'); await page.waitForTimeout(500);
     c = await cache(); const deli=(c.stores||[]).find(s=>s.name==='Corner deli');
     ok('…and a new shop can be added there, and is chosen', !!deli && await page.evaluate(()=>localStorage.getItem('ml_store'))===deli.id, JSON.stringify(c.stores));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
 
     /* the version under the ⋯ */
+    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
     const ver = await page.evaluate(()=>{ const v=document.querySelector('#appVer'), b=document.querySelector('#shopMenuEl'); if(!v||!b) return null;
       return { txt:v.textContent, last:b.lastElementChild===v, src:(document.querySelector('script[src*="app.js"]')||{}).src||'' }; });
     ok('the app\'s version is the ⋯ menu\'s last line' /* SUPERSEDED by v3.93: it was under the ⋯ itself */, ver && /^Version \d+\.\d\d$/.test(ver.txt) && ver.last, JSON.stringify(ver));

@@ -17,6 +17,7 @@
    - v1.77: the Lists page's nav carries its own ids (#setNavL / #cartNavL). */
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -68,7 +69,7 @@ const SEED = (extra)=>`(() => {
   const tap = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(900); };
   /* v1.87: each page's nav carries its own ids (the v1.77 note above) — with the Lists page gone the
      set is Shop / Plan / Settings, so the helpers name all three variants rather than the old L pair. */
-  const settings = ()=>tap('#setNav, #setNavP, #setNavS');
+  const settings = ()=>openSettings(page);
   const shop = ()=>tap('#cartNav, #cartNavP, #cartNavS');
   /* SUPERSEDED by v1.87: the Lists page is gone. Its role here was "the page with no back button to
      go back to", which the Plan page now fills — so the alignment this version bought is still
@@ -146,9 +147,10 @@ const SEED = (extra)=>`(() => {
      and v1.79's original promise comes back whole: every page's title starts in the same place. Item 2's
      ink measurements (the arrow sitting level with the title) have nothing left to measure and are
      replaced by the check that no arrow, real or placeholder, is left in any bar. */
-  ok('no page has a back arrow now — not even Settings (v2.13)', shopT.back===null && listT.back===null && setT.back===null,
+  /* SUPERSEDED by v3.96 (O): Settings left the bar for the ⋯, so its ‹ is back; Shop and Plan have none */
+  ok('only Settings has a back arrow, and it can be tapped', shopT.back===null && listT.back===null && !!setT.back && setT.back.tappable && setT.back.w>=44,
      JSON.stringify({settings:setT.back, shop:shopT.back, plan:listT.back}));
-  ok('…so Settings\' title starts where Shop\'s and Plan\'s do', setT.x===shopT.x,
+  ok('…so its title starts after the arrow, and Shop\'s and Plan\'s where they did', setT.x>=shopT.x+44 && listT.x===shopT.x,
      JSON.stringify({setX:setT.x, shopX:shopT.x}));
   ok('…and no empty placeholder is left to focus', await page.evaluate(()=>
     document.querySelectorAll('.topfix .backbtn').length===0), '');

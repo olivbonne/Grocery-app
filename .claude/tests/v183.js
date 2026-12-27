@@ -29,6 +29,7 @@
    - v1.83 (this suite): the actions do NOT all close the sheet. moveList deliberately leaves it open so
      you can move a list several places in a row; a step that assumes every action dismisses it leaves a
      scrim over the next control. Dismiss explicitly, and let that be a check of its own. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -170,7 +171,7 @@ const SEED = `(() => {
       await closeAct(); await page.evaluate(()=>{ const b=document.querySelector('#listsBg'); if(b) b.click(); });
       await page.waitForTimeout(700);
     }
-    await tap('#setNav, #setNavL, #setNavP, #setNavS');
+    await openSettings(page);
     ok('precondition: Settings is open', (await page.locator('.optpage').count())===1);
     ok('…and Settings has no switcher of its own to hold', (await page.locator('#listSwitch').count())===0);
 

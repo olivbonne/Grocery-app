@@ -6,6 +6,7 @@
      with no members recorded is never emptied (checked with Firebase refusing the last step, so nothing is forgotten yet);
    - an email account whose sign-in is old is asked to sign in again BEFORE anything is changed (no write, no delete);
    - an anonymous phone's account is deleted with Firebase and the phone then forgets the list. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -87,7 +88,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
   const ls = k=>page.evaluate(k=>localStorage.getItem(k), k);
   const shot = async(tag)=>{ if(out) await page.screenshot({ path: out.replace(/\.png$/,'-'+tag+'.png') }); };
   const box = ()=>page.evaluate(()=>{ const b=document.querySelector('#acctBox'); return b ? b.textContent.replace(/\s+/g,' ').trim() : ''; });
-  const toAcct = async()=>{ await tap('#setNav'); await page.evaluate(()=>{ const b=document.querySelector('#acctBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
+  const toAcct = async()=>{ await openSettings(page); await page.evaluate(()=>{ const b=document.querySelector('#acctBox'); if(b) b.scrollIntoView({ block:'center' }); }); await page.waitForTimeout(200); };
   const lists = async()=>JSON.parse(await ls('ml_lists')||'[]').map(l=>l.code);
   const writes = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('t_writes')||'[]'));   // in storage: leaving a list reloads the page
 
@@ -98,24 +99,24 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
   const delNow = async()=>{ await page.evaluate(()=>{ window.confirm=()=>true; localStorage.setItem('t_writes','[]'); }); await page.locator('#acctDel').click(); await page.waitForTimeout(1500); };
   try{
     await mk({ delFail:'auth/network-request-failed' });
-    await tap('#setNav');
+    await openSettings(page);
     const where = await page.evaluate(()=>{ const f=document.querySelector('#optForget'), d=document.querySelector('#acctDel'); return { has:!!d, after: !!(f && d && (f.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)), anon: !!(window.__auth.currentUser && window.__auth.currentUser.isAnonymous) }; });
     ok('a quiet (anonymous) phone has Delete my account, under Forget everything on this phone', where.has && where.after && where.anon, JSON.stringify(where));
     await delNow();
     const c1 = await cache(), e1 = await errMsg();
     ok('the only member: the open list is emptied; Firebase refusing the last step is said in words and nothing is forgotten', c1.n===0 && /could not be deleted/.test(e1) && (await lists()).includes('v101'), JSON.stringify({ c1, e1 }));
-    await mk({ delFail:'auth/network-request-failed', doc:{ members:["O","A"] } }); await tap('#setNav'); await delNow();
+    await mk({ delFail:'auth/network-request-failed', doc:{ members:["O","A"] } }); await openSettings(page); await delNow();
     const c2 = await cache();
     ok('with others on the list: the items stay and only the name comes off', c2.n===ITEMS.length && JSON.stringify(c2.members)==='["A"]', JSON.stringify(c2));
-    await mk({ delFail:'auth/network-request-failed', doc:{ members:[] } }); await tap('#setNav'); await delNow();
+    await mk({ delFail:'auth/network-request-failed', doc:{ members:[] } }); await openSettings(page); await delNow();
     const c3 = await cache();
     ok('a list with no members recorded is never emptied', c3.n===ITEMS.length, JSON.stringify(c3));
     await mk({ acct:{ lists:{} } }); await signIn();
     await page.evaluate(()=>{ window.__auth.currentUser.metadata = { lastSignInTime: new Date(Date.now() - 3600000).toUTCString() }; });
-    await tap('#setNav'); await delNow();
+    await openSettings(page); await delNow();
     const e4 = await errMsg(), w4 = await writes(), calls4 = await page.evaluate(()=>window.__calls.slice()), c4 = await cache();
     ok('an email account signed in an hour ago is asked to sign in again first — no write, no delete, the list untouched', /fresh sign-in/.test(e4) && w4.length===0 && !calls4.some(c=>/^delete:/.test(c)) && c4.n===ITEMS.length, JSON.stringify({ e4, w4, calls4 }));
-    await mk({}); await tap('#setNav'); await delNow(); await page.waitForTimeout(1200);
+    await mk({}); await openSettings(page); await delNow(); await page.waitForTimeout(1200);
     ok('an anonymous phone: Firebase deletes the account and the phone forgets the list', !(await lists()).includes('v101'), JSON.stringify(await lists()));
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

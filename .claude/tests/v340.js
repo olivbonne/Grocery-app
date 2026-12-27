@@ -9,6 +9,7 @@
    - while it is unsure, a cart ticked at the other shop is not finished (v2.10's auto-finish waits for a sure answer);
    - saving a shop's spot here keeps a neighbouring shop's spot (v1.28 wiped any within 120 m);
    - no console error. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -63,7 +64,7 @@ async function page(browser, port, errors, ls, items, geo) {
     await ctx.close();
     /* 3. saving a shop's spot keeps a neighbour's */
     ({ pg, ctx } = await page(browser, port, errors, { ml_store: 'sb', ml_storelocs: JSON.stringify({ sa: { lat: A.lat, lng: A.lng } }) }, [it('1', 'Bananas', 'fruit')], { latitude: B.lat, longitude: B.lng, accuracy: 8 }));
-    await pg.evaluate(() => document.getElementById('setNav').click()); await pg.waitForTimeout(800);
+    await openSettings(pg, true); await pg.waitForTimeout(800);
     await pg.click('#optSetStore'); await pg.waitForTimeout(9000);
     const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_storelocs')));
     ok('saving Fruit stall\'s spot 10 m away keeps Asian grocer\'s (v1.28 wiped it)', k.sa && k.sb && Math.abs(k.sb.lng - 145.10011) < 0.00001, JSON.stringify(k));

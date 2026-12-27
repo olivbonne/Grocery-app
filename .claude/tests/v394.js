@@ -13,6 +13,7 @@
       buttons over the bar and the ⋯'s Reuse are gone; each opens its own thing or says why not;
    G. Advanced look › + button: six colours that paint the column, part of a style; an order for each page, this phone's own;
    H. a keyboard reaches every way; Reduce Motion; the narrowest phone, French. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `let cb=null; export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -50,7 +51,7 @@ const DIN = (id, rid) => [{ id, kind: 'recipe', rid, name: 'x', slot: 'dinner' }
         const see = all.filter(b => b.o > .95 && b.w === 68).sort((a, b) => a.up - b.up), half = all.filter(b => b.o > .2 && b.o < .95); return { all, see, half, now: see.map(b => b.k).join(), dots: [...f.querySelectorAll('.fandot')].map(d => d.classList.contains('on') ? 1 : 0).join(''), tip: (f.querySelector('.fantip') || {}).textContent || '',
           fits: all.filter(b => b.o > .2).every(b => b.l >= 0 && b.r <= innerWidth && b.t >= 0), name: f.getAttribute('aria-label') }; }) };
     P.plan = () => P.js('#planNav, #planNavP, #planNavS', 1100); P.shop = () => P.js('#cartNav, #cartNavP, #cartNavS', 1100); P.week = async () => { await P.plan(); await P.js('#pvWeek'); };
-    P.look = async () => { await P.js('#setNav, #setNavP, #setNavS', 1100); if (!(await P.has('#optLook')) || await page.evaluate(() => !document.querySelector('#optLook').getClientRects().length)) await P.js('.optsect[data-sect="Look"]'); await P.js('#optLook'); await P.js('[data-lk-area="plus"]'); };
+    P.look = async () => { await openSettings(page, true); await wait(400); if (!(await P.has('#optLook')) || await page.evaluate(() => !document.querySelector('#optLook').getClientRects().length)) await P.js('.optsect[data-sect="Look"]'); await P.js('#optLook'); await P.js('[data-lk-area="plus"]'); };
     P.hold = async (s, off) => { const [x, y] = await mid(s); await T('touchStart', x, y); await wait(620); const seen = await page.evaluate(() => { const p = document.querySelector('.addfan.peek'); return p && { t: p.querySelector('.fantip').textContent, lit: !!p.querySelector('.fanpk.lit'), svg: !!p.querySelector('.fanpk svg, .fanpk img, .fanpk b') }; });
       if (off) { await T('touchMove', x - 30, y - 60); await T('touchMove', x - 60, y - 130); await wait(60); P.gone = await page.evaluate(() => { const p = document.querySelector('.addfan.peek'); return p && p.querySelector('.fantip').textContent; }); } if (off === 'back') { await T('touchMove', x, y); await wait(60); } if (P.mid1) await P.mid1(); await T('touchEnd'); await wait(500); return seen; };
     return P; };

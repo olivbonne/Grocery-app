@@ -10,6 +10,7 @@
 
    The Firebase stub here RECORDS what setDoc is given (localStorage t_sets — not ml_, and it outlives a navigation), so "what is saved" can be checked without any
    network. TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -65,7 +66,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk();
 
     /* ── R26 your data ──────────────────────────────────────────────────── */
-    await tap('#setNav');
+    await openSettings(page);
     const sect = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#optPrivacy,#optLeave,#optEmpty,#optForget')]; return b.map(x=>x.id+':'+x.textContent.trim()); });
     ok('Settings › Your data: the privacy page, Leave, Empty, Forget', sect.length===4 && /optPrivacy:What the app keeps/.test(sect[0]) && (await page.evaluate(()=>(document.querySelector('#optPrivacy')||{}).getAttribute&&document.querySelector('#optPrivacy').getAttribute('href')))==='/privacy.html', JSON.stringify(sect));
     if(out) await page.screenshot({ path: out });
@@ -81,7 +82,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* leave */
     await mk();
-    await tap('#setNav');
+    await openSettings(page);
     await Promise.all([page.waitForURL(/list=w202/, { timeout:9000 }).catch(()=>{}), page.locator('#optLeave').click()]);
     await page.waitForTimeout(800);
     const keys = await page.evaluate(()=>Object.keys(localStorage));
@@ -93,7 +94,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* forget everything on this phone */
     await mk();
-    await tap('#setNav');
+    await openSettings(page);
     await Promise.all([page.waitForNavigation({ timeout:9000 }).catch(()=>{}), page.locator('#optForget').click()]);
     await page.waitForTimeout(1500);
     const after = await page.evaluate(()=>({ keys:Object.keys(localStorage), url:location.href }));

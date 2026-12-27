@@ -14,6 +14,7 @@
    - ml_tilelines is a look: never in the exclusion lists.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+const { openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -97,19 +98,19 @@ const seed = (extra) => `(() => { if(localStorage.getItem("t_seeded")) return; l
 
     /* the ⋯ menu */
     await mk('');
-    await page.locator('#shopMenuBtn, [aria-label="More"]').first().click(); await page.waitForTimeout(400); /* SUPERSEDED by v3.22: the display options moved under the "At home" fold — open it first; the check below still protects the same control */ await page.evaluate(()=>{ const h=document.getElementById('smHome'); if(h && h.getAttribute('aria-expanded')!=='true') h.click(); }); await page.waitForTimeout(300); await page.evaluate(()=>{ const b=document.getElementById('smMore'); if(b && b.getAttribute('aria-expanded')!=='true') b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.08: the display options sit under "More display options" — opened first; still protects the same controls */
+    await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
     /* SUPERSEDED by v3.24: the ⋯ menu's Height row became Show all info (On / Off). Still protects: the row is offered with the
        current choice marked, a tap sets it at once with the menu still open, the tiles follow, and Off stores nothing. */
-    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-sm-tileall]')].map(b=>b.dataset.smTileall+(b.classList.contains('on')?'*':'')));
-    ok('the Shop ⋯ menu offers 1–6, variable and square, variable marked', mb.join()==='1,0*' && !(await page.$('[data-sm-lines]')), JSON.stringify(mb));
-    await page.locator('[data-sm-tileall="1"]').click(); await page.waitForTimeout(500);
-    const a5 = await page.evaluate(()=>({ v:localStorage.getItem('ml_tileall'), z:document.querySelector('#zoomer').className, open:!!document.querySelector('#shopMenuEl'), on:(document.querySelector('[data-sm-tileall].on')||{}).dataset }));
-    ok('…tapping 5 sets it at once and the menu stays open', a5.v==='1' && /\btileall\b/.test(a5.z) && a5.open && a5.on && a5.on.smTileall==='1', JSON.stringify(a5));
+    const mb = await page.evaluate(()=>[...document.querySelectorAll('[data-opt-tileall]')].map(b=>b.dataset.optTileall+(b.classList.contains('on')?'*':'')));
+    ok('Settings › Look offers Show all info, Off marked', mb.join()==='1,0*' && !(await page.$('[data-sm-lines]')), JSON.stringify(mb));
+    await page.locator('[data-opt-tileall="1"]').click(); await page.waitForTimeout(500); await page.locator('#cartNav').first().click(); await page.waitForTimeout(900);
+    const a5 = await page.evaluate(()=>({ v:localStorage.getItem('ml_tileall'), z:document.querySelector('#zoomer').className }));
+    ok('…On sets it at once on Shop', a5.v==='1' && /\btileall\b/.test(a5.z), JSON.stringify(a5));
     const t5 = await tiles();
     const rows5 = {}; t5.forEach(x=>{ (rows5[x.top]=rows5[x.top]||[]).push(x.h); });
     ok('…and the tiles take one height', t5.every(x=>x.h>=x.w-1) && Object.values(rows5).every(r=>new Set(r).size===1) && t5.some(x=>x.h>d[0].h), JSON.stringify(t5.map(x=>x.h)));
     if (out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
-    await page.locator('[data-sm-tileall="0"]').click(); await page.waitForTimeout(500);
+    await openLook(page); await page.locator('[data-opt-tileall="0"]').click(); await page.waitForTimeout(500); await page.locator('#cartNav').first().click(); await page.waitForTimeout(900);
     const av = await page.evaluate(()=>({ v:localStorage.getItem('ml_tileall'), z:document.querySelector('#zoomer').className }));
     ok('…↔ goes back to variable (nothing stored, no attribute)', av.v===null && !/\btileall\b/.test(av.z), JSON.stringify(av));
 

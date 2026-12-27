@@ -15,6 +15,7 @@
    - v1.94: prompt()/confirm() block the page — the dialog handler is armed before the tap.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
+const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -57,7 +58,7 @@ const seed = (lang, coll) => `(() => {
   try{
     /* ── A. a new phone ────────────────────────────────────────────────── */
     await mk(undefined, undefined);
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     let v = await secs();
     /* SUPERSEDED by v3.72: nothing folds; a new phone sees the seven sections and nothing unfolded, and one tap opens a section's
        page. Still protects: a new phone gets a short first screen, and one tap reaches a section. */
@@ -68,7 +69,7 @@ const seed = (lang, coll) => `(() => {
 
     /* ── B. the red block ──────────────────────────────────────────────── */
     await mk(undefined, []);
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
@@ -99,7 +100,7 @@ const seed = (lang, coll) => `(() => {
 
     /* ── C. the questions in French ────────────────────────────────────── */
     await mk('fr', []);
-    await tap('#setNav, #setNavP, #setNavS');
+    await openSettings(page);
     dialogs=[];
     await tap('#optForget');
     ok('in French, Forget asks in French', dialogs.length===1 && /^Tout oublier sur ce téléphone/.test(dialogs[0]), JSON.stringify(dialogs));
