@@ -93,7 +93,7 @@ const SEED = `(() => {
   const openSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
   /* SUPERSEDED by v3.71 (O's ask): the saved weeks are under Reuse a week, on the page and in the ⋯, no longer in that sheet. They fill
      the free days unless Replace the week is picked. Still protected: they are listed by name, survive edits and land weekday for weekday. */
-  const openReuse = async()=>{ await tap('#shopMenuP'); await tap('#smPlanReuse'); };
+  const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
   const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
   const closeSheet = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); });
     await page.waitForTimeout(500); };

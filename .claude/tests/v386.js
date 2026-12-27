@@ -117,7 +117,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('#lbBack'); ok('…it is gone from Saved and its count', (await text('[data-prsrc="mine"]'))==='Saved · 3' && !(await tile('Beef stew')), await text('[data-prsrc="mine"]'));
     await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await pic('week');
     ok('…and still opens from the week, where Save puts it back', (await text('.rpbody h2'))==='Beef stew' && (await texts('.rpfoot button')).join()==='Save,Add to list,Thu · Dinner', JSON.stringify(await texts('.rpfoot button')));
-    await RF.closeSheets(page); await tap('#pwFill', 900); ok('Fill my week does not pick it', !/Beef stew/.test((await texts('#flSheet .prname')).join()) && !(await rec('r1')).ing.length===false, (await texts('#flSheet .prname')).join()); await page.evaluate(()=>document.querySelector('#flSheet').parentElement.click()); await page.waitForTimeout(500);
+    await RF.closeSheets(page); await RF.weekWay(page, 'fill'); await page.waitForTimeout(400); /* SUPERSEDED by v3.94: in the round + on Week */ ok('Fill my week does not pick it', !/Beef stew/.test((await texts('#flSheet .prname')).join()) && !(await rec('r1')).ing.length===false, (await texts('#flSheet .prname')).join()); await page.evaluate(()=>document.querySelector('#flSheet').parentElement.click()); await page.waitForTimeout(500);
     await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#lbSave', 500); ok('…Save does, nothing else about it changed', !('hid' in (await rec('r1'))) && (await text('#lbSave'))==='Saved' && (await rec('r1')).about==='Slow and rich, for a cold evening.', JSON.stringify(await rec('r1')));
 
     /* ── E. the Plan sheet ────────────────────────────────────────────── */
@@ -135,7 +135,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await RF.closeSheets(page); await tap('[data-propen="r3"]', 500); ok('a recipe with no link, time or method still has a whole page', (await text('.ppsrc'))==='Link' && !(await has('.rptags .t')) && (await texts('.rpfoot button')).join()==='Saved,Add to list,Plan', await text('.rpage')); await RF.closeSheets(page);
 
     /* ── F. a recipe just read in ─────────────────────────────────────── */
-    const read = async()=>{ await tap('#prNew', 600); await tap('[data-pimp="link"]'); await page.fill('#paImpVal','https://goulash.example.com/r'); await tap('#paImpGo', 1500); await page.waitForSelector('#paSaveOnly'); };
+    const read = async()=>{ await require('./_recipe-form.js').add(page); await tap('[data-pimp="link"]'); await page.fill('#paImpVal','https://goulash.example.com/r'); await tap('#paImpGo', 1500); await page.waitForSelector('#paSaveOnly'); };
     icon = { icon:'data:image/svg+xml;base64,PHN2Zy8+', site:'<b>Goulash</b> House' }; await read(); await page.waitForTimeout(500); await pic('read');
     ok('it has the same foot, tags, description and dots', (await texts('.rpfoot button')).join()==='Save,Add to list,Plan' && (await text('.rptags .t')).endsWith('2 h') && (await text('.paabout'))==='A paprika stew.' && await has('.rpmore') && !(await has('#paSheet .slotseg')), await text('#paSheet'));
     ok('a site\'s name is only ever words, and an icon that is no picture is left out', !(await has('.ppsrc span b')) && (await text('.ppsrc > span'))==='<b>Goulash</b> House' && await has('.ppsrc i'), await page.evaluate(()=>document.querySelector('.ppsrc').innerHTML));

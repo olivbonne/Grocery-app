@@ -52,7 +52,7 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     await page.addInitScript(seed(true)); if(lang) await page.addInitScript(l=>localStorage.setItem('ml_lang', l), lang);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101${query||''}`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
     const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||600); };
-    const err = async url => { await tap('.pdmore[data-pd="2026-12-26"]', 800); await tap('#prNew', 800); await tap('[data-pimp="social"]'); await page.fill('#paImpVal', url); await tap('#paImpGo', 1000);
+    const err = async url => { await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="social"]'); await page.fill('#paImpVal', url); await tap('#paImpGo', 1000);
       const r = await page.evaluate(()=>({ t:((document.querySelector('.pimpnote.err')||{}).textContent||'').trim(), ways:['#paImpPaste','#paImpKeep'].every(s=>document.querySelector(s)), over:(e=>e.scrollWidth-e.clientWidth)(document.querySelector('#paSheet')) })); return r; };
     return { ctx, page, tap, err, plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan) };
   };

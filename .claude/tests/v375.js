@@ -62,11 +62,11 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* ── A. Advanced look keeps Page, Bars and Sliders ── */
     await open('Look'); await shot('look'); const cap = await pg.evaluate(() => document.querySelector('#optLook .olb-s').textContent);
-    ok('the row on Look says what is behind it now', cap === 'Layout, colours, bars and sliders', cap);
+    ok('the row on Look says what is behind it now', cap === 'Layout, colours, bars, + button and sliders', cap);
     await tap('#optLook'); const pa = await areas(); await shot('advanced');
-    ok('Advanced look: Page, Bars and Sliders, Page first', await title() === 'Advanced look' && pa === 'Page*,Bars,Sliders', pa);
-    const s = [], stray = []; for (const a of ['page', 'bars', 'sheets']) { await tap(`[data-lk-area="${a}"]`); s.push(await sects()); stray.push(await seen(TILE + ',' + HEAD)); }
-    ok('…with exactly their sections, and no tile or heading setting on any', s.join('|') === 'Layout & motion,Colour|Bars and overlays|Sliders' && stray.join() === '0,0,0', JSON.stringify([s, stray]));
+    ok('Advanced look: Page, Bars and Sliders, Page first', await title() === 'Advanced look' && pa === 'Page*,Bars,+ button,Sliders' /* v3.94: the + button's own page */, pa);
+    const s = [], stray = []; for (const a of ['page', 'bars', 'plus', 'sheets']) { await tap(`[data-lk-area="${a}"]`); s.push(await sects()); stray.push(await seen(TILE + ',' + HEAD)); }
+    ok('…with exactly their sections, and no tile or heading setting on any', s.join('|') === 'Layout & motion,Colour|Bars and overlays|The + button|Sliders' && stray.join() === '0,0,0,0', JSON.stringify([s, stray]));
     await tap('#lookBack'); ok('…and Back goes to Look', await title() === 'Look', await title());
 
     /* ── B. Look › Advanced tile look ── */
@@ -79,7 +79,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('…each area with its own settings only', n1[0] === 'Tile colours and shape' && n1[1] > 20 && n1[2] === 0 && n2[0] === 'Category headings' && n2[1] === 0 && n2[2] > 20, JSON.stringify([n1, n2]));
     await tap('#lookBack'); const b2 = await at(); ok('Back goes to Look, at the same place', b2.title === 'Look' && Math.abs(b2.y - y0) <= 2, `${y0} → ${b2.y} ${b2.title}`);
     await open('Look'); await tap('#optLook'); const pa2 = await areas(); await open('Look'); await tap('#optTileLook'); const ta2 = await areas();
-    ok('each page opens on an area of its own after the other was used', pa2 === 'Page*,Bars,Sliders' && ta2 === 'Tiles*,Headings', JSON.stringify([pa2, ta2]));
+    ok('each page opens on an area of its own after the other was used', pa2 === 'Page*,Bars,+ button,Sliders' /* v3.94: the + button's own page */ && ta2 === 'Tiles*,Headings', JSON.stringify([pa2, ta2]));
 
     /* ── C. what is set there is part of the look ── */
     const rad = () => pg.evaluate(() => document.querySelector('[data-opt-num="rad"]').closest('.numcell').querySelector('.numval').textContent.trim());

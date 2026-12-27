@@ -82,9 +82,9 @@ const seed = `(() => {
     const a1 = await page.evaluate(()=>{ const v=document.querySelector('.prview'); if(!v) return null;
       const y=sel=>{ const e=v.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; };
       const first=v.querySelector('button, input');
-      return { first:first && first.id, label:((v.querySelector('#prNew')||{}).textContent||'').trim(), add:y('#prNew'), search:y('#prSearch'), row:y('#prList .rwc'),
+      return { first:first && first.id, label:(document.querySelector('#planAddFab')||{getAttribute:()=>''}).getAttribute('aria-label'), add:y('#prNew'), search:y('#prSearch'), row:y('#prList .rwc'),
         food:!!v.querySelector('#prFood'), forLine:!!v.querySelector('.prfor') }; });
-    ok('in Recipes, Add recipe is at the top beside the search, above the saved recipes', a1 && a1.first==='prSearch' && a1.label==='Add recipe' && Math.abs(a1.add - a1.search) < 12 && a1.search < a1.row /* SUPERSEDED by v3.68: Add recipe is at the top beside the search, on one row */, JSON.stringify(a1));
+    ok('in Recipes, the search is at the top, above the saved recipes, and the round + is Add recipe', a1 && a1.first==='prSearch' && a1.label==='Add recipe' && a1.add===null /* SUPERSEDED by v3.94 (O's ask): the round + adds a recipe, in place of the button beside Search */ && a1.search < a1.row /* SUPERSEDED by v3.68: Add recipe is at the top beside the search, on one row */, JSON.stringify(a1));
     ok('…and browsing on its own shows no day line and no Just a food', a1 && !a1.food && !a1.forLine, JSON.stringify(a1));
 
     /* ── G. a recipe with a link and no picture gets one ───────────────── */
@@ -122,7 +122,7 @@ const seed = `(() => {
 
     /* ── C. Add recipe and Just a food from a pick ─────────────────────── */
     await tap('.pdmore[data-pd="2026-12-26"]', 900);
-    await tap('#prNew', 900);
+    await require('./_recipe-form.js').add(page);
     const c1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); return s ? { head:((s.querySelector('.disp')||{}).textContent||'').trim(),
       imports:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), write:!!s.querySelector('#paWrite') } : null; });
     ok('Add recipe opens the add sheet on that day', c1 && /Saturday/.test(c1.head), JSON.stringify(c1));

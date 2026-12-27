@@ -92,7 +92,7 @@ const seed = `(() => {
 
     /* ── D. Add recipe ─────────────────────────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-26"]', 800);
-    await tap('#prNew', 800);
+    await require('./_recipe-form.js').add(page);
     const d1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const y=e=>e ? Math.round(e.getBoundingClientRect().top) : null;
       return { kind:!!s.querySelector('.pakind, #pmFood, #pmRecipe'),
@@ -116,7 +116,7 @@ const seed = `(() => {
     await tap('#ppList', 900);
     ok('a meal\'s Add to shopping list offers the lists too', (await page.locator('.smartto button').count())===2, '');
     await closeSheet('#smartBg');
-    await tap('#pwToList', 900);
+    await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     const e1 = await page.evaluate(()=>[...document.querySelectorAll('.smartto button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
     ok('from the Plan, the review offers your lists, this one first and chosen', JSON.stringify(e1)==='["Groceries*","Costco"]', JSON.stringify(e1));
     await tap('[data-smart-to="v102"]');

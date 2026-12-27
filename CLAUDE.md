@@ -13,7 +13,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     `same.js` (names that are one thing),
     `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `i18n.js`;
   - **doors**: `platform.js` (the only module that touches the device), `store.js` (the only one that touches Firestore),
-    `photos.js` (photos on items, built to be removable);
+    `photos.js` (photos on items, removable), `addfan.js` (the round +);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
     `fill.js` (Fill my week),
@@ -86,7 +86,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   Account (You, This list, Privacy), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (an extra that later costs money joins `EXTRAS`; the switch is on the phone, so it is not a paywall yet).
-  A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
+  A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, + button, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
   section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Actions are not settings:
   they live in the Shop ⋯ menu (Settings search finds them through `.optacts`). An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it. A suite that drives a

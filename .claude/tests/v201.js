@@ -120,9 +120,9 @@ const seed = (units) => `(() => {
     ok('a day is ordered by meal slot, not by when things were added',
        chips.map(c=>c.id).join(',')==='e3,e1', JSON.stringify(chips));
     ok('…and each chip says which meal it is', chips.map(c=>c.slot.toLowerCase()).join(',')==='breakfast,dinner', JSON.stringify(chips));
-    ok('"Add this week to the list" is offered for a week with meals', await page.locator('#pwToList').count()===1, '');
+    ok('"Add this week to the list" is offered for a week with meals', await page.locator('#planAddFab .plusn').count()===1 /* SUPERSEDED by v3.94: in the round + on Week */, '');
 
-    await tap('#pwToList');
+    await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     const title = await page.evaluate(()=>{ const s=document.querySelector('#smartSheet, .smartsheet, #smartBg');
       return s ? s.textContent : ''; });
     ok('…and opens the review titled for the week', /This week — 3 meals/.test(title), title.slice(0,80));
@@ -140,7 +140,7 @@ const seed = (units) => `(() => {
     await dismiss();
 
     await tap('#pwNext');
-    ok('an empty week offers nothing to add', await page.locator('#pwToList').count()===0, '');
+    ok('an empty week offers nothing to add', await page.locator('#planAddFab .plusn').count()===0 /* SUPERSEDED by v3.94: in the round + on Week */, '');
     await tap('#pwPrev');
 
     /* ── B. the pick sheet: link, method, slot, servings ───────────────── */
@@ -180,7 +180,7 @@ const seed = (units) => `(() => {
        row(rs,'chicken') && row(rs,'chicken').name==='2 kg Chicken', JSON.stringify(row(rs,'chicken')));
     ok('…and 2 cups of rice become 4 cups', row(rs,'rice') && row(rs,'rice').name==='4 cups Rice', JSON.stringify(row(rs,'rice')));
     await dismiss();
-    await tap('#pwToList');
+    await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     rs = await rows();
     ok('the whole-week list uses the same servings: 2 kg + 500 g is 2.5 kg',
        row(rs,'chicken') && row(rs,'chicken').name==='2.5 kg Chicken', JSON.stringify(row(rs,'chicken')));
@@ -200,7 +200,7 @@ const seed = (units) => `(() => {
     await dismiss();
 
     /* ── C. the add sheet ──────────────────────────────────────────────── */
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await RF.blankRecipe(page);   // SUPERSEDED by v3.66: how the empty form is reached
     const addSlot = await page.evaluate(()=>[...document.querySelectorAll('[data-paslot].on')].map(b=>b.dataset.paslot));
     ok('a new meal starts as Dinner', JSON.stringify(addSlot)==='["dinner"]', JSON.stringify(addSlot));
@@ -232,7 +232,7 @@ const seed = (units) => `(() => {
     /* ── E. Metric: pounds convert, cups never do ──────────────────────── */
     await mk('metric');
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
-    await tap('#pwToList');
+    await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     rs = await rows();
     ok('with Metric on, 1 lb of beef reads in grams', row(rs,'beef') && /^45\d g Beef$/.test(row(rs,'beef').name), JSON.stringify(row(rs,'beef')));
     ok('…and 3 cups of rice stays 3 cups — cups are never converted', row(rs,'rice') && row(rs,'rice').name==='3 cups Rice', JSON.stringify(row(rs,'rice')));
@@ -240,7 +240,7 @@ const seed = (units) => `(() => {
     await dismiss();
     await mk('imperial');
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
-    await tap('#pwToList');
+    await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     rs = await rows();
     ok('…and with Imperial on, still 3 cups', row(rs,'rice') && row(rs,'rice').name==='3 cups Rice', JSON.stringify(row(rs,'rice')));
   }catch(e){ ok('the suite ran to the end', false, e.message); }

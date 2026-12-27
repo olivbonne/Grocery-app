@@ -56,7 +56,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   await page.waitForTimeout(1600);
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const open = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
-    await tap('.pdmore'); await tap('#prNew'); };
+    await tap('.pdmore'); await require('./_recipe-form.js').add(page); };
   const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
   const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;

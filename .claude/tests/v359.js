@@ -86,16 +86,16 @@ const seed = `(() => {
 
     /* ── B. where the week stands, the sticky button ───────────────────── */
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): no line of totals; the button says Add to list, with how many. Still protects: the count is right and the button stays in reach. */
-    const s1 = await page.evaluate(()=>({ l:!!document.querySelector('.plansum'), btn:[...document.querySelectorAll('#pwStick #pwToList > *')].map(x=>x.textContent.trim()).join(' | '), fixed:getComputedStyle(document.getElementById('pwStick')||document.body).position }));
+    const s1 = await page.evaluate(()=>({ l:!!document.querySelector('.plansum'), btn:(document.querySelector('#planAddFab .plusn')||{}).textContent, say:document.querySelector('#planAddFab').getAttribute('aria-label') }));
     ok('the week has no line of totals', !s1.l, JSON.stringify(s1));
-    ok('the sticky button says how much is new (leeks, stock, pizza)', s1.btn==='Add to list | 3 new items' && s1.fixed==='fixed', JSON.stringify(s1));
-    await tap('#pwToList');
+    /* SUPERSEDED by v3.94 (O's pick A for Week): it is in the round +, whose number says how much is new */ ok('the + says how much is new (leeks, stock, pizza)', s1.btn==='3' && s1.say==='Plan the week, 3 new items', JSON.stringify(s1));
+    await require('./_recipe-form.js').weekWay(page, 'list');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].length);
     ok('…and opens the week\'s review', rows===3, String(rows));
     await tap('#smartConfirm', 900);
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes, and the ticks say it. */
-    const s2 = await page.evaluate(()=>({ btn:!!document.querySelector('#pwToList'), ticks:document.querySelectorAll('.pchip.sent .pctick').length }));
-    ok('once added: a tick on each meal, and no button left', !s2.btn && s2.ticks===2, JSON.stringify(s2));
+    const s2 = await page.evaluate(()=>({ btn:!!document.querySelector('.plusn'), ticks:document.querySelectorAll('.pchip.sent .pctick').length }));
+    ok('once added: a tick on each meal, and no number left', !s2.btn && s2.ticks===2, JSON.stringify(s2));
     await page.evaluate(()=>{ const b=document.getElementById('undoBtn'); });
 
     /* ── C. past days, the "+ Dinner" gap ──────────────────────────────── */
@@ -103,7 +103,7 @@ const seed = `(() => {
     ok('the days before today are marked as past', c1.past===idx, JSON.stringify(c1));
     ok('today has lunch but no dinner: it shows "+ Dinner"', c1.ghost, JSON.stringify(c1));
     /* SUPERSEDED by v3.63: "+ Dinner" opens Recipes to pick for that day; its Add recipe opens the add sheet */
-    await tap(`.pghost[data-pdg="${todayK}"]`); await tap('#prNew');
+    await tap(`.pghost[data-pdg="${todayK}"]`); await require('./_recipe-form.js').add(page);
     ok('…which opens the add sheet for that day', await has('#paSheet'), '');
     await closeSheet('#paBg');
 

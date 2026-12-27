@@ -87,6 +87,7 @@ async function openEdit(pg) {
     ok('Advanced look › Page calls the text colour "Text"', pl.includes('Text') && !pl.includes('Text colour'), JSON.stringify(pl));
     await pg.click('[data-lk-area="bars"]'); await pg.waitForTimeout(500);
     const bl = await labs();
+    await pg.click('[data-lk-area="plus"]'); await pg.waitForTimeout(500); bl.push(...await labs());   /* SUPERSEDED by v3.94: the wide + button's colour is on its own page, + button */
     ok('Advanced look › Bars: the three bars\' colour rows say Background, none says Colour', bl.filter(l => l === 'Background').length === 3 && !bl.includes('Colour'), JSON.stringify(bl));
 
     /* 4. Sliders › Rows: Variable first and lit */

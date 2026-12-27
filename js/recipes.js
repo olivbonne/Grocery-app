@@ -2,16 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.93";
-import { mainOf } from "./fill.js?v=3.93";
-import { textW } from "./tile.js?v=3.93";
+import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.94";
+import { mainOf } from "./fill.js?v=3.94";
+import { textW } from "./tile.js?v=3.94";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.93"), import("./data/library-photos.js?v=3.93").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.94"), import("./data/library-photos.js?v=3.94").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -149,7 +149,7 @@ export function recipesHTML(){ if(!LIB && !libErr) libGet().then(()=>A.softRende
   const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf("Adding to {d}", { d:dayName(day) }))}</span><button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
   if(W) return `<div class="prview">${forDay}${webHTML()}</div>`;
   const label = lib ? A.t("Search the library") : A.t("Search your saved recipes");
-  const add = `<button class="rwadd" id="prNew">${PLUS} ${A.t("Add recipe")}</button>`;
+  const add = A.plusOn() ? "" : `<button class="rwadd" id="prNew">${PLUS} ${A.t("Add recipe")}</button>`;   // the round + beside the bar adds one (O, 27 December 2026); here only where that button is over Shop's list
   /* v3.63 (O's ask): Add recipe is at the top, and picking for a day has Just a food beside it */
   const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="${lib?"libSearch":"prSearch"}" type="search" enterkeyhint="search" placeholder="${A.t("Search")}" value="${A.esc(lib?lq:mq)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${label}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
   return `<div class="prview">${forDay}${find}${menusHTML()}${lib ? libHTML() : `<div id="prList">${mineListHTML()}</div>`}</div>`; }

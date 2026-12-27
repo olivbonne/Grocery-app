@@ -1,42 +1,106 @@
-/* Market List — the three ways to add, round the + (the household, 26 December 2026: "I want f2 with type, talk, photo in that order starting
-   from the bottom"). A press on the round + opens three buttons on a curve round it: the first level with the +, the second between, the third
-   straight above. No imports: the app passes in its words, drawings and what each way does.
+/* Market List — what the round + opens, on Shop and on Plan (O, 27 December 2026: the column, in cream, "add advance setting to be able to change color
+   scheme and ordering of the choices. I like the hold press providing one quick choice … Change the shop too"). A press on the + stands the ways above it,
+   each with its word beside it. Three stand still; with more they turn under the thumb without an end, the next one small and faded at the top, and dots at the
+   edge say which three are in view. A press and hold shows the way used last, and letting go opens it; sliding off first opens nothing.
+   No imports: the app passes in its words, drawings and what each way does.
 
-   The fan is laid on a copy of the bar's own box (.fanbar: the same classes, nothing painted), so the stylesheet puts its × exactly on the + and
-   nothing is measured (lesson 104). It lives in <body>, like the add sheet, so a change from another phone redraws the page under it.
+   It is laid on a copy of the bar's own box (.fanbar: the same classes, nothing painted), so the stylesheet puts its × exactly on the + and nothing is measured
+   (lesson 104). It lives in <body>, like the add sheet, so a change from another phone redraws the page under it.
 
-   Two preferences of this phone, so in both APP_EXCLUDE lists: ml_addside ("l" or "r", the side the + and the fan are on) and ml_addorder. */
+   This phone's own, so in both APP_EXCLUDE lists: ml_addside ("l" or "r"), ml_addorder, 2 and 3 (the order on Shop, on Recipes and on Week), ml_addlast, 2 and 3 (the way
+   used last), ml_addslid (it has been turned once, so the hint goes). ml_addcol, the colours, is a look: a style carries it. */
 
-export const ADD_WAYS = ["type", "talk", "photo"];
+export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["social", "link", "photo", "paste", "search"], week:["din", "fill", "list", "reuse", "food"] };
+export const ADD_COLS = [["cream", "Cream", 1], ["accent", "Accent colour", 1], ["dark", "Dark", 1], ["each", "One each", 5], ["soft", "Soft", 5], ["sunset", "Sunset", 5]];
+const ORDER = { shop:"ml_addorder", plan:"ml_addorder2", week:"ml_addorder3" }, LAST = { shop:"ml_addlast", plan:"ml_addlast2", week:"ml_addlast3" };
 function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function put(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
 export function addSide(){ return ls("ml_addside") === "l" ? "l" : "r"; }
 export function setAddSide(v){ put("ml_addside", v === "l" ? "l" : "r"); }
+export function addCol(){ const v = ls("ml_addcol"); return ADD_COLS.some(c => c[0] === v) ? v : "cream"; }
+export function setAddCol(v){ put("ml_addcol", v); }
 /* every way once, whatever was stored */
-export function addOrder(raw){ const a = String((raw === undefined ? ls("ml_addorder") : raw) || "").split(",").filter((k, i, all) => ADD_WAYS.includes(k) && all.indexOf(k) === i);
-  return a.concat(ADD_WAYS.filter(k => !a.includes(k))); }
-export function addOrderUp(k){ const a = addOrder(), i = a.indexOf(k); if(i > 0){ a.splice(i, 1); a.splice(i - 1, 0, k); put("ml_addorder", a.join(",")); } }
+export function addOrder(pg, raw){ const all = ADD_WAYS[pg], a = String((raw === undefined ? ls(ORDER[pg]) : raw) || "").split(",").filter((k, i, l) => all.includes(k) && l.indexOf(k) === i);
+  return a.concat(all.filter(k => !a.includes(k))); }
+export function addOrderUp(pg, k){ const a = addOrder(pg), i = a.indexOf(k); if(i > 0){ a.splice(i, 1); a.splice(i - 1, 0, k); put(ORDER[pg], a.join(",")); } }
+/* the way used last; before any, the first in the order */
+export function addLast(pg){ const v = ls(LAST[pg]); return ADD_WAYS[pg].includes(v) ? v : addOrder(pg)[0]; }
 
-let box = null, back = null;
+let box = null, back = null, turnBy = null;
 export function fanIsOpen(){ return !!box; }
-export function closeFan(){ if(!box) return; box.remove(); box = null; document.removeEventListener("keydown", onKey, true);
+export function closeFan(){ if(!box) return; box.remove(); box = null; turnBy = null; document.removeEventListener("keydown", onKey, true);
   const p = back && document.getElementById(back); if(p) try{ p.focus({ preventScroll:true }); }catch(e){} back = null; }
 function onKey(e){ if(!box) return;
   if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeFan(); return; }
+  if((e.key === "ArrowUp" || e.key === "ArrowDown") && turnBy){ e.preventDefault(); turnBy(e.key === "ArrowUp" ? 1 : -1); return; }
   if(e.key !== "Tab") return;   // the page behind stays out of reach
   const b = [...box.querySelectorAll(".fanbar button")], i = b.indexOf(document.activeElement); e.preventDefault();
   b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
-/* o: { t, from (id of the +), icons:{type,talk,photo,x}, act:{type,talk,photo} } — each act runs inside the tap: an iPhone opens the keyboard and
-   the photo menu only for a tap */
+
+/* a place's distance from the first one, its size and how much of it shows. Places are 74 px apart; the one past the third is small and faded, and the one before
+   the first slips behind the + */
+const GAP = 74, UP = p => p < 0 ? 52 * p : p <= 2 ? GAP * p : 2 * GAP + 62 * (p - 2), BIG = p => p < 0 ? 1 + .5 * p : p <= 2 ? 1 : 1 - .36 * Math.min(1.2, p - 2),
+  SEE = p => Math.max(0, p < 0 ? 1 + 1.4 * p : p <= 2 ? 1 : p <= 3 ? 1 - .4 * (p - 2) : .6 - 2.4 * (p - 3));
+const shell = (cls, inner) => { const d = document.createElement("div"); d.className = "addfan fc-" + addCol() + cls;
+  d.innerHTML = inner(`<div class="bottomnav withplus fanbar${addSide() === "l" ? " plusl" : ""}">`); return d; };
+
+/* o: { t, from (id of the +), name (what the whole is called), pg ("shop", "plan" or "week": the way pressed is remembered),
+   ways:[{ k, face (what is in the circle), word, tag (a count beside the word) }], act(k), x (the +'s drawing), arrows (the hint's), kbd (opened from a keyboard) }
+   — act runs inside the tap: an iPhone opens the keyboard and the photo menu only for a tap */
 export function openFan(o){ if(box) return;
-  const L = { type:o.t("Type"), talk:o.t("Talk"), photo:o.t("Photo") }, d = document.createElement("div");
-  d.className = "addfan"; d.id = "addFan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", o.t("Add items"));
-  d.innerHTML = `<div class="fandim" id="fanDim"></div><div class="bottomnav withplus fanbar${addSide() === "l" ? " plusl" : ""}">`
-    + addOrder().map((k, i) => `<button class="fanb fan${i}" data-way="${k}">${o.icons[k]}<span>${L[k]}</span></button>`).join("")
-    + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.icons.x}</button></div>`;
+  const n = o.ways.length, spins = n > 3, hint = spins && !ls("ml_addslid");
+  const d = shell(spins ? " turns" : "", bar => `<div class="fandim" id="fanDim"></div>${bar}`
+    + o.ways.map((w, i) => `<button class="fanb k${i % 5}" data-way="${w.k}" aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}</span></button>`).join("")
+    + (spins ? o.ways.map(() => `<i class="fandot"></i>`).join("") : "")
+    + (hint ? `<p class="fantip once" style="--at:4">${o.arrows}${o.t("Slide for more")}</p>` : "")
+    + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.x}</button></div>`);
+  d.id = "addFan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.tabIndex = -1; d.setAttribute("aria-label", o.name);
+  const B = [...d.querySelectorAll(".fanb")], D = [...d.querySelectorAll(".fandot")];
+  let rot = 0, raf = 0, drag = null, spunAt = -1e9;
+  const at = i => spins ? ((i + rot + .75) % n + n) % n - .75 : i;
+  const lay = () => { B.forEach((b, i) => { const p = at(i), s = SEE(p); b.style.setProperty("--up", UP(p).toFixed(1) + "px"); b.style.setProperty("--big", BIG(p).toFixed(3)); b.style.opacity = s; b.classList.toggle("far", s < .2); if(D[i]) D[i].classList.toggle("on", p > -.4 && p < 2.4); }); };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const glide = (to, ms) => { cancelAnimationFrame(raf); if(calm){ rot = to; lay(); return; } const from = rot, t0 = performance.now();
+    const f = now => { const k = Math.min(1, Math.max(0, (now - t0) / ms)); rot = from + (to - from) * (1 - (1 - k) ** 3); lay(); if(k < 1 && box === d) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+  const slid = () => { if(!ls("ml_addslid")) put("ml_addslid", "1"); const p = d.querySelector(".fantip.once"); if(p) p.remove(); };
+  D.forEach((e, i) => e.style.setProperty("--i", i)); lay();
   document.body.appendChild(d); box = d; back = o.from || null; document.addEventListener("keydown", onKey, true);
   d.querySelector("#fanDim").onclick = closeFan; d.querySelector("#fanX").onclick = closeFan;
-  d.addEventListener("touchmove", e => e.preventDefault(), { passive:false });
-  d.querySelectorAll("[data-way]").forEach(b => { b.onclick = () => { const k = b.dataset.way; back = null; closeFan(); o.act[k](); }; });
-  const f = d.querySelector(".fan0"); if(f) f.focus({ preventScroll:true }); }
+  d.addEventListener("touchmove", e => e.preventDefault(), { passive:false }); d.oncontextmenu = e => e.preventDefault();
+  B.forEach(b => { b.onclick = () => { const k = b.dataset.way; put(LAST[o.pg], k); back = null; closeFan(); o.act(k); }; });
+  if(spins){ turnBy = k => { slid(); glide(Math.round(rot) + k, 230); };
+    /* a slide anywhere turns them; the tap that a slide ends with presses nothing */
+    d.onpointerdown = e => { if(drag || e.button) return; cancelAnimationFrame(raf); drag = { id:e.pointerId, y0:e.clientY, y:e.clientY, at:e.timeStamp, v:0, on:false }; };
+    d.onpointermove = e => { if(!drag || e.pointerId !== drag.id) return;
+      if(!drag.on){ if(Math.abs(e.clientY - drag.y0) < 8) return; drag.on = true; slid(); try{ d.setPointerCapture(e.pointerId); }catch(_){} }
+      const by = (drag.y - e.clientY) / GAP, ms = Math.max(1, e.timeStamp - drag.at); rot += by; drag.v = drag.v * .5 + by / ms * .5; drag.y = e.clientY; drag.at = e.timeStamp; lay(); };
+    const end = e => { if(!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if(!g.on){ glide(Math.round(rot), 160); return; } spunAt = performance.now();
+      glide(Math.round(rot + (e.timeStamp - g.at > 90 ? 0 : Math.max(-.0133, Math.min(.0133, g.v)) * 170)), 260); };
+    d.onpointerup = end; d.onpointercancel = end;
+    d.addEventListener("click", e => { if(e.detail && performance.now() - spunAt < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
+    d.addEventListener("focusin", e => { const i = B.indexOf(e.target); if(i < 0 || drag) return; const p = at(i); if(p < -.4 || p > 2.4) glide(Math.round(rot) + (p < 0 ? 1 : 2 - Math.round(p)), 160); }); }
+  (o.kbd && B[0] || d).focus({ preventScroll:true }); }   // a finger needs no ring round the first one; a keyboard starts on it
+
+/* The + itself: a tap opens the column, a hold shows one way and letting go opens that one. A finger is followed by its touch events, on the + it began on: they go on
+   coming when a change from another phone redraws the page and takes that + away (pointer events do not), and the lift is still the person's own tap for the keyboard and
+   the photo menu. With the touch's own default off, iOS draws no loupe and sends no click after it; a mouse, a keyboard and VoiceOver come through the click.
+   o: { t, open(), quick() → { word, face, go() } or null, buzz(), x }; open is told when a keyboard pressed it */
+export function wirePlus(b, o){ let h = null, late = -1e9;
+  const show = on => { const q = h.q; if(h.peek && h.lit === on) return; if(h.peek) h.peek.remove(); h.lit = on;
+    h.peek = shell(" peek", bar => `${bar}<div class="navplus fanpk${on ? " lit" : ""}">${on ? q.face : o.x}</div><p class="fantip" role="status" style="--at:0">${on ? `${o.t("Let go:")} <b>${q.word}</b>` : o.t("Let go to cancel")}</p></div>`);
+    document.body.appendChild(h.peek); };
+  const down = (x, y) => { if(h || box) return; const r = b.getBoundingClientRect(); h = { x, y, cx:r.left + r.width / 2, cy:r.top + r.height / 2, q:o.quick() };
+    if(h.q) h.timer = setTimeout(() => { h.on = true; o.buzz(); box = document.createElement("i"); show(true); }, 450); };   // box: nothing else opens or reloads meanwhile
+  const move = (x, y) => { if(!h) return; if(h.on) show(Math.hypot(x - h.cx, y - h.cy) <= 60); else if(Math.hypot(x - h.x, y - h.y) > 12){ clearTimeout(h.timer); h.off = true; } };
+  const up = ok => { if(!h) return; const g = h; h = null; clearTimeout(g.timer); if(g.on) box = null; if(g.peek) g.peek.remove(); late = performance.now();
+    if(ok && !g.off){ if(!g.on) o.open(); else if(g.lit) g.q.go(); } };
+  b.oncontextmenu = e => e.preventDefault();
+  b.addEventListener("touchstart", e => { e.preventDefault(); if(e.touches.length > 1){ up(false); return; } down(e.touches[0].clientX, e.touches[0].clientY); }, { passive:false });
+  b.addEventListener("touchmove", e => { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }, { passive:false });
+  b.addEventListener("touchend", e => { e.preventDefault(); up(true); }, { passive:false }); b.addEventListener("touchcancel", () => up(false));
+  b.onpointerdown = e => { if(e.pointerType === "touch" || e.button) return; down(e.clientX, e.clientY); const mv = m => move(m.clientX, m.clientY);
+    addEventListener("pointermove", mv); addEventListener("pointerup", () => { removeEventListener("pointermove", mv); if(h && !h.on){ clearTimeout(h.timer); h = null; } else up(true); }, { once:true }); };
+  b.onclick = e => { if(performance.now() - late < 400) return; if(!box) o.open(!e.detail); }; }
+/* a hold's quick choice for a page: the way used last, opened and remembered as a tap on it would be */
+export function quickWay(pg, ways, act){ const k = addLast(pg), w = ways.find(x => x.k === k); return w ? { word:w.word, face:w.face, go(){ put(LAST[pg], k); act(k); } } : null; }

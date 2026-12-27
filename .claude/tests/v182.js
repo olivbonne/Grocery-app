@@ -109,7 +109,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
      suggestions and its chips. */
   const addTo = async(dayIdx, kind, name, ing)=>{
     const more = page.locator('.planday').nth(dayIdx).locator('[data-pd]');
-    await more.click(); await page.waitForTimeout(500); await page.locator(kind==='recipe' ? '#prNew' : '#prFood').click(); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await page.waitForTimeout(700);
+    await more.click(); await page.waitForTimeout(500); await (kind==='recipe' ? require('./_recipe-form.js').add(page) : page.locator('#prFood').click()); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await page.waitForTimeout(700);
     /* v2.03: Add recipe opens on a choice step; the form is one tap further ("Write it yourself"). */ if(kind==='recipe') await RF.blankRecipe(page);
     await page.locator('#paName').fill(name);
     if(ing!==undefined){
@@ -183,12 +183,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     await page.waitForTimeout(700);
     const menu = await page.evaluate(()=>{
       const s=document.querySelector('.prview'); if(!s) return null;
-      return { open:true, actions:[...s.querySelectorAll('.rwfindrow .rwadd')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
+      return { open:true, plus:(document.querySelector('#planAddFab')||{getAttribute:()=>''}).getAttribute('aria-label'), actions:[...s.querySelectorAll('.rwfindrow .rwadd')].map(b=>b.textContent.replace(/^\+\s*/,'').trim().replace(/^Add recipe$/,'Recipe')),
                head:(s.querySelector('.prfor span')||{}).textContent };
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
     ok('…offering exactly "Recipe" and "Just a food"',
-       menu && menu.actions.join('|')==='Recipe|Just a food', JSON.stringify(menu&&menu.actions));
+       menu && menu.actions.join('|')==='Just a food' && menu.plus==='Add recipe' /* SUPERSEDED by v3.94 (O's ask): the round + adds the recipe */, JSON.stringify(menu&&menu.actions));
     ok('…and naming the day it will add to',
        menu && new RegExp(fmtDay(new Date(mon.getTime()+2*DAY_MS)),'i').test(menu.head||''), menu&&menu.head);
     await page.evaluate(()=>{ const b=document.querySelector('#prForCancel'); if(b) b.click(); });

@@ -95,7 +95,7 @@ const IDEAS = { source:"model", provider:"", results:[
        the heavy sections start folded, by name. */
     /* SUPERSEDED by v2.63: the look page has a sixth section, Edit item, folded like the rest. Still protects the same. */
     ok('the heavy sections start folded',
-       JSON.stringify(folded)===JSON.stringify(['Bars and overlays','Category headings','Colour','Layout & motion','Sliders','Tile colours and shape'] /* SUPERSEDED by v3.50: Sheets → Sliders */   /* SUPERSEDED by v2.69: Edit item → Sheets; v2.85: "Count and unit" joins, folded like the rest. SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects that every look section starts folded, by name */),
+       JSON.stringify(folded)===JSON.stringify(['Bars and overlays','Category headings','Colour','Layout & motion','Sliders','The + button','Tile colours and shape'] /* v3.94: The + button joins. */ /* SUPERSEDED by v3.50: Sheets → Sliders */   /* SUPERSEDED by v2.69: Edit item → Sheets; v2.85: "Count and unit" joins, folded like the rest. SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects that every look section starts folded, by name */),
        JSON.stringify(folded));
     ok('…and Appearance is not among them, since Theme and Text size are why people come',
        s.some(x=>x.name==='Look' && !x.folded) /* SUPERSEDED by v3.23: Appearance is Look */, JSON.stringify(s.map(x=>x.name+(x.folded?'*':''))));
@@ -151,7 +151,7 @@ const IDEAS = { source:"model", provider:"", results:[
     ok('…labelled with what it does', drawer && drawer.label==='Done', JSON.stringify(drawer.label));
 
     /* ── D. one filled action per sheet ────────────────────────────────── */
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
+    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     /* SUPERSEDED by v2.03: the sheet opens on a choice step with NO commit button (v203 checks that);
        the one-filled-button rule now applies to the form, one tap in. What this still protects: when
        there is something to commit, exactly one button looks like the end of the job. */

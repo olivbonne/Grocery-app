@@ -67,7 +67,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
 
     /* ── A. Add recipe ─────────────────────────────────────────────────── */
-    await tap('.pdmore[data-pd="2026-12-25"]', 800); await tap('#prNew', 800);
+    await tap('.pdmore[data-pd="2026-12-25"]', 800); await require('./_recipe-form.js').add(page);
     const a = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), w=[...s.querySelectorAll('.pways > .pway')];
       return { k:w.map(b=>b.dataset.pimp), left:w.map(b=>Math.round(b.querySelector('.pwt').getBoundingClientRect().left)), wd:w.map(b=>Math.round(b.getBoundingClientRect().width)),
         title:w[0] && w[0].querySelector('b').textContent.trim(), logos:[...w[0].querySelectorAll('img')].map(i=>[i.getAttribute('src').split('/').pop(), i.complete && i.naturalWidth>0]),
@@ -150,7 +150,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await RF.toWeek(page);
 
     /* ── F. a TikTok that shows nothing ────────────────────────────────── */
-    await tap('.pdmore[data-pd="2026-12-26"]', 800); await tap('#prNew', 800); await tap('[data-pimp="social"]');
+    await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="social"]');
     await page.fill('#paImpVal', 'https://vt.tiktok.com/ZSnope/'); await tap('#paImpGo', 1000);
     ok('a TikTok that would not show its caption says so, with a way on', /TikTok didn't show this video's caption/.test(await text('.pimpnote.err')) && await has('#paImpKeep'), await text('.pimpnote.err'));
 

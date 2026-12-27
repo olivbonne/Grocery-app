@@ -61,8 +61,8 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     /* SUPERSEDED by v3.54: a day's + opens the add sheet straight away (#paSheet), with Recipe / Just a food at its top
        (#pmRecipe, #pmFood) — the two-button Plan menu sheet is gone. Still protected: a plan.js sheet opens from the Plan
        tab through PLAN_APP, with no console error. */
-    const menu = await pg.evaluate(() => { const s = document.querySelector('.prview'); return s ? { open: true, food: !!s.querySelector('#prFood'), recipe: !!s.querySelector('#prNew') } : { open: false }; });
-    await pg.locator('#prNew').click(); await pg.waitForTimeout(700);
+    const menu = await pg.evaluate(() => { const s = document.querySelector('.prview'); return s ? { open: true, food: !!s.querySelector('#prFood'), recipe: !!document.querySelector('#planAddFab') /* SUPERSEDED by v3.94 (O's ask): the round + adds a recipe, in place of the button beside Search */ } : { open: false }; });
+    await require('./_recipe-form.js').add(pg); await pg.waitForTimeout(700);
     menu.sheet = await pg.evaluate(() => !!document.querySelector('#paSheet [data-pimp="social"]'));   // the add sheet, drawn by plan.js
     ok('a day\'s ⋯ opens the add sheet (drawn by plan.js through PLAN_APP)', menu.open && menu.food && menu.recipe && menu.sheet, JSON.stringify(menu));
     if (out) await pg.screenshot({ path: out });

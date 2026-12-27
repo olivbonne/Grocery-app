@@ -9,8 +9,12 @@
    - editRecipe: Recipes view, a tap on the recipe's card, then Edit on its page (v3.68: O's photo wall; the tap opened the editor).
      v3.70: that page itself becomes the form (#lbSheet.editing); it was the Edit recipe sheet (#paSheet).
    - webSearch / webCards: v3.68, Search the web is its own screen in Recipes, with a photo card for each result.
-   - toWeek: back to the week. */
+   - toWeek: back to the week.
+   - add: SUPERSEDED by v3.94 (O's ask): Recipes has no Add recipe button; the round + opens the five ways, each on its own step. What the older suites
+     protect is the sheet with the five ways, which is still where Back from a step leads: add() goes there that way. */
 const wait = (page, ms) => page.waitForTimeout(ms);
+async function add(page){ const old = page.locator('#prNew'); if(await old.count()){ await old.click(); await wait(page, 500); return; }   /* the wide button over Shop's list: Plan has no round +, and keeps its Add recipe */
+  await page.locator('#planAddFab').click(); await wait(page, 350); await page.locator('#addFan [data-way="link"]').click(); await wait(page, 350); await page.locator('#paBackChoose').click(); await wait(page, 500); }
 async function blankRecipe(page){
   const stub = r => r.fulfill({ status:502, contentType:'application/json', body:JSON.stringify({ error:'no', code:'fetch_failed' }) });
   await page.route('**/api/recipe', stub);
@@ -22,6 +26,8 @@ async function blankRecipe(page){
   await page.locator('#paImpKeep').click();
   await page.waitForSelector('#paName'); await wait(page, 400);
 }
+/* v3.94 (O's pick A for Week): Dinner, Fill my week, Add to list, Reuse a week and Just a food are in the round + on Week (din, fill, list, reuse, food) */
+async function weekWay(page, k){ await page.locator('#planAddFab').click(); await wait(page, 350); await page.evaluate(k=>document.querySelector(`#addFan [data-way="${k}"]`).click(), k); await wait(page, 500); }
 async function closeSheets(page){
   await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#edCancel','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
   await wait(page, 400);
@@ -61,4 +67,4 @@ async function toWeek(page){
   await closeSheets(page);
   await page.locator('#pvWeek').click(); await wait(page, 500);
 }
-module.exports = { sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };
+module.exports = { add, weekWay, sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };

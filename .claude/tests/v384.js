@@ -71,11 +71,11 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
 
     const week = { meals: [[I('onion', 2), I('garlic cloves', 3), I('butter', 1, '50 g'), I('peanut butter', 1, '2 tbsp')], [I('brown onions', 3), I('garlic', 1, '2 cloves'), I('unsalted butter', 1, '100 g'), I('red onion')]] };
     await open(week);
-    const btn = await pg.locator('#pwToList').textContent();
+    const btn = await pg.locator('#planAddFab .plusn').textContent();   /* SUPERSEDED by v3.94 (O's pick A for Week): it is in the round +, whose number says how much is new */
     await toList(); const r1 = await rows(), a1 = await asks();
     ok('onion and brown onion are one row with both counts, and it says so', r1.some(r => r[0] === '5× Onion' && r[1] === 'with brown onions'), r1);
     ok('garlic and garlic cloves are one row of 5 cloves', r1.some(r => /^5 cloves Garlic$/.test(r[0])) && r1.filter(r => /garlic/i.test(r[0])).length === 1, r1);
-    ok('the Plan button counts the merged rows', new RegExp(`Add to list ?${r1.length} new items`).test(btn) && r1.length === 6, btn);
+    ok('the + counts the merged rows', btn === String(r1.length) && r1.length === 6, btn);
     ok('it asks about onion and red onion, and butter and unsalted butter, and about nothing else', is(a1.slice().sort(), ['Butter · Unsalted butter', 'Onion · Red onion']), a1);
     ok('until they are answered they stay two rows', r1.some(r => r[0] === '1× Red onion' || r[0] === 'Red onion') && r1.some(r => r[0] === '50 g Butter') && r1.some(r => r[0] === '100 g Unsalted butter'), r1);
     const box = await pg.evaluate(() => [...document.querySelectorAll('.smartsame')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), r.right <= innerWidth && r.left >= 0]; }));
