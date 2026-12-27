@@ -10,7 +10,8 @@ rules_version = '2';
 //    access record can no longer be read: the first signed-in phone to hold its code creates the record (open for 30 days)
 //    and is then let in;
 //  - shared shelf prices (shared/{key}, v2.47): read by any signed-in phone; each email account writes only its own entry;
-//  - nothing outside lists/, access/, users/ and shared/ can be read or written.
+//  - likes, dislikes and saves of recipes (ratings/{key}): sums anyone signed in can read; an account moves them only by its own vote;
+//  - nothing outside lists/, access/, users/, shared/, quota/ and ratings/ can be read or written.
 // The app only ever does: get/listen to lists/{code}, and set it whole (create or update); since v2.58 it also
 // listens to lists/{code}/items and sets each lists/{code}/items/{id} whole (one record per item, never deleted); since v2.75
 // also lists/{code}/regulars/{rid}, prices/{pid} and spend/{sid} (Regulars, prices and spending, one record each, never deleted); since
@@ -136,6 +137,22 @@ service cloud.firestore {
         allow create, update: if memberOf(code) && backupOk(request.resource.data);
         allow delete: if false;
       }
+      // What the list's people say about a recipe, one record each (O's ask of 27 December 2026): k 'r' a like or a dislike (v 1 or -1; 0 taken back) of
+      // recipe r; k 'c' a comment (x) on it; k 'l' a like (v 1) of comment c. Read by the list's people; each account writes, changes and
+      // deletes only its own, under an id that ends with its uid.
+      match /social/{sid} {
+        function socialOk(d) {
+          return d.keys().hasOnly(['k', 'r', 'c', 'uid', 'by', 'v', 'x', 'at']) && d.k in ['r', 'c', 'l'] && d.uid == request.auth.uid
+            && sid.size() <= 200 && sid.matches('.*__' + request.auth.uid + '$')
+            && d.r is string && d.r.size() <= 80 && d.get('c', '') is string && d.get('c', '').size() <= 200
+            && d.by is string && d.by.size() <= 60 && d.at is int
+            && d.get('v', 0) is int && d.get('v', 0) >= -1 && d.get('v', 0) <= 1 && d.get('x', '') is string && d.get('x', '').size() <= 600;
+        }
+        allow get, list: if memberOf(code);
+        allow create: if memberOf(code) && socialOk(request.resource.data);
+        allow update: if memberOf(code) && resource.data.uid == request.auth.uid && request.resource.data.k == resource.data.k && socialOk(request.resource.data);
+        allow delete: if memberOf(code) && resource.data.uid == request.auth.uid;
+      }
       // v3.47: the list's styles, one record each (styles/{sid} = { id, name, keys, at, by, uid, gone? }), never deleted (a
       // removal is `gone`). `uid` is the account that made the style ('' for a style made before v3.47 by someone else's phone).
       // styles/_list = { id, owner, ownerName, def, at }: the list's owner (an account) and its default style.
@@ -222,6 +239,43 @@ service cloud.firestore {
                    && request.resource.data.get('prefs', {}).get('json', '').size() <= 40000;
       // v3.18: Delete my account removes the record (allow write's request.resource checks refuse a delete)
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Likes, dislikes and saves of a recipe, added up over everyone (O's ask of 27 December 2026). ratings/{key} holds only sums, no name and
+    // no id: u liked, d disliked, s saved, a b c e f how many picked each word ("Delicious"…). {key} is a scrambled form of the recipe's
+    // address. Whose vote it was is in ratings/{key}/votes/{uid}, which only that account can read. The two are written together: a sum may move
+    // only by what the writer's own vote moved, so nobody can add more than one, or take someone else's away.
+    match /ratings/{key} {
+      function votePath() { return /databases/$(database)/documents/ratings/$(key)/votes/$(request.auth.uid); }
+      function fields() { return ['u', 'd', 's', 'a', 'b', 'c', 'e', 'f']; }
+      function step(old, new, was, now, k) { return new[k] == old.get(k, 0) + now[k] - was.get(k, 0); }
+      function sums(old, new, was, now) {
+        return step(old, new, was, now, 'u') && step(old, new, was, now, 'd') && step(old, new, was, now, 's') && step(old, new, was, now, 'a')
+          && step(old, new, was, now, 'b') && step(old, new, was, now, 'c') && step(old, new, was, now, 'e') && step(old, new, was, now, 'f');
+      }
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 30;   // the tiles' numbers, thirty recipes to a question
+      allow create, update: if request.auth != null && key.matches('^w-[a-z0-9]{10,40}$')
+        && request.resource.data.keys().hasOnly(fields()) && request.resource.data.keys().hasAll(fields())
+        && existsAfter(votePath())
+        && sums(resource == null ? {} : resource.data, request.resource.data, exists(votePath()) ? get(votePath()).data : {}, getAfter(votePath()).data);
+      allow delete: if false;
+
+      match /votes/{uid} {
+        function sumPath() { return /databases/$(database)/documents/ratings/$(key); }
+        function one(d, k) { return d[k] is int && d[k] >= 0 && d[k] <= 1; }
+        function voteOk(d) {
+          return d.keys().hasOnly(fields()) && d.keys().hasAll(fields())
+            && one(d, 'u') && one(d, 'd') && one(d, 's') && one(d, 'a') && one(d, 'b') && one(d, 'c') && one(d, 'e') && one(d, 'f')
+            && d.u + d.d <= 1 && (d.u == 1 || d.a + d.b + d.c + d.e + d.f == 0);
+        }
+        allow get: if request.auth != null && request.auth.uid == uid;
+        allow list: if false;
+        allow create, update: if request.auth != null && request.auth.uid == uid && voteOk(request.resource.data)
+          && sums(exists(sumPath()) ? get(sumPath()).data : {}, getAfter(sumPath()).data, resource == null ? {} : resource.data, request.resource.data);
+        // only a vote that counts for nothing can go (Delete my account takes each one back first)
+        allow delete: if request.auth != null && request.auth.uid == uid && resource.data.u + resource.data.d + resource.data.s == 0;
+      }
     }
 
     // v2.47: shared shelf prices (opt-in). One record per chain and item; each email account writes only its own

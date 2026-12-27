@@ -2815,7 +2815,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rptags > div { display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
 .rptags > div > span, .rptags > .t { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:var(--paper); color:var(--ink); font-size:13px; font-weight:800; line-height:1.35; white-space:nowrap; }
 .rptags > .t { flex:none; margin-left:auto; background:var(--ink); color:var(--paper); }
-.rptags .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.rptags .sr, .rwt .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .rpbody { flex:1 0 auto; padding:16px 18px 18px; }
 .rpbody h2 { margin:0 0 7px; font-size:25px; font-weight:800; line-height:1.12; }
 .rpbody .paabout { margin:2px 0 11px; font-size:15px; }
@@ -2862,6 +2862,46 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rpbody .pasteps li { position:relative; }
 .rpbody .pasteps:not(.rpstepsed) li { padding:6px 2px 7.5px; }
 .rpbody .pasteps:not(.rpstepsed) li::before { counter-increment:rpstep; content:counter(rpstep) "."; position:absolute; top:6px; right:100%; margin-right:4px; white-space:nowrap; }
+/* likes, dislikes and saves (js/social.js; O, 27 December 2026: "a bit cleaner and neater"): one row without boxes, the list's people under it */
+.socrow { display:flex; gap:4px; margin:-4px 0 4px -9px; }
+.socrow button { display:flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 9px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:15.5px; font-weight:700; }
+.socth.dn { transform:rotate(180deg); }
+.socrow .on svg path { fill:currentColor; }
+.socrow .on.sv svg { color:var(--accent); }
+.socrow .on.up svg, .socbox .up { color:color-mix(in srgb, #1F8A4C 78%, var(--text)); }
+.socrow .on.dn svg, .socbox .dn { color:color-mix(in srgb, #D0281C 78%, var(--text)); }
+.socwho { display:flex; align-items:center; gap:10px; margin:0 0 10px; color:var(--text); font-size:14px; font-weight:600; line-height:1.35; }
+.socfc { display:flex; flex:none; gap:8px; padding-right:4px; }
+.socfc i { position:relative; display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#8A4B2A; color:#fff; font-size:12px; font-weight:800; font-style:normal; line-height:1; }
+.socfc .c1 { background:#35607A; } .socfc .c2 { background:#6B4A7D; } .socfc .c3 { background:#2C6A45; } .socfc .c4 { background:#7A5C12; }
+.socfc em { position:absolute; right:-6px; bottom:-5px; display:flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background:#2C6A45; color:#fff; box-shadow:0 0 0 1.5px var(--paper); }
+.socfc em.dn { background:#B3261E; }
+.socfc em path { fill:currentColor; }
+.prfilt.libscroll.socw { align-items:center; margin:0 0 10px; }
+.socw > span { flex:none; margin-right:4px; color:var(--text); font-size:14px; font-weight:700; }
+.prfilt.socw button { min-height:44px; background:var(--card); }
+.prfilt.socw button.on { background:var(--ink); color:var(--paper); }
+.socbox { margin:20px 0 0; padding:14px 0 0; border-top:1px solid var(--line); }
+.socbox h3 { margin:0 0 10px; color:var(--text); font-size:17px; font-weight:800; }
+.socbar { display:flex; gap:2px; height:10px; border-radius:99px; overflow:hidden; background:var(--line); }
+.socbar i { background:#2C8A54; } .socbar i + i { background:#C8382C; }
+.socbox p { display:flex; flex-wrap:wrap; gap:4px 16px; margin:8px 0 0; font-size:14.5px; font-weight:700; }
+.socbox p span { display:inline-flex; align-items:center; gap:6px; }
+.socws { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.socws span { padding:5px 12px; border-radius:99px; border:1.5px solid var(--line); color:var(--text); font-size:13px; font-weight:700; }
+.socnew { display:flex; align-items:flex-end; gap:8px; }
+.socnew textarea { flex:1; min-width:0; min-height:48px; padding:12px 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); font-size:16px; line-height:1.35; resize:none; }
+.socnew button { flex:none; min-height:48px; padding:0 18px; border:none; border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-size:15px; font-weight:800; }
+.socnew + .rpnote { margin:6px 0 12px; }
+.soccm { display:flex; gap:10px; padding:12px 0 6px; border-top:1px solid var(--line); font-size:15px; }
+.soccm > div { flex:1; min-width:0; } .soccm small { margin-left:4px; color:var(--muted2); font-size:13px; font-weight:600; }
+.rpage .soccm p { display:block; margin:3px 0 0; font-weight:500; line-height:1.4; overflow-wrap:anywhere; white-space:pre-line; }
+.socac { display:flex; align-items:center; gap:14px; margin:-4px 0 0 -8px; }
+.socac > * { display:inline-flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 8px; border:none; background:transparent; color:var(--muted2); font-family:inherit; font-size:14px; font-weight:700; }
+.socac .on svg path { fill:currentColor; } .socac .on { color:color-mix(in srgb, #1F8A4C 78%, var(--text)); }
+.soct { margin-left:4px; white-space:nowrap; }
+.soct svg { margin-right:3px; vertical-align:-1.5px; }
+.rwt .socfc { margin-bottom:5px; } .rwt .socfc em { box-shadow:none; }
 .rpnote { margin:14px 0 0; font-size:12.5px; line-height:1.45; font-weight:600; color:var(--muted2); }
 .rpnote a { color:inherit; }
 /* v3.70: the same page while it is edited: fields where the words were, a thin line under each */

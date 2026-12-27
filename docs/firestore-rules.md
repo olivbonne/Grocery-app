@@ -20,7 +20,9 @@ What they do:
 | What a list holds (v2.49): a list document has only the fields the app writes (items, Buy again, stores, categories, plan, prices and the rest, plus `v`, the data's version, and since v2.51 `itemTomb`, the items removed in the last 30 days — at most 5,000), with lists where lists belong, at most 3,000 items and 3,000 Buy-again entries, 200 stores and a name of 200 characters | A phone, or anyone with a list's code, cannot fill the list with fields the app does not know or with something of the wrong kind that would break it on every phone. |
 | The AI features' daily count (v2.53): `quota/{uid}/days/{day}` is read only by that phone, and written by the server *as that phone* (its own sign-in) — only one counter at a time, only up by exactly one, never deleted | So nobody can use Smart add or receipts without limit, with no admin key on the server; a phone cannot lower its own count. |
 | The list's styles (v3.47): `lists/{code}/styles/{sid}`, one record per style, made in the name of the writer's own account (or nobody's); changed only by that account or the list's owner (`styles/_list.owner`), never deleted; `_list` (owner and default) changed only by its owner, or claimed when the owner has left the list | Who made a style is an account, not a name another phone could use, and two people saving at once do not overwrite each other. |
-| Nothing outside `lists/`, `access/`, `users/`, `shared/` and `quota/` | The app uses no other collection. |
+| Likes on a list (v4.02): `lists/{code}/social/{sid}`, one record per person and recipe, one per comment (600 characters at most) and one per like of a comment, read by the list's people; each written and deleted only by the account it names | Who on the list likes a recipe, and what they say about it; nobody can answer for somebody else. |
+| Everyone's likes, dislikes and saves (v4.02): `ratings/{key}` holds eight totals and nothing else, read by any signed-in phone at most 30 at a time; a total changes only together with the writer's own `votes/{uid}`, by exactly what that vote changed, and a vote is 0 or 1 | The totals cannot be set by hand, one account counts once, and nobody can read what somebody else voted. (One person with several phones can still count several times.) |
+| Nothing outside `lists/`, `access/`, `users/`, `shared/`, `quota/` and `ratings/` | The app uses no other collection. |
 
 The app only ever reads or listens to `lists/{code}` and writes it whole with `setDoc` (a create, or an update).
 Those are all allowed, so publishing should change nothing the household notices.
@@ -32,6 +34,27 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
 list to a strong code, make a new list and use Settings › Account › Backup › Restore › From a backup file, or copy items across.
+
+## v4.02 — likes, dislikes, saves and comments on recipes
+
+The v4.02 rules add `lists/{code}/social/{sid}` and `ratings/{key}` (with `votes/{uid}` under it). **Publish them once v4.02
+is live: to the live project first, then `market-list-preview-fcccf`.** Nothing breaks before that: the list's likes are refused, so
+the app draws no thumbs, no numbers, no comments and no Ratings setting, and Recipes works as in the version before. A phone sees them the next
+time the app is opened.
+
+1. Open https://console.firebase.google.com, the project **grocery-list-88109**, then **Firestore Database**, then **Rules**.
+2. Copy what is there into a note, so it can be put back.
+3. Replace all of it with the whole of `firebase/firestore.rules`, and press **Publish**.
+4. Close and open Market List, open a recipe: a bookmark and two thumbs are under its description.
+5. The same in the project **market-list-preview-fcccf**.
+
+Two Rules Playground tests before publishing, if wanted (Authenticated, provider anonymous, Firebase UID `abc`):
+1. Simulation type **get**, location `/ratings/w-0123456789ab` → **allowed**.
+2. Simulation type **update**, location `/ratings/w-0123456789ab` with `{ u:99, d:0, s:0, a:0, b:0, c:0, e:0, f:0 }` → **denied**
+   (a total never moves without a vote).
+
+All of the rules were run in Firebase's emulator: `.claude/tests/rules-ratings.mjs` says how. To undo, publish the copy of step 2:
+the thumbs go away and the rest is untouched.
 
 ## v3.47 — styles as records, made by an account
 
