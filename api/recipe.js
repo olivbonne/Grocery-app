@@ -21,6 +21,10 @@
 //            v3.66: { …, full: true } (the Plan page's importer) also asks for what a recipe page shows: `about` (one
 //            sentence), `minutes` (0 when unknown) with `minutesEst`, `diet` (vegan/vegetarian), water among the items, and
 //            each item's `said`: the recipe's own words for it, kept only when the text really contains them.
+//            v3.98: with full, also `cuisine` (one of CUISINES, or absent); with { both: true }, an amount the recipe gives in two
+//            systems comes back whole ("750 g (1 lb 10 oz)") and the app keeps the one its setting asks for; and for a photo,
+//            `photo`: { reads, box? } — which way the text runs in it, and where the picture of the dish is (fractions of the
+//            image, [left, top, right, bottom]), so the app can turn and crop its own copy. No picture is sent back.
 //            errors are { error, code } so the app can say something useful:
 //            bad_url, blocked_url, not_a_page, fetch_failed, no_caption (v1.95 — a TikTok
 //            whose caption carries no recipe), bad_image, too_large, too_long, missing,
@@ -100,6 +104,10 @@ function aiProvider() {
   return null;
 }
 
+/* v3.98: the cuisines a recipe can be filed under: the library's eleven and six more. The app has the same list (CUISINES, js/plan.js; api-recipe.js checks). */
+const CUISINES = ['American', 'Australian', 'British', 'Chinese', 'French', 'Greek', 'Indian', 'Italian', 'Japanese', 'Korean', 'Mexican',
+  'Middle Eastern', 'Moroccan', 'Spanish', 'Thai', 'Turkish', 'Vietnamese'];
+
 const SYSTEM = [
   'You extract a grocery shopping list from a recipe.',
   'The shopping list holds only the ingredients someone must buy; the method goes in "steps".',
@@ -129,6 +137,7 @@ const FULL_SYSTEM = [
   '  "about": string — one plain sentence describing the dish, from the text only; "" if the text says nothing about it',
   '  "minutes": integer — the total time from start to finish in minutes, resting and chilling included; 0 if the text gives no times',
   '  "minutesStated": boolean — true only if the text itself states a total time, false if you added up its times',
+  '  "cuisine": string — the cuisine the dish belongs to: one of ' + CUISINES.map((c) => '"' + c + '"').join(', ') + '; a cookbook\'s title or running header may tell; "" when none fits or you are unsure',
   '  "diet": array — "vegan" and/or "vegetarian", each only when every ingredient fits it; [] when unsure',
   '"steps" may be up to 300 characters each here; keep every time, temperature and amount the text gives, and add none.',
   'Use only what the text says. If it names no ingredients, return "items": [] rather than guessing them.',
@@ -144,22 +153,46 @@ const VISION_SYSTEM = SYSTEM
   + '\nThe recipe is in the attached image. Read the ingredient list from it.'
   + '\nIf the image is not a recipe, return {"title":"","servings":4,"items":[],"steps":[]}.';
 
+/* v3.98: an amount printed in two systems is copied whole, so the app can keep the one its setting asks for (js/amounts.js, pickAmt) */
+const BOTH_SYSTEM = '\nWhen the recipe gives an amount in two systems, "weight" holds both exactly as printed, every unit included, like "750 g (1 lb 10 oz)" or "250 ml (9 fl oz/1 cup)".';
+
+/* v3.98 (O: "there is no picture while I provide picture"): where the dish is in the photo and which way up the page is. Book pages are
+   often photographed sideways. The app turns and crops; what comes back is checked in photoOf(). */
+const PHOTO_SYSTEM = [
+  '',
+  'The photo may show a whole page or two facing pages, turned any way. The object also has:',
+  '  "reads": string — the direction the lines of text run in the image as given: "across" (left to right, upright), "down" (from the top of the image to its bottom), "up" (from the bottom to the top), "over" (upside down); "" if there is no text',
+  '  "dish": the bounding box [ymin, xmin, ymax, xmax], in thousandths of the image as given, of the one printed photograph or drawing that shows the finished dish: its whole frame and nothing of the page around it; not a picture of single ingredients. If the image is itself a photo of the dish, the box of the whole image. null when there is no picture of the dish',
+].join('\n');
+
 /* v2.57: a photo taken from the add sheet (kind "list") may be a shopping list, products, a shelf — or a recipe */
 const LIST_VISION_SYSTEM = SYSTEM
   + '\nThe attached image shows things to buy: it may be a handwritten or printed shopping list, products or their packaging, a shelf, a fridge or a pantry, or a recipe. List every distinct item a shopper would buy from it (for a recipe, its ingredients), using the words written in the image where there are any. Use "" for title unless it is a recipe; steps is [] unless it is a recipe. Return {"title":"","servings":4,"items":[],"steps":[]} only when nothing in the image can be bought.';
 
 // ── the model output is untrusted: coerce every field into a safe shape ──────
-function clampItem(x) {
+function clampItem(x, long) {
   if (!x || typeof x !== 'object') return null;
   const name = String(x.name || '').trim().slice(0, 60);
   if (!name) return null;
   let qty = parseInt(x.qty, 10);
   if (!Number.isFinite(qty) || qty < 1) qty = 1;
   if (qty > 999) qty = 999;
-  const weight = String(x.weight == null ? '' : x.weight).trim().slice(0, 16);
+  const weight = String(x.weight == null ? '' : x.weight).trim().slice(0, long ? 40 : 16);
   let category = String(x.category || '').toLowerCase().trim();
   if (!CATEGORIES.includes(category)) category = 'others';
   return { name, qty, weight, category };
+}
+/* v3.98: the photo's direction and the dish's box, or nothing where an answer makes no sense. A box under a tenth of the photo in width or height is
+   more likely a picture of an onion than of the soup. */
+function photoOf(parsed) {
+  const reads = ['across', 'down', 'up', 'over'].includes(parsed && parsed.reads) ? parsed.reads : '';
+  let b = parsed && parsed.dish;
+  if (b && !Array.isArray(b) && typeof b === 'object') b = b.box_2d || b.box;
+  b = Array.isArray(b) && b.length === 4 ? b.map(Number) : null;
+  if (!b || !b.every((n) => Number.isFinite(n) && n >= 0 && n <= 1000)) return { reads };
+  const k = Math.max(...b) <= 1 ? 1 : 1000, y0 = b[0] / k, x0 = b[1] / k, y1 = b[2] / k, x1 = b[3] / k;
+  if (x1 - x0 < 0.1 || y1 - y0 < 0.1) return { reads };
+  return { reads, box: [x0, y0, x1, y1].map((n) => Math.round(n * 1000) / 1000) };
 }
 /* v3.66: an ingredient's own words have to be the recipe's: a wording the text does not contain is dropped. (v3.79: they are shown as the
    ingredient itself, no longer as a quotation under it, and a long list of choices is cut between two words, not dropped.)
@@ -782,6 +815,7 @@ module.exports = async (req, res) => {
     const kind = body.kind === 'list' ? 'list' : 'recipe';   // v2.57: the add sheet's photo of a list
     const url = typeof body.url === 'string' ? body.url.trim() : '';
     const full = body.full === true;   // v3.66: the Plan page's importer
+    const both = full && body.both === true ? BOTH_SYSTEM : '';   // v3.98
     const dish = typeof body.dish === 'string' ? body.dish.trim().slice(0, 120) : '';
     let text = typeof body.text === 'string' ? body.text.trim() : '';
     let picPromise = Promise.resolve(null);
@@ -830,7 +864,7 @@ module.exports = async (req, res) => {
         messages: [{
           role: 'user',
           content: [
-            { type: 'text', text: kind === 'list' ? LIST_VISION_SYSTEM : (full ? VISION_SYSTEM + FULL_SYSTEM : VISION_SYSTEM) },
+            { type: 'text', text: kind === 'list' ? LIST_VISION_SYSTEM : (full ? VISION_SYSTEM + FULL_SYSTEM + both + PHOTO_SYSTEM : VISION_SYSTEM) },
             { type: 'image_url', image_url: { url: image } },
           ],
         }],
@@ -841,7 +875,7 @@ module.exports = async (req, res) => {
         model: ai.model,
         messages: [
           /* a dish idea has no text of its own, so there is nothing to quote and nothing "the text says" */
-          { role: 'system', content: dish ? DISH_SYSTEM : (full ? SYSTEM + FULL_SYSTEM : SYSTEM) },
+          { role: 'system', content: dish ? DISH_SYSTEM : (full ? SYSTEM + FULL_SYSTEM + both : SYSTEM) },
           { role: 'user', content: text },
         ],
         temperature: 0.2,
@@ -899,7 +933,7 @@ module.exports = async (req, res) => {
     }
 
     const source = image || dish ? '' : text;
-    const items = rawItems.map((x) => { const it = clampItem(x);
+    const items = rawItems.map((x) => { const it = clampItem(x, !!both);
       const said = it && full ? quoted(x.said, source) : '';
       return said ? Object.assign(it, { said }) : it; }).filter(Boolean);
     if (url && !image) { if (items.length) console.log('[read] ' + siteWord(url) + ': ok'); else console.error('[read] ' + siteWord(url) + ': no ingredients in its text'); }
@@ -924,6 +958,9 @@ module.exports = async (req, res) => {
       out.minutesEst = !!out.minutes && parsed.minutesStated !== true;
       const diet = (Array.isArray(parsed.diet) ? parsed.diet : []).map((d) => String(d).toLowerCase().trim());
       out.diet = diet.includes('vegan') ? ['vegan', 'vegetarian'] : diet.includes('vegetarian') ? ['vegetarian'] : [];
+      if (CUISINES.includes(parsed.cuisine)) out.cuisine = parsed.cuisine;
+      if (image) { out.photo = photoOf(parsed);   // the shape only is logged, never what was read
+        console.log('[photo] dish ' + (out.photo.box ? 'found' : 'not found') + ', text runs ' + (out.photo.reads || 'unknown')); }
     }
     if (pic) out.pic = pic;
     res.status(200).json(out);

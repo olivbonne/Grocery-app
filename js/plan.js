@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.97";
-import { stepAmounts } from "./stepamts.js?v=3.97";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=3.98";
+import { stepAmounts } from "./stepamts.js?v=3.98";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -144,6 +144,12 @@ function slotPicker(attr, cur){
 /* v2.05: a course for recipes saved before there were courses, and the starting choice for a new one —
    read from the name, first match wins, "main" when nothing matches. Only a starting point: the form
    shows it selected and one tap changes it. */
+/* v3.98 (O: "Importing from French recipe book so would like to be able to tag it as French; add relevant tag if needed"): the library's eleven cuisines
+   and six more. A recipe keeps its own in `cuisine` ("" is none, chosen); one from the library has the library's until it is given another. The reader suggests
+   one from this list (api/recipe.js has the same). */
+export const CUISINES = ["American","Australian","British","Chinese","French","Greek","Indian","Italian","Japanese","Korean","Mexican","Middle Eastern","Moroccan","Spanish","Thai","Turkish","Vietnamese"];
+export function recipeCuisine(r, L){ return r && typeof r.cuisine==="string" ? (CUISINES.includes(r.cuisine) ? r.cuisine : "") : (L && L.cuisine) || ""; }
+export function cuisinePicker(cur){ return `<label class="servrow rpserv rpcuis"><span class="servlbl">${A.t("Cuisine")}</span><span class="rpsel"><select id="paCuisine">${[["", A.t("None")]].concat(CUISINES.map(c=>[c, A.t(c)]).sort((a,b)=>a[1].localeCompare(b[1]))).map(([v,l])=>`<option value="${v}"${v===cur?" selected":""}>${A.esc(l)}</option>`).join("")}</select><i aria-hidden="true">▾</i></span></label>`; }
 function guessCourse(name){ const n=String(name||"").toLowerCase();
   if(/(^|[^\w-])(drinks?|smoothie|juice|cocktail|mocktail|spritz|lemonade|tea|coffee|latte|milkshake|shake|punch|sangria|margarita|mojito|soda)(?=$|[^\w-])/.test(n)) return "drinks";   // a whole word: "Tea-smoked duck" is not a drink
   if(/(cake|cheesecake|dessert|pudding|ice cream|tart\b|brownie|cookie|biscuit|mousse|crumble|pavlova|tiramisu|custard|sorbet|panna cotta|donut|doughnut|muffin|crepe|pancake)/.test(n)) return "dessert";
@@ -169,7 +175,7 @@ function planIngNorm(x){
   if(typeof x==="string") return {name:x, cat:"", qty:1, weight:""};
   const q = Math.max(1, Math.min(99, parseInt((x&&x.qty)||1, 10)||1));
   const n = { name:(x&&x.name)||"", cat:(x&&x.cat)||"",
-           qty:q, weight:String((x&&x.weight)||"").trim().slice(0,24) };
+           qty:q, weight:pickAmt(String((x&&x.weight)||"").slice(0,40), A.unitsMode()).slice(0,24) };   // v3.98: "750 g (1 lb 10 oz)" is one amount, also in a recipe saved before
   const said = String((x&&x.said)||"").trim().slice(0,240); if(said) n.said = said;   // v3.66: the recipe's own words for it, when it was read in
   return n;
 }
@@ -211,6 +217,8 @@ function timerText(key, label){ const T=_timers.get(key); return !T ? "\u25B6\uF
 /* v3.79 (O's ask): the method with each ingredient's amount in the sentence, for the servings shown. The saved steps are not changed, and a
    timer still goes by its place in them. */
 function stepMarks(steps, ing, f){ return stepAmounts(steps, stepAmtOn() ? (ing||[]).map(x=>planIngScaled(x, f)).map(n=>({ name:n.name, amt: n.weight ? A.showAmt(n.weight) : n.qty>1 ? String(n.qty) : "" })) : []); }
+/* v3.98: a method as it is shown: a temperature or a size printed in two systems is shown in the one chosen under Convert amounts. The saved words stay. */
+export function stepsShown(steps){ const m=A.unitsMode(); return (Array.isArray(steps) ? steps : []).map(x=>oneSystem(x, m)); }
 function planStepsHTML(steps, ing, f){ const marks=stepMarks(steps, ing, f);
   return `<ol class="ppsteps pasteps" role="list">${steps.map((x,i)=>`<li>${planStepHTML(x, marks[i])}</li>`).join("")}</ol>`; }
 /* the times in a step: { secs, index, end, label, key, rings } — rings: short enough for a timer */
@@ -541,20 +549,20 @@ function planSearchMessage(code){
 function planExtras(r){ const m=Math.round(+(r&&r.minutes)||0);
   return { about:String((r&&r.about)||"").replace(/\s+/g," ").trim().slice(0,240), minutes:(m>0 && m<=20160) ? m : 0, minutesEst:!!(r&&r.minutesEst), diet:planDiet(r&&r.diet) }; }
 /* only what there is: a recipe without them stays as small as it was */
-function planExtrasKept(r){ const x=planExtras(r), o={}; if(x.about) o.about=x.about; if(x.minutes){ o.minutes=x.minutes; if(x.minutesEst) o.minutesEst=true; } if(x.diet.length) o.diet=x.diet; return o; }
+function planExtrasKept(r){ const x=planExtras(r), o={}; if(x.about) o.about=x.about; if(x.minutes){ o.minutes=x.minutes; if(x.minutesEst) o.minutesEst=true; } if(x.diet.length) o.diet=x.diet; if(r && CUISINES.includes(r.cuisine)) o.cuisine=r.cuisine; return o; }
 /* the reader's ingredients, checked: a name, one of this list's categories, an amount, the original's words */
 function planReadIng(data){ const allowed=A.catList().map(c=>c.id), items=(data && Array.isArray(data.items)) ? data.items : [];
   return items.map(it=>({ name:String((it&&it.name)||"").trim(),
                           cat:(it && allowed.includes(String(it.category))) ? String(it.category) : "",
                           qty:Math.max(1, Math.min(99, parseInt((it&&it.qty)||1,10)||1)),
-                          weight:String((it&&it.weight)||"").trim().slice(0,24),
+                          weight:pickAmt(String((it&&it.weight)||"").slice(0,40), A.unitsMode()).slice(0,24),
                           said:String((it&&it.said)||"").trim().slice(0,240) })).filter(x=>x.name); }
 /* v3.68: one tap on a search result — read it and keep it, with no sheet. Gives back { rid }, or { code, err } in words. shown: what the
    result said (its name, and its small picture for a page that has none). */
 async function planQuickAdd(payload, shown){
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(), 60000);   // every wait ends
   let res=null, data=null;
-  try{ res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true }, payload)), signal:ctl.signal }); data=await res.json(); }catch(e){}
+  try{ res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true, both:true }, payload)), signal:ctl.signal }); data=await res.json(); }catch(e){}
   clearTimeout(timer);
   if(!res) return { code:"net", err:A.t("Couldn't reach the reader. Check your connection and try again.") };
   if(!res.ok || !data) return { code:(data && data.code)||"upstream", err:A.t("Couldn't read this one. Tap the photo for other ways.") };
@@ -566,17 +574,46 @@ async function planQuickAdd(payload, shown){
   if(big) planKeepBig(id, big).catch(()=>{});   // the recipe is kept already; its larger picture follows
   return { rid:id };
 }
+/* v3.98: a recipe read from a photo (Add recipe › From a photo, and Photo on Plan's +). `shot` is the photo while its recipe is being read and checked:
+   { url, small, stage:0 preparing | 1 reading | 2 cutting the picture out, box, turn, whole, cut }. It is never saved: only the picture cut from it is. */
+const SAID_CODES = new Set(["signin","appcheck","not_configured","model","busy","quota","vision_model"]);   // failures that aren't the photo's
+const TURNS = { down:270, up:90, over:180 };   // clockwise turns that put a page upright, by the way its lines run
+export async function planPhotoRead(file){ const me=A.planAdd; if(!me || me.impBusy || !file) return;
+  const shot=me.shot={ url:"", small:"", stage:0 }; Object.assign(me, { impBusy:true, impErr:"", impFail:null, imp:null }); A.render();
+  const slow=new Promise((_, no)=>setTimeout(()=>no(new Error("slow")), 20000));
+  try{ shot.url=await Promise.race([planShrinkImage(file, 2000, 0.85), slow]); if(A.planAdd!==me) return; A.render();
+    shot.small=await Promise.race([planPicDraw(shot.url, (draw, w, h)=>{ const k=Math.min(1, 1400/Math.max(w, h)); return draw(Math.round(w*k), Math.round(h*k), w, h, 0).toDataURL("image/jpeg", 0.72); }), slow]); }catch(e){}
+  if(A.planAdd!==me) return;
+  if(!shot.small){ me.impBusy=false; me.impErr="Couldn't open that photo. Try another one."; A.render(); return; }
+  planPhotoGo(); }
+/* reads the photo that is already there: the first time, and on Try again */
+export function planPhotoGo(){ const me=A.planAdd; if(!me || !me.shot || !me.shot.small) return; me.shot.stage=1; me.impBusy=false; planImport({ image:me.shot.small });
+  setTimeout(()=>{ if(A.planAdd===me && me.impBusy && me.shot && me.shot.stage===1){ me.shot.slow=true; A.render(); } }, 12000); }
+/* the picture: the dish's box (a hair inside it, so no edge of the page shows) or the whole photo, turned upright. "" when it can't be drawn. */
+function shotCut(s){ return new Promise(ok=>{ const im=new Image(), timer=setTimeout(()=>ok(""), 8000), end=v=>{ clearTimeout(timer); ok(v); }; im.onerror=()=>end("");
+  im.onload=()=>{ try{ const W=im.naturalWidth, H=im.naturalHeight, b=s.whole || !s.box ? [0,0,1,1] : s.box, i=s.whole || !s.box ? 0 : 0.008;
+    const x=(b[0]+i)*W, y=(b[1]+i)*H, w=(b[2]-b[0]-2*i)*W, h=(b[3]-b[1]-2*i)*H, side=s.turn%180!==0, k=Math.min(1, 1400/Math.max(w, h)), cw=Math.round((side ? h : w)*k), ch=Math.round((side ? w : h)*k);
+    const cv=document.createElement("canvas"); cv.width=cw; cv.height=ch; const c=cv.getContext("2d"); c.translate(cw/2, ch/2); c.rotate(s.turn*Math.PI/180); c.drawImage(im, x, y, w, h, -w*k/2, -h*k/2, w*k, h*k);
+    end(cv.toDataURL("image/jpeg", 0.85)); }catch(e){ end(""); } };
+  im.src=s.url; }); }
+/* the two buttons under the picture: a quarter turn, and the dish or the whole photo */
+export async function planPhotoFix(what){ const me=A.planAdd, s=me && me.shot; if(!s || !s.url || !me.read || s.fixing) return; s.fixing=true;
+  if(what==="turn") s.turn=((s.turn||0)+90)%360; else s.whole=!s.whole;
+  const cut=await shotCut(s), pic=cut ? await planThumb(cut) : "", hero=pic ? await planHero(cut) : ""; s.fixing=false; if(A.planAdd!==me || !pic) return;
+  s.cut=cut; me.pic=pic; me.hero=hero; me.big=cut; A.render(); }
 async function planImport(payload){
   if(!A.planAdd) return; const me=A.planAdd;   // v3.70: an answer belongs to the sheet that asked; Back, then another recipe, must not be filled by the first
-  const isUrl = !!(payload && typeof payload.url==="string");
+  const isUrl = !!(payload && typeof payload.url==="string"), shot = payload && payload.image ? me.shot : null;
   A.planAdd.impBusy=true; A.planAdd.impErr=""; A.planAdd.impFail=null; A.render();
-  let res=null, data=null;
+  let res=null, data=null, late=false;
+  const ctl=new AbortController(), timer=setTimeout(()=>{ late=true; ctl.abort(); }, 75000);   // v3.98: every wait ends (the reader's own limit is 60 s)
   try{
-    res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true }, payload)) });   // v3.66: full asks for what a recipe page shows (about, time, diet, the original wording)
+    res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true, both:true }, payload)), signal:ctl.signal });   // v3.66: full asks for what a recipe page shows (about, time, diet, the original wording)
   }catch(e){ res=null; }
+  if(res){ try{ data=await res.json(); }catch(e){ data=null; if(late) res=null; } }
+  clearTimeout(timer);
   if(A.planAdd!==me) return;
-  if(!res){ A.planAdd.impBusy=false; A.planAdd.impErr="Couldn't reach the reader. Check your connection — you can still type ingredients."; A.render(); return; }
-  try{ data=await res.json(); }catch(e){ data=null; }
+  if(!res){ A.planAdd.impBusy=false; A.planAdd.impErr=late ? "Reading it took too long. Try again." : shot ? "Couldn't reach the reader. Check your connection and try again." : "Couldn't reach the reader. Check your connection — you can still type ingredients."; A.render(); return; }
   if(!res.ok){
     const code = data && data.code;
     /* v3.61: what the link still gave — its picture, and a TikTok's short caption — waits for the next step. */
@@ -588,16 +625,19 @@ async function planImport(payload){
                             cap: code==="no_caption" ? String((data && data.caption) || "").replace(/\s+/g," ").trim().slice(0,120) : "" };
     }
     A.planAdd.impBusy=false;
-    A.planAdd.impErr=planImpMessage(code, payload && payload.url, !!(data && data.hidden));
+    A.planAdd.impErr=shot && !SAID_CODES.has(code) ? A.t("Couldn't read that photo. Try again, or take a closer, straighter one.") : planImpMessage(code, payload && payload.url, !!(data && data.hidden));
     A.render(); return;
   }
   /* v3.61: a link's cover picture, shrunk to a thumbnail before the busy line goes (a new link replaces the old picture). */
-  const got = isUrl ? ((data && data.pic) || me.webPic || "") : "", pic = got ? await planThumb(got) : "";   // v3.70: opened from the web search, the photo that was tapped when the page gives none
+  if(shot && data && Array.isArray(data.items) && data.items.length){ const p=data.photo||{};   // v3.98: a photo's own picture: the dish, cut out and the right way up, or else the whole photo
+    shot.box=Array.isArray(p.box) && p.box.length===4 && p.box.every(n=>n>=0 && n<=1) ? p.box : null; shot.turn=TURNS[p.reads]||0; shot.whole=!shot.box; shot.stage=2; A.render(); shot.cut=await shotCut(shot);
+    if(A.planAdd!==me) return; }
+  const got = shot ? shot.cut||"" : isUrl ? ((data && data.pic) || me.webPic || "") : "", pic = got ? await planThumb(got) : "";   // v3.70: opened from the web search, the photo that was tapped when the page gives none
   const hero = pic ? await planHero(got) : "";   // v3.66
   if(A.planAdd!==me) return;
   const ing=planReadIng(data);
   A.planAdd.impBusy=false;
-  if(!ing.length){ A.planAdd.impErr="No ingredients found in that.";
+  if(!ing.length){ A.planAdd.impErr=shot ? "No recipe found in that photo. Take one with the ingredients in it." : "No ingredients found in that.";
     if(isUrl && viaOf(payload.url)){ A.planAdd.impErr=planImpMessage("no_caption", payload.url); A.planAdd.pic=pic;   // v3.82: a caption that came through without a recipe in it: said so, with the same ways on
       A.planAdd.impFail={ code:"no_caption", src:payload.url.trim(), cap:String((data && data.title) || "").replace(/\s+/g," ").trim().slice(0,120) }; }
     A.render(); return; }
@@ -609,7 +649,8 @@ async function planImport(payload){
   if(data && Array.isArray(data.steps) && data.steps.length) A.planAdd.steps=data.steps.map(x=>String(x)).slice(0,20);
   if(data && Number.isInteger(data.servings) && data.servings>0) A.planAdd.servings=data.servings;
   if(payload && typeof payload.url==="string" && /^https?:\/\//i.test(payload.url.trim())) A.planAdd.src=payload.url.trim();
-  if(isUrl) A.planAdd.pic = pic;
+  if(isUrl || shot) A.planAdd.pic = pic;
+  if(typeof A.planAdd.cuisine!=="string" && data && CUISINES.includes(data.cuisine)) A.planAdd.cuisine = data.cuisine;   // v3.98: a suggestion; the page shows it and one tap changes it
   /* v3.66: a recipe read in is shown as a recipe to check, not as a form to fill */
   A.planAdd.read=true; A.planAdd.hero=hero; A.planAdd.big = pic ? got : ""; Object.assign(A.planAdd, planExtras(data));
   A.planAdd.imp=null; A.planAdd.impVal=""; A.planAdd.impErr="";
@@ -953,6 +994,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      ...(prev.cooked ? { cooked:prev.cooked } : {}),   // v3.88: the day it was last cooked, from Cook view
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
+                     ...(typeof A.planAdd.cuisine==="string" ? { cuisine:A.planAdd.cuisine } : typeof prev.cuisine==="string" ? { cuisine:prev.cuisine } : {}),   // v3.98
                      ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }

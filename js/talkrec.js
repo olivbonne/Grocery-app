@@ -7,7 +7,7 @@
    The sound goes to api/voice.js only after a recording is stopped; nothing keeps it. Other phones keep their listening sheet (v2.57).
 
    What shows is drawn from the state below, so a render in mid-recording (another phone ticked something) redraws the same sheet. */
-import { canRecord, recordStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=3.97";
+import { canRecord, recordStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=3.98";
 
 const KEY = "ml_talkrec", MAX_S = 30, QUIET = 0.01;   // the longest recording; below this level nothing was picked up, and a model makes words up from silence
 const WHY = { quota:"Today's readings are used up. The keyboard's microphone still works.", busy:"Google is busy right now. Try again, or use the keyboard's microphone.", offline:"You're offline. The keyboard's microphone still works." };

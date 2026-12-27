@@ -13,8 +13,8 @@ export const UNIT_TABLE = {
   gallon:{ml:3785.41}, gallons:{ml:3785.41}, gal:{ml:3785.41},
   // metric -> base
   g:{g:1, metric:true}, gram:{g:1, metric:true}, grams:{g:1, metric:true},
-  kg:{g:1000, metric:true}, kilo:{g:1000, metric:true}, kilogram:{g:1000, metric:true}, kilograms:{g:1000, metric:true},
-  ml:{ml:1, metric:true}, millilitre:{ml:1, metric:true}, milliliter:{ml:1, metric:true},
+  kg:{g:1000, metric:true}, kilo:{g:1000, metric:true}, kilos:{g:1000, metric:true}, kilogram:{g:1000, metric:true}, kilograms:{g:1000, metric:true},
+  ml:{ml:1, metric:true}, millilitre:{ml:1, metric:true}, milliliter:{ml:1, metric:true}, millilitres:{ml:1, metric:true}, milliliters:{ml:1, metric:true},
   cl:{ml:10, metric:true}, dl:{ml:100, metric:true},
   l:{ml:1000, metric:true}, litre:{ml:1000, metric:true}, liter:{ml:1000, metric:true}, litres:{ml:1000, metric:true}, liters:{ml:1000, metric:true},
 };
@@ -38,14 +38,50 @@ export function roundAmt(n){
    not a quantity they want translated. Imperial therefore never produces cups either (pints above a
    pint, fl oz below). */
 export const NEUTRAL_UNITS = /^(tsp|teaspoons?|tbsp|tbs|tablespoons?|cups?)$/i;
+/* v3.98 (O: "it also gave me 750 (1lb 10oz) while I have setup the qty to be metric"). A cookbook prints an amount in two systems: "750 g (1 lb 10 oz)",
+   "250 ml (9 fl oz/1 cup)", "40 g (1/3 cup)". One amount is kept, the one that fits the setting: two in one line could not be converted, and more
+   servings changed only the first. */
+const FRAC = { "½":"1/2", "⅓":"1/3", "⅔":"2/3", "¼":"1/4", "¾":"3/4", "⅛":"1/8" };
+const plainNum = s=>String(s||"").replace(/⁄/g,"/").replace(/(\d?)\s?([½⅓⅔¼¾⅛])/g, (m, d, f)=>(d ? d+" " : "")+FRAC[f]).trim();
+const QTY = "\\d+(?:[.,]\\d+)?(?:\\s+\\d+\\/\\d+)?|\\d+\\/\\d+";
+const ONE_AMT = new RegExp("^("+QTY+")\\s*(fl\\.?\\s?oz|fluid ounces?|[a-z]{1,12})\\.?$", "i"), LB_OZ = new RegExp("^("+QTY+")\\s*(lbs?|pounds?)\\.?\\s*(?:,\\s*|and\\s+)?("+QTY+")\\s*(oz|ounces?)\\.?$", "i");
+/* one measured amount: { n, unit, g or ml (the whole of it), metric, spoon }, or null for anything else ("2 cloves", "a pinch") */
+export function readAmt(w){ const s=plainNum(w), two=LB_OZ.exec(s);
+  if(two){ const lb=parseNum(two[1]), oz=parseNum(two[3]); return { n:lb, unit:two[2], oz, g:lb*UNIT_TABLE.lb.g+oz*UNIT_TABLE.oz.g, metric:false, spoon:false }; }
+  const m=ONE_AMT.exec(s); if(!m) return null; const n=parseNum(m[1]), u=/^fl/i.test(m[2]) ? { ml:29.5735 } : UNIT_TABLE[m[2].toLowerCase()]; if(n===null || !u) return null;
+  return { n, unit:m[2], ...(u.g!==undefined ? { g:n*u.g } : { ml:n*u.ml }), metric:!!u.metric, spoon:NEUTRAL_UNITS.test(m[2]) }; }
+/* the one amount to keep of two. mode: "metric", "imperial" or "off" (as written: the first). A second one cut short is left out; words that are not an
+   amount ("400 g (2 tins)") leave the whole as it is. */
+export function pickAmt(w, mode){ const s=String(w||"").trim(); if(!/[(\/|]/.test(s)) return s;
+  const m=/^([^()|]+?)\s*(?:\(([^()]*)(\))?|[\/|]\s*([^()]+))\s*(.*)$/.exec(plainNum(s).replace(/([a-z.])\s*\/\s*(?=\d)/gi, "$1|")); if(!m) return s;
+  const more=(m[2]!==undefined ? m[2] : m[4]).split(/[|;]|,\s/).map(x=>x.trim().replace(/^(?:or|about|approx\.?)\s+/i,"")).filter(Boolean), cut=m[2]!==undefined && !m[3], tail=m[5] ? " "+m[5] : "";
+  const L=more.map(t=>({ t, a:readAmt(t) })), ok=L.filter(x=>x.a); if(!ok.length ? !cut || !more.length : L.some((x, i)=>!x.a && !(cut && i===L.length-1))) return s;
+  const heads=m[1].split("|").map(x=>x.trim()), head={ t:heads[0], a:readAmt(heads[0]) }; heads.slice(1).forEach(t=>{ const a=readAmt(t); if(a) ok.unshift({ t, a }); });
+  if(!head.a){ const n=/^\d+(?:[.,]\d+)?$/.test(head.t) ? parseNum(head.t) : null, o=ok.find(x=>!x.a.metric && !x.a.spoon), k=o && (o.a.g!==undefined ? "g" : "ml");   // "750 (1 lb 10 oz)": the reader left the unit out, and the other amount says which
+    if(!n || !o || Math.abs(n-o.a[k])>o.a[k]*0.13) return s; head.t=n+" "+k; head.a=readAmt(head.t); }
+  const all=[head].concat(ok), is=mode==="metric" ? x=>x.a.metric : x=>!x.a.metric;
+  if(mode!=="metric" && mode!=="imperial") return head.t+tail;
+  if(mode==="metric" && head.a.spoon && head.a.ml!==undefined && !/^cup/i.test(head.a.unit) && ok.every(x=>x.a.g===undefined)) return head.t+tail;   // "1 tbsp (15 ml)": a spoon stays a spoon
+  return (all.find(x=>is(x) && !x.a.spoon) || all.find(is) || head).t+tail; }
+/* the same for a method's words, when they are shown: "180°C (350°F/Gas 4)" and "a 23 cm (9 inch) tin". Only a bracket or a slash that holds nothing but the same
+   measure in other words goes; "180°C (160°C fan)" is two temperatures and stays. With Convert amounts off the words are as written. */
+const SIZE = "(?:°\\s?[CF]|º\\s?[CF]|degrees\\s[CF]|cm|mm|inch(?:es)?|in|ft)", STEP_UNIT = "(?:"+SIZE+"|fl\\.?\\s?oz|"+Object.keys(UNIT_TABLE).sort((a,b)=>b.length-a.length).join("|")+")", ANY_NUM = "(?:\\d+\\s+\\d\\/\\d|\\d+\\/\\d+|\\d*[½⅓⅔¼¾⅛]|\\d+(?:[.,]\\d+)?)";
+const MEAS = "(?:"+ANY_NUM+"(?:\\s?(?:-|–)\\s?"+ANY_NUM+")?\\s?-?"+STEP_UNIT+"(?:\\s"+ANY_NUM+"\\s?(?:oz|ounces?))?|gas(?:\\smark)?\\s"+ANY_NUM+")\\.?(?![\\p{L}\\p{N}])";
+const TWO_IN_STEP = new RegExp("(?<![\\p{L}\\p{N}.,/])("+MEAS+")(?:\\s?\\(\\s?("+MEAS+"(?:\\s?[/,;]\\s?"+MEAS+")*)\\s?\\)|\\s?/\\s?("+MEAS+"(?:\\s?/\\s?"+MEAS+")*))", "giu");
+const METRIC_STEP = new RegExp("(?:°\\s?C|º\\s?C|degrees\\sC|cm|mm|"+Object.keys(UNIT_TABLE).filter(k=>UNIT_TABLE[k].metric).sort((a,b)=>b.length-a.length).join("|")+")\\.?$", "i");
+export function oneSystem(text, mode){ const s=String(text||""); if(mode!=="metric" && mode!=="imperial") return s;
+  return s.replace(TWO_IN_STEP, (all, a, b, c)=>{ const L=[a].concat((b||c).split(/\s?[,;]\s?|(?<=[\p{L}.])\s?\/\s?|(?<=gas(?:\smark)?\s\d+)\s?\/\s?/iu).filter(Boolean)), is=x=>METRIC_STEP.test(x.trim())===(mode==="metric");
+    if(L.every(is) || !L.some(is)) return all; const x=L.find(y=>is(y) && !/^gas/i.test(y)) || L.find(is); return x.trim(); }); }
 /* v2.01: scale an amount for a different number of servings — "500 g" × 1.5 → "750 g", "2 cups" × 0.5
    → "1 cup". Scaling is not converting: the unit is kept exactly, spoons and cups included. Anything
    without a readable leading number ("a pinch", "2 cloves" is fine — it has one) passes through. */
 export function scaleAmt(w, f){
-  const s=String(w||"").trim(); if(!s || !isFinite(f) || f===1) return s;
-  const m=s.match(/^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+)\s*(.*)$/); if(!m) return s;
+  let s=String(w||"").trim(); if(!s || !isFinite(f) || f===1) return s;
+  s=plainNum(pickAmt(s, "off"));
+  const lb=LB_OZ.exec(s); if(lb){ const oz=Math.round((parseNum(lb[1])*16+parseNum(lb[3]))*f*2)/2, p=Math.floor(oz/16), r=oz-p*16; return [p ? p+" lb" : "", r ? String(r)+" oz" : ""].filter(Boolean).join(" ") || "0.5 oz"; }   // v3.98: "1 lb 10 oz" twice is 3 lb 4 oz
+  const m=s.match(/^(\d+\/\d+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?)(\s?[-–]\s?(\d+\/\d+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?))?\s*(.*)$/); if(!m) return s;
   const n=parseNum(m[1]); if(n===null) return s;
-  let unit=m[2].trim(); const v=roundAmt(n*f);
+  let unit=m[4].trim(); const v=roundAmt(n*f)+(m[3] ? "–"+roundAmt(parseNum(m[3])*f) : "");   // "2-3 tbsp" is scaled at both ends
   if(/^cups?$/i.test(unit)) unit = (v==="1") ? "cup" : "cups";
   return unit ? (v+" "+unit) : v;
 }
@@ -54,9 +90,9 @@ export function scaleAmt(w, f){
    family but different units (g and kg, ml and l, lb and g) → add in the base unit and say it in
    metric. Anything else is shown side by side rather than guessed at. */
 export function mergeAmt(a, b){
-  const A=String(a||"").trim(), B=String(b||"").trim();
+  const A=plainNum(pickAmt(a, "off")), B=plainNum(pickAmt(b, "off"));
   if(!A) return B; if(!B) return A;
-  const re=/^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?|\d+\/\d+)\s*(.*)$/;
+  const re=/^(\d+\/\d+|\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?)\s*(.*)$/;   // v3.98: a fraction first, or "1/2 cup" is read as 1, "/2 cup"
   const ma=A.match(re), mb=B.match(re);
   if(ma && mb){
     const na=parseNum(ma[1]), nb=parseNum(mb[1]);
@@ -105,7 +141,7 @@ export function ingWords(said, name, amt, others){
   let t=String(said||"").replace(/\s+/g," ").trim().replace(/^[^\p{L}\p{N}~½⅓⅔¼¾⅛(]+/u,""); if(!t || !nm) return none;
   /* the amount in front: "500g", "2 x 400 g", "1 cup / 240 ml", "2 cloves" when the row says cloves, "a pinch of" when it says pinch */
   const unit=((/[\p{L}]+/u.exec(String(amt||"").replace(/×/g,""))||[""])[0]).replace(/s$/i,""), U="(?:"+MEASURE+(unit ? "|"+rx(unit)+"(?:e?s)?" : "")+")\\.?"+EDGE;
-  const lead=new RegExp("^"+NUMS+"\\s?(?:[x×]\\s?"+NUMS+"\\s?)?(?:"+U+")?(?:\\s?[\\/(]\\s?"+NUMS+"\\s?"+U+"\\)?)*\\s*(?:of |de |d['’])?","iu").exec(t);
+  const lead=new RegExp("^"+NUMS+"\\s?(?:[x×]\\s?"+NUMS+"\\s?)?(?:"+U+")?(?:\\s?"+N1+"\\s?(?:oz|ounces?)"+EDGE+")?(?:\\s?[\\/(]\\s?"+NUMS+"\\s?"+U+"(?:\\s?"+N1+"\\s?(?:oz|ounces?)"+EDGE+")?\\)?)*\\s*(?:of |de |d['’])?","iu").exec(t);
   if(lead && lead[0] && (amt || /^1\s/.test(t) || new RegExp(U,"iu").test(lead[0]))) t=t.slice(lead[0].length);
   else if(unit) t=t.replace(new RegExp("^(?:(?:an?|one|une?) )?"+rx(unit)+"(?:e?s)? of ","iu"),"");
   t=t.replace(new RegExp("[\\s:,–-]*"+NUMS+"\\s?"+U+"\\s*$","iu"),"").trim(); if(!t) return none;
