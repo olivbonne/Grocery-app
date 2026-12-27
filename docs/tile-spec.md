@@ -42,7 +42,7 @@ The household settled these rules on drawings between 20 and 29 November 2026; t
 | Mark | 24 | 21 | 16 | 18 | 17 |
 | Icon (largest) | 64 | 44 | 32 | 30 (34 open) | 26 (30 open) |
 
-"Show all info" is one switch (Settings › Look, and the ⋯ menu's display options). A tap on a tile still ticks it.
+"Show all info" is one switch (Settings › Look). A tap on a tile still ticks it.
 
 ## What went with it (v3.24)
 

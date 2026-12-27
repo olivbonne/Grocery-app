@@ -119,11 +119,11 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── D. an ordinary start, and the ⋯ menu ── */
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); const d1 = await at();
     ok('the app opened again: Settings starts on its first screen', d1.title === 'Settings' && !d1.back, JSON.stringify(d1));
-    await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu');
-    const m = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl [data-style-use]')].map(b => b.textContent.trim()));
-    ok('the ⋯ menu shows the ★ style first too', m[0] === '★ Market' && m.length === 4 /* Your own is not a style */, JSON.stringify(m));
-    await tapReload('#shopMenuEl [data-style-use="d"]'); const d2 = await pg.evaluate(() => ({ shop: !!document.getElementById('zoomer'), opt: !!document.querySelector('.optpage') }));
-    ok('a style picked there stays in Shop', d2.shop && !d2.opt && await ls('ml_theme') === 'dark', JSON.stringify(d2));
+    await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu', 900);   /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): its styles are the first row of Settings */
+    const m = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].map(b => b.textContent.trim()));
+    ok('the first row of Settings shows the ★ style first too', m[0] === '★ Market' && m.length === 4 /* Your own is not a style */, JSON.stringify(m));
+    await tapReload('.optstytop [data-style-use="d"]'); const d2 = { title: (await at()).title };
+    ok('a style picked there stays on the first screen of Settings', d2.title === 'Settings' && await ls('ml_theme') === 'dark', JSON.stringify(d2));
     await home(); ok('…and Settings opened next starts on its first screen', (await at()).title === 'Settings', '');
 
     /* ── O. Your own ── */
@@ -159,10 +159,10 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     ok('…a new one makes it a style of the list, worn; "Your own" is gone', !o7.there && o7.lit === 'Cosy' && saved.s && saved.s.keys.ml_accent === 'black' && saved.s.keys.ml_linew === 'bold' && !saved.leak, JSON.stringify({ o7, saved }));
     await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await look(); await tapReload('#styleReset'); const o8 = await own(CH);
     ok('Reset look keeps it too: ★ Market worn, "Your own" beside it', o8.lit === '★ Market' && o8.there && !o8.on, JSON.stringify(o8));
-    await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu');
-    await tapReload('#shopMenuEl [data-style-own]'); await tap('#shopMenu'); await tap('#shopMenuEl [data-style-own]'); const o9 = await own('#shopMenuEl .stylechips'); await shot('own-menu-shop');
-    ok('the ⋯ menu does the same: back on with a tap, its menu with the next', o9.on && o9.menu === 'Save as a new style|Update Cosy with this look|Discard my changes' && await ls('ml_accent') === 'green', JSON.stringify(o9));
-    await tapReload('#shopMenuEl [data-chip="drop"]'); await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.looks['#styles'].list = L.looks['#styles'].list.filter(s => s.name !== 'Cosy'); localStorage.setItem('ml_cache_v101', JSON.stringify(L)); localStorage.removeItem('ml_stylelib'); localStorage.setItem('ml_mystyle', JSON.stringify({ id:'', at:0, h:'', pend:1 })); });
+    await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu', 900);
+    await tapReload('.optstytop [data-style-own]'); await tap('.optstytop [data-style-own]'); const o9 = await own('.optstytop .stylechips'); await shot('own-menu-shop');
+    ok('the first row of Settings does the same: back on with a tap, its menu with the next', o9.on && o9.menu === 'Save as a new style|Update Cosy with this look|Discard my changes' && await ls('ml_accent') === 'green', JSON.stringify(o9));
+    await tapReload('.optstytop [data-chip="drop"]'); await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.looks['#styles'].list = L.looks['#styles'].list.filter(s => s.name !== 'Cosy'); localStorage.setItem('ml_cache_v101', JSON.stringify(L)); localStorage.removeItem('ml_stylelib'); localStorage.setItem('ml_mystyle', JSON.stringify({ id:'', at:0, h:'', pend:1 })); });
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2500);
 
     /* ── E. the menu of a style, and the ★ ── */
@@ -225,8 +225,8 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
       ok(`${n} drops down below its row, on Shopping`, !h0.open && !h0.n && h1.open && h1.n > 1 && h1.below && h1.title === 'Shopping', JSON.stringify([h0, h1]));
       const y = await pg.evaluate(() => { scrollTo(0, 90); return Math.round(scrollY); }); await pg.evaluate(s => document.querySelector(s).click(), pick); await pg.waitForTimeout(500); const h2 = await fold(n);
       ok('…a pick shows on the row, stays open and stays in place', h2.val === says && h2.open && h2.n > 1 && Math.abs(h2.y - y) <= 2 && h2.title === 'Shopping', JSON.stringify({ y, h2 })); }
-    await home(); const first = await pg.evaluate(() => [...document.querySelectorAll('.optpage > :is(.optlangtop, .optsect, .optgo)')].filter(e => e.getClientRects().length).map(e => (e.dataset.sect || 'Language') + (parseFloat(getComputedStyle(e).borderTopLeftRadius) ? '^' : '') + (parseFloat(getComputedStyle(e).borderBottomLeftRadius) ? '_' : '')).join()); await shot('home');
-    ok('the first screen: Language, then Look, Shopping, Planning and Account in one card, then Help on its own', first === 'Language^_,Look^,Shopping,Planning,Account_,Help^_', first);
+    await home(); const first = await pg.evaluate(() => [...document.querySelectorAll('.optpage > :is(.optstytop, .optsect, .optgo)')].filter(e => e.getClientRects().length).map(e => (e.dataset.sect || 'Styles') + (parseFloat(getComputedStyle(e).borderTopLeftRadius) ? '^' : '') + (parseFloat(getComputedStyle(e).borderBottomLeftRadius) ? '_' : '')).join()); await shot('home');
+    ok('the first screen: the styles (SUPERSEDED by v4.04: it was Language), then Look, Shopping, Planning and Account in one card, then Help on its own', first === 'Styles^_,Look^,Shopping,Planning,Account_,Help^_', first);
     const gs = await cards('Shopping'); await shot('shopping');
     /* SUPERSEDED by v3.77 ("I would like the setting to be fitting in one page"): Behaviour, Adding and Prices & cards are closed rows; what each holds is checked in v377.js. SUPERSEDED by v3.75: Convert amounts is in Planning, and Advanced tile look ends Tiles */
     ok('Shopping: Your shop with Store, Sort and Behaviour, then Adding and Prices & cards', /* SUPERSEDED by v3.92: the tiles are in Look; still protects the same */ /* v3.96: and Tools, last */ gs.length === 3 && gs[0] === 'Your shop, Store, Sort, Behaviour' && gs[1] === 'Adding, Prices & cards' && gs[2] === "Tools, What's in the fridge?, Which store is cheaper, What we spend", JSON.stringify(gs));
@@ -235,7 +235,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const gp = await cards('Planning'); await shot('planning'); ok('Planning: Meal slots, Convert amounts (v3.75), Amounts in the method (SUPERSEDED by v3.79, O\'s ask), Recipe timer (SUPERSEDED by v3.81), then Recipes from other apps', JSON.stringify(gp) === '["Plan & recipes, Meal slots, Convert amounts, Amounts in the method, Recipe timer, Recipes from other apps"]', JSON.stringify(gp));
     const ga = await cards('Account'); await shot('account');
     /* SUPERSEDED by v3.75: four groups, You, This list, Backup and Privacy, from a mock-up the household picked. Still protects: every group of Account, in order, each one card */
-    /* SUPERSEDED by v3.77: Siri & Shortcuts is in Shopping, Backup a row of This list */ ok('Account: You, This list and Privacy, Leave or erase last', JSON.stringify(ga.map(x => x.replace(/, Use the new categories/, ''))) === JSON.stringify(['You, Your account, New versions first', 'This list, Invite someone, Share the list as text, People, History, Backup', 'Privacy, What the app keeps, and where, Leave or erase']), JSON.stringify(ga));
+    /* SUPERSEDED by v3.77: Siri & Shortcuts is in Shopping, Backup a row of This list */ ok('Account: You, This list and Privacy, Leave or erase last', JSON.stringify(ga.map(x => x.replace(/, Use the new categories/, ''))) === JSON.stringify(['You, Your account, Language, New versions first', 'This list, Invite someone, Share the list as text, People, History, Backup', 'Privacy, What the app keeps, and where, Leave or erase']), JSON.stringify(ga));
     /* Restore: how many on the row, the list below it, when they are taken behind the (i) */
     const back = () => pg.evaluate(() => { const v = e => !!e && e.getClientRects().length > 0, val = n => document.querySelector(`[data-optfold="${n}"] .optval`).textContent.trim(); return { phone: val('From this phone'), online: val('From online'), rows: [...document.querySelectorAll('[data-snaprestore]')].filter(v).length, note: [...document.querySelectorAll('.snapnote')].some(e => v(e) && /one a day/.test(e.textContent)), title: document.querySelector('#topfix .title').textContent.trim(), red: getComputedStyle(document.querySelector('.optdel')).color, last: [...document.querySelectorAll('.optgrpbody[data-sc="Account"] .optcell')].filter(v).pop().classList.contains('optdel') }; });
     await tap('[data-optfold="Backup"]'); await tap('[data-optfold="Restore"]'); /* SUPERSEDED by v3.75: the backups are one fold further in, under Restore */ const b0 = await back(); await tap('[data-optfold="From this phone"]'); const b1 = await back(); await shot('restore');

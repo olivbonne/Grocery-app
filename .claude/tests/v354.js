@@ -144,7 +144,7 @@ const seed = `(() => {
     /* ── C. the week sheet, with no pop-ups ────────────────────────────── */
     /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
        header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
-    const openWeekSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
+    const openWeekSheet = async()=>{ await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
     /* SUPERSEDED by v3.71 (O's ask): the saved weeks, and Copy last week here, are now Reuse a week: saved and past weeks in one list, filling
        the free days or replacing the week. Still protected: everything they did, checked below through it. */
     const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };

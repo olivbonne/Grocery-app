@@ -69,9 +69,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 1 + 2 ─ Language looks like a heading; Connection check in Help */
     await mk();
     await openSettings(page); await page.waitForTimeout(500);
-    const lf = await page.evaluate(()=>{ const l=document.querySelector('.optlangtop .optlabel'), h=document.querySelector('.optsect');
+    /* SUPERSEDED by v4.04: Language is a row of Account now; it is set like the rows beside it */
+    const lf = await page.evaluate(()=>{ const l=document.querySelector('.optlang .optlabel'), h=document.querySelector('[data-opt-tester]').closest('.optrow').querySelector('.optlabel');
       const f=e=>{ const s=getComputedStyle(e); return [s.fontSize, s.fontWeight]; }; return { l:f(l), h:f(h) }; });
-    ok('1 · the Language label is set like the section headings beside it', JSON.stringify(lf.l)===JSON.stringify(lf.h), JSON.stringify(lf));
+    ok('1 · the Language label is set like the rows beside it', JSON.stringify(lf.l)===JSON.stringify(lf.h), JSON.stringify(lf));
     await shot('settings');
     await page.locator('#optDiagFold').click(); await page.waitForTimeout(400);   // SUPERSEDED by v3.23: Connection check is in Help › Diagnostics
     const diag = await page.evaluate(()=>/Security check: (not started|working|not working)/.test(document.body.textContent));

@@ -90,8 +90,8 @@ const seed = (o) => `(() => {
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
     const mine = async () => JSON.parse(await ls('ml_mystyles') || '[]');
     const menu = async () => { await pg.evaluate(() => { const c = document.querySelector('#cartNav,#cartNavL,#cartNavP'); if(c && !document.getElementById('shopMenu')) c.click(); }); await pg.waitForTimeout(600);
-      if(!(await pg.$('#shopMenuEl'))) { await pg.click('#shopMenu'); await pg.waitForTimeout(500); } };
-    const advanced = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
+      await openSettings(pg, true); await pg.waitForTimeout(500); };   /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): its styles are the first row of Settings, .optstytop */
+    const advanced = async () => { await pg.waitForTimeout(100);
       await openSettings(pg, true); await pg.waitForTimeout(700); await pg.click('#optLook'); await pg.waitForTimeout(700); };
     const srv = () => pg.evaluate(() => ({ docs:window.__srv.docs, writes:window.__srv.writes, refused:window.__srv.listensRefused || 0 }));
 
@@ -100,7 +100,7 @@ const seed = (o) => `(() => {
        the starting points and Factory default are offered (now on Settings › Look › Manage styles); a saved style is followed;
        the ⋯ menu wears a style; a starting point is the phone's own look; Delete takes a style away. */
     const listStyles = async () => { const c = JSON.parse(await ls('ml_cache_v101') || '{}'); return (((c.looks || {})['#styles'] || {}).list || []); };
-    const stylesPage = async () => { await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); }); await pg.waitForTimeout(400);
+    const stylesPage = async () => { await pg.waitForTimeout(100);
       await openSettings(pg, true); await pg.waitForTimeout(700);
       await pg.evaluate(() => { const b = document.getElementById('lookBack'); if(b) b.click(); }); await pg.waitForTimeout(400); /* Settings reopens on the page it was left on */ /* SUPERSEDED by v3.74: no page of their own; they are on Look */ };
     /* 1. the slots move over; the start slot is gone */
@@ -124,25 +124,25 @@ const seed = (o) => `(() => {
     /* 3. the ⋯ menu */
     await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
     await menu();
-    const chips = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow [data-style-use]')].map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal') })));
+    const chips = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal') })));
     ok('the ⋯ menu shows the list\'s styles, none marked "on this phone only"', chips.length === 4 && chips.map(c => c.t.replace(/^★ /, '')).join() === 'Market,Bold,O 1,Phone look' && !chips.some(c => c.local), JSON.stringify(chips));
     const slotId = (await listStyles()).find(s => s.name === 'O 1').id;
-    await pg.evaluate(id => document.querySelector(`#shopMenuEl [data-style-use="${id}"]`).click(), slotId); await pg.waitForTimeout(2800);
+    await pg.evaluate(id => document.querySelector(`.optstytop [data-style-use="${id}"]`).click(), slotId); await pg.waitForTimeout(2800);
     ok('tapping it wears it (and the phone follows it)', await ls('ml_theme') === 'dark' && await ls('ml_linew') === 'bold' && JSON.parse(await ls('ml_mystyle')).id === slotId, JSON.stringify({ th:await ls('ml_theme'), my:await ls('ml_mystyle') }));
 
     /* 4. a look of its own, then a delete. SUPERSEDED by v3.74: a starting point used to make the own look; a setting changed by
        hand does it now. Still protects: a phone's own look follows no style, and the menu says so. */
-    await pg.evaluate(() => { const b = document.getElementById('smBg'); if(b) b.click(); localStorage.setItem('ml_accent', 'black'); }); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2800);
+    await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); }); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2800);
     ok('a look changed by hand is kept as this phone\'s own', await ls('ml_accent') === 'black' && await ls('ml_linew') === 'bold', JSON.stringify({ acc:await ls('ml_accent'), lw:await ls('ml_linew') }));
     await menu();
-    const own = await pg.evaluate(() => [...document.querySelectorAll('#shopMenuEl .smstylerow .colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
+    const own = await pg.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('…and the menu lights "Your own"', own.includes('Your own*'), JSON.stringify(own));
     await stylesPage();
     await ST.remove(pg, '.optpage', slotId);
     m = await listStyles();
     ok('Delete takes a style away', !m.some(x => x.id === slotId) && m.some(x => x.name === 'Phone look'), JSON.stringify(m.map(s => s.name)));
 
-    const own1 = async name => { await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await menu(); await ST.saveOwn(pg, '#shopMenuEl', name, menu); };   // a look changed by hand, then saved
+    const own1 = async name => { await pg.evaluate(() => localStorage.setItem('ml_accent', 'green')); await menu(); await ST.saveOwn(pg, '.optstytop', name, menu); };   // a look changed by hand, then saved
 
     /* 5. records: the owner's phone moves the styles and claims _list */
     await mk({ uid:'uO', me:'O', srv:{ 'lists/v101':DOC() }, cache:DOC() });

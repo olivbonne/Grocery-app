@@ -115,7 +115,7 @@ export const FR = {
   "Save or clear this week": "Enregistrer ou vider la semaine",
   "Saved weeks": "Semaines enregistrées",
   "Tap one to put its meals on {x}.": "Touchez-en une pour mettre ses repas sur : {x}.",
-  "To keep a week for later, plan it, then tap ⋯ and Save or clear this week.": "Pour garder une semaine, prévoyez-la, puis touchez ⋯ et Enregistrer ou vider la semaine.",
+  "To keep a week for later, plan it, then tap Save or clear this week under its days.": "Pour garder une semaine, prévoyez-la, puis touchez Enregistrer ou effacer cette semaine sous ses jours.",
   "Reused {x}": "{x} : semaine réutilisée",
   "Add to list": "Ajouter à la liste",
   /* v3.70 editing on the recipe's own page */
@@ -692,7 +692,6 @@ export const FR = {
   "{n} in cart": "{n} au panier",
   "{a} of {b} in cart": "{a} sur {b} au panier",
   "Shop: {x}": "Magasin : {x}",
-  "Version {v}": "Version {v}",
   "about {x}": "environ {x}",
   " for {a} of {b}": " pour {a} sur {b}",
   "Save to Regulars": "Garder en habituels",
@@ -991,7 +990,6 @@ export const FR = {
   /* v3.96: the ⋯ menu, and what moved to Settings */
   "Back to Shop": "Retour à Courses",
   "Back to Plan": "Retour à Menus",
-  "More settings": "Plus de réglages",
   "Tools": "Outils",
   "Empty": "Vide",
   "Untitled list": "Liste sans nom",
@@ -1685,6 +1683,7 @@ export const FR = {
   "White": "Blanc",
   "Fill": "Remplir",
   "Count × unit pill": "Étiquette quantité × unité",
+  "Styles": "Mes styles",
   "Style": "Style",
   "Place": "Emplacement",
   "Position": "Position",

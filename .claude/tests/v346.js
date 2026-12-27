@@ -45,9 +45,9 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
       return { ctx, pg };
     };
     const looksOf = p => p.evaluate(() => (JSON.parse(localStorage.getItem('ml_cache_v101')).looks) || {});
-    const menu = async p => { await p.evaluate(() => { const c = document.getElementById('cartNav'); if (c && !document.getElementById('zoomer')) c.click(); }); await p.waitForTimeout(500);
-      if (!(await p.$('#shopMenuEl'))) { await p.click('#shopMenu'); await p.waitForTimeout(500); } };
-    const menuChips = p => p.evaluate(() => { const r = document.querySelector('#shopMenuEl .smstylerow'); return r ? [...r.querySelectorAll('.colbtn')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) : null; });
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): its styles are the first row of Settings, .optstytop; "the menu" below is that row */
+    const menu = async p => { await openSettings(p, true); await p.waitForTimeout(500); };
+    const menuChips = p => p.evaluate(() => { const r = document.querySelector('.optstytop'); return r ? [...r.querySelectorAll('.stylechips > button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) : null; });
     const advanced = async p => { await openSettings(p, true); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
     const T = Date.now();
     const styles = (over) => Object.assign({ '#styles': { at: T, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: MKT, at: T }, { id: 'b', name: 'Bold', keys: BOLD, at: T }] }, '*': { at: T, by: 'O', keys: MKT } }, over || {});
@@ -56,11 +56,11 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const P = await phone('P', styles());
     P.pg.on('dialog', d => d.accept());
     await menu(P.pg);
-    const m1 = await menuChips(P.pg), tilesLbl = await P.pg.evaluate(() => { const r = document.querySelector('#shopMenuEl .smlookrow .smtlabel'); return r ? r.textContent.trim() : ''; });
+    const m1 = await menuChips(P.pg), tilesLbl = '';
     ok('the ⋯ menu shows every style (★ the default, lit: this phone wears it) and nothing else while no look is its own (SUPERSEDED by v3.96: no Tiles row below)', JSON.stringify(m1) === JSON.stringify(['★ Market*', 'Bold']) && tilesLbl === '', JSON.stringify({ m1, tilesLbl }));
 
     /* a change by hand: the theme (SUPERSEDED by v3.96: in Settings › Look, no longer in the menu) */
-    await P.pg.evaluate(() => document.querySelector('#smBg').click()); await openLook(P.pg); await P.pg.click('[data-opt-theme="dark"]'); await P.pg.waitForTimeout(700); await P.pg.click('#cartNav'); await P.pg.waitForTimeout(900);
+    await openLook(P.pg); await P.pg.click('[data-opt-theme="dark"]'); await P.pg.waitForTimeout(700); await P.pg.click('#cartNav'); await P.pg.waitForTimeout(900);
     await menu(P.pg);
     const m2 = await menuChips(P.pg);
     ok('a look changed by hand is this phone\'s own: the menu lights "Your own", no style', m2 && m2.includes('Your own*') && !m2.some(c => /Market\*|Bold\*/.test(c)), JSON.stringify(m2));
@@ -68,25 +68,26 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     /* the owner changes the default */
     const T2 = T + 1000, NEWMKT = { ml_fill_v141: '1', ml_fill: 'full' };
     await P.pg.evaluate(l => sessionStorage.setItem('t_looks', JSON.stringify(l)), styles({ '#styles': { at: T2, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: NEWMKT, at: T2 }, { id: 'b', name: 'Bold', keys: BOLD, at: T }] }, '*': { at: T2, by: 'O', keys: NEWMKT } }));
+    await P.pg.click('#setBack'); await P.pg.waitForTimeout(700);   /* v4.04: back on Shop, where the ⋯ was: the list's look is looked at with Settings closed */
     await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(3000);
     const p3 = await P.pg.evaluate(() => ({ theme: localStorage.getItem('ml_theme'), fill: localStorage.getItem('ml_fill'), seen: +localStorage.getItem('ml_lookall') }));
     ok('…and when the owner changes the default, the phone keeps its own look (the new default is seen, not put on)', p3.theme === 'dark' && p3.fill !== 'full' && p3.seen === T2, JSON.stringify(p3));
 
     /* picking a style from the menu */
     await menu(P.pg);
-    await P.pg.evaluate(() => document.querySelector('#shopMenuEl [data-style-use="b"]').click()); await P.pg.waitForTimeout(3000);
+    await P.pg.evaluate(() => document.querySelector('.optstytop [data-style-use="b"]').click()); await P.pg.waitForTimeout(3000);
     await menu(P.pg);
     const p4 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), theme: localStorage.getItem('ml_theme'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));
     const m4 = await menuChips(P.pg);
     ok('picking a style in the menu puts it on, and the phone follows it again; its own look stays beside it, not lit', p4.lw === 'bold' && p4.theme !== 'dark' && p4.mine === 'b' && m4 && m4.includes('Bold*') && m4.includes('Your own'), JSON.stringify({ p4, m4 }));
 
     /* a member saves their own style */
-    await ST.saveOwn(P.pg, '#shopMenuEl', 'Mine P', () => menu(P.pg));
+    await ST.saveOwn(P.pg, '.optstytop', 'Mine P', () => menu(P.pg));
     let L = await looksOf(P.pg); const mine = (L['#styles'].list || []).find(s => s.name === 'Mine P');
     const p5 = await P.pg.evaluate(() => JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id);
     ok('any member saves their own style from the menu: made by them, and their phone follows it', mine && mine.by === 'P' && mine.keys.ml_theme === 'dark' && p5 === mine.id, JSON.stringify({ mine, p5 }));
-    await P.pg.evaluate(() => { document.getElementById('smBg').click(); localStorage.setItem('ml_accent', 'green'); }); await P.pg.waitForTimeout(400); await menu(P.pg);
-    const er = await ST.saveOwn(P.pg, '#shopMenuEl', 'bold');
+    await P.pg.evaluate(() => { localStorage.setItem('ml_accent', 'green'); }); await P.pg.waitForTimeout(400); await menu(P.pg);
+    const er = await ST.saveOwn(P.pg, '.optstytop', 'bold');
     L = await looksOf(P.pg); const bold = L['#styles'].list.find(s => s.id === 'b');
     ok('…but cannot take another person\'s style\'s name, and is told so', /taken/.test(er) && bold && !bold.by && JSON.stringify(bold.keys) === JSON.stringify(BOLD) && L['#styles'].list.filter(s => /^bold$/i.test(s.name)).length === 1, JSON.stringify({ er, bold }));
     await P.pg.reload({ waitUntil: 'domcontentloaded' }); await P.pg.waitForTimeout(2000);   // the menu closed

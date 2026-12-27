@@ -79,7 +79,7 @@ const seed = `(() => {
   const canAdd = ()=>page.evaluate(()=>{ const b=document.querySelector('#smartConfirm'); return !!b && !b.disabled; });
 
   /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review, which these checks are about. */
-  const toList = async()=>{ if(await page.locator('#pwToList').count()) return tap('#pwToList'); await tap('#shopMenuP'); await tap('#smPlanToList'); };
+  const toList = async()=>{ if(await page.locator('#pwToList').count()) return tap('#pwToList'); await tap('#pwMore'); await tap('#pwAll'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
   try{
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     /* ── A. the first tap, as before ───────────────────────────────────── */

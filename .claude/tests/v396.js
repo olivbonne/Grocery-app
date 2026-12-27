@@ -2,11 +2,9 @@
    cheaper and what we spend, "All of this should be in the settings itself"; "The remove occasion"; "I just want a shortcut for the style"; and yes to drawing 9):
 
    WHAT THESE CHECKS HAVE TO PROVE:
-   - Shop's ⋯ has Sort, Share list, the styles, More settings and the version, and nothing else; Plan's has the week's own in place of Sort and Share list;
-   - it fits the screen without scrolling at 320 and 390, light and dark, in French, every button at least 32 high and inside the menu;
-   - Sort sorts there with the menu still open; Share list opens the Share list sheet; a style goes on right there (the page reloads on Shop, not on Look);
+   - (SUPERSEDED by v4.04: the ⋯ menu is gone, a gear opens Settings at once; v404.js checks the gear, the styles and Share. The rest here still holds.)
    - the bottom bar has only Plan and Shop, wider than before; on Settings neither is lit;
-   - More settings opens Settings; its ‹ goes back to the page it was opened from, Plan or Shop, also after a style was put on there; Plan and Shop leave it too;
+   - the gear opens Settings; its ‹ goes back to the page it was opened from, Plan or Shop, also after a style was put on there; Plan and Shop leave it too;
    - Shopping has Tools, last and always open: the three open their own sheets and close back to Shopping; the whole page is above the bottom bar at 390 × 844;
    - the aisle map is under the pin at a shop (not at home), the stock-up list under the cards for each membership that is on;
    - Occasions is nowhere on the screens or in the Settings search, and a list's saved sets are still there after a change is saved. */
@@ -41,42 +39,24 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
     const seen = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, s);
     const title = p => p.evaluate(() => document.querySelector('.topfix [role="heading"]').textContent.trim());
     const page = p => p.evaluate(() => document.querySelector('.optpage') ? 'settings' : document.querySelector('#shopMenuP') ? 'plan' : 'shop');
-    /* what the ⋯ holds, in order, and whether all of it is on the screen */
-    const menu = p => p.evaluate(() => { const m = document.querySelector('#shopMenuEl'), M = m.getBoundingClientRect(), bs = [...m.querySelectorAll('button')].map(b => ({ b, r: b.getBoundingClientRect() }));
-      return { order: [...m.querySelectorAll('.smtlabel, .smitem > span:not(.smgo), .smgroup, .smver')].map(e => e.textContent.trim()), n: bs.length, scroll: m.scrollHeight - m.clientHeight, h: Math.round(M.height),
-        out: bs.filter(x => x.r.left < M.left || x.r.right > M.right + .5 || x.r.height < 32 || x.r.width < 32).map(x => x.b.textContent.trim()), on: M.left >= 0 && M.right <= innerWidth && M.bottom <= innerHeight, last: m.lastElementChild.id }; });
-
-    /* the menu */
-    for (const [w, o, want] of [[390, { at: 'cg' }, 'Sort,Share list,Style,More settings,Version'], [320, { keys: { ml_theme: 'dark' } }, 'Sort,Share list,Style,More settings,Version'], [360, { keys: { ml_lang: 'fr' } }, 'Tri,Partager la liste,Style,Plus de réglages,Version']]) {
-      const p = await open(w, o); await tap(p, '#shopMenu'); const m = await menu(p);
-      ok(`${w}${o.keys ? ' ' + Object.values(o.keys)[0] : ''}: Shop's ⋯ is Sort, Share list, Style, More settings and the version, and no more`, m.order.join().replace(/ \d+\.\d+$/, '') === want && m.last === 'appVer', m.order.join());
-      ok(`${w}: …all of it on the screen, nothing to scroll, every button big enough`, m.scroll <= 0 && m.on && !m.out.length, JSON.stringify(m)); if (out) await p.screenshot({ path: out.replace(/\.png$/, `-menu${w}.png`) }); await p.context().close(); }
     const pg = await open(390, { at: 'cg' });
-    await tap(pg, '#shopMenu'); await tap(pg, '[data-sm-sort="alpha"]');
-    ok('Sort sorts right there, and the menu stays open', await seen(pg, '#shopMenuEl') && await pg.evaluate(() => document.querySelector('[data-sm-sort="alpha"]').classList.contains('on') && !document.querySelector('[data-sm-sort="cat"]').classList.contains('on')), '');
-    await tap(pg, '[data-sm-sort="cat"]'); ok('…and back', await pg.evaluate(() => document.querySelector('[data-sm-sort="cat"]').classList.contains('on')), '');
-    await tap(pg, '#smShare'); ok('Share list opens the Share list sheet, with the menu gone', await seen(pg, '#shareSheet') && !await seen(pg, '#shopMenuEl') && await pg.evaluate(() => document.querySelector('#shareT').textContent) === 'Share list', '');
-    await pg.locator('#shareBg').click({ position: { x: 20, y: 20 } }); await pg.waitForTimeout(300);
 
     /* the bar */
     const bar = p => p.evaluate(() => [...document.querySelectorAll('#bottomnav .navbtn')].map(b => ({ t: b.textContent.replace(/\d/g, '').trim(), w: Math.round(b.getBoundingClientRect().width), on: b.classList.contains('active') })));
     let b = await bar(pg); ok('the bottom bar has Plan and Shop only, each over 120 wide beside the +', b.map(x => x.t).join() === 'Plan,Shop' && b.every(x => x.w > 120) && b[1].on && await seen(pg, '#shopAddFab'), JSON.stringify(b));
 
     /* Settings, there and back */
-    await tap(pg, '#shopMenu'); await tap(pg, '#smSettings', 900); b = await bar(pg);
-    ok('More settings opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Plan,Shop' && !b.some(x => x.on), JSON.stringify(b));
+    await tap(pg, '#shopMenu', 900); b = await bar(pg);
+    ok('the gear opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Plan,Shop' && !b.some(x => x.on), JSON.stringify(b));
     const back = await pg.evaluate(() => { const e = document.querySelector('#setBack'), r = e.getBoundingClientRect(); return { l: e.getAttribute('aria-label'), w: r.width, h: r.height }; });
     ok('…with a ‹ that says where it goes, a finger wide', back.l === 'Back to Shop' && back.w >= 44 && back.h >= 44, JSON.stringify(back)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-settings.png') });
     await tap(pg, '#setBack', 900); ok('…and goes back to Shop', await page(pg) === 'shop', await page(pg));
-    await tap(pg, '#planNav', 900); await tap(pg, '#shopMenuP'); let m = await menu(pg);
-    ok('Plan\'s ⋯ has the week\'s own, then Style, More settings and the version: no Store, Sort or receipt', m.order.slice(-3).join().replace(/ \d+\.\d+$/, '') === 'Style,More settings,Version' && m.order.includes('Save or clear this week') && !m.order.some(x => /^(Store|Sort|Read receipt|Share list)$/.test(x)), m.order.join());
-    await tap(pg, '#smSettings', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Plan', '');
+    await tap(pg, '#planNav', 900);
+    await tap(pg, '#shopMenuP', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Plan', '');
     await tap(pg, '.optsect[data-sect="Look"]'); await pg.locator('[data-style-use="b"]:visible').first().click(); await pg.waitForTimeout(2600);
     ok('a style put on in Look reloads to Look', await title(pg) === 'Look' && await pg.evaluate(() => localStorage.getItem('ml_theme')) === 'dark', await title(pg));
     await tap(pg, '#lookBack'); await tap(pg, '#setBack', 900); ok('…and the ‹ still goes back to Plan', await page(pg) === 'plan', await page(pg));
-    await tap(pg, '#shopMenuP'); await tap(pg, '#smSettings', 900); await tap(pg, '#cartNav', 900); ok('Shop in the bar leaves Settings too', await page(pg) === 'shop', await page(pg));
-    await tap(pg, '#shopMenu'); await pg.locator('#shopMenuEl [data-style-use="a"]').click(); await pg.waitForTimeout(2600);
-    ok('a style tapped in the ⋯ goes on, and you are still on Shop', await page(pg) === 'shop' && await pg.evaluate(() => localStorage.getItem('ml_theme')) === 'light', await pg.evaluate(() => localStorage.getItem('ml_theme')));
+    await tap(pg, '#shopMenuP', 900); await tap(pg, '#cartNav', 900); ok('Shop in the bar leaves Settings too', await page(pg) === 'shop', await page(pg));
 
     /* Tools */
     await openSettings(pg); await tap(pg, '.optsect[data-sect="Shopping"]'); const T = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, s = [...document.querySelectorAll('.optsub')].filter(v).map(e => e.firstChild.textContent.trim()), ids = ['optFridge', 'optCompare', 'optSpend'], r = ids.map(i => document.querySelector('#' + i).getBoundingClientRect());

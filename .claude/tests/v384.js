@@ -62,7 +62,7 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
       await pg.addInitScript(seed(o)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); };
     const tap = async s => { await pg.locator(s).first().click(); await pg.waitForTimeout(500); };
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review. */
-    const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await tap('#shopMenuP'); await tap('#smPlanToList'); };
+    const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await tap('#pwMore'); await tap('#pwAll'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
     const rows = () => pg.evaluate(() => [...document.querySelectorAll('.smartchip')].map(c => { const n = c.querySelector('.smartchip-name').cloneNode(true), w = n.querySelector('.smartchip-with'); if (w) w.remove();
       return [n.textContent.trim().replace(/\s+/g, ' '), w ? w.textContent.trim() : '', c.querySelector('.smartcheck').getAttribute('aria-checked') === 'true', [...c.querySelectorAll('.smartchip-have')].map(t => t.textContent.trim()).join()]; }));
     const asks = () => pg.evaluate(() => [...document.querySelectorAll('.smartasks .mergerow-names')].map(x => x.textContent.trim()));

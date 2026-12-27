@@ -87,11 +87,9 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#undoBtn').click(); await page.waitForTimeout(600);
     const n2 = await names();
     await page.waitForTimeout(5600);
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
     const rows = await page.evaluate(() => [...document.querySelectorAll('[data-undo]')].map(b => b.textContent.replace(/\s+/g,' ').trim()));
-    ok('after the toast is gone the ⋯ menu has no Undo rows', rows.length === 0, JSON.stringify(rows));
+    ok('after the toast is gone there are no Undo rows' /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu) */, rows.length === 0, JSON.stringify(rows));
     ok('…the toast\'s Undo puts Milk back, and Bread keeps the tick it got since', /Milk(,|$)/.test(n2) && /Bread✓/.test(n2), n2);
-    await page.keyboard.press('Escape'); await page.evaluate(() => { const b = document.querySelector('#smBg'); if (b) b.click(); }); await page.waitForTimeout(300);
     /* Smart add batch, one of its items changed since */
     await page.locator('#shopAddFab').click(); await page.waitForTimeout(600);
     await page.locator('#mainInput').fill('apples, leeks'); await page.locator('#mainInput').dispatchEvent('input'); await page.waitForTimeout(400);

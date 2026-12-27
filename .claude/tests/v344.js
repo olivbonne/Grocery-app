@@ -63,7 +63,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const p1 = await P.pg.evaluate(() => ({ fill: localStorage.getItem('ml_fill'), seen: +localStorage.getItem('ml_lookall') }));
     ok('another phone takes the default style by itself', p1.fill === 'empty' && p1.seen === T, JSON.stringify(p1));
     await openSettings(P.pg, true); await P.pg.waitForTimeout(800);
-    const chips = await P.pg.evaluate(() => [...document.querySelectorAll('[data-style-use]')].filter(b => b.offsetParent !== null).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
+    const chips = await P.pg.evaluate(() => [...document.querySelectorAll('.optgrpbody [data-style-use]')].filter(b => b.offsetParent !== null).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('Settings › Look shows the list\'s styles, ★ on the default, which this phone uses', JSON.stringify(chips) === JSON.stringify(['★ Market*', 'Bold']), JSON.stringify(chips));
     await P.pg.evaluate(() => document.querySelector('[data-style-use="b"]').click()); await P.pg.waitForTimeout(2500);
     const p2 = await P.pg.evaluate(() => ({ lw: localStorage.getItem('ml_linew'), mine: JSON.parse(localStorage.getItem('ml_mystyle') || '{}').id }));

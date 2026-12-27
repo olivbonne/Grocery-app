@@ -28,21 +28,13 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
         localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1"); ${extra || ''} })()`);
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); return pg; };
     let pg = await mk();
-    await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const m0 = await pg.evaluate(() => { const m = document.querySelector('#shopMenuEl'), g = m.firstElementChild, h = m.querySelector('#smHome');
-      return { first: g.className, text: g.textContent.trim(), tt: getComputedStyle(g).textTransform, home: h && h.getAttribute('aria-expanded'), box: !!m.querySelector('#smHomeBox'), homeText: h && h.textContent.trim() }; });
-    if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-menu.png') });
-    /* SUPERSEDED by v3.96: the ⋯ is one short list, with no group names and no "At home" fold */
-    ok('Sort is the first thing in the ⋯ menu, not in capitals', m0.first === 'smtiles smtext' && /^Sort/.test(m0.text) && m0.tt === 'none', JSON.stringify(m0));
-    ok('"At home" is gone, with nothing folded away', m0.homeText === null && !m0.box, JSON.stringify(m0));
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): the "At home" fold and Sort at its top went with it */
+    ok('the top bar has a gear for Settings, and no menu', await pg.evaluate(() => { const b = document.querySelector('#shopMenu'); return b.getAttribute('aria-label') === 'Settings' && !b.hasAttribute('aria-haspopup') && !document.querySelector('[role="menu"]'); }), '');
     /* finish the shop (Bread is ticked) → an Undo row */
-    await pg.keyboard.press('Escape'); await pg.evaluate(() => { const b = document.querySelector('#smBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
     const sw = pg.locator('#sweepBtn, .sweepbtn').first(); await sw.click(); await pg.waitForTimeout(800);
     /* SUPERSEDED by v3.38: the Undo rows left the ⋯ menu (the household); still protects: finishing a shop can be undone (now through the toast) */
     await pg.click('#undoBtn'); await pg.waitForTimeout(700);
-    await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const u = await pg.evaluate(() => ({ rows: document.querySelectorAll('#shopMenuEl [data-undo]').length }));
-    ok('after finishing a shop, the ⋯ menu has no Undo row', u.rows === 0, JSON.stringify(u));
+    ok('after finishing a shop there is no Undo row', await pg.evaluate(() => !document.querySelector('[data-undo]')), '');
     const back = await pg.evaluate(() => (JSON.parse(localStorage.getItem('ml_cache_v101')).items || []).map(i => i.name).sort().join(','));
     ok('…and the toast\'s Undo still undoes (Bread is back on the list)', back === 'Bread,Milk', back);
     await pg.context().close();

@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.03";
-import { stepAmounts } from "./stepamts.js?v=4.03";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.04";
+import { stepAmounts } from "./stepamts.js?v=4.04";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -299,7 +299,7 @@ function planIngFromText(t){
 /* v3.54: no browser pop-ups here any more. Save asks for the name in the sheet itself (planWeekOpen === "name"); Clear,
    Apply and Delete act at once and offer Undo. v3.71: the saved weeks and Copy last week here are now Reuse a week (planReuseSheet);
    "Your recipes" opens the recipe list to edit or delete one without picking a day. */
-/* v3.71: Reuse a week — beside Fill my week on the page, and in the ⋯ menu */
+/* v3.71: Reuse a week — in the round +, and in the sheet of Save or clear this week */
 function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReuseList(off), rep=A.planWeekOpen==="replace";
   const row=(x, attr, del)=>`<div class="rurow"><button class="rugo" ${attr}><b>${A.esc(x.name)}</b><small>${x.meals.length===1 ? A.t("1 meal") : A.tf("{n} meals", { n:x.meals.length })} · ${A.esc(x.meals.join(", "))}</small></button>${del||""}</div>`;
   return `<div class="sheet-bg" id="pwBg"><div class="sheet" id="ruSheet" role="dialog" aria-modal="true" aria-label="${A.t("Reuse a week")}">
@@ -308,7 +308,7 @@ function planReuseSheet(){ const off=A.planWeek, n=planWeekCount(off), L=planReu
     ${n ? `<div class="slotseg" role="group" aria-label="${A.t("Meals already planned")}"><button id="ruKeep" class="${rep?'':'on'}" aria-pressed="${!rep}">${A.t("Fill the free days")}</button><button id="ruReplace" class="${rep?'on':''}" aria-pressed="${rep}">${A.t("Replace the week")}</button></div>` : ""}
     ${L.saved.length ? `<p class="palabel">${A.t("Saved weeks")}</p>${L.saved.map(x=>row(x, `data-pwapply="${A.esc(x.id)}"`, `<button class="precdel" data-pwdel="${A.esc(x.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(x.name) })}">×</button>`)).join("")}` : ""}
     ${L.past.length ? `<p class="palabel">${A.t("Past weeks")}</p>${L.past.map(x=>row(x, `data-pwcopy="${x.off}"`)).join("")}` : ""}
-    ${L.saved.length ? "" : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it, then tap ⋯ and Save or clear this week.")}</p>`}
+    ${L.saved.length ? "" : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it, then tap Save or clear this week under its days.")}</p>`}
     <button class="optaction" id="ruCancel">${A.t("Cancel")}</button>
   </div></div>`; }
 function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="replace") return planReuseSheet();
@@ -321,7 +321,7 @@ function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="repla
     <p class="hint" style="text-align:left;margin:0 0 12px">${n?(n===1?A.t("1 meal planned."):A.tf("{n} meals planned.", { n })):A.t("Nothing planned yet — nothing to save.")}</p>
     ${naming ? `<p class="palabel">${A.t("Name this plan")}</p>
       <div class="pingrow" style="margin-bottom:12px"><input id="pwName" value="${A.esc(lbl)}" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Name this plan")}" style="${nameCSS}" /><button class="pimpgo" id="pwNameGo">${A.t("Save")}</button></div>`
-      : `<button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>`}
+      : `${n ? `<button class="optaction" id="pwAll">${A.CART_SVG} ${A.t("Add this week to the list")}</button>` : ""}<button class="optaction" id="pwSave"${n?"":" disabled"}>${A.SAVE_SVG(16)} ${A.t("Save this week")}</button>`}
     ${reuse ? `<button class="optaction" id="pwReuse">${A.t("Reuse a week")}</button>` : ""}
     ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Saved recipes")} · ${nRec}</button>` : ""}
     <button class="optaction" id="pwClear"${n?"":" disabled"} style="border-color:#C24A33;color:#C24A33">${A.BROOM_SVG(16)} ${A.t("Clear this week")}</button>

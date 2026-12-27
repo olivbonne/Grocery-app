@@ -94,8 +94,8 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     ok('Fill my week and Add to list are side by side over the bar, each with its number', two.map(x=>x.id).join()==='pwFill,pwToList' && two[0].y===two[1].y && /2 free dinners/.test(two[0].t) && /^Add to list\s?\d+ new items$/.test(two[1].t), JSON.stringify(two));
     await tap('#pwToList', 800); await tap('#smartConfirm', 900); await page.waitForTimeout(400); w = await week();
     ok('once the week is on the list: a tick on each meal, and Add to list is gone', w.every(x=>x.m.every(m=>/✓$/.test(m))) && !(await has('#pwToList')) && (await has('#pwFill')), JSON.stringify(w.map(x=>x.m))); await pic('week-added');
-    await tap('#shopMenuP'); ok('the week can still be checked from the ⋯, with Reuse, and Save or clear', (await has('#smPlanToList')) && (await has('#smPlanReuse')) && (await has('#smPlanWeek')), '');
-    await tap('#smPlanWeek'); ok('…which opens Save this week and Clear this week', (await has('#pwSave')) && (await has('#pwClear')), ''); await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
+    await tap('#pwMore'); ok('the week can still be checked from the sheet under its days (SUPERSEDED by v4.04: from the ⋯), with Reuse', (await has('#pwAll')) && (await has('#pwReuse')), '');
+    ok('…and Save this week and Clear this week', (await has('#pwSave')) && (await has('#pwClear')), ''); await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
 
     /* ── C. the screen stays on ───────────────────────────────────────── */
     ok('on the week, nothing keeps the screen on', (await held())===0, String(await held()));

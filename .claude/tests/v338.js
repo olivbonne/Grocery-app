@@ -33,11 +33,8 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     const d = await pg.evaluate(() => { let t = document.querySelector('.pill.done'); if (!t) { const z = document.getElementById('zoomer'); z.insertAdjacentHTML('beforeend', '<button class="pill tile done" id="mkdone"><span class="pname">Milk</span></button>'); t = document.getElementById('mkdone'); }   /* a ticked tile, as the cart draws it */ const n = t.querySelector('.pname') || t;
       return [getComputedStyle(t).textDecorationLine, getComputedStyle(n).textDecorationLine]; });
     ok('a ticked tile has no line through its name', d && d.every(x => !/line-through/.test(x)), JSON.stringify(d));
-    await pg.click('#shopMenu'); await pg.waitForTimeout(500);
-    const u = await pg.evaluate(() => ({ menu: !!document.getElementById('shopMenuEl'), undo: document.querySelectorAll('#shopMenuEl [data-undo]').length, text: /Undo/.test((document.getElementById('shopMenuEl') || {}).textContent || '') }));
-    ok('the ⋯ menu has no Undo row', u.menu && u.undo === 0 && !u.text, JSON.stringify(u));
+    ok('there is no Undo row' /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu) */, await pg.evaluate(() => !document.querySelector('[data-undo]')), '');
     if (out) await pg.screenshot({ path: out });
-    await pg.click('#shopMenu').catch(() => {}); await pg.waitForTimeout(300);
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); }); await pg.reload(); await pg.waitForTimeout(1400);
     const hf = await pg.evaluate(() => (document.querySelector('[data-reg-showall] span') || {}).textContent || '');
     ok('…and in French "Articles habituels"', hf.trim() === 'Articles habituels', hf);

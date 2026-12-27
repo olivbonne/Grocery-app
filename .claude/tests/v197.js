@@ -91,7 +91,7 @@ const SEED = `(() => {
   const mealsOf = async()=>(await week()).flatMap(d=>d.meals);
   /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
      header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
-  const openSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
+  const openSheet = async()=>{ await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
   /* SUPERSEDED by v3.71 (O's ask): the saved weeks are under Reuse a week, on the page and in the ⋯, no longer in that sheet. They fill
      the free days unless Replace the week is picked. Still protected: they are listed by name, survive edits and land weekday for weekday. */
   const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
