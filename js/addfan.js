@@ -1,7 +1,7 @@
 /* Market List — what the round + opens, on Shop and on Plan (O, 27 December 2026: the column, in cream, "add advance setting to be able to change color
    scheme and ordering of the choices. I like the hold press providing one quick choice … Change the shop too"). A press on the + stands the ways above it,
-   each with its word beside it. Three stand still; with more they turn under the thumb without an end, the next one small and faded at the top, and dots at the
-   edge say which three are in view. A press and hold shows the way used last, and letting go opens it; sliding off first opens nothing.
+   each with its word beside it. They turn under the thumb without an end, the next one small and faded at the top; with more than three, dots at the edge say
+   which are in view. (O, the same day: "make the type talk photo move on a wheel as well matching the plan page setup".) A press and hold shows the way used last, and letting go opens it; sliding off first opens nothing.
    No imports: the app passes in its words, drawings and what each way does.
 
    It is laid on a copy of the bar's own box (.fanbar: the same classes, nothing painted), so the stylesheet puts its × exactly on the + and nothing is measured
@@ -10,7 +10,7 @@
    This phone's own, so in both APP_EXCLUDE lists: ml_addside ("l" or "r"), ml_addorder, 2 and 3 (the order on Shop, on Recipes and on Week), ml_addlast, 2 and 3 (the way
    used last), ml_addslid (it has been turned once, so the hint goes). ml_addcol, the colours, is a look: a style carries it. */
 
-export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["social", "link", "photo", "paste", "search"], week:["din", "fill", "list", "reuse", "food"] };
+export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["type", "talk", "photo"], week:["din", "fill", "list", "reuse", "food"] };
 export const ADD_COLS = [["cream", "Cream", 1], ["accent", "Accent colour", 1], ["dark", "Dark", 1], ["each", "One each", 5], ["soft", "Soft", 5], ["sunset", "Sunset", 5]];
 const ORDER = { shop:"ml_addorder", plan:"ml_addorder2", week:"ml_addorder3" }, LAST = { shop:"ml_addlast", plan:"ml_addlast2", week:"ml_addlast3" };
 function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -35,7 +35,7 @@ function onKey(e){ if(!box) return;
   if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeFan(); return; }
   if((e.key === "ArrowUp" || e.key === "ArrowDown") && turnBy){ e.preventDefault(); turnBy(e.key === "ArrowUp" ? 1 : -1); return; }
   if(e.key !== "Tab") return;   // the page behind stays out of reach
-  const b = [...box.querySelectorAll(".fanbar button")], i = b.indexOf(document.activeElement); e.preventDefault();
+  const b = [...box.querySelectorAll(".fanbar button:not([aria-hidden])")], i = b.indexOf(document.activeElement); e.preventDefault();
   b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
 
 /* a place's distance from the first one, its size and how much of it shows. Places are 74 px apart; the one past the third is small and faded, and the one before
@@ -49,16 +49,16 @@ const shell = (cls, inner) => { const d = document.createElement("div"); d.class
    ways:[{ k, face (what is in the circle), word, tag (a count beside the word) }], act(k), x (the +'s drawing), arrows (the hint's), kbd (opened from a keyboard) }
    — act runs inside the tap: an iPhone opens the keyboard and the photo menu only for a tap */
 export function openFan(o){ if(box) return;
-  const n = o.ways.length, spins = n > 3, hint = spins && !ls("ml_addslid");
-  const d = shell(spins ? " turns" : "", bar => `<div class="fandim" id="fanDim"></div>${bar}`
-    + o.ways.map((w, i) => `<button class="fanb k${i % 5}" data-way="${w.k}" aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}</span></button>`).join("")
-    + (spins ? o.ways.map(() => `<i class="fandot"></i>`).join("") : "")
+  const n = o.ways.length, dots = n > 3, hint = dots && !ls("ml_addslid"), W = dots ? o.ways : o.ways.concat(o.ways), m = W.length;   // three go round as two sets of three: the one coming in at the top is also the one going out
+  const d = shell(" turns", bar => `<div class="fandim" id="fanDim"></div>${bar}`
+    + W.map((w, i) => `<button class="fanb k${i % n % 5}" ${i < n ? `data-way="${w.k}"` : `data-again="${w.k}" aria-hidden="true" tabindex="-1"`} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}</span></button>`).join("")
+    + (dots ? o.ways.map(() => `<i class="fandot"></i>`).join("") : "")
     + (hint ? `<p class="fantip once" style="--at:4">${o.arrows}${o.t("Slide for more")}</p>` : "")
     + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.x}</button></div>`);
   d.id = "addFan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.tabIndex = -1; d.setAttribute("aria-label", o.name);
   const B = [...d.querySelectorAll(".fanb")], D = [...d.querySelectorAll(".fandot")];
   let rot = 0, raf = 0, drag = null, spunAt = -1e9;
-  const at = i => spins ? ((i + rot + .75) % n + n) % n - .75 : i;
+  const at = i => ((i + rot + .75) % m + m) % m - .75;
   const lay = () => { B.forEach((b, i) => { const p = at(i), s = SEE(p); b.style.setProperty("--up", UP(p).toFixed(1) + "px"); b.style.setProperty("--big", BIG(p).toFixed(3)); b.style.opacity = s; b.classList.toggle("far", s < .2); if(D[i]) D[i].classList.toggle("on", p > -.4 && p < 2.4); }); };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const glide = (to, ms) => { cancelAnimationFrame(raf); if(calm){ rot = to; lay(); return; } const from = rot, t0 = performance.now();
@@ -68,18 +68,18 @@ export function openFan(o){ if(box) return;
   document.body.appendChild(d); box = d; back = o.from || null; document.addEventListener("keydown", onKey, true);
   d.querySelector("#fanDim").onclick = closeFan; d.querySelector("#fanX").onclick = closeFan;
   d.addEventListener("touchmove", e => e.preventDefault(), { passive:false }); d.oncontextmenu = e => e.preventDefault();
-  B.forEach(b => { b.onclick = () => { const k = b.dataset.way; put(LAST[o.pg], k); back = null; closeFan(); o.act(k); }; });
-  if(spins){ turnBy = k => { slid(); glide(Math.round(rot) + k, 230); };
-    /* a slide anywhere turns them; the tap that a slide ends with presses nothing */
-    d.onpointerdown = e => { if(drag || e.button) return; cancelAnimationFrame(raf); drag = { id:e.pointerId, y0:e.clientY, y:e.clientY, at:e.timeStamp, v:0, on:false }; };
-    d.onpointermove = e => { if(!drag || e.pointerId !== drag.id) return;
-      if(!drag.on){ if(Math.abs(e.clientY - drag.y0) < 8) return; drag.on = true; slid(); try{ d.setPointerCapture(e.pointerId); }catch(_){} }
-      const by = (drag.y - e.clientY) / GAP, ms = Math.max(1, e.timeStamp - drag.at); rot += by; drag.v = drag.v * .5 + by / ms * .5; drag.y = e.clientY; drag.at = e.timeStamp; lay(); };
-    const end = e => { if(!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if(!g.on){ glide(Math.round(rot), 160); return; } spunAt = performance.now();
-      glide(Math.round(rot + (e.timeStamp - g.at > 90 ? 0 : Math.max(-.0133, Math.min(.0133, g.v)) * 170)), 260); };
-    d.onpointerup = end; d.onpointercancel = end;
-    d.addEventListener("click", e => { if(e.detail && performance.now() - spunAt < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
-    d.addEventListener("focusin", e => { const i = B.indexOf(e.target); if(i < 0 || drag) return; const p = at(i); if(p < -.4 || p > 2.4) glide(Math.round(rot) + (p < 0 ? 1 : 2 - Math.round(p)), 160); }); }
+  B.forEach(b => { b.onclick = () => { const k = b.dataset.way || b.dataset.again; put(LAST[o.pg], k); back = null; closeFan(); o.act(k); }; });
+  turnBy = k => { slid(); glide(Math.round(rot) + k, 230); };
+  /* a slide anywhere turns them; the tap that a slide ends with presses nothing */
+  d.onpointerdown = e => { if(drag || e.button) return; cancelAnimationFrame(raf); drag = { id:e.pointerId, y0:e.clientY, y:e.clientY, at:e.timeStamp, v:0, on:false }; };
+  d.onpointermove = e => { if(!drag || e.pointerId !== drag.id) return;
+    if(!drag.on){ if(Math.abs(e.clientY - drag.y0) < 8) return; drag.on = true; slid(); try{ d.setPointerCapture(e.pointerId); }catch(_){} }
+    const by = (drag.y - e.clientY) / GAP, ms = Math.max(1, e.timeStamp - drag.at); rot += by; drag.v = drag.v * .5 + by / ms * .5; drag.y = e.clientY; drag.at = e.timeStamp; lay(); };
+  const end = e => { if(!drag || e.pointerId !== drag.id) return; const g = drag; drag = null; if(!g.on){ glide(Math.round(rot), 160); return; } spunAt = performance.now();
+    glide(Math.round(rot + (e.timeStamp - g.at > 90 ? 0 : Math.max(-.0133, Math.min(.0133, g.v)) * 170)), 260); };
+  d.onpointerup = end; d.onpointercancel = end;
+  d.addEventListener("click", e => { if(e.detail && performance.now() - spunAt < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
+  d.addEventListener("focusin", e => { const i = B.indexOf(e.target); if(i < 0 || drag) return; const p = at(i); if(p < -.4 || p > 2.4) glide(Math.round(rot) + (p < 0 ? 1 : 2 - Math.round(p)), 160); });
   (o.kbd && B[0] || d).focus({ preventScroll:true }); }   // a finger needs no ring round the first one; a keyboard starts on it
 
 /* The + itself: a tap opens the column, a hold shows one way and letting go opens that one. A finger is followed by its touch events, on the + it began on: they go on

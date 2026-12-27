@@ -110,7 +110,7 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
     const mine = await wall(pl); await tap(pl, '[data-prsrc="library"]', 900); const lib = await wall(pl);
     ok('Recipes: no Search the web tile, in Saved or in the Library', !mine.web && !mine.find && mine.n === 1 && !lib.web && !lib.find && lib.n === 60, JSON.stringify([mine, lib]));
     await pl.fill('#libSearch', 'zzzz'); await pl.waitForTimeout(400); ok('…a search that finds nothing still offers the web', await has(pl, '[data-webq="zzzz"]'));
-    await pl.locator('#planAddFab').click(); await pl.waitForTimeout(400); await pl.evaluate(() => document.querySelector('#addFan [data-way="search"]').click()); await pl.waitForTimeout(500); ok('…and Search is still in the +', await has(pl, '#webQ')); await tap(pl, '#webBack');
+    await pl.locator('#planAddFab').click(); await pl.waitForTimeout(400); await pl.evaluate(() => document.querySelector('#addFan [data-way="type"]').click()); await pl.waitForTimeout(500); ok('…and Search is still in the +', await has(pl, '#webQ')); await tap(pl, '#webBack');
     await week(pl); await pl.waitForTimeout(400); await shot(pl, 'week');
     const slots = p => p.evaluate(() => [...document.querySelectorAll('.pchip')].map(c => { const s = c.querySelector('.pcslot'), n = c.querySelector('.pcname').getBoundingClientRect(), r = s && s.getBoundingClientRect(); return s ? s.textContent.trim() + (r.width > 20 && r.height > 8 && r.top >= n.bottom - 1 ? '' : ' (unseen)') : '-'; }).join());
     ok('Week: Dinner is under the name of the meal, as Lunch is', (await slots(pl)) === 'Dinner,Lunch,Dinner', await slots(pl));

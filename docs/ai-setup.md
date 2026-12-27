@@ -88,8 +88,8 @@ the video". No sign-in, no kept cookies; a page that asks for a browser check is
 its terms restrict automated reading at scale. One household opening the videos it saves is a small, manual use; an app for
 strangers should not rest on it — TikTok's developer programme, or the person pasting the caption, would have to replace it. The log
 line says which step failed and how (`page status 403`, `page challenge`, `embed no data`, `oembed without a caption`), never the
-address. The honest limit: a recipe shown only as words on the picture is not read; the app then suggests a screenshot and
-**From a photo**.
+address. The honest limit: a recipe shown only as words on the picture is not read; the app then says
+so.
 
 Error codes the read path can answer with:
 
@@ -266,6 +266,11 @@ the server uses its image search, which answers with each photo and the page it 
 picture-only sites (Pinterest, stock photos), and sends Google's small copy of each photo as a data: URL. Fewer than
 four pages with a photo adds one plain search. With Tavily or Brave the results are listed without photos, so leave
 `TAVILY_API_KEY` unset if you want the photos.
+
+**What is left (Settings › Help › Diagnostics › Web searches):** the server asks `https://google.serper.dev/account`, which answers with
+the account's `balance`. Serper's own site doesn't name that address, so it may stop working; the app then shows that phone's own count of
+searches. The balance is in credits: one search in the app can use more than one. The 2,500 look to be given once, not each month
+(others report it; Serper's front page doesn't say).
 
 **Precedence:** if more than one is set, `TAVILY_API_KEY` wins, then `SERPER_API_KEY`, then
 `SEARCH_API_KEY`. Only one backend is ever called, and the answer's `provider` field names which one

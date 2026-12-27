@@ -10,8 +10,11 @@
    The line that says where the voice goes stays on the sheet, and the keyboard's microphone is one press away. Other phones keep their own listening
    sheet (v2.57).
 
+   On Recipes the same sheet writes down a dish or a whole recipe read out (O, 27 December 2026: "talk, type, photo same as shop"): the app passes words(), nothing goes to
+   Smart add, what was said shows as it comes back, and at the end words() gets all of it. A recipe has longer pauses and takes longer, so it waits longer once more than a dish was said.
+
    The sheet is its own element in <body>, so a render (another phone ticked something) never touches it. */
-import { canRecord, listenStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=4.02";
+import { canRecord, listenStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=4.03";
 
 const KEY = "ml_talkrec", DONE = 3500, NOTHING = 8000, MAX = 90000, BLIND = 28000, QUIET = 0.01, BARS = 24;   // ms; QUIET: below this peak nothing was picked up, and a model makes words up from silence
 const WHY = { quota:"Today's readings are used up. The keyboard's microphone still works.", busy:"Google is busy right now. Try again, or use the keyboard's microphone.", offline:"You're offline. The keyboard's microphone still works." };
@@ -24,9 +27,10 @@ let A = null, box = null, st = "", mic = null, run = 0, err = "", began = 0, bli
 let said = [], kept = [], fresh = [], from = 0, upto = 0, asking = false, ending = false, gen = 0, adding = false, bars = [];
 /* said: one { text, done } per piece, in the order spoken. The rows are kept (what a person has changed) then fresh (Smart add's answer for the pieces
    from..upto): each new piece is read together with the ones before it, so "two litres of… milk" is one item */
+const heard = ()=>{ const x = said.map(y=>y.text).filter(Boolean); return x.join(x.join(" ").length>60 ? ". " : " "); }, long = ()=>!!A.words && heard().length>60;
 const rows = ()=>kept.concat(fresh), waiting = ()=>ending || said.some(x=>!x.done) || asking, live = ()=>st==="mic" || st==="on";
 
-/* app: { t, tf, esc, cap, lang(), icons:{ mic, bin, tick }, icon(name, cat), amt(w), has(name), apiFetch, read(text) → rows or null, plain(text) → rows, add(rows), edit(rows, i), keyboard() } */
+/* app: { t, tf, esc, cap, lang(), icons:{ mic, bin, tick }, icon(name, cat), amt(w), has(name), apiFetch, read(text) → rows or null, plain(text) → rows, add(rows), edit(rows, i), keyboard(), words(text, cut) (instead of the rows; cut: a part of it was lost) } */
 export function openTalk(app){ if(box) return; A = app; back = document.activeElement;
   said = []; kept = []; fresh = []; from = upto = 0; asking = adding = ending = false; err = ""; gen++; bars = Array(BARS).fill(0);
   box = document.createElement("div"); box.className = "sheet-bg"; box.id = "talkBg"; const { t, esc } = A;
@@ -35,7 +39,7 @@ export function openTalk(app){ if(box) return; A = app; back = document.activeEl
       <div class="voicettl"><div class="voicetitle" id="talkT"></div><div class="voicestatus" id="talkState" role="status"></div></div>
       <button class="voiceclose" id="talkX" aria-label="${esc(t("Close"))}">×</button></div>
     <div class="rpterr" id="talkErr" role="alert" hidden></div>
-    <div class="voicehint" id="talkHint">${esc(t("e.g. “two litres of milk, butter, six eggs…”"))}</div>
+    <div class="voicehint" id="talkHint">${esc(t(A.words ? "Say a dish, like “mushroom quiche”, or read a whole recipe out." : "e.g. “two litres of milk, butter, six eggs…”"))}</div>
     <div class="voicelist" id="talkRows"></div>
     <div class="voicebottom" id="talkFoot"></div>
     <div class="talknote">${esc(t("Your voice goes to Google to become text. The app keeps no recording."))} <button id="talkKbd">${esc(t("Use the keyboard"))}</button></div></div>`;
@@ -62,7 +66,7 @@ async function listen(){ const me = ++run, t = A.t; let n, late = false; err = "
 let shown = 0, shownN = 0;
 function tick(x){ const now = Date.now(), old = now-began;
   const no = !x.measured && old>1500; if(no!==blind){ blind = no; draw(); }   // no level (yet): ✓ ends it
-  if(blind ? old>=BLIND : (x.spoke ? x.quiet>=DONE : x.quiet>=NOTHING) || old>=MAX){ finish(); return; }
+  if(blind ? old>=BLIND : (x.spoke ? x.quiet>=(long() ? 2*DONE : DONE) : x.quiet>=NOTHING) || old>=(A.words ? 3*MAX : MAX)){ finish(); return; }
   if(now-shown<90) return; shown = now; bars.push(x.level); bars.shift(); const e = box.querySelectorAll("#talkWave i"); bars.forEach((v, i)=>{ if(e[i]) e[i].style.transform = `scaleY(${(.12+.88*v).toFixed(2)})`; }); }
 async function finish(){ if(st!=="on" || !mic) return; const m = mic, me = run; mic = null; st = "off"; ending = true; draw(); await m.finish(); if(me!==run) return; ending = false; settle(); }   // ending: the last words are still on their way, so Add waits
 
@@ -74,7 +78,7 @@ async function piece(blob){ const me = run, p = { text:"", done:false }; said.pu
       const j = await post({ audio:url, lang:A.lang() }); if(j.err) why = A.t(WHY[j.err] || LOST); else p.text = String(j.text||"").trim().replace(/[.,;]+$/, ""); } }
   catch(e){ why = A.t(LOST); }
   if(!box || p.done) return;   // closed, or left, meanwhile
-  p.done = true; if(why) err = why; if(p.text) read(); settle(); }
+  p.done = true; if(why) err = why; if(p.text && !A.words) read(); settle(); }
 async function post(body){ if(navigator.onLine===false) return { err:"offline" }; const ctl = new AbortController(), n = setTimeout(()=>ctl.abort(), 40000);
   try{ const r = await A.apiFetch("/api/voice", { method:"POST", signal:ctl.signal, headers:{ "content-type":"application/json" }, body:JSON.stringify(body) });
     const j = await r.json().catch(()=>null); return r.ok && j ? j : { err:(j && j.code) || "http" }; }
@@ -85,6 +89,7 @@ async function read(){ if(asking) return;   // it asks again when it ends
   asking = true; const g = gen, got = await A.read(text).catch(()=>null) || A.plain(text);
   if(!box) return; if(g===gen){ fresh = got; upto = to; } asking = false; read(); settle(); }
 function settle(){ if(!box) return; if(st==="off" && !waiting()){
+    if(A.words){ const x = heard(); if(x){ const f = A.words; const cut = !!err; closeTalk(); f(x, cut); return; } if(!err) err = A.t(NONE); draw(); return; }
     if(!rows().length && !err){ const x = said.map(y=>y.text).filter(Boolean).join(", "); err = x ? A.tf("Heard “{x}”, but found nothing to add.", { x }) : A.t(NONE); }
     if(adding && rows().length){ add(); return; } adding = false; }
   draw(); }
@@ -95,20 +100,20 @@ function add(){ if(live()) finish(); if(waiting() || st==="on"){ adding = true; 
 const skel = '<div class="voicerow voiceskel" aria-hidden="true"><span class="voiceico"></span><span class="voicebar"></span></div>';
 function draw(){ if(!box) return; const { t, tf, esc } = A, q = id=>box.querySelector(id), r = rows(), n = r.length, on = st==="on", busy = waiting();
   q("#talkSheet").classList.toggle("on", on); q("#talkSheet").classList.toggle("idle", !live());
-  q("#talkT").textContent = n ? (n===1 ? t("1 item") : tf("{n} items", { n })) : live() ? t("Speak now!") : t("Say what you need");
-  q("#talkState").textContent = st==="mic" ? t("Waiting for the microphone…") : on ? t(blind ? "Listening… Tap ✓ when you're done" : "Listening…") : busy ? t("Turning it into items…") : n ? t("Ready to add") : "";
-  q("#talkErr").textContent = err; q("#talkErr").hidden = !err; q("#talkHint").hidden = !!n || !live();
+  q("#talkT").textContent = n ? (n===1 ? t("1 item") : tf("{n} items", { n })) : live() ? t("Speak now!") : t(A.words ? "Say a dish or a recipe" : "Say what you need");
+  q("#talkState").textContent = st==="mic" ? t("Waiting for the microphone…") : on ? t(blind ? "Listening… Tap ✓ when you're done" : "Listening…") : busy ? t(A.words ? "Writing it down…" : "Turning it into items…") : n ? t("Ready to add") : "";
+  q("#talkErr").textContent = err; q("#talkErr").hidden = !err; q("#talkHint").hidden = !!n || !live() || !!(A.words && heard());
   q("#talkRows").innerHTML = r.map((it, i)=>`<div class="voicerow talkrow"><span class="voiceico" aria-hidden="true">${A.icon(it.name, it.category)}</span>
       <button class="talkname" data-talk-edit="${i}" aria-label="${esc(tf("Edit {x}", { x:A.cap(it.name) }))}">${it.qty>1 ? `<b>${it.qty}× </b>` : ""}${it.weight ? `<b>${esc(A.amt(it.weight))} </b>` : ""}${esc(A.cap(it.name))}${it.note ? ` <span class="smartchip-note">· ${esc(it.note)}</span>` : ""}${A.has(it.name) ? ` <span class="smartchip-have">${t("in list")}</span>` : ""}</button>
-      <button class="talkbin" data-talk-bin="${i}" aria-label="${esc(tf("Remove {x}", { x:A.cap(it.name) }))}">${A.icons.bin}</button></div>`).join("") + (on || busy ? skel : "");
-  if(n>shownN) q("#talkRows").scrollTop = 1e6; shownN = n;   // the newest in view
+      <button class="talkbin" data-talk-bin="${i}" aria-label="${esc(tf("Remove {x}", { x:A.cap(it.name) }))}">${A.icons.bin}</button></div>`).join("") + (A.words && heard() ? `<p class="talkheard">${esc(heard())}</p>` : "") + (on || busy ? skel : "");
+  if(n>shownN || A.words) q("#talkRows").scrollTop = 1e6; shownN = n;   // the newest in view
   box.querySelectorAll("[data-talk-bin]").forEach(b=>b.onclick = ()=>drop(+b.dataset.talkBin));
   box.querySelectorAll("[data-talk-edit]").forEach(b=>b.onclick = ()=>{ const i = +b.dataset.talkEdit, all = rows(); closeTalk(); A.edit(all, i); });
   const was = document.activeElement && document.activeElement.closest && document.activeElement.closest("#talkFoot"), mode = live() ? "live" : n || busy ? "add" : "none";
   const foot = q("#talkFoot"), again2 = `<button class="voicedone talkagain" id="talkMore" aria-label="${esc(t(n ? "Add more by voice" : "Try again"))}">${A.icons.mic}</button>`;
   if(mode!=="live" || foot.dataset.mode!=="live") foot.innerHTML = mode==="live"
     ? `<div class="voicewave" id="talkWave" aria-hidden="true">${bars.map(()=>"<i></i>").join("")}</div><button class="voicedone" id="talkDone" aria-label="${esc(t("Done"))}">${A.icons.tick}</button>`
-    : mode==="add" ? `<button class="optaction talkadd" id="talkAdd"${n || busy ? "" : " disabled"}>${adding || !n ? `<span class="spin" aria-hidden="true"></span>` : ""}${esc(!n ? t("Turning it into items…") : n===1 ? t("Add 1 item") : tf("Add {n} items", { n }))}</button>${again2}`
+    : mode==="add" ? `<button class="optaction talkadd" id="talkAdd"${n || busy ? "" : " disabled"}>${adding || !n ? `<span class="spin" aria-hidden="true"></span>` : ""}${esc(!n ? t(A.words ? "Writing it down…" : "Turning it into items…") : n===1 ? t("Add 1 item") : tf("Add {n} items", { n }))}</button>${again2}`
     : `<button class="optaction talkadd" id="talkKbd2">${esc(t("Use the keyboard's microphone"))}</button>${again2}`;
   foot.dataset.mode = mode; const on2 = (id, f)=>{ const b = q(id); if(b) b.onclick = f; };
   if(q("#talkDone")) q("#talkDone").disabled = !on;

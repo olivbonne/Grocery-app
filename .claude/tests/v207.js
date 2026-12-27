@@ -170,7 +170,8 @@ const SEED = `(() => {
       return { labels:btns.map(b=>b.dataset.pimp), onScreen:btns.every(b=>b.getBoundingClientRect().bottom<=innerHeight), rows:s.querySelectorAll('.precrow').length }; });
     /* SUPERSEDED by v3.64 (O's ask): Add recipe lists the ways in first (social apps, website, take or choose a photo, text, search), Write it yourself, then Your recipes, folded, last */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
-    ok('Add recipe opens on Search · Link · Photo · Paste text', JSON.stringify(ch.labels)==='["social","link","photo","paste","search"]', JSON.stringify(ch.labels));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo, as on Shop. */
+    ok('Add recipe opens on Type, Talk and Photo', JSON.stringify(ch.labels)==='["type","talk","photo"]', JSON.stringify(ch.labels));
     /* SUPERSEDED by v3.66 (O's ask): no Your recipes fold (nor its A–Z | Course sort) on the add sheet; saved recipes are in the
        Recipes view. Still protected: every way in is on screen as the sheet opens. */
     ok('…and lists no saved recipes', ch.rows===0, JSON.stringify(ch));

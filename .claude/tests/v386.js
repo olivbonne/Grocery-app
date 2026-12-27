@@ -135,7 +135,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await RF.closeSheets(page); await tap('[data-propen="r3"]', 500); ok('a recipe with no link, time or method still has a whole page', (await text('.ppsrc'))==='Link' && !(await has('.rptags .t')) && (await texts('.rpfoot button')).join()==='Saved,Add to list,Plan', await text('.rpage')); await RF.closeSheets(page);
 
     /* ── F. a recipe just read in ─────────────────────────────────────── */
-    const read = async()=>{ await require('./_recipe-form.js').add(page); await tap('[data-pimp="link"]'); await page.fill('#paImpVal','https://goulash.example.com/r'); await tap('#paImpGo', 1500); await page.waitForSelector('#paSaveOnly'); };
+    const read = async()=>{ await require('./_recipe-form.js').add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly'); };
     icon = { icon:'data:image/svg+xml;base64,PHN2Zy8+', site:'<b>Goulash</b> House' }; await read(); await page.waitForTimeout(500); await pic('read');
     ok('it has the same foot, tags, description and dots', (await texts('.rpfoot button')).join()==='Save,Add to list,Plan' && (await text('.rptags .t')).endsWith('2 h') && (await text('.paabout'))==='A paprika stew.' && await has('.rpmore') && !(await has('#paSheet .slotseg')), await text('#paSheet'));
     ok('a site\'s name is only ever words, and an icon that is no picture is left out', !(await has('.ppsrc span b')) && (await text('.ppsrc > span'))==='<b>Goulash</b> House' && await has('.ppsrc i'), await page.evaluate(()=>document.querySelector('.ppsrc').innerHTML));

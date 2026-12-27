@@ -155,7 +155,7 @@ const seed = `(() => {
     await RF.closeSheets(page);
 
     /* ── F. the ways out ──────────────────────────────────────────────── */
-    if(!(await has('#webQ'))){ await tap('#planAddFab', 500); await page.evaluate(()=>document.querySelector('#addFan [data-way="search"]').click()); await page.waitForTimeout(500); }   /* SUPERSEDED by v3.97 (the household: "Remove the search on web tile"): the web search opens from the + */
+    if(!(await has('#webQ'))){ await tap('#planAddFab', 500); await page.evaluate(()=>document.querySelector('#addFan [data-way="type"]').click()); await page.waitForTimeout(500); }   /* SUPERSEDED by v3.97 (the household: "Remove the search on web tile"): the web search opens from the + */
     await RF.webSearch(page, 'mushroom pie');
     /* SUPERSEDED by v3.70 (O, on a call): two big buttons became a row of small logos, one for each site, each opening that site's own search */
     const doors = await page.evaluate(()=>[...document.querySelectorAll('[data-webout]')].map(a=>{ const r=a.getBoundingClientRect(), i=a.querySelector('img'); return { k:a.dataset.webout, t:a.textContent.trim(), href:a.getAttribute('href'), target:a.target, rel:a.rel, logo:i ? i.naturalWidth>0 : !!a.querySelector('svg'), w:r.width, h:r.height, top:Math.round(r.top) }; }));
@@ -164,25 +164,19 @@ const seed = `(() => {
     ok('…small, on one line, each with its logo and name', new Set(doors.map(d=>d.top)).size===1 && doors.every(d=>d.logo && d.h>=44 && d.h<=84 && d.w>=44) && doors.map(d=>d.t).join()==='Google,TikTok,YouTube,Instagram,Facebook', JSON.stringify(doors.map(d=>[d.t,d.logo,d.w,d.h])));
     ok('…under them, how to bring one back, and the set-up for it', /Market List recipe/.test(await page.locator('.rwout').textContent()) && await has('#webShare'), '');
     const F = await page.evaluate(()=>[...document.querySelectorAll('[data-webscope]')].map(b=>{ const i=b.querySelector('img'), r=b.getBoundingClientRect(); return [b.textContent.trim(), i ? i.getAttribute('src').split('/').pop() : '', i ? i.complete && i.naturalWidth>0 : true, r.height>=44]; }));
-    ok('one row of filters: Google, TikTok, YouTube, Instagram, Facebook, Saved', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook,Saved', JSON.stringify(F));
-    ok('…each site with its own logo, and big enough to tap', F.map(f=>f[1]).join()===',tiktok.svg,youtube.svg,instagram.svg,facebook.svg,' && F.every(f=>f[2] && f[3]), JSON.stringify(F));
-    ok('…on one line that slides, with nothing off the side of the page', await page.evaluate(()=>{ const t=[...document.querySelectorAll('[data-webscope]')].map(b=>Math.round(b.getBoundingClientRect().top)); return new Set(t).size===1 && document.documentElement.scrollWidth<=innerWidth; }), '');
+    /* SUPERSEDED by v4.03 (O's pick, one page): Saved is gone from the row: Recipes' own Search finds what is saved. The five fill the width, so nothing slides. */
+    ok('one row of filters: Google, TikTok, YouTube, Instagram, Facebook', F.map(f=>f[0]).join()==='Google,TikTok,YouTube,Instagram,Facebook', JSON.stringify(F));
+    ok('…each site with its own logo, and big enough to tap', F.map(f=>f[1]).join()===',tiktok.svg,youtube.svg,instagram.svg,facebook.svg' && F.every(f=>f[2] && f[3]), JSON.stringify(F));
+    ok('…on one line, with nothing off the side of the page', await page.evaluate(()=>{ const t=[...document.querySelectorAll('[data-webscope]')].map(b=>Math.round(b.getBoundingClientRect().top)); return new Set(t).size===1 && document.documentElement.scrollWidth<=innerWidth; }), '');
     const was = reply;
     reply = b => ({ status:200, body:{ source:'web', provider:'serper', results:[ { title:'On '+b.scope, url:{ tiktok:'https://www.tiktok.com/@c/video/1', youtube:'https://www.youtube.com/watch?v=abcdefghijk', instagram:'https://www.instagram.com/reel/A1/', facebook:'https://www.facebook.com/c/videos/1' }[b.scope]||'https://recipes.example.com/x', site:'', note:'', pic:JPG }, { title:'Elsewhere', url:'https://recipes.example.com/y', site:'', note:'', pic:JPG } ] } });
     const seen = [];
     for(const k of ['tiktok','youtube','instagram','facebook']){ await tap(`[data-webscope="${k}"]`, 600);
-      seen.push(await page.evaluate(()=>[document.querySelector('[data-webscope].on').dataset.webscope, ...[...document.querySelectorAll('.rwall.web .rwc')].map(c=>((c.querySelector('.rwlogo img')||{getAttribute:()=>''}).getAttribute('src')||'').split('/').pop()), /screenshot/.test(document.querySelector('#webBody').textContent) ? 'hint' : ''].join())); 
+      seen.push(await page.evaluate(()=>[document.querySelector('[data-webscope].on').dataset.webscope, ...[...document.querySelectorAll('.rwall.web .rwc')].map(c=>((c.querySelector('.rwlogo img')||{getAttribute:()=>''}).getAttribute('src')||'').split('/').pop()), /some can't be read/.test(document.querySelector('#webBody').textContent) ? 'hint' : ''].join())); 
       if(out && k==='tiktok') await page.screenshot({ path: out.replace(/\.png$/,'')+'-tiktok.png' }); }
-    ok('a filter searches that site, and its results wear that site\'s logo; Instagram and Facebook say what to do when a caption is hidden', sent.slice(-4).map(x=>x.scope).join()==='tiktok,youtube,instagram,facebook'
+    ok('a filter searches that site, and its results wear that site\'s logo; Instagram and Facebook say that a caption can be hidden', sent.slice(-4).map(x=>x.scope).join()==='tiktok,youtube,instagram,facebook'
       && JSON.stringify(seen)===JSON.stringify(['tiktok,tiktok.svg,,','youtube,youtube.svg,,','instagram,instagram.svg,,hint','facebook,facebook.svg,,hint']), JSON.stringify(seen));
-    const onRow = await page.evaluate(()=>{ const r=document.querySelector('.prfilt.sites').getBoundingClientRect(), b=document.querySelector('[data-webscope].on').getBoundingClientRect(); return b.left>=r.left-1 && b.right<=r.right+1; });
-    ok('the filter in use stays in view on its sliding row', onRow, '');
     reply = was; await tap('[data-webscope="web"]', 600);
-
-    /* ── G. Saved ─────────────────────────────────────────────────────── */
-    await page.fill('#webQ', 'cheese'); const n0 = sent.length; await tap('[data-webscope="saved"]', 500);
-    ok('Saved looks in your own recipes and asks nobody', sent.length===n0 && JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('#webBody .rwt b')].map(b=>b.textContent)))==='["Cheesecake"]', '');
-    await tap('[data-webscope="web"]', 700);
 
     /* ── F2. no key ───────────────────────────────────────────────────── */
     reply = () => ({ status:200, body:{ source:'model', provider:'', results:[{ title:'Classic goulash', url:'', site:'', note:'Paprika-heavy' }] } });

@@ -76,15 +76,15 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
   /* Reaching the recipe importer: Plan → a day's + → Add recipe → the chosen route. */
   const openImporter = async(route)=>{
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);   /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
-    await tap('#planNav'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap(`[data-pimp="${route}"]`);
+    await tap('#planNav'); await require('./_recipe-form.js').week(page); await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ await tap(`[data-pimp="type"]`);   /* SUPERSEDED by v4.03 (O's pick, one page): every way but Talk and Photo is Type's box. */
   };
 
   try{
     /* ── A. no key at all ───────────────────────────────────────────────── */
     await mk(NO_KEY);
     await openImporter('link');
-    await page.fill('#paImpVal', 'https://recipes.example.com/goulash');
-    await tap('#paImpGo');
+    await page.fill('#webQ', 'https://recipes.example.com/goulash');
+    await tap('#webGo');
     let m = await impErr();
     ok('with no key set, the importer names GEMINI_API_KEY first and GROQ_API_KEY after',
        namesBoth(m, 'GEMINI_API_KEY', 'GROQ_API_KEY'), JSON.stringify(m));
@@ -105,8 +105,8 @@ const NO_MODEL = { status:502, body:{ error:'The recipe reader\'s model is no lo
     /* ── B. a key that works, pointed at a model that is gone ───────────── */
     await mk(NO_MODEL);
     await openImporter('link');
-    await page.fill('#paImpVal', 'https://recipes.example.com/goulash');
-    await tap('#paImpGo');
+    await page.fill('#webQ', 'https://recipes.example.com/goulash');
+    await tap('#webGo');
     m = await impErr();
     ok('a model that is gone names GEMINI_MODEL first and GROQ_MODEL after',
        namesBoth(m, 'GEMINI_MODEL', 'GROQ_MODEL'), JSON.stringify(m));

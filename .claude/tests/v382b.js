@@ -52,14 +52,14 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     await page.addInitScript(seed(true)); if(lang) await page.addInitScript(l=>localStorage.setItem('ml_lang', l), lang);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101${query||''}`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
     const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||600); };
-    const err = async url => { await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="social"]'); await page.fill('#paImpVal', url); await tap('#paImpGo', 1000);
+    const err = async url => { await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ', url); await tap('#webGo', 1000);
       const r = await page.evaluate(()=>({ t:((document.querySelector('.pimpnote.err')||{}).textContent||'').trim(), ways:['#paImpPaste','#paImpKeep'].every(s=>document.querySelector(s)), over:(e=>e.scrollWidth-e.clientWidth)(document.querySelector('#paSheet')) })); return r; };
     return { ctx, page, tap, err, plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan) };
   };
   try{
     const A = await mk(); await A.tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(A.page);
     const a = await A.err(IG); if(out) await A.page.screenshot({ path:shot('hidden') });
-    ok('a caption Instagram never showed is said to be that, with the way on', a.t==="Instagram didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo." && a.ways && a.over<=0, JSON.stringify(a));
+    ok('a caption Instagram never showed is said to be that, with the way on', a.t==="Instagram didn't show us this post's caption, so it can't be read here." /* v4.03: O doesn't want screenshots as a way in */ && a.ways && a.over<=0, JSON.stringify(a));
     await RF.toWeek(A.page); const b = await A.err('https://www.instagram.com/p/SHORT/');
     ok('one that came through without ingredients still says so', /^That post's caption doesn't list the ingredients/.test(b.t) && b.ways, JSON.stringify(b));
     await RF.toWeek(A.page); const c = await A.err(TT);

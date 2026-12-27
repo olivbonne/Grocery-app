@@ -128,7 +128,8 @@ const seed = `(() => {
     ok('Add recipe opens the add sheet on that day', c1 && /Saturday/.test(c1.head), JSON.stringify(c1));
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
     /* SUPERSEDED by v3.66 (O's ask): social media is a tile too, and Write it yourself is gone */
-    ok('…with social media, a website, a photo, text and a search', c1 && JSON.stringify(c1.imports)==='["social","link","photo","paste","search"]' && !c1.write, JSON.stringify(c1));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo, so three. */
+    ok('…with Type, Talk and Photo', c1 && JSON.stringify(c1.imports)==='["type","talk","photo"]' && !c1.write, JSON.stringify(c1));
     await closeSheet('#paBg');
     ok('…and closing it leaves the week on screen', (await view()).week, '');
     await tap('.pdmore[data-pd="2026-12-27"]', 900);

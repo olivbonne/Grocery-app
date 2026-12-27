@@ -2,16 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown } from "./plan.js?v=4.02";
-import { mainOf } from "./fill.js?v=4.02";
-import { textW } from "./tile.js?v=4.02";
+import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown } from "./plan.js?v=4.03";
+import { mainOf } from "./fill.js?v=4.03";
+import { textW } from "./tile.js?v=4.03";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.02"), import("./data/library-photos.js?v=4.02").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.03"), import("./data/library-photos.js?v=4.03").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -35,13 +35,13 @@ let page = null;    // the recipe page: { kind:"lib"|"mine", id, tab }
 let daySheet = null;   // the Plan sheet: { kind:"lib"|"mine"|"read"|"on", id, from, day, slot, serves, at, x } — from = the day its row starts at, x = how far the row is slid; at = { day, id } of the meal being moved
 let sortOpen = false;   // the sort menu beside Search
 let rowX = 0;          // how far the row of filters is slid
-let W = null;       // the web search: { q, scope:"web"|"tiktok"|"saved", busy, err, from:"web"|"model", asked, res:[{ title, url, site, note, pic, st:""|"busy"|"done"|"err", msg, rid }], run }
+let W = null;       // Add a recipe, one page: { q, scope:"web"|"tiktok"|…, say, y, busy, err, from:"web"|"model", asked, res:[{ title, url, site, note, pic, st:""|"busy"|"done"|"err", msg, rid }], run }
 export function recipesReset(){ page = daySheet = W = null; sortOpen = false; }
 export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
 let SOC = null, socLoading = null;
-function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.02").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
+function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.03").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
 function soc(){ if(!A.canSplit()) return null; if(!SOC){ socLoad().then(m=>{ m.start(); A.softRender(); }).catch(()=>{}); return null; } SOC.start(); return SOC.live() ? SOC : null; }
 export function socStop(){ if(SOC) SOC.stop(); }
 /* Delete my account takes this phone's likes back first: it waits for the list's records, five seconds at most */
@@ -447,11 +447,31 @@ function sheetGo(copy){ const s = daySheet; if(!s) return;
   planUpdateEntry(s.day, at.id, { slot:s.slot||"" }); if(A.planPick && A.planPick.id===at.id) A.planPick.day = s.day;
   A.showUndo(prev, same ? A.tf("{x} is now {m}", { x:nm, m:slotName(s.slot).toLowerCase() }) : A.tf("{x} moved to {d}", { x:nm, d:dn })); }
 
-/* ── the web search ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
-export function webOpen(q){ W = { q:String(q||""), scope:"web", busy:false, err:"", from:"", asked:"", res:null, run:0 }; page = daySheet = null; if(W.q) webSearch(); else A.render(); window.scrollTo(0,0); }
-/* v3.70 (O's ask): one row of filters, the ones that read best first. Google
+/* ── Add a recipe, one page (O's pick A of three, 27 December 2026: "under type then the options/ filter are all the socials, and google, and user can paste links
+   from any of these, or input text"). One box takes a dish, a link or a whole recipe, and works out which it is; the sites are filters under it. Type on the round + opens
+   it empty with the keyboard up, Talk with what was said (webSay), a tag or an ingredient's "Search the web" with its words. ─────────────────────────────── */
+const webNew = (q, o) => Object.assign({ q:String(q||""), scope:"web", say:false, said:false, cut:false, y:0, busy:false, err:"", from:"", asked:"", res:null, run:0 }, o);
+export function webOpen(q, o){ W = webNew(q, o); page = daySheet = null; if(W.q) webGo(); else A.render(); window.scrollTo(0,0); if(!W.q) boxFocus(); }
+function boxFocus(){ const b = A.app.querySelector("#webQ"); if(b) b.focus({ preventScroll:true }); }   // inside the tap: an iPhone raises the keyboard only then
+/* what is in the box. A link: a web address anywhere in it (some apps copy a sentence with the link in it), unless a whole recipe came with it. A recipe: three lines or more, more
+   than the search takes (120 characters; said aloud, 60, as nobody says a dish that long), or two amounts. Anything else is a dish to look for. */
+const AMOUNTS = /\d\s*(?:g|kg|ml|cl|dl|l|oz|lbs?|cups?|tbsps?|tsps?|grams?|grammes?|lit(?:re|er)s?|tablespoons?|teaspoons?|tasses?|cuill\S*|c\. ?à\S*)(?![a-zà-ÿ])/gi;
+const linkIn = q => { const m = q.match(/https?:\/\/[^\s"'<>]+/i); return m ? m[0] : /^(?:www\.\S+\.\S+|(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S*)$/i.test(q) ? "https://"+q : ""; };
+const wordy = q => q.split("\n").filter(x=>x.trim()).length>=3 || q.length>(W && W.said ? 60 : 120) || (q.length>40 && (q.match(AMOUNTS)||[]).length>=2);
+export function webKind(q){ q = String(q||"").trim(); if(!q) return ""; const l = linkIn(q), rest = l ? q.replace(/https?:\/\/[^\s"'<>]+/ig,"").trim() : q; return l && !(rest.length>200 && wordy(rest)) ? "link" : wordy(rest) ? "text" : "dish"; }
+const webWords = () => W.q.replace(/\s+/g," ").trim();
+function webGo(){ if(!W) return; const k = webKind(W.q), b = A.app.querySelector("#webQ"); if(!k){ if(b) b.focus(); return; } if(b) b.blur(); if(k==="dish") webSearch(); else webRead(k); }
+/* a link or a whole recipe: read by the same reader as ever, and shown to check (js/plan.js). Back is this page, with the box as it was. */
+function webRead(k){ const url = k==="link" ? linkIn(W.q.trim()) : "", text = W.q.trim().slice(0, 7900), via = VIA[siteKey(url)];
+  const what = url ? { url } : { text }; webTo({ read:what, imp: url ? "link" : "paste", impVal: url || text, web:{ title: url ? (via ? A.tf("Link from {x}", { x:via[0] }) : hostOf(url)) : A.t("Your recipe"), url } }, what); }
+/* once it is kept: picking for a day, on to the week as with any other pick; and a link or a text that has been read is done with. The results of a search stay. */
+function webTo(o, payload){ const pick = A.planForDay, day = pick || (A.planWeek===0 ? A.dayKey(new Date()) : planWeekKeys(A.planWeek)[0]), read = payload===o.read; delete o.read;
+  o.web.kept = () => { if(pick && A.planForDay===pick) A.planPickDone(); else if(read) W = null; }; A.planAdd = Object.assign(A.newPlanAdd(day, "recipe"), { pick }, o); planImport(payload); }
+/* what Talk heard: a dish is searched for, a recipe read out is written down. The words stay in the box, to put right. */
+export function webSay(q, o){ W = webNew(String(q||"").trim(), Object.assign({ said:true }, o)); page = daySheet = null; A.render(); window.scrollTo(0,0); if(!W.cut) webGo(); }   // cut: a part was lost on the way, so it is looked over first
+/* v3.70 (O's ask): one row of filters, the ones that read best first; five since the one page, as Recipes' own Search finds the saved ones. Google
    is the web search itself, inside the app; under the results, small logo buttons open each site's own search (OUT). A site here has its logo in VIA (js/plan.js) and its rules in SITES (api/recipe-search.js). */
-const SCOPES = [["web","Google"],["tiktok","TikTok"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["saved","Saved"]];
+const SCOPES = [["web","Google"],["tiktok","TikTok"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"]];
 const OUT = [["web","Google","https://www.google.com/","search?q="],["tiktok","TikTok","https://www.tiktok.com/","search?q="],["youtube","YouTube","https://www.youtube.com/","results?search_query="],
   ["instagram","Instagram","https://www.instagram.com/","explore/search/keyword/?q="],["facebook","Facebook","https://www.facebook.com/","watch/search/?q="]];
 const SITE_OF = { tiktok:/(^|\.)tiktok\.com$/, youtube:/(^|\.)(youtube\.com|youtu\.be)$/, instagram:/(^|\.)instagram\.com$/, facebook:/(^|\.)(facebook\.com|fb\.watch)$/ };
@@ -463,24 +483,33 @@ function webCard(x, i){ const held = x.rid ? recipeById(x.rid) : (x.url && saved
     : done ? pinHTML(`data-prdays="${A.esc(mine.id)}"`, CALPLUS, A.tf("Plan {x} on a day", { x:x.title })) : pinHTML(add, PLUS, A.tf("Add {x} to your recipes", { x:x.title }), "add");
   const via = siteKey(x.url);
   return cardHTML({ name:x.title, saved:done, sub:x.site || x.note, logo: via ? socialIcon(via) : "", msg: x.st==="busy" ? A.t("Reading the recipe…") : x.st==="err" ? x.msg : "", pic:x.pic, open: done ? `data-propen="${A.esc(mine.id)}"` : `data-webin="${i}"`, pin, cls: x.st==="err" ? "err" : "" }); }
-function webHTML(){ const q = W.q.trim();
-  const seg = `<div class="prfilt libscroll sites" role="group" aria-label="${A.t("Where to look")}">${SCOPES.map(([k,l])=>`<button data-webscope="${k}" class="${W.scope===k?'on':''}" aria-pressed="${W.scope===k}">${VIA[k] ? socialIcon(k) : ""}${A.t(l)}</button>`).join("")}</div>`;
+/* the part under the box, drawn again by itself while the person types: a render would drop the keyboard */
+function webMidHTML(){ const k = webKind(W.q), q = webWords(), dish = !k || k==="dish", name = SCOPES.find(x=>x[0]===W.scope)[1], old = k==="dish" && W.asked===q, url = k==="link" ? linkIn(W.q.trim()) : "", via = siteKey(url);
+  const seg = `<div class="rwsites" role="group" aria-label="${A.t("Where to look")}">${SCOPES.map(([s,l])=>`<button data-webscope="${s}" class="${dish && W.scope===s?'on':''}" aria-pressed="${dish && W.scope===s}"${dish ? "" : " disabled"}>${VIA[s] ? socialIcon(s) : `<span class="psocic">${A.SEARCH_SVG}</span>`}<span>${l}</span></button>`).join("")}</div>`;
+  const act = (kind, ic, t1, t2, go) => `${t1 ? `<div class="rwkind" data-kind="${kind}">${ic}<div><b>${A.esc(t1)}</b><small>${A.t(t2)}</small></div></div>` : ""}<button type="submit" class="newlist rwgo" id="webGo">${A.esc(go)}</button>`;
+  const hides = `<p class="hint" style="text-align:left">${A.t("Instagram and Facebook often hide a post's caption from other apps, so some can't be read.")}</p>`;
+  if(!k) return seg+`<p class="hint rwsay">${A.t(W.say ? "Tap the microphone on your keyboard, then say a dish, or read a whole recipe out." : "Type a dish to search for it. Paste a link from any site, or a whole recipe, and it's read for you.")}</p>`;
+  const lost = W.cut ? `<p class="pimpnote err" role="alert">${A.t("Some of what you said didn't come back. Check the words first.")}</p>` : "";
+  if(k==="link") return seg+act(k, via ? socialIcon(via) : `<span class="psocic">${A.LINK_SVG(24)}</span>`, via ? A.tf("Link from {x}", { x:VIA[via][0] }) : hostOf(url), via ? "It reads the recipe from the post's words." : "It reads the recipe from the page.", A.t("Read this recipe"))+(via==="instagram" || via==="facebook" ? hides : "");
+  if(k==="text") return seg+lost+act(k, `<span class="psocic">${A.PASTE_SVG(24)}</span>`, A.t("A whole recipe"), "It sorts it into ingredients and steps.", A.t("Read this recipe"));
+  if(!old) return seg+lost+act(k, "", "", "", A.tf("Search {x}", { x:name }));
   let body = "";
-  if(W.scope==="saved"){ const st = planRecipeStats(), list = mineList(q, ""); body = list.length ? wallHTML(list.map(r=>mineCard(r, st)).join("")) : `<p class="hint" style="text-align:left">${A.t("None of your recipes match that.")}</p>`; }
-  else if(W.busy) body = `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Searching…")}</div>`;
-  else if(W.err) body = `<p class="pimpnote err" role="alert">${A.esc(W.err)}</p>`;
+  if(W.busy) body = `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Searching…")}</div>`;
+  else if(W.err) body = `<p class="pimpnote err" role="alert">${A.esc(W.err)}</p>${act(k, "", "", "", A.t("Try again"))}`;
   else if(W.res) body = `<p class="pimpnote" role="status">${W.from==="web" ? A.t("Tap + to add one, or the photo to look inside first.") : A.t("These are ideas from the AI, not web pages, because web search isn't set up yet. + writes the recipe out and adds it.")}</p>
       ${wallHTML(W.res.map(webCard).join(""), "web")}`;
   /* v3.70: a caption is often missing from what Instagram and Facebook show other apps, so say what to do when one can't be read */
-  if((W.scope==="instagram" || W.scope==="facebook") && W.res && W.res.length && W.from==="web") body += `<p class="hint" style="text-align:left">${A.t("Instagram and Facebook often hide a post's caption from other apps. If it can't be read, use From a photo with a screenshot of it.")}</p>`;
+  if((W.scope==="instagram" || W.scope==="facebook") && W.res && W.res.length && W.from==="web") body += hides;
   /* ordinary links a finger follows, not fetches: the phone opens the site's app when it has it, and the browser when it doesn't */
-  const words = (W.asked || W.q.trim()), dish = words ? words+" recipe" : "";
-  const out = W.scope==="saved" ? "" : `<div class="rwout"><p class="palabel">${A.t("Or look on the site itself")}</p><div class="rwouts">${OUT.map(([k,n,home,find])=>`<a class="psoc" data-webout="${k}"${k==="web"?' id="webGoogle"':k==="tiktok"?' id="webTok"':""} href="${A.esc(dish ? home+find+encodeURIComponent(dish) : home)}" target="_blank" rel="noopener noreferrer" aria-label="${A.esc(A.tf("Browse {x}", { x:n }))}"${k==="tiktok" && dish ? ` data-tkq="${A.esc(dish)}"` : ""}>${VIA[k] ? socialIcon(k) : `<span class="psocic">${A.SEARCH_SVG}</span>`}<span>${n}</span></a>`).join("")}</div>
-      <p class="hint">${A.t("Found one there? Tap Share, then Market List recipe, and it's read in here.")} <button class="patext" id="webShare">${A.t("Set up sharing")}</button></p></div>`;
-  return `<form class="rwfindrow" id="webForm" role="search"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><label class="rwq">${A.SEARCH_SVG}<input id="webQ" type="search" enterkeyhint="search" placeholder="${A.t("What do you want to cook?")}" value="${A.esc(W.q)}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("Search the web for a recipe")}" /></label><button class="rwadd" id="webGo">${A.t("Find")}</button></form>${seg}<div id="webBody">${body}</div>${out}`; }
-async function webSearch(){ if(!W) return; const q = W.q.trim();
-  if(!q){ W.err = A.t("Type what you want to cook."); W.res = null; A.render(); return; }
-  if(W.scope==="saved"){ A.render(); return; }
+  const find = q+" recipe";
+  const out = W.busy ? "" : `<div class="rwout"><p class="palabel">${A.t("Or look on the site itself")}</p><div class="rwouts">${OUT.map(([s,n,home,at])=>`<a class="psoc" data-webout="${s}"${s==="web"?' id="webGoogle"':s==="tiktok"?' id="webTok"':""} href="${A.esc(home+at+encodeURIComponent(find))}" target="_blank" rel="noopener noreferrer" aria-label="${A.esc(A.tf("Browse {x}", { x:n }))}"${s==="tiktok" ? ` data-tkq="${A.esc(find)}"` : ""}>${VIA[s] ? socialIcon(s) : `<span class="psocic">${A.SEARCH_SVG}</span>`}<span>${n}</span></a>`).join("")}</div>
+      <p class="hint">${A.t("Found one there? Tap Share, then Market List recipe, and it's read in here.")} <button type="button" class="patext" id="webShare">${A.t("Set up sharing")}</button></p></div>`;
+  return `${seg}<div id="webBody">${body}</div>${out}`; }
+function webHTML(){
+  return `<form id="webForm" role="search"><div class="rwtop"><button type="button" class="rwback" id="webBack" aria-label="${A.t("Back")}">${BACK}</button><h2 class="disp">${A.t("Add a recipe")}</h2></div>
+    <div class="rwbox"><textarea id="webQ" rows="1" enterkeyhint="go" placeholder="${A.t("A dish, a link or a recipe")}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${A.t("A dish, a link or a recipe")}">${A.esc(W.q)}</textarea><button type="button" id="webClear" aria-label="${A.t("Clear")}"${W.q ? "" : " hidden"}>${CROSS}</button></div>
+    <div id="webMid">${webMidHTML()}</div></form>`; }
+async function webSearch(){ if(!W) return; const q = webWords(); if(!q) return;
   const me = W, run = ++W.run; W.asked = q; W.busy = true; W.err = ""; W.res = null; A.render();
   const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 35000);   // every wait ends
   let res = null, data = null;
@@ -489,7 +518,7 @@ async function webSearch(){ if(!W) return; const q = W.q.trim();
   W.busy = false;
   if(!res) W.err = A.t("Couldn't reach the search. Check your connection.");
   else if(!res.ok) W.err = planSearchMessage(data && data.code);
-  else { W.from = data && data.source==="web" ? "web" : "model";
+  else { W.from = data && data.source==="web" ? "web" : "model"; if(W.from==="web") A.webCount(1);
     W.res = ((data && data.results) || []).map(r=>({ title:String((r&&r.title)||"").trim(), url:httpUrl((r&&r.url)||""), site:String((r&&r.site)||"").trim(), note:String((r&&r.note)||"").trim(), pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test((r&&r.pic)||"") ? r.pic : "", st:"", msg:"" })).filter(x=>x.title);
     if(!W.res.length){ W.res = null; W.err = A.t("Nothing found for that — try a different name."); } }
   A.softRender(); }
@@ -501,8 +530,7 @@ async function webAdd(x){ if(x.st==="busy") return; const day = A.planForDay; x.
   if(day && A.planForDay===day){ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)){ planned((r && r.name) || x.title, day, prev); return; } }
   A.showAction(A.t("Added to your recipes"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); }); }
 /* the photo: look inside first — the same check-and-add page as Add recipe, which also has the ways on when a page can't be read */
-function webInside(x){ const day = A.planForDay || (A.planWeek===0 ? A.dayKey(new Date()) : planWeekKeys(A.planWeek)[0]); A.planAdd = Object.assign(A.newPlanAdd(day, "recipe"), { imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" });
-  planImport(x.url ? { url:x.url } : { dish:x.title }); }
+function webInside(x){ webTo({ imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" }, x.url ? { url:x.url } : { dish:x.title }); }
 
 /* v3.78 (O's ask: "the ingredient, method, link ... remains at the top of the screen so I can always change one to the other"). The three
    boxes stick under the status bar while the page scrolls. .stuck is on only then: it paints the strip behind the clock, which would
@@ -568,7 +596,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   { const cz = $("#paCuisine"); if(cz) cz.onchange = ()=>{ if(!A.planAdd) return; A.planAdd.cuisine = cz.value; A.render(); }; }
   all("[data-shotfix]", b=>planPhotoFix(b.dataset.shotfix)); on("#paShotAgain", planPhotoGo);
   on("#paShotOther", ()=>A.pickFile({ accept:"image/*" }).then(f=>{ if(f && A.planAdd && A.planAdd.shot) planPhotoRead(f); }));
-  on("#paSaveOnly", ()=>{ const rec = A.planView==="recipes", rid = readKeep(); if(!rid) return; const nm = (recipeById(rid)||{}).name||""; if(rec) readOpen(rid); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); });
+  on("#paSaveOnly", ()=>{ const rid = readKeep(), rec = A.planView==="recipes"; if(!rid) return; const nm = (recipeById(rid)||{}).name||""; if(rec) readOpen(rid); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); });
   on("#paList", ()=>A.recipeToList(Object.assign({}, A.planAdd, { servings:A.planAdd.servings||4 }), A.planAdd.serves));
   on("#paPlan", ()=>{ const s = dayPick("read", ""); s.slot = "dinner"; daySheet = s; A.render(); });
   on("#paEdit", ()=>{ const rid = readKeep(); if(!rid) return; readOpen(rid); A.editRecipe(rid); A.showToast(A.t("Saved, so you edit your own copy")); });
@@ -593,14 +621,22 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   on("#rdRemove", ()=>{ const at = daySheet.at, prev = A.snapState(), nm = sheetName(); daySheet = null; if(A.planPick && A.planPick.id===at.id) A.planPick = null; planRemoveEntry(at.day, at.id); A.showUndo(prev, A.tf("{x} removed", { x:nm||"" })); });
   { const row = $(".rfrow"); if(row){ row.scrollLeft = rowX; row.addEventListener("scroll", ()=>{ rowX = row.scrollLeft; }, { passive:true }); } }
   /* the web */
-  on("#webBack", ()=>{ W = null; A.render(); });
-  const f = $("#webForm"), wq = $("#webQ"); if(f) f.onsubmit = e=>{ e.preventDefault(); W.q = wq.value; wq.blur(); webSearch(); };
-  if(wq){ wq.oninput = ()=>{ W.q = wq.value; }; if(!W.q && !W.asked && document.activeElement!==wq) wq.focus(); }
-  on("#webShare", ()=>{ A.shareInOpen = true; A.render(); });
-  { const row = $(".prfilt.sites"), b = row && row.querySelector(".on"); if(b) row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth)/2); }   // the filter in use stays in view on the sliding row
-  all("[data-webscope]", b=>{ if(W.scope===b.dataset.webscope) return; W.scope = b.dataset.webscope; W.run++; W.busy = false; W.err = ""; W.res = null; if(W.q.trim()) webSearch(); else A.render(); });
+  on("#webBack", ()=>{ const y = W.y; W = null; A.render(); window.scrollTo(0, y||0); });
+  wireWeb();
   /* v3.63: a recipe with a link but no picture (v3.68: or only the small one) gets one in the background */
   if(A.planView==="recipes") setTimeout(()=>planPicBackfill(), 0); }
+/* the page's own part: wired again whenever the part under the box is drawn again */
+function wireWeb(){ const f = A.app.querySelector("#webForm"), q = f && f.querySelector("#webQ"); if(!q) return; const x = f.querySelector("#webClear"), all = (s, g) => f.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>g(b); });
+  const fit = ()=>{ q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 170)+"px"; };
+  const mid = ()=>{ f.querySelector("#webMid").innerHTML = webMidHTML(); wireCards(); wireWeb(); };
+  fit(); f.onsubmit = e=>{ e.preventDefault(); W.q = q.value; webGo(); };
+  q.oninput = ()=>{ W.q = q.value; W.cut = false; x.hidden = !q.value; fit(); mid(); };
+  q.onkeydown = e=>{ if(e.key==="Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); W.q = q.value; webGo(); } };
+  x.onclick = ()=>{ q.value = W.q = ""; W.run++; W.busy = false; W.asked = ""; W.res = null; W.err = ""; x.hidden = true; fit(); mid(); q.focus(); };
+  const g = f.querySelector("#webGo"); if(g) g.onpointerdown = e=>e.preventDefault();   // the first tap acts, with the keyboard up as well
+  const sh = f.querySelector("#webShare"); if(sh) sh.onclick = ()=>{ A.shareInOpen = true; A.render(); };
+  /* another site: the same search there at once; with nothing typed yet, only the choice moves and the keyboard stays */
+  all("[data-webscope]", b=>{ if(W.scope===b.dataset.webscope && W.asked===webWords()) return; W.scope = b.dataset.webscope; W.run++; W.busy = false; W.err = ""; W.res = null; W.asked = ""; if(webWords()){ q.blur(); webSearch(); } else { mid(); q.focus(); } }); }
 function wireCards(){ const all = (s, f) => A.app.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>f(b); });
   all("[data-libopen]", b=>{ page = { kind:"lib", id:b.dataset.libopen, tab:"" }; A.render(); });
   all("[data-propen]", b=>{ page = { kind:"mine", id:b.dataset.propen, tab:"" }; A.render(); });

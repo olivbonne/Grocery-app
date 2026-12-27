@@ -258,6 +258,23 @@ async function withThumb(thumb, url) {
   return own.pic ? own : got;
 }
 
+/* How many searches the plan has left, for Settings › Help › Diagnostics (O, 27 December 2026: "add search number done vs remaining on that free plan").
+   Serper's site and documentation name no such address; its own dashboard's customers read it here, so it may stop answering one day, and the app
+   then shows its own count. The figure is Serper's credits, and one search in the app can use more than one (a second page, a long list of photos).
+   Only the number leaves this function, never the key. */
+const SERPER_ACCOUNT_URL = 'https://google.serper.dev/account';
+const SERPER_FREE = 2500;   // given once at signup, as far as others report; docs/ai-setup.md
+async function searchesLeft(sp) {
+  if (!sp || sp.name !== 'serper') return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const r = await fetch(SERPER_ACCOUNT_URL, { signal: ctl.signal, headers: { 'x-api-key': sp.key } });
+    const d = r.ok ? await r.json() : null, n = d && typeof d.balance === 'number' ? d.balance : NaN;
+    console.log('[recipe-search] credits left: ' + (n >= 0 ? 'read' : 'not said, ' + r.status));
+    return n >= 0 ? Math.floor(n) : null;
+  } catch (e) { console.error('[recipe-search] credits left: ' + (e && e.name === 'AbortError' ? 'timed out' : 'net fail')); return null; } finally { clearTimeout(timer); }
+}
+
 async function serperImages(query, key, pageNo) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
@@ -473,6 +490,11 @@ module.exports = async (req, res) => {
     let body = req.body;
     if (typeof body === 'string') {
       try { body = JSON.parse(body); } catch (e) { return fail(res, 400, 'bad_body', 'Invalid JSON body'); }
+    }
+    if (body && body.left === true) {
+      const left = await searchesLeft(searchProvider());
+      res.status(200).json({ left, free: SERPER_FREE });
+      return;
     }
     const q = (body && typeof body.q === 'string') ? body.q.trim().replace(/\s+/g, ' ') : '';
     if (!q) return fail(res, 400, 'missing', 'Nothing to search for');

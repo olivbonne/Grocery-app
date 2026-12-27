@@ -70,24 +70,23 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await tap('.pdmore[data-pd="2026-12-25"]', 800); await require('./_recipe-form.js').add(page);
     const a = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), w=[...s.querySelectorAll('.pways > .pway')];
       return { k:w.map(b=>b.dataset.pimp), left:w.map(b=>Math.round(b.querySelector('.pwt').getBoundingClientRect().left)), wd:w.map(b=>Math.round(b.getBoundingClientRect().width)),
-        title:w[0] && w[0].querySelector('b').textContent.trim(), logos:[...w[0].querySelectorAll('img')].map(i=>[i.getAttribute('src').split('/').pop(), i.complete && i.naturalWidth>0]),
-        said:(w[0].querySelector('.pwlogos')||{getAttribute:()=>''}).getAttribute('aria-label'), gone:['#paWrite','#paRecToggle','#paRecView','#paManage','#paPasteLink'].filter(x=>s.querySelector(x)), txt:s.textContent }; });
-    ok('Add recipe is five tiles in one list, From social media first', JSON.stringify(a.k)==='["social","link","photo","paste","search"]' && a.title==='From social media' && new Set(a.wd).size===1, JSON.stringify({ k:a.k, wd:a.wd }));
+        title:w[0] && w[0].querySelector('b').textContent.trim(), gone:['#paWrite','#paRecToggle','#paRecView','#paManage','#paPasteLink'].filter(x=>s.querySelector(x)), txt:s.textContent }; });
+    /* SUPERSEDED by v4.03 (O's pick, one page): three, as on Shop; the four services are filters under Type's box. */
+    ok('Add recipe is three tiles in one list, Type first', JSON.stringify(a.k)==='["type","talk","photo"]' && a.title==='Type' && new Set(a.wd).size===1, JSON.stringify({ k:a.k, wd:a.wd }));
     ok('…its words line up with the other tiles\'', Math.max(...a.left)-Math.min(...a.left)<=8, JSON.stringify(a.left));
-    ok('…showing the four services\' logos, loaded, and named to a screen reader', JSON.stringify(a.logos)==='[["instagram.svg",true],["tiktok.svg",true],["facebook.svg",true],["youtube.svg",true]]' && /Instagram, TikTok, Facebook, YouTube/.test(a.said), JSON.stringify(a.logos));
     ok('…with no Write it yourself, Your recipes, Recipes or Edit', a.gone.length===0 && !/Write it yourself|Your recipes|Edit/.test(a.txt), JSON.stringify(a.gone));
     if(out) await page.screenshot({ path:shot('add') });
-    await tap('[data-pimp="social"]');
-    const b = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), i=s.querySelector('#paImpVal'), c=document.createElement('canvas').getContext('2d'), cs=getComputedStyle(i); c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
-      return { open:[...s.querySelectorAll('a[data-pvopen]')].map(x=>x.getAttribute('href')), boxes:s.querySelectorAll('#paImpVal').length, go:!!s.querySelector('#paImpGo'), paste:/Paste a copied link/.test(s.textContent),
-        fits:c.measureText(i.placeholder).width <= i.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), over:s.scrollWidth-s.clientWidth }; });
-    ok('its panel opens the four apps, with one link box and Read it', b.open.length===4 && b.open[1]==='https://www.tiktok.com/' && b.boxes===1 && b.go, JSON.stringify(b));
-    ok('…and no Paste a copied link', !b.paste, '');
-    ok('…the box\'s own words fit, and nothing runs off the side', b.fits && b.over<=0, JSON.stringify(b));
+    await tap('[data-pimp="type"]');
+    /* SUPERSEDED by v4.03 (O's pick, one page): the social panel is gone; a link from any of the four goes in the one box, under it the services with their logos. */
+    const b = await page.evaluate(()=>{ const i=document.querySelector('#webQ'), c=document.createElement('canvas').getContext('2d'), cs=getComputedStyle(i); c.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+      return { logos:[...document.querySelectorAll('.rwsites img')].map(i=>[i.getAttribute('src').split('/').pop(), i.complete && i.naturalWidth>0]), names:[...document.querySelectorAll('.rwsites button')].map(x=>x.textContent.trim()).join(), boxes:document.querySelectorAll('textarea, input:not([type=file])').length,
+        fits:c.measureText(i.placeholder).width <= i.clientWidth, over:document.documentElement.scrollWidth-innerWidth }; });
+    ok('the four services are under the box with their logos, loaded, and their names', JSON.stringify(b.logos)==='[["tiktok.svg",true],["youtube.svg",true],["instagram.svg",true],["facebook.svg",true]]' && b.names==='Google,TikTok,YouTube,Instagram,Facebook', JSON.stringify(b));
+    ok('…with one box, whose own words fit, and nothing off the side', b.boxes===1 && b.fits && b.over<=0, JSON.stringify(b));
     if(out) await page.screenshot({ path:shot('social') });
 
     /* ── B. the recipe read in ─────────────────────────────────────────── */
-    await page.fill('#paImpVal', 'Look at this '+LINK+' so good'); await tap('#paImpGo', 1600);
+    await page.fill('#webQ', 'Look at this '+LINK+' so good'); await tap('#webGo', 1600);
     await page.waitForSelector('#paSaveOnly');
     ok('the link is found in a pasted sentence, and the full recipe asked for', calls.some(c=>c.url===LINK && c.full===true), JSON.stringify(calls));
     const r = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'), h=s.querySelector('.rphero img')   /* SUPERSEDED by v3.70: laid out like a recipe's own page */, rows=[...s.querySelectorAll('#paDyn .pping')];
@@ -150,12 +149,12 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     await RF.toWeek(page);
 
     /* ── F. a TikTok that shows nothing ────────────────────────────────── */
-    await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="social"]');
-    await page.fill('#paImpVal', 'https://vt.tiktok.com/ZSnope/'); await tap('#paImpGo', 1000);
+    await tap('.pdmore[data-pd="2026-12-26"]', 800); await require('./_recipe-form.js').add(page); await tap('[data-pimp="type"]');
+    await page.fill('#webQ', 'https://vt.tiktok.com/ZSnope/'); await tap('#webGo', 1000);
     ok('a TikTok that would not show its caption says so, with a way on', /TikTok didn't show this video's caption/.test(await text('.pimpnote.err')) && await has('#paImpKeep'), await text('.pimpnote.err'));
 
     /* ── G. sharing straight in ────────────────────────────────────────── */
-    await tap('#paBackChoose'); await tap('[data-pimp="social"]'); await tap('#paShareIn', 800);
+    await tap('#paBackChoose'); await RF.webSearch(page, 'bread'); await tap('#webShare', 800);   /* SUPERSEDED by v4.03: from under a search's results */
     const g = await page.evaluate(()=>({ link:(document.querySelector('#shareInLink')||{}).value, steps:document.querySelectorAll('#shareInSheet .michelp li').length, over:(e=>e?e.scrollWidth-e.clientWidth:99)(document.querySelector('#shareInSheet')) }));
     ok('the share set-up gives this list\'s own link, ending where the shortcut adds the recipe\'s', g.link===`http://127.0.0.1:${port}/?list=v101&k=key9&import=` && g.steps===6 && g.over<=0, JSON.stringify(g));
     if(out) await page.screenshot({ path:shot('share') });

@@ -98,7 +98,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const openRecipe = async(i)=>{
     await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(sel=>{ const b=document.querySelector(sel); if(b) b.click(); }); });
-    await page.waitForTimeout(500); await openPast();
+    await page.waitForTimeout(500); await require('./_recipe-form.js').week(page); /* v4.03: closing what was read leaves the page it was typed on */ await openPast();
     await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(650); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
@@ -127,22 +127,23 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes  Photo is two buttons now (Take a photo, Choose from photos), so five. */
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
     /* SUPERSEDED by v3.66 (O's ask): social media is a tile in the same list, so five. */
-    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===5, JSON.stringify(s.imports));
-    ok('…a link, a photo and pasted text among them (v1.89 added Search)',
-       /link/i.test(s.imports.join('|')) && /photo/i.test(s.imports.join('|')) && /paste/i.test(s.imports.join('|')),
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo, so three; a link and pasted text are both Type's. */
+    ok('the recipe sheet offers a way in for each source', s.open===true && s.imports.length===3, JSON.stringify(s.imports));
+    ok('…a link, a photo and a written recipe among them',
+       /link/i.test(s.imports.join('|')) && /photo/i.test(s.imports.join('|')) && /link or a recipe/i.test(s.imports.join('|')),
        JSON.stringify(s.imports));
     ok('…and none of them is open until asked', s.panel===false, JSON.stringify({panel:s.panel}));
 
     /* ── 2. a link ──────────────────────────────────────────────────────── */
-    await tap('[data-pimp="link"]');
-    s = await sheet();
-    ok('"A link" opens a field for one', s.panel===true && s.panelTag==='INPUT', JSON.stringify({p:s.panel,t:s.panelTag}));
-    await tap('#paBackChoose'); /* SUPERSEDED by v3.64: an open way in (link, search, paste) replaces the list of ways; Back brings it back */
-    ok('…and tapping it again puts it away', (await sheet()).panel===false);
-    await tap('[data-pimp="link"]');
+    await tap('[data-pimp="type"]');
+    /* SUPERSEDED by v4.03 (O's pick, one page): the box for a link is the page's one box, and Back puts the page away. */
+    ok('a link has a box to go in', await page.locator('#webQ').count()===1);
+    await tap('#webBack');
+    ok('…and Back puts it away', await page.locator('#webQ').count()===0);
+    await require('./_recipe-form.js').add(page); await tap('[data-pimp="type"]');
     sent=null; reply={ status:200, body:GOOD };
-    await page.locator('#paImpVal').fill('https://example.com/goulash');
-    await tap('#paImpGo');
+    await page.locator('#webQ').fill('https://example.com/goulash');
+    await tap('#webGo');
     await page.waitForTimeout(600);
     ok('reading a link sends the link, and nothing else', sent && sent.url==='https://example.com/goulash'
        && !sent.text && !sent.image, JSON.stringify(sent));
@@ -165,13 +166,11 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
 
     /* ── 4. pasted text ─────────────────────────────────────────────────── */
     await openRecipe(1);
-    await tap('[data-pimp="paste"]');
-    s = await sheet();
-    ok('"Paste text" opens a box to paste into', s.panel===true && s.panelTag==='TEXTAREA',
-       JSON.stringify({p:s.panel,t:s.panelTag}));
+    await tap('[data-pimp="type"]');
+    ok('the same box takes pasted text, over several lines', await page.evaluate(()=>(document.querySelector('#webQ')||{}).tagName)==='TEXTAREA');
     sent=null;
-    await page.locator('#paImpVal').fill('Goulash\n2 lb beef\n2 onions');
-    await tap('#paImpGo');
+    await page.locator('#webQ').fill('Goulash\n2 lb beef\n2 onions');
+    await tap('#webGo');
     await page.waitForTimeout(600);
     ok('reading a paste sends the text, and nothing else', sent && /beef/.test(sent.text||'')
        && !sent.url && !sent.image, JSON.stringify(sent));
@@ -180,7 +179,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* ── 5. a photo ─────────────────────────────────────────────────────── */
     await openRecipe(2);
     sent=null;
-    await page.locator('#paPhoto').setInputFiles({ name:'recipe.png', mimeType:'image/png', buffer:PNG_1PX });
+    { const ask = page.waitForEvent('filechooser'); await require('./_photo.js').pickPhoto(page, '[data-pimp=\"photo\"]'); await (await ask).setFiles({ name:'recipe.png', mimeType:'image/png', buffer:PNG_1PX }); }
     await page.waitForTimeout(1600);
     ok('a photo is sent as an image', sent && typeof sent.image==='string' && !sent.url && !sent.text,
        JSON.stringify({ keys:sent&&Object.keys(sent), head:sent&&String(sent.image).slice(0,24) }));
@@ -191,18 +190,18 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* ── 6. failures say what to do ─────────────────────────────────────── */
     await openRecipe(3);
     reply={ status:502, body:{ error:"x", code:"vision_model" } };
-    await page.locator('#paPhoto').setInputFiles({ name:'r.png', mimeType:'image/png', buffer:PNG_1PX });
+    { const ask = page.waitForEvent('filechooser'); await require('./_photo.js').pickPhoto(page, '[data-pimp=\"photo\"]'); await (await ask).setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG_1PX }); }
     await page.waitForTimeout(1600);
     s = await sheet();
     ok('a missing vision model says so, and says a link still works',
        s.err===true && /vision model/i.test(s.note||'') && /link|text/i.test(s.note||''), s.note);
 
-    /* SUPERSEDED by v3.98 (O's ask): a photo has a page of its own while it is read, and the failure stays there with it; Back leads to the ways in. */
-    await tap('#paBack'); await page.waitForTimeout(400);
+    /* SUPERSEDED by v3.98 (O's ask): a photo has a page of its own while it is read, and the failure stays there with it; Back leads to the recipes. */
+    await tap('#paBack'); await page.waitForTimeout(400); await require('./_recipe-form.js').add(page);
     reply={ status:502, body:{ error:"x", code:"fetch_failed" } };
-    await tap('[data-pimp="link"]');
-    await page.locator('#paImpVal').fill('https://example.com/blocked');
-    await tap('#paImpGo');
+    await tap('[data-pimp="type"]');
+    await page.locator('#webQ').fill('https://example.com/blocked');
+    await tap('#webGo');
     await page.waitForTimeout(600);
     s = await sheet();
     ok('a site that blocks us says that, and suggests pasting instead',
@@ -225,7 +224,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     /* ── 7. not offered while editing ───────────────────────────────────── */
     reply={ status:200, body:GOOD };
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); });
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(600); await RF.week(page);
     const chip = page.locator('.pchip').filter({ hasText:'Goulash' }).first();
     /* SUPERSEDED by v2.07: no press-and-hold any more — the editor is reached from the tap sheet
        (Edit, then "Add from a link, a photo or text"). The guard below is unchanged. */

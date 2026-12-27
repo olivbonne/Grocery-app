@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.02";
-import { stepAmounts } from "./stepamts.js?v=4.02";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.03";
+import { stepAmounts } from "./stepamts.js?v=4.03";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -422,11 +422,11 @@ function planImpMessage(code, url, hidden){
     case "vision_model":   return A.t("Reading photos needs a vision model set up (GROQ_VISION_MODEL — see docs/ai-setup.md). A link or pasted text works now.");
     case "bad_url": case "blocked_url": return A.t("That link can't be opened. Paste the recipe's web address.");
     case "not_a_page":     return A.t("That link isn't a web page.");
-    case "no_caption":     if(hidden) return A.tf("{x} didn't show us this post's caption. Open the post, take a screenshot of the caption and use From a photo.", { x:viaOf(url)||A.t("The site") });   // v3.82: the words never reached us, so nothing is said about what is in them
+    case "no_caption":     if(hidden) return A.tf("{x} didn't show us this post's caption, so it can't be read here.", { x:viaOf(url)||A.t("The site") });   // v3.82: the words never reached us, so nothing is said about what is in them
       return isTikTok(url)
       ? A.t("That TikTok's description doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.")
       : A.t("That post's caption doesn't list the ingredients — many put the recipe only in the video. Try pasting the ingredients as text.");   // v3.64: Instagram, Facebook and YouTube say "post"
-    case "fetch_failed":   if(isTikTok(url)) return A.t("TikTok didn't show this video's caption just now. Try again in a minute, or take a screenshot of the caption and use From a photo.");
+    case "fetch_failed":   if(isTikTok(url)) return A.t("TikTok didn't show this video's caption just now. Try again in a minute.");
       return A.t("Couldn't read that page — some sites block it. Try pasting the recipe text instead.");
     case "bad_image": case "too_large": return A.t("That photo didn't work — try a closer, clearer shot.");
     case "too_long":       return A.t("That's a lot of text — paste just the recipe.");
@@ -680,9 +680,6 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
   const kindSeg = "";
   /* v3.65 (O's ask, on the phone): Edit recipe no longer shows the Search · Link · Photo · Paste text row that v1.89 put there —
      a saved recipe is changed in its own fields, and reading a new one in is Add recipe's job. */
-  /* v3.65 (O's ask, trying v3.64 on the phone): one hidden photo input with no capture, so From a photo opens the iPhone's own
-     menu (Photo Library, Take Photo, Choose File) once. v3.64's separate camera input and its two buttons are gone. */
-  const files = `<input id="paPhoto" type="file" accept="image/*" style="display:none" />`;
   const panels = `
       ${A.planAdd.impBusy ? `<p class="pimpnote">${A.t("Reading the recipe…")}</p>` : ""}
       ${A.planAdd.impErr ? `<p class="pimpnote err">${A.esc(A.t(A.planAdd.impErr))}</p>` : ""}
@@ -692,38 +689,28 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
           ${A.planAdd.impFail.src ? `<a class="pimpgo wide ppsrc" id="paImpOpen" href="${A.esc(A.planAdd.impFail.src)}" target="_blank" rel="noopener noreferrer">${A.GLOBE_SVG(16)}<span>${A.t("Open the page")}</span></a>` : ""}
           ${A.planAdd.impFail.cap ? `<button class="patext" id="paImpDish">${A.tf("Use “{x}” as a dish idea", { x:A.esc(A.planAdd.impFail.cap.length>48 ? A.planAdd.impFail.cap.slice(0,47)+"…" : A.planAdd.impFail.cap) })}</button>` : ""}
         </div>` : ""}
-      ${A.planAdd.imp==='social' ? `<div class="pvia"><p class="pvhd"><b>${A.t("From social media")}</b></p>
-          <ol class="pvsteps"><li>${A.t("Open the recipe in its app")}
-            <span class="psocial" role="group" aria-label="${A.t("Open an app")}">${Object.keys(VIA).map(k=>`<a class="psoc" data-pvopen="${k}" href="${VIA[k][1]}" target="_blank" rel="noopener noreferrer" aria-label="${A.esc(A.tf("Open {x}", { x:VIA[k][0] }))}">${socialIcon(k)}<span>${VIA[k][0]}</span></a>`).join("")}</span></li>
-            <li>${A.t("Tap Share, then Copy link")}</li><li>${A.t("Come back and paste it here")}</li></ol></div>` : ""}
-      ${(A.planAdd.imp==='link' || A.planAdd.imp==='social') ? `<div class="pimppanel">
+      ${A.planAdd.imp==='link' ? `<div class="pimppanel">
           <input id="paImpVal" placeholder="${A.t("Paste the link here")}" value="${A.esc(A.planAdd.impVal||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="url" style="${ingCSS}" />
           <button class="pimpgo" id="paImpGo"${A.planAdd.impBusy?" disabled":""}>${A.t("Read it")}</button>
         </div>` : ""}
-      ${A.planAdd.imp==='social' ? `<p class="pimpnote">${A.t("Instagram and Facebook often hide a post's caption from other apps. If it can't be read, use From a photo with a screenshot of it.")}</p>
-        <button class="patext" id="paShareIn">${A.t("Skip the copying: share straight from the app")} ›</button>` : ""}
       ${A.planAdd.imp==='paste' ? `<div class="pimppanel col">
           <textarea id="paImpVal" rows="5" placeholder="${A.t("Paste the recipe here — ingredients and all")}" style="width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:var(--card);color:var(--text);font-size:15px;box-sizing:border-box;resize:none">${A.esc(A.planAdd.impVal||"")}</textarea>
           <button class="pimpgo wide" id="paImpGo"${A.planAdd.impBusy?" disabled":""}>${A.t("Read it")}</button>
         </div>` : ""}
   `;
-  /* v3.64 (O's ask, after another app's add sheet): the ways in as a list — the social apps first, then a website, a photo
-     (camera or library), text, and a web search. Each keeps its data-pimp, so the panels and wiring are the same. */
+  /* the ways in as a list, the same three as on the round + (O, 27 December 2026); it is what Add recipe opens where Plan has no round + */
   const way = (k, svg, t1, t2) => `<button class="pway" data-pimp="${k}">${svg}<span class="pwt"><b>${A.esc(A.t(t1))}</b><small>${A.esc(A.t(t2))}</small></span>${CHEV("6,3 11,8 6,13")}</button>`;
   const ways = `<div class="pways">
-        <button class="pway" data-pimp="social">${A.LINK_SVG(20)}<span class="pwt"><b>${A.t("From social media")}</b><small class="pwlogos" role="img" aria-label="Instagram, TikTok, Facebook, YouTube">${Object.keys(VIA).map(socialIcon).join("")}</small></span>${CHEV("6,3 11,8 6,13")}</button>
-        ${way("link", A.GLOBE_SVG(20), "From a website", "Paste the link to any recipe site")}
-        ${way("photo", A.CAMERA_SVG(20), "From a photo", "A cookbook page, a recipe card, a screenshot")}
-        ${way("paste", A.PASTE_SVG(20), "From text", "A note, a message, a copied recipe")}
-        ${way("search", A.SEARCH_SVG, "Search the web", "Find a recipe by its name")}
+        ${way("type", A.SEARCH_SVG, "Type", "A dish, a link or a recipe")}
+        ${way("talk", A.MIC_SVG(20), "Talk", "Say a dish, or read a recipe out")}
+        ${way("photo", A.CAMERA_SVG(20), "Photo", "A cookbook page, a recipe card, a screenshot")}
       </div>`;
   if(step==="choose"){
     /* v3.66 (O's ask): only the ways in. Write it yourself, and the Your recipes fold with its Recipes and Edit, are gone from here:
        a saved recipe is opened, changed and deleted from the Recipes view. */
     return `<div class="sheet-bg kbpin" id="paBg"><div class="sheet" id="paSheet">
     ${title}
-    ${A.planAdd.imp ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${A.t("Back")}</button>` : ways}
-    ${files}
+    ${A.planAdd.imp || A.planAdd.fan || A.planAdd.web ? `<button class="patext" id="paBackChoose">${CHEV("10 4 6 8 10 12")} ${A.t("Back")}</button>` : ways}
     ${panels}
   </div></div>`;
   }
@@ -949,7 +936,7 @@ function planImpGo(){
   const el=document.querySelector("#paImpVal");
   const v=((el && el.value) || A.planAdd.impVal || "").trim();
   if(!v){ A.planAdd.impErr="Nothing to read yet."; A.render(); return; }
-  if(A.planAdd.imp!=="link" && A.planAdd.imp!=="social"){ planImport({ text:v }); return; }
+  if(A.planAdd.imp!=="link"){ planImport({ text:v }); return; }
   const m = v.match(/https?:\/\/[^\s"'<>]+/i);   // v3.66: some apps copy a sentence with the link in it
   planImport({ url: m ? m[0] : v });
 }
@@ -977,6 +964,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
   if(!nm){ if(A.planAdd.edit){ A.showToast("A recipe needs a name."); return; }   // v3.70: nothing typed is lost over an empty name
     A.planAdd=null; A.render(); return; }
   const day=A.planAdd.day;
+  if(A.planAdd.web && A.planAdd.web.kept) A.planAdd.web.kept();   // js/recipes.js: the page it was read from
   if(A.planAdd.kind==="recipe"){
     /* v1.84: editing writes back to the recipe and stops — the days that reference it show its name
        through recipeById(), so every day it is on follows the rename without touching their entries. */

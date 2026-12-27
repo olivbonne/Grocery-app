@@ -44,7 +44,7 @@ const seed = `(() => {
   const [port,out]=process.argv.slice(2);
   const errors=[], calls=[];
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('the new words have their French', ['"From social media":','"Added {n} items to {x}":','"Add to":'].every(k=>fr.includes(k)), '');
+  ok('the new words have their French', ['"A dish, a link or a recipe":','"Added {n} items to {x}":','"Add to":'].every(k=>fr.includes(k)), '');
 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
@@ -100,15 +100,16 @@ const seed = `(() => {
     ok('Add recipe has no Recipe | Just a food switch', d1 && !d1.kind, JSON.stringify(d1));
     /* SUPERSEDED by v3.65 (one From a photo) and v3.66 (O's ask): Instagram, TikTok, Facebook and YouTube are one tile, first in the
        same list. v366.js drives it. */
-    ok('…it offers social media first, then a website, a photo, text and a search', d1 && JSON.stringify(d1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(d1 && d1.ways));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo. The sites are filters under Type's box (v403b.js). */
+    ok('…it offers Type, Talk and Photo', d1 && JSON.stringify(d1.ways)==='["type","talk","photo"]', JSON.stringify(d1 && d1.ways));
     ok('…the photo opens the phone\'s own menu (no camera-only input)', d1 && d1.cam===null, JSON.stringify(d1));
     /* SUPERSEDED by v3.66 (O's ask): "Paste a copied link" is gone and the link box stays. Still protected: a pasted sentence with a
        link in it, or a bare link, is read in. */
-    await tap('[data-pimp="social"]');
-    await page.fill('#paImpVal', 'https://vt.tiktok.com/ZSnoodle/'); await tap('#paImpGo', 1400);
+    await tap('[data-pimp="type"]');
+    await page.fill('#webQ', 'https://vt.tiktok.com/ZSnoodle/'); await tap('#webGo', 1400);
     const d3 = await page.evaluate(()=>({ name:(document.getElementById('paName')||{}).value }));
     ok('a TikTok link put in the box is read', calls.some(c=>c.url==='https://vt.tiktok.com/ZSnoodle/') && d3.name==='Garlic noodles', JSON.stringify({ d3, calls:calls.map(c=>c.url) }));
-    await closeSheet('#paBg');
+    await closeSheet('#paBg'); await require('./_recipe-form.js').week(page); /* v4.03: closing what was read leaves the page it was typed on */ 
 
     /* ── E. a list of your choice ──────────────────────────────────────── */
     /* the week's "Add N new items to the list" — the shortcut O named — and a meal's own Add to shopping list both lead here */

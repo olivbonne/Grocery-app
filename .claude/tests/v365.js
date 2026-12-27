@@ -11,7 +11,7 @@
    - planning a library recipe puts it on that day and makes it one of your recipes ONCE (a second plan reuses it), marked Yours;
    - picking for a day from the week, the library's button is Add and puts it on that day; Save to my recipes saves it once.
    O's phone test of v3.64, same update:
-   - Add recipe offers one From a photo, whose input has no capture (so the iPhone shows its own menu), and four ways in;
+   - Add recipe offers one Photo among its ways in;
    - Edit recipe has no Search · Link · Photo · Paste text;
    - Add to shopping list has no "recipe makes … quantities scale" note, and Add to list with the lists sits right under Serves;
    - in the iPhone's Home Screen app, a recipe's Link asks: Open in the app (the page itself) or Open in Safari
@@ -178,8 +178,10 @@ const seed = `(() => {
     const g1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const f=[...s.querySelectorAll('input[type=file]')]; return { ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), files:f.length, capture:f.some(x=>x.hasAttribute('capture')) }; });
     // SUPERSEDED by v3.66: four ways became five, From social media is a tile too, first in the list (O's ask, Dec 23).
-    ok('Add recipe offers one From a photo among five ways in', g1 && JSON.stringify(g1.ways)==='["social","link","photo","paste","search"]', JSON.stringify(g1));
-    ok('…whose photo input has no capture, so the phone shows its own menu', g1 && g1.files===1 && !g1.capture, JSON.stringify(g1));
+    /* SUPERSEDED by v4.03 (O's pick, one page): Type, Talk and Photo. */
+    ok('Add recipe offers one Photo among three ways in', g1 && JSON.stringify(g1.ways)==='["type","talk","photo"]', JSON.stringify(g1));
+    /* SUPERSEDED by v4.03: Photo asks Camera, Photo library or File first, as on Shop (js/photoask.js), so the sheet has no input of its own */
+    ok('…and no photo input of its own', g1 && g1.files===0 && !g1.capture, JSON.stringify(g1));
     await closeSheet('#paBg');
     await tap('#prList .rwopen', 500); await RF.openEdit(page); await page.waitForTimeout(700);   // v3.68: Edit is on the recipe's page
     const g2 = await page.evaluate(()=>{ const s=document.querySelector('#lbSheet.editing'); return s && { head:s.getAttribute('aria-label')||'', ways:s.querySelectorAll('[data-pimp]').length }; });

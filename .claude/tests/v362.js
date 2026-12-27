@@ -76,8 +76,8 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   const recipe = async nm=>((await plan()).recipes||[]).find(r=>r.name===nm) || null;
   const picSize = p=>page.evaluate(src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res(null); i.src=src; }), p);
-  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
-    await page.fill('#paImpVal', url); await tap('#paImpGo', 1200); };
+  const linkImport = async(day, url)=>{ await require('./_recipe-form.js').week(page); /* v4.03: closing what was read leaves the page it was typed on */ await tap(`.pdmore[data-pd="${day}"]`); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="type"]');
+    await page.fill('#webQ', url); await tap('#webGo', 1200); };
 
   try{
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d');
@@ -93,13 +93,14 @@ const seed = `(() => {
       return { kind:y('.pakind'), rows:s.querySelectorAll('[data-precipe]').length, quick:s.querySelectorAll('[data-paquick]').length, imports:s.querySelectorAll('[data-pimp]').length }; });
     /* SUPERSEDED by v3.64, v3.65 and v3.66 (O's asks): only the ways in, five of them; saved recipes, with their pictures, are in
        the Recipes view (v361 checks the pictures there). */
-    ok('the add sheet is the five ways in: no switch, no saved recipes, no "Plan again in one tap" chips', ord && ord.kind===null && ord.imports===5 && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
+    /* SUPERSEDED by v4.03 (O's pick, one page): three ways in: Type, Talk and Photo. */
+    ok('the add sheet is the three ways in: no switch, no saved recipes, no "Plan again in one tap" chips', ord && ord.kind===null && ord.imports===3 && ord.rows===0 && ord.quick===0, JSON.stringify(ord));
     /* SUPERSEDED by v3.66 (O's ask): there is no Your recipes fold to find folded again. Still protected: a panel left open is
        closed again the next time the sheet opens. */
-    await tap('[data-pimp="link"]');
-    await closeSheet('#paBg');
+    await tap('[data-pimp="type"]');
+    await tap('#webBack'); await require('./_recipe-form.js').toWeek(page);
     await tap('.pdmore[data-pd="2026-12-25"]'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
-    ok('…back on the five ways in the next time the sheet opens', await page.locator('#paSheet [data-pimp]').count()===5 && !(await has('#paImpVal')), '');
+    ok('…back on the three ways in the next time the sheet opens', await page.locator('#paSheet [data-pimp]').count()===3 && !(await has('#paImpVal')), '');
     await closeSheet('#paBg');
 
     /* ── A. a TikTok with no caption at all ────────────────────────────── */

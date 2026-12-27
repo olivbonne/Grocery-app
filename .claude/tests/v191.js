@@ -127,9 +127,9 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
     await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
     await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
-    await tap('[data-pimp="link"]');
-    await page.fill('#paImpVal', 'https://recipes.example.com/goulash');
-    await tap('#paImpGo');
+    await tap('[data-pimp="type"]');
+    await page.fill('#webQ', 'https://recipes.example.com/goulash');
+    await tap('#webGo');
     let msg = await page.evaluate(()=>{ const e=document.querySelector('.pimpnote.err');
       return e ? e.textContent.trim() : null; });
     ok('a retired model is named on the recipe importer, with the setting that fixes it',
