@@ -93,7 +93,7 @@ export async function deleteUser(){ window.__deleted=true; } export async functi
     const all = LIBRARY.map(key); ok('the 60 library recipes have 60 keys, in the shape the database takes, and none can be read back', new Set(all).size === LIBRARY.length && all.every(x => /^w-[a-z0-9]{22}$/.test(x)), all[0]);
     ok('a typed recipe has its own kind of key', S.key(TYPED) === 'p-prtyped' && S.key({ src:'not a link', id:'x1' }) === 'p-x1');
     const src = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), rules = fs.readFileSync(path.join(ROOT, 'firebase/firestore.rules'), 'utf8');
-    ok('ml_soc… is in both look exclusion lists, the file is kept for no signal, the rules are in the repo', (src.match(/\|ml_soc\)\//g) || []).length === 2 && /"\/js\/social\.js\?v=/.test(sw) && /match \/ratings\/\{key\}/.test(rules) && /match \/social\/\{sid\}/.test(rules)); };
+    ok('ml_soc… is in both look exclusion lists, the file is kept for no signal, the rules are in the repo', (src.match(/\|ml_soc\|/g) || []).length === 2 && /"\/js\/social\.js\?v=/.test(sw) && /match \/ratings\/\{key\}/.test(rules) && /match \/social\/\{sid\}/.test(rules)); };
 
   const B = async () => { const P = await phone({ set:{ nosocial:true }, ls:{ ml_soc_on:'1', ml_soc:'e', ml_soc_mine:JSON.stringify({ [KB]:{ v:1, t:'a', s:'', at:9 } }) } });
     await P.recipes(); await P.wait(600); ok('rules not published: the tiles are as before', await P.has(`[data-propen="${BID}"]`) && !await P.has('.soct, .socfc'), await P.txt(`[data-propen="${BID}"]`));
