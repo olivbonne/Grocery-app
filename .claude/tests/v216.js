@@ -178,9 +178,11 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     await mk(L16);
     await tap('#planNav'); await require('./_recipe-form.js').week(page);
     const hint = await page.evaluate(()=>{ const h=document.querySelector('.planhint'); return h ? h.textContent.replace(/\s+/g,' ').trim() : null; });
-    ok('an empty week says what Plan is for, with a button to start', hint && /add every ingredient/.test(hint) && /Plan today/.test(hint), hint);
+    /* SUPERSEDED by v4.05: the hint is a line with no button (it did what the day's own + does), and only until a first meal is planned. Still
+       protected: a list that never planned says what Plan is for, and today can be started from there, offering both kinds. */
+    ok('an empty week says what Plan is for, with no second button beside the days\' own', hint && /add every ingredient/.test(hint) && !(await page.evaluate(()=>!!document.querySelector('.planhint button, #pwHint'))), hint);
     await shot('planhint');
-    await tap('#pwHint');
+    await tap('.planday.today .pghost');
     /* SUPERSEDED by v3.54: a day's + (and this button) opens the add sheet itself, with Recipe and Just a food at its top — the
        "Add recipe / Add food" menu is gone. Still protected: the button starts planning today, offering both kinds. */
     /* SUPERSEDED by v3.63: the button (like a day's +) now opens Recipes picking for today, with Add recipe and Just a food at its

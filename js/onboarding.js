@@ -9,6 +9,22 @@ function onbGet(){ try{ const o=JSON.parse(localStorage.getItem("ml_onb")||"{}")
 function onbSet(fn){ try{ const o=onbGet(); fn(o); localStorage.setItem("ml_onb", JSON.stringify(o)); }catch(e){} }
 function onbVisit(id){ const d=A.dayKey(new Date()); onbSet(o=>{ o.visits=o.visits||{}; const a=(o.visits[id]||[]).filter(x=>x!==d); a.push(d); o.visits[id]=a.slice(-3); }); }
 function onbCard(id, title, body, btns){ return `<div class="installcard" id="${id}" role="note"><div class="ic-t">${title}</div>${body}<div class="ic-btns">${btns}</div></div>`; }
+/* v4.05 (O: "This screen doesn't look good"; from the Shop and Week mock-ups: 2): "Which shop are you in?" was a card a third of the screen tall over
+   the list. It is asked under the list's name now, where the shop's name goes once it is known (topRowHTML), and its shops open under the
+   bar. When it is asked has not changed: auto-detect looked, knows no shop here, and something went in the cart in the last three hours.
+   Gives the shops to offer; none: nothing to ask. "Not now" holds for the day (it came back each time the app was opened). */
+function onbWhichIds(){
+  const onb=onbGet(), fresh3h=i=>i.checked && !i.checkedStore && (Date.now()-(i.checkedAt||0))<3*3600000;
+  if(!A.shopMode || A.storeSel!=="auto" || !A.useLoc || onb.which==="never" || onb.whichDay===A.dayKey(new Date()) || !(A.state.items||[]).some(fresh3h)) return [];
+  A.ensureLocCheck();   // nothing else looks while no tick has a shop
+  if(!A.locState.checked || A.locState.busy || A.locState.err || A.locState.nearId) return [];
+  return [...A.STORES.map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)].filter(id=>A.isRealStore(id) && !A.storeOverride(id).hidden && !A.storeOverride(id).removed && A.storeById(id));
+}
+function onbWhichHTML(ids){
+  return `<div class="whichbg" id="whBg"><div class="whichpan" id="whPan" role="dialog" aria-label="${A.t("Which shop are you in?")}">
+    <div class="whgrid">${ids.map(id=>`<button data-onb-here="${A.esc(id)}">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("")}</div>
+    <div class="whfoot"><button id="onbWhichLater">${A.t("Not now")}</button><button id="whOther">${A.t("Another shop")}</button><button id="onbWhichNever">${A.t("Don't ask again")}</button></div>
+  </div></div>`; }
 function onbCardHTML(){
   const onb=onbGet(), items=A.state.items||[];
   if(A.shopMode && onb.fresh && !onb.shops && !A._onbLater.shops && (A._onbShopsOpen || (!(A.state.stores||[]).length && !Object.keys(A.state.storeMeta||{}).length))){
@@ -26,15 +42,6 @@ function onbCardHTML(){
     return onbCard("onbPin", A.tf("Are you at {x}?", { x:A.esc(A.storeName(A.storeById(A.storeSel))||"") }),
       `<div class="ic-b">${A.t("Pin it here and the list finds this shop by itself next time.")}</div>`,
       `<button class="newlist" id="onbPinGo">${A.t("Pin it")}</button><button class="optaction" id="onbPinLater">${A.t("Not now")}</button><button class="optaction" id="onbPinNever">${A.t("Never for this shop")}</button>`);
-  }
-  const fresh3h=i=>i.checked && !i.checkedStore && (Date.now()-(i.checkedAt||0))<3*3600000;
-  if(A.shopMode && A.storeSel==="auto" && A.useLoc && onb.which!=="never" && !A._onbLater.which && items.some(fresh3h)) A.ensureLocCheck();   // nothing else looks while no tick has a shop
-  if(A.shopMode && A.storeSel==="auto" && A.useLoc && A.locState.checked && !A.locState.busy && !A.locState.err && !A.locState.nearId
-     && items.some(fresh3h) && onb.which!=="never" && !A._onbLater.which){
-    const vis=[...A.STORES.map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)].filter(id=>A.isRealStore(id) && !A.storeOverride(id).hidden && !A.storeOverride(id).removed && A.storeById(id));
-    if(vis.length) return onbCard("onbWhich", A.t("Which shop are you in?"),
-      `<div class="ic-b">${A.t("Tap it and the list will know this shop next time.")}</div><div class="storegrid">${vis.map(id=>`<button data-onb-here="${A.esc(id)}" class="storechip">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("")}</div>`,
-      `<button class="optaction" id="onbWhichLater">${A.t("Not now")}</button><button class="optaction" id="onbWhichNever">${A.t("Don't ask again")}</button>`);
   }
   const st=A.shopMode ? A.activeStore() : null;
   if(st && A.isRealStore(st.id) && !(A.state.aislemap&&A.state.aislemap[st.id]&&(A.state.aislemap[st.id].aisles||[]).length) && !A.amOpen
@@ -66,4 +73,4 @@ function onbCardHTML(){
 export function boot(app){ A = app;
 }
 
-export { onbCardHTML, onbGet, onbSet, onbVisit };
+export { onbCardHTML, onbGet, onbSet, onbVisit, onbWhichHTML, onbWhichIds };
