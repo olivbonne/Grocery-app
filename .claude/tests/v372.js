@@ -61,18 +61,18 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   try{
     /* ── A. the first screen ── */
     await mk(); await shot('home');
-    const h = await page.evaluate(vis=>{ const v=eval(vis); return { sects:[...document.querySelectorAll('.optsect')].filter(v).map(e=>e.dataset.sect), search:v(document.querySelector('#optSearch')), lang:v(document.querySelector('.optlangtop')),
+    const h = await page.evaluate(vis=>{ const v=eval(vis); return { sects:[...document.querySelectorAll('.optsect')].filter(v).map(e=>e.dataset.sect), search:v(document.querySelector('#optSearch')), lang:v(document.querySelector('[data-opt-lang]')),
       rows:[...document.querySelectorAll('.optgrpbody *')].filter(v).length,
       last:document.querySelector('.optsect[data-sect="Help"]').getBoundingClientRect().bottom, nav:document.querySelector('.bottomnav').getBoundingClientRect().top }; }, vis);
     ok('Settings opens on its sections, in order', JSON.stringify(h.sects)===JSON.stringify(SECTS), JSON.stringify(h.sects));
-    ok('…with the search and Language above them', h.search && h.lang, JSON.stringify(h));
+    ok('…with the search above them' /* SUPERSEDED by v4.04: Language is in Account */, h.search && !h.lang, JSON.stringify(h));
     ok('…no setting unfolded under them, and Help clear of the tabs without scrolling', h.rows===0 && h.last<=h.nav, `${h.rows} ${h.last} ${h.nav}`);
     ok('…titled Settings, with no way back', await title()==='Settings' && await page.locator('#lookBack').count()===0, await title());
 
     /* ── B. a page per section, and back ── */
     for(const s of SECTS){ await open(s);
       const p = await page.evaluate(({vis,s})=>{ const v=eval(vis); return { b:[...document.querySelectorAll('.optgrpbody')].filter(v).map(e=>e.dataset.sc), heads:[...document.querySelectorAll('.optsect')].filter(v).length,
-        top:[...document.querySelectorAll('.optsearch,.optlangtop')].filter(v).length, y:scrollY, corner:(()=>{ const c=[...document.querySelectorAll('.optcell.cdtop')].filter(v)[0]; return c?getComputedStyle(c).borderTopLeftRadius:''; })() }; }, {vis,s});
+        top:[...document.querySelectorAll('.optsearch,.optstytop')].filter(v).length, y:scrollY, corner:(()=>{ const c=[...document.querySelectorAll('.optcell.cdtop')].filter(v)[0]; return c?getComputedStyle(c).borderTopLeftRadius:''; })() }; }, {vis,s});
       ok(`${s} opens a page of its own, from the top`, await title()===s && JSON.stringify(p.b)===JSON.stringify([s]) && p.heads===0 && p.top===0 && p.y===0 && p.corner==='18px', JSON.stringify(p));
       await shot(s.toLowerCase().replace(/[^a-z]+/g,'-')); await back();
       ok(`…and Back returns to the first screen`, await title()==='Settings' && await page.locator('.optsect:visible').count()===SECTS.length, await title()); }
@@ -133,7 +133,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── H. the styles and Advanced look belong to Look ── */
     await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
     await tap('#optLook'); await shot('advanced'); ok('Advanced look opens', await title()==='Advanced look', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
-    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await openSettings(page); await page.waitForTimeout(600); ok('Leaving Settings and coming back keeps the page you were on', await title()==='Look', await title());
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await openSettings(page); await page.waitForTimeout(600); ok('Leaving Settings and coming back opens its first screen (SUPERSEDED by v4.04: it kept the page you were on; the gear now always opens where the styles are)', await title()==='Settings', await title());
 
     /* ── I. a phone that had folded sections, dark, French, narrow ── */
     await mk(`localStorage.setItem("ml_optcoll", JSON.stringify(["Look","Help"])); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_lang","fr");`, 360); await shot('fr-home');

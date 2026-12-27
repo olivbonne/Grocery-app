@@ -98,10 +98,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
 
     /* the version under the ⋯ */
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    const ver = await page.evaluate(()=>{ const v=document.querySelector('#appVer'), b=document.querySelector('#shopMenuEl'); if(!v||!b) return null;
-      return { txt:v.textContent, last:b.lastElementChild===v, src:(document.querySelector('script[src*="app.js"]')||{}).src||'' }; });
-    ok('the app\'s version is the ⋯ menu\'s last line' /* SUPERSEDED by v3.93: it was under the ⋯ itself */, ver && /^Version \d+\.\d\d$/.test(ver.txt) && ver.last, JSON.stringify(ver));
+    await require('./_nav.js').openSettings(page);
+    const ver = await page.evaluate(()=>{ const v=document.querySelector('#verFoot'); if(!v) return null;
+      return { txt:v.textContent, last:v.getBoundingClientRect().top>=document.querySelector('.optsect[data-sect="Help"]').getBoundingClientRect().bottom, src:(document.querySelector('script[src*="app.js"]')||{}).src||'' }; });
+    ok('the app\'s version is at the foot of Settings, under Help' /* SUPERSEDED by v4.04: it was the ⋯ menu\'s last line too; SUPERSEDED by v3.93: it was under the ⋯ itself */, ver && /^v\d+\.\d\d$/.test(ver.txt) && ver.last, JSON.stringify(ver));
 
     /* 7. the cart stays folded */
     await mk({ doc:DOC({ items:[it("1","Milk","dairy"), it("2","Bread","bulk"), it("3","Eggs","dairy")] }) });

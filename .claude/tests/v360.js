@@ -113,7 +113,7 @@ const seed = `(() => {
     /* ── D. the week strip, the week sheet and Your recipes ────────────── */
     const strip = await page.evaluate(()=>[...document.querySelectorAll('.planweek button')].map(b=>b.id));
     ok('the week strip is ‹, the week and › — its own ⋯ is gone', JSON.stringify(strip)==='["pwPrev","pwNow","pwNext"]', JSON.stringify(strip));
-    await tap('#shopMenuP'); await tap('#smPlanWeek');
+    await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
     ok('the header ⋯ › Saved plans opens the week sheet, with Your recipes', rb==='Saved recipes · 2'   /* SUPERSEDED by v3.86 (O's ask): Yours is Saved */, String(rb));
     await tap('#pwRecipes');

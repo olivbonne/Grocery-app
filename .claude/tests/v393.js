@@ -89,13 +89,9 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     const rc = wide.find(s => s.w === 360 && !s.long).pg, fc = rc.waitForEvent('filechooser', { timeout: 6000 }).catch(() => null); await pickPhoto(rc, '#tcRcpt');
     ok('the receipt icon opens the photo choice (after Camera, Photo library, File: v3.97), from home too', !!(await fc), '');
 
-    /* ⋯ */
-    const menu = async (p, b) => { await p.locator(b).click(); await p.waitForTimeout(400); const m = await p.evaluate(() => { const e = document.querySelector('#shopMenuEl'), v = document.querySelector('#appVer'); return { t: e.textContent, store: !!e.querySelector('#smStoreChange, [data-sm-store]'), card: !!e.querySelector('#smCard'), rcpt: !!e.querySelector('#smRcpt'), ver: v ? v.textContent : '', last: e.lastElementChild === v }; }); return m; };
-    const m1 = await menu(rc, '#shopMenu');
-    ok('Shop\'s ⋯ does not repeat the shop, the receipt or the cards; the version is its last line', !m1.store && !m1.card && !m1.rcpt && m1.last && /^Version \d+\.\d+/.test(m1.ver), JSON.stringify({ ...m1, t: '' }));
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: Plan's row at 320 */
     await none.keyboard.press('Escape'); const pl = wide.find(s => s.w === 320 && !s.long).pg; await pl.locator('#planNav').click(); await pl.waitForTimeout(700); r = await row(pl);
-    ok('Plan at 320: the name and ⋯ in one row, no count and no cards' /* SUPERSEDED by v3.97 (the household: "on plan page remove card") */, r.order === 'name,chev,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
-    const m2 = await menu(pl, '#shopMenuP'); ok('…its ⋯ has no Store and no Read receipt either (SUPERSEDED by v3.96: it kept them)', !m2.store && !m2.rcpt && m2.last, JSON.stringify({ ...m2, t: '' }));
+    ok('Plan at 320: the name and the gear in one row, no count and no cards' /* SUPERSEDED by v3.97 (the household: "on plan page remove card") */, r.order === 'name,chev,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
 
     /* the cart, above the bar */
     const cart = p => p.evaluate(() => { const b = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height) }; };

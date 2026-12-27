@@ -24,7 +24,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
   `.claude/tools/lookmove.js` (moves a block; never overwrites a module). A block's start is the gather marker, never a
   fixed line. An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
-- **Settings, Edit item, the ⋯ menu and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
+- **Settings, Edit item and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
   them needs a redesign (each feature owning its rows), not a move. The Plan TAB's drawing stays too.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
   `card`, `fridge`, `prices`, `feedback`, `voice`. Every one calls `guard(req, name)` (`lib/guard.js`) first; a 5xx becomes one
@@ -73,7 +73,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying an appearance slot wipes them.
-- **Settings is pages of cards:** a first screen (search, Language, the five sections) and a page per section;
+- **Settings is pages of cards:** a first screen (search, the styles, the five sections) and a page per section;
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
   (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts
   it, `<i class="optgap">` ends it, notes stay inside; rows have no icons. A page inside a section is an `OPT_SUB` entry, a `.optgo` row
@@ -83,12 +83,12 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
 - **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look and Advanced tile look (both from Look). Everyday Settings is five sections that
   follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, then the closed rows Behaviour, Adding and Prices & cards, then Tools, on one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, Amounts in the method, Recipes from other apps),
-  Account (You, This list, Privacy), Help: a new row
+  Account (You with Language, This list, Privacy), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (a paid extra joins `EXTRAS`; the switch is on the phone, not a paywall yet).
   A look page shows one area at a time (`LOOK_AREA`, `LOOK_PAGES`: Page, Bars, + button, Sliders; Tiles, Headings for the tiles' page; the sliding sheets are "Sliders" to the household): a new look
   section names its area there. Its sections never fold; a suite touching a look control taps `[data-lk-area=…]` first. Other actions are
-  on Shop's top bar (Settings search: `.optacts`). **The ⋯ is short on purpose** (v3.96): ask before adding a row. `openSettings()` is the only way in; suites use `.claude/tests/_nav.js`. Occasions are gone, `state.templates` stays saved. An explanation under a row is
+  on Shop's top bar (Settings search: `.optacts`). **No ⋯ menu:** the gear is `openSettings()` (suites: `_nav.js`); the week's actions, `#pwMore`. Occasions are gone, `state.templates` stays saved. An explanation under a row is
   `<div class="opthint">` right after it. The search only toggles classes — never `render()` from it.
 - **Redraws:** a pick inside Edit item calls `renderSheet()`; a change shown only inside a sheet uses
   `renderOnly(id, draw, wire)` (`renderSmart`, `renderCardEdit`, `renderRcpt`…); opening, closing, or anything the page

@@ -109,9 +109,9 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const m1 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), caton:localStorage.getItem('ml_caton'), open:!!document.querySelector('.optpage') }));
     ok('…they work, and the page stays', m1.theme==='dark' && m1.caton==='1' && m1.open, JSON.stringify(m1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
-    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    await page.locator('[data-sm-sort="alpha"]').click(); await page.waitForTimeout(300);
-    ok('…Sort in the ⋯ too', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), await page.evaluate(()=>localStorage.getItem('ml_sorts')));
+    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); await require('./_nav.js').openSettings(page);
+    await page.evaluate(()=>document.querySelector('[data-opt-sort="alpha"]').click()); await page.waitForTimeout(300);   // SUPERSEDED by v4.04: it was in the ⋯, which is gone; Settings › Shopping has it
+    ok('…Sort too', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), await page.evaluate(()=>localStorage.getItem('ml_sorts')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

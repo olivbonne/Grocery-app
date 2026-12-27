@@ -15,7 +15,7 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
-const { toMoved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
+const { toMoved, openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -66,45 +66,27 @@ const seed = `(() => {
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
-  const closeMenu = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(400); };
 
   try{
-    /* ── A. Sort under Store ───────────────────────────────────────────── */
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once): Shop's Sort is in Settings › Shopping, the Plan page's own things are in the sheet under
+       the week's days. Still protects: Sort sorts, the week's sheet, its review, and nothing to add on an empty week. */
     await tap('#cartNav, #cartNavP');
-    await tap('#shopMenu');
-    const m = await page.evaluate(()=>{ const el=document.getElementById('shopMenuEl'); if(!el) return null;
-      const labels=[...el.querySelectorAll('.smtlabel')].map(l=>l.textContent.trim());
-      return { labels, more:(document.getElementById('smMore')||{getAttribute:()=>null}).getAttribute('aria-expanded'),
-        sorts:[...el.querySelectorAll('[data-sm-sort]')].map(b=>b.dataset.smSort), inBox:!!el.querySelector('#smMoreBox [data-sm-sort]') }; });
-    ok('Sort is the menu\'s first row' /* SUPERSEDED by v3.93: the Store row left Shop\'s ⋯ for the pin in the top bar */, m && m.labels[0]==='Sort', JSON.stringify(m && m.labels));
-    ok('…with nothing folded away (SUPERSEDED by v3.96: More display options is gone)', m && m.more===null && m.sorts.includes('alpha') && m.sorts.includes('cat'), JSON.stringify(m));
-    await tap('[data-sm-sort="alpha"]');
-    const s1 = await page.evaluate(()=>({ sorts:localStorage.getItem('ml_sorts')||'', open:!!document.getElementById('shopMenuEl') }));
-    ok('a tap on A–Z sorts, and the menu stays open', /alpha/.test(s1.sorts) && s1.open, JSON.stringify(s1));
-    await closeMenu();
+    await openSettings(page); await page.evaluate(()=>document.querySelector('[data-opt-sort="alpha"]').click()); await page.waitForTimeout(400);
+    ok('a tap on A–Z sorts', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), '');
 
-    /* ── B. the Plan page's ⋯ ──────────────────────────────────────────── */
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
-    ok('the Plan page has a ⋯ in its header', await has('header #shopMenuP'), '');
-    await tap('#shopMenuP');
-    const p = await page.evaluate(()=>{ const el=document.getElementById('shopMenuEl'); if(!el) return null;
-      return { first:(el.querySelector('.smgroup')||{}).textContent.trim(), items:[...el.querySelectorAll('.smitem')].slice(0,2).map(b=>b.id),
-        store:!!el.querySelector('[data-sm-storecur], [data-sm-store]') }; });
-    ok('it opens the same menu, starting with the week\'s name (SUPERSEDED by v3.96: no Store row)', p && p.first==='This week' && !p.store, JSON.stringify(p));
-    ok('…and its two actions first: Add this week to the list, then Save or clear this week (Saved plans until v3.71)', p && p.items.join()==='smPlanToList,smPlanWeek', JSON.stringify(p && p.items));
-    await tap('#smPlanWeek');
-    ok('…which opens the week sheet', (await has('#pwSheet')) && !(await has('#shopMenuEl')), '');
-    await page.evaluate(()=>{ const b=document.querySelector('#pwBg'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await tap('#shopMenuP');
-    await tap('#smPlanToList');
+    /* ── B. the Plan page ──────────────────────────────────────────────── */
+    await tap('[id^="planNav"]'); await require('./_recipe-form.js').week(page);
+    ok('the Plan page has the gear in its header', await has('header #shopMenuP'), '');
+    await tap('#pwMore');
+    ok('Save or clear this week, under the days, opens the week sheet', await has('#pwSheet') && await has('#pwSave') && await has('#pwClear'), '');
+    await tap('#pwAll');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].map(n=>n.textContent.trim().replace(/\s+/g,' ')));
     ok('Add this week to the list opens the week\'s review', rows.length===2 && rows.some(r=>/Leeks$/.test(r)), JSON.stringify(rows));
     await page.evaluate(()=>{ const b=document.querySelector('#smartCancel'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await tap('#pwNext');
-    await tap('#shopMenuP');
-    const e = await page.evaluate(()=>({ first:((document.querySelector('#shopMenuEl .smgroup')||{}).textContent||'').trim(), toList:!!document.getElementById('smPlanToList'), week:!!document.getElementById('smPlanWeek') }));
-    ok('on an empty week there is nothing to add to the list', e.first==='Next week' && !e.toList && e.week, JSON.stringify(e));
-    await closeMenu(); await toMoved(page, 'smEditPage'); await tap('#optEditPlan', 900);   /* SUPERSEDED by v3.96: Edit this page is in Settings › Look › Advanced look, one button a page */
+    await tap('#pwNext'); await tap('#pwMore');
+    ok('on an empty week there is nothing to add to the list', !(await has('#pwAll')) && await page.evaluate(()=>document.querySelector('#pwSave').disabled), '');
+    await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
+    await toMoved(page, 'smEditPage'); await tap('#optEditPlan', 900);   /* SUPERSEDED by v3.96: Edit this page is in Settings › Look › Advanced look, one button a page */
     const ed = await page.evaluate(()=>({ bar:!!document.getElementById('pageEditBar'), plan:!!document.querySelector('.pblocks.editing[data-page="plan"]'), days:document.querySelectorAll('.planday').length }));
     ok('its button for Plan edits the Plan page', ed.bar && ed.plan && ed.days>=7, JSON.stringify(ed));
     if(out) await page.screenshot({ path: out });

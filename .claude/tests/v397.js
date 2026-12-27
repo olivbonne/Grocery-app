@@ -104,7 +104,7 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
 
     /* ── Plan: the top row, the week, the wall ── */
     await tap(pl, '#planNav, #planNavP', 900);
-    const pt = await top(pl); ok('Plan: no card beside the three dots', !pt.card && pt.n === 0 && await has(pl, '#shopMenuP'), JSON.stringify(pt));
+    const pt = await top(pl); ok('Plan: no card beside the gear', !pt.card && pt.n === 0 && await has(pl, '#shopMenuP'), JSON.stringify(pt));
     await openRecipes(pl); await shot(pl, 'recipes');
     const wall = async p => p.evaluate(() => ({ web: /on the web/i.test((document.querySelector('.rwall') || {}).textContent || ''), n: document.querySelectorAll('.rwall .rwc').length, find: !!document.querySelector('.rwfind') }));
     const mine = await wall(pl); await tap(pl, '[data-prsrc="library"]', 900); const lib = await wall(pl);

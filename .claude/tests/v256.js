@@ -57,13 +57,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 1 ─ Language */
     await mk();
     await openSettings(page); await page.waitForTimeout(500);
-    const lang = await page.evaluate(()=>{ const r=document.querySelector('.optlangtop'); const firstSect=document.querySelector('.optsect, .sect, [data-sect]');
-      return { has:!!r, btns:r?r.querySelectorAll('[data-opt-lang]').length:0, before: !!(r && firstSect && (r.compareDocumentPosition(firstSect) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
-    ok('1 · the Language row is in Settings with a button per language, ahead of the first section', lang.has && lang.btns>=2 && lang.before, JSON.stringify(lang));
+    /* SUPERSEDED by v4.04 (O: "move language into account below your account setting"): it was the first row of Settings. Still protects: a button per language, and the search finds it by its French name */
+    const lang = await page.evaluate(()=>{ const r=document.querySelector('.optlang'), acct=document.querySelector('[data-optgo="Your account"]');
+      return { has:!!r, btns:r?r.querySelectorAll('[data-opt-lang]').length:0, before: !!(r && acct && r.closest('[data-sc="Account"]') && (acct.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
+    ok('1 · the Language row is in Settings with a button per language, in Account, after Your account', lang.has && lang.btns>=2 && lang.before, JSON.stringify(lang));
     await shot('settings');
     const sIn = page.locator('#optSearch, input[type=search]').first();
     if(await sIn.count()){ await sIn.fill('Langue'); await page.waitForTimeout(300); }
-    ok('1 · the Settings search finds it by "Langue"', await page.evaluate(()=>{ const r=document.querySelector('.optlangtop'); return !!r && r.offsetParent!==null && getComputedStyle(r).display!=='none'; }), '');
+    ok('1 · the Settings search finds it by "Langue"', await page.evaluate(()=>{ const r=document.querySelector('.optlang'); return !!r && r.offsetParent!==null && getComputedStyle(r).display!=='none'; }), '');
 
     /* 2 ─ the list used last */
     await mk(Object.assign({}, TWO, { last:"v202" }), '?list=v101');

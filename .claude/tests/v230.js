@@ -66,7 +66,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const S = await page.evaluate(()=>{ const vis=e=>!!e && e.offsetParent!==null;
       const secs=[...document.querySelectorAll('.optpage .optsect')].filter(vis);
       const shop=secs.find(h=>h.dataset.sect==='Shopping'), b=shop && shop.nextElementSibling;
-      const cs=e=>e?getComputedStyle(e):{}, h=cs(secs[0]), l=cs(document.querySelector('.optpage .optrow:not(.optlangtop) .optlabel'));   /* SUPERSEDED by v2.57: the Language row's label is set like a section heading (the household's item 1); every other row label is still 15px */
+      const cs=e=>e?getComputedStyle(e):{}, h=cs(secs[0]), l=cs(document.querySelector('.optpage .optrow .optlabel'));   /* SUPERSEDED by v2.57: the Language row's label is set like a section heading (the household's item 1); every other row label is still 15px */
       return { names:secs.map(h=>h.dataset.sect), wake:!!(b && [...b.querySelectorAll('.optlabel')].some(x=>/Keep screen on/.test(x.textContent))),
         tt:h.textTransform, fs:h.fontSize, col:h.color, text:getComputedStyle(document.body).color, lab:l.fontSize,
         hints:[...document.querySelectorAll('.optpage .hint')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)) }; });
@@ -103,12 +103,12 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('(17) the Shop page has a menu button top right, and no separate Report button', await page.evaluate(()=>!!document.querySelector('#shopMenu') && !document.querySelector('#shopReport')), '');
     /* SUPERSEDED by v3.96 (O: "way too complex"): the ⋯ has Share list and More settings under Sort and the styles; each thing it held is checked where it is now */
     await tap('#shopMenu');
-    const m0 = await page.evaluate(()=>[...document.querySelectorAll('.smenu .smitem')].map(b=>b.id));
-    ok('…it lists Share list and More settings, and no action that is in Settings or under the pin', JSON.stringify(m0)==='["smShare","smSettings"]', JSON.stringify(m0));
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: one button there, and each thing the menu held is found where it is now */
+    ok('…and it opens Settings', await page.evaluate(()=>!!document.querySelector('.optpage') && !document.querySelector('[role="menu"]')), '');
     await shot('menu');
-    await page.mouse.click(20, 820); await page.waitForTimeout(400);
-    ok('…a tap outside closes it', await page.evaluate(()=>!document.querySelector('.smenu')), '');
-    const opens = async(id, sel)=>{ await moved(page, id); return page.evaluate(s=>!!document.querySelector(s) && !document.querySelector('.smenu'), sel); };
+    await tap('#setBack', 900);
+    ok('…whose ‹ goes back to Shop', await page.evaluate(()=>!document.querySelector('.optpage') && !!document.querySelector('#shopMenu')), '');
+    const opens = async(id, sel)=>{ await moved(page, id); return page.evaluate(s=>!!document.querySelector(s), sel); };
     ok('Settings › Help › Send feedback opens the report sheet', await opens('smReport', '#rptSheet'), ''); await tap('#rptCancel');
     ok('Settings › Shopping › Which store is cheaper opens its sheet', await opens('smCompare', '#cmpBg, .cmpbg, [id^=cmp]'), '');
     await mk({ store:'dand', doc:{ prices:PRICES, stores:STORES } });

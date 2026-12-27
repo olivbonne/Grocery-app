@@ -98,7 +98,7 @@ The app has three tabs: **Plan · Shop · Settings**.
 - Tap **+** on a day to add a recipe or a food. A recipe can start from a **search**, **a link**
   (web page or TikTok), **a photo**, or **pasted text** — the app reads the ingredients for you.
 - Tap a planned recipe to add its ingredients to the Shop list; untick anything you already have.
-- **⋯** beside the week saves it as a plan to reuse, applies a saved one, or clears the week.
+- **Save or clear this week**, under the days, saves it as a plan to reuse, applies a saved one, or clears the week.
 
 **Settings** — Theme, text size and the measurement system (metric or imperial). The deeper
 customisation — colours, bars, tiles, layout — is folded away; tap a section to open it.

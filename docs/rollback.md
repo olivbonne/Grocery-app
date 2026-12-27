@@ -13,8 +13,8 @@ Vercel keeps every deployment. Going back does not rebuild anything.
 2. Find the last deployment that worked (the one before the newest **Production** one — each shows its commit title, e.g.
    "v3.06: …").
 3. Its **⋯** menu › **Instant Rollback** (or **Promote to Production**). Confirm.
-4. Open the app on a phone, close it fully (swipe it away) and open it again. The version under the ⋯ button should be
-   the older one.
+4. Open the app on a phone, close it fully (swipe it away) and open it again. The version at the foot of
+   Settings (the gear) should be the older one.
 
 While a rollback is in place Vercel stops auto-deploying new merges until you promote a newer deployment — so tell the
 assistant (or undo it in the same menu) once the fix is ready.

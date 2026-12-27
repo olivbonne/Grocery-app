@@ -1,6 +1,6 @@
 /* How a suite gets to what can be done with a style. v3.74: the Manage styles page (rows with Make default, Update and Delete, and
    "Save my look as a style") is gone. A tap on a chip puts the style on; a tap on the one that is on opens its menu.
-   root: '.optpage' (Settings › Look) or '#shopMenuEl' (the ⋯ menu; pass reopen, since putting a style on reloads the app). */
+   root: '.optpage' (Settings › Look) or '.optstytop' (the first screen of Settings; the ⋯ menu until v4.03; reopen: the way back there after a reload, if it needs one). */
 const click = async (pg, sel, ms) => { await pg.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('not there: ' + s); e.click(); }, sel); await pg.waitForTimeout(ms || 400); };
 const chip = (root, id) => `${root} ${id === 'own' ? '[data-style-own]' : `[data-style-use="${id}"]`}`;
 const has = (pg, sel) => pg.evaluate(s => !!document.querySelector(s), sel);

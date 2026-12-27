@@ -70,14 +70,13 @@ const seed = (o) => { o=o||{}; return `(() => {
       if(o.date) await page.addInitScript(FAKE(...o.date)); await page.addInitScript(seed(o)); await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800); };
     const D = DOC({ items:[ it("1","Milk","dairy"), it("2","Bread","bakery") ] });
     await mk({ srv:{ "lists/v101": D }, cache:D, extra:'localStorage.setItem("ml_nosmall","1");' });
-    await page.locator('#shopMenu').click(); await page.waitForTimeout(400);
-    /* SUPERSEDED by v3.96 (O: "way too complex"): no groups and no folds any more — Sort, Share list, the styles, More settings. The seven display rows are in Settings › Look.
-       Still protects: the order, and that no display row is shown here. */
-    const seq = await page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, .smtlabel')].map(e=>e.id||e.textContent.trim()).join(' '));
-    ok('the menu reads Sort, Share list, More settings (no Style row on a list with no style), with nothing folded away', seq==='Sort smShare smSettings' && await page.evaluate(()=>!document.querySelector('#shopMenuEl [aria-expanded]')), seq);
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: one tap, nothing folded away in between; on a list with no style there is no empty Styles row */
+    await page.locator('#shopMenu').click(); await page.waitForTimeout(900);
+    const seq = await page.evaluate(()=>[...document.querySelectorAll('.optpage > :is(.optstytop, .optsect)')].filter(e=>e.getClientRects().length).map(e=>e.dataset.sect||'Styles').join(' '));
+    ok('the gear opens Settings on its sections, with no Styles row on a list with no style', seq==='Look Shopping Planning Account Help', seq);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-    ok('the new words have their French', ['"More settings"','"Share list"','"Style"','"Sort"','"Your list"'].every(k=>fr.includes(k+':')));
+    ok('the new words have their French', ['"Settings"','"Styles"','"Style"','"Sort"','"Your list"'].every(k=>fr.includes(k+':')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

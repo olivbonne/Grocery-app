@@ -55,19 +55,13 @@ const seed = `(() => {
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
-  const closeMenu = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#smBg'); if(b) b.click(); }); await page.waitForTimeout(400); };
 
   try{
-    await tap('#cartNav, #cartNavP');
-    await tap('#shopMenu');
-    /* SUPERSEDED by v3.96 (O, drawing 9): Sort, Share list, the styles, More settings and the version, with no groups and no At home */
-    const s0 = await page.evaluate(()=>[...document.getElementById('shopMenuEl').querySelectorAll('.smgroup, .smitem, .smtlabel')].map(e=>e.id||e.textContent.trim()).join(' '));
-    ok('the menu reads Sort, Share list, More settings (no Style row on a list with no style and no look of your own)', s0==='Sort smShare smSettings', s0);
-    await page.mouse.click(20, 820); await page.waitForTimeout(400);
+    /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: the way to Settings is one button in the header of both pages, and Plan has no card */
+    await tap('#cartNav, #cartNavP'); ok('Shop has the gear', await has('header #shopMenu'), '');
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
-    await tap('#shopMenuP');
-    const p = await page.evaluate(()=>[...document.querySelectorAll('#shopMenuEl .smitem')].slice(0,4).map(b=>b.id));
-    ok('on the Plan page the week\'s two actions still come first, then More settings (SUPERSEDED by v3.97: the cards are on Shop only)', p.join()==='smPlanToList,smPlanWeek,smSettings' && !(await has('#tcCard')), JSON.stringify(p));
+    ok('Plan has it too, and the cards are on Shop only', await has('header #shopMenuP') && !(await has('#tcCard')), '');
+    await tap('#shopMenuP'); ok('…and it opens Settings', await has('.optpage'), '');
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 
