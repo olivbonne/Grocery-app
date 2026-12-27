@@ -81,7 +81,7 @@ const seed = `(() => {
       await tap(method); const a2 = await at(59); if(out && pic) await page.screenshot({ path:shot(pic+'-method') });
       ok('…Method opens on step 1, the boxes where they were', a2.on==='Method' && a2.top===a1.top && a2.gap>=0 && a2.gap<=110   /* SUPERSEDED by v3.88 (O's pick): Cook is over step 1 */ && a2.stuck, JSON.stringify(a2));
       await to(-1); await tap(ing); const a3 = await at(59);
-      ok('…and Ingredients on its first line, from the last step', a3.on==='Ingredients' && a3.top===a1.top && a3.gap>=0 && a3.gap<=40, JSON.stringify(a3));
+      ok('…and Ingredients on its first line, from the last step', a3.on==='Ingredients' && a3.top===a1.top && a3.gap>=0 && a3.gap<=110 /* SUPERSEDED by SUPERSEDED by v4.01 (O's pick): Cook and Serves are under the boxes, on both parts */, JSON.stringify(a3));
       await to(0); const a4 = await at(59); ok('…back at the top the page is as it was', a4.top===a0.top && !a4.stuck, JSON.stringify(a4)); };
     await run('from the week', ()=>tap('.pchip[data-pchip="2026-12-24|p1"]', 700), '#ppIng', '#ppMethod', 'week');
     await to(500); const y1 = (await at(59)).y; await tap('.rpbarmore'); await tap('.rpdim'); ok('a redraw while scrolled keeps the place and the boxes', (await at(59)).y===y1 && (await at(59)).stuck, JSON.stringify(await at(59))); await RF.closeSheets(page);

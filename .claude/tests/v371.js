@@ -104,7 +104,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     ok('…and the day, not the recipe', (await day('2026-12-24')).join()==='Beef stew:dinner:6' && (await rec('r1')).servings===4, JSON.stringify(await day('2026-12-24')));
     /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the day and the meal are on the sheet its Plan button opens, the course in Edit */
     await tap('#rpDay'); if(out) await page.screenshot({ path:shot('meal') });
-    ok('the day opens seven days and four meals, set to its own, with nothing to press yet', (await texts('[data-rdslot]')).join()==='Breakfast,Lunch,Dinner,Snack' && (await texts('[data-rdslot].on')).join()==='Dinner' && await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday==='2026-12-24' && document.querySelector('#rdGo').disabled), await text('#rdSheet'));
+    ok('the day opens the days and four meals, set to its own, with nothing to press yet', (await texts('[data-rdslot]')).join()==='Breakfast,Lunch,Dinner,Snack' && (await texts('[data-rdslot].on')).join()==='Dinner' && await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday==='2026-12-24' && document.querySelector('#rdGo').disabled), await text('#rdSheet'));
     await tap('[data-rdslot="lunch"]'); ok('…another meal is offered in words', (await text('#rdGo'))==='Change to lunch', await text('#rdGo'));
     await tap('#rdGo', 600);
     ok('…and one tap makes it lunch, on the same page', (await day('2026-12-24')).join()==='Beef stew:lunch:6' && !(await has('#rdSheet')) && (await text('#rpDay'))==='Thu · Lunch', JSON.stringify(await day('2026-12-24')));

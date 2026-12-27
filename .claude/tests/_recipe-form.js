@@ -42,9 +42,8 @@ async function week(page){ await page.evaluate(()=>{ const b=document.querySelec
 /* v3.86: Edit, Share and Remove from Saved are behind the three dots of the recipe's page */
 async function more(page){ if(!(await page.locator('.rpmenu').count())){ await page.locator('.rpage .rpmore').click(); await wait(page, 300); } }
 async function openEdit(page){ await more(page); await page.locator('.rpmenu [data-predit], .rpmenu #lbEdit, .rpmenu #paEdit').first().click(); }
-/* v3.86: Plan is one sheet: seven days, the meal, one button. The sheet is open; a day further on is slid to. */
-async function sheetDay(page, day, slot){ for(let i=0;i<9 && !(await page.locator(`[data-rdday="${day}"]`).count());i++){ const f=await page.locator('.rddays [data-rdday]').first().getAttribute('data-rdday'); await page.locator(day<f ? '#rdPrev' : '#rdNext').click(); await wait(page, 250); }
-  await page.locator(`[data-rdday="${day}"]`).click(); await wait(page, 200); if(slot){ await page.locator(`[data-rdslot="${slot}"]`).click(); await wait(page, 200); } }
+/* v3.86: Plan is one sheet: the days, the meal, one button. The sheet is open. v4.01: all its days are in one row, slid to by the tap itself. */
+async function sheetDay(page, day, slot){ await page.locator(`[data-rdday="${day}"]`).click(); await wait(page, 200); if(slot){ await page.locator(`[data-rdslot="${slot}"]`).click(); await wait(page, 200); } }
 async function planOn(page, day, slot, btn){ await page.waitForSelector('#rdSheet'); await sheetDay(page, day, slot); await page.locator(btn||'#rdGo').click(); await wait(page, 700); }
 /* a planned meal's page: its Plan button names the day, and opens Move, Copy instead and Remove from day */
 async function takeOff(page){ await page.locator('.rpage #rpDay').click(); await wait(page, 300); await page.locator('#rdRemove').click(); await wait(page, 500); }

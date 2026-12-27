@@ -227,7 +227,7 @@ const seed = (units) => `(() => {
     await tap('[data-pchip$="|e1"]');
     /* SUPERSEDED by v2.07: the recipe sheet now has a COURSE picker, drawn with the same .slotseg chips.
        Still protected: with slots off there is no MEAL picker — no [data-ppslot] button. */
-    await tap('#rpDay'); ok('…and the Plan sheet has no slot picker', await page.locator('[data-ppslot], [data-rdslot]').count()===0 && await page.locator('[data-rdday]').count()===7, ''); await tap('#rdCancel');
+    await tap('#rpDay'); ok('…and the Plan sheet has no slot picker', await page.locator('[data-ppslot], [data-rdslot]').count()===0 && await page.locator('[data-rdday]').count()>=84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */, ''); await tap('#rdCancel');
     await dismiss();
 
     /* ── E. Metric: pounds convert, cups never do ──────────────────────── */

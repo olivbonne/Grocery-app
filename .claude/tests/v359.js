@@ -8,7 +8,7 @@
      the line reads "All on the list" and each meal carries a tick;
    - days before today are marked as past; today, with lunch but no dinner, shows "+ Dinner", which opens the add sheet;
    - Tonight shows today's meal with Method and Ingredients; Method opens the meal sheet on its steps;
-   - the meal sheet has one "Move or copy" row that opens seven days (Move first; Copy one tap away);
+   - the meal sheet has one "Move or copy" row that opens the days (Move first; Copy one tap away);
    - Recipes lists every recipe with how often and how lately it was planned; the search narrows it; Plan it opens the shown
      week's days and plans the recipe on the day tapped (with Undo); a tap on a recipe opens Edit recipe with its course.
 
@@ -122,7 +122,7 @@ const seed = `(() => {
     ok('a planned meal shows no picker until its day is tapped', !(await has('#ppSheet .slotseg')) && !(await has('[data-rdday]')) && (await has('#rpDay')), '');
     await tap('#rpDay');
     const e1 = await page.evaluate(()=>({ days:document.querySelectorAll('[data-rdday]').length, meals:document.querySelectorAll('[data-rdslot]').length, btn:['#rdGo','#rdCopy','#rdRemove'].map(x=>(document.querySelector(x)||{textContent:''}).textContent.trim()) }));
-    ok('…which opens seven days and four meals, to move, copy or remove', e1.days===7 && e1.meals===4 && e1.btn[1]==='Copy instead' && e1.btn[2]==='Remove from day', JSON.stringify(e1));
+    ok('…which opens the days and four meals, to move, copy or remove', e1.days>=84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */ && e1.meals===4 && e1.btn[1]==='Copy instead' && e1.btn[2]==='Remove from day', JSON.stringify(e1));
     await tap('#rdCancel');
     if(out) await page.screenshot({ path: out });
     await closeSheet('#ppBg');
@@ -136,7 +136,7 @@ const seed = `(() => {
     ok('the search narrows the list as you type', JSON.stringify(f2)==='["Lemon tart"]', JSON.stringify(f2));
     await tap('[data-prdays="r2"]');
     const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-rdday]').length);
-    ok('the calendar button on a card opens seven days, today first', f3===7 && (await page.locator('[data-rdday]').first().getAttribute('data-rdday'))===todayK, String(f3));
+    ok('the calendar button on a card opens the days, today first', f3===84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */ && (await page.locator('[data-rdday]').first().getAttribute('data-rdday'))===todayK, String(f3));
     await RF.planOn(page, todayK);
     const p1 = await plan();
     ok('…and plans the recipe on the day tapped, with Undo', (p1.days[todayK]||[]).some(e=>e.rid==='r2') && (await has('#undoBtn')), JSON.stringify(p1.days[todayK]));
