@@ -145,7 +145,7 @@ function rowHTML(r, R){ const d = A.esc(r.day), nm = A.esc(dayShort(r.day)), L =
     c.diet==="veg" ? (c.sure ? A.t("Vegetarian") : A.t("looks vegetarian")) : c.diet==="?" ? A.t("no ingredients to check") : ""].filter(Boolean).join(" · ");
   const open = F.peek===r.day, url = /^https?:\/\//i.test(String(c.url||"")) ? String(c.url) : "";
   return `<div class="flrow" data-flday="${d}"><span class="fld">${nm}</span>
-      <button class="prname" data-flpeek="${d}" aria-expanded="${open}"><b>${A.esc(c.name)}</b><small><span class="flsrc">${c.mine ? A.t("Saved") : A.t("New")}</span> · ${A.esc(meta)}</small></button>
+      <button class="prname" data-flpeek="${d}" aria-expanded="${open}"><b>${A.esc(c.name)}</b><small><span class="flsrc">${c.mine ? A.t("Library") : A.t("New")}</span> · ${A.esc(meta)}</small></button>
       <button class="prplan" data-flswap="${d}" aria-label="${A.tf("Swap {d}", { d:L })}">${A.t("Swap")}</button><button class="flx" data-flout="${d}" aria-label="${A.tf("Leave {d} free", { d:L })}">✕</button></div>
     ${ask ? `<div class="flask"><span>${A.t("Can you cook it in 30 min?")}</span><button data-flq="y|${d}">${A.t("Yes")}</button><button data-flq="n|${d}">${A.t("No")}</button></div>` : ""}
     ${open ? `<div class="flpeek">${c.ing.length ? A.esc(c.ing.map(x=>typeof x==="string" ? x : x.name).filter(Boolean).join(", ")) : A.t("No ingredients saved.")}${url ? ` <a href="${A.esc(url)}" target="_blank" rel="noopener noreferrer">${A.t("Open the recipe")}</a>` : ""}</div>` : ""}`; }
@@ -156,7 +156,7 @@ function rulesHTML(R, week){
     <div class="servrow"><span class="servlbl">${A.t("Vegetarian dinners, at least")}</span><div class="qstep2"><button data-flveg="-1" aria-label="${A.t("Fewer")}" ${R.veg<=0?"disabled":""}>−</button><span>${R.veg}</span><button data-flveg="1" aria-label="${A.t("More")}" ${R.veg>=7?"disabled":""}>+</button></div></div>
     ${seg("flquick", R.quick?"1":"0", onoff, A.t("Monday to Friday, 30 min or less"))}
     ${seg("flnorep", R.norep?"1":"0", onoff, A.t("Nothing from the week before"))}
-    ${seg("flsrc", R.src, [["both", A.t("Both")], ["mine", A.t("Saved")], ["library", A.t("Library")]], A.t("Choose from"))}
+    ${seg("flsrc", R.src, [["both", A.t("Both")], ["mine", A.t("Library")], ["library", A.t("Ideas")]], A.t("Choose from"))}
     <p class="palabel">${A.t("Days to fill")}</p><div class="slotseg" role="group" aria-label="${A.t("Days to fill")}">${week.map((k,i)=>`<button data-flwd="${i}" class="${R.days.includes(i)?'on':''}" aria-pressed="${R.days.includes(i)}" aria-label="${A.esc(dayLong(k))}">${A.esc(dayShort(k))}</button>`).join("")}</div>
     <p class="hint flnote">${A.t("Only main dishes are suggested. This phone remembers your rules.")}</p></div>`; }
 function fillSheet(){ if(!F) return "";
@@ -167,10 +167,10 @@ function fillSheet(){ if(!F) return "";
   const none = rows.filter(r=>!r.c && !r.out).length, ns = [];
   if(!W.free.length) ns.push(A.t("Every dinner of this week is planned."));
   else if(!W.days.length) ns.push(A.t("The free days left are not among your days to fill."));
-  else if(none===rows.length && R.src==="mine") ns.push(A.t("None of your saved main dishes fits these rules. The library has more."));
+  else if(none===rows.length && R.src==="mine") ns.push(A.t("None of the main dishes in your Library fits these rules. Ideas has more."));
   else if(none) ns.push(none===1 ? A.t("1 day has nothing that fits your rules. Change the rules to fill it.") : A.tf("{n} days have nothing that fits your rules. Change the rules to fill them.", { n:none }));
   if(on.length && W.veg+veg<R.veg) ns.push(A.tf("{a} vegetarian this week, not the {b} you asked for.", { a:W.veg+veg, b:R.veg }));
-  if(F.libErr && R.src!=="mine") ns.push(A.t("The library didn't open, so these come from your recipes only."));
+  if(F.libErr && R.src!=="mine") ns.push(A.t("Ideas didn't open, so these come from your Library only."));
   if(F.msg) ns.push(F.msg);
   const facts = [on.length===1 ? A.t("1 dinner") : A.tf("{n} dinners", { n:on.length }), veg ? A.tf("{n} vegetarian", { n:veg }) : ""].filter(Boolean).join(", ");
   const by = [R.norep ? A.t("Nothing from the week before") : "", R.quick ? A.t("30 min or less Monday to Friday") : ""].filter(Boolean).join(" · ");

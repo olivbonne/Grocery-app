@@ -7,13 +7,13 @@
 /* A hidden file <input>, opened at once. Resolves with the chosen File, or null when the change event
    brings none. It is ATTACHED to the page before it opens: iOS Safari does not reliably fire "change"
    on a file input that is not in the document (rcPick, v2.11). If the person cancels, iOS fires nothing
-   and the promise simply never settles — exactly as before. */
-export function pickFile({ accept, capture } = {}){
+   and the promise simply never settles — exactly as before. `multiple` (v4.05): the phone lets several be chosen, and the answer is a list. */
+export function pickFile({ accept, capture, multiple } = {}){
   return new Promise(resolve=>{
-    const f=document.createElement("input"); f.type="file"; f.accept=accept; if(capture) f.setAttribute("capture",capture);
+    const f=document.createElement("input"); f.type="file"; f.accept=accept; if(capture) f.setAttribute("capture",capture); if(multiple) f.multiple=true;
     f.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
     document.body.appendChild(f);   // iOS fires change only for an input in the page (rcPick, v2.11)
-    f.onchange=()=>{ const file=f.files && f.files[0]; f.remove(); resolve(file||null); };
+    f.onchange=()=>{ const all=Array.from(f.files||[]); f.remove(); resolve(multiple ? all : all[0]||null); };
     f.click(); }); }
 
 export function hasGeolocation(){ return typeof navigator!=="undefined" && !!navigator.geolocation; }

@@ -2,16 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown } from "./plan.js?v=4.04";
-import { mainOf } from "./fill.js?v=4.04";
-import { textW } from "./tile.js?v=4.04";
+import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.05";
+import { mainOf } from "./fill.js?v=4.05";
+import { textW } from "./tile.js?v=4.05";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.04"), import("./data/library-photos.js?v=4.04").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.05"), import("./data/library-photos.js?v=4.05").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -34,18 +34,26 @@ let menuOpen = "";   // which of them is open
 let page = null;    // the recipe page: { kind:"lib"|"mine", id, tab }
 let daySheet = null;   // the Plan sheet: { kind:"lib"|"mine"|"read"|"on", id, from, day, slot, serves, at, x } — from = the day its row starts at, x = how far the row is slid; at = { day, id } of the meal being moved
 let sortOpen = false;   // the sort menu beside Search
+let coll = "", collX = 0;   // v4.05: the collection being looked at in the Library ("" is all of it), and how far their row is slid
+let cs = null;         // the sheet of collections: { kind:"of", id | d, sync } the ones a recipe is in (d: one just read in, with its `cols`), or { kind:"one", was, name, ids, err, back } one collection
 let rowX = 0;          // how far the row of filters is slid
 let W = null;       // Add a recipe, one page: { q, scope:"web"|"tiktok"|…, say, y, busy, err, from:"web"|"model", asked, res:[{ title, url, site, note, pic, st:""|"busy"|"done"|"err", msg, rid }], run }
-export function recipesReset(){ page = daySheet = W = null; sortOpen = false; }
+export function recipesReset(){ page = daySheet = W = cs = null; sortOpen = false; }
 export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
 let SOC = null, socLoading = null;
-function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.04").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
+function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.05").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
 function soc(){ if(!A.canSplit()) return null; if(!SOC){ socLoad().then(m=>{ m.start(); A.softRender(); }).catch(()=>{}); return null; } SOC.start(); return SOC.live() ? SOC : null; }
 export function socStop(){ if(SOC) SOC.stop(); }
 /* Delete my account takes this phone's likes back first: it waits for the list's records, five seconds at most */
 export async function socWipe(){ if(!A.canSplit() || !socKnown()) return; const m = await socLoad(); m.start(); for(let i=0; i<25 && !m.live(); i++) await new Promise(ok=>setTimeout(ok, 200)); if(m.live()) await m.wipe(); }
+/* v4.05: several photos at once (js/batch.js), fetched when Photo is pressed */
+let BAT = null, batLoading = null;
+export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.05").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ src = "mine"; coll = n; mq = ""; F.mine = { cuisine:"", course:"", main:"" }; } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
+export function batchFiles(files, y){ batchGet().then(m=>m.start(files, y)).catch(()=>A.showToast("Couldn't open this page. Check your connection and try again.")); }
+/* the collection a new recipe goes into without being asked: the one being looked at */
+export function recipesColl(){ return src==="mine" && coll && A.planView==="recipes" ? [coll] : []; }
 function socKnown(){ try{ return localStorage.getItem("ml_soc_on")==="1"; }catch(e){ return false; } }
 export function socMode(v){ if(A.canSplit()) socLoad().then(m=>{ m.start(); m.setMode(v); }).catch(()=>A.render()); }
 /* a recipe saved or taken out of Saved on this phone, wherever that happened (js/plan.js) */
@@ -66,7 +74,7 @@ const CALPLUS = SVG("M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.500v5M9.500 15h5",
 /* v3.86: the icons of the recipe page's three actions and its three dots, as on the approved mock-up */
 const BOOKMARK = n => SVG("M6 3.500h12v17l-6-4.600-6 4.600z", n, 2), CART = SVG("M3 4h3l3 11h10l2-7M10 17.600a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 0 0 0-2.800zM18 17.600a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 0 0 0-2.800z", 21, 2), CAL = SVG("M6.500 5h11a3 3 0 0 1 3 3v9.500a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.500 10h17M8 3v4M16 3v4", 21, 2),
   PEN = SVG("M4 20l1-4L16 5l3 3L8 19z", 22, 2), SEND = SVG("M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8", 22, 2), CLOCK = SVG("M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2", 14, 2.200),
-  POT = n => SVG("M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2.500 11.500H5M19 11.500h2.500M9 6.500c0-1.500 1.500-1.500 1.500-3M13.500 6.500c0-1.500 1.500-1.500 1.500-3", n, 2.200), CROSS = SVG("M6 6l12 12M18 6L6 18", 22, 2.200), ROWS = SVG("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", 22, 2.200), UPDOWN = SVG("M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500", 21, 2.200), TURN = SVG("M19.500 12a7.500 7.500 0 1 1-2.600-5.700M20 3.500v4.500h-4.500", 19, 2.200), FRAME = SVG("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", 19, 2.200), TICK = n => SVG("M5 12.500l4.500 4.500L19 7.500", n, 2.600), SUN = SVG("M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400", 15, 2.200),
+  POT = n => SVG("M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2.500 11.500H5M19 11.500h2.500M9 6.500c0-1.500 1.500-1.500 1.500-3M13.500 6.500c0-1.500 1.500-1.500 1.500-3", n, 2.200), CROSS = SVG("M6 6l12 12M18 6L6 18", 22, 2.200), ROWS = SVG("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", 22, 2.200), UPDOWN = SVG("M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500", 21, 2.200), TURN = SVG("M19.500 12a7.500 7.500 0 1 1-2.600-5.700M20 3.500v4.500h-4.500", 19, 2.200), FRAME = SVG("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", 19, 2.200), CUT = SVG("M6 3.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 15.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM8 7.500L20 17M8 16.500L20 7", 20, 2), JOIN = SVG("M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4", 18, 2.300), BIN = SVG("M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", 20, 2), TICK = n => SVG("M5 12.500l4.500 4.500L19 7.500", n, 2.600), SUN = SVG("M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400", 15, 2.200),
   DOTS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>`;
 
 /* v3.88: a meal's small picture in the week: its recipe's photo, else the drawing or emoji the app has for it */
@@ -79,7 +87,7 @@ const wallHTML = (inner, cls) => { const c = A.recipeCols(); return `<div class=
 function nameFs(name){ const c = A.recipeCols(); if(c<3) return ""; const px = c===3 ? 13.5 : 12, box = (Math.min(480, window.innerWidth||390)-28-(c-1)*8)/c - (c===3 ? 22 : 17);
   const w = Math.max(0, ...String(name||"").split(/\s+/).map(x=>textW(x, px, "b")*1.06)); return w>box ? ` style="font-size:${Math.max(9.5, Math.floor(px*box/w*2)/2)}px"` : ""; }
 function cardHTML(o){ const c = A.recipeCols(); if(c!==2){ const ago = o.ago; o.ago = ""; o.sub = c===1 ? [ago, o.sub].filter(Boolean).join(" · ") : ago || (c===4 ? "" : String(o.sub||"").split(" · ")[0]); } const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
-  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
+  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.mark && c!==4?`<button class="rwsaved rwmark${o.saved?"":" off"}" ${o.mark[0]} aria-label="${A.esc(o.mark[1])}">${BOOKMARK(18)}</button>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
 function pinHTML(attr, icon, label, cls){ return `<button class="rwpin${cls?" "+cls:""}" ${attr} aria-label="${A.esc(label)}">${icon}</button>`; }
 
 function socTile(r){ const S = soc(); return S ? S.tileHTML(r) : null; }
@@ -106,12 +114,59 @@ function mineSub(r, st){ const L = r.lib ? libById(r.lib) : null, m = L ? L.minu
   const bits = [m ? planMins(m) : "", s && s.n ? A.tf("planned {n}×", { n:s.n }) : ""].filter(Boolean);
   return bits.length ? bits.join(" · ") : A.t("not planned yet"); }
 const cuisWords = r => { const c = recipeCuisine(r, r.lib ? libById(r.lib) : null); return c ? (c+" "+A.t(c)).toLowerCase() : ""; };   // v3.98: "french" in the search finds them too
+/* v4.05 (O's pick of four, "Covers on top"): the Library is everything of the household's, and its collections are a row of covers over the wall. A tap on one shows what is
+   in it; a tap on the one that is showing opens it to rename it, choose its recipes or delete it. The search and the menus work inside it. */
+const collOf = n => planSaved().filter(r=>!n || inColl(r, n));
+function coverHTML(rs){ const pics = []; for(let i=rs.length-1; i>=0 && pics.length<4; i--){ const p = minePic(rs[i]); if(p) pics.push(p); }
+  return pics.length ? `<span class="rcq${pics.length<4?" one":""}">${pics.slice(0, pics.length<4 ? 1 : 4).map(p=>imgHTML(p)).join("")}</span>` : `<span class="rcq none">${rs.length ? drawing(rs[0].name, rs[0].ing) : BOOKMARK(24)}</span>`; }
+function collsHTML(){ if(src!=="mine" || !planSaved().length) return ""; const all = planColls(); if(coll && !all.includes(coll)) coll = "";
+  const b = n => { const rs = collOf(n), on = coll===n, k = rs.length, say = n ? A.tf(k===1 ? "{x}, 1 recipe" : "{x}, {n} recipes", { x:n, n:k }) : ""; return `<button class="rcol${on?" on":""}" data-rcol="${A.esc(n)}" aria-pressed="${on}"${n ? ` aria-label="${A.esc(on ? A.tf("Change {x}", { x:say }) : say)}"` : ""}>${coverHTML(rs)}${on && n ? `<i aria-hidden="true">${PEN}</i>` : ""}<b>${n ? A.esc(n) : A.t("All")}</b><small>${k}</small></button>`; };
+  return `<div class="rcols" role="group" aria-label="${A.t("Collections")}">${b("")}${all.map(b).join("")}<button class="rcol new" data-rcolnew><span class="rcq none">${PLUS}</span><b>${A.t("New collection")}</b></button></div>`; }
+/* the row on a recipe just read in, and on several */
+function collsRow(id, list){ return `<button class="servrow rpserv rpcuis rpcolls" id="${id}"><span class="servlbl">${A.t("Collections")}</span><span class="rpcollv">${list.length ? A.esc(list.join(", ")) : A.t("None")}</span><i aria-hidden="true">›</i></button>`; }
+function collSheetHTML(){ if(!cs) return ""; const box = (attr, on, label, extra) => `<button class="rcck" role="checkbox" aria-checked="${!!on}" ${attr}><i aria-hidden="true">${TICK(18)}</i>${label}${extra||""}</button>`;
+  if(cs.kind==="of"){ const r = cs.d || recipeById(cs.id); if(!r){ cs = null; return ""; } const held = recipeColls(r), all = planColls(), pic = cs.d ? cs.d.pic || "" : minePic(r);
+    return `<div class="sheet-bg" id="collBg"><div class="sheet rcsheet" id="collSheet" role="dialog" aria-modal="true" aria-label="${A.t("Collections")}">
+      <div class="disp rdtitle rchead">${pic ? imgHTML(pic, true) : ""}<span>${r.name ? A.esc(r.name) : A.t("Collections")}</span></div>
+      <div class="rclist">${all.concat(held.filter(x=>!all.some(y=>y.toLowerCase()===x.toLowerCase()))).map(n=>box(`data-rcin="${A.esc(n)}"`, held.some(x=>x.toLowerCase()===n.toLowerCase()), `<span>${A.esc(n)}</span>`, `<small>${collOf(n).length}</small>`)).join("")}
+      <button class="rcck go" id="collNew"><i aria-hidden="true">${PLUS}</i><span>${A.t("New collection")}</span></button>
+      ${cs.d ? "" : `<button class="rcck go rm" id="collRm"><i aria-hidden="true">${BIN}</i><span>${A.t("Remove from Library")}</span></button>`}</div>
+      <button class="newlist" id="collDone">${A.t("Done")}</button></div></div>`; }
+  const rs = planSaved().slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" }));
+  return `<div class="sheet-bg kbpin" id="collBg"><div class="sheet rcsheet" id="collSheet" role="dialog" aria-modal="true" aria-label="${cs.was ? A.esc(cs.was) : A.t("New collection")}">
+    <div class="disp rdtitle">${cs.was ? A.t("Change this collection") : A.t("New collection")}</div>
+    <input class="rpin rcname" id="collName" maxlength="${COL_MAX}" value="${A.esc(cs.name)}" placeholder="${A.t("A name, like French cookbook")}" aria-label="${A.t("Name of the collection")}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" />
+    <p class="pimpnote err" id="collErr" role="alert"${cs.err ? "" : " hidden"}>${A.esc(cs.err||"")}</p>
+    ${cs.back ? "" : `<p class="palabel">${A.t("Recipes in it")}</p><div class="rclist">${rs.map(r=>box(`data-rcrec="${A.esc(r.id)}"`, cs.ids.has(r.id), `${minePic(r) ? imgHTML(minePic(r)) : `<u aria-hidden="true">${drawing(r.name, r.ing)}</u>`}<span>${A.esc(r.name||"")}</span>`)).join("")}</div>`}
+    <button class="newlist" id="collGo">${cs.was ? A.t("Save") : A.t("Create")}</button>
+    <div class="rdtwo${cs.was ? "" : " one"}"><button class="optaction" id="collCancel">${A.t("Cancel")}</button>${cs.was ? `<button class="optaction ppdel" id="collDrop">${A.t("Delete collection")}</button>` : ""}</div></div></div>`; }
+function wireColls($, on, all){
+  { const row = $(".rcols"); if(row){ row.scrollLeft = collX; row.addEventListener("scroll", ()=>{ collX = row.scrollLeft; }, { passive:true }); } }
+  const one = (was, back) => { cs = { kind:"one", was, name:was, ids:new Set(was ? collOf(was).map(r=>r.id) : []), err:"", back }; A.render(); if(!was){ const i = $("#collName"); if(i) i.focus({ preventScroll:true }); } };
+  all("[data-rcol]", b=>{ const n = b.dataset.rcol; if(n===coll){ if(n) one(n); return; } coll = n; menuOpen = ""; A.render(); });
+  all("[data-rcolnew]", ()=>one(""));
+  on("#paCols", ()=>{ const d = A.planAdd; if(!d) return; if(!d.cols) d.cols = []; cs = { kind:"of", d }; A.render(); });
+  if(!cs) return; const s = cs, bg = $("#collBg"), shut = ()=>{ cs = s.back||null; if(!cs && s.sync) s.sync(); A.render(); }; if(bg){ bg.onclick = e=>{ if(e.target===bg) shut(); }; bg.onkeydown = e=>{ if(e.key==="Escape"){ e.stopPropagation(); shut(); } }; }
+  on("#collDone", shut); on("#collCancel", shut); on("#collNew", ()=>one("", s));
+  const put = list => { if(s.d) s.d.cols = list; else planCollsOf(s.id, list); };
+  all("[data-rcin]", b=>{ const n = b.dataset.rcin, r = s.d || recipeById(s.id); if(!r) return; const l = recipeColls(r), k = l.filter(x=>x.toLowerCase()!==n.toLowerCase()); put(k.length<l.length ? k : l.concat([n])); A.render(); const x = [...A.app.querySelectorAll("[data-rcin]")].find(y=>y.dataset.rcin===n); if(x) x.focus({ preventScroll:true }); });
+  on("#collRm", ()=>{ const r = recipeById(s.id); if(!r) return; const prev = A.snapState(); cs = null; planUnsave(r.id); A.showUndo(prev, A.tf("{x} removed from your Library", { x:r.name||"" })); });
+  /* the ticks of a collection's recipes are drawn where they are: a redraw would drop the keyboard and the place in the list */
+  all("[data-rcrec]", b=>{ const id = b.dataset.rcrec, has = !s.ids.has(id); if(has) s.ids.add(id); else s.ids.delete(id); b.setAttribute("aria-checked", has); });
+  const i = $("#collName"); if(i){ i.oninput = ()=>{ s.name = i.value; s.err = ""; const e = $("#collErr"); if(e) e.hidden = true; }; i.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); if(s.was || !s.back) i.blur(); else { const g = $("#collGo"); if(g) g.click(); } } }; }
+  { const g = $("#collGo"); if(g) g.onpointerdown = e=>e.preventDefault(); }
+  on("#collGo", ()=>{ const n = colClean(s.name), e = $("#collErr"), twin = planColls().some(x=>x.toLowerCase()===n.toLowerCase() && x.toLowerCase()!==s.was.toLowerCase());
+    if(!n || twin){ s.err = n ? A.tf("There is already a collection called {x}.", { x:n }) : A.t("Give it a name first."); if(e){ e.textContent = s.err; e.hidden = false; } if(i) i.focus({ preventScroll:true }); return; }
+    const prev = A.snapState(); planCollPut(s.was, n, s.ids);
+    if(s.back){ const b = s.back, r = b.d || recipeById(b.id); if(r){ const l = recipeColls(r).concat([n]); if(b.d) b.d.cols = l; else planCollsOf(b.id, l); } cs = b; A.render(); return; }
+    if(s.was && coll===s.was || !s.was){ coll = n; if(!s.was) collX = 1e6; } cs = null; A.showUndo(prev, s.was ? A.tf("{x} changed", { x:n }) : A.tf("{x} made", { x:n })); });
+  on("#collDrop", ()=>{ const prev = A.snapState(); planCollDrop(s.was); coll = ""; cs = null; A.showUndo(prev, A.tf("{x} deleted. Its recipes are still in your Library.", { x:s.was })); }); }
 function mineList(q, f, skip){ const st = planRecipeStats(), by = sortBy(), n = r => by==="most" ? (st[r.id]||{}).n || 0 : 0, at = r => by==="old" ? lastHad(r, st).at : "", S = by==="like" ? soc() : null; q = String(q||"").trim().toLowerCase();
-  return planSaved().filter(r => (!q || String(r.name||"").toLowerCase().includes(q) || cuisWords(r).includes(q)) && facetFits(mineFacets(r), f, skip))
+  return collOf(coll).filter(r => (!q || String(r.name||"").toLowerCase().includes(q) || cuisWords(r).includes(q)) && facetFits(mineFacets(r), f, skip))
     .sort((a,b)=>(S ? S.score(b)-S.score(a) : 0) || n(b)-n(a) || at(a).localeCompare(at(b)) || String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" })); }
 function mineCard(r, st){ const id = A.esc(r.id), day = A.planForDay, nm = r.name || "";
   const add = `data-prplan="${id}|${A.esc(day)}"`;   // v3.63: picking for a day, a tap anywhere on the card plans it there
-  return cardHTML({ name:nm, saved:true, ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
+  return cardHTML({ name:nm, saved:true, mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
     pin: day ? pinHTML(add, PLUS, A.tf("Add {x} to {d}", { x:nm, d:dayName(day) }), "add") : pinHTML(`data-prdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:nm })) }); }
 /* v3.71 (O's ask): three menus side by side, Cuisine, Course and Main ingredient, the same for Yours and the Library. One is open at a
    time; each choice says how many it would show with the search and the other filters as they are. v3.98: your own recipe has the cuisine it was
@@ -121,9 +176,9 @@ function mineFacets(r){ const L = r.lib ? libById(r.lib) : null; return { cuisin
 function facetFits(x, f, skip){ return ["cuisine","course","main"].every(k => k===skip || !f[k] || (f[k]==="-" ? !x[k] : x[k]===f[k])); }
 function filtered(){ const f = F[src]; return !!(f.cuisine || f.course || f.main || (src==="library" && (quick || light))); }
 /* v3.86 (O's pick): one row that slides, Saved and Library first, then the menus, then the Library's two quick ones; an open menu's choices are under it */
-function menusHTML(){ const lib = src==="library", f = F[src], every = (lib ? LIB : planSaved()) || [], facet = lib ? libFacets : mineFacets, nSaved = planSaved().length;
+function menusHTML(){ const lib = src==="library", f = F[src], every = (lib ? LIB : collOf(coll)) || [], facet = lib ? libFacets : mineFacets, nSaved = planSaved().length;
   const chip = (attr, on, label) => `<button ${attr} class="${on?'on':''}" aria-pressed="${!!on}">${label}</button>`;
-  const first = `${chip('data-prsrc="mine"', !lib, `${BOOKMARK(16)}${A.t("Saved")} · ${nSaved}`)}${chip('data-prsrc="library"', lib, `${A.t("Library")}${LIB?` · ${LIB.length}`:""}`)}`, row = x => `<div class="prfilt libscroll rfrow" role="group" aria-label="${A.t("Filters")}">${first}${x}</div>`;
+  const first = `${chip('data-prsrc="mine"', !lib, `${BOOKMARK(16)}${A.t("Library")} · ${nSaved}`)}${chip('data-prsrc="library"', lib, `${A.t("Ideas")}${LIB?` · ${LIB.length}`:""}`)}`, row = x => `<div class="prfilt libscroll rfrow" role="group" aria-label="${A.t("Filters")}">${first}${x}</div>`;
   if(!every.length) return row("");
   const each = every.map(facet), has = k => new Set(each.map(x=>x[k])), cz = has("cuisine"), cs = has("course"), ms = has("main");
   const opts = { cuisine:[...cz].filter(Boolean).map(c=>[c, A.t(c)]).sort((a,b)=>a[1].localeCompare(b[1])), course:A.COURSES.filter(([k])=>cs.has(k)).map(([k,l])=>[k, A.t(l)]), main:MAINS.filter(([k])=>ms.has(k)).map(([k,l])=>[k, A.t(l)]) };
@@ -138,8 +193,8 @@ function menusHTML(){ const lib = src==="library", f = F[src], every = (lib ? LI
   return `${row(keys.map(btn).join("") + (lib ? chip("data-libquick", quick, A.t("Under 30 min")) + chip("data-liblight", light, A.t("Under 600 kcal")) : ""))}${panel}`; }
 function noneHTML(q){ return `<div class="rwnone"><p class="hint">${A.t("Nothing found for that.")}</p>${filtered() ? `<button class="optaction" data-rfclear>${A.t("Clear the filters")}</button>` : ""}${q ? `<button class="optaction" data-webq="${A.esc(q)}">${A.SEARCH_SVG} ${A.esc(A.tf("Search the web for “{x}”", { x:q }))}</button>` : ""}</div>`; }
 function mineListHTML(){ const st = planRecipeStats(), q = mq.trim(), list = mineList(mq, F.mine);
-  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing saved yet. Tap Library for recipes to start with.")}</p>`;
-  if(!list.length) return noneHTML(q);
+  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing here yet. Tap Ideas for recipes to start with, or + to add yours.")}</p>`;
+  if(!list.length) return coll && !q && !filtered() ? `<div class="rwnone"><p class="hint">${A.esc(A.tf("Nothing in {x} yet.", { x:coll }))}</p><button class="optaction" data-rcoladd>${A.t("Choose its recipes")}</button></div>` : noneHTML(q);
   return wallHTML(list.map(r=>mineCard(r, st)).join("")); }
 
 /* ── the library ────────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -147,12 +202,13 @@ function libMatch(L, skip){ const q = lq.trim().toLowerCase();
   if(q && !(L.name.toLowerCase().includes(q) || L.cuisine.toLowerCase().includes(q) || L.ing.some(x=>String(x.name).toLowerCase().includes(q)))) return false;
   return facetFits(libFacets(L), F.library, skip) && !(quick && !(L.minutes<=30)) && !(light && !(L.kcal<600)); }
 function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
-  return cardHTML({ name:L.name, saved:!!libMine(L), sub:planMins(L.minutes)+" · "+libKcal(L), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
+  const mine = libMine(L);
+  return cardHTML({ name:L.name, saved:!!mine, mark: day ? null : mine ? [`data-prmark="${A.esc(mine.id)}"`, A.tf("Collections for {x}", { x:L.name })] : [`data-libmark="${id}"`, A.tf("Save {x} in your Library", { x:L.name })], sub:planMins(L.minutes)+" · "+libKcal(L), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
     pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : pinHTML(`data-libdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:L.name })) }); }
 function libListHTML(){ const list = (LIB||[]).filter(L=>libMatch(L)).sort((a,b)=>a.name.localeCompare(b.name, undefined, { sensitivity:"base" }));
   return list.length ? wallHTML(list.map(libCard).join("")) : noneHTML(lq.trim()); }
 function libHTML(){
-  if(!LIB) return `<p class="hint" role="status" style="text-align:left">${libErr ? A.t("Couldn't open the library. Check your connection and try again.") : A.t("Opening the library…")}</p>${libErr?`<button class="optaction" id="libRetry">${A.t("Try again")}</button>`:""}`;
+  if(!LIB) return `<p class="hint" role="status" style="text-align:left">${libErr ? A.t("Couldn't open Ideas. Check your connection and try again.") : A.t("Opening Ideas…")}</p>${libErr?`<button class="optaction" id="libRetry">${A.t("Try again")}</button>`:""}`;
   return `<div id="libList">${libListHTML()}</div>
     <p class="hint libnote" style="text-align:left">${A.t("Recipes chosen from well-known recipe sites. The method is in our own words; Link opens the original.")} ${A.t("Photos are of the dish, from Wikimedia Commons. Each recipe names its photographer.")}</p>`; }
 
@@ -162,11 +218,11 @@ export function recipesHTML(){ if(!LIB && !libErr) libGet().then(()=>A.softRende
   const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf("Adding to {d}", { d:dayName(day) }))}</span><button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
   if(W) return `<div class="prview">${forDay}${webHTML()}</div>`;
   { const S = soc(); if(S){ S.tidy(planSaved()); S.ask((lib ? LIB||[] : planSaved()).map(S.key)); } }
-  const label = lib ? A.t("Search the library") : A.t("Search your saved recipes");
+  const label = lib ? A.t("Search the ideas") : A.t("Search your Library");
   const add = A.plusOn() ? "" : `<button class="rwadd" id="prNew">${PLUS} ${A.t("Add recipe")}</button>`;   // the round + beside the bar adds one (O, 27 December 2026); here only where that button is over Shop's list
   /* v3.63 (O's ask): Add recipe is at the top, and picking for a day has Just a food beside it */
-  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="${lib?"libSearch":"prSearch"}" type="search" enterkeyhint="search" placeholder="${A.t("Search")}" value="${A.esc(lib?lq:mq)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${label}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
-  return `<div class="prview">${forDay}${find}${menusHTML()}${lib ? libHTML() : `<div id="prList">${mineListHTML()}</div>`}</div>`; }
+  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="${lib?"libSearch":"prSearch"}" type="search" enterkeyhint="search" placeholder="${!lib && coll ? A.esc(A.tf("Search in {x}", { x:coll })) : A.t("Search")}" value="${A.esc(lib?lq:mq)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${label}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
+  return `<div class="prview">${forDay}${find}${menusHTML()}${collsHTML()}${lib ? libHTML() : `<div id="prList">${mineListHTML()}</div>`}</div>`; }
 
 /* ── a recipe on its own page ───────────────────────────────────────────────────────────────────────────────────────────── */
 function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
@@ -295,7 +351,7 @@ function shotPageHTML(d){ const s = d.shot, err = !d.impBusy && d.impErr ? A.t(d
     <div class="rphero shot">${s.url ? imgHTML(s.url, true) : ""}</div><button class="rpback" id="paBack" aria-label="${A.t("Back")}">${BACK}</button>
     <div class="rpbody"><h2 class="disp">${A.t("Recipe from a photo")}</h2>
       ${err ? `<p class="pimpnote err shoterr" role="alert">${A.esc(err)}</p>${s.small ? `<button class="newlist" id="paShotAgain">${A.t("Try again")}</button>` : ""}<button class="optaction" id="paShotOther">${A.t("Choose another photo")}</button>`
-      : `<div class="shotsteps" role="status" aria-live="polite">${steps.map((x, i)=>`<p class="${i<s.stage ? "ok" : i===s.stage ? "now" : ""}"${i>s.stage ? ' aria-hidden="true"' : ""}>${i<s.stage ? TICK(20) : i===s.stage ? `<span class="spin" aria-hidden="true"></span>` : `<i aria-hidden="true"></i>`}<span>${A.t(i<s.stage ? done[i] : x)}</span></p>`).join("")}</div>${s.slow && s.stage===1 ? `<p class="pimpnote" role="status">${A.t("Still reading. A full page can take up to a minute.")}</p>` : ""}`}
+      : `<div class="shotsteps" role="status" aria-live="polite">${steps.map((x, i)=>`<p class="${i<s.stage ? "ok" : i===s.stage ? "now" : ""}"${i>s.stage ? ' aria-hidden="true"' : ""}>${i<s.stage ? TICK(20) : i===s.stage ? `<span class="spin" aria-hidden="true"></span>` : `<i aria-hidden="true"></i>`}<span>${A.t(i<s.stage ? done[i] : x)}</span></p>`).join("")}</div>${s.slow && s.stage===1 ? `<p class="pimpnote" role="status">${A.t("Still reading. A full page can take up to a minute.")}</p>` : ""}${s.small ? `<button class="optaction" id="paShotMore">${PLUS} ${A.t("Add a page or another recipe")}</button>` : ""}`}
     </div></div></div>`; }
 export function readPageHTML(){ const d = A.planAdd; if(!d || d.edit || d.kind!=="recipe") return "";
   if(d.shot && !d.read && d.step!=="form") return shotPageHTML(d);
@@ -310,15 +366,16 @@ export function readPageHTML(){ const d = A.planAdd; if(!d || d.edit || d.kind!=
     <button class="rpback" id="paBack" aria-label="${A.t("Back")}">${BACK}</button>${more ? `<button class="rpback rpshare" data-rpshare aria-label="${A.t("Share")}">${SEND}</button><button class="rpback rpmore" data-rpmore aria-label="${A.t("More")}">${DOTS(22)}</button>` : ""}
     <div class="rpbody">
       ${busy ? `<h2 class="disp">${A.esc(name)}</h2>` : `<input class="rpin rpname" id="paName" value="${A.esc(name)}" placeholder="${A.t("Recipe name")}" aria-label="${A.t("Recipe name")}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" />`}
-      ${busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Reading the recipe…")}</div>` : `${d.shot && pic ? `<div class="shotfix" role="group" aria-label="${A.t("Picture")}"><button data-shotfix="turn">${TURN}<span>${A.t("Turn")}</span></button>${d.shot.box ? `<button data-shotfix="whole">${FRAME}<span>${A.t(d.shot.whole ? "Only the dish" : "Whole photo")}</span></button>` : ""}</div>` : ""}${d.about ? `<p class="paabout">${A.esc(d.about)}</p>` : ""}
+      ${busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Reading the recipe…")}</div>` : `${d.shot && pic ? `<div class="shotfix" role="group" aria-label="${A.t("Picture")}"><button data-shotfix="turn">${TURN}<span>${A.t("Turn")}</span></button>${d.shot.box ? `<button data-shotfix="whole">${FRAME}<span>${A.t(d.shot.whole ? "Only the dish" : "Whole photo")}</span></button>` : ""}${d.many ? "" : `<button id="paShotMore">${PLUS}<span>${A.t("Add a page")}</span></button>`}</div>` : ""}${d.about ? `<p class="paabout">${A.esc(d.about)}</p>` : ""}
       ${tabsHTML(name, "paTabIng", "paTabMethod", tab, n, ns, link, false, "", more)}
       ${doRow(undefined, "paserv", d.serves||d.servings||4)}
       <div class="rppart${d.hold?" hold":""}">${servesNote(d.serves||d.servings||4, d.servings||4)}
-      ${tab==="method" ? planStepsHTML(steps, d.ing, 1) : cuisinePicker(recipeCuisine(d))+ingEditHTML(d)}</div>`}
+      ${tab==="method" ? planStepsHTML(steps, d.ing, 1) : cuisinePicker(recipeCuisine(d))+collsRow("paCols", d.cols||[])+ingEditHTML(d)}</div>`}
     </div>
     ${busy ? "" : `<div class="rpfoot three">${footHTML({ save:'id="paSaveOnly"', list: n ? 'id="paList"' : "", plan: d.pick ? 'id="paGo"' : 'id="paPlan"', label: d.pick ? A.tf("Add to {x}", { x:shortDay(d.pick) }) : PLAN() })}</div>`}
   </div>${more ? menuHTML(d, [['id="paEdit"', PEN, "Edit"]]) : ""}</div>`; }
-export function recipePageHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) A.planAdd = null;
+export function recipePageHTML(){ return recipeHTML() || (BAT && !A.planAdd && A.planView==="recipes" ? BAT.html() : ""); }   // several photos being read stay behind a recipe opened from them
+function recipeHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) A.planAdd = null;
   const c = openRecipe(); if(!c){ if(!A.planPick) page = null; return ""; }
   const { on, o, r } = c, isLib = c.kind==="lib", ed = editing(), P = on ? "pp" : "lb";
   if(!isLib && r.lib && !LIB && !libErr) libGet().then(()=>A.softRender()).catch(()=>{ libErr = true; });   // its photo comes with the library, which the week has not opened
@@ -383,7 +440,7 @@ function wireCook(c, $, on){ const n = (Array.isArray(c.r.steps) ? c.r.steps : [
     k.fin = true; cookAt.delete(key); if(c.kind==="mine"){ k.was = c.r.cooked||""; k.kept = true; planCooked(c.r.id, A.dayKey(new Date())); } draw("#ckDone"); });
   const v = $("#ckView"); if(v) v.onkeydown = e=>{ if(e.key==="Escape"){ e.stopPropagation(); if(k.ing) ing(false)(); else shut(); } }; }
 /* v3.88 (O: "when on methods, make sure the screen stays on as well"): the page asks for the screen while a method is being read, in Cook view or not */
-export function recipeAwake(){ const d = A.planAdd; if(d && !d.edit) return d.kind==="recipe" && d.step==="form" && !!d.read && d.tab==="method";
+export function recipeAwake(){ if(BAT && BAT.busy()) return true; const d = A.planAdd; if(d && !d.edit) return d.kind==="recipe" && d.step==="form" && !!d.read && d.tab==="method";
   if(editing() || !(A.planPick || A.planView==="recipes")) return false; const c = openRecipe(); return !!c && !!(c.o.cook || c.o.tab==="method"); }
 
 /* ── Plan: the days from today in one row that slides, and the meal, on one sheet; a planned meal is moved, copied or removed on the same one ─────── */
@@ -394,7 +451,8 @@ const daysAt = (k, not) => planEntries(k).filter(e=>e.id!==not);
 /* the first of the seven days that has no such meal yet, else the first */
 function freeDay(from, slot){ const ks = sevenFrom(from); return ks.find(k=>!planEntries(k).some(e=>!mealSlotsOn() || (e.slot||"dinner")===slot)) || ks[0]; }
 function sheetName(){ const d = daySheet; if(d.kind==="read") return (A.planAdd && A.planAdd.name) || ""; const r = d.kind==="lib" ? libById(d.id) : recipeById(d.id); return r ? r.name||"" : null; }
-export function daySheetHTML(){ if(!daySheet) return ""; const s = daySheet, nm = sheetName(), on = s.kind==="on", me = on ? planEntries(s.at.day).find(e=>e.id===s.at.id) : null;
+export function daySheetHTML(){ return dayPlanHTML()+collSheetHTML(); }
+function dayPlanHTML(){ if(!daySheet) return ""; const s = daySheet, nm = sheetName(), on = s.kind==="on", me = on ? planEntries(s.at.day).find(e=>e.id===s.at.id) : null;
   if(nm===null || (on && !me) || (s.kind==="read" && !A.planAdd)){ daySheet = null; return ""; }
   const today = A.dayKey(new Date()), fmt = o => { const x = new Intl.DateTimeFormat(A.dateLoc(), o); return k => x.format(new Date(k+"T00:00:00")).replace(/\.$/,""); };
   const f = (k, o) => fmt(o)(k), wd = fmt({ weekday:"short" }), whole = fmt({ weekday:"long", day:"numeric", month:"long" });
@@ -434,11 +492,11 @@ function planIt(kind, v, o){ const i = v.lastIndexOf("|"), id = v.slice(0,i), da
   if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev); }
 /* a recipe just read in: saved first, then planned or opened to edit; its page goes on as the saved recipe's */
 function readKeep(){ const d = A.planAdd; if(!d || !(d.name||"").trim()){ A.showToast(A.t("A recipe needs a name.")); return ""; }
-  const rid = d.rid = newRid(); d.menu = false; planCommitAdd("keep"); return rid; }
+  const rid = d.rid = newRid(); d.menu = false; planCommitAdd("keep"); if(d.many) d.many(rid); return rid; }
 function readOpen(rid){ if(A.planView!=="recipes"){ A.planView = "recipes"; } page = { kind:"mine", id:rid, tab:"" }; }
 function sheetGo(copy){ const s = daySheet; if(!s) return;
   /* Undo takes the meal back, not the recipe that was read */
-  if(s.kind==="read"){ const sv = A.planAdd && A.planAdd.serves, rid = readKeep(); if(!rid) return; const prev = A.snapState(); planAddRecipeTo(s.day, rid, { slot:s.slot, serves:sv }); readOpen(rid); planned((recipeById(rid)||{}).name||"", s.day, prev); return; }
+  if(s.kind==="read"){ const many = !!(A.planAdd && A.planAdd.many), sv = A.planAdd && A.planAdd.serves, rid = readKeep(); if(!rid) return; const prev = A.snapState(); planAddRecipeTo(s.day, rid, { slot:s.slot, serves:sv }); if(!many) readOpen(rid); planned((recipeById(rid)||{}).name||"", s.day, prev); return; }
   if(s.kind!=="on"){ planIt(s.kind, s.id+"|"+s.day, s); return; }
   const prev = A.snapState(), at = s.at, e = planEntries(at.day).find(x=>x.id===at.id); if(!e){ daySheet = null; A.render(); return; }
   const nm = A.cap((recipeById(e.rid)||{}).name || e.name || ""), dn = dayName(s.day), same = s.day===at.day; daySheet = null;
@@ -466,7 +524,7 @@ function webRead(k){ const url = k==="link" ? linkIn(W.q.trim()) : "", text = W.
   const what = url ? { url } : { text }; webTo({ read:what, imp: url ? "link" : "paste", impVal: url || text, web:{ title: url ? (via ? A.tf("Link from {x}", { x:via[0] }) : hostOf(url)) : A.t("Your recipe"), url } }, what); }
 /* once it is kept: picking for a day, on to the week as with any other pick; and a link or a text that has been read is done with. The results of a search stay. */
 function webTo(o, payload){ const pick = A.planForDay, day = pick || (A.planWeek===0 ? A.dayKey(new Date()) : planWeekKeys(A.planWeek)[0]), read = payload===o.read; delete o.read;
-  o.web.kept = () => { if(pick && A.planForDay===pick) A.planPickDone(); else if(read) W = null; }; A.planAdd = Object.assign(A.newPlanAdd(day, "recipe"), { pick }, o); planImport(payload); }
+  o.cols = recipesColl(); o.web.kept = () => { if(pick && A.planForDay===pick) A.planPickDone(); else if(read) W = null; }; A.planAdd = Object.assign(A.newPlanAdd(day, "recipe"), { pick }, o); planImport(payload); }
 /* what Talk heard: a dish is searched for, a recipe read out is written down. The words stay in the box, to put right. */
 export function webSay(q, o){ W = webNew(String(q||"").trim(), Object.assign({ said:true }, o)); page = daySheet = null; A.render(); window.scrollTo(0,0); if(!W.cut) webGo(); }   // cut: a part was lost on the way, so it is looked over first
 /* v3.70 (O's ask): one row of filters, the ones that read best first; five since the one page, as Recipes' own Search finds the saved ones. Google
@@ -524,11 +582,11 @@ async function webSearch(){ if(!W) return; const q = webWords(); if(!q) return;
   A.softRender(); }
 /* + : reads the page (or has the idea written out) and keeps it, without leaving the results. Picking for a day, it goes on that day. */
 async function webAdd(x){ if(x.st==="busy") return; const day = A.planForDay; x.st = "busy"; x.msg = ""; A.render();
-  const got = await planQuickAdd(x.url ? { url:x.url } : { dish:x.title }, { title:x.title, pic:x.pic });
+  const got = await planQuickAdd(x.url ? { url:x.url } : { dish:x.title }, { title:x.title, pic:x.pic, cols:recipesColl() });
   if(!got.rid){ x.st = "err"; x.msg = got.err; x.code = got.code; A.softRender(); return; }
   x.st = "done"; x.rid = got.rid; const r = recipeById(got.rid);
   if(day && A.planForDay===day){ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)){ planned((r && r.name) || x.title, day, prev); return; } }
-  A.showAction(A.t("Added to your recipes"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); }); }
+  A.showAction(A.t("Added to your Library"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); }); }
 /* the photo: look inside first — the same check-and-add page as Add recipe, which also has the ways on when a page can't be read */
 function webInside(x){ webTo({ imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" }, x.url ? { url:x.url } : { dish:x.title }); }
 
@@ -583,8 +641,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
     on("#rpList", ()=>{ const at = plannedAt(c); A.recipeToList(c.r, (at && at.e.serves) || c.o.serves); });
     on("#rpDay", ()=>{ const at = plannedAt(c); if(!at) return; const t = A.dayKey(new Date()), mon = dayPlus(at.day, -((new Date(at.day+"T12:00:00").getDay()+6)%7));
       daySheet = { kind:"on", id:c.r.id, at:{ day:at.day, id:at.e.id }, day:at.day, slot:at.e.slot||"", from: at.day>=t && at.day<=dayPlus(t, 6) ? t : mon }; A.render(); });
-    const unsave = ()=>{ const prev = A.snapState(); c.o.menu = false; planUnsave(c.r.id); A.showUndo(prev, A.tf("{x} removed from Saved", { x:c.r.name||"" })); };
-    on("#lbSave", ()=>{ if(c.kind!=="lib" && !c.r.hid){ unsave(); return; } const prev = A.snapState(); if(c.kind==="lib") libAdopt(c.r); else planResave(c.r.id); A.showUndo(prev, A.tf("{x} saved", { x:c.r.name||"" })); });
+    on("#lbSave", ()=>{ if(c.kind!=="lib" && !c.r.hid){ c.o.menu = false; cs = { kind:"of", id:c.r.id }; A.render(); return; } const prev = A.snapState(); if(c.kind==="lib") libAdopt(c.r); else planResave(c.r.id); A.showUndo(prev, A.tf("{x} is in your Library", { x:c.r.name||"" })); });
     on("#lbEdit", ()=>{ const rid = libAdopt(c.r); page.menu = false; A.editRecipe(rid); A.showToast(A.t("Saved, so you edit your own copy")); }); }
   if(c && !editing()) wireCook(c, $, on);
   if(SOC) SOC.wire(c && !editing() ? c.r : null, ()=>{ const b = $("#lbSave"); if(b) b.click(); });
@@ -595,8 +652,10 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   /* a recipe just read in */
   { const cz = $("#paCuisine"); if(cz) cz.onchange = ()=>{ if(!A.planAdd) return; A.planAdd.cuisine = cz.value; A.render(); }; }
   all("[data-shotfix]", b=>planPhotoFix(b.dataset.shotfix)); on("#paShotAgain", planPhotoGo);
+  on("#paShotMore", ()=>{ const d = A.planAdd; if(!d || !d.shot || !d.shot.small) return; const y = d.fan ? d.fan.y : 0; A.planAdd = null; if(d.pick) A.planForDay = d.pick; A.planView = "recipes"; batchGet().then(m=>m.from(d.shot, y)).catch(()=>{ A.planAdd = d; A.render(); A.showToast("Couldn't open this page. Check your connection and try again."); }); });
+  wireColls($, on, all); if(BAT) BAT.wire($, on, all);
   on("#paShotOther", ()=>A.pickFile({ accept:"image/*" }).then(f=>{ if(f && A.planAdd && A.planAdd.shot) planPhotoRead(f); }));
-  on("#paSaveOnly", ()=>{ const rid = readKeep(), rec = A.planView==="recipes"; if(!rid) return; const nm = (recipeById(rid)||{}).name||""; if(rec) readOpen(rid); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); });
+  on("#paSaveOnly", ()=>{ const many = !!(A.planAdd && A.planAdd.many), rid = readKeep(), rec = A.planView==="recipes"; if(!rid) return; const nm = (recipeById(rid)||{}).name||""; if(rec && !many) readOpen(rid); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); });
   on("#paList", ()=>A.recipeToList(Object.assign({}, A.planAdd, { servings:A.planAdd.servings||4 }), A.planAdd.serves));
   on("#paPlan", ()=>{ const s = dayPick("read", ""); s.slot = "dinner"; daySheet = s; A.render(); });
   on("#paEdit", ()=>{ const rid = readKeep(); if(!rid) return; readOpen(rid); A.editRecipe(rid); A.showToast(A.t("Saved, so you edit your own copy")); });
@@ -640,6 +699,9 @@ function wireWeb(){ const f = A.app.querySelector("#webForm"), q = f && f.queryS
 function wireCards(){ const all = (s, f) => A.app.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>f(b); });
   all("[data-libopen]", b=>{ page = { kind:"lib", id:b.dataset.libopen, tab:"" }; A.render(); });
   all("[data-propen]", b=>{ page = { kind:"mine", id:b.dataset.propen, tab:"" }; A.render(); });
+  all("[data-prmark]", b=>{ cs = { kind:"of", id:b.dataset.prmark }; A.render(); });
+  all("[data-libmark]", b=>{ const L = libById(b.dataset.libmark), prev = A.snapState(); if(!L) return; libAdopt(L); A.showUndo(prev, A.tf("{x} is in your Library", { x:L.name })); });
+  all("[data-rcoladd]", ()=>{ cs = { kind:"one", was:coll, name:coll, ids:new Set(collOf(coll).map(r=>r.id)), err:"", back:null }; A.render(); });
   all("[data-libdays]", b=>{ daySheet = dayPick("lib", b.dataset.libdays); A.render(); });
   all("[data-prdays]", b=>{ daySheet = dayPick("mine", b.dataset.prdays); A.render(); });
   all("[data-libplan]", b=>planIt("lib", b.dataset.libplan));
