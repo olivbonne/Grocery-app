@@ -17,7 +17,7 @@ async function walk(page, o) { const bad = [], shot = (o && o.shot) || (async ()
     if (s === 'Help') await go('#optDiagFold'); await see(s);
     for (const sub of await page.evaluate(() => [...document.querySelectorAll('.optgrpbody .optgo[data-optgo], #optPrivacy')].filter(e => e.getClientRects().length).map(e => e.dataset.optgo || 'Privacy'))) { await go(sub === 'Privacy' ? '#optPrivacy' : `.optgo[data-optgo="${sub}"]`); if (sub === 'Privacy') await page.waitForTimeout(500); await see(s + ' › ' + sub); await go('#lookBack'); } }
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optLook');
-  for (const a of ['page', 'bars', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
+  for (const a of ['page', 'bars', 'plus', 'sheets']) { await go(`[data-lk-area="${a}"]`); await see('Advanced look › ' + a);
     if (a === 'sheets') for (const k of ['smart', 'add', 'card', 'other', 'edit']) { await go(`[data-lk-sheet="${k}"]`); await see('Advanced look › Sliders › ' + k); } }
   await home(); await go('.optsect[data-sect="Look"]'); await go('#optTileLook'); for (const a of ['tiles', 'heads']) { await go(`[data-lk-area="${a}"]`); await see('Advanced tile look › ' + a); }   // v3.75; v3.92: from Look
   return bad; }

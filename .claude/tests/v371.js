@@ -12,7 +12,9 @@
    F. Reuse a week: saved and past weeks, free days first, meals already planned kept, Replace on request, Undo; Save this week on the page;
       nothing offered on a past week or when there is nothing to reuse;
    G. the three filter menus: what each keeps, counts that come true, combined with search and each other, cleared in one tap, on Yours
-      and the Library; a recipe's main ingredient is read right. */
+      and the Library; a recipe's main ingredient is read right. 
+   SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
+   the page where the + is over Shop's list, so that place is chosen here and every check below still counts. */
 const path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');
@@ -38,7 +40,7 @@ const seedOf = plan => `(() => {
   localStorage.setItem("ml_cache_v101", JSON.stringify({
     items:[{id:"i1",name:"milk",qty:1,cat:"fresh",sub:"",weight:"",note:"",where:"",checked:false,by:"O"}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", plan:${JSON.stringify(plan)} }));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","0"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
   localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1");
 })()`;

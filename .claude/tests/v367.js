@@ -17,7 +17,9 @@
    - no saved recipes, too few recipes, next week, a library that can't open, and offline are each handled in words.
 
    TEST-BUG NOTES CARRIED FORWARD: as v365.js (drive the real control; assert WHICH value; idempotent seed; fixed clock). The
-   dinners are chosen at random, so a check compares what is stored with what the sheet showed, never with a fixed name. */
+   dinners are chosen at random, so a check compares what is stored with what the sheet showed, never with a fixed name. 
+   SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
+   the page where the + is over Shop's list, so that place is chosen here and every check below still counts. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -43,7 +45,7 @@ const seedOf = (recipes, days, extra) => `(() => {
     items:[{id:"i1",name:"milk",qty:1,cat:"fresh",sub:"",weight:"",note:"",where:"",checked:false,by:"O"}], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries",
     plan:{ days:${JSON.stringify(days)}, saved:[], recipes:${JSON.stringify(recipes)} } }));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","0"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
   localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1"); ${extra||''}
 })()`;

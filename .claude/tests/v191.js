@@ -125,7 +125,7 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
     /* The recipe importer. */
     await mk(MODEL_ERR);
     await tap('#planNav'); await require('./_recipe-form.js').week(page); await openPast();
-    await tap('.pdmore'); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+    await tap('.pdmore'); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */
     await tap('[data-pimp="link"]');
     await page.fill('#paImpVal', 'https://recipes.example.com/goulash');

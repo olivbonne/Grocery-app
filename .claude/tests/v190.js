@@ -25,7 +25,9 @@
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.90 (this suite): a Playwright route handler is NOT a count of what the app did. Measured here,
      one fetch() from the page arrived as two route invocations and two request events, which read as
-     "the app imported twice" when it had imported once. What the app did is counted in the page. */
+     "the app imported twice" when it had imported once. What the app did is counted in the page. 
+   SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
+   the page where the + is over Shop's list, so that place is chosen here and every check below still counts. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -50,7 +52,7 @@ const SEED = (meals)=>`(() => {
     baMeta:{label:"Buy again",emoji:"b",img:"",pos:99}, predictReset:0, purch:{}, plan:{ days, recipes:[] } }));
   localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:[]}));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
   localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_caton","1");
 })()`;
 

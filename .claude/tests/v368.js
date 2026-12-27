@@ -205,7 +205,7 @@ const seed = `(() => {
     reply = () => ({ status:200, body:{ source:'web', results:[{ title:'Friday pie', url:'https://recipes.example.com/pie', site:'recipes.example.com', pic:JPG }] } });
     await tap('#webBack', 400); await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-26"]', 900);
     ok('picking for a day, the bar says which', /Saturday/.test(await page.locator('.prfor').textContent()), '');
-    await tap('#prNew', 700); await RF.webSearch(page, 'pie');
+    await require('./_recipe-form.js').add(page); await RF.webSearch(page, 'pie');
     ok('…and it is still there on the search', /Saturday/.test(await page.locator('.prfor').textContent()), '');
     await tap('[data-webadd="0"]', 1000);
     P = await plan(); const pie = P.recipes.find(r=>r.src==='https://recipes.example.com/pie');

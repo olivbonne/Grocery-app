@@ -11,7 +11,9 @@
       a recipe of the Library that isn't saved can be cooked and nothing is kept; a long step can be read to its end;
    E. the sort button: today's order until it is used, remembered after a reload; Longest ago goes by the last day planned or cooked, then coming up,
       then never planned, and says so on each tile; an appearance slot does not wipe it (both exclusion lists);
-   F. French, a narrow phone and a dark theme: nothing cut or off the side; every button big enough. */
+   F. French, a narrow phone and a dark theme: nothing cut or off the side; every button big enough. 
+   SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
+   the page where the + is over Shop's list, so that place is chosen here and every check below still counts. */
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const RF = require('./_recipe-form.js');
@@ -35,7 +37,7 @@ const seedOf = (plan, more) => `(() => {
   localStorage.setItem("ml_cache_v101", JSON.stringify({
     items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O"], name:"Groceries", plan:${JSON.stringify(plan)} }));
   localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}]));
-  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O");
+  localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_addpos","center"); localStorage.setItem("ml_me","O");
   localStorage.setItem("ml_shop","0"); localStorage.setItem("ml_optcoll","[]"); localStorage.setItem("ml_appmig163","1");
   localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_nosmall","1");${more||""}
 })()`;

@@ -82,7 +82,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
   const recipe = async nm=>((await plan()).recipes||[]).find(r=>r.name===nm) || null;
   const picSize = p=>page.evaluate(src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res([i.naturalWidth,i.naturalHeight]); i.onerror=()=>res(null); i.src=src; }), p);
-  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await tap('#prNew'); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
+  const linkImport = async(day, url)=>{ await tap(`.pdmore[data-pd="${day}"]`); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await tap('[data-pimp="link"]');
     await page.fill('#paImpVal', url); await tap('#paImpGo', 1200); };
 
   try{

@@ -124,7 +124,7 @@ const seed = `(() => {
 
     /* ── E. the add sheet's way to the Recipes view ────────────────────── */
     /* SUPERSEDED by v3.63: "+ Dinner" opens Recipes picking for its day; its Add recipe opens the add sheet */
-    await tap('.pghost'); await tap('#prNew');
+    await tap('.pghost'); await require('./_recipe-form.js').add(page);
     ok('precondition: "+ Dinner" opens the add sheet', await has('#paSheet'), '');
     /* SUPERSEDED by v3.66 (O's ask): the add sheet has no Your recipes fold and no "Recipes ›"; it opens over the Recipes view */
     ok('…which no longer carries "Recipes ›"', !(await has('#paRecView')), '');

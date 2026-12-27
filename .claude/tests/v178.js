@@ -72,12 +72,12 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v2.18: the bars' controls live on the "Customise the look" page now, so opening Settings for
      this suite means Settings and then that page — unless Settings reopens on it (it remembers, in memory).
      Still protects everything below unchanged: the controls are the same, one tap further in. */
-  const settings = async()=>{ await tap('#setNav, #setNavL'); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
+  const settings = async(at)=>{ await tap('#setNav, #setNavL'); if(!(await page.locator('#lookBack').count())) await tap('#optLook');
     /* SUPERSEDED by v3.49: the Advanced look page shows one area at a time — the bars are under Bars. Still protects the same checks. */
-    await page.evaluate(()=>{ const b=document.querySelector('[data-lk-area="bars"]'); if(b && !b.classList.contains('on')) b.click(); }); await page.waitForTimeout(400); };
+    await page.evaluate(a=>{ const b=document.querySelector(`[data-lk-area="${a}"]`); if(b && !b.classList.contains('on')) b.click(); }, at||'bars'); /* SUPERSEDED by v3.94 (O's ask): the + has a page of its own there, + button. The same controls */ await page.waitForTimeout(400); };
   const shop = ()=>tap('#cartNav, #cartNavL');
   /* every stepper is driven by its real button, N times */
-  const bump = async(key, n)=>{ const d=n<0?-1:1;
+  const bump = async(key, n)=>{ const d=n<0?-1:1; const ar=/^srch/.test(key)?'plus':'bars'; await page.evaluate(a=>{ const b=document.querySelector(`[data-lk-area="${a}"]`); if(b && !b.classList.contains('on')) b.click(); }, ar); await page.waitForTimeout(200);   /* v3.94: the + button's page */
     for(let i=0;i<Math.abs(n);i++){
       await page.locator(`[data-opt-num="${key}"][data-opt-delta="${d}"]`).first().click();
       await page.waitForTimeout(220);
@@ -223,7 +223,7 @@ const SEED = (extra)=>`(() => {
   // ═══════════════════════════════════════════════════════════════════
   await mk();
   const pillBase = await page.evaluate(()=>getComputedStyle(document.querySelector('.addpill')).backgroundColor);
-  await settings();
+  await settings('plus');
   await page.locator('[data-opt-srchbar="blue"]').click(); await page.waitForTimeout(600);
   await shop();
   const painted = await page.evaluate(()=>{ const p=document.querySelector('.addpill'); const s=getComputedStyle(p);
@@ -232,7 +232,7 @@ const SEED = (extra)=>`(() => {
      JSON.stringify({was:pillBase, now:painted.bg}));
   ok('…with text that reads on it', painted.col==='rgb(255, 255, 255)', painted.col);
 
-  await settings();
+  await settings('plus');
   await page.locator('[data-opt-bara="srch|-1"]').click(); await page.waitForTimeout(400);
   await shop();
   const faded = await page.evaluate(()=>{ const s=getComputedStyle(document.querySelector('.addpill'));
@@ -248,7 +248,8 @@ const SEED = (extra)=>`(() => {
   const sec = await page.evaluate(()=>{
     const names=[...document.querySelectorAll('.optsect')].map(s=>s.dataset.sect);
     const h=[...document.querySelectorAll('.optsect')].find(s=>s.dataset.sect==='Bars and overlays');
-    const body=h&&h.nextElementSibling;
+    const body0=h&&h.nextElementSibling, plus=[...document.querySelectorAll('.optsect')].find(s=>s.dataset.sect==='The + button');
+    const body=body0&&plus&&{ querySelectorAll:q=>[...body0.querySelectorAll(q), ...plus.nextElementSibling.querySelectorAll(q)] };   /* v3.94: the + button's rows are a section of their own */
     const subs=body?[...body.querySelectorAll('.optsub')].map(s=>s.textContent.trim()):[];
     const nums=body?[...body.querySelectorAll('[data-opt-num]')].map(b=>b.dataset.optNum):[];
     const cols=body?[...body.querySelectorAll('[data-opt-topbar],[data-opt-navbar],[data-opt-srchbar]')]
@@ -264,7 +265,7 @@ const SEED = (extra)=>`(() => {
      user has added.
      SUPERSEDED by v3.89: the third is "Add button" (it was "Search bar"), as it can now be the round + beside the bar. */
   ok('…with one subhead per built-in tile, in order',
-     sec.subs.slice(0,3).join(',')==='Top bar,Bottom bar,Add button', JSON.stringify(sec.subs));
+     sec.subs.slice(0,2).join(',')==='Top bar,Bottom bar' && sec.names.includes('The + button') /* v3.94 */, JSON.stringify(sec.subs));
   ok('…a colour row for each', sec.cols.length===3, JSON.stringify(sec.cols));
   ok('…a transparency for each', sec.alpha===6, String(sec.alpha));
   ok('…and every geometry number present exactly once',

@@ -99,7 +99,7 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
   const openRecipe = async(i)=>{
     await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg'].forEach(sel=>{ const b=document.querySelector(sel); if(b) b.click(); }); });
     await page.waitForTimeout(500); await openPast();
-    await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
+    await page.locator('.planday').nth(i||0).locator('[data-pd]').click(); await page.waitForTimeout(500); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */
     await page.waitForTimeout(650); /* SUPERSEDED by v3.64: Add recipe has no Recipe | Just a food switch; Just a food is beside Add recipe in Recipes */ };
   const sheet = ()=>page.evaluate(()=>{
     const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return { open:false };   // v3.70: a recipe is edited on its own page

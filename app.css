@@ -22,6 +22,10 @@
   :root{
     --ink:#232019; --paper:#F6F2E7; --accent:#D2542B;
     --br-tile:#FFFFFF;   /* v3.66: under a service's logo, white on every theme */
+    --fc-paper:#FFFDF7; --fc-rust:#B33F22; --fc-ink:#232019;   /* the + button's ways, the same on every theme: they stand on the dimmed page */
+    --fc-e0:#7A4E9A; --fc-e1:#2E6FA3; --fc-e2:#3E7C3A; --fc-e3:#8F5E12; --fc-e4:#C73B5B;
+    --fc-p0:#E9D5F0; --fc-p1:#CFE3F3; --fc-p2:#D3E8C8; --fc-p3:#F6E2B3; --fc-p4:#F8D0D6;
+    --fc-s0:#C4471C; --fc-s1:#B23A3F; --fc-s2:#9A3158; --fc-s3:#7A3069; --fc-s4:#5A3372;
     --cu-blue:#2F6FB5; --cu-green:#3E8E3E; --cu-grey:#6B7280;   /* v2.85: count disc / unit pill colours */
     /* v1.42 item 8: text colour is user-selectable, but --ink is also load-bearing for borders and
        box edges. --text is the READABLE-TEXT half of it; the picker overrides only this. */
@@ -1688,27 +1692,55 @@
   .navplus:active { transform:scale(.95); }
   .bottomnav.withplus.plusl { transform:translate(calc(var(--navx, 0px) + var(--plusw) / 2), var(--navy, 0px)); }
   .plusl > .navplus { left:auto; right:calc(100% + 9px); }
-  /* Type, Talk and Photo round the + (js/addfan.js). The fan stands on a copy of the bar's own box, so its × is exactly on the +; from the + middle
-     the three are --fr away: level with it, at 45 degrees, and straight above. --fs is the side they open to. */
+  /* The column the + opens, on Shop and on Plan (js/addfan.js). It stands on a copy of the bar's own box, so its × is exactly on the +; the ways stand over the +,
+     the first clear of it (--first) and the others 74 px apart. --up and --big (where a way is, and how large) are written as the column turns. */
   .addfan { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:48; }
-  .fandim { position:absolute; inset:0; background:rgba(33,53,31,.45); touch-action:none; }
-  .bottomnav.fanbar { --fr:max(97px, calc(var(--navh, 66px) / 2 + 64px)); --fs:-1; height:var(--navh, 66px); box-sizing:border-box; background:none; border-color:transparent; box-shadow:none;
+  .addfan.turns { touch-action:none; user-select:none; -webkit-user-select:none; }
+  .addfan.peek { pointer-events:none; }
+  .fandim { position:absolute; inset:0; background:rgba(33,53,31,.55); touch-action:none; }
+  .bottomnav.fanbar { --first:max(78px, calc(var(--navh, 66px) / 2 + 44px)); --mid:calc(9px + var(--navh, 66px) / 2); height:var(--navh, 66px); box-sizing:border-box; background:none; border-color:transparent; box-shadow:none;
     -webkit-backdrop-filter:none; backdrop-filter:none; pointer-events:none; }
-  .bottomnav.fanbar.plusl { --fs:1; }
   .fanbar > button { pointer-events:auto; }
   .fanx { background:var(--text); color:var(--paper); }
   .fanx > svg { transform:rotate(45deg); }
-  .fanb { position:absolute; width:68px; height:68px; margin:-34px; padding:0; border:none; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-    background:var(--accent); color:var(--on-accent); font:inherit; font-size:13px; font-weight:800; line-height:1.1; box-shadow:0 8px 20px rgba(20,30,22,.32); touch-action:manipulation;
-    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; left:calc(100% + 9px + var(--navh, 66px) / 2 + var(--fs) * var(--fr) * var(--fx)); top:calc(50% - var(--fr) * var(--fy)); }
-  .plusl > .fanb { left:calc(-9px - var(--navh, 66px) / 2 + var(--fr) * var(--fx)); }
-  .fan0 { --fx:1; --fy:0; } .fan1 { --fx:.7071; --fy:.7071; } .fan2 { --fx:0; --fy:1; }
+  .fanb { position:absolute; left:calc(100% + var(--mid)); top:calc(50% - var(--first) - var(--up, 0px)); width:68px; height:68px; margin:-34px; padding:0; border:none; border-radius:50%; display:grid; place-items:center;
+    background:var(--fb, var(--accent)); color:var(--ff, var(--on-accent)); font:inherit; box-shadow:0 8px 20px rgba(20,30,22,.32); touch-action:manipulation; scale:var(--big, 1);
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .turns .fanb { touch-action:none; }
+  .plusl > .fanb { left:calc(-1 * var(--mid)); }
+  .fanbar > .fanb.far { pointer-events:none; }
+  .fanw { position:absolute; right:calc(100% + 8px); top:50%; transform:translateY(-50%); width:max-content; max-width:calc(min(100vw, 480px) - 100px); box-sizing:border-box; padding:11px 15px; border-radius:22px; background:rgba(28,26,20,.8); color:#fff; font-size:clamp(16px, 4.87vw, 19px); font-weight:800; line-height:1.15; text-align:left; }
+  .fanw small { display:inline-block; margin:-2px 0 -2px 8px; padding:2px 8px; white-space:nowrap; border-radius:99px; background:#FFB79E; color:var(--fc-ink); font-size:15px; font-weight:800; }
+  .plusn { position:absolute; top:-5px; right:-3px; min-width:26px; height:26px; box-sizing:border-box; padding:0 5px; border:2px solid var(--paper); border-radius:99px; display:grid; place-items:center; background:var(--text); color:var(--paper); font-size:14px; font-weight:800; line-height:1; }
+  body:has(> #addFan) .plusn { visibility:hidden; }
+  .plusl > .fanb > .fanw { right:auto; left:calc(100% + 8px); }
+  .fanlogos { display:grid; grid-template-columns:22px 22px; gap:3px; } .fanlogos .psocic { width:22px; height:22px; border-radius:6px; border:none; } .fanlogos .psocic img { width:15px; height:15px; }
+  /* which three are in view: a dot for each way, at the screen's edge */
+  .fandot { position:absolute; left:calc(100% + var(--mid) + 39px); top:calc(50% - var(--first) - 52px - var(--i) * 11px); width:7px; height:7px; margin:-3.5px; border-radius:50%; background:#fff; opacity:.4; }
+  .fandot.on { opacity:1; background:#FFB79E; }
+  .plusl > .fandot { left:calc(-1 * var(--mid) - 39px); }
+  .fantip { position:absolute; right:calc(-1 * var(--mid) - var(--navh, 66px) / 2); bottom:calc(50% + var(--first) + var(--at) * 74px - 26px); margin:0; padding:11px 16px; border-radius:99px; display:flex; align-items:center; gap:8px; background:rgba(28,26,20,.88); color:#fff; font-size:17px; font-weight:700; line-height:1.1; white-space:nowrap; }
+  .plusl > .fantip { right:auto; left:calc(-1 * var(--mid) - var(--navh, 66px) / 2); }
+  .fanpk { background:var(--text); color:var(--paper); } .fanpk > svg { transform:rotate(45deg); }
+  .fanpk.lit { background:var(--fb, var(--accent)); color:var(--ff, var(--on-accent)); scale:1.12; } .fanpk.lit > svg { transform:none; }
+  /* the six colours of the ways (Advanced look › + button). --fb the circle, --ff its drawing */
+  .fc-cream { --fb:var(--fc-paper); --ff:var(--fc-rust); } .fc-dark { --fb:var(--fc-ink); --ff:var(--fc-paper); } .fc-soft { --ff:var(--fc-ink); }
+  .fc-dark .fanx { background:var(--accent); color:var(--on-accent); }
+  .fc-each { --fb:var(--fc-e0); --ff:#fff; } .fc-each .k1 { --fb:var(--fc-e1); } .fc-each .k2 { --fb:var(--fc-e2); } .fc-each .k3 { --fb:var(--fc-e3); } .fc-each .k4 { --fb:var(--fc-e4); }
+  .fc-soft { --fb:var(--fc-p0); } .fc-soft .k1 { --fb:var(--fc-p1); } .fc-soft .k2 { --fb:var(--fc-p2); } .fc-soft .k3 { --fb:var(--fc-p3); } .fc-soft .k4 { --fb:var(--fc-p4); }
+  .fc-sunset { --fb:var(--fc-s0); --ff:#fff; } .fc-sunset .k1 { --fb:var(--fc-s1); } .fc-sunset .k2 { --fb:var(--fc-s2); } .fc-sunset .k3 { --fb:var(--fc-s3); } .fc-sunset .k4 { --fb:var(--fc-s4); }
   .fanb:active { transform:scale(.94); }
-  .fanb:focus-visible, .fanx:focus-visible { outline:3px solid var(--paper); outline-offset:-6px; border-radius:50%; }
-  @media (prefers-reduced-motion: no-preference) { .fandim { animation:fanfade .16s ease-out; }
-    .fanb { animation:fanout .2s cubic-bezier(.2,.9,.3,1.15) backwards; } .fan1 { animation-delay:.03s; } .fan2 { animation-delay:.06s; } }
+  .fanb:focus-visible, .fanx:focus-visible { outline:3px solid #fff; outline-offset:2px; border-radius:50%; }
+  .addfan:focus { outline:none; }
+  @media (prefers-reduced-motion: no-preference) { .fandim { animation:fanfade .16s ease-out; } .fandot, .fantip { animation:fanfade .2s ease-out; }
+    .fanb { animation:fanout .2s cubic-bezier(.2,.9,.3,1.15) backwards; } .fanb.k1 { animation-delay:.03s; } .fanb.k2 { animation-delay:.06s; } .fanb.k3, .fanb.k4 { animation-delay:.08s; } }
   @keyframes fanfade { from { opacity:0; } }
-  @keyframes fanout { from { opacity:0; transform:translate(calc(var(--fs) * -1 * var(--fr) * var(--fx)), calc(var(--fr) * var(--fy))) scale(.4); } }
+  @keyframes fanout { from { opacity:0; transform:translateY(calc(var(--first) + var(--up, 0px))) scale(.4); } }
+  /* their picker, in Settings */
+  .addcols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; width:100%; }
+  .addcols button { min-height:62px; padding:8px 4px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); font:inherit; font-size:15px; font-weight:700; }
+  .addcols button.on { border-color:var(--accent); box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .addcols span { display:flex; justify-content:center; margin-bottom:6px; } .addcols i { width:18px; height:18px; margin:0 -2.5px; border-radius:50%; border:1.5px solid var(--line); background:var(--fb, var(--accent)); }
   /* where the + sits: a label over each of its two rows */
   .placelbl { margin:10px 2px 5px; font-size:13px; font-weight:700; color:var(--muted); text-align:left; }
   .addplace { width:100%; } .addplace .placelbl:first-child { margin-top:0; }

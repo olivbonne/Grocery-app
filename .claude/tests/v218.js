@@ -44,7 +44,7 @@ const EVERYDAY = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED 
    exactly the look sections, in order, folded as an index. */
 /* SUPERSEDED by v2.69: v2.63's "Edit item" look section became "Sheets" (every sliding sheet, chosen at its top). */
 /* SUPERSEDED by v3.50: "Sheets" is called "Sliders" (the household). Still protects the same sections, in order. */
-const LOOK = ["Layout & motion","Colour","Bars and overlays","Sliders"];   // SUPERSEDED by v3.75: the headings and the tiles are on Advanced tile look, from Shopping; still protects: exactly its sections, in order
+const LOOK = ["Layout & motion","Colour","Bars and overlays","The + button","Sliders"];   // SUPERSEDED by v3.75: the headings and the tiles are on Advanced tile look, from Shopping; still protects: exactly its sections, in order
 //   // SUPERSEDED by v2.85: "Count and unit" is a look section (still protects: exactly the look sections, folded, in order). SUPERSEDED by v3.24: Count and unit is gone (the one tile); still protects the same
 
 (async () => {
@@ -99,7 +99,7 @@ const LOOK = ["Layout & motion","Colour","Bars and overlays","Sliders"];   // SU
        shows exactly the look sections, in order, and no search box; Category headings is colours only. */
     const area = async a=>{ await tap(`[data-lk-area="${a}"]`); return view(); };
     const byArea = []; let headsV = null;
-    for(const a of ['page','bars','sheets']){ const w = await area(a); byArea.push(...w.names); if(w.search) byArea.push('SEARCH'); }
+    for(const a of ['page','bars','plus','sheets']){ const w = await area(a); byArea.push(...w.names); if(w.search) byArea.push('SEARCH'); }
     ok('…showing exactly the look sections, and no search box', JSON.stringify(byArea)===JSON.stringify(LOOK), JSON.stringify(byArea));
     /* v3.75: the tiles' own page, reached from Shopping */
     await tap('#lookBack'); await tap('#optTileLook'); headsV = await area('heads');

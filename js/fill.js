@@ -115,6 +115,8 @@ const dayLong = k => dayDate(k).toLocaleDateString(A.dateLoc(), { weekday:"long"
 const dayShort = k => dayDate(k).toLocaleDateString(A.dateLoc(), { weekday:"short" }).replace(/\.$/,"");
 function weekNow(rules){ return fillPlanFor(A.planData(), A.LIB, A.planWeekKeys(F ? F.off : A.planWeek), A.planWeekKeys((F ? F.off : A.planWeek)-1), A.dayKey(new Date()), rules, A.mealSlotsOn()); }
 function poolNow(rules){ return fillPool(A.planData().recipes.filter(r=>!r.hid), A.LIB, rules, A.recipeCourse); }
+/* the shown week's days, from today on, whose dinner is free */
+function fillFree(){ return weekNow(rulesNow()).free; }
 /* the button under the week: only while a day from today on has no dinner */
 function fillButtonHTML(){ const n = weekNow(rulesNow()).free.length; if(!n) return "";
   return `<button class="flbtn" id="pwFill"><span>${A.t("Fill my week")}</span><small>${n===1 ? A.t("1 free dinner") : A.tf("{n} free dinners", { n })}</small></button>`; }
@@ -213,4 +215,4 @@ function wireFill(){ const q = s => A.app.querySelector(s), all = (s, fn) => A.a
 export function boot(app){ A = app;
 }
 
-export { fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill };
+export { fillFree, fillOpen, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill };

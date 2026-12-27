@@ -87,7 +87,7 @@ const seed = `(() => {
        w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos', JSON.stringify(w.map(d=>d.meals)));
 
     /* ── A. one tap fewer ──────────────────────────────────────────────── */
-    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(500); await page.locator('#prNew').click(); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(500); await require('./_recipe-form.js').add(page); /* SUPERSEDED by v3.63: + opens Recipes to pick for the day; its Add recipe opens this sheet */ await page.waitForTimeout(700);
     const sheet = await page.evaluate(()=>{ const s=document.querySelector('#paSheet');
       return s ? { head:(s.querySelector('.disp')||{}).textContent.trim(), kinds:[...s.querySelectorAll('.pakind button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')),
         imports:s.querySelectorAll('[data-pimp]').length, quick:[...s.querySelectorAll('[data-paquick]')].map(b=>b.textContent.trim()) } : null; });
@@ -105,7 +105,7 @@ const seed = `(() => {
     await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prFood');
     ok('Just a food opens the food form', (await has('#paName')) && (await has('#paGo')) && !(await has('[data-pimp]')), '');
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await tap('#prNew');
+    await page.locator('.planday').nth(4).locator('[data-pd]').click(); await page.waitForTimeout(600); await require('./_recipe-form.js').add(page);
     /* SUPERSEDED by v3.65 (O's ask on the phone): one From a photo, whose tap opens the iPhone's own menu (Photo Library, Take Photo, Choose File), in place of Take a photo and Choose from photos, so four. */
     ok('…and Add recipe opens the recipe sheet again', (await page.locator('#paSheet [data-pimp]').count())===5 && !(await has('#paName')), '');
     /* SUPERSEDED by v3.66 (O's ask): no Your recipes on the add sheet; the day's + lists them and a tap plans one */
@@ -146,7 +146,7 @@ const seed = `(() => {
     const openWeekSheet = async()=>{ await tap('#shopMenuP'); await tap('#smPlanWeek'); };
     /* SUPERSEDED by v3.71 (O's ask): the saved weeks, and Copy last week here, are now Reuse a week: saved and past weeks in one list, filling
        the free days or replacing the week. Still protected: everything they did, checked below through it. */
-    const openReuse = async()=>{ await tap('#shopMenuP'); await tap('#smPlanReuse'); };
+    const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
     const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
     await openWeekSheet();
     await tap('#pwSave');

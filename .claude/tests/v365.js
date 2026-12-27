@@ -174,7 +174,7 @@ const seed = `(() => {
 
     /* ── G. O's phone test of v3.64 ─────────────────────────────────────── */
     await tap('[data-prsrc="mine"]', 500);
-    await tap('#prNew', 900);
+    await require('./_recipe-form.js').add(page);
     const g1 = await page.evaluate(()=>{ const s=document.querySelector('#paSheet'); if(!s) return null;
       const f=[...s.querySelectorAll('input[type=file]')]; return { ways:[...s.querySelectorAll('[data-pimp]')].map(b=>b.dataset.pimp), files:f.length, capture:f.some(x=>x.hasAttribute('capture')) }; });
     // SUPERSEDED by v3.66: four ways became five, From social media is a tile too, first in the list (O's ask, Dec 23).
