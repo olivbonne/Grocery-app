@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.04";
-import { stepAmounts } from "./stepamts.js?v=4.04";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.05";
+import { stepAmounts } from "./stepamts.js?v=4.05";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -35,9 +35,11 @@ function playPlan(add){ if(!A.soundOn) return;
 function planData(){ const p = (A.state.plan && typeof A.state.plan==="object") ? A.state.plan : null;
   return { days:(p && p.days) || {}, recipes:(p && p.recipes) || [],
            saved:(p && Array.isArray(p.saved)) ? p.saved : [],
+           cols:(p && Array.isArray(p.cols)) ? p.cols : [],
            sent:(p && p.sent && typeof p.sent==="object" && !Array.isArray(p.sent)) ? p.sent : {} }; }
 function writePlan(next){ A.state.plan = { days:next.days||{}, recipes:next.recipes||[],
   saved:Array.isArray(next.saved)?next.saved:[],
+  ...(Array.isArray(next.cols) && next.cols.length ? { cols:next.cols } : {}),
   sent:(next.sent && typeof next.sent==="object" && !Array.isArray(next.sent)) ? next.sent : {} }; A.save(); }
 function weekStart(off){ const d=new Date(); d.setHours(0,0,0,0);
   d.setDate(d.getDate() - ((d.getDay()+6)%7) + off*7);   // weeks run Monday to Sunday
@@ -69,6 +71,24 @@ function recipeById(id){ return planData().recipes.find(r=>r.id===id) || null; }
    has it is only marked `hid`: the meal keeps its ingredients and its method. The mark goes when it is saved, edited or planned again; a marked
    recipe that nothing has any more is dropped the next time one is taken out, so the page it is open on can still save it back. */
 function planSaved(){ return planData().recipes.filter(r=>r && !r.hid); }
+/* v4.05 (O's pick, "Covers on top": "allowing user to create some collections"). A collection is a name. A recipe carries the names it is in (`cols`), and
+   plan.cols holds their order and the ones that are still empty: a phone on an older version, which writes the plan back without plan.cols, loses only an
+   empty collection. Two names that differ in capitals or spaces are one. */
+const COL_MAX = 30, COLS_MAX = 60, colClean = n => String(n||"").replace(/\s+/g," ").trim().slice(0, COL_MAX), colKey = n => colClean(n).toLowerCase();
+export { COL_MAX, colClean };
+export function recipeColls(r){ return (r && Array.isArray(r.cols) ? r.cols : []).map(colClean).filter(Boolean); }
+export function inColl(r, name){ const k=colKey(name); return recipeColls(r).some(x=>colKey(x)===k); }
+export function planColls(){ const P=planData(), seen=new Map(); P.cols.concat(...planSaved().map(recipeColls)).forEach(n=>{ const k=colKey(n); if(k && !seen.has(k)) seen.set(k, colClean(n)); }); return [...seen.values()].slice(0, COLS_MAX); }
+const colsOn = (r, list) => { const n=Object.assign({}, r); if(list.length) n.cols=list; else delete n.cols; return n; };
+/* the collections of one recipe */
+export function planCollsOf(rid, names){ const P=planData(); P.cols=planColls(); P.recipes=P.recipes.map(r=>r.id===rid ? colsOn(r, names.map(colClean).filter(Boolean)) : r); writePlan(P); }
+/* a collection made (was ""), renamed, or given the recipes in `ids` (a Set) */
+export function planCollPut(was, name, ids){ const P=planData(), k=colKey(was), nm=colClean(name), all=planColls(); if(!nm) return;
+  P.cols = k && all.some(x=>colKey(x)===k) ? all.map(x=>colKey(x)===k ? nm : x) : all.concat([nm]);
+  P.recipes=P.recipes.map(r=>{ const l=recipeColls(r), i=l.findIndex(x=>colKey(x)===(k||colKey(nm))), on=r.hid ? i>=0 : ids.has(r.id); if(i<0 && !on) return r;
+    return colsOn(r, on ? (i<0 ? l.concat([nm]) : l.map((x,j)=>j===i ? nm : x)) : l.filter((x,j)=>j!==i)); }); writePlan(P); }
+/* only the collection goes: its recipes stay */
+export function planCollDrop(name){ const P=planData(), k=colKey(name); P.cols=planColls().filter(x=>colKey(x)!==k); P.recipes=P.recipes.map(r=>inColl(r, name) ? colsOn(r, recipeColls(r).filter(x=>colKey(x)!==k)) : r); writePlan(P); }
 function planUsed(){ const P=planData(), on=new Set(), add=D=>{ for(const k of Object.keys(D||{})) for(const e of (Array.isArray(D[k])?D[k]:[])) if(e && e.rid) on.add(e.rid); };
   add(P.days); P.saved.forEach(x=>add(x && x.days)); return on; }
 function planUnsave(id){ const P=planData(), on=planUsed(), was=P.recipes.find(r=>r.id===id); if(was) A.recSaved(was, false);
@@ -409,7 +429,7 @@ function planShrinkImage(file, maxPx, quality){
 function isTikTok(u){ return /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(String(u||"")); }
 /* v3.82: the site a link is on, by the name the person knows it by, or "" for any other page */
 function viaOf(url){ let h=""; try{ h=new URL(String(url||"")).hostname.toLowerCase(); }catch(e){} const k=Object.keys(VIA).find(k=>h===k+".com" || h.endsWith("."+k+".com")) || ({ "youtu.be":"youtube", "fb.watch":"facebook" })[h]; return k ? VIA[k][0] : ""; }
-function planImpMessage(code, url, hidden){
+export function planImpMessage(code, url, hidden){
   switch(code){
     case "signin":         return A.t("This phone isn't signed in yet. Check your connection and try again.");
     case "appcheck":       return A.t("The app couldn't prove it's the real app. Close it completely and open it again.");
@@ -469,7 +489,16 @@ function planPicBackfill(ids){
     planPicBackfill(ids);   // the next one, if any
   })();
 }
-function planPicDraw(dataUrl, make){
+/* v4.05: several recipes read from photos (js/batch.js), kept in one write. Each keeps its larger picture as a record of its own, one after the other; the small one,
+   several thousand characters in the list's one record, goes once that is there, so a whole cookbook fits. Gives back their ids. */
+export function planKeepMany(ds){ const P=planData(), out=ds.map((d,i)=>{ const nm=String(d.name||"").trim(); return { id:"pr"+Date.now().toString(36)+i.toString(36)+Math.random().toString(36).slice(2,5), name:nm, emoji:"", ing:(d.ing||[]).map(planIngNorm).filter(x=>x.name),
+    servings:d.servings||4, src:"", pic:planPicOk(d.pic) ? d.pic : "", steps:(d.steps||[]).slice(), course:d.course||guessCourse(nm), ...planExtrasKept(d), ...(typeof d.cuisine==="string" ? { cuisine:d.cuisine } : {}), ...((d.cols||[]).length ? { cols:d.cols.slice() } : {}) }; });
+  P.recipes=P.recipes.concat(out); writePlan(P); out.forEach(r=>A.recSaved(r, true));
+  (async()=>{ for(let i=0;i<out.length;i++){ if(!ds[i].big) continue; try{ await planKeepBig(out[i].id, ds[i].big); const r=recipeById(out[i].id); if(r && r.ph && r.pic){ const Q=planData(); Q.recipes=Q.recipes.map(x=>x.id===r.id ? Object.assign({}, x, { pic:"" }) : x); writePlan(Q); } }catch(e){} } })();
+  return out.map(r=>r.id); }
+/* how much of the list's one record the plan takes, in characters; the database refuses a record over a million bytes, and then nothing on the list would save */
+export function planFull(ds){ const n=x=>JSON.stringify(x||"").length; return n(A.state.plan)+(ds||[]).reduce((a,d)=>a+n(d.ing)+n(d.steps)+n(d.pic)+400, 0) > 820000; }
+export function planPicDraw(dataUrl, make){
   return new Promise(resolve=>{
     if(typeof dataUrl!=="string" || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(dataUrl)) return resolve("");
     const img=new Image(); let done=false;
@@ -486,13 +515,13 @@ function planPicDraw(dataUrl, make){
     img.src=dataUrl;
   });
 }
-function planThumb(dataUrl){ return planPicDraw(dataUrl, (draw, w, h)=>{ const side=Math.min(w,h), cv=draw(PIC_SIDE, PIC_SIDE, side, side, (h-side)/2);   // centre square
+export function planThumb(dataUrl){ return planPicDraw(dataUrl, (draw, w, h)=>{ const side=Math.min(w,h), cv=draw(PIC_SIDE, PIC_SIDE, side, side, (h-side)/2);   // centre square
   let out=cv.toDataURL("image/jpeg", PIC_Q);
   if(!planPicOk(out)) out=cv.toDataURL("image/jpeg", 0.4);
   return planPicOk(out) ? out : ""; }); }
 /* v3.66: the wide picture over a recipe just read in. Only while you check it: the saved recipe keeps the small one, because
    every recipe travels in the list's one record. */
-function planHero(dataUrl){ return planPicDraw(dataUrl, (draw, w, h)=>{ const sw=w, sh=Math.min(h, Math.round(w*0.75)), cw=Math.min(840, sw);
+export function planHero(dataUrl){ return planPicDraw(dataUrl, (draw, w, h)=>{ const sw=w, sh=Math.min(h, Math.round(w*0.75)), cw=Math.min(840, sw);
   return draw(cw, Math.round(cw*sh/sw), sw, sh, (h-sh)/2).toDataURL("image/jpeg", 0.72); }); }
 /* v3.68: the picture a recipe keeps for its card and its page, as a photo record of its own (js/photos.js: a JPEG of at most 150,000 characters) */
 async function planBig(dataUrl){ for(const [side, q] of [[720,0.7],[560,0.65],[420,0.6]]){
@@ -546,12 +575,12 @@ function planSearchMessage(code){
    ingredients — so they all land in the same place: the form, filled in, for you to check before
    anything is added. Nothing is written to a day or to the list here. */
 /* v3.66: what a recipe carries besides its ingredients and method, checked the same way wherever it comes from */
-function planExtras(r){ const m=Math.round(+(r&&r.minutes)||0);
+export function planExtras(r){ const m=Math.round(+(r&&r.minutes)||0);
   return { about:String((r&&r.about)||"").replace(/\s+/g," ").trim().slice(0,240), minutes:(m>0 && m<=20160) ? m : 0, minutesEst:!!(r&&r.minutesEst), diet:planDiet(r&&r.diet) }; }
 /* only what there is: a recipe without them stays as small as it was */
 function planExtrasKept(r){ const x=planExtras(r), o={}; if(x.about) o.about=x.about; if(x.minutes){ o.minutes=x.minutes; if(x.minutesEst) o.minutesEst=true; } if(x.diet.length) o.diet=x.diet; if(r && CUISINES.includes(r.cuisine)) o.cuisine=r.cuisine; return o; }
 /* the reader's ingredients, checked: a name, one of this list's categories, an amount, the original's words */
-function planReadIng(data){ const allowed=A.catList().map(c=>c.id), items=(data && Array.isArray(data.items)) ? data.items : [];
+export function planReadIng(data){ const allowed=A.catList().map(c=>c.id), items=(data && Array.isArray(data.items)) ? data.items : [];
   return items.map(it=>({ name:String((it&&it.name)||"").trim(),
                           cat:(it && allowed.includes(String(it.category))) ? String(it.category) : "",
                           qty:Math.max(1, Math.min(99, parseInt((it&&it.qty)||1,10)||1)),
@@ -559,7 +588,7 @@ function planReadIng(data){ const allowed=A.catList().map(c=>c.id), items=(data 
                           said:String((it&&it.said)||"").trim().slice(0,240) })).filter(x=>x.name); }
 /* v3.68: one tap on a search result — read it and keep it, with no sheet. Gives back { rid }, or { code, err } in words. shown: what the
    result said (its name, and its small picture for a page that has none). */
-async function planQuickAdd(payload, shown){
+async function planQuickAdd(payload, shown){ const cols=(shown.cols||[]).slice();
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(), 60000);   // every wait ends
   let res=null, data=null;
   try{ res=await A.apiFetch("/api/recipe", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(Object.assign({ full:true, both:true }, payload)), signal:ctl.signal }); data=await res.json(); }catch(e){}
@@ -570,14 +599,14 @@ async function planQuickAdd(payload, shown){
   const big=String(data.pic||""), pic=(big ? await planThumb(big) : "") || (shown.pic ? await planThumb(shown.pic) : "");
   const nm=String(data.title||shown.title||"").trim().slice(0,80), id="pr"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   planSaveRecipe({ id, name:nm, emoji:"", ing, servings:(Number.isInteger(data.servings) && data.servings>0) ? data.servings : 4, src:payload.url||"", pic,
-                   steps:Array.isArray(data.steps) ? data.steps.map(x=>String(x)).slice(0,20) : [], course:guessCourse(nm), ...planExtrasKept(data) });
+                   steps:Array.isArray(data.steps) ? data.steps.map(x=>String(x)).slice(0,20) : [], course:guessCourse(nm), ...planExtrasKept(data), ...(cols.length ? { cols } : {}) });
   if(big) planKeepBig(id, big).catch(()=>{});   // the recipe is kept already; its larger picture follows
   return { rid:id };
 }
 /* v3.98: a recipe read from a photo (Add recipe › From a photo, and Photo on Plan's +). `shot` is the photo while its recipe is being read and checked:
    { url, small, stage:0 preparing | 1 reading | 2 cutting the picture out, box, turn, whole, cut }. It is never saved: only the picture cut from it is. */
-const SAID_CODES = new Set(["signin","appcheck","not_configured","model","busy","quota","vision_model"]);   // failures that aren't the photo's
-const TURNS = { down:270, up:90, over:180 };   // clockwise turns that put a page upright, by the way its lines run
+export const SAID_CODES = new Set(["signin","appcheck","not_configured","model","busy","quota","vision_model"]);   // failures that aren't the photo's
+export const TURNS = { down:270, up:90, over:180 };   // clockwise turns that put a page upright, by the way its lines run
 export async function planPhotoRead(file){ const me=A.planAdd; if(!me || me.impBusy || !file) return;
   const shot=me.shot={ url:"", small:"", stage:0 }; Object.assign(me, { impBusy:true, impErr:"", impFail:null, imp:null }); A.render();
   const slow=new Promise((_, no)=>setTimeout(()=>no(new Error("slow")), 20000));
@@ -590,7 +619,7 @@ export async function planPhotoRead(file){ const me=A.planAdd; if(!me || me.impB
 export function planPhotoGo(){ const me=A.planAdd; if(!me || !me.shot || !me.shot.small) return; me.shot.stage=1; me.impBusy=false; planImport({ image:me.shot.small });
   setTimeout(()=>{ if(A.planAdd===me && me.impBusy && me.shot && me.shot.stage===1){ me.shot.slow=true; A.render(); } }, 12000); }
 /* the picture: the dish's box (a hair inside it, so no edge of the page shows) or the whole photo, turned upright. "" when it can't be drawn. */
-function shotCut(s){ return new Promise(ok=>{ const im=new Image(), timer=setTimeout(()=>ok(""), 8000), end=v=>{ clearTimeout(timer); ok(v); }; im.onerror=()=>end("");
+export function shotCut(s){ return new Promise(ok=>{ const im=new Image(), timer=setTimeout(()=>ok(""), 8000), end=v=>{ clearTimeout(timer); ok(v); }; im.onerror=()=>end("");
   im.onload=()=>{ try{ const W=im.naturalWidth, H=im.naturalHeight, b=s.whole || !s.box ? [0,0,1,1] : s.box, i=s.whole || !s.box ? 0 : 0.008;
     const x=(b[0]+i)*W, y=(b[1]+i)*H, w=(b[2]-b[0]-2*i)*W, h=(b[3]-b[1]-2*i)*H, side=s.turn%180!==0, k=Math.min(1, 1400/Math.max(w, h)), cw=Math.round((side ? h : w)*k), ch=Math.round((side ? w : h)*k);
     const cv=document.createElement("canvas"); cv.width=cw; cv.height=ch; const c=cv.getContext("2d"); c.translate(cw/2, ch/2); c.rotate(s.turn*Math.PI/180); c.drawImage(im, x, y, w, h, -w*k/2, -h*k/2, w*k, h*k);
@@ -983,6 +1012,7 @@ function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe
                      ...(prev.quick ? { quick:prev.quick } : {}),   // v3.67: "30 minutes or less", as answered in Fill my week
                      ...planExtrasKept(A.planAdd.read ? A.planAdd : planDietStill(prev, ing)),   // v3.66
                      ...(typeof A.planAdd.cuisine==="string" ? { cuisine:A.planAdd.cuisine } : typeof prev.cuisine==="string" ? { cuisine:prev.cuisine } : {}),   // v3.98
+                     ...(c=>c.length ? { cols:c } : {})(!A.planAdd.edit && Array.isArray(A.planAdd.cols) ? A.planAdd.cols : recipeColls(prev)),   // v4.05
                      ...(prev.lib ? { lib:prev.lib } : {}) }));   // v3.65: an edited library recipe stays linked to it, so it isn't saved twice
     if(A.planAdd.big) planKeepBig(rid, A.planAdd.big).catch(()=>{});
     if(A.planAdd.edit){ A.planAdd=null; A.render(); return; }

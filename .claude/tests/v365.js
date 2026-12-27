@@ -56,7 +56,7 @@ const seed = `(() => {
   ok('every recipe has ingredients, a method, calories, minutes, servings, a known protein and an https link', bad.length===0, bad.map(L=>L.id).join(','));
   ok('no pictures were copied from the sites', LIBRARY.every(L=>!L.pic && !L.image), '');
   const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-  ok('the new words have their French', ['"Library":','"Search the library":','"Under 30 min":','"Save to my recipes":','"Middle Eastern":','"Fish & seafood":'].every(k=>fr.includes(k)), '');
+  ok('the new words have their French', ['"Library":','"Search the ideas":','"Under 30 min":','"Save to my recipes":','"Middle Eastern":','"Fish & seafood":'].every(k=>fr.includes(k)), '');
   const sw = fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
   ok('the library is kept for offline use', /"\/js\/data\/library\.js\?v=\d+\.\d+"/.test(sw), '');
 
@@ -84,7 +84,7 @@ const seed = `(() => {
 
     /* ── B. Your recipes | Library, and the filters ─────────────────────── */
     const b0 = await page.evaluate(()=>[...document.querySelectorAll('.rfrow [data-prsrc]')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
-    ok(/* SUPERSEDED by v3.86 (O's ask): Yours is Saved, the first of one row of filters */ 'Recipes has Saved, then Library, on what is saved', b0.length===2 && /^Saved · 2\*$/.test(b0[0]) && /^Library/.test(b0[1]), JSON.stringify(b0));
+    ok(/* SUPERSEDED by v3.86 (O's ask): Yours is Saved, the first of one row of filters */ /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): what is saved is the Library, the app's sixty are Ideas */ 'Recipes has the Library, then Ideas, on what is saved', b0.length===2 && /^Library · 2\*$/.test(b0[0]) && /^Ideas/.test(b0[1]), JSON.stringify(b0));
     const order = await page.evaluate(()=>{ const a=document.querySelector('.rwfindrow'), s=document.querySelector('.rfrow'); return !!(a && s && (a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok('…under Add recipe', order, '');
     await tap('[data-prsrc="library"]', 1500);
@@ -170,7 +170,7 @@ const seed = `(() => {
     ok('…and the button then says it is in your recipes', await page.evaluate(()=>{ const b=document.querySelector('#lbSheet .rpfoot .kept'); return !!b && b.textContent.trim()==='Saved'; }   /* v3.86: a tap on it takes it out again (v386.js) */), '');
     await tap('#lbBack', 400);
     await tap('[data-prsrc="mine"]', 600);
-    ok('Saved now lists the library ones too', /^Saved · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
+    ok('Saved now lists the library ones too', /^Library · 5/.test(await page.evaluate(()=>document.querySelector('[data-prsrc="mine"]').textContent.trim())), '');
 
     /* ── G. O's phone test of v3.64 ─────────────────────────────────────── */
     await tap('[data-prsrc="mine"]', 500);
