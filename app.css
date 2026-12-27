@@ -2675,7 +2675,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 #webForm { gap:6px; }
 #webForm .rwq { padding:0 9px; gap:6px; }
 #webForm .rwadd { padding:0 13px; }
-#rdSheet .pwlbl { text-align:center; }
 .rwadd { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap; }
 .rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
 .rwfindrow.two > .rwadd { flex:1; }
@@ -2810,6 +2809,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rphero .rwart .ill { width:120px; height:120px; }
 .rpback { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; padding:0; border:none; border-radius:50%; background:var(--paper); color:var(--ink); box-shadow:0 1px 5px rgba(0,0,0,.3); z-index:2; }
 .rpmore { left:auto; right:12px; }
+.rpshare { left:auto; right:67px; }   /* v4.01 (O's pick): Share beside the three dots, here and in the bar */
 /* v3.86 (O's ask): the tags are on the photo, the total time at its right */
 .rptags { position:absolute; left:12px; right:12px; bottom:12px; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
 .rptags > div { display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
@@ -2890,9 +2890,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rpaddstep { display:flex; align-items:center; justify-content:center; gap:7px; margin:4px 0 0; }
 .rpcourse { margin-top:20px; }
 .rpage .ppingpanel .recsort { margin:14px 0 0; }
-/* v3.86: Serves tops the ingredients; the same height in Edit, where it is only words */
 .rpserv { display:flex; align-items:center; justify-content:space-between; gap:10px; height:50px; box-sizing:border-box; flex-wrap:nowrap; margin:6px 0 0; padding:0 2px; border:none; background:none; }
-.rpserv .qstep2 button { width:44px; height:44px; }
 /* v3.98: a recipe's cuisine, chosen from the phone's own list */
 .rpserv.rpcuis { margin-top:0; border-top:1px solid var(--line); border-radius:0; height:56px; }
 .rpsel { position:relative; display:flex; align-items:center; min-width:0; }
@@ -2932,10 +2930,15 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rpmenu { position:fixed; z-index:3; top:calc(env(safe-area-inset-top, 0px) + 64px); right:max(12px, calc(50vw - 240px + 12px)); width:236px; box-sizing:border-box; padding:5px; border-radius:18px; background:var(--card); box-shadow:0 12px 34px rgba(0,0,0,.35); }
 .rpmenu button { display:flex; align-items:center; gap:12px; width:100%; min-height:50px; padding:0 13px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16px; font-weight:700; text-align:left; }
 .rpmenu button + button { border-top:1px solid var(--line); }
-.rpmenu .red { color:color-mix(in srgb, #D0281C 78%, var(--text)); }
 .rdtitle { margin-bottom:8px; font-size:21px; font-weight:800; line-height:1.15; }
-.rddays { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; }
-.rddays button { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:62px; padding:0; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:12px; font-weight:600; line-height:1.25; }
+/* v4.01 (O's pick): one long row of days that slides, from edge to edge of the sheet */
+.rdhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; font-size:17px; }
+.rdhead b { font-weight:800; }
+.rdhead button { flex:none; min-height:44px; padding:0 16px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); font-family:inherit; font-size:14px; font-weight:700; }
+.rddays { display:flex; gap:6px; margin:0 -18px; padding:0 18px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding:0 18px; scrollbar-width:none; }
+.rddays::-webkit-scrollbar { display:none; }
+@media (hover:hover) and (pointer:fine) { .rddays { padding-bottom:6px; scrollbar-width:thin; } .rddays::-webkit-scrollbar { display:block; height:8px; } }   /* a mouse has nothing to slide it with */
+.rddays button { flex:none; width:44px; scroll-snap-align:start; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:62px; padding:0; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:12px; font-weight:600; line-height:1.25; }
 .rddays b { font-size:17px; font-weight:800; }
 .rddays i { width:5px; height:5px; margin-top:2px; border-radius:50%; }
 .rddays i.has { background:currentColor; opacity:.65; }
@@ -3252,8 +3255,20 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .ptimer.on { background:var(--ink); color:var(--paper); }
 .ptimer.done { border-style:dashed; }
 /* v3.88: Cook view (O's pick 1): one step over the whole screen, and the button above the method that opens it */
-.rpcook { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; margin:12px 0 6px; padding:0 16px; border:none; border-radius:16px; background:var(--ink); color:var(--paper); font-family:inherit; font-size:18px; font-weight:800; }
+.rpcook { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-width:0; box-sizing:border-box; height:58px; margin:0; padding:0 8px; border:none; border-radius:15px; background:var(--ink); color:var(--paper); font-family:inherit; font-size:19px; font-weight:800; }
 .rpcook[disabled] { opacity:.35; }
+/* v4.01 (O: "Side by side for cook and serves"): the two under the three boxes, on Ingredients and Method, and with them at the top while the page scrolls */
+.rprow { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; margin-top:8px; }
+.rprow.two { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.rphead + .rprow { margin:0 0 8px; }   /* Edit, and one just read in: the same place to the pixel, under the block that stays */
+.rprow .rpserv { position:relative; display:block; height:58px; margin:0; padding:0; border:1.5px solid var(--line); border-radius:15px; background:var(--card); }
+.rprow .servlbl { position:absolute; left:0; right:0; top:8px; text-align:center; font-size:13px; font-weight:700; line-height:16px; letter-spacing:0; text-transform:none; color:var(--muted); pointer-events:none; }
+.rprow .qstep2 { display:grid; grid-template-columns:52px minmax(0, 1fr) 52px; height:55px; border:none; border-radius:0; background:none; }
+.rprow .qstep2 button { width:auto; height:55px; font-size:27px; font-weight:700; }
+.rprow .qstep2 span { min-width:0; padding-top:24px; font-size:21px; line-height:26px; }
+@media (max-width:359px) { .rprow .qstep2 { grid-template-columns:44px minmax(0, 1fr) 44px; } }
+.rppart > .ppserves-note { margin:2px 2px 4px; }
+.rphead + .rprow + .rppart > .rpcuis:first-child { border-top:none; }
 .ckview { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:4; background:var(--paper); color:var(--text); }
 .ckin { box-sizing:border-box; height:100%; max-width:480px; margin:0 auto; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px); display:flex; flex-direction:column; }
 .ckbar { flex:none; display:flex; align-items:center; gap:11px; }

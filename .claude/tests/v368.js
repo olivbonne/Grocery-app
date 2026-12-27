@@ -49,7 +49,7 @@ const seed = `(() => {
   ok('each has its file, a small WebP, and no file is left over', JSON.stringify(files)===JSON.stringify(E.map(([,p])=>p.f+'.webp').sort())
      && files.every(f=>{ const b=fs.readFileSync(path.join(dir,f)); return b.length>4000 && b.length<200000 && b.toString('latin1',0,4)==='RIFF' && b.toString('latin1',8,12)==='WEBP'; }), files.length+'');
   const LIC = /^(CC BY(-SA)? [234]\.\d( KR)?|CC0|public domain|KOGL Type 1)$/;
-  ok('…and names who took it, a licence that allows this use, and its own page', E.every(([,p])=>p.by && LIC.test(p.lic) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:\S+$/.test(p.src) && (p.lic==='public domain' ? p.url==='' : /^https:\/\//.test(p.url))),
+  ok('…and names who took it, a licence that allows this use, and its own page', E.every(([,p])=>p.by && LIC.test(p.lic) && /^https:\/\/(commons\.wikimedia\.org\/wiki\/File:\S+|www\.flickr\.com\/photos\/[\w@-]+\/\d+\/)$/.test(p.src)   /* v4.01: two are from Flickr */ && (p.lic==='public domain' ? p.url==='' : /^https:\/\//.test(p.url))),
      E.filter(([,p])=>!LIC.test(p.lic)).map(([k,p])=>k+' '+p.lic).join());
 
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -109,9 +109,8 @@ const seed = `(() => {
     await tap('#lbSheet [data-libdays]', 500);
     /* SUPERSEDED by v3.86 (O's picks, the new recipe page): seven days from today in a row, a dot under one that has something, and what it is in a line */
     const days = await page.evaluate(()=>[...document.querySelectorAll('#rdSheet [data-rdday]')].map(b=>[b.dataset.rdday, !!b.querySelector('.has')]));
-    ok('Plan shows seven days and which are free', days.length===7 && days.every(d=>!d[1]) && /Nothing planned/.test(await page.textContent('.rdthere')), JSON.stringify(days));
-    await tap('#rdNext', 400);
-    ok('…and the next seven are one tap on', (await page.evaluate(()=>document.querySelector('[data-rdday]').dataset.rdday))===(d=>{ d=new Date(d+'T12:00:00'); d.setDate(d.getDate()+7); return d.toISOString().slice(0,10); })(days[0][0]), ''); await tap('#rdPrev', 300);
+    /* SUPERSEDED by v4.01 (O's pick, one long row of days): twelve weeks in one row that slides, so there is no arrow to the next seven */
+    ok('Plan shows the days from today on and which are free', days.length===84 && days.every(d=>!d[1]) && /Nothing planned/.test(await page.textContent('.rdthere')), JSON.stringify(days));
     await RF.planOn(page, '2026-12-29');
     let P = await plan(); const mine = P.recipes.find(r=>r.lib===L.id);
     ok('a day tapped there is the day it goes on', mine && (P.days['2026-12-29']||[]).some(e=>e.rid===mine.id), JSON.stringify(P.days));
@@ -139,7 +138,7 @@ const seed = `(() => {
     cards = await RF.webCards(page);
     ok(/* SUPERSEDED by v3.86 (O's ask): the bookmark says saved, in place of a tick; the corner button plans it */ '…staying on the results, where it now has the saved mark', cards.length===3 && cards[0].done && !cards[0].add && cards[1].add, JSON.stringify(cards.map(c=>[c.done,c.add])));
     await page.locator('#undoBtn', { hasText:'Plan it' }).click(); await page.waitForTimeout(500);
-    ok('Plan it opens the days for it', /Plan Beef Goulash/.test(await page.textContent('#rdSheet .rdtitle')) && await page.locator('#rdSheet [data-rdday]').count()===7, '');
+    ok('Plan it opens the days for it', /Plan Beef Goulash/.test(await page.textContent('#rdSheet .rdtitle')) && await page.locator('#rdSheet [data-rdday]').count()===84, '');
     await tap('#rdCancel', 400);
     await tap('[data-webadd="1"]', 800); cards = await RF.webCards(page);
     ok('a page that can\'t be read says so on its card, and can be tried again', /Couldn't read/.test(cards[1].msg) && cards[1].add && (await plan()).recipes.length===before+1, JSON.stringify(cards[1]));

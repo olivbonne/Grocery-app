@@ -1,5 +1,5 @@
 /* Market List — the photos of the recipe library (v3.68). Pure data: which file in img/library/ shows which dish, who took it and
-   under which licence, as read on each photo's own Wikimedia Commons page in Dec 2026. All are cropped square and made smaller.
+   under which licence, as read on each photo's own page on Wikimedia Commons or Flickr in Dec 2026. All are cropped square and made smaller.
    The app shows this credit on the recipe's page, which CC BY and CC BY-SA ask for: never drop it, and add a line here with any
    new photo. A recipe with no line shows a drawing. url is the licence's page ("" for public domain), src the photo's page. */
 export const LIBRARY_PHOTOS = {
@@ -58,5 +58,9 @@ export const LIBRARY_PHOTOS = {
   "lib-australian-zucchini-slice": {"f": "australian-zucchini-slice", "by": "Valereee", "lic": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Zucchini_Slice_%28cropped%29.jpg"},
   "lib-australian-pavlova": {"f": "australian-pavlova", "by": "Hazel Fowler", "lic": "public domain", "url": "", "src": "https://commons.wikimedia.org/wiki/File:Pavlova_dessert.JPG"},
   "lib-australian-beef-meat-pie": {"f": "australian-beef-meat-pie", "by": "Finbar.concaig", "lic": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Aussie_meat_pie_%28cropped%29.jpg"},
-  "lib-thai-massaman-beef": {"f": "thai-massaman-beef", "by": "Takeaway", "lic": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Matsaman_nuea.jpg"}
+  "lib-thai-massaman-beef": {"f": "thai-massaman-beef", "by": "Takeaway", "lic": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Matsaman_nuea.jpg"},
+  "lib-middle-eastern-chicken-shawarma": {"f": "middle-eastern-chicken-shawarma", "by": "Andy Li", "lic": "CC0", "url": "https://creativecommons.org/publicdomain/zero/1.0/", "src": "https://commons.wikimedia.org/wiki/File:Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg"},
+  "lib-middle-eastern-lamb-kofta": {"f": "middle-eastern-lamb-kofta", "by": "Beck (Girl Interrupted Eating)", "lic": "CC BY 2.0", "url": "https://creativecommons.org/licenses/by/2.0/", "src": "https://www.flickr.com/photos/beckayork/33263499260/"},
+  "lib-italian-creamy-garlic-prawn-pasta": {"f": "italian-creamy-garlic-prawn-pasta", "by": "Wiki.cullin", "lic": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/", "src": "https://commons.wikimedia.org/wiki/File:Linguine_with_Shrimp_on_a_round_plate.jpg"},
+  "lib-australian-roast-pumpkin-feta-salad": {"f": "australian-roast-pumpkin-feta-salad", "by": "Alpha (avlxyz)", "lic": "CC BY-SA 2.0", "url": "https://creativecommons.org/licenses/by-sa/2.0/", "src": "https://www.flickr.com/photos/avlxyz/828818458/"}
 };

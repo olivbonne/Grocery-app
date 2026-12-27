@@ -125,7 +125,7 @@ const seed = `(() => {
     /* SUPERSEDED by v3.86 (O's picks, the new recipe page): the day on the Plan button opens one sheet to move, copy or remove. Still protects: seven days, and nothing to press while the day and meal are the ones it has */
     await tap('[data-pchip$="|e1"]'); await tap('#rpDay');
     const nDays = await page.locator('[data-rdday]').count(), stay = await page.evaluate(k=>{ const b=document.querySelector(`[data-rdday="${k}"]`); return !!b && b.classList.contains('on') && document.querySelector('#rdGo').disabled && document.querySelector('#rdCopy').disabled; }, w[0].key);
-    ok('the sheet offers seven days, the meal\'s own chosen, and nothing to move to yet', nDays===7 && stay===true, JSON.stringify({ nDays, stay }));
+    ok('the sheet offers the days, the meal\'s own chosen, and nothing to move to yet', nDays>=84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */ && stay===true, JSON.stringify({ nDays, stay }));
     await RF.planOn(page, w[1].key); await RF.closeSheets(page);
     w = await week();
     ok('Move to Tuesday puts Bolognese on Tuesday and takes it off Monday', w[0].meals.length===0 && w[1].meals.join()==='Bolognese', JSON.stringify(w.map(d=>d.meals)));

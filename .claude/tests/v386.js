@@ -6,9 +6,9 @@
    B. a recipe's page: total time at the photo's right, the other tags at its left, the description under the name, and the Link box with the site's
       own icon and name (a letter until it is known; the four social sites' logos), asked for once, and never a picture that is not one;
    C. Save, Add to list and Plan at its foot, everywhere; no Edit there and no meal or course to pick on the page; the three dots, at the top and in the bar that
-      stays, hold Edit, Share and Remove from Saved; a library recipe is saved before it is edited; Share sends the recipe as words;
+      stays, hold Edit (SUPERSEDED by v4.01, O's pick: Share is a button beside them, and Saved, at the foot, takes a recipe out); a library recipe is saved before it is edited; Share sends the recipe as words;
    D. taking a recipe out of Saved never empties a planned meal, can be undone or put back, and Fill my week does not pick it;
-   E. the Plan sheet: seven days from today, what is on them, the first free one chosen, no past day; move, change the meal, copy, remove, each with Undo;
+   E. the Plan sheet: the days from today, what is on them, the first free one chosen, no past day; move, change the meal, copy, remove, each with Undo;
    F. a recipe just read in has the same page: Save keeps it open as saved, Plan saves and plans it (Undo leaves it saved), Edit saves it first;
    G. French, a narrow phone and a dark theme: nothing cut or off the side; every button big enough. */
 const path = require('path');
@@ -94,7 +94,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
     /* ── C. the actions and the three dots ────────────────────────────── */
     ok('its foot is Save, Add to list and Plan', (await texts('.rpfoot button')).join()==='Save,Add to list,Plan' && !(await small()).length, JSON.stringify([await texts('.rpfoot button'), await small()]));
-    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit and Share', (await texts('.rpmenu button')).join()==='Edit,Share', JSON.stringify(await texts('.rpmenu button')));
+    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit', (await texts('.rpmenu button')).join()==='Edit', JSON.stringify(await texts('.rpmenu button')));
     await page.mouse.click(40, 700); await page.waitForTimeout(300); ok('…closed by a tap beside them', !(await has('.rpmenu')) && await has('.rpage'), '');
     await tap('#lbSave', 600); const lr = (await plan()).recipes.find(r=>r.lib===L.id);
     ok('Save keeps it, and the page stays, now saying Saved', !!lr && await has('.rpact.kept') && (await text('.rpact.kept'))==='Saved' && (await text('.rpbody h2'))===L.name, await text('.rpfoot'));
@@ -108,12 +108,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
     const st = await page.evaluate(()=>{ const m=document.querySelector('.rpbarmore'), r=m.getBoundingClientRect(), b=document.querySelector('.ppsrc'), i=b.querySelector('img').getBoundingClientRect(), n=b.querySelector('span').getBoundingClientRect(); return { stuck:document.querySelector('.rphead').classList.contains('stuck'), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), inline:Math.abs((i.top+i.bottom)-(n.top+n.bottom))<6, w:document.querySelector('.rpage').scrollWidth-innerWidth }; });
     if(st.stuck) ok('scrolled, the bar keeps the three dots and the site\'s icon', st.hit && st.inline && st.w<=0, JSON.stringify(st));
-    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit, Share, Remove from Saved', (await texts('.rpmenu button')).join()==='Edit,Share,Remove from Saved' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
-    await tap('#rpShare'); const sent = await page.evaluate(()=>window.__sent); ok('Share sends the name, the amounts, the method and the link', sent.length===1 && sent[0].title==='Beef stew' && /Serves 4/.test(sent[0].text) && /- 800 g beef chuck/i.test(sent[0].text) && /2\. Simmer for 90 minutes\./.test(sent[0].text) && /https:\/\/www\.stew\.example\.com\/beef$/.test(sent[0].text) && !(await has('.rpmenu')), JSON.stringify(sent));
+    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit', (await texts('.rpmenu button')).join()==='Edit' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
+    await tap('.rpdim'); await tap('[data-rpshare]:visible'); const sent = await page.evaluate(()=>window.__sent); ok('Share sends the name, the amounts, the method and the link', sent.length===1 && sent[0].title==='Beef stew' && /Serves 4/.test(sent[0].text) && /- 800 g beef chuck/i.test(sent[0].text) && /2\. Simmer for 90 minutes\./.test(sent[0].text) && /https:\/\/www\.stew\.example\.com\/beef$/.test(sent[0].text) && !(await has('.rpmenu')), JSON.stringify(sent));
 
     /* ── D. out of Saved ──────────────────────────────────────────────── */
-    await tap('[data-rpmore]:visible'); await tap('#rpUnsave', 600);
-    ok('Remove from Saved leaves Thursday\'s stew whole', (await text('#lbSave'))==='Save' && (await day('2026-12-24')).join()==='Beef stew:dinner:0' && (await rec('r1')).ing.length===3, JSON.stringify(await rec('r1')));
+    await tap('#lbSave', 600);
+    ok('a tap on Saved leaves Thursday\'s stew whole', (await text('#lbSave'))==='Save' && (await day('2026-12-24')).join()==='Beef stew:dinner:0' && (await rec('r1')).ing.length===3, JSON.stringify(await rec('r1')));
     await tap('#lbBack'); ok('…it is gone from Saved and its count', (await text('[data-prsrc="mine"]'))==='Saved · 3' && !(await tile('Beef stew')), await text('[data-prsrc="mine"]'));
     await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await pic('week');
     ok('…and still opens from the week, where Save puts it back', (await text('.rpbody h2'))==='Beef stew' && (await texts('.rpfoot button')).join()==='Save,Add to list,Thu · Dinner', JSON.stringify(await texts('.rpfoot button')));
@@ -121,12 +121,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#lbSave', 500); ok('…Save does, nothing else about it changed', !('hid' in (await rec('r1'))) && (await text('#lbSave'))==='Saved' && (await rec('r1')).about==='Slow and rich, for a cold evening.', JSON.stringify(await rec('r1')));
 
     /* ── E. the Plan sheet ────────────────────────────────────────────── */
-    await tap('#rpDay'); await pic('move'); const e1 = await page.evaluate(()=>({ d:[...document.querySelectorAll('[data-rdday]')].map(b=>b.dataset.rdday+(b.querySelector('.has')?'*':'')+(b.classList.contains('on')?'!':'')), prev:document.querySelector('#rdPrev').disabled, go:document.querySelector('#rdGo').disabled, there:document.querySelector('.rdthere').textContent }));
-    ok('the day opens seven days from today, no earlier one, its own chosen and nothing to press yet', e1.d.join()==='2026-12-24!,2026-12-25,2026-12-26*,2026-12-27,2026-12-28,2026-12-29,2026-12-30' && e1.prev && e1.go && e1.there==='It is on this day now' && !(await small()).length, JSON.stringify([e1, await small()]));
+    await tap('#rpDay'); await pic('move'); const e1 = await page.evaluate(()=>({ d:[...document.querySelectorAll('[data-rdday]')].map(b=>b.dataset.rdday+(b.querySelector('.has')?'*':'')+(b.classList.contains('on')?'!':'')), go:document.querySelector('#rdGo').disabled, there:document.querySelector('.rdthere').textContent }));
+    ok('the day opens the days from today, no earlier one, its own chosen and nothing to press yet', e1.d.length===84 && e1.d.slice(0,7).join()==='2026-12-24!,2026-12-25,2026-12-26*,2026-12-27,2026-12-28,2026-12-29,2026-12-30' && e1.go && e1.there==='It is on this day now' && !(await small()).length, JSON.stringify([e1, await small()]));
     await tap('[data-rdday="2026-12-26"]'); ok('a day says what it already has', (await text('.rdthere'))==='Already there: Leftovers' && (await text('#rdGo'))==='Move to Sat, dinner', JSON.stringify([await text('.rdthere'), await text('#rdGo')]));
     await tap('[data-rdslot="snack"]'); await tap('#rdCopy', 600); ok('Copy instead leaves the first where it is', (await day('2026-12-24')).join()==='Beef stew:dinner:0' && (await day('2026-12-26')).join()==='Leftovers:lunch:0,Beef stew:snack:0', JSON.stringify((await plan()).days)); await undo();
     ok('…and Undo takes the copy back', (await day('2026-12-26')).join()==='Leftovers:lunch:0', '');
-    await tap('#rpDay'); await tap('#rdNext'); await RF.planOn(page, '2027-01-02'); ok('a meal can go to a later week, its page with it', (await day('2027-01-02')).join()==='Beef stew:dinner:0' && !(await day('2026-12-24')).length && /^Sat/.test(await text('#rpDay')), JSON.stringify((await plan()).days));
+    await tap('#rpDay'); await RF.planOn(page, '2027-01-02'); ok('a meal can go to a later week, its page with it', (await day('2027-01-02')).join()==='Beef stew:dinner:0' && !(await day('2026-12-24')).length && /^Sat/.test(await text('#rpDay')), JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo brings both back', (await day('2026-12-24')).length===1 && (await text('#rpDay'))==='Thu · Dinner', await text('#rpDay'));
     await RF.takeOff(page); ok('Remove from day closes its page, and Undo is there', !(await has('.rpage')) && !(await day('2026-12-24')).length, ''); await undo();
     await RF.openRecipes(page); await tap('[data-prdays="r2"]', 500); await pic('plan');

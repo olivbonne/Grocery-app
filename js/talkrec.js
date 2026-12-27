@@ -11,7 +11,7 @@
    sheet (v2.57).
 
    The sheet is its own element in <body>, so a render (another phone ticked something) never touches it. */
-import { canRecord, listenStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=4.00";
+import { canRecord, listenStart, soundOpen, isAppleMobile, isNativeApp } from "./platform.js?v=4.01";
 
 const KEY = "ml_talkrec", DONE = 3500, NOTHING = 8000, MAX = 90000, BLIND = 28000, QUIET = 0.01, BARS = 24;   // ms; QUIET: below this peak nothing was picked up, and a model makes words up from silence
 const WHY = { quota:"Today's readings are used up. The keyboard's microphone still works.", busy:"Google is busy right now. Try again, or use the keyboard's microphone.", offline:"You're offline. The keyboard's microphone still works." };

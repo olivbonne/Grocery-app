@@ -25,8 +25,6 @@ export const FR = {
   "Plan for {d}": "Prévoir {d}",
   "Move this meal": "Déplacer ce repas",
   "Plan {x}": "Prévoir {x}",
-  "Earlier days": "Jours précédents",
-  "Later days": "Jours suivants",
   "Already there: {x}": "Déjà prévu : {x}",
   "Nothing planned that day yet": "Rien de prévu ce jour-là",
   "Pick another day or meal": "Choisissez un autre jour ou repas",
@@ -43,7 +41,6 @@ export const FR = {
   "Total time": "Temps total",
   "Nothing saved yet. Tap Library for recipes to start with.": "Rien d'enregistré pour l'instant. Touchez Bibliothèque pour commencer.",
   "Recipe copied": "Recette copiée",
-  "Remove from Saved": "Retirer des recettes enregistrées",
   /* v3.65 the recipe library: Your recipes | Library, cuisines, filters, a library recipe's sheet */
   "Opening the library…": "Ouverture de la bibliothèque…",
   "Couldn't open the library. Check your connection and try again.": "Impossible d'ouvrir la bibliothèque. Vérifiez votre connexion et réessayez.",

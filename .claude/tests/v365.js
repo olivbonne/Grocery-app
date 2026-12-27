@@ -134,7 +134,7 @@ const seed = `(() => {
 
     /* ── D. planning it makes it yours, once ───────────────────────────── */
     await tap('#lbSheet [data-libdays]', 600);
-    ok('Plan shows seven days', (await page.locator('#rdSheet [data-rdday]').count())===7, '');
+    ok('Plan shows the days', (await page.locator('#rdSheet [data-rdday]').count())===84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */, '');
     await RF.planOn(page, '2026-12-25');
     let g = await cache('v101');
     const mine = g.plan.recipes.filter(r=>r.lib===L.id);
