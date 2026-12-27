@@ -573,3 +573,8 @@ the household asked for is not a lesson.*
     Add to list's. Add to list learned to go by the name (v2.33); the page did not, so the household saw ten ingredients under Others that Add to list
     had under Meat, Vegetables and Pantry. *Rule:* one function decides, and every place that shows or stores the answer calls it; a comment that says "the
     same as" is where to look for the second copy. *Guard:* v397 compares the two groupings, heading by heading, on both kinds of list.
+117. **A string that a rule cannot read passes through every rule.** An amount was one string, and "750 g (1 lb 10 oz)" did not match the pattern that converts, so it was
+    shown as it came whatever the setting; the pattern that scales matched its start and changed only that, so twice the servings said "1500 g (1 lb 10 oz)". "1/2 cup"
+    twice said "2 /2 cup" for as long as recipes have scaled: the pattern took the 1 for the amount. And a photo's own picture was dropped because the line that keeps one asked for a link.
+    *Rule:* a value with a grammar is read by one function (`readAmt`), what has two readings is settled where it comes in (`pickAmt`), and a list of the forms real books
+    print is the test. *Guard:* v398 has that list, for showing, scaling and adding up, and reads which way up a picture ended from its corners.

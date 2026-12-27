@@ -34,7 +34,7 @@ function dietOf(r, L){ const d = recipeDiet(r); if(d==="meat") return d; return 
 /* v3.71 (O's ask): what a recipe is mostly made of, for the Main ingredient menu: "veg", "chicken", "beef", "lamb", "pork", "fish" or
    "other". A library recipe says it itself. Yours are read from the name, then from the ingredients in their order; a stock or a
    sauce doesn't count, and bacon, ham, sausage and anchovies only when nothing else does. */
-const SEASONING = /\b(?:chicken|beef|veal|pork|lamb|fish|seafood|prawn|shrimp|oyster)(?: flavou?red)? (?:stock|broth|bouillon|consomme|sauce|paste|powder|seasoning|salt|gravy|cubes?|crackers?)\b|\b(?:bouillon|fond|sauce|cubes?)(?: de| d'| au)? ?(?:poulet|volaille|boeuf|veau|poisson|huitres?)\b/g;
+const SEASONING = /\b(?:chicken|beef|veal|pork|lamb|fish|seafood|prawn|shrimp|oyster)(?:(?:,| or| and|\/) ?(?:chicken|beef|veal|pork|lamb|fish|seafood|vegetable))*(?: flavou?red)? (?:stock|broth|bouillon|consomme|sauce|paste|powder|seasoning|salt|gravy|cubes?|crackers?)\b|\b(?:bouillon|fond|sauce|cubes?)(?: de| d'| au)? ?(?:poulet|volaille|boeuf|veau|poisson|huitres?)\b/g;
 const MAIN_WORDS = [["lamb", /\b(?:lamb|mutton|merguez|agneau)\b/], ["chicken", /\b(?:chicken|poulet)\b/],
   ["fish", /\b(?:fish|salmon|tuna|cod|snapper|bream|barramundi|trout|sole|flathead|ling|basa|hake|haddock|halibut|mackerel|sardines?|prawns?|shrimps?|crab|lobster|scallops?|mussels?|clams?|oysters?|squid|calamari|octopus|seafood|poissons?|saumon|thon|cabillaud|crevettes?|moules?|calamars?)\b/],
   ["pork", /\b(?:pork|ribs|porc)\b/], ["beef", /\b(?:beef|veal|steaks?|mince|brisket|rump|sirloin|meatballs?|bolognese|boeuf|veau)\b/]];
@@ -54,7 +54,7 @@ export function fillPool(recipes, lib, rules, courseOf){
     const twin = names.has(nm); names.add(nm); if(twin || rules.src==="library" || courseOf(r)!=="main") continue;
     const src = r.lib ? L.get(r.lib) : null;
     const min = src ? src.minutes : Math.max(0, Math.round(+r.minutes||0)), quick = r.quick==="y" ? true : r.quick==="n" ? false : min ? min<=30 : null;
-    out.push({ key:"r:"+r.id, rid:r.id, lib:r.lib||"", name:r.name, mine:true, diet:dietOf(r, src), sure:!!src || saidVeg(r), quick, min, about:!src && !!r.minutesEst, cuisine:src?src.cuisine:"", protein:src?src.protein:"", ing:r.ing||[], url:r.src||"" }); }
+    out.push({ key:"r:"+r.id, rid:r.id, lib:r.lib||"", name:r.name, mine:true, diet:dietOf(r, src), sure:!!src || saidVeg(r), quick, min, about:!src && !!r.minutesEst, cuisine:typeof r.cuisine==="string" ? r.cuisine : src?src.cuisine:"", protein:src?src.protein:"", ing:r.ing||[], url:r.src||"" }); }
   if(rules.src!=="mine") for(const x of lib||[]){ if(x.course!=="main" || libs.has(x.id) || names.has(plain(x.name).trim())) continue;
     out.push({ key:"l:"+x.id, rid:"", lib:x.id, name:x.name, mine:false, diet:isVeg(x)?"veg":"meat", sure:true, quick:x.minutes<=30, min:x.minutes, cuisine:x.cuisine, protein:x.protein, ing:x.ing, url:x.src }); }
   return out; }

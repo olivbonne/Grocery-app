@@ -2875,6 +2875,22 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 /* v3.86: Serves tops the ingredients; the same height in Edit, where it is only words */
 .rpserv { display:flex; align-items:center; justify-content:space-between; gap:10px; height:50px; box-sizing:border-box; flex-wrap:nowrap; margin:6px 0 0; padding:0 2px; border:none; background:none; }
 .rpserv .qstep2 button { width:44px; height:44px; }
+/* v3.98: a recipe's cuisine, chosen from the phone's own list */
+.rpserv.rpcuis { margin-top:0; border-top:1px solid var(--line); border-radius:0; height:56px; }
+.rpsel { position:relative; display:flex; align-items:center; min-width:0; }
+.rpsel select { appearance:none; -webkit-appearance:none; box-sizing:border-box; min-width:132px; max-width:220px; height:44px; padding:0 34px 0 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:16px; font-weight:700; text-overflow:ellipsis; }
+.rpsel i { position:absolute; right:13px; pointer-events:none; font-style:normal; font-size:13px; color:var(--muted); }
+.rpcourse + .slotseg + .rpserv.rpcuis { border-top:none; }
+/* v3.98: a photo being read, and the two buttons under the picture cut from it */
+.rphero.shot img { object-fit:contain; }
+.shotsteps { margin:12px 0 6px; }
+.shotsteps p { display:flex; align-items:center; gap:12px; margin:0; min-height:40px; font-size:16px; font-weight:600; color:var(--muted); }
+.shotsteps p.ok { color:var(--text); } .shotsteps p.now { color:var(--text); font-weight:800; }
+.shotsteps p > :first-child { flex:none; box-sizing:border-box; width:20px; height:20px; }
+.shotsteps p > i { border:2px solid var(--line); border-radius:50%; }
+.pimpnote.shoterr { margin:4px 0 6px; font-size:15px; }
+.shotfix { display:flex; gap:8px; margin:0 0 10px; }
+.shotfix button { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-size:14px; font-weight:700; }
 .topfix .pvseg { margin:6px 0 0; }
 .rpfoot { position:sticky; bottom:0; display:flex; gap:9px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); }
 .rpfoot { flex-wrap:wrap; }

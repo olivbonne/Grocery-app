@@ -779,6 +779,26 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(200);
   console.error = realErr;
   ok('v3.61: a page with almost no text says so in the log', r.body.code === 'fetch_failed' && logs.some(l => /too little text/.test(l)), logs.join(' | '));
 
+  /* ── v3.98: a cookbook's page: two amounts, the cuisine, and where the dish is in the photo ─────────────────────── */
+  {
+    const PAGE = 'data:image/jpeg;base64,' + 'A'.repeat(200), two = { title: 'Soup', servings: 6, items: [{ name: 'onions', qty: 1, weight: '750 g (1 lb 10 oz)', category: 'vegetable' }], steps: [], cuisine: 'French' };
+    const said = [], realLog = console.log, ask = async (reply, body) => { reset(); groqReply = reply; console.log = (m) => said.push(String(m)); const x = await call(body); console.log = realLog; return x; };
+    const sentText = () => { const m = JSON.parse(calls[calls.length - 1].opts ? calls[calls.length - 1].opts.body : calls[calls.length - 1].body).messages; return m.map((q) => Array.isArray(q.content) ? q.content.map((c) => c.text || '').join(' ') : q.content).join(' '); };
+    r = await ask(Object.assign({ reads: 'down', dish: [184, 165, 751, 654] }, two), { image: PAGE, full: true, both: true });
+    ok('v3.98: an amount in two systems comes back whole when the app can choose', r.body.items[0].weight === '750 g (1 lb 10 oz)', r.body.items[0].weight);
+    ok('…with the cuisine, the way the page is turned, and the dish\'s box as left, top, right, bottom', r.body.cuisine === 'French' && JSON.stringify(r.body.photo) === '{"reads":"down","box":[0.165,0.184,0.654,0.751]}', JSON.stringify(r.body.photo));
+    ok('…and only the shape is logged, nothing that was read', said.some((m) => /dish found, text runs down/.test(m)) && !/onion|soup|french/i.test(said.join()), said.join(' | '));
+    const words = sentText(); ok('the photo is asked about all three', /two systems/.test(words) && /"cuisine"/.test(words) && /bounding box \[ymin, xmin, ymax, xmax\]/.test(words));
+    const bad = []; for (const [n, x] of Object.entries({ none: null, words: 'top left', three: [1, 2, 3], outside: [0, 0, 1400, 500], backwards: [700, 700, 100, 100], tiny: [10, 10, 60, 60], notNumbers: ['a', 0, 500, 500] })) { r = await ask(Object.assign({ reads: 'sideways', dish: x }, two), { image: PAGE, full: true }); if (JSON.stringify(r.body.photo) !== '{"reads":""}') bad.push(n + JSON.stringify(r.body.photo)); }
+    ok('a box or a direction that makes no sense is left out', !bad.length, bad.join());
+    r = await ask(Object.assign({ reads: 'across', dish: { box_2d: [100, 0, 900, 1000] } }, two), { image: PAGE, full: true }); ok('a box under its own name is read too', JSON.stringify(r.body.photo.box) === '[0,0.1,1,0.9]', JSON.stringify(r.body.photo));
+    ok('an app that does not ask for both amounts gets what it always did', r.body.items[0].weight.length <= 16 && !/two systems/.test(sentText()));
+    r = await ask(Object.assign({}, two, { cuisine: 'Klingon' }), { text: 'Soup. 750 g (1 lb 10 oz) onions, 2 litres stock. Simmer it for one hour.', full: true, both: true }); ok('a cuisine that is not on the list is dropped, and a text has no photo part', !('cuisine' in r.body) && !('photo' in r.body), JSON.stringify(r.body).slice(0, 160));
+    r = await ask(two, { image: PAGE, kind: 'list' }); ok('a photo of a shopping list is asked, and answered, as before', !('photo' in r.body) && !('cuisine' in r.body) && !/bounding box/.test(sentText()));
+    const list = (f) => /CUISINES = \[([\s\S]*?)\]/.exec(require('fs').readFileSync(require('path').join(__dirname, f), 'utf8'))[1].match(/[A-Z][A-Za-z ]+/g).join();
+    ok('the app and the reader know the same cuisines', list('../../api/recipe.js') === list('../../js/plan.js'), list('../../js/plan.js'));
+  }
+
   globalThis.fetch = realFetch;
   let pass = 0; results.forEach(([n, c, x]) => { if (c) pass++; console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (x ? '   ' + x : '')); });
   console.log(`\n${pass}/${results.length} passed`);

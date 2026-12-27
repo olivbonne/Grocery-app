@@ -197,6 +197,8 @@ const GOOD = { title:"Beef Goulash", servings:6, items:[
     ok('a missing vision model says so, and says a link still works',
        s.err===true && /vision model/i.test(s.note||'') && /link|text/i.test(s.note||''), s.note);
 
+    /* SUPERSEDED by v3.98 (O's ask): a photo has a page of its own while it is read, and the failure stays there with it; Back leads to the ways in. */
+    await tap('#paBack'); await page.waitForTimeout(400);
     reply={ status:502, body:{ error:"x", code:"fetch_failed" } };
     await tap('[data-pimp="link"]');
     await page.locator('#paImpVal').fill('https://example.com/blocked');
