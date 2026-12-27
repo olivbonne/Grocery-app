@@ -17,6 +17,7 @@ const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Setting
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -145,7 +146,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     for(const id of ['1','2','5','7']){ await pill(id).click(); await page.waitForTimeout(250); }   // rocket, yogurt, nexba, linguine
     await tap('#sweepBtn');
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: pairing a receipt with the cart */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     const rs = () => page.evaluate(()=>({ sum:(document.querySelector('.rccartsum')||{}).textContent||'',
       rows:[...document.querySelectorAll('.rcrow')].map(r=>({ name:r.querySelector('.rcname').value, pick:(r.querySelector('[data-rccart]')||{}).value, guess:!!r.querySelector('.rccart.guess') })) }));

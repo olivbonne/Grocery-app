@@ -2,16 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.96";
-import { mainOf } from "./fill.js?v=3.96";
-import { textW } from "./tile.js?v=3.96";
+import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn } from "./plan.js?v=3.97";
+import { mainOf } from "./fill.js?v=3.97";
+import { textW } from "./tile.js?v=3.97";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.96"), import("./data/library-photos.js?v=3.96").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=3.97"), import("./data/library-photos.js?v=3.97").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -123,11 +123,10 @@ function menusHTML(){ const lib = src==="library", f = F[src], every = (lib ? LI
     panel = `<div class="prfilt rwcz" id="rfPanel" role="group" aria-label="${A.esc(names[k])}">${o("", A.t("All"), rest.length)}${opts[k].map(([v,l])=>o(v, l, n(v))).join("")}</div>`; }
   return `${row(keys.map(btn).join("") + (lib ? chip("data-libquick", quick, A.t("Under 30 min")) + chip("data-liblight", light, A.t("Under 600 kcal")) : ""))}${panel}`; }
 function noneHTML(q){ return `<div class="rwnone"><p class="hint">${A.t("Nothing found for that.")}</p>${filtered() ? `<button class="optaction" data-rfclear>${A.t("Clear the filters")}</button>` : ""}${q ? `<button class="optaction" data-webq="${A.esc(q)}">${A.SEARCH_SVG} ${A.esc(A.tf("Search the web for “{x}”", { x:q }))}</button>` : ""}</div>`; }
-function webTile(q){ return `<button class="rwc rwfind" data-webq="${A.esc(q||"")}">${SVG("M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l4.500 4.500", 30, 2.2)}<b>${A.t("Find one on the web")}</b><span>${A.t("Search")}</span></button>`; }
 function mineListHTML(){ const st = planRecipeStats(), q = mq.trim(), list = mineList(mq, F.mine);
-  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing saved yet. Tap Library for recipes to start with.")}</p>${wallHTML(webTile(""))}`;
+  if(!planSaved().length) return `<p class="hint" style="text-align:left">${A.t("Nothing saved yet. Tap Library for recipes to start with.")}</p>`;
   if(!list.length) return noneHTML(q);
-  return wallHTML(webTile(q)+list.map(r=>mineCard(r, st)).join("")); }
+  return wallHTML(list.map(r=>mineCard(r, st)).join("")); }
 
 /* ── the library ────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 function libMatch(L, skip){ const q = lq.trim().toLowerCase();
@@ -137,7 +136,7 @@ function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
   return cardHTML({ name:L.name, saved:!!libMine(L), sub:planMins(L.minutes)+" · "+libKcal(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
     pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : pinHTML(`data-libdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:L.name })) }); }
 function libListHTML(){ const list = (LIB||[]).filter(L=>libMatch(L)).sort((a,b)=>a.name.localeCompare(b.name, undefined, { sensitivity:"base" }));
-  return list.length ? wallHTML(webTile(lq.trim())+list.map(libCard).join("")) : noneHTML(lq.trim()); }
+  return list.length ? wallHTML(list.map(libCard).join("")) : noneHTML(lq.trim()); }
 function libHTML(){
   if(!LIB) return `<p class="hint" role="status" style="text-align:left">${libErr ? A.t("Couldn't open the library. Check your connection and try again.") : A.t("Opening the library…")}</p>${libErr?`<button class="optaction" id="libRetry">${A.t("Try again")}</button>`:""}`;
   return `<div id="libList">${libListHTML()}</div>

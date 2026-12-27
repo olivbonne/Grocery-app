@@ -21,6 +21,7 @@ const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: 
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
+const { pickPhoto } = require('./_photo.js');
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
@@ -143,7 +144,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('(7) Price diagnostics shows the latest price with its shop, and each record its suburb', /\$7\.50 · Coles Dandenong/.test(pd.s) && pl==='Dandenong VIC', JSON.stringify({pd, pl}));
     await tap('#pdClose');
     await tap('#cartNav, #cartNavP');   /* SUPERSEDED by v3.23: Read a receipt left Settings for the Shop ⋯ menu. Still protects: the receipt read after it */
-    const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#tcRcpt').click()]);
+    const [fc] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
     await fc.setFiles({ name:'r.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1500);
     await tap('#rcSaveBtn');
     const rec = await page.evaluate(()=>{ const h=(JSON.parse(localStorage.getItem('ml_cache_v101')).prices||{}).honey||[]; return h[h.length-1]; });

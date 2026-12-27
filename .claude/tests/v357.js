@@ -67,7 +67,7 @@ const seed = `(() => {
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     await tap('#shopMenuP');
     const p = await page.evaluate(()=>[...document.querySelectorAll('#shopMenuEl .smitem')].slice(0,4).map(b=>b.id));
-    ok('on the Plan page the week\'s two actions still come first, then More settings (the cards are in its top bar since v3.93)', p.join()==='smPlanToList,smPlanWeek,smSettings' && await has('#tcCard'), JSON.stringify(p));
+    ok('on the Plan page the week\'s two actions still come first, then More settings (SUPERSEDED by v3.97: the cards are on Shop only)', p.join()==='smPlanToList,smPlanWeek,smSettings' && !(await has('#tcCard')), JSON.stringify(p));
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

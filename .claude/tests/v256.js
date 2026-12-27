@@ -100,7 +100,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       gal:!!document.querySelector('[data-add-photo="gallery"]'), paste:!!document.querySelector('[data-add-paste]') }));
     /* SUPERSEDED by v2.57: Paste is gone (it did nothing on the household's iPhone). Still protects: no ✨ by the search bar,
        and the ways in with nothing typed. */
-    ok('7 · no ✨ beside the search bar; with nothing typed: Smart add, Take a photo, From your photos', !st.smartBtn && st.smart && st.cam && st.gal && !st.paste, JSON.stringify(st));
+    /* SUPERSEDED by v3.97 (the household: "when pressing text, I don't want to see photo and camera"): the round + has its own Photo, so the sheet offers none. */
+    ok('7 · no ✨ beside the search bar; with nothing typed: Smart add, and no photo buttons', !st.smartBtn && st.smart && !st.cam && !st.gal && !st.paste && !(await page.$('[data-add-photo]')), JSON.stringify(st));
     await page.waitForTimeout(700); await shot('addstart');
     await page.locator('#mainInput').fill('milk ggg, and $:! 3 eggs'); await page.locator('#mainInput').dispatchEvent('input'); await page.waitForTimeout(500);
     const ty = await page.evaluate(()=>{ const tiles=[...document.querySelectorAll('#addSheetBody .pill')]; const i=tiles.findIndex(b=>b.hasAttribute('data-add-typed')); return { typed:i, smartNext: i>=0 && tiles[i+1] && tiles[i+1].hasAttribute('data-add-smart') }; });

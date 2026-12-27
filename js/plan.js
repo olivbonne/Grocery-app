@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.96";
-import { stepAmounts } from "./stepamts.js?v=3.96";
+import { ingWords, nameAt, LOOSE_NAME } from "./amounts.js?v=3.97";
+import { stepAmounts } from "./stepamts.js?v=3.97";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -157,11 +157,12 @@ function coursePicker(attr, cur){
    preference, not a look, so ml_ingsort is in BOTH APP_EXCLUDE_BOOT and APP_EXCLUDE. */
 function ingSort(){ try{ return localStorage.getItem("ml_ingsort")==="cat" ? "cat" : "recipe"; }catch(e){ return "recipe"; } }
 function setIngSort(v){ try{ localStorage.setItem("ml_ingsort", v==="cat"?"cat":"recipe"); }catch(e){} }
-/* v2.07: an ingredient's category for display — its own, else what the app already knows about the
-   name, else Others. The same fallback the review sheet uses when it sends a recipe to the list. */
-function ingCatId(x){ const allowed=A.catList().map(c=>c.id), n=planIngNorm(x);
-  if(allowed.includes(n.cat)) return n.cat;
-  const k=A.knownEntry(n.name); return (k && allowed.includes(k.cat)) ? k.cat : "others"; }
+/* An ingredient's category: its own, else what the app already knows about the name, else what the name itself says (newCat). The recipe's
+   page, Add to list and the week's Add to list all ask here: the page had its own shorter version without the last step, and showed
+   "Beef chuck" and "Garlic cloves" under Others while Add to list had them under Meat and Vegetables. */
+function ingCatId(x){ const n=planIngNorm(x), allowed=A.catList().map(c=>c.id), known=allowed.includes(n.cat) ? null : A.knownEntry(n.name);
+  const ai=allowed.includes(n.cat) ? n.cat : ((known && known.cat) || "others"), mapped=A.newCat(ai, n.name);
+  return allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others"); }
 function planUpdateEntry(k, id, patch){ const P=planData(); P.days=Object.assign({},P.days);
   P.days[k]=(P.days[k]||[]).map(x=>x.id===id?Object.assign({},x,patch):x); writePlan(P); }
 function planIngNorm(x){
@@ -709,9 +710,9 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
 /* v3.71 (O's ask: "one integrated view basically that I like, coming from the recipe, and on when I go into the week"). A planned recipe
    opens the recipe's own page (recipePageHTML, js/recipes.js). This small sheet is left for a planned food, and for a meal whose recipe
    was deleted. */
-function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), li=x=>planIngRow(x, undefined, list), ids=A.catList().map(c=>c.id), cat=ingSort()==="cat";
+function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), li=x=>planIngRow(x, undefined, list), cat=ingSort()==="cat", at=cat ? list.map(ingCatId) : [], ids=A.catList().map(c=>c.id);
   const group=(h, g)=>g.length ? `<p class="palabel recgroup">${h} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : "";
-  const body = cat ? A.catList().map(c=>group(A.esc(A.catLabel(c)), list.filter(x=>ingCatId(x)===c.id))).join("") + group(A.t("Others"), list.filter(x=>!ids.includes(ingCatId(x))))
+  const body = cat ? A.catList().map(c=>group(A.esc(A.catLabel(c)), list.filter((x,i)=>at[i]===c.id))).join("") + group(A.t("Others"), list.filter((x,i)=>!ids.includes(at[i])))
                    : `<ul class="ppings">${list.map(li).join("")}</ul>`;
   const b=(k, l)=>`<button data-ppingsort="${k}" class="${cat===(k==="cat")?'on':''}" aria-pressed="${cat===(k==="cat")}">${A.t(l)}</button>`;
   return `<div class="ppingpanel">${body}${list.length>1 ? `<div class="recsort" role="group" aria-label="${A.t("Order ingredients")}">${b("recipe","Recipe order")}${b("cat","Category")}</div>` : ""}</div>`; }
@@ -773,10 +774,7 @@ function planWeekRows(off){
   }
   if(!rows.length) return { items:[], meals, wk, asks:[] };
   const own = x=>{   // a row on its own, exactly as before
-    const c0 = x.cats.find(c=>c && allowed.includes(c));
-    const known = A.knownEntry(x.name);
-    const ai = c0 || ((known && known.cat) || "others"), mapped = A.newCat(ai, x.name);
-    const cat = allowed.includes(mapped) ? mapped : (allowed.includes(ai) ? ai : "others");
+    const cat = ingCatId({ name:x.name, cat:x.cats.find(c=>c && allowed.includes(c)) });
     const q = Math.min(999, x.qty), key = x.name.toLowerCase(), s = sentWk[key];
     const row = { name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true, note:(x.note||"").slice(0,140),
                   planWk:wk, planKey:key, planQ:q, planW:x.weight||"" };
@@ -1012,4 +1010,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};
+export {ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};

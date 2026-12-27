@@ -16,6 +16,7 @@
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
+const { pickPhoto } = require('./_photo.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
 const OPEN_MORE = async(page)=>{ if(!page) return; await page.evaluate(()=>{ const m=document.querySelector('#edMore'); if(m && m.getAttribute('aria-expanded')!=='true') m.click(); }); await page.waitForTimeout(400); };   /* SUPERSEDED by v3.10 (U5): the photo, Where to buy and the flags sit under Edit item's "More" — every hold that opens Edit item opens it too. Still protects everything this suite checked in them. */
@@ -84,15 +85,18 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await page.locator('#emptyAdd').click(); await page.waitForTimeout(900);
     const st = await page.evaluate(()=>{ const b=[...document.querySelectorAll('[data-add-smart],[data-add-photo]')].map(e=>{ const r=e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.right)]; });
       return { n:b.length, paste:document.querySelectorAll('[data-add-paste]').length, oneLine: b.length && b.every(x=>Math.abs(x[0]-b[0][0])<3), fits: b.every(x=>x[1]<=390) }; });
-    ok('5/7 · Paste is gone; Smart add, Camera and Photos sit on one line and fit the screen', st.n===3 && st.paste===0 && st.oneLine && st.fits, JSON.stringify(st));
+    /* SUPERSEDED by v3.97 (the household: "when pressing text, I don't want to see photo and camera"): Smart add alone; a photo is the round +'s own way.
+       Still protects: no Paste, one line, on the screen. */
+    ok('5/7 · Paste, Camera and Photos are gone; Smart add is on one line and fits the screen', st.n===1 && st.paste===0 && st.oneLine && st.fits, JSON.stringify(st));
     await page.waitForTimeout(500); await shot('addstart');
 
     /* 3 ─ a photo of a list goes to the list reader, and an empty answer says so in its own words */
     apiBodies=[];
-    const [fc] = await Promise.all([ page.waitForEvent('filechooser'), page.locator('[data-add-photo="gallery"]').click() ]);
+    await page.locator('#addDone').click(); await page.waitForTimeout(1500); await page.locator('#shopAddFab').click(); await page.waitForTimeout(300);
+    const [fc] = await Promise.all([ page.waitForEvent('filechooser'), pickPhoto(page, '[data-way="photo"]') ]);
     await fc.setFiles({ name:'list.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1800);
     const rq = apiBodies.find(a=>/api\/recipe/.test(a.url));
-    ok('3 · a photo from the add sheet asks for a SHOPPING LIST reading (kind:"list")', rq && rq.body.kind==='list' && /^data:image\//.test(rq.body.image||''), rq ? JSON.stringify({ kind:rq.body.kind }) : 'no call');
+    ok('3 · a photo from the + asks for a SHOPPING LIST reading (kind:"list")', rq && rq.body.kind==='list' && /^data:image\//.test(rq.body.image||''), rq ? JSON.stringify({ kind:rq.body.kind }) : 'no call');
     const msg = await page.evaluate(()=>document.body.textContent);
     ok('3 · …and when nothing is found it says so about the photo, not "the recipe"', /Nothing to buy found in that photo/.test(msg) && !/try pasting the full recipe/.test(msg), '');
 

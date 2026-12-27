@@ -2,7 +2,7 @@
    the recipe tiles "a bit big ... a square type of thing", with the web search tile "the same size as the rest", "not staggered".
 
    WHAT THESE CHECKS HAVE TO PROVE (the clock is fixed on Thursday 24 Dec 2026):
-   A. your recipes and Find one on the web are squares of one size in even rows, on a narrow and a wide phone;
+   A. your recipes are squares of one size in even rows, on a narrow and a wide phone;
    B. Edit stays on the page: no sheet, the photo, facts and three boxes where they were, the name, ingredients and steps as fields;
    C. what is typed is what is saved, on the same recipe: name, an amount, a renamed, added and removed ingredient, a changed, added
       and removed step, the course; what was not touched is kept as it was (link, picture, servings, the original's words);
@@ -60,7 +60,8 @@ const seed = `(() => {
     const wall = () => page.evaluate(()=>{ const w=document.querySelector('#prList .rwall'), t=[...w.children].map(x=>{ const r=x.getBoundingClientRect(); return { f:x.classList.contains('rwfind'), l:r.left, t:r.top, w:r.width, h:r.height, over:[...x.querySelectorAll('.rwt b, .rwt small')].some(e=>e.getBoundingClientRect().top<r.top) }; });
       return { n:t.length, find:t.filter(x=>x.f).length, square:t.every(x=>Math.abs(x.w-x.h)<1), same:t.every(x=>Math.abs(x.w-t[0].w)<1), rows:t.every((x,i)=>Math.abs(x.t-t[i-i%2].t)<1 && (i%2 ? x.l>t[i-1].l : true)), over:t.some(x=>x.over), side:document.documentElement.scrollWidth-innerWidth }; });
     const w1 = await wall();
-    ok('your recipes and Find one on the web are squares of one size, in even rows', w1.n===4 && w1.find===1 && w1.square && w1.same && w1.rows && !w1.over && w1.side<=0, JSON.stringify(w1));
+    /* SUPERSEDED by v3.97 (the household: "Remove the search on web tile"): Find one on the web is gone from the wall */
+    ok('your recipes are squares of one size, in even rows, with no Find one on the web', w1.n===3 && w1.find===0 && w1.square && w1.same && w1.rows && !w1.over && w1.side<=0, JSON.stringify(w1));
     if(out) await page.screenshot({ path:shot('wall') });
     await page.setViewportSize({ width:320, height:640 }); await page.waitForTimeout(400);
     const w2 = await wall();
