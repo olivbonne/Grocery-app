@@ -89,7 +89,8 @@
         has no amounts) and sends its text. For a link it also fetches the
         page's or the video's cover picture, which is shrunk on your phone to a small thumbnail and saved with the recipe; the
         picture is not sent to the AI. From v3.68 a larger copy is kept with the list too, for the recipe's own page. A recipe saved with a link but no picture asks the server for that page's picture
-        alone when you open it (since v3.63); nothing goes to the AI for that. If a link can't be read, the site's name (never the full address) is written to the
+        alone when you open it (since v3.63); nothing goes to the AI for that. From v3.98 a recipe read from a photo keeps a picture too: your phone cuts the dish out of the
+        photo (or keeps the whole photo, if there is no dish in it) and saves that small picture with the recipe, seen by the list's people. If a link can't be read, the site's name (never the full address) is written to the
         server's log, which Vercel keeps for about an hour. A photo of a shopping list or
         of products, taken from the add sheet, goes the same way.</li>
     <li><b>Recipe search</b> — what you search for goes to a web-search service (Tavily, Serper or Brave, whichever is set
