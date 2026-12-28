@@ -331,6 +331,7 @@ export const FR = {
   "Hide this person": "Masquer cette personne",
   "Links can't go in a comment everyone can read": "Pas de lien dans un commentaire public",
   "Not posted. Wait half a minute between comments, then try again.": "Non publié. Attendez une demi-minute entre deux commentaires, puis réessayez.",
+  "Not posted. This account can't post for everyone. Tap Change to keep it on your list.": "Non publié. Ce compte ne peut pas publier pour tous. Touchez Changer pour le garder sur votre liste.",
   "Not posted. Check your connection and try again.": "Non publié. Vérifiez votre connexion et réessayez.",
   "Not counted. Check your connection and try again.": "Non compté. Vérifiez votre connexion et réessayez.",
   "Delete this comment for everyone?": "Supprimer ce commentaire pour tout le monde ?",
