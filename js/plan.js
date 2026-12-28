@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.06";
-import { stepAmounts } from "./stepamts.js?v=4.06";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.07";
+import { stepAmounts } from "./stepamts.js?v=4.07";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -50,6 +50,26 @@ function weekLabel(off){
   const f=x=>x.toLocaleDateString(A.dateLoc(),{day:"numeric",month:"short"});
   return f(s)+" – "+f(e); }
 function planEntries(k){ return planData().days[k] || []; }
+/* v4.07 (O: "Does it app add it twice when something has already been added?", then "Build both"): before the same meal goes on one day a second time, whichever
+   way it is planned, moved or copied, the page asks. `m` is the meal: its recipe (rid), the library recipe it comes from (lib) or its name, and `not`, the
+   planned meal that is itself being moved. Yes goes on with `go`; no leaves everything as it was, the sheet it was asked from too */
+let twice=null;
+function planOnce(day, m, go, no){ const low=x=>String(x||"").trim().toLowerCase();
+  const hit=planEntries(day).find(e=>{ if(e.id===m.not) return false; const r=e.kind==="recipe" ? recipeById(e.rid) : null;
+    return (m.rid && e.rid===m.rid) || (m.lib && r && r.lib===m.lib) || (!!low(m.name) && low((r && r.name) || e.name)===low(m.name)); });
+  if(!hit){ go(); return; }
+  twice={ nm:A.cap(m.name||hit.name||""), day, slot:hit.slot||"", go, no }; A.keepPart(A.render); }
+function twiceHTML(){ if(!twice) return ""; const d=new Date(twice.day+"T00:00:00").toLocaleDateString(A.dateLoc(), { weekday:"long", day:"numeric", month:"long" }), m=mealSlotsOn() && A.SLOT_LABEL[twice.slot] ? A.t(A.SLOT_LABEL[twice.slot]).toLowerCase() : "";
+  return `<div class="sheet-bg" id="twBg"><div class="sheet" id="twSheet" role="alertdialog" aria-modal="true" aria-labelledby="twT" aria-describedby="twD">
+    <div class="disp rdtitle" id="twT">${A.t("Plan it twice?")}</div>
+    <p class="twsay" id="twD">${A.esc(A.tf(m ? "{x} is already on {d}, for {m}." : "{x} is already on {d}.", { x:twice.nm, d, m }))}</p>
+    <button class="newlist" id="twGo">${A.t("Plan it again")}</button>
+    <button class="optaction" id="twNo">${A.t("Cancel")}</button>
+  </div></div>`; }
+function wireTwice(){ const w=twice, $=s=>document.querySelector(s); if(!w || !$("#twSheet")) return;
+  const no=()=>{ twice=null; if(w.no) w.no(); else A.keepPart(A.render); };
+  $("#twNo").onclick=no; $("#twBg").onclick=e=>{ if(e.target===$("#twBg")) no(); };
+  $("#twGo").onclick=()=>{ twice=null; w.go(); }; }
 function planAddEntry(k, entry){ const P=planData();
   P.days = Object.assign({}, P.days); P.days[k] = (P.days[k]||[]).concat([entry]); writePlan(P); }
 function planRemoveEntry(k, id){ const P=planData();
@@ -141,6 +161,7 @@ function planMoveEntry(fromK, id, toK, copy){
   writePlan(P); return true;
 }
 /* v3.54: the seven days of the week a day belongs to (Monday first). */
+const planWeekOf = k => weekKeysOf(k)[0];   // the week a day belongs to, as plan.sent names it
 function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7));
   const out=[]; for(let i=0;i<7;i++) out.push(A.dayKey(new Date(d.getTime()+i*A.DAY_MS))); return out; }
 /* v3.54: the recipes planned most often (2 times or more, across every week kept), most used first — one-tap chips on a
@@ -836,7 +857,7 @@ function planWeekRows(off){
     const row = { name:x.name, qty:q, baseQty:q, weight:x.weight, baseWeight:x.weight, sub:"", category:cat, sel:true, note:(x.note||"").slice(0,140),
                   planWk:wk, planKey:key, planQ:q, planW:x.weight||"" };
     if(s){
-      const left = x.weight ? (String(s.w||"")===x.weight ? 0 : q) : q - (+s.q||0);
+      const left = x.weight ? (!A.same.lessAmt(x.weight, s.w) ? 0 : q) : q - (+s.q||0);
       if(left<=0){ row.sel=false; row.sent=true; return row; }   // already on the list from this plan: tick it to add it again
       if(!x.weight){ row.qty=left; row.baseQty=left; row.top=true; }   // top: add even 1 to the line already on the list
     }
@@ -909,6 +930,12 @@ function planRecipeStats(){ const P=planData(), o={}, end=planWeekKeys(0)[6];
    again. Weeks more than 8 back are dropped. It is written inside Smart add's undoable step, so Undo takes it back too. */
 function planNoteSent(items){
   const P=planData(), sent=Object.assign({}, P.sent); let n=0;
+  /* v4.07: one planned meal put on the list by itself. What was ticked comes on top of what its week had sent; what stayed unticked because it was on the
+     list already counts as covered, so the week doesn't offer either again */
+  for(const it of items||[]){ if(!it || !it.mealWk || !it.planKey || (it.sel===false && !it.here)) continue;
+    const w=Object.assign({}, sent[it.mealWk]), s=w[it.planKey] || {}, q=+it.qty||1, had=+s.q||0, more=it.sel!==false;
+    w[it.planKey]=Object.assign({}, s, { q:Math.min(999, more && !it.weight ? had+q : Math.max(had, q)), w: !it.weight ? s.w||"" : more ? A.mergeAmt(s.w||"", it.weight) : s.w && !A.same.lessAmt(it.weight, s.w) ? s.w : it.weight });
+    sent[it.mealWk]=w; n++; }
   for(const it of items||[]){ if(!it || it.sel===false || !it.planWk || !it.planKey) continue;
     const w=Object.assign({}, sent[it.planWk]);
     /* a merged row: each of its names with its own amount, and the line it went on ("as") */
@@ -986,13 +1013,14 @@ function planOrigKeep(prev, next){ if(!prev.id) return next; const was=origAll(O
   if(was.diet.length && origSame(was.ing, ORIG_OF.ing(next))) next=Object.assign({}, next, { diet:was.diet });   // the same ingredients again: what they were found to be holds again
   const now=origAll(next), o={}; Object.keys(was).forEach(k=>{ if(!origSame(was[k], now[k])) o[k]=was[k]; });
   return Object.keys(o).length ? Object.assign({}, next, { orig:o }) : next; }
-function planCommitAdd(saveOnly){   // v3.66: saveOnly === true keeps the recipe without planning it (the button's click event is not that)
+function planCommitAdd(saveOnly, sure){   // v3.66: saveOnly === true keeps the recipe without planning it (the button's click event is not that)
   if(!A.planAdd) return;
   const nm=(A.planAdd.name||"").trim();
   const ing=(A.planAdd.ing||[]).map(planIngNorm).filter(x=>x.name);
   if(!nm){ if(A.planAdd.edit){ A.showToast("A recipe needs a name."); return; }   // v3.70: nothing typed is lost over an empty name
     A.planAdd=null; A.render(); return; }
   const day=A.planAdd.day;
+  if(!sure && !A.planAdd.edit && saveOnly!==true && saveOnly!=="keep"){ planOnce(day, { rid:A.planAdd.rid, name:nm }, ()=>planCommitAdd(saveOnly, true)); return; }   // v4.07
   if(A.planAdd.web && A.planAdd.web.kept) A.planAdd.web.kept();   // js/recipes.js: the page it was read from
   if(A.planAdd.kind==="recipe"){
     /* v1.84: editing writes back to the recipe and stops — the days that reference it show its name
@@ -1070,4 +1098,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};
+export {planOnce, twiceHTML, wireTwice, planWeekOf, ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};

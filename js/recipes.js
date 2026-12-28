@@ -2,16 +2,16 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.06";
-import { mainOf } from "./fill.js?v=4.06";
-import { textW } from "./tile.js?v=4.06";
+import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.07";
+import { mainOf } from "./fill.js?v=4.07";
+import { textW } from "./tile.js?v=4.07";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.06"), import("./data/library-photos.js?v=4.06").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.07"), import("./data/library-photos.js?v=4.07").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -43,14 +43,14 @@ export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
 let SOC = null, socLoading = null;
-function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.06").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
+function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.07").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
 function soc(){ if(!A.canSplit()) return null; if(!SOC){ socLoad().then(m=>{ m.start(); A.softRender(); }).catch(()=>{}); return null; } SOC.start(); return SOC.live() ? SOC : null; }
 export function socStop(){ if(SOC) SOC.stop(); }
 /* Delete my account takes this phone's likes back first: it waits for the list's records, five seconds at most */
 export async function socWipe(){ if(!A.canSplit() || !socKnown()) return; const m = await socLoad(); m.start(); for(let i=0; i<25 && !m.live(); i++) await new Promise(ok=>setTimeout(ok, 200)); if(m.live()) await m.wipe(); }
 /* v4.05: several photos at once (js/batch.js), fetched when Photo is pressed */
 let BAT = null, batLoading = null;
-export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.06").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ src = "mine"; coll = n; mq = ""; F.mine = { cuisine:"", course:"", main:"" }; } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
+export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.07").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ src = "mine"; coll = n; mq = ""; F.mine = { cuisine:"", course:"", main:"" }; } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
 export function batchFiles(files, y){ batchGet().then(m=>m.start(files, y)).catch(()=>A.showToast("Couldn't open this page. Check your connection and try again.")); }
 /* the collection a new recipe goes into without being asked: the one being looked at */
 export function recipesColl(){ return src==="mine" && coll && A.planView==="recipes" ? [coll] : []; }
@@ -488,13 +488,17 @@ function planned(name, day, prev){ playPlan(true); const away = !planWeekKeys(0)
 function dayPick(kind, id){ const p = page && page.id===id ? page : {}, today = A.dayKey(new Date()), mon = planWeekKeys(A.planWeek)[0], from = mon>today ? mon : today;
   return { kind, id, from, day:freeDay(from, "dinner"), slot:"dinner", serves:p.serves }; }
 function planIt(kind, v, o){ const i = v.lastIndexOf("|"), id = v.slice(0,i), day = v.slice(i+1), r = kind==="lib" ? libById(id) : recipeById(id); if(!r || !day) return;
-  const p = o || (page && page.id===id ? { serves:page.serves } : {}), prev = A.snapState(), rid = kind==="lib" ? libAdopt(r) : r.id;
-  if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev); }
+  const p = o || (page && page.id===id ? { serves:page.serves } : {});
+  planOnce(day, kind==="lib" ? { lib:r.id, name:r.name } : { rid:r.id, name:r.name }, ()=>{ const prev = A.snapState(), rid = kind==="lib" ? libAdopt(r) : r.id;
+    if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev); }); }
 /* a recipe just read in: saved first, then planned or opened to edit; its page goes on as the saved recipe's */
 function readKeep(){ const d = A.planAdd; if(!d || !(d.name||"").trim()){ A.showToast(A.t("A recipe needs a name.")); return ""; }
   const rid = d.rid = newRid(); d.menu = false; planCommitAdd("keep"); if(d.many) d.many(rid); return rid; }
 function readOpen(rid){ if(A.planView!=="recipes"){ A.planView = "recipes"; } page = { kind:"mine", id:rid, tab:"" }; }
-function sheetGo(copy){ const s = daySheet; if(!s) return;
+function sheetGo(copy, sure){ const s = daySheet; if(!s) return;
+  /* v4.07: the same meal on one day twice is asked about first; another meal of the same day for the one that is there is only a change */
+  if(!sure && s.kind==="read" && (A.planAdd && (A.planAdd.name||"").trim())){ planOnce(s.day, { name:A.planAdd.name }, ()=>sheetGo(copy, true)); return; }
+  if(!sure && s.kind==="on" && (copy || s.day!==s.at.day)){ const e = planEntries(s.at.day).find(x=>x.id===s.at.id); if(e){ planOnce(s.day, { rid:e.rid, name:(recipeById(e.rid)||{}).name || e.name, not:copy ? "" : e.id }, ()=>sheetGo(copy, true)); return; } }
   /* Undo takes the meal back, not the recipe that was read */
   if(s.kind==="read"){ const many = !!(A.planAdd && A.planAdd.many), sv = A.planAdd && A.planAdd.serves, rid = readKeep(); if(!rid) return; const prev = A.snapState(); planAddRecipeTo(s.day, rid, { slot:s.slot, serves:sv }); if(!many) readOpen(rid); planned((recipeById(rid)||{}).name||"", s.day, prev); return; }
   if(s.kind!=="on"){ planIt(s.kind, s.id+"|"+s.day, s); return; }
@@ -585,8 +589,9 @@ async function webAdd(x){ if(x.st==="busy") return; const day = A.planForDay; x.
   const got = await planQuickAdd(x.url ? { url:x.url } : { dish:x.title }, { title:x.title, pic:x.pic, cols:recipesColl() });
   if(!got.rid){ x.st = "err"; x.msg = got.err; x.code = got.code; A.softRender(); return; }
   x.st = "done"; x.rid = got.rid; const r = recipeById(got.rid);
-  if(day && A.planForDay===day){ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)){ planned((r && r.name) || x.title, day, prev); return; } }
-  A.showAction(A.t("Added to your Library"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); }); }
+  const kept = ()=>A.showAction(A.t("Added to your Library"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); });
+  if(day && A.planForDay===day) planOnce(day, { rid:got.rid, name:(r && r.name) || x.title }, ()=>{ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)) planned((r && r.name) || x.title, day, prev); else kept(); }, kept);
+  else kept(); }
 /* the photo: look inside first — the same check-and-add page as Add recipe, which also has the ways on when a page can't be read */
 function webInside(x){ webTo({ imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" }, x.url ? { url:x.url } : { dish:x.title }); }
 
@@ -638,7 +643,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   const c = openRecipe(), put = f => b=>{ f(b); A.render(); };   // v3.71: the choices of a recipe that is not on a day are kept with its page; app.js changes a planned meal
   if(c){ all("[data-rpserv]", put(b=>{ const at = plannedAt(c), was = c.r.servings || 4, n = Math.max(1, Math.min(99, ((at ? at.e.serves : c.o.serves) || was) + (+b.dataset.rpserv)));
       if(at) planUpdateEntry(at.day, at.e.id, { serves:n }); else c.o.serves = n; }));   // v3.86: what the Plan button names is what changes
-    on("#rpList", ()=>{ const at = plannedAt(c); A.recipeToList(c.r, (at && at.e.serves) || c.o.serves); });
+    on("#rpList", ()=>{ const at = plannedAt(c); A.recipeToList(c.r, (at && at.e.serves) || c.o.serves, at ? at.day : ""); });
     on("#rpDay", ()=>{ const at = plannedAt(c); if(!at) return; const t = A.dayKey(new Date()), mon = dayPlus(at.day, -((new Date(at.day+"T12:00:00").getDay()+6)%7));
       daySheet = { kind:"on", id:c.r.id, at:{ day:at.day, id:at.e.id }, day:at.day, slot:at.e.slot||"", from: at.day>=t && at.day<=dayPlus(t, 6) ? t : mon }; A.render(); });
     on("#lbSave", ()=>{ if(c.kind!=="lib" && !c.r.hid){ c.o.menu = false; cs = { kind:"of", id:c.r.id }; A.render(); return; } const prev = A.snapState(); if(c.kind==="lib") libAdopt(c.r); else planResave(c.r.id); A.showUndo(prev, A.tf("{x} is in your Library", { x:c.r.name||"" })); });

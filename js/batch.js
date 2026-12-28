@@ -3,7 +3,7 @@
    anything is read. Then each recipe is read by the reader a single photo has always used, two at a time, with its own line of progress; each can be opened and checked, and
    they are saved together, in one collection. Fetched when Photo is pressed (batchGet, js/recipes.js). The app's side comes through A, drawings and the sheet of
    collections through H. The photos stay on this phone: only the picture cut from one is saved. */
-import { CUISINES, SAID_CODES, TURNS, planFull, planHero, planImpMessage, planKeepMany, planMins, planPicDraw, planReadIng, planExtras, planShrinkImage, planThumb, recipeById, shotCut } from "./plan.js?v=4.06";
+import { CUISINES, SAID_CODES, TURNS, planFull, planHero, planImpMessage, planKeepMany, planMins, planPicDraw, planReadIng, planExtras, planShrinkImage, planThumb, recipeById, shotCut } from "./plan.js?v=4.07";
 let A = null, H = null;
 export function boot(app, own){ A = app; H = own; }
 

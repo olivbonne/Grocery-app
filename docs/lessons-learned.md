@@ -582,3 +582,7 @@ the household asked for is not a lesson.*
     and position were not enough: the original is fixed to the screen, the copy hung in a box that was, and Chromium 141 rounded the two differently, a fraction of a pixel
     apart. Giving the copy a layer of its own mended 141 and broke 158. *Rule:* what must match to the pixel is positioned by the same rule, not an equivalent one, and is
     checked in the browser CI uses, not only in the one at hand. *Guard:* v406 compares the two on four backgrounds (CI found this one before it was released).
+119. **Two doors to the same list need one memory.** The week remembered what it had put on the shopping list (`plan.sent`), so a second tap brought only what was new; a single
+    planned meal went on the list through another door that wrote nothing there, so the week then brought all of it again: 2 onions became 4, and the meal never got its tick.
+    *Rule:* what records that something was done belongs to the thing done, not to the button; when a second way in is added, it writes the same record. *Guard:* v407 puts one
+    meal on the list, then its week, and reads the list; the question before a second plan sits in one function (`planOnce`) that every way of planning goes through.
