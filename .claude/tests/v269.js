@@ -13,6 +13,7 @@
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -92,7 +93,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* Smart add's tile background on its rows */
     await mk('localStorage.setItem("ml_epillbg","#FFE08A");');   // v3.49: Edit item's buttons' background, for every sheet
     await page.evaluate(()=>{ window.__go = true; });
-    await page.locator('#shopAddFab, #emptyAdd').first().click(); await page.waitForTimeout(500);
+    await NAV408.type(page); await page.waitForTimeout(500);
     await page.locator('#mainInput').fill('two milk'); await page.waitForTimeout(200);
     const sm = page.locator('#smartBtn, [data-smart-typed], button:has-text("Smart add")').first();
     if(await sm.count()){ await sm.click(); await page.waitForTimeout(900); }

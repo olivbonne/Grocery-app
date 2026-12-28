@@ -1149,8 +1149,16 @@
   .empty-emoji { font-size:44px; }
   .empty-basket { color:var(--muted); display:flex; justify-content:center; }   /* v2.56 item 4 */
   .empty-basket .cmark, .empty-basket .emptybasket { width:84px; height:84px; }   /* v2.57 option B, a 48-unit drawing */
-  .empty-start { gap:10px; margin-top:14px; }
-  .empty-start .pill.baadd { border:1.5px dashed var(--muted); color:var(--muted); min-height:52px; }
+  /* v4.08 the empty page: what is probably running low, and Regular items as one row at the foot of the screen */
+  .emptytall { min-height:calc((100dvh - 228px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--dn, 1)); }   /* --dn: the page's own scale */
+  .emptytall:not(.emptylow) { display:flex; flex-direction:column; justify-content:center; }
+  .emptylow { text-align:left; padding:16px 0 0; }
+  .emptylow .empty-title { font-size:20px; margin:0 2px 2px; }
+  .emptylow .empty-sub { font-size:14.5px; font-weight:600; margin:0 2px 14px; }
+  .shop .zoomer.largevar .emptylow .pills { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }   /* even columns: a tile that fills in must not push the next one */
+  .shop .zoomer.largevar .emptylow .pmarks { display:none; }   /* one narrow line there: the fill says it is on */
+  .plansec.regrow { margin-top:12px; border-top:0; padding-top:0; }
+  .plansec.regrow .plansec-h { min-height:52px; margin:0; padding:0 14px; border-radius:15px; background:var(--card); }
   .empty-title { font-size:18px; font-weight:800; color:var(--text); margin:10px 0 4px; }
   .empty-sub { font-size:13px; color:var(--muted); margin:4px 0; }
   /* A3 Shopping mode: bigger glanceable targets, editing chrome hidden */
@@ -2101,8 +2109,6 @@
   .shop .zoomer .pills.addgrid.addstartrow, .shop .pills.addgrid.addstartrow, .pills.addstartrow { display:flex !important; flex-direction:row; flex-wrap:nowrap; gap:6px; grid-template-columns:none; }
   .shop .zoomer .pills.addstartrow > .pill.addstart, .pills.addstartrow > .pill.addstart { flex:1 1 0; min-width:0; padding:10px 6px; font-size:14px;
     white-space:nowrap; justify-content:center; flex-direction:row; align-items:center; gap:4px; min-height:0; overflow:hidden; }
-  /* v2.57 item 8: the empty list's mic and + stay centred, even when the tile mode makes .pills a grid */
-  .shop .zoomer .empty .pills.empty-start, .zoomer .empty .pills.empty-start { display:flex !important; justify-content:center; grid-template-columns:none !important; gap:12px; }
   .addresults { width:100%; }   /* v1.31 typed matches rendered as literal shop pills */
   .addresults .pills { margin-top:2px; }
   /* v1.32/v1.35 inline "Edit item" panel above the search bar */

@@ -16,6 +16,7 @@
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -91,9 +92,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     await mk({ docs:{ v101:DOC({ items:[] }) } });
     const em = await page.evaluate(()=>({ basket:!!document.querySelector('.empty svg, .empty-basket svg'), mic:!!document.querySelector('#emptyMic'), add:!!document.querySelector('#emptyAdd'),
       chips:document.querySelectorAll('[data-example]').length, emoji:/🧺/.test(document.querySelector('.empty')?.textContent||'') }));
-    ok('4 · an empty list shows a drawn basket, a microphone tile and a "+" tile — no example chips, no emoji', em.basket && em.mic && em.add && !em.chips && !em.emoji, JSON.stringify(em));
+/* SUPERSEDED by v4.08 (O: no repeated controls): still a drawn basket, no chips and no emoji; no microphone and no + of its own (v408.js) */
+    ok('4 · an empty list shows a drawn basket, no control that repeats the round +, no example chips, no emoji', em.basket && !em.mic && !em.add && !em.chips && !em.emoji, JSON.stringify(em));
     await shot('empty');
-    await page.locator('#emptyAdd').click(); await page.waitForTimeout(600);
+    await NAV408.type(page); await page.waitForTimeout(600);
     ok('4 · "+" opens the add sheet', await page.evaluate(()=>!!document.querySelector('#addSheet')), '');
 
     /* 7 ─ the add sheet (same page) */

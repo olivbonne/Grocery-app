@@ -15,6 +15,7 @@
    literal at the start of a statement in a seed is a block — assign it first. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const { pickPhoto } = require('./_photo.js');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -83,7 +84,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 5 + 7 ─ the add sheet's start tiles: no Paste, three on one line */
     await mk({ docs:{ v101:DOC({ items:[] }) } });
-    await page.locator('#emptyAdd').click(); await page.waitForTimeout(900);
+    await NAV408.type(page); await page.waitForTimeout(900);
     const st = await page.evaluate(()=>{ const b=[...document.querySelectorAll('[data-add-smart],[data-add-photo]')].map(e=>{ const r=e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.right)]; });
       return { n:b.length, paste:document.querySelectorAll('[data-add-paste]').length, oneLine: b.length && b.every(x=>Math.abs(x[0]-b[0][0])<3), fits: b.every(x=>x[1]<=390) }; });
     /* SUPERSEDED by v3.97 (the household: "when pressing text, I don't want to see photo and camera"): Smart add alone; a photo is the round +'s own way.
@@ -107,10 +108,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
       stop(){ setTimeout(()=>this.onend && this.onend(), 10); } }; window.SpeechRecognition = window.webkitSpeechRecognition;`;
     await mk({ docs:{ v101:DOC({ items:[] }) }, extra:`localStorage.setItem("ml_displays", JSON.stringify({shop:"grid4",plan:"grid4"}));` });
     await page.evaluate(FAKE_SR);
-    const tc = await page.evaluate(()=>{ const a=document.querySelector('#emptyMic').getBoundingClientRect(), b=document.querySelector('#emptyAdd').getBoundingClientRect();
-      return Math.round((a.left + b.right)/2); });
-    ok('8 · the empty list\'s microphone and + are centred, even with grid tiles', Math.abs(tc - 195) <= 6, String(tc));
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(700);
+/* SUPERSEDED by v4.08: the two buttons this centred are gone; what is left there, the basket, is centred */
+    const tc = await page.evaluate(()=>{ const a=document.querySelector('.emptybasket').getBoundingClientRect(); return Math.round((a.left + a.right)/2); });
+    ok('8 · the empty list\'s basket is centred, even with grid tiles', Math.abs(tc - 195) <= 6, String(tc));
+    await NAV408.talk(page); await page.waitForTimeout(700);
     const vs = await page.evaluate(()=>({ sheet:!!document.querySelector('.voicesheet'), started:window.__srStarted||0, rows:[...document.querySelectorAll('#voiceList .voicerow:not(.voiceskel)')].map(r=>r.textContent.trim()) }));
     ok('6 · the microphone opens the voice sheet and starts listening inside the tap', vs.sheet && vs.started===1, JSON.stringify(vs));
     ok('6 · what is heard shows as it comes, one row per thing ("milk and eggs" → milk, eggs)', JSON.stringify(vs.rows)==='["milk","eggs"]', JSON.stringify(vs.rows));

@@ -7,7 +7,7 @@
      when it is thrown up during the edit and again after;
    - the same when the item is deleted from Edit item (its neighbour holds the place);
    - no "+" tile at the end of the list (SUPERSEDED by v4.03: O asked for it to go), with the bar's + there to add;
-   - an empty list keeps its own "+";
+   - an empty list has a "+" (SUPERSEDED by v4.08: the round one, no longer its own);
    - the "+" beside a category name (the household: "scroll so the category name is on top of the screen") puts that
      category just under the top bar, with its box open and focused;
    - no console error. */
@@ -85,8 +85,9 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     await C.ctx.close();
     /* 4 — an empty list has its own "+" */
     const E = await phone([]);
-    const e4 = await E.pg.evaluate(() => ({ empty: !!document.getElementById('emptyAdd') }));
-    ok('an empty list has its own "+"', e4.empty, JSON.stringify(e4));
+    const e4 = await E.pg.evaluate(() => ({ own: !!document.getElementById('emptyAdd'), round: !!document.getElementById('shopAddFab') }));
+    /* SUPERSEDED by v4.08 (O: no repeated controls): the round + only */
+    ok('an empty list has the round "+", and none of its own', e4.round && !e4.own, JSON.stringify(e4));
     await E.ctx.close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));

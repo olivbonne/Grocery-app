@@ -23,4 +23,9 @@ async function toMoved(page, id){   // everything up to the last press: returns 
 async function moved(page, id){ await page.locator(await toMoved(page, id)).click(); await page.waitForTimeout(500); }
 /* a display option the ⋯ had: Settings › Look */
 async function openLook(page){ await openSettings(page); await page.locator('.optsect[data-sect="Look"]').click(); await page.waitForTimeout(500); }
-module.exports = { openSettings, moved, toMoved, openLook };
+/* v4.08: the empty list has no microphone or plus of its own any more; the round + has both (on Shop). talk(page): its Talk; type(page): its Type
+   (the wide + over the list, an Advanced look choice, opens Type at once). */
+async function way(page, k){ const round = await page.evaluate(() => !!document.querySelector('.bottomnav #shopAddFab, #shopAddFab.addround, #shopAddFab:not(.addpill)'));
+  await page.locator('#shopAddFab').click(); if(!round && k === 'type') return; await page.locator(`.addfan [data-way="${k}"]`).click(); }
+const talk = page => way(page, 'talk'), type = page => way(page, 'type');
+module.exports = { talk, type, openSettings, moved, toMoved, openLook };

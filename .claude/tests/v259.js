@@ -16,6 +16,7 @@
    literal at the start of a statement in a seed is a block — assign it first. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -60,14 +61,14 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const card = ()=>page.evaluate(()=>{ const s=document.querySelector('#micHelpSheet'); return s ? { steps:s.querySelectorAll('.michelp li').length, text:s.textContent, try:!!s.querySelector('#micTry'), type:!!s.querySelector('#micType') } : null; });
 
     await mk({ docs:{ v101:DOC({ items:[] }) }, sr:SR });
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(500);
+    await NAV408.talk(page); await page.waitForTimeout(500);
     let c = await card();
     ok('refused: a card with the steps, "Try again" and "Type instead" (not a passing toast)', c && c.steps===4 && /Microphone/.test(c.text) && /Dictation/.test(c.text) && c.try && c.type, JSON.stringify(c && { steps:c.steps, try:c.try, type:c.type }));
     ok('…and the refusal is remembered on this phone', await page.evaluate(()=>localStorage.getItem('ml_micdenied'))==='1', '');
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-michelp.png') });
     await page.evaluate(()=>{ const b=document.querySelector('#micHelpBg'); if(b) b.click(); }); await page.waitForTimeout(300);
     const s0 = await page.evaluate(()=>window.__starts);
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     c = await card();
     ok('the next tap shows the steps straight away, without asking the phone again', c && c.steps===4 && await page.evaluate(()=>window.__starts)===s0, String(await page.evaluate(()=>window.__starts)-s0));
     await page.evaluate(()=>{ window.__allow=true; });
@@ -78,19 +79,19 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* "Type instead" */
     await page.evaluate(()=>{ localStorage.setItem('ml_micdenied','1'); });
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     await page.locator('#micType').click(); await page.waitForTimeout(900);
     ok('"Type instead" opens the add sheet', await page.locator('#addSheet').count()===1 && !(await card()), '');
 
     /* no voice input at all */
     await mk({ docs:{ v101:DOC({ items:[] }) }, sr:`delete window.webkitSpeechRecognition; delete window.SpeechRecognition; window.webkitSpeechRecognition=undefined; window.SpeechRecognition=undefined;` });
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     c = await card();
     ok('a phone with no voice input gets the same steps, in its own words', c && c.steps===4 && /isn't switched on/.test(c.text), c ? c.text.slice(0,80) : 'no card');
 
     /* French */
     await mk({ docs:{ v101:DOC({ items:[] }) }, sr:SR, extra:'localStorage.setItem("ml_lang","fr");' });
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(500);
+    await NAV408.talk(page); await page.waitForTimeout(500);
     c = await card();
     ok('the card is in French too', c && /Réessayer/.test(c.text) && /Réglages/.test(c.text) && /Dictée/.test(c.text), c ? c.text.slice(0,80) : 'no card');
 
@@ -99,7 +100,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const SRERR = `window.__n=0; window.webkitSpeechRecognition = class { start(){ if(window.__n++) throw new Error('busy'); const me=this; setTimeout(()=>{ me.onerror && me.onerror({ error:"audio-capture" }); setTimeout(()=>me.onend && me.onend(), 20); }, 80); }
       stop(){} }; window.SpeechRecognition = window.webkitSpeechRecognition;`;
     await mk({ docs:{ v101:DOC({ items:[] }) }, sr:SRERR });
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(600);
+    await NAV408.talk(page); await page.waitForTimeout(600);
     await page.evaluate(()=>{ /* the restart inside the sheet is refused by this fake too */ });
     const vst = await page.evaluate(()=>(document.querySelector('#voiceStatus')||{}).textContent||'');
     ok('when the phone stops listening, the sheet says its reason ("audio-capture")', /Paused \(audio-capture\)/.test(vst), vst);

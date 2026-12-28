@@ -10,6 +10,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -70,7 +71,7 @@ const CATS13 = [
     const cache = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')));
 
     await mk({}, IPHONE);
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     const d = await page.evaluate(()=>{ const s=document.querySelector('.dictsheet'); return { mark:!!s.querySelector('.dictmark svg'), text:s.innerText.replace(/\s+/g,' ').trim() }; });
     ok('the dictation box shows the keyboard\'s microphone mark and no explanation text', d.mark && !/Tap|Your iPhone|only the text/i.test(d.text), d.text);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-dict.png') });

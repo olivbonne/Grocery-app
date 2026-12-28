@@ -8,6 +8,14 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v4.08 the empty Shop page */
+  "every day": "chaque jour",
+  "every week": "chaque semaine",
+  "every {n} weeks": "toutes les {n} semaines",
+  "{n} on your list": "{n} sur votre liste",
+  "Tap Shop to see the list.": "Touchez Courses pour voir la liste.",
+  "Probably running low. Tap to add, hold to hide.": "Sans doute bientôt fini. Touchez pour ajouter, maintenez pour masquer.",
+  "{x} hidden for now": "{x} masqué pour l'instant",
   /* v4.05 the Library is the household's own, Ideas the app's sixty; collections; several recipe photos at once */
   "Collections": "Collections",
   "New collection": "Nouvelle collection",

@@ -9,6 +9,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -54,7 +55,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     const names = ()=>page.evaluate(()=>{ try{ return JSON.parse(localStorage.getItem('ml_cache_v101')).items.map(i=>i.name.toLowerCase()); }catch(e){ return []; } });
 
     await mk({}, IPHONE);
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     const s = await page.evaluate(()=>({ box:!!document.querySelector('#dictBox'), focused:document.activeElement && document.activeElement.id==='dictBox',
       hint:!!document.querySelector('.dictsheet .dictmark svg') && !/Tap 🎤 on the keyboard/.test(document.body.innerText),   /* v2.67: the keyboard's own mic glyph, no text */ done:(document.querySelector('#dictBox')||{}).getAttribute && document.querySelector('#dictBox').getAttribute('enterkeyhint'),
       voice:!!document.querySelector('.voicesheet'), help:!!document.querySelector('#micHelpSheet') }));
@@ -73,20 +74,20 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* the keyboard bar's Done (a blur) sends a filled box; × and an empty box send nothing */
     await mk({}, IPHONE);
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(300);
+    await NAV408.talk(page); await page.waitForTimeout(300);
     await page.locator('#dictBox').fill('eggs'); await page.evaluate(()=>document.getElementById('dictBox').blur()); await page.waitForTimeout(700);
     ok('the keyboard bar\'s Done (the box loses focus) sends a filled box', api.some(a=>/api\/parse/.test(a.url) && /eggs/.test(a.body)), JSON.stringify(api.map(a=>a.body.slice(0,40))));
     await mk({}, IPHONE);   // TEST BUG (fixed): the add above left the list non-empty, so its microphone tile was gone
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(300);
+    await NAV408.talk(page); await page.waitForTimeout(300);
     await page.locator('#dictBox').fill('butter'); await page.locator('#dictClose').click(); await page.waitForTimeout(700);
     ok('× closes it and sends nothing', api.length===0 && !(await page.locator('#dictBox').count()), JSON.stringify(api));
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(300);
+    await NAV408.talk(page); await page.waitForTimeout(300);
     await page.evaluate(()=>document.getElementById('dictBox').blur()); await page.waitForTimeout(600);
     ok('an empty box stays open when it loses focus', await page.locator('#dictBox').count()===1 && api.length===0, '');
 
     /* Smart add off */
     await mk({ extra:'localStorage.setItem("ml_smart","0");' }, IPHONE);
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(300);
+    await NAV408.talk(page); await page.waitForTimeout(300);
     const lbl = await page.locator('#dictGo').innerText();
     await page.locator('#dictBox').fill('apples and pears'); await page.locator('#dictGo').click(); await page.waitForTimeout(700);
     const n = await names();
@@ -94,7 +95,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* other phones */
     await mk({});
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(400);
+    await NAV408.talk(page); await page.waitForTimeout(400);
     ok('other phones keep the listening sheet', await page.locator('.voicesheet').count()===1 && !(await page.locator('#dictBox').count()), '');
     ok('the privacy page says when the app records sound, and how to turn it off', /records\s+sound\s+only\s+while\s+Talk\s+is\s+listening/i.test(fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8')), '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
