@@ -119,14 +119,18 @@ const seed = (o) => { o=o||{}; return `(() => {
     const WH = { store:'auto', extra:`localStorage.setItem("ml_useloc","1"); localStorage.setItem("ml_sorts", JSON.stringify({}));`, doc:{ stores:[{id:'c1',name:'Corner Grocer',aisles:[]}] },
       items:[it("1","Milk","dairy",{checked:true,checkedAt:Date.now()-60000,checkedStore:'',checkedBy:'O'}),it("2","Bread","bakery",{checked:true,checkedAt:Date.now()-9*3600000,checkedStore:'',checkedBy:'O'}),it("3","Apples","fruit")] };
     await mk(WH); await page.waitForTimeout(800);
-    ok('after a tick where auto-detect knows no shop, it asks which shop this is', await has('#onbWhich') && await has('#onbWhich [data-onb-here="c1"]'), await page.evaluate(()=>JSON.stringify(document.querySelector('.installcard')?.id||'none')));
+    /* SUPERSEDED by v4.06: the question is a line under the list's name (#hWhich), not a card; its shops open under the bar (v406.js). Still
+       protected: when it is asked, what the answer saves, and that a refused location is never asked about. */
+    ok('after a tick where auto-detect knows no shop, it asks which shop this is', await has('#hWhich'), '');
+    await tap('#hWhich');
+    ok('…with this list\'s shops', await has('#whPan [data-onb-here="c1"]'), '');
     await shot('which');
-    if(await has('#onbWhich [data-onb-here="c1"]')){ await tap('#onbWhich [data-onb-here="c1"]'); await page.waitForTimeout(800); }
+    if(await has('#whPan [data-onb-here="c1"]')){ await tap('#whPan [data-onb-here="c1"]'); await page.waitForTimeout(800); }
     const d2 = await doc(), l2 = JSON.parse(await page.evaluate(()=>localStorage.getItem('ml_storelocs'))||'{}');
     ok('…the answer pins the shop here and gives this trip\'s ticks that shop', l2.c1 && Math.abs(l2.c1.lat)<0.001 && d2.items.find(i=>i.id==='1').checkedStore==='c1', JSON.stringify(l2)+' '+JSON.stringify(d2.items.map(i=>i.checkedStore)));
     ok('…but not a tick from hours ago, and nothing else changes on the items', d2.items.find(i=>i.id==='2').checkedStore==='' && !d2.items.find(i=>i.id==='3').checked, '');
     await mk(Object.assign({}, WH, { noGeo:true }));
-    ok('with location refused, it does not ask (nothing could be pinned)', !(await has('#onbWhich')), '');
+    ok('with location refused, it does not ask (nothing could be pinned)', !(await has('#hWhich')), '');
 
     /* ── the aisle map on a second visit ─────────────────────────── */
     const MAP = { store:'c1', doc:{ stores:[{id:'c1',name:'Corner Grocer',aisles:[],lat:-37.9,lng:145.1}] }, onb:{ visits:{ c1:[DAY(-3), DAY(0)] } } };

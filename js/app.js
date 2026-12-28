@@ -42,7 +42,7 @@ import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartShee
 import { boot as homesheetsBoot, fridgeSheet, spendSheetHTML, wireFridge, wireSpend } from "./homesheets.js?v=4.07";   /* two At home sheets (v3.28): what we spend, what's in the fridge — see HOMESHEETS_APP */
 import { newKey, shutKey, keyEnd, keyOver, startWith } from "./sharekey.js?v=4.07";   /* the invite link's key and its end */
 import { boot as inviteBoot, shareOpen, shareHTML, wireShare, joinOpen, joinHTML, wireJoin, inviteHTML, wireInvite, linkTidy, linkReady } from "./invite.js?v=4.07";   /* Share list, the page an invite opens on, Join with a link — see INVITE_APP */
-import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit } from "./onboarding.js?v=4.07";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
+import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit, onbWhichHTML, onbWhichIds } from "./onboarding.js?v=4.07";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
 const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
@@ -419,13 +419,15 @@ function autoFinishAt(nearId){
    1. Your shops — the first time in Shop, before anyone set up shops on this list: untick, add, then location.
    2. How it works — the tip, once there are items and no Regulars yet.
    3. Pin this shop (a) when ticking at a picked shop with no location, or Which shop is this (b) when
-      auto-detect found nothing — the answer pins it and back-fills the last three hours of ticks.
+      auto-detect found nothing — the answer pins it and back-fills the last three hours of ticks. v4.06: (b) is
+      not a card: it is asked under the list's name (onbWhichIds).
    6. Aisle map — the second day at a shop with no map, while there.
    1 and 2 are for a NEW phone only (onb.fresh, set when it first gives its name, or by the Settings reset), so a
    household already using the app is not lectured. ONE card at a time: onbCardHTML returns the first that applies, and the list shows it only when the
    look / install / card / receipt cards are all quiet. visits only counts days for moment 6 — a tick is
    not a purchase, nothing else is learned from it. */
-var _onbLater = {};        // session-only "Not now": "shops", "which", "pin:"+id, "map:"+id
+var _onbLater = {};        // session-only "Not now": "shops", "pin:"+id, "map:"+id
+var _whichOpen = false;    // v4.06: the shops of "Which shop?" are showing, under the top bar. var: boot-order rule
 var _onbShopsOpen = false; // the shops card stays up once shown, though touching a chip fills storeMeta
 function onbWire(){
   const q=s=>app.querySelector(s), on=(s,f)=>{ const b=q(s); if(b) b.onclick=f; };
@@ -440,12 +442,18 @@ function onbWire(){
   on("#onbPinGo", ()=>pinStoreHere(storeSel));
   on("#onbPinLater", ()=>{ _onbLater["pin:"+storeSel]=1; render(); });
   on("#onbPinNever", ()=>{ const id=storeSel; onbSet(o=>{ o.pin=o.pin||{}; o.pin[id]="never"; }); render(); });
-  app.querySelectorAll("[data-onb-here]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbHere;
+  app.querySelectorAll("[data-onb-here]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbHere; _whichOpen=false; render();
     const backfill=()=>{ for(const it of (state.items||[])){ if(it.checked && !it.checkedStore && (Date.now()-(it.checkedAt||0))<3*3600000){ it.checkedStore=id; markDirty(it.id); } } save(); };
     if(!hasGeolocation()){ backfill(); showToast(t("Location not available here")); render(); return; }
     pinStoreHere(id, backfill); });
-  on("#onbWhichLater", ()=>{ _onbLater.which=1; render(); });
-  on("#onbWhichNever", ()=>{ onbSet(o=>{ o.which="never"; }); render(); });
+  /* v4.06 "Which shop?", under the list's name. The pin opens it too while it is asked, and says so with a dot. */
+  const which=on=>{ _whichOpen=on; render(); const f=q(on ? "#whPan button" : "#hWhich"); if(f) f.focus({ preventScroll:true }); };
+  on("#hWhich", ()=>which(!_whichOpen));
+  on("#onbWhichLater", ()=>{ _whichOpen=false; onbSet(o=>{ o.whichDay=dayKey(new Date()); }); showToast("I won’t ask again today"); });
+  on("#onbWhichNever", ()=>{ _whichOpen=false; onbSet(o=>{ o.which="never"; }); showToast("The location button still sets the shop"); });
+  on("#whOther", ()=>{ _whichOpen=false; shopPickOpen(); });
+  const wb=q("#whBg"); if(wb){ wb.onclick=e=>{ if(e.target===wb) which(false); }; wb.onkeydown=e=>{ if(e.key==="Escape") which(false); };
+    q("#topfix").addEventListener("click", e=>{ if(e.target.closest("#hWhich, #tcShop")) return; _whichOpen=false; setTimeout(()=>{ if(document.getElementById("whBg")===wb) render(); }, 0); }, true); }   // anything else in the bar closes it on its way
   const mg=q("#onbMapGo"); const mid=mg ? mg.dataset.onbMap : "";
   on("#onbMapGo", ()=>{ amOpen=mid; amDraft=null; amRead=null; render(); });
   on("#onbMapLater", ()=>{ _onbLater["map:"+mid]=1; render(); });
@@ -1755,7 +1763,7 @@ function setSyncing(){ const pend = docPend || itemsPend || Object.values(_partP
    when nothing is in hand (no sheet, no typing, nothing waiting to be saved); otherwise "Update ready" waits in the header. */
 var _updReady = "", _updBusy = false, _updHidAt = 0;
 function updChip(){ return _updReady ? `<button class="syncchip upd" id="updReady">${t("Update ready")}</button>` : ""; }
-function updSafe(){ return !addOpen && !fanIsOpen() && !photoAskOpen() && !editing && !typingNow() && !syncing && !shopPick && !listsOpen && !planTimersHeld(); }
+function updSafe(){ return !addOpen && !fanIsOpen() && !photoAskOpen() && !editing && !typingNow() && !syncing && !shopPick && !_whichOpen && !listsOpen && !planTimersHeld(); }
 function updCheck(){
   if(_updBusy || (typeof navigator !== "undefined" && navigator.onLine === false)) return; _updBusy = true;
   fetch("/index.html", { cache:"no-store" }).then(r => r.ok ? r.text() : "").then(txt => {
@@ -2552,13 +2560,15 @@ function syncChip(){
    shop, the receipt and the cards (none of them on Plan: O took its cards off on 27 December 2026), then the gear. Under the name, small: the shop you are at, Home included, or what is wrong with saving.
    A long name is cut and the count is not (they used to run into each other, and both under the ⋯). While a save is on its way
    there is only a dot in the margin, so the name does not move at every tick. */
+function whichHTML(){ const ids = _whichOpen ? onbWhichIds() : []; if(!ids.length) _whichOpen = false; return ids.length ? onbWhichHTML(ids) : ""; }   // v4.06: closes by itself once the shop is known
 function topRowHTML(open){ const shop = view !== "plan", st = shop ? activeStore() : null, at = !!(st && isRealStore(st.id)), nm = state.name || (getLists().find(l=>l.code===listCode)||{}).name || "Market List";
   const sc = syncChip(), quiet = sc.includes("syncchip sav"), said = updChip() + (quiet ? "" : sc);
-  const sub = said || (st && storeName(st) ? `<span class="hshop">${esc(storeName(st))}</span>` : "");
+  const ask = shop ? onbWhichIds().length > 0 : false;   // v4.06: where the shop's name goes, "Which shop?" while the app can't tell
+  const sub = said || (st && storeName(st) ? `<span class="hshop">${esc(storeName(st))}</span>` : ask ? `<button class="hwhich" id="hWhich" aria-haspopup="dialog" aria-expanded="${_whichOpen?'true':'false'}">${t("Which shop?")}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
   const ic = (id, svg, label, cls) => `<button class="hic${cls||""}" id="${id}" aria-label="${esc(label)}" title="${esc(label)}">${svg}</button>`;
   return `<header class="onerow">${quiet ? sc : ""}
         <div class="hname${said?" said":""}"><div role="heading" aria-level="1"><button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}" aria-label="${esc(nm)}${open>0 ? ", "+tf("{n} to buy", { n:open }) : ""}"><span class="lsname">${esc(nm)}</span><span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span>${open>0?`<span class="hcount">${open}</span>`:""}</button></div>${sub?`<div class="hsub">${sub}</div>`:""}</div>
-        <div class="hgrp">${shop ? ic("tcShop", PIN_SVG(23), tf("Shop: {x}", { x:(st && storeName(st)) || t("Auto-detect") }), at?" at":"") + ic("tcRcpt", RECEIPT_SVG(23), t("Read receipt"), rcptNudgeOn()?" on":"") + ic("tcCard", CARD_SVG(24), cardsGet().length ? t("Show cards") : t("Add a membership card"), cardNudgeHTML()?" on":"") : ""}</div>
+        <div class="hgrp">${shop ? ic("tcShop", PIN_SVG(23), tf("Shop: {x}", { x:(st && storeName(st)) || t("Auto-detect") }), at?" at":ask?" ask":"") + ic("tcRcpt", RECEIPT_SVG(23), t("Read receipt"), rcptNudgeOn()?" on":"") + ic("tcCard", CARD_SVG(24), cardsGet().length ? t("Show cards") : t("Add a membership card"), cardNudgeHTML()?" on":"") : ""}</div>
         <span class="smwrap"><button class="iconbtn hshare" id="${shop?"shopMenu":"shopMenuP"}" aria-label="${t("Settings")}" title="${t("Settings")}">${GEAR_TOP_SVG}</button>${IS_PREVIEW?`<span class="appver appver-pv">${esc(APP_VERSION + " · " + t("Preview data"))}</span>`:""}</span>
       </header>`; }
 function showUndo(prev, msg){
@@ -4519,6 +4529,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
      the list was pushed down by the error and stayed there (the household's screenshots, a blank band above the tiles). */
   if(zw && tf){ const tb=fixedBottom(tf); 
     const peb=document.getElementById("pageEditBar"); if(peb) peb.style.top = Math.ceil(tb) + "px";   // v2.95, as the till panel
+    const whp=document.getElementById("whPan"); if(whp) whp.style.top = Math.ceil(tb) + "px";   // v4.06 "Which shop?"
     const ttp=document.getElementById("tillTop"); if(ttp) ttp.style.top = Math.ceil(tb) + "px";   // v2.93 under the header
     /* v3.24: and under the till panel when it shows — it is fixed, so without this the list's first row sat beneath it
        (taller tiles used to start just below it by luck; the square ones did not) */
@@ -4549,6 +4560,10 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
   const cb=document.getElementById("checkedbar"), cbf=cb && cb.querySelector(".checkedfoot");
   if(cb) cb.style.setProperty("--over", Math.ceil(fabH + 10) + "px");
   const cbH = cbf ? cbf.offsetHeight + 12 : 0;
+  /* v4.06 (O: "This screen doesn't look good"): the names of the last row showed through between the bars. The page fades into its own background
+     before it reaches them (.barfade). Its place is the stylesheet's; what stands on the bar is told here, and the last row clears the fade too. */
+  const fade = document.querySelector(".barfade") ? 34 : 0;
+  document.documentElement.style.setProperty("--fadeo", Math.ceil(fabH + cbH) + "px");
   /* v1.80: the strip of your own tiles stacks ABOVE the search pill, positioned the same way every
      other piece of floating chrome is — measured after the pill so the two can never overlap, and its
      height added into the trailing clearance so the last row can still be scrolled clear of it. */
@@ -4560,7 +4575,7 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
   /* v1.54 item 1: the trailing constant was a flat 24px of breathing room under the last row. It is
      the "Bottom" page margin now — everything before it is clearance the floating chrome genuinely
      needs, which is why the setting is added rather than substituted. */
-  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + fabH + utH)/dens() + numVal("padb")) + "px";
+  if(z){ z.style.paddingBottom = Math.ceil((navH + cbH + qbH + fabH + utH + fade)/dens() + numVal("padb")) + "px";
     if(zw) zw.style.height = zoomWrapH(z, zw) + "px";
     watchZoomer(z); }
   applyKb(); }
@@ -5377,6 +5392,7 @@ function renderMain(){ tripByPlace();   // v3.89
     </div></div>${pageEditBarHTML("shop")}
   </div>
   ${(!addOpen && srchAlign()!=="bar")?`<div class="addpill-wrap" id="shopAddFabWrap"><button class="addpill" id="shopAddFab" aria-label="${t("Add items")}"><span class="addpill-in"><span class="addpill-plus" aria-hidden="true">+</span><span class="addpill-lbl">${t("Add items")}</span></span></button></div>`:""}${/* v1.36 item 4: search bar shows even on an empty list */""}
+  <div class="barfade" aria-hidden="true"></div>${whichHTML()}
   ${bottomNav({planId:"planNav",planActive:false,cartId:"cartNav",cartActive:true,plus:plusOn()?"shopAddFab":"",plusName:t("Add items")})}${checkedBar}${userTilesHTML()}  ${finishOpen?finishSheet():""}
   ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${fabMoveOpen?fabMoveSheet():""}
@@ -5547,7 +5563,6 @@ function planPastFoldHTML(pd){
   return `<button class="pdpast" id="pdPast" aria-expanded="${planPastOpen?'true':'false'}" aria-label="${esc(planPastOpen?t("Hide past days"):t("Show past days"))}"><span>${esc(names)} · ${n===1?t("1 meal"):tf("{n} meals",{n})}</span><span aria-hidden="true">${planPastOpen?"▾":"▸"}</span></button>`; }
 function renderPlanTab(){
   const P = planData(), s = weekStart(planWeek), todayK = dayKey(new Date());
-  const hintK = planWeek===0 ? todayK : dayKey(s);   // v2.16 the empty-week hint plans today, or the shown week's Monday
   /* v3.59 (the Plan redesign): where the week stands, on the page — computed once per draw from the same rows the review uses */
   const WS = planView!=="recipes" ? planWeekStatus(planWeek) : null;
   const days = [], pastDays = [];
@@ -5599,12 +5614,14 @@ function renderPlanTab(){
         <button class="pwlbl" id="pwNow">${esc(weekLabel(planWeek))}</button>
         <button class="pwarrow" id="pwNext" aria-label="${t("Next week")}">›</button>
       </div>`}`,
-      "plan.hint": (planView==="recipes" || planWeekCount(planWeek)) ? "" : `<div class="planhint" role="note"><p>${t("Plan your dinners here, then add every ingredient to the shopping list in one tap.")}</p><button class="newlist" id="pwHint" data-pd="${esc(hintK)}">${planWeek===0 ? t("Plan today") : t("Plan Monday")}</button></div>`,
+      /* v4.06 (O: "That plan Monday looks off"; mock-up A, just the days): the button did what the first day's own + does. The sentence stays for a
+         list that has never planned a meal. */
+      "plan.hint": (planView==="recipes" || Object.values(planData().days||{}).some(d => (d||[]).length)) ? "" : `<p class="planhint" role="note">${t("Plan your dinners here, then add every ingredient to the shopping list in one tap.")}</p>`,
       "plan.days": planView!=="recipes" ? `<div class="wklist">${days.join("")}</div><button class="wkfoot" id="pwMore">${t("Save or clear this week")}</button>` : "",
       "plan.tolist": (planView!=="recipes" && planStickHTML(WS)) ? `<div class="pwstickpad" aria-hidden="true"></div>` : "" })}
     </div></div>${pageEditBarHTML("plan")}
   </div>
-  ${planView!=="recipes" ? planStickHTML(WS) : ""}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,plus:plusOn()?"planAddFab":"",plusName:planView==="recipes" ? t("Add recipe") : t("Plan the week")+(weekNew(WS) ? ", "+(WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })) : ""),plusN:planView==="recipes" ? 0 : weekNew(WS)})}${userTilesHTML()}
+  ${planView!=="recipes" ? `<div class="barfade" aria-hidden="true"></div>`+planStickHTML(WS) : ""}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,plus:plusOn()?"planAddFab":"",plusName:planView==="recipes" ? t("Add recipe") : t("Plan the week")+(weekNew(WS) ? ", "+(WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })) : ""),plusN:planView==="recipes" ? 0 : weekNew(WS)})}${userTilesHTML()}
   ${planWeekOpen?planWeekSheet():""}
   ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}${twiceHTML()}
   ${(planPick && !planPickRecipe())?planPickSheet():""}${fillIsOpen()?fillSheet():""}
@@ -6383,7 +6400,7 @@ function wireShopMenu(){
      (v3.39); anywhere else, or at a shop with no card, the sheet: the only card, else My cards, else adding one (v3.03) */
   { const c = app.querySelector("#tcCard"); if(c) c.onclick = () => { if(app.querySelector("#cardNudge")){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} cardWrongOpen = false; } else if(view !== "plan" && cardHere().c) cardNudgeSet(); else cardShow = cardOpenTarget(cardHere().c, cardsGet()); render(); };
     const r = app.querySelector("#tcRcpt"); if(r) r.onclick = () => { rcptNudgeClear(); render(); rcPick(); };
-    const p = app.querySelector("#tcShop"); if(p) p.onclick = shopPickOpen;
+    const p = app.querySelector("#tcShop"); if(p) p.onclick = p.matches(".ask") ? () => { _whichOpen = !_whichOpen; render(); } : shopPickOpen;   // v4.06: while "Which shop?" is asked, its shops
     const bg = app.querySelector("#spBg"), x = app.querySelector("#spClose"), shut = () => { shopPick = false; smStoreAdding = false; render(); };
     if(bg) bg.onclick = e => { if(e.target === bg) shut(); }; if(x) x.onclick = shut; }
   /* v2.72: the shop, exactly as Settings' data-opt-store */
@@ -6674,7 +6691,6 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };   // v3.53: the Plan page draws the Undo message too, and its button was never wired
 
   const lsw=app.querySelector("#listSwitch"); if(lsw) lsw.onclick=()=>{ listsOpen=true; render(); };
-  const pwh=app.querySelector("#pwHint"); if(pwh) pwh.onclick=()=>{ const b=app.querySelector('.pdmore[data-pd="'+pwh.dataset.pd+'"]'); if(b) b.click(); };   // v2.16
   const pv=app.querySelector("#pwPrev"); if(pv) pv.onclick=()=>{ planWeek--; render(); };
   const nx=app.querySelector("#pwNext"); if(nx) nx.onclick=()=>{ planWeek++; render(); };
   const nw=app.querySelector("#pwNow");  if(nw) nw.onclick=()=>{ planWeek=0; render(); };
