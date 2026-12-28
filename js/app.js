@@ -3486,10 +3486,6 @@ async function shareListText(){ const text=buildShareText();
   showToast("Could not share on this device"); }
 
 /* ---- voice input (Web Speech API) ---- */
-let recog=null, listening=false, micFinal="";
-function setMicUI(on){ const b=document.getElementById("micBtn"); if(b) b.style.backgroundImage = on ? "url('img/mic-on.png')" : "";
-  const f=micField(); if(f) f.style.color = on ? "var(--accent)" : ""; }
-function micField(){ return document.getElementById("mainInput"); }
 function grow(el){ if(!el) return; el.style.height="auto";
   /* v1.40 item 1: the +4px breathing room is what pushed the sheet's search bar to 55px when it must
      match the shop page's 47px pill. The search bar has its own padding already, so size it to the
@@ -4328,30 +4324,6 @@ function openAdd(){
       _botFloor=0; _pinLast=""; pinAddSheet();
     }, 1400);
   }, 300);
-}
-function startMic(){
-  const SR = speechRecognitionCtor();
-  if(!SR){ showToast("Voice input isn't supported here — tap the 🎤 on your keyboard instead"); return; }
-  const mi = micField(); if(!mi) return;
-  micFinal = mi.value ? mi.value.replace(/\s*,?\s*$/,"")+", " : "";
-  recog = new SR(); recog.lang = navigator.language || "en-US"; recog.interimResults = true; recog.continuous = false;
-  recog.onresult = e => {
-    let interim = "";
-    for(let i=e.resultIndex; i<e.results.length; i++){ const r=e.results[i]; const tx=(r[0].transcript||"").trim();
-      if(r.isFinal){ if(tx) micFinal += tx + ", "; } else { interim += r[0].transcript; } }
-    const m=micField(); if(m){ m.value = (micFinal + interim).replace(/,\s*,/g, ", "); grow(m); }
-  };
-  recog.onerror = ev => {
-    if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ showToast("Allow microphone access to use voice input"); listening=false; }
-    else if(ev.error==="no-speech"){ /* keep listening */ }
-    else { showToast("Voice error: "+ev.error); }
-  };
-  recog.onend = () => {
-    if(listening){ try{ recog.start(); }catch(e){ listening=false; setMicUI(false); } }
-    else { setMicUI(false); const m=micField(); if(m) m.value=m.value.replace(/,\s*$/,""); }
-  };
-  try { recog.start(); listening=true; setMicUI(true); showToast("Listening… tap 🎤 again to stop"); }
-  catch(e){ listening=false; setMicUI(false); showToast("Couldn't start voice input"); }
 }
 
 /* v2.57 item 6: the voice sheet, opened by the empty list's microphone. Recognition must start INSIDE the tap on iOS, so
