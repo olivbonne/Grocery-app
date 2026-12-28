@@ -55,6 +55,10 @@ export function batchFiles(files, y){ batchGet().then(m=>m.start(files, y)).catc
 /* the collection a new recipe goes into without being asked: the one being looked at */
 export function recipesColl(){ return src==="mine" && coll && A.planView==="recipes" ? [coll] : []; }
 function socKnown(){ try{ return localStorage.getItem("ml_soc_on")==="1"; }catch(e){ return false; } }
+/* everyone's comments (js/comments.js) in Settings: its rows, its sheet, its buttons */
+export function socRows(rowNL){ return socKnown() && soc() ? SOC.setHTML(rowNL) : ""; }
+export function socSheet(){ return SOC ? SOC.commentSheet() : ""; }
+export function socWire(){ if(SOC) SOC.wire(null); }
 export function socMode(v){ if(A.canSplit()) socLoad().then(m=>{ m.start(); m.setMode(v); }).catch(()=>A.render()); }
 /* a recipe saved or taken out of Saved on this phone, wherever that happened (js/plan.js) */
 export function socSaved(r, on){ if(socKnown() && A.canSplit()) socLoad().then(m=>m.saved(r, on)).catch(()=>{}); }

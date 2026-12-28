@@ -36,6 +36,13 @@ export function tally(sum, vote, next){ return _fs.runTransaction(_db, async t =
 /* the records of a collection with these ids (thirty at most), from the server: a Map of those that exist */
 export async function many(name, ids){ if(!storeReady() || !has("getDocs")) return new Map();
   const s = await _fs.getDocs(_fs.query(_fs.collection(_db, name), _fs.where(_fs.documentId(), "in", ids), _fs.limit(30))); return new Map(s.docs.map(d => [d.id, d.data()])); }
+/* read some records and write some in one step, at the server: fn([data or null, …]) gives [[ref, data, merge?], …]. now(): the server's own time, as a value to write */
+export function steps(refs, fn){ return _fs.runTransaction(_db, async t => { const had = []; for(const r of refs){ const d = await t.get(r); had.push(d.exists() ? d.data() : null); } (fn(had) || []).forEach(([r, x, merge]) => merge ? t.set(r, x, { merge:true }) : t.set(r, x)); }); }
+export function now(){ return _fs.serverTimestamp(); }
+/* everyone's comments of a recipe that are shown (s is -1 on a hidden one), the most liked first */
+export async function top(n, ...path){ const s = await _fs.getDocs(_fs.query(_fs.collection(_db, ...path), _fs.where("s", ">=", 0), _fs.orderBy("s", "desc"), _fs.limit(n))); return s.docs; }
+export async function few(n, ...path){ const s = await _fs.getDocs(_fs.query(_fs.collection(_db, ...path), _fs.limit(n))); return s.docs.map(d => [d.id, d.data()]); }
+export async function read(r){ const s = await _fs.getDocFromServer(r); return s.exists() ? s.data() : null; }
 export function gone(){ return has("deleteField") ? _fs.deleteField() : false; }
 function merged(a, b){ const o = Object.assign({}, a || {}); for(const k in b){ const v = b[k]; if(v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) o[k] = merged(o[k], v);
   else if(v && typeof v === "object" && !Array.isArray(v)) delete o[k]; else o[k] = v; } return o; }
