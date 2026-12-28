@@ -12,7 +12,7 @@ function wireSmartSheet(){
   const sCancel=A.app.querySelector("#smartCancel"); if(sCancel) sCancel.onclick=()=>{ A.smartOpen=false; A.smartItems=[]; A.smartEdit=null; A.smartWOpen=null; A.smartCOpen=null; A.smartServings=null; A.smartTitle=""; A.smartFromPhoto=false; A.smartTo=""; A.render(); };
   const sConfirm=A.app.querySelector("#smartConfirm"); if(sConfirm) sConfirm.onclick=commitSmartItems;
   /* v3.64 (O's ask): from the Plan, the ingredients can go to another of your lists; this list is the first choice */
-  A.app.querySelectorAll("[data-smart-to]").forEach(b=>{ b.onclick=()=>{ A.smartTo=b.dataset.smartTo; renderSmart(); }; });
+  A.app.querySelectorAll("[data-smart-to]").forEach(b=>{ b.onclick=()=>{ const was=!A.smartTo || A.smartTo===A.listCode; A.smartTo=b.dataset.smartTo; const here=A.smartTo===A.listCode; if(was!==here) A.smartItems.forEach(it=>{ if(it.here) it.sel=!here && !it.have; }); renderSmart(); }; });
   A.app.querySelectorAll("[data-recipe-serv]").forEach(b=>{ b.onclick=()=>A.recipeScale(+b.dataset.recipeServ); });
   /* v1.85: selection, not removal — unchecking a row is the same intent and can be changed back. */
   A.app.querySelectorAll("[data-smart-sel]").forEach(b=>{ b.onclick=()=>{ const i=+b.dataset.smartSel;
@@ -45,7 +45,8 @@ function smartSheet(){
   } else {
     const n=A.smartItems.length;
     const chipOf=(it,idx)=>{ const c=A.CAT(it.category); const open=A.smartEdit===idx;
-      const have=A.state.items.some(i=>!i.checked && (i.name||"").toLowerCase()===it.name.toLowerCase());
+      const h=!A.smartTo || A.smartTo===A.listCode ? it.here : null, much=h ? (h.weight ? A.showAmt(h.weight) : h.qty>1 ? h.qty+"×" : "") : "";   // v4.07: with how much of it the list has, under the name, where there is room for it
+      const have=!!h || (!it.here && A.state.items.some(i=>!i.checked && (i.name||"").toLowerCase()===it.name.toLowerCase()));
       const editor = open ? `<div class="smartedit">
           <input class="edtitle" data-smart-name="${idx}" value="${A.esc(A.cap(it.name))}" autocomplete="off" autocapitalize="words" aria-label="${A.t("Item name")}" />
           <div class="edrows">${/* v2.74: the rows in cells, as in Edit item */""}
@@ -65,9 +66,9 @@ function smartSheet(){
                    The weight chips below it are the editor and deliberately stay literal — same split
                    as a shop pill and its quick-edit. Leaving this one alone would have shown "8 oz"
                    here and "225 g" on the pill it creates, one tap apart. */""}
-            <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${A.esc(A.showAmt(it.weight))} </b>`:""}${A.esc(A.cap(it.name))}${it.note?` <span class="smartchip-note">· ${A.esc(it.note)}</span>`:""}${withHTML(it)}</span>
+            <span class="smartchip-name">${(it.qty>1)?`<b>${it.qty}× </b>`:""}${it.weight?`<b>${A.esc(A.showAmt(it.weight))} </b>`:""}${A.esc(A.cap(it.name))}${it.note?` <span class="smartchip-note">· ${A.esc(it.note)}</span>`:""}${withHTML(it)}${h?`<small class="smartchip-with smartchip-here">${A.t("in list")}${much?` · ${A.esc(much)}`:""}</small>`:""}</span>
             ${it.sent?`<span class="smartchip-have" title="${A.t("Already added to the list from this plan")}">${A.t("already added")}</span>`
-              : have?`<span class="smartchip-have" title="${A.t("Already on your list")}">${A.t("in list")}</span>`:""}
+              : have && !h?`<span class="smartchip-have" title="${A.t("Already on your list")}">${A.t("in list")}</span>`:""}
             ${it.have?`<span class="smartchip-have" title="${it.haveDays===1?A.t("Bought 1 day ago — probably still in the cupboard"):A.tf("Bought {n} days ago — probably still in the cupboard", { n:it.haveDays })}">${A.t("probably have")}</span>`:""}
             <span class="smartchip-cat">${A.catIcon(c,13)} ${A.esc(A.catLabel(c))}</span>
             <span class="smartchip-caret" aria-hidden="true">▾</span>
@@ -132,8 +133,9 @@ function smartPutRows(rows){ let nAdd=0;
     if(it.sel===false) continue;
     nAdd++;
     /* v2.70: the same item with a different note is a separate item — merge only when name AND note match */
-    const ex=A.itemTwin(it.name, it.category, it.note);
-    if(ex && it.planParts){   // several names, or a line that goes by another name: what is there and what is new, added so that neither is lost
+    const ex=A.itemTwin(it.name, it.category, it.note) || (it.here ? A.itemTwin(it.here.name, it.category, it.note) : null);
+    if(ex && (it.planParts || it.here)){   // v4.07: here = it was on the list and was ticked all the same, so it comes on top
+        // several names, or a line that goes by another name: what is there and what is new, added so that neither is lost
       const v=A.same.asRow(A.same.foldParts([{ name:ex.name, q:ex.qty||1, w:ex.weight }, { name:it.name, q:it.qty||1, w:it.weight }], A.mergeAmt));
       ex.qty=Math.min(999, v.q||1); ex.weight=v.w; A.markDirty(ex.id); continue; }
     if(ex){ if(it.qty>1 || it.top) ex.qty=(ex.qty||1)+it.qty;   /* v3.53 top: the rest of a planned count, onto the line the plan already put there */

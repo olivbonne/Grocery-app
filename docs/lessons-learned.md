@@ -578,3 +578,7 @@ the household asked for is not a lesson.*
     twice said "2 /2 cup" for as long as recipes have scaled: the pattern took the 1 for the amount. And a photo's own picture was dropped because the line that keeps one asked for a link.
     *Rule:* a value with a grammar is read by one function (`readAmt`), what has two readings is settled where it comes in (`pickAmt`), and a list of the forms real books
     print is the test. *Guard:* v398 has that list, for showing, scaling and adding up, and reads which way up a picture ended from its corners.
+118. **Two doors to the same list need one memory.** The week remembered what it had put on the shopping list (`plan.sent`), so a second tap brought only what was new; a single
+    planned meal went on the list through another door that wrote nothing there, so the week then brought all of it again: 2 onions became 4, and the meal never got its tick.
+    *Rule:* what records that something was done belongs to the thing done, not to the button; when a second way in is added, it writes the same record. *Guard:* v407 puts one
+    meal on the list, then its week, and reads the list; the question before a second plan sits in one function (`planOnce`) that every way of planning goes through.

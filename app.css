@@ -2983,6 +2983,9 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rdtwo { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
 .rdtwo .optaction { margin:0; }
 #rdSheet .rdclose { margin-top:8px; }
+/* v4.07: the same meal on one day twice */
+.twsay { margin:6px 0 0; font-size:15px; line-height:1.4; font-weight:600; color:var(--text); overflow-wrap:anywhere; }
+#twSheet .newlist { width:100%; min-height:50px; margin-top:16px; } #twSheet .optaction { min-height:44px; margin-top:8px; }
 /* v3.65: Your recipes | Library, and the library's filters and recipe sheet */
 .prfilt.libscroll { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:8px 0 4px; padding-bottom:2px; }
 .prfilt.libscroll::-webkit-scrollbar { display:none; }
