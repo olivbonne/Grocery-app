@@ -376,7 +376,7 @@
     border-bottom:1px solid var(--glass-brd); border-radius:0 0 22px 22px; box-shadow:0 8px 16px -12px rgba(20,30,22,.45); }
   .pagedit-t { flex:1; font-weight:800; font-size:15px; }
   /* v2.00 item 1: the count and the action share one row; the cart opens above it, so the row stays where it is. */
-  .checkedfoot { flex:none; display:flex; align-items:center; gap:8px; padding:6px 6px 6px 20px; }
+  .checkedfoot { flex:none; display:flex; align-items:center; gap:8px; padding:3px 4px 3px 20px; }
   .checkedbarhead { flex:1; min-width:0; min-height:44px; border:none; background:transparent; color:var(--text); font-weight:700; font-size:16px; text-align:left;
     display:flex; align-items:center; gap:10px; padding:0; }
   /* v2.12: a drawn triangle in the same ink as the words */
@@ -447,6 +447,25 @@
   .hcount { flex:none; font-size:17px; font-weight:700; letter-spacing:0; opacity:.72; }
   .hsub { max-width:100%; display:flex; gap:6px; }
   .hshop { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:600; line-height:1.25; color:var(--topbar-text, var(--muted)); }
+  /* v4.06 "Which shop?", where the shop's name goes: a button of its own, as tall as the bar leaves it, over the name's tap area */
+  .hwhich { position:relative; z-index:1; display:flex; align-items:center; gap:5px; padding:0; border:none; background:none; font:inherit; font-size:15px; font-weight:700; line-height:1.25; white-space:nowrap;
+    color:var(--topbar-text, color-mix(in srgb, var(--accent) var(--amtmix, 72%), var(--ink))); }
+  @media (max-width:379px){ .hwhich { font-size:14px; gap:4px; letter-spacing:-.01em; } }
+  .hwhich::after { content:""; position:absolute; inset:-8px -16px -14px -14px; }
+  .hwhich svg { flex:none; transition:transform .15s ease; } .hwhich[aria-expanded="true"] svg { transform:rotate(180deg); }
+  .hname:has(.hwhich) .title.listswitch::after { inset:-12px -4px 0 -14px; }
+  .hic.ask { position:relative; } .hic.ask::after { content:""; position:absolute; top:7px; right:7px; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 1.5px var(--toptile-bg, var(--chip)); }
+  /* its shops, down from under the bar, which stays over the shade so the question can still be read (syncZoomHeight sets the top) */
+  .whichbg { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:45; background:rgba(33,53,31,.45); }
+  .topfix:has(~ .whichbg) { z-index:46; }
+  .whichpan { position:absolute; left:var(--topleft, 0px); right:var(--topright, 0px); top:0; margin:0 auto; max-width:var(--topw, 480px); max-height:70vh; overflow-y:auto; box-sizing:border-box; padding:14px 14px 6px;
+    background:var(--paper); color:var(--text); border-radius:0 0 22px 22px; box-shadow:0 14px 30px rgba(20,30,22,.25); animation:sheetdown .2s cubic-bezier(.32,.72,.3,1); }
+  @media (prefers-reduced-motion: reduce) { .whichpan { animation:none; } }
+  .whgrid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .whgrid button { min-height:50px; padding:6px 8px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); font:inherit; font-size:15.5px; font-weight:700; line-height:1.15; overflow-wrap:anywhere; }
+  .whgrid button:active, .whfoot button:active { background:var(--chip); }
+  .whfoot { display:flex; justify-content:space-between; gap:4px; margin-top:4px; }
+  .whfoot button { min-height:46px; padding:0 6px; border:none; border-radius:10px; background:none; color:var(--muted); font:inherit; font-size:15px; font-weight:600; }
   .hgrp { flex:none; display:flex; border-radius:999px; background:var(--toptile-bg, var(--chip)); color:var(--toptile-text, var(--topbar-text, var(--text))); }
   .hic { width:44px; height:44px; padding:0; border:none; border-radius:50%; background:none; color:inherit; display:grid; place-items:center; touch-action:manipulation; }
   .hic svg { display:block; }
@@ -1283,6 +1302,13 @@
   /* v1.71: the wash exists to soften a PHOTOGRAPH behind text. A flat colour the user chose is not a
      photograph, and washing a third of the paper colour over it is exactly why "black" came out grey. */
   body.flatwall::after { display:none; }
+  /* v4.06: the foot of the page fades into its own background before the bars, so no name is half hidden behind them. It is that same background, painted
+     again over the list and masked, so it sits exactly on the one behind; under the bars, whose frosted glass is as it was. */
+  .barfade { --fh:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) + var(--fadeo, 0px)); position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:20; pointer-events:none; background:var(--paper);
+    -webkit-mask-image:linear-gradient(to top, #000 var(--fh), transparent calc(var(--fh) + 40px)); mask-image:linear-gradient(to top, #000 var(--fh), transparent calc(var(--fh) + 40px)); }
+  /* fixed to the screen like the wallpaper itself (body.haswall::before): held by .barfade, Chromium 141 drew the copy a fraction of a pixel off (lesson 118) */
+  body.haswall .barfade::before { content:""; position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); background-image:var(--wall); background-position:top center; background-size:cover; background-repeat:no-repeat; background-blend-mode:var(--wall-blend, normal); }
+  body.haswall:not(.flatwall) .barfade::after { content:""; position:absolute; inset:0; background:var(--paper); opacity:.32; }
   .wallrow { display:flex; gap:6px; width:100%; }   /* v3.74: one line (six of them, seven where a dropped one is still worn) */
   .wallbtn { flex:1 1 0; min-width:0; padding:0; height:36px; border-radius:11px; border:1.5px solid var(--line); background-color:var(--chip); background-position:top center; background-size:cover; color:var(--text); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; text-align:center; }
   .wallbtn.on { border-color:var(--accent); border-width:2px; }
@@ -1585,9 +1611,7 @@
   .addpill-lbl { font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @container (max-width:150px){ .addpill-lbl { display:none; } }
   /* v2.16: the empty-week hint on Plan says what the page is for and offers a first step. */
-  .planhint { margin:4px 0 14px; padding:14px; border-radius:14px; background:var(--card); border:1.5px solid var(--line); }
-  .planhint p { margin:0 0 10px; font-size:14px; font-weight:600; line-height:1.45; color:var(--text); }
-  .planhint .newlist { margin:0; }
+  .planhint { margin:0 0 12px; font-size:15px; font-weight:600; line-height:1.4; color:var(--text); text-align:center; text-wrap:balance; }   /* v4.06: a line, no card and no button */
   .addpill-ai { pointer-events:auto; flex:none; width:54px; border:none; background:var(--btn); color:var(--btn-text);
     font-size:20px; border-radius:999px; box-shadow:0 8px 22px rgba(20,30,22,.22); transition:transform .12s ease; }
   .addpill-ai:active { transform:scale(.96); }
@@ -2588,6 +2612,8 @@ html[data-theme="ink"] .tripprog i, html[data-theme="noir"] .tripprog i { backgr
 html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { background:var(--ink); color:var(--paper); }
 .pghost { display:flex; align-items:center; gap:11px; width:100%; min-height:46px; padding:1px 0; border:none; border-radius:12px; background:transparent; color:var(--muted2); font-family:inherit; font-size:16px; font-weight:600; text-align:left; }
 .pgbox { flex:none; width:44px; height:44px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:1.5px dashed var(--muted2); border-radius:13px; font-size:22px; font-weight:500; line-height:1; }
+/* v4.06: with the card gone, a phone tall enough gives each day a little more room */
+@media (min-height:780px) { .planday:not(.today) { padding:6px 0; } .planday:not(.today) :is(.pchip, .pghost, .pdmore) { min-height:50px; } .planday:not(.today) :is(.pcpic, .pgbox) { width:48px; height:48px; } }
 .pwstickpad { height:78px; }
 .pwstick { position:fixed; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px); bottom:calc(10px + env(safe-area-inset-bottom) + var(--navh, 64px) - var(--navy, 0px) - var(--short, 0px) + 10px); z-index:35; padding:0 12px; box-sizing:border-box; pointer-events:none; }
 /* v3.88: Fill my week and Add to list side by side, each only while it has something to do */
