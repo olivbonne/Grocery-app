@@ -9,7 +9,7 @@
 //            errors are { error, code }: bad_image, too_large, missing, not_configured, model, busy,
 //            quota, vision_model, upstream, unreadable, unexpected.
 //
-// v4.09 (O: "I don't want to go to the menu to say what's in the fridge. I want you to directly know ... what's missing"), for js/missing.js:
+// v4.10 (O: "I don't want to go to the menu to say what's in the fridge. I want you to directly know ... what's missing"), for js/missing.js:
 //            { kind:'sort', image }             a small copy -> { what }   'fridge' | 'recipe' | 'list' | 'receipt' | 'unsure'
 //            { kind:'missing', images, names }  up to four photos of one fridge or freezer, and the products to look for (at most 80)
 //            ->  { seen:[index], away:[index] }   which of `names` can be seen, and which wouldn't be kept in such a place anyway. Nothing else that is in the

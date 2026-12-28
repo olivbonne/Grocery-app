@@ -1,4 +1,4 @@
-/* v4.09 — one photo, and what's probably missing (js/missing.js, api/fridge.js). O, 28 December 2026: "I don't want you to tell me what's in there ... I want you to
+/* v4.10 — one photo, and what's probably missing (js/missing.js, api/fridge.js). O, 28 December 2026: "I don't want you to tell me what's in there ... I want you to
    tell me what's missing", "I don't want to go to the menu to say what's in the fridge. I want you to directly know"; of three mock-ups, "Build 1".
 
    WHAT THESE CHECKS HAVE TO PROVE:

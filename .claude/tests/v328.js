@@ -19,7 +19,7 @@ export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const MODS = { cardsui: ['cardShowHTML', 'wireCards', 'cardEditHTML', 'renderCardEdit'], receiptui: ['rcptSheet', 'wireRcptSheet', 'renderRcpt', 'rcSave'],
-  smart: ['smartSheet', 'wireSmartSheet', 'renderSmart'], homesheets: ['spendSheetHTML', 'wireSpend']   /* SUPERSEDED by v3.96: occasions are gone; by v4.09: so is the fridge (vmissing.js) */,
+  smart: ['smartSheet', 'wireSmartSheet', 'renderSmart'], homesheets: ['spendSheetHTML', 'wireSpend']   /* SUPERSEDED by v3.96: occasions are gone; by v4.10: so is the fridge (vmissing.js) */,
   onboarding: ['onbCardHTML', 'onbGet', 'onbSet'] };
 (async () => {
   const [port, out] = process.argv.slice(2); const errors = []; let browser;

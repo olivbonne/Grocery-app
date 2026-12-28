@@ -82,11 +82,11 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
     ok('Cancel, a tap outside and Escape each close it', !c1 && !c2 && !c3, [c1, c2, c3].join());
     for (const [way, want] of [['camera', 'image/*|environment|true'], ['library', 'image/*||true'], ['file', 'application/octet-stream||true']]) {
       await photo(pg); pg.sent.length = 0; const got = await choose(pg, way, img('list.png')); await pg.waitForTimeout(300);
-      ok(`…${way}: asks the phone for the right thing, and the picture is read`, got === want && pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.09: what the photo shows is looked at first (vmissing.js) */, got + ' ' + pg.sent.join());
+      ok(`…${way}: asks the phone for the right thing, and the picture is read`, got === want && pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.10: what the photo shows is looked at first (vmissing.js) */, got + ' ' + pg.sent.join());
       await pg.evaluate(() => { const b = document.querySelector('#smartBg'); if (b) b.click(); }); await pg.waitForTimeout(300); }
     await photo(pg); pg.sent.length = 0; await choose(pg, 'file', { name: 'receipt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
     ok('a file that isn\'t a picture is turned away in words, and nothing is sent', pg.sent.length === 0 && !(await has(pg, '#smartBg')) && /isn't a picture/.test(await pg.locator('#toast').textContent()), pg.sent.join());
-    await photo(pg); pg.sent.length = 0; await choose(pg, 'file', img('IMG_1.HEIC', '')); ok('a picture the phone gives no type for goes by its name', pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.09: what the photo shows is looked at first (vmissing.js) */, pg.sent.join());
+    await photo(pg); pg.sent.length = 0; await choose(pg, 'file', img('IMG_1.HEIC', '')); ok('a picture the phone gives no type for goes by its name', pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.10: what the photo shows is looked at first (vmissing.js) */, pg.sent.join());
     await pg.evaluate(() => { const b = document.querySelector('#smartBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
 
     /* ── the receipt, the same ── */

@@ -105,7 +105,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const s2 = await srvDoc();
     ok('a v4 list whose old copy names an item the server does not hold keeps its old copies', s2.items===2, JSON.stringify(s2));
 
-    /* 3. the fridge — SUPERSEDED by v4.09: the photo shows what is probably missing instead (vmissing.js, which also keeps this part's promise that taking
+    /* 3. the fridge — SUPERSEDED by v4.10: the photo shows what is probably missing instead (vmissing.js, which also keeps this part's promise that taking
        off the list what is at home is never a purchase). Still here: where the photo goes is on the privacy page */
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8'), pv = fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8');
     ok('the new words have their French, and the privacy page says where the fridge photo goes', ["Probably missing","Maybe, or just hidden"].every(k=>fr.includes(`"${k}"`)) && /fridge/i.test(pv));

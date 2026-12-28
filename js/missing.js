@@ -1,4 +1,4 @@
-/* Market List — one photo, and what's probably missing (v4.09). O, 28 December 2026: "when I take a picture of the fridge ... I don't want you to tell me
+/* Market List — one photo, and what's probably missing (v4.10). O, 28 December 2026: "when I take a picture of the fridge ... I don't want you to tell me
    what's in there ... I want you to tell me what's missing", "I don't want to go to the menu to say what's in the fridge. I want you to directly know";
    of three mock-ups, "Build 1" (Tap what you want).
    Photo, on Shop and on Recipes, first has a small copy looked at (api/fridge.js, kind "sort"): a fridge or freezer comes here, a recipe, a list and a receipt
@@ -6,7 +6,7 @@
    Missing is never "not in the photo" alone, because things hide at the back: a tile is something not seen AND due to be bought, by the household's own past
    shops, or needed by a dinner in the next seven days. The rest that wasn't seen waits under "Maybe, or just hidden".
    The photos stay on this phone but for the reading; none is saved. Fetched when Photo is pressed (missGet, js/app.js). The app's side comes through A. */
-import { planShrinkImage, planEntries, planIngNorm, planIsWater, planNoteSent, planWeekRows, recipeById } from "./plan.js?v=4.09";
+import { planShrinkImage, planEntries, planIngNorm, planIsWater, planNoteSent, planWeekRows, recipeById } from "./plan.js?v=4.10";
 let A = null, M = null;
 export function boot(app){ A = app; }
 

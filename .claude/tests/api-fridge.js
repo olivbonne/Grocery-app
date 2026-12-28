@@ -67,7 +67,7 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(400);
       ok(`an upstream ${st} is named "${code}"`, r.code === 502 && r.body.code === code, JSON.stringify(r.body));
     }
     status = 200;
-    /* v4.09: what a photo shows, and which products of a list can be seen in it */
+    /* v4.10: what a photo shows, and which products of a list can be seen in it */
     calls = []; reply = { what: 'Fridge', sure: true }; r = await call({ kind: 'sort', image: IMG }); let q = JSON.parse(calls[0].opts.body);
     ok('sort: one of the four, and nothing else', r.code === 200 && JSON.stringify(r.body) === '{"what":"fridge"}' && q.model === 'test-vision-model', JSON.stringify(r.body));
     for (const [n, x] of [['not sure', { what: 'fridge', sure: false }], ['something else', { what: 'other', sure: true }], ['a word it made up', { what: 'pay me' }]]) { reply = x; r = await call({ kind: 'sort', image: IMG }); ok('sort: ' + n + ' is "unsure"', r.code === 200 && r.body.what === 'unsure', JSON.stringify(r.body)); }

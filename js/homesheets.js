@@ -1,4 +1,4 @@
-/* Market List — an At home sheet (v3.28): what we spend (occasions left in v3.96, the fridge in v4.09: js/missing.js). Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
+/* Market List — an At home sheet (v3.28): what we spend (occasions left in v3.96, the fridge in v4.10: js/missing.js). Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
    statement, in the same order. What it needs from the app comes through A — one object (HOMESHEETS_APP) the app hands to
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an

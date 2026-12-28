@@ -11,7 +11,8 @@ rules_version = '2';
 //    and is then let in;
 //  - shared shelf prices (shared/{key}, v2.47): read by any signed-in phone; each email account writes only its own entry;
 //  - likes, dislikes and saves of recipes (ratings/{key}): sums anyone signed in can read; an account moves them only by its own vote;
-//  - nothing outside lists/, access/, users/, shared/, quota/ and ratings/ can be read or written.
+//  - comments everyone can read (ratings/{key}/comments): written in one's own name, hidden at the third report, looked after by the owner (admin/{uid});
+//  - nothing outside lists/, access/, users/, shared/, quota/, ratings/, admin/, banned/, talkers/ and reports/ can be read or written.
 // The app only ever does: get/listen to lists/{code}, and set it whole (create or update); since v2.58 it also
 // listens to lists/{code}/items and sets each lists/{code}/items/{id} whole (one record per item, never deleted); since v2.75
 // also lists/{code}/regulars/{rid}, prices/{pid} and spend/{sid} (Regulars, prices and spending, one record each, never deleted); since
@@ -32,6 +33,38 @@ service cloud.firestore {
     function hasAccess(code) { return exists(accessPath(code)); }
     function memberOf(code) {
       return request.auth != null && hasAccess(code) && get(accessPath(code)).data.acl.get(request.auth.uid, false) == true;
+    }
+
+    // v4.09: who looks after everyone's comments: an account with a record admin/{uid}, which only the console can make.
+    function isOwner() { return request.auth != null && exists(/databases/$(database)/documents/admin/$(request.auth.uid)); }
+    function banned() { return exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+    function talkerPath() { return /databases/$(database)/documents/talkers/$(request.auth.uid); }
+    match /admin/{uid} { allow get: if request.auth != null && request.auth.uid == uid; }
+    // an account the owner has stopped from commenting and reporting
+    match /banned/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow list, delete: if isOwner();
+      allow create, update: if isOwner() && request.resource.data.keys().hasOnly(['at', 'by']) && request.resource.data.by is string && request.resource.data.by.size() <= 60;
+    }
+    // what an account has written for everyone ('key/cid', so Delete my account can take it all back) and when it last did: one comment in 20 seconds
+    match /talkers/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function rested() { return resource.data.at + duration.value(20, 's') < request.time; }
+      allow get: if mine() || isOwner();
+      allow create, update: if mine() && request.resource.data.keys().hasOnly(['at', 'ids']) && request.resource.data.ids is list && request.resource.data.ids.size() <= 500
+        && ((request.resource.data.at == request.time && (resource == null || rested()))
+            || (resource != null && request.resource.data.at == resource.data.at && request.resource.data.ids.size() <= resource.data.ids.size()));
+      allow delete: if mine() && rested();
+    }
+    // one report a person and comment, read and cleared by the owner alone. t: the recipe's name, to find it again
+    match /reports/{id} {
+      function commentPath(d) { return /databases/$(database)/documents/ratings/$(d.key)/comments/$(d.cid); }
+      allow get, list: if isOwner();
+      allow create: if request.auth != null && !banned() && request.resource.data.keys().hasOnly(['key', 'cid', 't', 'at'])
+        && request.resource.data.key is string && request.resource.data.cid is string && id == request.resource.data.key + '__' + request.resource.data.cid + '__' + request.auth.uid
+        && request.resource.data.t is string && request.resource.data.t.size() <= 120 && request.resource.data.at == request.time
+        && exists(commentPath(request.resource.data)) && getAfter(commentPath(request.resource.data)).data.q == get(commentPath(request.resource.data)).data.q + 1;
+      allow delete: if isOwner();
     }
 
     match /lists/{code} {
@@ -275,6 +308,50 @@ service cloud.firestore {
           && sums(exists(sumPath()) ? get(sumPath()).data : {}, getAfter(sumPath()).data, resource == null ? {} : resource.data, request.resource.data);
         // only a vote that counts for nothing can go (Delete my account takes each one back first)
         allow delete: if request.auth != null && request.auth.uid == uid && resource.data.u + resource.data.d + resource.data.s == 0;
+      }
+
+      // v4.09: comments everyone can read (O's ask of 27 December 2026). comments/{cid} = { uid, by, x, at, n (likes), q (reports), k (kept by
+      // the owner), s }: s is what they are sorted by, the likes, and -1 once hidden. The third report hides a comment by itself, until the
+      // owner decides; one the owner kept is not hidden again. Nobody but the owner reads a hidden one, or its writer.
+      match /comments/{cid} {
+        function here() { return /databases/$(database)/documents/ratings/$(key)/comments/$(cid); }
+        function likePath() { return /databases/$(database)/documents/ratings/$(key)/comments/$(cid)/likes/$(request.auth.uid); }
+        function reportPath() { return /databases/$(database)/documents/reports/$(key + '__' + cid + '__' + request.auth.uid); }
+        function commentOk(d) {
+          return d.keys().hasOnly(['uid', 'by', 'x', 'at', 'n', 'q', 'k', 's']) && d.keys().hasAll(['uid', 'by', 'x', 'at', 'n', 'q', 'k', 's'])
+            && d.uid == request.auth.uid && d.by is string && d.by.size() >= 1 && d.by.size() <= 30 && !link(d.by)
+            && d.x is string && d.x.size() >= 1 && d.x.size() <= 600 && !link(d.x)
+            && d.at == request.time && d.n == 0 && d.q == 0 && d.s == 0 && d.k == false;
+        }
+        function link(t) { return t.matches('(?is).*(https?:|www[.]|[a-z0-9-][.](com|net|org|xyz|info|shop|site|online)([^a-z]|$)).*'); }
+        function liked(old, new) {
+          return new.diff(old).affectedKeys().hasOnly(['n', 's']) && old.uid != request.auth.uid && existsAfter(likePath())
+            && new.n == old.n + getAfter(likePath()).data.v - (exists(likePath()) ? get(likePath()).data.v : 0) && new.s == (old.s < 0 ? -1 : new.n);
+        }
+        function reported(old, new) {
+          return new.diff(old).affectedKeys().hasOnly(['q', 's']) && old.uid != request.auth.uid && !banned() && !exists(reportPath()) && existsAfter(reportPath())
+            && new.q == old.q + 1 && new.s == (old.s < 0 || (new.q >= 3 && old.k == false) ? -1 : old.s);
+        }
+        function kept(old, new) {
+          return isOwner() && new.diff(old).affectedKeys().hasOnly(['q', 'k', 's']) && new.k == true && new.q == 0 && new.s == old.n;
+        }
+        allow get: if request.auth != null && (resource == null || resource.data.s >= 0 || resource.data.uid == request.auth.uid || isOwner());
+        allow list: if request.auth != null && request.query.limit <= 40 && resource.data.s >= 0;
+        allow create: if request.auth != null && key.matches('^w-[a-z0-9]{10,40}$') && cid.matches('^[a-z0-9]{8,24}$') && commentOk(request.resource.data)
+          && !banned() && existsAfter(talkerPath()) && getAfter(talkerPath()).data.at == request.time;
+        allow update: if request.auth != null
+          && (liked(resource.data, request.resource.data) || reported(resource.data, request.resource.data) || kept(resource.data, request.resource.data));
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isOwner());
+
+        // one like a person, 0 when taken back; it changes only together with the comment's count
+        match /likes/{uid} {
+          allow get: if request.auth != null && request.auth.uid == uid;
+          allow list: if false;
+          allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['v'])
+            && request.resource.data.v is int && request.resource.data.v >= 0 && request.resource.data.v <= 1
+            && exists(here()) && getAfter(here()).data.n == get(here()).data.n + request.resource.data.v - (resource == null ? 0 : resource.data.v);
+          allow delete: if false;
+        }
       }
     }
 
