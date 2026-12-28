@@ -14,6 +14,7 @@
 /* v3.89: the + is a round button beside the bar now (v389b.js). SUPERSEDED by v3.89 only as the default: the wide button over the list is still a choice
    (ml_addpos), so it is chosen here and every check of it below still counts. */
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -92,7 +93,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 3. separate items */
     await mk({ docs:{ v101:DOC({ items:[] }) } }, '');
-    await page.locator('#emptyAdd').click(); await page.waitForTimeout(400);
+    await NAV408.type(page); await page.waitForTimeout(400);
     await page.locator('#mainInput').fill('yogurt calcium mango and yogurt calcium blueberry'); await page.waitForTimeout(200);
     const sm = page.locator('[data-smart-typed], #smartTyped, button:has-text("Smart add")').first();
     if(await sm.count()){ await sm.click(); await page.waitForTimeout(900); }
@@ -102,7 +103,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     ok('Smart add keeps "yogurt · calcium, mango" and "yogurt · calcium, blueberry" as two items', JSON.stringify(ys)==='["calcium, blueberry","calcium, mango"]', JSON.stringify(c.items.map(i=>i.name+':'+(i.note||''))));
     await page.evaluate(()=>{ const b=document.querySelector('#addBg'); if(b) b.click(); });
     await page.waitForTimeout(300);
-    await page.locator('#shopAddFab, #emptyAdd').first().click().catch(()=>{}); await page.waitForTimeout(400);
+    await NAV408.type(page).catch(()=>{}); await page.waitForTimeout(400);
     await page.locator('#mainInput').fill('yogurt'); await page.keyboard.press('Enter'); await page.waitForTimeout(600);
     c = await cache();
     ok('typing "yogurt" adds a plain one rather than folding into a noted yogurt', c.items.filter(i=>i.name.toLowerCase()==='yogurt').length===3, JSON.stringify(c.items.map(i=>i.name+':'+(i.note||''))));

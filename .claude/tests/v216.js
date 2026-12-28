@@ -148,7 +148,8 @@ function cr(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.mi
     await mk([]);
     /* SUPERSEDED by v2.56: the empty list lost its sentence for a basket and two tiles. Still protects: the empty list's way
        to start uses the same words as the bar ("Add items"). */
-    ok('the empty list\'s hint names the same words', await page.evaluate(()=>{ const b=document.querySelector('#emptyAdd'); return !!b && b.getAttribute('aria-label')==='Add items'; }), '');
+    /* SUPERSEDED by v4.08: the empty list has no + of its own; its one way to start is the round +, with the same words. */
+    ok('the empty list\'s way to start names the same words', await page.evaluate(()=>{ const b=document.querySelector('#shopAddFab'); return !!b && b.getAttribute('aria-label')==='Add items'; }), '');
 
     /* ── R11. keep the screen on while shopping ────────────────────────── */
     await mk(L16.map((x,i)=>Object.assign({},x,{checked:i<2})), '', wakeInit);

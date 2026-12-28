@@ -90,6 +90,7 @@ const C13 = [["fruit","Fruit","#C98A06"],["vegetable","Vegetables","#3E7C3A"],["
     /* 8 Regulars, an existing "banana", and the nine categories */
     const regs8 = ['milk', 'eggs', 'butter', 'cheese', 'yoghurt', 'cream', 'tofu', 'custard'].map(n => ({ name: n, cat: 'dairy', qty: 1, ts: 1 }));
     ({ ctx, pg } = await open({ categories: C13, buyAgain: regs8.concat([{ name: 'banana', cat: 'fruit', qty: 1, ts: 1 }]) }, `localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:${JSON.stringify(C13.map(c => c.id))}}));`));
+    await pg.click('[data-reg-showall]'); await pg.waitForTimeout(400);   // SUPERSEDED by v4.08: with Regulars, the empty page starts with them as one row; what is inside is as it was
     const d8 = await row(pg, 'dairy'); await pg.click('[data-ideas="fruit"]'); await pg.waitForTimeout(500); const fb = await row(pg, 'fruit');
     ok('a category with 8 Regulars offers no ideas', !d8.some(x => /^IDEAS|^idea:/.test(x)), JSON.stringify(d8));
     ok('what the household has is never offered again (a Regular "banana": no Bananas idea)', !fb.includes('idea:Bananas') && fb.includes('idea:Apples'), JSON.stringify(fb));

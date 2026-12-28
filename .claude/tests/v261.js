@@ -8,6 +8,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
+const NAV408 = require('./_nav.js');   // SUPERSEDED by v4.08: the empty list's own microphone and + are gone; the round +'s Talk and Type open the same
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x===undefined?'':String(x)]);
@@ -50,7 +51,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
        keyboard's own dictation (v264.js). Still protected: an iPhone is never sent through settings that cannot help, and the
        card's "keyboard's microphone" button (still there for any other way in) leads to that same box.
        SUPERSEDED again (O, 27 December 2026): it listens by itself, with the keyboard one press away (vtalkrec.js). */
-    await page.locator('#emptyMic').click(); await page.waitForTimeout(500);
+    await NAV408.talk(page); await page.waitForTimeout(500);
     const c = await page.evaluate(()=>({ help:!!document.querySelector('#micHelpSheet .michelp li'), dict:!!document.querySelector('#talkSheet #talkKbd') }));
     ok('on an iPhone, the microphone never sends people through settings that cannot help (it opens Talk, which has the keyboard too)', c.dict && !c.help, JSON.stringify(c));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-iphone.png') });
