@@ -59,12 +59,12 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
     await tap(pg, '#shopMenuP', 900); await tap(pg, '#cartNav', 900); ok('Shop in the bar leaves Settings too', await page(pg) === 'shop', await page(pg));
 
     /* Tools */
-    await openSettings(pg); await tap(pg, '.optsect[data-sect="Shopping"]'); const T = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, s = [...document.querySelectorAll('.optsub')].filter(v).map(e => e.firstChild.textContent.trim()), ids = ['optFridge', 'optCompare', 'optSpend'], r = ids.map(i => document.querySelector('#' + i).getBoundingClientRect());
-      return { s, ids: ids.every(i => v(document.querySelector('#' + i))), end: Math.round(r[2].bottom), nav: Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top), h: r.map(x => Math.round(x.height)) }; });
+    await openSettings(pg); await tap(pg, '.optsect[data-sect="Shopping"]'); const T = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, s = [...document.querySelectorAll('.optsub')].filter(v).map(e => e.firstChild.textContent.trim()), ids = ['optCompare', 'optSpend'], r = ids.map(i => document.querySelector('#' + i).getBoundingClientRect());
+      return { s, ids: ids.every(i => v(document.querySelector('#' + i))), end: Math.round(r[r.length - 1].bottom), nav: Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top), h: r.map(x => Math.round(x.height)) }; });
     ok('Shopping ends with Tools, open, and all of it is above the bottom bar', T.s[T.s.length - 1] === 'Tools' && T.ids && T.end < T.nav && T.h.every(h => h >= 44), JSON.stringify(T)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-tools.png') });
     await tap(pg, '#optCompare'); ok('Which store is cheaper opens there', await seen(pg, '#cmpClose'), ''); await tap(pg, '#cmpClose'); ok('…and closes back to Shopping', await title(pg) === 'Shopping', await title(pg));
     await tap(pg, '#optSpend'); ok('What we spend opens there', await seen(pg, '#spendClose'), ''); await tap(pg, '#spendClose');
-    const fc = pg.waitForEvent('filechooser', { timeout: 6000 }).catch(() => null); await pg.locator('#optFridge').click(); ok('What\'s in the fridge? asks for a photo', !!(await fc), '');
+    ok('the fridge has no button there: Photo shows what is missing (SUPERSEDED by v4.09, vmissing.js)', !(await pg.locator('#optFridge').count()), '');
 
     /* the pin and the cards */
     await tap(pg, '#cartNav', 900); await tap(pg, '#tcShop'); ok('at a shop, the pin has its aisle map', /Coles Vic Garden/.test(await pg.locator('#spAisle').textContent()), '');

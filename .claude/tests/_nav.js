@@ -12,7 +12,7 @@ async function openSettings(page, js){
     return; }
   await press(GEAR); await page.waitForTimeout(700); }
 /* What the ⋯ held until v3.94, at the place it moved to: the suites that check a sheet reach it here by the old row's name. */
-const AT = { smFridge:['Shopping', '#optFridge'], smCompare:['Shopping', '#optCompare'], smSpend:['Shopping', '#optSpend'], smReport:['Help', '#optReport'], smEditPage:['Look', '#optLook', '#optEditShop'] };
+const AT = { smCompare:['Shopping', '#optCompare'], smSpend:['Shopping', '#optSpend'], smReport:['Help', '#optReport'], smEditPage:['Look', '#optLook', '#optEditShop'] };
 async function toMoved(page, id){   // everything up to the last press: returns what to press
   if(id === 'smAisle'){ if(await page.evaluate(s => !!document.querySelector(s) || !document.querySelector('#tcShop'), SETS)){ await page.locator('#cartNav, #cartNavP').first().click(); await page.waitForTimeout(900); }
     await page.locator('#tcShop').click(); await page.waitForTimeout(400); return '#spAisle'; }

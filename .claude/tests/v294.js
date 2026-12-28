@@ -105,28 +105,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     const s2 = await srvDoc();
     ok('a v4 list whose old copy names an item the server does not hold keeps its old copies', s2.items===2, JSON.stringify(s2));
 
-    /* 3. the fridge */
-    const F = DOC({ items:[ it("1","Milk","dairy"), it("2","Eggs","dairy"), it("3","Bread","bakery") ] });
-    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
-    const fridgeTry = async(route)=>{ await mk({ srv:{ "lists/v101": F }, cache:F, extra:BASE });
-      await ctx.route('**/api/fridge', route);
-      const at = await toMoved(page, 'smFridge');   // SUPERSEDED by v3.96: the fridge is in Settings › Shopping › Tools
-      const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator(at).click()]);
-      await fc.setFiles({ name:'f.png', mimeType:'image/png', buffer:PNG }); await page.waitForTimeout(1800);
-      return page.evaluate(()=>{ const s=document.querySelector('#fridgeSheet'); return s ? s.textContent.replace(/\s+/g,' ').trim() : null; }); };
-    const f1 = await fridgeTry(r=>r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ items:[ { name:'milk', brand:'Pauls', size:'2L', qty:1, category:'fresh' }, { name:'eggs', brand:'', size:'', qty:6, category:'fresh' }, { name:'mustard', brand:'Maille', size:'', qty:1, category:'others' } ] }) }));
-    const checks = await page.evaluate(()=>[...document.querySelectorAll('#fridgeSheet [aria-checked]')].map(c=>c.getAttribute('aria-checked')==='true'));
-    if(out) await page.screenshot({ path: out.replace(/\.png$/,'-fridge.png') });
-    ok('What\'s in the fridge?: Milk and Eggs are matched to the list (ticked to take off), mustard is shown as also seen',
-      f1 && /On your list/.test(f1) && /Milk/.test(f1) && /Eggs/.test(f1) && /Also seen/.test(f1) && /mustard/i.test(f1) && checks.length===2 && checks.every(Boolean), JSON.stringify({ f1, checks }));
-    const before = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return { purch:JSON.stringify(c.purch||{}), regs:(c.buyAgain||[]).length }; });
-    await page.locator('#fridgeSheet button', { hasText:/Take 2 off the list/ }).click(); await page.waitForTimeout(800);
-    const fl = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')||'{}'); return { items:(c.items||[]).map(i=>i.name).join(), purch:JSON.stringify(c.purch||{}), regs:(c.buyAgain||[]).length, sheet:!!document.querySelector('#fridgeSheet') }; });
-    ok('…"Take 2 off the list" leaves only Bread, and records no purchase and no Regular (having it at home is not buying it)', fl.items==='Bread' && fl.purch===before.purch && fl.regs===before.regs && !fl.sheet, JSON.stringify({ before, fl }));
-    const f2 = await fridgeTry(r=>r.fulfill({ status:502, contentType:'application/json', body:JSON.stringify({ error:'Parse failed', code:'busy' }) }));
-    ok('…a failed read says so, with its reason', f2 && /Reason: busy/.test(f2), f2);
+    /* 3. the fridge — SUPERSEDED by v4.09: the photo shows what is probably missing instead (vmissing.js, which also keeps this part's promise that taking
+       off the list what is at home is never a purchase). Still here: where the photo goes is on the privacy page */
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8'), pv = fs.readFileSync(path.join(ROOT,'privacy.html'),'utf8');
-    ok('the new words have their French, and the privacy page says where the fridge photo goes', ["What's in the fridge?","In the photo","Also seen"].every(k=>fr.includes(`"${k}"`)) && /fridge/i.test(pv));
+    ok('the new words have their French, and the privacy page says where the fridge photo goes', ["Probably missing","Maybe, or just hidden"].every(k=>fr.includes(`"${k}"`)) && /fridge/i.test(pv));
     if(out) await page.screenshot({ path:out });
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

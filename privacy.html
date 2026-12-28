@@ -104,8 +104,12 @@
       photo or the number; the card itself is then kept on this phone only.</li>
     <li><b>Reading an aisle sign</b> (mapping a shop's aisles) — the photo goes to Gemini or Groq to read the aisle's number and
         what the sign lists. The server never keeps or logs the photo or what it read.</li>
-    <li><b>What's in the fridge?</b> — the photo goes to Gemini or Groq to name the products in it; it is not kept, and
-        neither the photo nor what was read is logged. Nothing on your list changes until you confirm.</li>
+    <li><b>Photo, on Shop and on Recipes</b> (from v4.09) — a small copy of the photo goes to Gemini or Groq first, to see what it is: a fridge, a
+        recipe, a list or a receipt. A recipe, a list or a receipt is then read as described here. <b>For a fridge or freezer</b>, to show what is probably
+        missing, the photo goes to Gemini or Groq again (up to four of them), with the names of up to 80 things: what is on your list, what this week's meals
+        need, and what your household often buys. It answers which of those it can see. The photos are not kept, and neither they nor the answer
+        are logged. Nothing on your list changes until you tap. If the app is on Google's free plan, Google may use what it is sent to improve its
+        products, and people may review it.</li>
     <li><b>Reading a receipt</b> — the photo goes to Gemini or Groq to be read. The app's server never keeps or logs the
         photo or what it read; the prices you confirm are saved in your list.</li>
     <li><b>Likes, dislikes, saves and comments on recipes</b> (from v4.02) — with Everyone chosen (the app asks at your first like, and
