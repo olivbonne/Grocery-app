@@ -58,7 +58,7 @@ await t('list: comment too long', assertFails(setDoc(S(L, 'c2__leo'), { k: 'c', 
 await t('list: like a comment', assertSucceeds(setDoc(S(A, 'l_c1__leo__ana'), { k: 'l', r: K, c: 'c1__leo', uid: 'ana', by: 'Ana', v: 1, at: 3 })));
 await t('list: a rating of 3 refused', assertFails(setDoc(S(A, 'z__ana'), R({ v: 3 }))));
 await t('list: delete own', assertSucceeds(deleteDoc(S(L, 'c1__leo'))));
-/* ── comments everyone can read (vVERSION) ── */
+/* ── comments everyone can read (v4.09) ── */
 const { serverTimestamp, orderBy } = await import('firebase/firestore'), KEY = 'w-comments00000001', T = serverTimestamp;
 const C = (D, cid, k = KEY) => doc(D, 'ratings', k, 'comments', cid), body = (u, o) => ({ uid: u, by: 'Ana', x: 'More ginger', at: T(), n: 0, q: 0, k: false, s: 0, ...o });
 const say = (D, u, cid, o, ids = [KEY + '/' + cid]) => { const b = writeBatch(D); b.set(C(D, cid), body(u, o)); b.set(doc(D, 'talkers', u), { at: T(), ids }); return b.commit(); };

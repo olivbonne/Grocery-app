@@ -68,7 +68,7 @@ export function post(r){ const k = S.key(r), u = A.myUid(), x = (draft.k === k ?
   send(r, k, u, x); }
 async function send(r, k, u, x){ const cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7).padEnd(5, "0"), by = get("ml_soc_name").slice(0, 30), was = draft; sending = true; draft = { k:"", x:"", l:false }; A.render();
   try{ const me = A.ref("talkers", u); await soon(A.steps([me], ([t]) => { const at = A.now(); return [[A.ref("ratings", k, "comments", cid), { uid:u, by, x, at, n:0, q:0, k:false, s:0 }], [me, { at, ids:((t && t.ids) || []).concat(k + "/" + cid).slice(-500) }]]; }));
-    const a = all.get(k) || { t:Date.now(), L:[] }; a.L = [{ id:cid, uid:u, n:by, x, at:Date.now(), likes:0, q:0, s:0, pub:true }].concat(a.L); all.set(k, a); sending = false; S.rec(S.newId(k), S.say(k, u, { k:"c", x, c:cid })); }
+    const a = all.get(k) || { t:Date.now(), L:[] }; a.L = [{ id:cid, uid:u, n:by, x, at:Date.now(), likes:0, q:0, s:0, pub:true }].concat(a.L); a.t = 0; all.set(k, a); sending = false; S.rec(S.newId(k), S.say(k, u, { k:"c", x, c:cid })); }
   catch(e){ sending = false; if(!draft.x) draft = was; console.warn("[comments] not posted", why(e)); A.showToast(A.t(denied(e) ? "Not posted. Wait half a minute between comments, then try again." : "Not posted. Check your connection and try again.")); A.render(); } }
 const soon = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 15000))]);
 const find = (r, id) => comments(S.key(r)).find(c => c.id === id);

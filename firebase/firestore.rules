@@ -35,7 +35,7 @@ service cloud.firestore {
       return request.auth != null && hasAccess(code) && get(accessPath(code)).data.acl.get(request.auth.uid, false) == true;
     }
 
-    // vVERSION: who looks after everyone's comments: an account with a record admin/{uid}, which only the console can make.
+    // v4.09: who looks after everyone's comments: an account with a record admin/{uid}, which only the console can make.
     function isOwner() { return request.auth != null && exists(/databases/$(database)/documents/admin/$(request.auth.uid)); }
     function banned() { return exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function talkerPath() { return /databases/$(database)/documents/talkers/$(request.auth.uid); }
@@ -310,7 +310,7 @@ service cloud.firestore {
         allow delete: if request.auth != null && request.auth.uid == uid && resource.data.u + resource.data.d + resource.data.s == 0;
       }
 
-      // vVERSION: comments everyone can read (O's ask of 27 December 2026). comments/{cid} = { uid, by, x, at, n (likes), q (reports), k (kept by
+      // v4.09: comments everyone can read (O's ask of 27 December 2026). comments/{cid} = { uid, by, x, at, n (likes), q (reports), k (kept by
       // the owner), s }: s is what they are sorted by, the likes, and -1 once hidden. The third report hides a comment by itself, until the
       // owner decides; one the owner kept is not hidden again. Nobody but the owner reads a hidden one, or its writer.
       match /comments/{cid} {
