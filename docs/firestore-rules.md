@@ -22,7 +22,9 @@ What they do:
 | The list's styles (v3.47): `lists/{code}/styles/{sid}`, one record per style, made in the name of the writer's own account (or nobody's); changed only by that account or the list's owner (`styles/_list.owner`), never deleted; `_list` (owner and default) changed only by its owner, or claimed when the owner has left the list | Who made a style is an account, not a name another phone could use, and two people saving at once do not overwrite each other. |
 | Likes on a list (v4.02): `lists/{code}/social/{sid}`, one record per person and recipe, one per comment (600 characters at most) and one per like of a comment, read by the list's people; each written and deleted only by the account it names | Who on the list likes a recipe, and what they say about it; nobody can answer for somebody else. |
 | Everyone's likes, dislikes and saves (v4.02): `ratings/{key}` holds eight totals and nothing else, read by any signed-in phone at most 30 at a time; a total changes only together with the writer's own `votes/{uid}`, by exactly what that vote changed, and a vote is 0 or 1 | The totals cannot be set by hand, one account counts once, and nobody can read what somebody else voted. (One person with several phones can still count several times.) |
-| Nothing outside `lists/`, `access/`, `users/`, `shared/`, `quota/` and `ratings/` | The app uses no other collection. |
+| Comments everyone can read (v4.09): `ratings/{key}/comments/{cid}`, 600 characters and a 30-character name at most, no links; read by any signed-in phone, forty at a time, except hidden ones; one in 20 seconds per account (`talkers/{uid}`); likes (`likes/{uid}`) and reports (`reports/{id}`) each move the comment's count by exactly one per account; the third report hides it | Nobody can write as somebody else, change another's words or count twice, and something nasty goes away by itself before the owner has seen it. (One person with three accounts can hide a comment; the owner brings it back with Keep, and it then stays.) |
+| Who looks after them (v4.09): `admin/{uid}`, made only here in the console; that account alone reads reports, keeps or deletes any comment, and writes `banned/{uid}` | No phone can make itself the owner. |
+| Nothing outside `lists/`, `access/`, `users/`, `shared/`, `quota/`, `ratings/`, `talkers/`, `reports/`, `banned/` and `admin/` | The app uses no other collection. |
 
 The app only ever reads or listens to `lists/{code}` and writes it whole with `setDoc` (a create, or an update).
 Those are all allowed, so publishing should change nothing the household notices.
@@ -34,6 +36,27 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
 list to a strong code, make a new list and use Settings › Account › Backup › Restore › From a backup file, or copy items across.
+
+## v4.09 — comments everyone can read
+
+The v4.09 rules add `ratings/{key}/comments/{cid}`, `talkers/`, `reports/`, `banned/` and `admin/`. **Publish them once v4.09 is live: to the live
+project first, then `market-list-preview-fcccf`.** Nothing breaks before that: comments stay the list's own, as in v4.02.
+
+1. Open https://console.firebase.google.com, the project **grocery-list-88109**, then **Firestore Database**, then **Rules**.
+2. Copy what is there into a note, so it can be put back.
+3. Replace all of it with the whole of `firebase/firestore.rules`, and press **Publish**.
+4. Close and open Market List, open a recipe from the web: under the comment box it says "Everyone can read it."
+
+Then make the account that looks after reported comments:
+1. In the app: Settings › Help › Diagnostics › **Copy this account's id**.
+2. In the same Firebase project: **Firestore Database** › **Data** › **Start collection**. Collection ID `admin`, Document ID the copied id, one field `on`
+   (boolean, true). **Save**.
+3. Close and open the app, open a recipe, then Settings › Planning: **Reported comments** is there.
+
+The id belongs to the sign-in. With an email in Settings › Account › Your account it is the same on every phone; without one, a new phone or "Forget
+everything on this phone" gives a new id, and step 2 is done again with it.
+
+The rules were run in Firebase's emulator (`.claude/tests/rules-ratings.mjs`). To undo, publish the copy of step 2.
 
 ## v4.02 — likes, dislikes, saves and comments on recipes
 
