@@ -24,6 +24,7 @@ export function listen(r, onSnap, onErr, opts){
 export function put(r, data, merge){
   if(!r) return Promise.reject(new Error("store not ready"));
   return merge ? _fs.setDoc(r, data, { merge:true }) : _fs.setDoc(r, data); }
+export function putField(r, k, v){ return r ? _fs.setDoc(r, { [k]:v }, { mergeFields:[k] }) : Promise.reject(new Error("store not ready")); }   // v4.11: that field alone, whole
 export function has(name){ return !!(_fs && typeof _fs[name] === "function"); }
 export function del(r){ return (r && has("deleteDoc")) ? _fs.deleteDoc(r) : Promise.reject(new Error("no deleteDoc")); }   // v3.18: deleting a record (the account's, users/{uid})
 /* read a record at the server and change it in one step: fn(data or null) gives what to merge into it, or null for nothing. → the record as it then is.

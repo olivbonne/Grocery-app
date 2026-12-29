@@ -6,7 +6,7 @@
    it on the phone with the page and the app opens without signal. It used to come from www.gstatic.com. */
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
-import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del, tx, gone, tally, many, steps, now as srvNow, top as topOf, few, read as readRec } from "./store.js?v=4.11";   /* v2.55 (architecture review S8/S10): the database, one door */
+import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, putField, has, col, listenAll, putMany, canSplit, del, tx, gone, tally, many, steps, now as srvNow, top as topOf, few, read, read as readRec } from "./store.js?v=4.11";   /* v2.55 (architecture review S8/S10): the database, one door */
 import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=4.11";
 import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=4.11";
 import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=4.11";
@@ -52,7 +52,10 @@ const ONBOARDING_APP = { get sameShop(){ return sameShop; }, get shopMapAsk(){ r
 onboardingBoot(ONBOARDING_APP);
 /* an At home sheet (v3.28): what we spend lives in js/homesheets.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
+import { boot as homeBoot, atHome, homeBring, homeCode, homeFit, homeLeaving, homeLeft, homeListen, homeSave, homeSet, listHeld, ownPlan, cacheText } from "./home.js?v=4.11";   /* one home week (v4.11): see HOME_APP */
 import { boot as shopsBoot, BIG as SHOP_BIG, askHTML as shopAskHTML, branchHere, branchTitle, mapAsk as shopMapAsk, mapGet as shopMapGet, pickKey, receiptShop, sameShop, shopKey, shopList, shopRec, shopTitle, shopsHTML, shopsOpen, shopsSaved, whereToggle, wireShops } from "./shops.js?v=4.11";   /* your shops (v4.11): see SHOPS_APP */
+const HOME_APP = { get getLists(){ return getLists; }, get listCode(){ return listCode; }, get listen(){ return listen; }, get photoCopy(){ return photoCopy; }, get putField(){ return putField; }, get redraw(){ return ()=>{ applyingRemote=true; renderKeepingAdd(); applyingRemote=false; }; }, get ref(){ return ref; }, get save(){ return save; }, get showToast(){ return showToast; }, get state(){ return state; } };
+homeBoot(HOME_APP);
 const SHOPS_APP = { get STORES(){ return STORES; }, get activeStore(){ return activeStore; }, get aisleKnown(){ return aisleKnown; }, get app(){ return app; }, get distM(){ return distM; }, get esc(){ return esc; }, get learn(){ return (id, at)=>{ storeLocs[id]={ lat:at.lat, lng:at.lng, n:1 }; try{ localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs)); }catch(e){} }; }, get locState(){ return locState; }, get onbGet(){ return onbGet; }, get pick(){ return shopSet; }, get pin(){ return (id, at)=>{ if(id!=="home" && at && storeSel!=="auto") shopSet("auto"); pinStoreHere(id, null, at); }; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get save(){ return save; }, get setAuto(){ return setAutoShop; }, get shopPrices(){ return shopPriceCount; }, get shopSpent(){ return shopSpentNow; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get state(){ return state; }, get storeCoord(){ return storeCoord; }, get storeLocs(){ return storeLocs; }, get storeOverride(){ return storeOverride; }, get storeRaw(){ return storeById; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; }, get useLoc(){ return useLoc; } };
 shopsBoot(SHOPS_APP, { map:()=>import("./data/shopmap.js?v=4.11"), pickOpen:()=>shopPickOpen(), spendOpen:()=>{ spendOpen=true; spendM=""; render(); }, aisles:id=>{ amOpen=id; amDraft=null; amRead=null; render(); }, forget:id=>aiResetStore(id) });
 const HOMESHEETS_APP = { get shopRec(){ return shopRec; }, get CAT(){ return CAT; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; } };
@@ -76,7 +79,7 @@ cardsuiBoot(CARDSUI_APP);
 const PLAN_APP = { get planSwapEnd(){ return planSwapEnd; }, get dinnerAfter(){ return dinnerAfter; }, get planPickFor(){ return planPickFor; }, get catIcon(){ return catIcon; }, get catFixOf(){ return catFixOf; }, get catFixSet(){ return catFixSet; }, get keepPart(){ return keepPart; }, get CART_SVG(){ return CART_SVG; }, get recSaved(){ return socSaved; }, get unitsMode(){ return unitsMode; }, get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get MIC_SVG(){ return MIC_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 const CHANGE_APP = { get app(){ return app; }, get t(){ return t; }, get tf(){ return tf; }, get esc(){ return esc; }, get cap(){ return cap; }, get render(){ return render; }, get snapState(){ return snapState; }, get showUndo(){ return showUndo; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get planWeek(){ return planWeek; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get PENCIL(){ return PENCIL_SVG(14); }, get TRASH(){ return TRASH_SVG(17); } };
-changeBoot(CHANGE_APP, { libById, mealPic:(r, e)=>mealPic(r, foodPic(e)), openMealRecipe:(day, id)=>{ planPick={ day, id }; render(); }, swapMeal, mealToList:(day, id)=>slideDo("add", day+"|"+id) });
+changeBoot(CHANGE_APP, { libById, mealPic:(r, e)=>mealPic(r, foodPic(e)), openMealRecipe:(day, id)=>{ planPick={ day, id }; render(); }, swapMeal, mealToList:(day, id)=>slideDo("add", day+"|"+id, true) });
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
 const RECIPES_APP = { get planSwap(){ return planSwap; }, get planSwapEnd(){ return planSwapEnd; }, get vibrate(){ return vibrate; }, get undoLast(){ return undoLast; }, undoCount:()=>undoSeq, get planSeq(){ return planSeq; }, get dinnerAfter(){ return dinnerAfter; }, get slideDo(){ return slideDo; }, get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get steps(){ return steps; }, get now(){ return srvNow; }, get top(){ return topOf; }, get few(){ return few; }, get read(){ return readRec; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get feedback(){ return feedback; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
 recipesBoot(RECIPES_APP);
@@ -113,10 +116,10 @@ function photoGet(pid){ if(!PHOTOS_ON || !pid || typeof pid !== "string") return
   if(!storeReady() || !listCode) return null;
   photoCache.set(pid, "loading");
   const tm = setTimeout(()=>{ if(photoCache.get(pid) === "loading"){ photoCache.delete(pid); const off=_photoOff.get(pid); _photoOff.delete(pid); try{ if(off) off(); }catch(e){} } }, 15000);   // the wait ends; a later render asks again
-  try{ _photoOff.set(pid, listen(ref("lists", listCode, "photos", pid), s=>{ clearTimeout(tm);
-      const d = (s && s.exists && s.exists()) ? (s.data() || {}) : null;
+  const home = homeCode(), at = c => { _photoOff.set(pid, listen(ref("lists", c, "photos", pid), s=>{ clearTimeout(tm);
+      const d = (s && s.exists && s.exists()) ? (s.data() || {}) : null; if(!d && c!==home){ try{ at(home); }catch(e){} return; }   // v4.11: a recipe's picture is with the home list
       photoCache.set(pid, (d && !d.gone && typeof d.d === "string") ? { d:d.d } : "gone"); photoRender(); },
-    ()=>{ clearTimeout(tm); photoCache.set(pid, "gone"); photoRender(); })); }
+    ()=>{ clearTimeout(tm); photoCache.set(pid, "gone"); photoRender(); })); }; try{ at(listCode); }
   catch(e){ clearTimeout(tm); photoCache.set(pid, "gone"); }
   return photoCache.get(pid); }
 function photoHTML(pid, cls){ const c = photoGet(pid); if(!c || typeof c !== "object") return "";
@@ -150,10 +153,11 @@ async function photoTake(item, fromCamera){ if(!PHOTOS_ON || !item) return;
 var _photoNo = false;
 async function photoKeep(dataUrl){ if(!PHOTOS_ON || _photoNo || !photoOk(dataUrl) || !storeReady() || !listCode) return "";
   try{ const { w, h } = await photoDims(dataUrl), pid = newPhotoId(n=>crypto.getRandomValues(new Uint8Array(n)));
-    const r = ref("lists", listCode, "photos", pid); if(!r) return "";
+    const r = ref("lists", homeCode(), "photos", pid); if(!r) return "";
     await Promise.race([ put(r, photoRecord(dataUrl, w, h, me || "", Date.now())), new Promise((_, rej)=>setTimeout(()=>rej(new Error("timeout")), 20000)) ]);
     photoCache.set(pid, { d:dataUrl }); return pid;
   }catch(e){ if(photoErrWords(e)==="denied") _photoNo = true; return ""; } }
+async function photoCopy(from, to, pid){ try{ const d = await read(ref("lists", from, "photos", pid)); if(d && !d.gone) await put(ref("lists", to, "photos", pid), d); }catch(e){} }   // v4.11: js/home.js
 function photoRemove(item){ if(!PHOTOS_ON || !item || !item.ph) return; const pid = item.ph;
   try{ const r = ref("lists", listCode, "photos", pid); if(r) put(r, photoGone(Date.now())).catch(()=>{}); }catch(e){}
   photoCache.set(pid, "gone");
@@ -223,7 +227,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -933,6 +937,7 @@ const CAL_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" str
    household: "plan looks thicker") and the gear 1.8 × 26/27 = 1.73px. NAV_LINE_PX is the cart's; the other two
    are given the attribute that renders at exactly it. (Settings › Line weight is for the item drawings only.) */
 const NAV_LINE_PX = 6 * 26 / 72;
+const BOOK_NAV_SVG = `<svg class="navico" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7.500 4.500 4 4.500v14c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2v-14c-3.500 0-6 .5-8 2zM12 6.500v14"/></svg>`;
 const CAL_NAV_SVG = CAL_SVG.replace('width="20" height="20" viewBox="0 0 24 24"', 'class="navico" width="26" height="26" viewBox="2 2 20 20"')
   .replace('stroke-width="1.9"', `stroke-width="${(NAV_LINE_PX * 20 / 26).toFixed(4)}"`);
 /* v2.13: the gear's viewBox is the whole 24-unit canvas plus a margin — v2.12 cropped it to 21.8 units and
@@ -981,7 +986,7 @@ function weekWay(k, kbd){ const next=fillFree()[0]; let day=next;
   if(k==="plan"){ weekPlanFan(kbd); return; }
   if(k==="din"){ if(!day){ day=dayKey(new Date()); planWeek=0; }   // no dinner is free in the shown week: today
     planPickFor(day, !!next); }
-  else if(k==="list"){ const WS=planWeekStatus(planWeek); if(weekNew(WS) || WS.home) planWeekToList(); /* something is probably at home: only the review shows it, to tick */ else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
+  else if(k==="list"){ const WS=planWeekStatus(planWeek); if(weekNew(WS) || WS.home) whichList(weekNew(WS) || WS.home, weekLabel(planWeek), planWeekToList); /* something is probably at home: only the review shows it, to tick */ else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
   else if(k==="fill"){ if(next) fillOpen(); else showToast("Every dinner is planned"); }
   else if(k==="reuse"){ planWeekOpen="reuse"; render(); }
   else if(k==="save") weekSaveOpen();
@@ -1004,12 +1009,26 @@ function bottomNav(o){
   // v3.96 (O, from the three dots mock-ups: 9) two: Settings is behind the gear of Shop and Plan (openSettings). On Settings neither is lit, and its ‹ goes back.
   /* o.plus: the round + beside the bar, on Shop and on Plan (its id, and o.plusName what it does). It is a child of the bar, so nothing has to measure where it goes and it cannot come loose from it
      (the pill over the list could: lesson 104). */
-  return `<nav class="bottomnav${o.plus?" withplus"+(addSide()==="l"?" plusl":""):""}" id="bottomnav">
-    <button class="navbtn ${o.planActive?'active':''}" id="${o.planId}">${CAL_NAV_SVG}<span>${t("Plan")}</span></button>
-    <button class="navbtn ${o.cartActive?'active':''}" id="${o.cartId}">${cartBadgeHTML(CART_NAV_SVG)}<span>${t("Shop")}</span></button>${o.plus?`
+  /* v4.11 (O, from the mock-up: "One home week"): three tabs. Recipes and Week were a switch at the top of Plan; the order is this person's (Advanced look, Bars) */
+  const on = o.planActive ? (planView==="recipes" ? "recipes" : "week") : o.cartActive ? "shop" : "", here = !!o.planActive, sfx = o.planId==="planNavS" ? "S" : "";
+  const b = { recipes:`<button class="navbtn ${on==="recipes"?'active':''}" id="${here ? "pvRecipes" : o.planId}"${on==="recipes"?' aria-current="page"':''}>${BOOK_NAV_SVG}<span>${t("Recipes")}</span></button>`,
+    week:`<button class="navbtn ${on==="week"?'active':''}" id="${here ? "pvWeek" : "weekNav"+sfx}"${on==="week"?' aria-current="page"':''}>${CAL_NAV_SVG}<span>${t("Week")}</span></button>`,
+    shop:`<button class="navbtn ${on==="shop"?'active':''}" id="${o.cartId}"${on==="shop"?' aria-current="page"':''}>${cartBadgeHTML(CART_NAV_SVG)}<span>${t("Shop")}</span></button>` };
+  return `<nav class="bottomnav tabs3${o.plus?" withplus"+(addSide()==="l"?" plusl":""):""}" id="bottomnav">
+    ${tabOrder().map(k=>b[k]).join("")}${o.plus?`
     <button class="navplus" id="${o.plus}" aria-label="${o.plusName}" aria-haspopup="dialog">${PLUS_NAV_SVG}${o.plusN?`<span class="plusn" aria-hidden="true">${o.plusN>99?"99+":o.plusN}</span>`:""}</button>`:""}
   </nav>`;
 }
+const TAB_NAME = { recipes:"Recipes", week:"Week", shop:"Shop" };
+function tabOrder(){ let a=[]; try{ a=String(localStorage.getItem("ml_tabs")||"").split(","); }catch(e){} a=a.filter((k,i)=>TAB_NAME[k] && a.indexOf(k)===i); return a.concat(Object.keys(TAB_NAME).filter(k=>!a.includes(k))); }
+function tabUp(k){ const a=tabOrder(), i=a.indexOf(k); if(i<1) return; a.splice(i,1); a.splice(i-1,0,k); try{ localStorage.setItem("ml_tabs", a.join(",")); }catch(e){} render(); }
+function tabOrdHTML(){ return `<div class="addord">${tabOrder().map((k,i)=>`<div><b>${i+1}</b><span>${t(TAB_NAME[k])}</span><button class="pbbtn" data-opt-tabup="${k}" aria-label="${esc(tf("Move {x} up", { x:t(TAB_NAME[k]) }))}"${i?"":" disabled"}>${PB_UP_SVG}</button></div>`).join("")}</div>`; }
+const tabNow = () => optOpen ? "" : view==="plan" ? (planView==="recipes" ? "recipes" : "week") : "shop";
+var _tabY = {};   // how far down Recipes and Week each were, this visit
+/* a tab was pressed. Recipes and Week are one page of the app underneath, each with its own place */
+function goTab(k){ const from=tabNow(), y=window.scrollY||0; if(from==="recipes" || from==="week") _tabY[from]=y;
+  if(k==="shop"){ gotoPage(1); return; } if(k==="week"){ if(planView==="recipes"){ planPickDone(); } } else if(planView!=="recipes" || planForDay){ planView="recipes"; planForDay=""; planSeq=false; planSwap=null; recipesReset(); }
+  const to=from===k ? 0 : _tabY[k]||0; if(from==="recipes" || from==="week"){ closeFan(); closePhotoAsk(); render(); window.scrollTo(0, to); } else { _pageY[0]=to; gotoPage(0); } }
 // A22 fly a live clone of the just-checked tile along a smooth downward arc into the cart
 let _flyLast = 0;
 /* v3.58 (the household): "Fly to cart" — off, fast, normal or slow, per phone (ml_fly). Unset, it is normal and still follows the
@@ -1415,6 +1434,10 @@ let view="detail", listActOpen=false, listActCode=null, newListOpen=false, newLi
    landing this avoids. An absent key lands on the shop, which is where a first launch belongs. */
 (()=>{ try{ const lv=localStorage.getItem("ml_lastview3");
   if(lv==="0") view="plan"; else if(lv==="2") optOpen=true; else view="detail"; }catch(e){} })();
+/* v4.11 (from the mock-up): the first tab is the page the app opens on. Within the hour, or with a cart begun in the last three, it is where it was left */
+var _bootTab="";
+function bootTab(){ let at=0, tab=""; try{ const v=String(localStorage.getItem("ml_lastviewt")||"").split("|"); at=+v[0]||0; tab=v[1]||""; }catch(e){} if(!at) return; const now=Date.now(), cart=(state.items||[]).some(i=>i.checked && now-(i.checkedAt||0)<3*3600000);
+  if(now-at<3600000 || cart){ _bootTab=tab; return; } const k=tabOrder()[0]; optOpen=false; _bootTab=k; view=k==="shop" ? "detail" : "plan"; }
 function listStats(code){ try{ const s=(code===listCode)?state:JSON.parse(localStorage.getItem("ml_cache_"+code)||"null"); const items=(s&&s.items)||[]; const total=items.length, done=items.filter(i=>i.checked).length; return {total, done, pct: total?Math.round(done/total*100):0}; }catch(e){ return {total:0,done:0,pct:0}; } }
 function renameListCode(code){ const a=getLists(); const l=a.find(x=>x.code===code); const name=prompt(t("Rename this list:"), (l&&l.name)||"Groceries"); if(name===null) return;
   const nm=(name||"").trim()||"Groceries"; rememberList(code, nm);
@@ -1437,19 +1460,20 @@ function duplicateListCode(code){
   };
   rememberList(newCode, newName);
   switchList(newCode);
-  state=dup; resetItemSigs(); ensureCats(); save(); render();
+  state=homeFit(dup); resetItemSigs(); ensureCats(); save(); render();
   showToast(tf("Duplicated as “{x}”", { x:newName }));
 }
 function delListUndo(code){ const a=getLists(); const i=a.findIndex(x=>x.code===code); if(i<0){ listActOpen=false; render(); return; }
-  const removed=a[i]; a.splice(i,1); saveLists(a); listActOpen=false;
+  const removed=a[i], home=homeLeaving(code); a.splice(i,1); saveLists(a); listActOpen=false;
   goneMark(code); acctWrite({ gone:{ [code]:Date.now() } });   // v2.56 item 6: stays removed
   /* v2.32 (item 4): removing the list that was open left its name at the top with nothing behind it. The first list left
      opens instead (Undo brings the removed one back and opens it again); with none left, the app starts afresh. */
   const wasOpen = code===listCode;
   if(wasOpen){ if(a.length) switchList(a[0].code); else { localStorage.removeItem(LS_LASTLIST); location.href=location.pathname; return; } }
-  toast="“"+(removed.name||"List")+"” removed"; toastAction={ label:"Undo", fn:()=>{ const b=getLists(); b.splice(Math.min(i,b.length),0,removed); saveLists(b);
+  const homeBack=home();
+  toast="“"+(removed.name||"List")+"” removed"; toastAction={ label:"Undo", fn:()=>{ const b=getLists(); b.splice(Math.min(i,b.length),0,removed); saveLists(b); homeBack();
     goneClear(code); acctWrite({ lists:{ [code]:{ name:removed.name||"Groceries", ts:Date.now() } } });   // v2.56 item 6: a later ts re-adds it
-    toast=null; toastAction=null; clearTimeout(_toastT); if(wasOpen) switchList(removed.code); else render(); } };
+    toast=null; toastAction=null; clearTimeout(_toastT); if(wasOpen) switchList(removed.code); else { homeFit(state); homeListen(); render(); } } };
   render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; toastAction=null; render(); }, 5000); }
 /* v1.51 — per-list history. Deliberately NOT part of `state`: the synced document's schema is fixed,
    and an append-only log shared between phones would need its own merge rules in save()/subscribe()
@@ -1513,7 +1537,7 @@ function switchList(code){ const wasPlan = (view==="plan"); listsOpen=false; if(
   try{ collapse = JSON.parse(localStorage.getItem(LS.collapse) || '{"cats":[],"ba":false}'); }catch(e){ collapse={cats:[],ba:false}; }
   collapse.checked = false;   // v2.10: the cart always opens folded; a tap unfolds it for the session
   state = { items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:[], categories:null, name:(getLists().find(l=>l.code===code)||{}).name||"", baMeta:{label:"Buy again",emoji:"↩",img:"",pos:99}, predictReset:0, purch:{}, plan:{days:{},recipes:[]}, prices:{}, aisle:{}, memb:{}, shopping:{}, templates:[], spend:[], looks:{}, aislemap:{}, itemTomb:{}, parts:[], clr:{}, feedPins:{}, feedAt:0, mv:0 };
-  try{ const c=JSON.parse(localStorage.getItem(LS.cache) || "null"); if(c){ state=c; dropTube(); aiAdopt(); } }catch(e){}
+  try{ const c=JSON.parse(localStorage.getItem(LS.cache) || "null"); if(c){ state=c; dropTube(); aiAdopt(); } }catch(e){} homeFit(state);
   resetItemSigs();
   if(!state.purch || typeof state.purch!=="object") state.purch={};
   state.purch = purchMerge(state.purch, purch);   // fold any legacy per-device history into the shared copy
@@ -1527,10 +1551,10 @@ function moveList(code,dir){ const a=getLists(); const i=a.findIndex(x=>x.code==
   if(i<0||j<0||j>=a.length) return; const t=a[i]; a[i]=a[j]; a[j]=t; saveLists(a); render(); }
 function delList(code){ const a=getLists(); const l=a.find(x=>x.code===code);
   if(!confirm(tf("Remove “{x}” from your lists?\n\nThe list itself isn't deleted — you can re-add it later with its share link.", { x:(l&&l.name)||t("this list") }))) return;
-  const b=a.filter(x=>x.code!==code); saveLists(b);
+  const b=a.filter(x=>x.code!==code), home=homeLeaving(code); saveLists(b);
   goneMark(code); acctWrite({ gone:{ [code]:Date.now() } });   // v2.56 item 6: stays removed
-  if(code===listCode){ if(b.length){ switchList(b[0].code); } else { localStorage.removeItem(LS_LASTLIST); location.href=location.pathname; } }
-  else { render(); } }
+  if(code===listCode){ if(b.length){ switchList(b[0].code); home(); render(); } else { localStorage.removeItem(LS_LASTLIST); location.href=location.pathname; } }
+  else { home(); render(); } }
 let soundOn = localStorage.getItem("ml_sound")==="1";
 let __ac=null;
 function playTick(up){ if(!soundOn) return;
@@ -1546,11 +1570,13 @@ let lastPop=null;
 let state = { items:[], buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:[], categories:null, name:"", baMeta:{label:"Buy again",emoji:"↩",img:"",pos:99}, predictReset:0, purch:{}, plan:{days:{},recipes:[]}, prices:{}, aisle:{}, memb:{}, shopping:{}, templates:[], spend:[], looks:{}, aislemap:{}, itemTomb:{}, parts:[], clr:{}, feedPins:{}, feedAt:0, mv:0 };
 if(!_hold) rememberList(listCode);
 try { const c = JSON.parse(localStorage.getItem(LS.cache) || "null"); if(c){ state = c; dropTube(); aiAdopt(); } } catch(e){}
+homeFit(state);   // v4.11: the week and the recipes are the home list's, whichever list is open
 resetItemSigs();
 if(!state.purch || typeof state.purch!=="object") state.purch={};
 state.purch = purchMerge(state.purch, purch);   // fold any legacy per-device history into the shared copy
 purch = state.purch;
 if(shopMode && !(state.items||[]).length){ shopMode=false; }   // nothing to shop — open on Plan
+bootTab();
 let toast=null, toastAction=null, _toastT=null, catEntry=null, editing=null, configured=false;
 let editCatOpen=false, editSubOpen=false;   // v1.26 collapsible Category / Subcategory sections in the edit sheet
 var editMoreOpen = false;   // v3.10 (U5): Edit item's "More" (photo, where to buy, flags) — open for this item only
@@ -1808,6 +1834,7 @@ function subscribe(){
   if(unsub){ try{ unsub(); }catch(e){} unsub=null; }
   if(unsubItems){ try{ unsubItems(); }catch(e){} unsubItems=null; }
   Object.values(unsubParts).forEach(f => { try{ f(); }catch(e){} }); unsubParts = {};   // v2.75
+  homeListen();   // v4.11
   stylesStop();   // v3.47: the list's style records
   socStop();   // likes and dislikes: js/recipes.js listens again when a recipe is opened
   _remoteItems=new Map(); _frozenItems=null; _frozenTomb=null; _lastDocSig=""; docPend=false; itemsPend=false; _itemsSeen=false;
@@ -1839,7 +1866,9 @@ function subscribe(){
       const trust = rv >= 2 && (+state.mv || 0) >= 2;
       const mi = split ? { items:state.items||[], tomb:state.itemTomb||{} } : mergeItems(d.items||[], d.itemTomb||{}, state.items||[], state.itemTomb||{}, id => trust || dirtyIds.has(id));
       const had = split ? null : tripHad();   // v3.89
+      const homeWas = state.plan;
       state = { items:mi.items, itemTomb:mi.tomb, mv:rv, parts: Array.isArray(d.parts) ? d.parts : [], clr:(d.clr && typeof d.clr==="object") ? d.clr : {}, buyAgain:mg.list, baTomb:mg.tomb, stores:d.stores||[], storeMeta:d.storeMeta||{}, members:d.members||[], categories:d.categories||null, name:d.name||"", baMeta:d.baMeta||{label:"Buy again",emoji:"↩",img:"",pos:99}, predictReset:d.predictReset||0, purch:mgPurch, plan: d.plan || {days:{},recipes:[]}, prices: moved("prices") ? (state.prices||{}) : (d.prices||{}), aisle: d.aisle||{}, memb: d.memb||{}, shopping: d.shopping||{}, templates: Array.isArray(d.templates)?d.templates:[], spend: moved("spend") ? (Array.isArray(state.spend)?state.spend:[]) : (Array.isArray(d.spend)?d.spend:[]), looks: (d.looks && typeof d.looks==="object") ? d.looks : {}, aislemap: (d.aislemap && typeof d.aislemap==="object") ? d.aislemap : {}, feedPins: (d.feedPins && typeof d.feedPins==="object") ? d.feedPins : {}, feedAt: +d.feedAt||0 };   // v3.19 feedPins / feedAt: shelf prices
+      homeFit(state, atHome() ? null : homeWas);   // v4.11
       _srvBase = { code:listCode, json:JSON.stringify(unsentPick(listDoc(state))) };   // v3.73: before what was not sent is put back
       const back = _unsent && _unsent.code === listCode ? unsentPut(state, JSON.parse(_srvBase.json), _unsent.f) : 0; _unsent = null;
       resetItemSigs(); tripCame(had);
@@ -1859,7 +1888,7 @@ function subscribe(){
     else if(snap.exists() && snap.metadata.hasPendingWrites){ /* keep local optimistic state */ }
     if(!syncing && !fromCache) dirtyIds.clear();   // v2.51: after the merge, which reads it
     ensureCats();
-    try { localStorage.setItem(LS.cache, JSON.stringify(state)); } catch(e){}
+    try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){}
     applyingRemote = true; renderKeepingAdd(); applyingRemote = false;   // v1.45: never tear down a focused search bar mid-add
   }, err => {
     /* v2.44 (members by account): refused — maybe not on this list yet; accessCheck() tries to join (and re-subscribes).
@@ -1919,7 +1948,7 @@ function startItems(){
       if(differs) save(); maybeClearFrozen(); }
     if(!itemsPend && !snap.metadata.fromCache) dirtyIds.clear();
     ensureCats();
-    try { localStorage.setItem(LS.cache, JSON.stringify(state)); } catch(e){}
+    try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){}
     applyingRemote = true; renderKeepingAdd(); applyingRemote = false;
   }, err => { console.error(err); }, { includeMetadataChanges:true });
 }
@@ -1990,7 +2019,7 @@ function startPart(n){
       partMerge(n, recs);
       if(partWrites(n, code).length) save();   // this phone holds something the server lacks
       maybeClearFrozen(); }
-    try { localStorage.setItem(LS.cache, JSON.stringify(state)); } catch(e){}
+    try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){}
     applyingRemote = true; renderKeepingAdd(); applyingRemote = false;
   }, err => { console.error(err); }, { includeMetadataChanges:true });
 }
@@ -2595,7 +2624,7 @@ async function save(){
   stampItems(state.items || [], _itemSigs, state.itemTomb, Date.now());
   state.itemTomb = pruneTomb(state.itemTomb, Date.now());
   if(_aside) return;   // v3.73: another window has the list; what changed here is merged in when this one takes it back
-  try { localStorage.setItem(LS.cache, JSON.stringify(state)); } catch(e){}
+  try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){} homeSave();
   if(!configured || !listRef) return;   // v2.54: !listRef — the database starts after App Check (a change made before is merged in by the first snapshot)
   if(_newerData) return;   // never write over a newer app's data
   syncing = true;
@@ -2697,7 +2726,7 @@ function topRowHTML(open){ const shop = view !== "plan", st = shop ? activeStore
   const sub = said || (st && storeName(st) ? `${at ? `<button class="hshop" id="hShop" aria-haspopup="dialog">${esc(storeName(st))}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : `<span class="hshop">${esc(storeName(st))}</span>`}` : ask ? `<button class="hwhich" id="hWhich" aria-haspopup="dialog" aria-expanded="${_whichOpen?'true':'false'}">${t("Which shop?")}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
   const ic = (id, svg, label, cls) => `<button class="hic${cls||""}" id="${id}" aria-label="${esc(label)}" title="${esc(label)}">${svg}</button>`;
   return `<header class="onerow">${quiet ? sc : ""}
-        <div class="hname${said?" said":""}"><div role="heading" aria-level="1"><button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}" aria-label="${esc(nm)}${open>0 ? ", "+tf("{n} to buy", { n:open }) : ""}"><span class="lsname">${esc(nm)}</span><span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span>${open>0?`<span class="hcount">${open}</span>`:""}</button></div>${sub?`<div class="hsub">${sub}</div>`:""}</div>
+        <div class="hname${said?" said":""}"><div role="heading" aria-level="1">${!shop ? `<span class="title disp tabttl">${t(planView==="recipes" ? "Recipes" : "Week")}</span>` : `<button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}" aria-label="${esc(nm)}${open>0 ? ", "+tf("{n} to buy", { n:open }) : ""}"><span class="lsname">${esc(nm)}</span><span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span>${open>0?`<span class="hcount">${open}</span>`:""}</button>`}</div>${sub?`<div class="hsub">${sub}</div>`:""}</div>
         <div class="hgrp">${shop ? ic("tcShop", PIN_SVG(23), tf("Shop: {x}", { x:(st && storeName(st)) || t("Auto-detect") }), at?" at":ask?" ask":"") + ic("tcRcpt", RECEIPT_SVG(23), t("Read receipt"), rcptNudgeOn()?" on":"") + ic("tcCard", CARD_SVG(24), cardsGet().length ? t("Show cards") : t("Add a membership card"), cardNudgeHTML()?" on":"") : ""}</div>
         <span class="smwrap"><button class="iconbtn hshare" id="${shop?"shopMenu":"shopMenuP"}" aria-label="${t("Settings")}" title="${t("Settings")}">${GEAR_TOP_SVG}</button>${IS_PREVIEW?`<span class="appver appver-pv">${esc(APP_VERSION + " · " + t("Preview data"))}</span>`:""}</span>
       </header>`; }
@@ -3295,7 +3324,7 @@ function emptyList(){
 function emptyListNow(quiet){   // v3.18: the emptying itself, also used by Delete my account (quiet: no redraw or toast)
   const now = Date.now();
   state.baTomb = state.baTomb || {}; (state.buyAgain || []).forEach(e => { state.baTomb[baKey(e)] = now; }); state.buyAgain = [];
-  state.items = []; state.plan = { days:{}, recipes:[] }; state.prices = {}; state.spend = []; state.clr = Object.assign({}, state.clr, { prices:now, spend:now });   /* v2.75: moved prices/spending are records — every phone drops the ones from before now. clr is written only once set, so an app on the old rules (which refuse a field they do not know) keeps saving until it is used */ state.templates = []; state.memb = {}; state.shopping = {}; state.aisle = {};
+  state.items = []; if(atHome()) state.plan = { days:{}, recipes:[] }; else state.planOwn = { days:{}, recipes:[] }; state.prices = {}; state.spend = []; state.clr = Object.assign({}, state.clr, { prices:now, spend:now });   /* v2.75: moved prices/spending are records — every phone drops the ones from before now. clr is written only once set, so an app on the old rules (which refuse a field they do not know) keeps saving until it is used */ state.templates = []; state.memb = {}; state.shopping = {}; state.aisle = {};
   applyPredictReset(now); state.predictReset = now;
   save(); if(quiet) return; render(); showToast("The list is empty"); }
 async function forgetPhone(){
@@ -3379,13 +3408,13 @@ function listDoc(s){ return Object.assign((s.clr && typeof s.clr==="object" && O
   (s.feedPins && typeof s.feedPins==="object" && Object.keys(s.feedPins).length) ? { feedPins:s.feedPins } : {}, (+s.feedAt>0) ? { feedAt:Math.round(+s.feedAt) } : {},   // v3.19: only when set (the clr precedent), so a list that never pins writes what it wrote before
   { items:s.items||[], buyAgain:s.buyAgain||[], baTomb:s.baTomb||{}, stores:s.stores||[], storeMeta:s.storeMeta||{},
   members:s.members||[], categories:s.categories===undefined?null:s.categories, name:s.name||"", baMeta:s.baMeta||null, predictReset:s.predictReset||0,
-  purch:s.purch||{}, plan:s.plan||{days:{},recipes:[]}, prices:s.prices||{}, aisle:s.aisle||{}, memb:s.memb||{}, templates:Array.isArray(s.templates)?s.templates:[], spend:Array.isArray(s.spend)?s.spend:[], looks:(s.looks && typeof s.looks==="object") ? s.looks : {}, aislemap:(s.aislemap && typeof s.aislemap==="object") ? s.aislemap : {} }); }   // v2.23: occasions are kept; who is shopping is presence, not data — never backed up
+  purch:s.purch||{}, plan:ownPlan(s), prices:s.prices||{}, aisle:s.aisle||{}, memb:s.memb||{}, templates:Array.isArray(s.templates)?s.templates:[], spend:Array.isArray(s.spend)?s.spend:[], looks:(s.looks && typeof s.looks==="object") ? s.looks : {}, aislemap:(s.aislemap && typeof s.aislemap==="object") ? s.aislemap : {} }); }   // v2.23: occasions are kept; who is shopping is presence, not data — never backed up
 function snapKey(code){ return "ml_snap_"+code; }
 function snapList(code){ try{ const a=JSON.parse(localStorage.getItem(snapKey(code))||"[]"); return Array.isArray(a)?a.filter(x=>x && x.list && x.at):[]; }catch(e){ return []; } }
 var _forgetting = false;   // v2.25: set by Leave and Forget — the page going hidden as it navigates away must not write a backup of what was just forgotten. var: boot-order rule
 function maybeSnapshot(){ if(_forgetting) return; try{
   if(!state || !listCode) return;
-  const has=(state.items||[]).length || (state.buyAgain||[]).length || ((state.plan&&state.plan.recipes)||[]).length;
+  const has=(state.items||[]).length || (state.buyAgain||[]).length || (ownPlan(state).recipes||[]).length;
   if(!has) return;
   const today=dayKey(new Date()), a=snapList(listCode);
   if(a[0] && a[0].day===today) return;
@@ -3404,7 +3433,7 @@ function isoWeek(d){ const t=new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.
 var _srvBakBusy = "";   // var: boot-order rule
 function maybeServerBackup(){ if(_forgetting) return; try{
   if(!configured || !listRef || !listCode || !state || _newerData || !(_auth && _auth.currentUser)) return;
-  const has=(state.items||[]).length || (state.buyAgain||[]).length || ((state.plan&&state.plan.recipes)||[]).length;
+  const has=(state.items||[]).length || (state.buyAgain||[]).length || (ownPlan(state).recipes||[]).length;
   if(!has) return;
   const code=listCode, wk=isoWeek(new Date()), lk="ml_srvbak_"+code;
   let done=""; try{ done=localStorage.getItem(lk)||""; }catch(e){}
@@ -3512,7 +3541,7 @@ function restoreList(list, label){
   const prev=JSON.parse(JSON.stringify(state));
   const P=(list.plan && typeof list.plan==="object") ? list.plan : null;
   state.items = Array.isArray(list.items) ? list.items : [];
-  if(P) state.plan = { days:P.days||{}, recipes:P.recipes||[], saved:Array.isArray(P.saved)?P.saved:[], ...(Array.isArray(P.cols)?{ cols:P.cols }:{}) };
+  if(P) state[atHome() ? "plan" : "planOwn"] = { days:P.days||{}, recipes:P.recipes||[], saved:Array.isArray(P.saved)?P.saved:[], ...(Array.isArray(P.cols)?{ cols:P.cols }:{}) };
   if(list.prices && typeof list.prices==="object") state.prices = list.prices; if(list.memb && typeof list.memb==="object") state.memb = list.memb; if(Array.isArray(list.templates)) state.templates = list.templates; if(Array.isArray(list.spend)) state.spend = list.spend; if(list.looks && typeof list.looks==="object") state.looks = list.looks; if(list.aislemap && typeof list.aislemap==="object") state.aislemap = list.aislemap; if(list.feedPins && typeof list.feedPins==="object") state.feedPins = list.feedPins; if(+list.feedAt>0) state.feedAt = +list.feedAt;   // v3.19
   if(Array.isArray(list.stores)) state.stores = list.stores;
   if(list.storeMeta && typeof list.storeMeta==="object") state.storeMeta = list.storeMeta;
@@ -4999,7 +5028,7 @@ function renderInner(){
   if(!configured){ renderSetupNotice(); window.__mlRendered=true; return; }
   if(_invite){ app.innerHTML = inviteHTML(); wireInvite(); if(toast) app.insertAdjacentHTML("beforeend", `<div class="toast" id="toast"><span>${esc(t(toast))}</span></div>`); window.__mlRendered=true; return; }
   if(!me){ renderOnboarding(); window.__mlRendered=true; return; }
-  try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); }catch(e){}   // v1.21 remember the page across restarts (item 5)
+  try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); localStorage.setItem("ml_lastviewt", Date.now()+"|"+planView); }catch(e){}   // v1.21 remember the page across restarts (item 5)
   if(optOpen || view==="plan") lowEnd();   // v4.08
   if(optOpen){ renderSettingsPage(); wireSettingsPage(); optBackTo(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(view==="plan"){ renderPlanTab(); wirePlanTab(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
@@ -5407,9 +5436,9 @@ function renderMain(){ tripByPlace();   // v3.89
   ${fabMoveOpen?fabMoveSheet():""}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
-  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${editing?editSheet():(_editFoldKey="")}
-  ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
+  ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>${toastAction.more?`<button id="undoMore" class="undobtn">${esc(t(toastAction.more.label))}</button>`:""}`:""}</div>`:""}`;
 }
 
 function listActSheet(){ const a=getLists(); const idx=a.findIndex(x=>x.code===listActCode); const l=a[idx]||{};
@@ -5546,7 +5575,7 @@ function newPlanAdd(day, kind){
    a sticky button that adds only what is new, ticks on meals already on the list, and a Recipes view. ─────────────────── */
 /* v3.60: on this week, days before today fold into one line until tapped open (this visit only) */
 var planPastOpen = false;
-var planView = "recipes";   // "week" | "recipes" — this visit only (var: render reads it at boot). v3.86 (O's ask): Recipes is on the left and opens first
+var planView = _bootTab==="week" ? "week" : "recipes";   // "week" | "recipes" — this visit only (var: render reads it at boot). v3.86 (O's ask): Recipes is on the left and opens first
 /* v3.63 (O's ask): a day's + opens the Recipes view to pick for that day — a tap on a recipe plans it there — with Add recipe and
    Just a food at the top. "" when the view is browsed on its own. */
 var planForDay = "";
@@ -5563,8 +5592,6 @@ function planSwapEnd(day, sw){ sw = sw || planSwap; planSwap = null; if(!sw || s
   planUpdateEntry(day, now.id, { slot:old.slot||"", serves:now.kind==="recipe" ? old.serves||0 : 0, ...(old.note ? { note:old.note } : {}) }); planRemoveEntry(day, old.id); }
 function planPickFor(day, seq, swap){ planSwap = swap||null; planSeq = !!seq; planForDay = day; planView = "recipes"; recipesReset(); render(); window.scrollTo(0,0); }
 function planPickDone(){ planSeq = false; planSwap = null; planForDay = ""; planView = "week"; recipesReset(); }
-function planSegHTML(){ const w = planView!=="recipes";
-  return `<div class="pvseg" role="tablist" aria-label="${t("Plan")}"><button id="pvRecipes" role="tab" aria-selected="${!w}" class="${w?'':'on'}">${t("Recipes")}</button><button id="pvWeek" role="tab" aria-selected="${w}" class="${w?'on':''}">${t("Week")}</button></div>`; }
 function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/></svg>`; }
 function COPY_WK_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg>`; }
 /* v4.11 (O, from the mock-up "Market List all changes"): what is under a week's days. Planned: Save week and Clear week. Empty with a week before it: Copy last week, in one tap, and
@@ -5633,11 +5660,10 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
   app.innerHTML = `
     <div class="topfix" id="topfix">
       ${topRowHTML(0)}
-      ${planSegHTML()}${/* v3.71 (O's ask): Week | Recipes is in the banner, so it stays while the page scrolls */""}
     </div>
     <div class="wrap" role="main">
     <div class="zoomwrap"><div class="zoomer" id="zoomer">
-      ${pageBlocksHTML("plan", { "plan.week": `${planView==="recipes" ? recipesHTML() : `<div class="planweek plain">
+      ${pageBlocksHTML("plan", { "plan.week": `${planView==="recipes" ? homeCardHTML()+recipesHTML() : `<div class="planweek plain">
         <button class="pwarrow" id="pwPrev" aria-label="${t("Previous week")}">‹</button>
         <button class="pwlbl" id="pwNow">${esc(weekLabel(planWeek))}</button>
         <button class="pwarrow" id="pwNext" aria-label="${t("Next week")}">›</button>
@@ -5652,11 +5678,11 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
   ${planWeekOpen?planWeekSheet():""}
   ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}${twiceHTML()}
   ${changeHTML()}${fillIsOpen()?fillSheet():""}
-  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
-  ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
+  ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>${toastAction.more?`<button id="undoMore" class="undobtn">${esc(t(toastAction.more.label))}</button>`:""}`:""}</div>`:""}`;
 }
 /* v2.09: receipt reading. rcpt is null when closed; otherwise
    { busy, err, store:{id,name}, detected, date, total, lines:[{raw,name,qty,weight,price,cat,keep,match}] }. */
@@ -6635,7 +6661,7 @@ function recipeRows(ing, wk){ return ing.map(planIngNorm).filter(x=>!planIsWater
         const row = markHave({ name:x.name, qty:x.qty, baseQty:x.qty, sub:"", category:cat, weight:x.weight, baseWeight:x.weight, sel:true, note:planIngNote(x, ing), ...(wk ? { mealWk:wk, planKey:x.name.toLowerCase() } : {}) }), on = listHas(x.name);
         if(on){ row.here = on; row.sel = false; } return row;
       }); }
-function recipeToList(r, serves, day){ if(!r || !(r.ing||[]).length) return false; const wk = day ? planWeekOf(day) : "";
+function recipeToList(r, serves, day, asked){ if(!r || !(r.ing||[]).length) return false; if(!asked && getLists().length>1){ whichList(r.ing.length, r.name||"", ()=>recipeToList(r, serves, day, true)); return true; } const wk = day ? planWeekOf(day) : "";
     /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
        goes through the same review sheet Smart add uses, where each ingredient can be turned off before
        anything is written. A single planned food is one item and needs no ceremony. */
@@ -6654,24 +6680,43 @@ function slideList(ing, serves, name, src, day){ const wk = day ? planWeekOf(day
   if(!n && off){ smartTitle = name; smartOpen = true; smartLoading = false; smartError = ""; smartEdit = null; smartWOpen = null; smartCOpen = null; render(); return; }
   const prev = snapState(); smartPutRows(smartItems); planNoteSent(smartItems); smartItems = []; smartServings = null; smartTitle = ""; save();
   showUndo(prev, off ? tf("{n} added, {m} left off as you have them", { n, m:off }) : n===1 ? t("1 item added to the list") : tf("{n} items added to the list", { n })); }
-function slideDo(act, key){ const [a, b] = key.split("|"), wk = /^\d{4}-/.test(a);
+/* recipes and dinners still kept with another list: asked about once each (js/home.js) */
+function homeCardHTML(){ if(planForDay) return ""; const x=homeLeft()[0]; if(!x) return "";
+  return `<div class="installcard" id="homeCard" role="note"><div class="ic-t">${x.n===1 ? tf("1 recipe is with {x}", { x:esc(x.name||"") }) : tf("{n} recipes are with {x}", { n:x.n, x:esc(x.name||"") })}</div><div class="ic-b">${t("There’s one week and one set of recipes for your home now. Bring these in too, with the dinners on days that are still free?")}</div><div class="ic-btns"><button class="newlist" data-homebring="${esc(x.code)}">${t("Bring them in")}</button><button class="optaction" data-homeno="${esc(x.code)}">${t("No, leave them there")}</button></div></div>`; }
+function homeRowHTML(){ const L=getLists(); if(L.length<2) return ""; const h=homeCode();
+  return `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Home list")}</span><div class="optwide"><div class="storegrid">${L.map(l=>`<button data-home="${esc(l.code)}" class="storechip ${l.code===h?'on':''}" aria-pressed="${l.code===h}">${esc(l.name||"Groceries")}</button>`).join("")}</div></div></div><div class="opthint">${t("The week and the recipes are kept with this list, and shared with the people on it. They’re the same whichever list you have open.")}</div>`; }
+function wireHome(){ app.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{ homeSet(b.dataset.home); render(); }); app.querySelectorAll("[data-homeno]").forEach(b=>b.onclick=()=>{ homeBring(b.dataset.homeno, true); render(); });
+  app.querySelectorAll("[data-homebring]").forEach(b=>b.onclick=()=>{ const prev=snapState(), n=homeBring(b.dataset.homebring); showUndo(prev, n===1 ? t("1 recipe brought in") : tf("{n} recipes brought in", { n })); }); }
+/* v4.11: with one week for every list, Add to list asks which one, the last used on top. The list picked is the one Shop then has open. A slide asks nothing: it goes to the
+   last used, and its message has Change */
+var listAsk = null;   // { n, sub, fn }. var: render() reads it at boot
+function whichList(n, sub, fn){ if(getLists().length<2){ fn(); return; } listAsk={ n, sub, fn }; render(); }
+function listAskHTML(){ if(!listAsk) return ""; const L=getLists(), l=[...L.filter(x=>x.code===listCode), ...L.filter(x=>x.code!==listCode)], left=c=>{ const s=c===listCode ? state : listHeld(c); return ((s && s.items)||[]).filter(i=>!i.checked).length; };
+  return `<div class="sheet-bg" id="laBg"><div class="sheet" id="laSheet" role="dialog" aria-labelledby="laTitle"><div class="disp" id="laTitle" style="font-weight:800;font-size:17px;margin-bottom:4px">${listAsk.n===1 ? t("Add 1 item to which list?") : tf("Add {n} items to which list?", { n:listAsk.n })}</div>${listAsk.sub ? `<div class="hint" style="text-align:left;margin:0 0 10px">${esc(listAsk.sub)}</div>` : ""}
+    <div class="sprows">${l.map((x,i)=>`<button class="sprow1" data-lapick="${esc(x.code)}"><span>${esc(x.code===listCode && state.name || x.name || "Groceries")}</span><small>${tf("{n} to buy", { n:left(x.code) })}${i ? "" : " · "+t("last used")}</small></button>`).join("")}</div>
+    <button class="optaction" id="laClose" style="margin-top:12px">${t("Cancel")}</button></div></div>`; }
+function wireListAsk(){ if(!listAsk) return; const bg=app.querySelector("#laBg"), shut=()=>{ listAsk=null; render(); }; if(!bg) return; bg.onclick=e=>{ if(e.target===bg) shut(); }; app.querySelector("#laClose").onclick=shut;
+  app.querySelectorAll("[data-lapick]").forEach(b=>b.onclick=()=>{ const c=b.dataset.lapick, f=listAsk.fn; listAsk=null; if(c!==listCode) switchList(c); f(); }); }
+/* the second button of a slide's message */
+function slideChange(again, n, sub){ if(getLists().length<2 || !toastAction) return; const undo=undoLog[undoLog.length-1]; toastAction.more={ label:"Change", fn:()=>{ toast=null; toastAction=null; clearTimeout(_toastT); if(undo) undoApply(undo); toast=null; whichList(n, sub, again); } }; render(); }
+function slideDo(act, key, ask){ const [a, b] = key.split("|"), wk = /^\d{4}-/.test(a);
   if(wk){ const e = planEntries(a).find(x=>x.id===b); if(!e) return; const r = e.kind==="recipe" ? recipeById(e.rid) : null, nm = cap((r && r.name) || e.name || "");
     if(act==="rm"){ const prev = snapState(); planRemoveEntry(a, b); showUndo(prev, tf("{x} removed", { x:nm })); return; }
     if(r && !(r.ing||[]).length && e.kind==="recipe"){ planPick = { day:a, id:b }; render(); return; }   // no ingredients written: its page says so
-    slideList(r ? r.ing : [{ name:e.name, cat:e.cat||"" }], r ? e.serves : 0, nm, r ? r.servings : 0, a); return; }
-  if(act==="add"){ const r = a==="lib" ? libById(b) : recipeById(b); if(!r) return; if(!(r.ing||[]).length){ showToast("No ingredients saved."); return; } slideList(r.ing, 0, r.name||"", r.servings, ""); return; }
+    const put=()=>slideList(r ? r.ing : [{ name:e.name, cat:e.cat||"" }], r ? e.serves : 0, nm, r ? r.servings : 0, a), n=r ? r.ing.length : 1; if(ask) whichList(n, nm, put); else { put(); slideChange(put, n, nm); } return; }
+  if(act==="add"){ const r = a==="lib" ? libById(b) : recipeById(b); if(!r) return; if(!(r.ing||[]).length){ showToast("No ingredients saved."); return; } const put=()=>slideList(r.ing, 0, r.name||"", r.servings, ""); if(ask) whichList(r.ing.length, r.name||"", put); else { put(); slideChange(put, r.ing.length, r.name||""); } return; }
   recipesSlide(act, a, b); }
 function slideMove(from, id, to){ const e = planEntries(from).find(x=>x.id===id); if(!e){ render(); return; } const r = e.kind==="recipe" ? recipeById(e.rid) : null, nm = cap((r && r.name) || e.name || "");
   render(); planOnce(to, { rid:e.rid, name:nm }, ()=>{ const prev = snapState(); if(!planMoveEntry(from, id, to)) return;
     showUndo(prev, tf("{x} moved to {d}", { x:nm, d:new Date(to+"T00:00:00").toLocaleDateString(dateLoc(), { weekday:"long" }) })); }); }
 function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list sheets render here too
-  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };   // v3.53: the Plan page draws the Undo message too, and its button was never wired
+  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); }; { const um=app.querySelector("#undoMore"); if(um) um.onclick=()=>{ if(toastAction && toastAction.more) toastAction.more.fn(); }; }   // v3.53: the Plan page draws the Undo message too, and its button was never wired
 
   const lsw=app.querySelector("#listSwitch"); if(lsw) lsw.onclick=()=>{ listsOpen=true; render(); };
   const pv=app.querySelector("#pwPrev"); if(pv) pv.onclick=()=>{ planWeek--; render(); };
   const nx=app.querySelector("#pwNext"); if(nx) nx.onclick=()=>{ planWeek++; render(); };
   const nw=app.querySelector("#pwNow");  if(nw) nw.onclick=()=>{ planWeek=0; render(); };
-  const tl=app.querySelector("#pwToList"); if(tl) tl.onclick=planWeekToList;
+  const tl=app.querySelector("#pwToList"); if(tl) tl.onclick=()=>whichList(weekNew(planWeekStatus(planWeek)), weekLabel(planWeek), planWeekToList);
   const pwBg=app.querySelector("#pwBg"); if(pwBg) pwBg.onclick=e=>{ if(e.target===pwBg){ planWeekOpen=false; render(); } };
   /* v3.54: no prompt() or confirm() in the week sheet (English-only pop-ups that block the page). Save asks for the name
      inside the sheet; Clear, Apply and Delete act at once and offer Undo (the whole plan is one field, so Undo puts it
@@ -6707,8 +6752,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   /* v3.59: the "+ Dinner" gap opens the same sheet (a new meal starts as Dinner when slots are on) */
   app.querySelectorAll("[data-pdg]").forEach(b=>b.onclick=()=>planPickFor(b.dataset.pdg));   // v3.63: the same pick (a planned recipe starts as Dinner)
   /* v3.59: Week | Recipes */
-  const pvW=app.querySelector("#pvWeek"); if(pvW) pvW.onclick=()=>{ if(planView==="recipes"){ planPickDone(); render(); } };
-  const pvR=app.querySelector("#pvRecipes"); if(pvR) pvR.onclick=()=>{ if(planView!=="recipes" || planForDay){ planView="recipes"; planForDay=""; recipesReset(); render(); } };
+  { const w=app.querySelector("#pvWeek"), r=app.querySelector("#pvRecipes"); if(w) w.onclick=()=>goTab("week"); if(r) r.onclick=()=>goTab("recipes"); }
   wirePlanRecipes(); wireRecipes(); wireTwice();
   wireFill();   // v3.67: Fill my week
   wireLinkAsk();   // v3.65: a recipe link's open in the app | Safari choice
@@ -6821,12 +6865,12 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const cn=app.querySelector("#cartNavP"); if(cn) cn.onclick=()=>gotoPage(1);
   wireListsSheet();
   wireSmartSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   wireUserTiles();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
   const bk=app.querySelector("#setBack"); if(bk) bk.onclick=()=>{ optQuery=""; gotoPage(settingsFrom); };   // ‹ back slides to where we came from
-  const pns=app.querySelector("#planNavS"); if(pns) pns.onclick=()=>gotoPage(0);   // Plan tab; v4.11: a search stays, as the page does (openSettings)
+  const pns=app.querySelector("#planNavS"), wks=app.querySelector("#weekNavS"); if(pns) pns.onclick=()=>goTab("recipes"); if(wks) wks.onclick=()=>goTab("week");   // Plan tab; v4.11: a search stays, as the page does (openSettings)
   const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>gotoPage(1);   // Shop lies to the left → slides in from the left
   const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ if(tileLook()) lookArea="page"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
   const otl=app.querySelector("#optTileLook"); if(otl) otl.onclick=()=>{ if(!tileLook()) lookArea="tiles"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.75: Advanced tile look (v3.92: in Look, under Advanced look)
@@ -6846,8 +6890,8 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
   wireEditSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
-  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
+  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); }; { const um=app.querySelector("#undoMore"); if(um) um.onclick=()=>{ if(toastAction && toastAction.more) toastAction.more.fn(); }; }
 }
 /* v1.77 item 3: which sections are folded. Keyed by the section's own name rather than its index, so
    adding or reordering a section cannot silently fold a different one. Everything started open: this
@@ -7147,6 +7191,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-subon]").forEach(b=>b.onclick=()=>{ const v=b.dataset.optSubon==="1"; if(subOn!==v) setSubOn(v); });
   wireSiri(); wireVoice();   // v2.60; v2.64 the dictation sheet renders here too
   app.querySelectorAll("[data-opt-addside]").forEach(b=>b.onclick=()=>pickAddSide(b.dataset.optAddside));
+  app.querySelectorAll("[data-opt-tabup]").forEach(b=>b.onclick=()=>tabUp(b.dataset.optTabup));
   app.querySelectorAll("[data-opt-addup]").forEach(b=>b.onclick=()=>{ const [pg, k]=b.dataset.optAddup.split("|"); addOrderUp(pg, k); render(); });
   app.querySelectorAll("[data-opt-addcol]").forEach(b=>b.onclick=()=>{ setAddCol(b.dataset.optAddcol); render(); });
   app.querySelectorAll("[data-opt-smart]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optSmart==="1"; if(smartOn()!==want) setSmart(want); });
@@ -7459,7 +7504,7 @@ const MARKET_LOOK = { ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v1
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7480,7 +7525,7 @@ function applyStoredAppearance(o){
 }
 /* the Advanced look page (v3.26): its sections' markup and its handlers lives in js/lookpage.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const LOOKPAGE_APP = { get addColsHTML(){ return addColsHTML; }, get addOrdHTML(){ return addOrdHTML; }, get addPlaceHTML(){ return addPlaceHTML; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get iconStyle(){ return iconStyle; }, get render(){ return render; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transSpd(){ return transSpd; } };
+const LOOKPAGE_APP = { get tabOrdHTML(){ return tabOrdHTML; }, get addColsHTML(){ return addColsHTML; }, get addOrdHTML(){ return addOrdHTML; }, get addPlaceHTML(){ return addPlaceHTML; }, get _colorPicking(){ return _colorPicking; }, set _colorPicking(v){ _colorPicking = v; }, get app(){ return app; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get colorPeek(){ return colorPeek; }, get endColorPick(){ return endColorPick; }, get esc(){ return esc; }, get iconStyle(){ return iconStyle; }, get render(){ return render; }, get setTransSpd(){ return setTransSpd; }, get t(){ return t; }, get tf(){ return tf; }, get transSpd(){ return transSpd; } };
 lookpageBoot(LOOKPAGE_APP);
 function optionsBody(){
   const row=(label,control)=>`<div class="optrow"><span class="optlabel">${label}</span><span class="optctrl">${control}</span></div>`;
@@ -7701,6 +7746,7 @@ function optionsBody(){
     <div class="opthint">${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")} ${t("Bring back also gives a card that lost its picture the one in the copy.")}</div>
     <i class="optsubat" data-optsub=""></i>
     ${sect("Planning")}${/* v3.74 (the household): what the Plan tab has to set */""}
+    ${homeRowHTML()}
     ${(view!=="lists") ? `<div class="optsub">${t("Plan & recipes")}</div>${/* v3.23: a subhead of Smart features */""}${row(t("Meal slots"), `<div class="seg optsw"><button data-opt-mealslots="1" class="${mealSlotsOn()?'on':''}">${t("On")}</button><button data-opt-mealslots="0" class="${!mealSlotsOn()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("Breakfast, lunch, dinner or snack on each planned meal.")}</div>
     ${/* v3.75 (the household: "move it to planning then"): from Shopping › Tiles */""}${rowNL(t("Convert amounts"), `<div class="seg"><button data-opt-units="off" class="${unitsMode()==='off'?'on':''}">${t("Off")}</button><button data-opt-units="metric" class="${unitsMode()==='metric'?'on':''}">${t("Metric")}</button><button data-opt-units="imperial" class="${unitsMode()==='imperial'?'on':''}">${t("Imperial")}</button></div>`)}
@@ -7815,11 +7861,11 @@ function renderSettingsPage(){
     ${bottomNav({planId:"planNavS",planActive:false,cartId:"cartNav",cartActive:false})}${userTilesHTML()}
     ${diagOpen?diagSheet():""}
     ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}${socSheet()}
-    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
     ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
     ${editing?editSheet():(_editFoldKey="")}
-    ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
+    ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>${toastAction.more?`<button id="undoMore" class="undobtn">${esc(t(toastAction.more.label))}</button>`:""}`:""}</div>`:""}`;
 }
 /* v1.81: the sheet is a SWITCHER, not a manager — one tap per row picks a list, the way the
    reference app does it. Reordering, renaming and deleting still live on the Lists page, which
@@ -8003,7 +8049,7 @@ function wire(){
   const et=app.querySelector("#elseToggle"); if(et) et.onclick=()=>{ elseOpen=!elseOpen; render(); };   // v2.22 R17
   wireAddSheet();
   wireSmartSheet(); wireVoice(); wireSiri();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   { const cb=app.querySelector("#checkedbar.drop"); if(_cartDropping){ const done=()=>{ _cartDropping=false; };
       if(cb && !matchMedia("(prefers-reduced-motion: reduce)").matches){ cb.addEventListener("animationend", done, { once:true }); setTimeout(done, 700); } else done(); } }
   const chh=app.querySelector("#checkedHead"); if(chh) chh.onclick=()=>{ if(_cartDropping) return;   /* v2.72: a stray tap from the tick that moved the list */
@@ -8078,7 +8124,7 @@ function wire(){
   app.querySelectorAll("[data-merge-go]").forEach(b=>b.onclick=()=>mergeCluster(b.dataset.mergeGo));   // v1.15 merge-duplicates card now lives on the combined page
   app.querySelectorAll("[data-merge-x]").forEach(b=>b.onclick=()=>mergeDismiss(b.dataset.mergeX));
   const mHide=app.querySelector("[data-merge-hide]"); if(mHide) mHide.onclick=mergeHideAll;
-  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
+  const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); }; { const um=app.querySelector("#undoMore"); if(um) um.onclick=()=>{ if(toastAction && toastAction.more) toastAction.more.fn(); }; }
   const bh=app.querySelector("#baHead"); if(bh){ bh.oncontextmenu=e=>e.preventDefault();
     bh.onpointerdown=pressStart; bh.onpointerleave=pressCancel; bh.onpointercancel=pressCancel;
     bh.onpointerup=()=>{ pressCancel();
@@ -8122,7 +8168,7 @@ function wire(){
 
   const icg=app.querySelector("#installGo"); if(icg) icg.onclick=()=>{ const p=_bip; _bip=null; if(!p){ installDismiss(); return; }
     try{ p.prompt(); (p.userChoice||Promise.resolve()).finally(installDismiss); }catch(e){ installDismiss(); } };
-  const pnv=app.querySelector("#planNav"); if(pnv) pnv.onclick=()=>gotoPage(0);   // Plan tab
+  const pnv=app.querySelector("#planNav"), wkn=app.querySelector("#weekNav"); if(pnv) pnv.onclick=()=>goTab("recipes"); if(wkn) wkn.onclick=()=>goTab("week");   // Plan tab
   const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>{ if(_low && state.items.length){ lowEnd(); render(); window.scrollTo(0,0); } else gotoPage(1); };   // v4.08
   /* v1.89: a tap adds an item; a press-and-hold offers where the button itself should live. The
      alignment has been in Settings since v1.88, roughly two screens down "Bars and overlays" — which
@@ -8303,7 +8349,7 @@ function transitionTo(idx){
   if(idx<0 || idx>2 || _pageAnim) return;
   const from=curPageIdx();
   if(idx===from){ render(); return; }
-  const dir = idx>from ? 1 : -1;                                  // 1 → new page enters from the right (it lies to the right)
+  const at = i => i===2 ? 9 : tabOrder().indexOf(i===1 ? "shop" : planView==="recipes" ? "recipes" : "week"), dir = at(idx)>at(from) ? 1 : -1;                                  // 1 → new page enters from the right (it lies to the right)
   applyPage(idx);
   _pageY[from]=window.scrollY||window.pageYOffset||0; if(from===2) _setKept=true;
   window.scrollTo(0,0);

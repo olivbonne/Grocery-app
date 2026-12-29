@@ -54,6 +54,8 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${subhead("Bottom bar")}
     ${colRow(A.t("Background"), "opt-navbar", navBar, "navbar", {page:true})}
     ${colRow(A.t("Selected tab"), "opt-navsel", navSel, "navsel", {page:true})}
+    <div class="optrow optrow-wide optnl"><span class="optlabel">${A.t("Order")}</span><div class="optwide">${A.tabOrdHTML()}</div></div>
+    <div class="opthint">${A.t("The first one is the page the app opens on. Opened again within an hour, or during a shop, it is where you left it.")}</div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Size and place")}</span><div class="optwide">
       <div class="numgrid">${numCell("navx")}${numCell("navy")}${numCell("navw")}${numCell("barB")}${numCell("navr")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">

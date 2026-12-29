@@ -17,7 +17,7 @@ module.exports = async function start() {
   const [port, out] = process.argv.slice(2), results = [], errors = [], browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300)]);
   const open = async (o = {}) => { const ctx = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, serviceWorkers: 'block', hasTouch: true, ...(o.geo ? { geolocation: o.geo, permissions: ['geolocation'] } : {}) }); if (o.map) await ctx.route('**/js/data/shopmap.js*', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: o.map }));
-    await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: !o.email ? STUB : /firebase-auth\.js/.test(r.request().url()) ? AUTH : FSTUB })); await ctx.route('**/api/**', r => r.fulfill({ status: 503, body: '{}' }));
+    await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: o.fs && /firestore/.test(r.request().url()) ? o.fs : !o.email ? STUB : /firebase-auth\.js/.test(r.request().url()) ? AUTH : FSTUB })); await ctx.route('**/api/**', r => r.fulfill({ status: 503, body: '{}' }));
     const pg = await ctx.newPage(); pg.setDefaultTimeout(6000); if (o.now) await pg.clock.setSystemTime(new Date(o.now));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Content Security Policy|service ?worker/i.test(m.text())) errors.push(m.text().slice(0, 160)); }); pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
     if (o.email) await pg.addInitScript(o => { window.__email = o.email; window.__acct = o.acct || null; }, o);

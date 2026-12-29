@@ -36,11 +36,13 @@ function planData(){ const p = (A.state.plan && typeof A.state.plan==="object") 
   return { days:(p && p.days) || {}, recipes:(p && p.recipes) || [],
            saved:(p && Array.isArray(p.saved)) ? p.saved : [],
            cols:(p && Array.isArray(p.cols)) ? p.cols : [],
-           sent:(p && p.sent && typeof p.sent==="object" && !Array.isArray(p.sent)) ? p.sent : {} }; }
+           sent:(p && p.sent && typeof p.sent==="object" && !Array.isArray(p.sent)) ? p.sent : {},
+           from:(p && Array.isArray(p.from)) ? p.from : [], occ:(p && Array.isArray(p.occ)) ? p.occ : [] }; }   // v4.11: from, the lists asked about in js/home.js; occ, the household's occasions
 function writePlan(next){ A.state.plan = { days:next.days||{}, recipes:next.recipes||[],
   saved:Array.isArray(next.saved)?next.saved:[],
   ...(Array.isArray(next.cols) && next.cols.length ? { cols:next.cols } : {}),
-  sent:(next.sent && typeof next.sent==="object" && !Array.isArray(next.sent)) ? next.sent : {} }; A.save(); }
+  sent:(next.sent && typeof next.sent==="object" && !Array.isArray(next.sent)) ? next.sent : {},
+  ...(Array.isArray(next.from) && next.from.length ? { from:next.from } : {}), ...(Array.isArray(next.occ) && next.occ.length ? { occ:next.occ } : {}) }; A.save(); }
 function weekStart(off){ const d=new Date(); d.setHours(0,0,0,0);
   d.setDate(d.getDate() - ((d.getDay()+6)%7) + off*7);   // weeks run Monday to Sunday
   return d; }

@@ -54,7 +54,7 @@ function plusAct(k, key){ const i = key.indexOf("|"), kind = key.slice(0, i), id
   if(k==="coll"){ cs = { kind:"of", id }; return; }
   if(k==="share"){ A.shareWords(r.name||"", recipeWords(r)); return; }
   if(k==="save"){ const rid = recipesSlide("save", kind, id); return rid ? "mine|"+rid : ""; }
-  if(k==="plan") recipesSlide("plan", kind, id); else A.slideDo(k, key); }
+  if(k==="plan") recipesSlide("plan", kind, id); else A.slideDo(k, key, true); }
 export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
