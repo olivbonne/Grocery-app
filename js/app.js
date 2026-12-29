@@ -34,7 +34,8 @@ import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "
 import * as same from "./same.js?v=4.11";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
 import * as alarm from "./alarm.js?v=4.11";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
 import { boot as planBoot, planOnce, twiceHTML, wireTwice, planWeekOf, planPhotoRead, ingCatId, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=4.11";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, recipesColl, batchGet, batchFiles, webOpen, webSay, wireRecipes, recipeAwake, mealPic, socMode, socRows, socSaved, socSheet, socStop, socWipe, socWire } from "./recipes.js?v=4.11";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, recipesSlide, recipesColl, batchGet, batchFiles, webOpen, webSay, wireRecipes, recipeAwake, mealPic, socMode, socRows, socSaved, socSheet, socStop, socWipe, socWire } from "./recipes.js?v=4.11";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as slideBoot, slideRow, slideBusy } from "./slide.js?v=4.11";   /* sliding a row, and holding a planned meal to move it */
 import { boot as fillBoot, dinnerFree, fillFree, fillOpen, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=4.11";
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=4.11";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=4.11";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
@@ -75,6 +76,8 @@ recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
 const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libHeld; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
 fillBoot(FILL_APP);
+/* a row that slides on Week and in the Recipes list, and a meal held to move it, live in js/slide.js; what each button does is slideDo and slideMove below */
+const SLIDE_APP = { t, tf, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get CART_SVG(){ return CART_SVG; }, get CAL_NAV_SVG(){ return CAL_NAV_SVG; }, vibrate, render:()=>render(), slideDo:(a, k)=>slideDo(a, k), slideMove:(f, id, d)=>slideMove(f, id, d) };
 
 /* Firebase config is set at the very top of index.html (window.FIREBASE_CONFIG) — v2.19: not this file, since the app moved here.
    v3.05: a Vercel preview gets the preview project (js/env.js). */
@@ -4552,6 +4555,7 @@ function pressCancel(){ clearTimeout(pressTimer); }
 
 /* ---- rendering ---- */
 const app = document.getElementById("app");
+slideBoot(SLIDE_APP);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* v2.10: the zoomer is scaled with a transform, which does not change layout height, so .zoomwrap
@@ -4791,7 +4795,7 @@ function render(){
   queueMicrotask(syncWakeLock);   // v2.16 keep-screen-on follows every change of page and cart
   prefsSchedule();   // v2.71: every settings change ends in a render — the one central place; it only arms a 4 s timer
   queueMicrotask(()=>{ try{ healStuck(); }catch(e){} });   // v2.29 (a microtask: after the module has finished loading)
-  if(_colorPicking) return;
+  if(_colorPicking || slideBusy()) return;   // v4.11: a row under a finger stays where it is; js/slide.js draws again when it is let go
   const _still = sheetsBefore();   // v2.77: a sheet already open does not slide in again, keeps its scroll and does not shrink
   const _keep = placeBefore();     // v2.84: a Settings control that was tapped stays where it was on screen
   try{ renderInner(); } finally { sheetsAfter(_still); placeAfter(_keep); regHoldApply(); toastSteady(); }
@@ -5646,7 +5650,8 @@ function renderPlanTab(){
       const em = dk ? illSVG(dk) : (e.emoji || (e.cat ? itemEmoji(nm, e.cat) : ""));
       const onList = WS && planMealSent(e, WS.sentWk);   // v3.59: its ingredients are already on the list from this week
       const slot = slotsOn && SLOT_LABEL[e.slot] ? t(SLOT_LABEL[e.slot]) : "";
-      return `<button class="pchip${e.kind==='recipe'?' recipe':''}${onList?' sent':''}${e===main?' main':''}" data-pchip="${esc(k)}|${esc(e.id)}">${mealPic(r, em)}<span class="pctx"><span class="pcname">${esc(cap(nm))}</span>${slot?`<span class="pcslot">${slot}</span>`:""}</span>${onList?`<span class="pctick" role="img" aria-label="${t("On the list")}">✓</span>`:""}</button>`;
+      const chip = `<button class="pchip${e.kind==='recipe'?' recipe':''}${onList?' sent':''}${e===main?' main':''}" data-pchip="${esc(k)}|${esc(e.id)}">${mealPic(r, em)}<span class="pctx"><span class="pcname">${esc(cap(nm))}</span>${slot?`<span class="pcslot">${slot}</span>`:""}</span>${onList?`<span class="pctick" role="img" aria-label="${t("On the list")}">✓</span>`:""}</button>`;
+      return slideRow(chip, k+"|"+esc(e.id), ["add"], k<todayK ? [] : ["rm"], k<todayK ? "" : `data-drag="${esc(k)}|${esc(e.id)}"`);   // v4.11: slide right adds it to the list, left takes it off the day; held, it moves
     }).join("");
     /* v3.59: a day still to come that has meals but no dinner shows the gap as a "+ Dinner" chip (opens the add sheet on Dinner).
        v3.60: an empty day still to come shows it too, in place of "Nothing planned" (the household's Plan redesign). */
@@ -5655,7 +5660,7 @@ function renderPlanTab(){
     const ghost = !past && (slotsOn ? dinnerFree(es0, slotsOn) : !es0.length) ? `<button class="pghost" data-pdg="${esc(k)}"><span class="pgbox">+</span> <span>${t(slotsOn ? "Dinner" : "Meal")}</span></button>` : "";
     /* v3.60: on this week, the days before today fold into one line ("Mon – Tue · 2 meals ▸"); a tap opens them */
     if(planWeek===0 && past){ pastDays.push({ nm:short(d), n:es0.length }); if(!planPastOpen) continue; }
-    days.push(`<section class="planday${isToday?' today':''}${past?' past':''}">
+    days.push(`<section class="planday${isToday?' today':''}${past?' past':''}"${past?"":` data-day="${k}"`}>
       <div class="pdhead">
         <${planWeek<0 ? `span class="pdmore pdwhen"` : `button class="pdmore pdwhen" data-pd="${esc(k)}" aria-label="${tf("Add to {x}", { x:esc(d.toLocaleDateString(dateLoc(),{weekday:"long"})) })}"`}><span class="pdname">${esc(isToday ? today : short(d))}</span><span class="pddate">${esc(isToday ? short(d)+" "+d.getDate() : d.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}))}</span></${planWeek<0 ? "span" : "button"}>
         ${(chips||ghost) ? `<div class="pdchips">${chips}${ghost}</div>` : `<span class="pdempty">${t("Nothing planned")}</span>`}
@@ -6653,23 +6658,43 @@ function shareWords(title, text){ if(hasShare()){ share({ title, text }).catch((
    what goes on the list is then remembered for that week, so the week's own Add to list doesn't bring it a second time */
 function listHas(name){ const n=String(name||"").trim().toLowerCase(), L=state.items.filter(i=>i && !i.checked && i.name);
   const i = L.find(x=>String(x.name).trim().toLowerCase()===n) || L.find(x=>same.sameNames(name, x.name, sameAns)); return i ? { name:i.name, qty:+i.qty||1, weight:i.weight||"" } : null; }
+/* a recipe's ingredients as the review's rows; `wk` is the week the meal is planned in, if it is */
+function recipeRows(ing, wk){ return ing.map(planIngNorm).filter(x=>!planIsWater(x.name)).map(x=>{   // v3.66: a recipe lists its water; the shop doesn't
+        const cat = ingCatId(x);   // as the recipe's own page groups it
+        /* v1.94: the amount travels with the ingredient. It was hardcoded to one-of-each and no
+           weight, so a recipe asking for 2lb of beef and 3 onions arrived as "beef" and "onion". */
+        const row = markHave({ name:x.name, qty:x.qty, baseQty:x.qty, sub:"", category:cat, weight:x.weight, baseWeight:x.weight, sel:true, note:planIngNote(x, ing), ...(wk ? { mealWk:wk, planKey:x.name.toLowerCase() } : {}) }), on = listHas(x.name);
+        if(on){ row.here = on; row.sel = false; } return row;
+      }); }
 function recipeToList(r, serves, day){ if(!r || !(r.ing||[]).length) return false; const wk = day ? planWeekOf(day) : "";
     /* v1.85: a recipe is several things at once, and some of them are already in the cupboard — so it
        goes through the same review sheet Smart add uses, where each ingredient can be turned off before
        anything is written. A single planned food is one item and needs no ceremony. */
-      smartItems = r.ing.map(planIngNorm).filter(x=>!planIsWater(x.name)).map(x=>{   // v3.66: a recipe lists its water; the shop doesn't
-        const cat = ingCatId(x);   // as the recipe's own page groups it
-        /* v1.94: the amount travels with the ingredient. It was hardcoded to one-of-each and no
-           weight, so a recipe asking for 2lb of beef and 3 onions arrived as "beef" and "onion". */
-        const row = markHave({ name:x.name, qty:x.qty, baseQty:x.qty, sub:"", category:cat, weight:x.weight, baseWeight:x.weight, sel:true, note:planIngNote(x, r.ing), ...(wk ? { mealWk:wk, planKey:x.name.toLowerCase() } : {}) }), on = listHas(x.name);
-        if(on){ row.here = on; row.sel = false; } return row;
-      });
+      smartItems = recipeRows(r.ing, wk);
       /* v2.01: the entry's servings travel with it — the rows hold the recipe as written and the
          factor is applied once, here, the same way the scaler applies it. */
       smartTitle = r.name || ""; smartServings = { src: r.servings||4, target: serves||r.servings||4 };
       applyServingsScale();
       smartOpen = true; smartLoading = false; smartError = ""; smartEdit = null; smartWOpen = null; smartCOpen = null;
       planPick = null; render(); return true; }
+/* v4.11 (O, from the mock-up): sliding a meal or a recipe to Add to list does it at once, with Undo. What is on the list already, or was bought so lately that it is
+   probably at home, stays off, as it starts unticked in the review; when that is everything, the review opens, so it can still be added. */
+function slideList(ing, serves, name, src, day){ const wk = day ? planWeekOf(day) : "";
+  smartItems = recipeRows(ing, wk); smartServings = { src:src||4, target:serves||src||4 }; smartTo = ""; applyServingsScale();
+  const n = smartItems.filter(x=>x.sel!==false).length, off = smartItems.length-n;
+  if(!n && off){ smartTitle = name; smartOpen = true; smartLoading = false; smartError = ""; smartEdit = null; smartWOpen = null; smartCOpen = null; render(); return; }
+  const prev = snapState(); smartPutRows(smartItems); planNoteSent(smartItems); smartItems = []; smartServings = null; smartTitle = ""; save();
+  showUndo(prev, off ? tf("{n} added, {m} left off as you have them", { n, m:off }) : n===1 ? t("1 item added to the list") : tf("{n} items added to the list", { n })); }
+function slideDo(act, key){ const [a, b] = key.split("|"), wk = /^\d{4}-/.test(a);
+  if(wk){ const e = planEntries(a).find(x=>x.id===b); if(!e) return; const r = e.kind==="recipe" ? recipeById(e.rid) : null, nm = cap((r && r.name) || e.name || "");
+    if(act==="rm"){ const prev = snapState(); planRemoveEntry(a, b); showUndo(prev, tf("{x} removed", { x:nm })); return; }
+    if(r && !(r.ing||[]).length && e.kind==="recipe"){ planPick = { day:a, id:b }; render(); return; }   // no ingredients written: its page says so
+    slideList(r ? r.ing : [{ name:e.name, cat:e.cat||"" }], r ? e.serves : 0, nm, r ? r.servings : 0, a); return; }
+  if(act==="add"){ const r = a==="lib" ? libById(b) : recipeById(b); if(!r) return; if(!(r.ing||[]).length){ showToast("No ingredients saved."); return; } slideList(r.ing, 0, r.name||"", r.servings, ""); return; }
+  recipesSlide(act, a, b); }
+function slideMove(from, id, to){ const e = planEntries(from).find(x=>x.id===id); if(!e){ render(); return; } const r = e.kind==="recipe" ? recipeById(e.rid) : null, nm = cap((r && r.name) || e.name || "");
+  render(); planOnce(to, { rid:e.rid, name:nm }, ()=>{ const prev = snapState(); if(!planMoveEntry(from, id, to)) return;
+    showUndo(prev, tf("{x} moved to {d}", { x:nm, d:new Date(to+"T00:00:00").toLocaleDateString(dateLoc(), { weekday:"long" }) })); }); }
 function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list sheets render here too
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };   // v3.53: the Plan page draws the Undo message too, and its button was never wired
 

@@ -2,6 +2,7 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
+import { slideRow } from "./slide.js?v=4.11";
 import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.11";
 import { printWay, printPage, share } from "./platform.js?v=4.11";
 import { mainOf } from "./fill.js?v=4.11";
@@ -42,6 +43,11 @@ let cs = null;         // the sheet of collections: { kind:"of", id | d, sync } 
 let rowX = 0;          // how far the row of filters is slid
 let W = null;       // Add a recipe, one page: { q, scope:"web"|"tiktok"|…, say, y, busy, err, from:"web"|"model", asked, res:[{ title, url, site, note, pic, st:""|"busy"|"done"|"err", msg, rid }], run }
 export function recipesReset(){ page = daySheet = W = cs = arch = null; sortOpen = false; }
+/* v4.11: what sliding a recipe does, besides Add to list (js/app.js slideDo) */
+export function recipesSlide(act, kind, id){ const prev = A.snapState();
+  if(act==="plan"){ const b = document.querySelector(kind==="lib" ? `[data-libdays="${CSS.escape(id)}"]` : `[data-prdays="${CSS.escape(id)}"]`); if(b) b.click(); return; }
+  if(act==="arch"){ if(!recipeById(id)) return; planUnsave(id); A.showUndo(prev, A.t("Moved to the archive")); return; }
+  if(act==="save"){ const L = libById(id); if(!L) return; libAdopt(L); A.showUndo(prev, A.t("Saved to Your recipes")); } }
 export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
@@ -96,7 +102,8 @@ const wallHTML = (inner, cls) => { const c = cols(); return `<div class="rwall${
 function nameFs(name){ const c = cols(); if(c<3) return ""; const px = c===3 ? 13.5 : 12, box = (Math.min(480, window.innerWidth||390)-28-(c-1)*8)/c - (c===3 ? 22 : 17);
   const w = Math.max(0, ...String(name||"").split(/\s+/).map(x=>textW(x, px, "b")*1.06)); return w>box ? ` style="font-size:${Math.max(9.5, Math.floor(px*box/w*2)/2)}px"` : ""; }
 function cardHTML(o){ const c = cols(); if(c!==2){ const ago = o.ago; o.ago = ""; o.sub = c===1 ? [ago, o.sub].filter(Boolean).join(" · ") : ago || (c===4 ? "" : String(o.sub||"").split(" · ")[0]); } const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
-  return `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.mark && c!==4?`<button class="rwsaved rwmark${o.saved?"":" off"}" ${o.mark[0]} aria-label="${A.esc(o.mark[1])}">${BOOKMARK(18)}</button>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`; }
+  const card = `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.mark && c!==4?`<button class="rwsaved rwmark${o.saved?"":" off"}" ${o.mark[0]} aria-label="${A.esc(o.mark[1])}">${BOOKMARK(18)}</button>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`;
+  return c===1 && o.slide ? slideRow(card, o.slide[0], ["add", "plan"], [o.slide[1]]) : card; }   // v4.11: in the list, a recipe slides
 function pinHTML(attr, icon, label, cls){ return `<button class="rwpin${cls?" "+cls:""}" ${attr} aria-label="${A.esc(label)}">${icon}</button>`; }
 
 function socTile(r){ const S = soc(); return S ? S.tileHTML(r) : null; }
@@ -176,7 +183,7 @@ function mineList(q, f, skip){ const st = planRecipeStats(), by = sortBy(), n = 
     .sort((a,b)=>(ix ? ix.get(a.id)-ix.get(b.id) : 0) || (S ? S.score(b)-S.score(a) : 0) || n(b)-n(a) || at(a).localeCompare(at(b)) || String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" })); }
 function mineCard(r, st){ const id = A.esc(r.id), day = A.planForDay, nm = r.name || "";
   const add = `data-prplan="${id}|${A.esc(day)}"`;   // v3.63: picking for a day, a tap anywhere on the card plans it there
-  return cardHTML({ name:nm, saved:true, mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
+  return cardHTML({ name:nm, saved:true, slide: day ? null : ["mine|"+id, "arch"], mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
     pin: day ? pinHTML(add, PLUS, A.tf("Add {x} to {d}", { x:nm, d:dayName(day) }), "add") : pinHTML(`data-prdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:nm })) }); }
 /* v3.71 (O's ask): three menus side by side, Cuisine, Course and Main ingredient, the same for Yours and the Library. One is open at a
    time; each choice says how many it would show with the search and the other filters as they are. v3.98: your own recipe has the cuisine it was
@@ -240,7 +247,7 @@ function libMatch(L, skip){ const q = q0.trim().toLowerCase();
   return facetFits(libFacets(L), F, skip) && !(quick && !(L.minutes<=30)) && !(light && !(L.kcal<600)); }
 function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
   const mine = libMine(L);
-  return cardHTML({ name:L.name, saved:!!mine, mark: day ? null : mine ? [`data-prmark="${A.esc(mine.id)}"`, A.tf("Collections for {x}", { x:L.name })] : [`data-libmark="${id}"`, A.tf("Save {x} to Your recipes", { x:L.name })], sub:planMins(L.minutes)+" · "+libKcal(L), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
+  return cardHTML({ name:L.name, saved:!!mine, slide: day ? null : ["lib|"+id, "save"], mark: day ? null : mine ? [`data-prmark="${A.esc(mine.id)}"`, A.tf("Collections for {x}", { x:L.name })] : [`data-libmark="${id}"`, A.tf("Save {x} to Your recipes", { x:L.name })], sub:planMins(L.minutes)+" · "+libKcal(L), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
     pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : pinHTML(`data-libdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:L.name })) }); }
 
 /* ── the Recipes view ───────────────────────────────────────────────────────────────────────────────────────────────────── */

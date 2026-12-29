@@ -16,7 +16,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     `photos.js` (photos on items, removable), `addfan.js` (the round +);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
-    `fill.js` (Fill my week),
+    `fill.js` (Fill my week), `slide.js` (sliding a row, holding a meal),
     `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
     `js/data/library-photos.js`), `social.js`, `comments.js`, `batch.js`, `printout.js`, `missing.js`, `inbox.js`,
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
