@@ -1121,15 +1121,11 @@
   .empty-basket { color:var(--muted); display:flex; justify-content:center; }   /* v2.56 item 4 */
   .empty-basket .cmark, .empty-basket .emptybasket { width:84px; height:84px; }   /* v2.57 option B, a 48-unit drawing */
   /* v4.08 the empty page: what is probably running low, and Regular items as one row at the foot of the screen */
-  .emptytall { min-height:calc((100dvh - 228px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--dn, 1)); }   /* --dn: the page's own scale */
-  .emptytall:not(.emptylow) { display:flex; flex-direction:column; justify-content:center; }
   .emptylow { text-align:left; padding:16px 0 0; }
   .emptylow .empty-title { font-size:20px; margin:0 2px 2px; }
   .emptylow .empty-sub { font-size:14.5px; font-weight:600; margin:0 2px 14px; }
   .shop .zoomer.largevar .emptylow .pills { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }   /* even columns: a tile that fills in must not push the next one */
   .shop .zoomer.largevar .emptylow .pmarks { display:none; }   /* one narrow line there: the fill says it is on */
-  .plansec.regrow { margin-top:12px; border-top:0; padding-top:0; }
-  .plansec.regrow .plansec-h { min-height:52px; margin:0; padding:0 14px; border-radius:15px; background:var(--card); }
   .empty-title { font-size:18px; font-weight:800; color:var(--text); margin:10px 0 4px; }
   .empty-sub { font-size:13px; color:var(--muted); margin:4px 0; }
   /* A3 Shopping mode: bigger glanceable targets, editing chrome hidden */
@@ -1515,12 +1511,6 @@
     padding:0 10px; border:1.5px dashed var(--epillbrd, var(--muted2)); border-radius:var(--epillrad, 999px); color:var(--muted); }
   .ednotefree svg { flex:none; }
   #sheet .ednotefree .edval.ednotein, .addedit .ednotefree .edval.ednotein { flex:1; min-width:0; width:100%; height:auto; border:none; background:transparent; padding:0; color:var(--text); font-size:14px; }
-  .regcat { margin-top:2px; }
-  /* v1.76 item 2: the Regulars heading is bare text, so it takes the tile shape only once a colour is
-     set — the width and padding come from applyTheme and are 0px until then, so an untouched install
-     does not move by a pixel. */
-  .regcatlbl { display:flex; align-items:center; justify-content:space-between; width:100%; border:var(--reghdbw, 0px) solid var(--reghdbrd, transparent); background:var(--reghdbg, transparent); cursor:pointer; font-size:18px; font-weight:600; color:var(--reghdtext, var(--text)); letter-spacing:normal; text-transform:none; margin:calc(10px + var(--reghdgap, 0px)) 2px 0; padding:calc(var(--reghdpy0, 0px) + var(--reghdpy, 0px)) calc(var(--reghdpx0, 0px) + var(--reghdpx, 0px)); border-radius:var(--reghdrad, 13px); box-sizing:border-box; }   /* v3.37: corner, inside Across / Height and the gap above are settable */
-  .regcnum { color:var(--muted); font-weight:700; font-size:15px; }
   /* A15 bigger effective touch targets on small controls, no visual change (~44px hit areas) */
   .qmore, .iconbtn, .iconmini { position:relative; }
   .plus::after { content:""; position:absolute; inset:-10px; }
@@ -2550,6 +2540,34 @@ html[data-theme="ink"] .tripprog i, html[data-theme="noir"] .tripprog i { backgr
 .planweek.plain .pwlbl { min-height:44px; padding:0; border:none; background:transparent; font-size:19px; }
 .planweek.plain .pwarrow { border:none; font-size:26px; font-weight:500; color:var(--muted); }
 .wklist { display:flex; flex-direction:column; }
+/* v4.11: how the list is sorted, on the right above it (js/app.js sortBarHTML) */
+.lbar { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin:-2px 0 4px; min-height:44px; } .lbsort { position:relative; flex:none; }
+.lbbtn { display:flex; align-items:center; gap:7px; min-height:44px; padding:0 13px; border:none; border-radius:13px; background:var(--chip); color:var(--text); font-family:inherit; font-size:15px; font-weight:700; white-space:nowrap; }
+.lbbg { position:fixed; inset:-200vh -100vw; z-index:44; } .lbmenu { position:absolute; right:0; top:calc(100% + 5px); z-index:45; display:block; min-width:220px; padding:4px 14px; border-radius:18px; background:var(--card); color:var(--text); box-shadow:0 14px 34px rgba(0,0,0,.33); }
+.lbmenu button { display:flex; align-items:center; gap:13px; width:100%; min-height:51px; padding:4px 0; border:none; border-bottom:1px solid var(--line); background:transparent; color:inherit; font-family:inherit; font-size:16.5px; font-weight:700; text-align:left; } .lbmenu button:last-child { border-bottom:none; } .lbmenu button:disabled { opacity:.55; } .lbmenu button > span { flex:1; } .lbmenu small { display:block; font-size:13.5px; font-weight:600; color:var(--muted2); } .lbmenu svg { width:18px; height:18px; }
+.lowmine { display:flex; align-items:baseline; justify-content:space-between; margin:20px 2px 8px; font-family:'Outfit',system-ui,sans-serif; font-size:21px; font-weight:800; } .lowmine span { font-size:15px; font-weight:700; color:var(--muted2); }
+/* v4.11: Your regulars and More groceries (js/regs.js). --k is the category's colour, --kt the words on it */
+.plansec.rg { margin-top:30px; border-top:none; padding-top:0; }
+.rgh { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; padding:0 2px; border:none; background:transparent; color:var(--text); font-family:'Outfit',system-ui,sans-serif; font-size:21px; font-weight:800; text-align:left; } .rgh span { flex:1; min-width:0; } .rgh small { font-family:inherit; font-size:15px; font-weight:700; color:var(--muted2); } .rgh i { font-style:normal; font-size:13px; color:var(--muted2); }
+#rgMore { margin-top:18px; } .rgl { margin:0 2px 9px; font-size:15px; font-weight:600; line-height:1.4; color:var(--muted2); }
+.rgbox { display:flex; flex-wrap:wrap; gap:8px; }
+.rgi { position:relative; box-sizing:border-box; display:flex; align-items:center; gap:8px; max-width:100%; min-height:46px; padding:4px 15px 4px 9px; border:none; border-radius:23px; background:color-mix(in srgb, var(--k) 14%, var(--card)); color:var(--text); font-family:inherit; font-size:16px; font-weight:700; line-height:1.15; text-align:left; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }
+.rgi small { display:block; margin-top:1px; font-size:12.5px; font-weight:600; opacity:.78; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px; } .rgn { min-width:0; overflow-wrap:anywhere; }
+.rgp { flex:none; display:flex; align-items:center; justify-content:center; width:29px; height:29px; font-size:22px; line-height:1; color:var(--k); --illbg:var(--card); } .rgp svg { width:29px; height:29px; } .rgp .pemoji.pphoto, .rgp img { width:29px; height:29px; margin:0; border-radius:9px; object-fit:cover; }
+.rgi.reg-out { background:var(--utilebg, color-mix(in srgb, var(--k) 14%, var(--card))); color:var(--utiletext, var(--text)); box-shadow:inset 0 0 0 1.5px var(--utilebrd, transparent); }   /* Advanced tile look, Unselected tiles */
+.rgi.reg-in { background:var(--k); color:var(--kt); } .rgi.reg-in .rgp { color:var(--kt); --illbg:transparent; } body.haswall .rgi.reg-out .rgp { --illbg:var(--utilebg, transparent); }
+.rgt { position:absolute; left:4px; top:1px; display:flex; align-items:center; justify-content:center; width:17px; height:17px; border-radius:50%; background:var(--kt); color:var(--k); }
+.rgi.idea { background:transparent; box-shadow:inset 0 0 0 1.5px var(--line); padding-right:12px; } .rga { flex:none; font-style:normal; font-size:19px; font-weight:700; line-height:1; color:var(--muted2); } .rgi.rgnew { justify-content:center; min-width:52px; padding:0 10px; border:1.5px dashed var(--k); background:transparent; color:var(--k); font-size:24px; font-weight:600; }
+.rg-list { display:block; padding:2px 12px; border-radius:18px; background:var(--card); } .rg-list .rgi, .rg-list .rgi.reg-out { width:100%; min-height:50px; gap:12px; padding:3px 0; border-radius:0; border-bottom:1px solid var(--line); background:transparent; box-shadow:none; } .rg-list .rgi:last-child { border-bottom:none; } .rg-list .rgn { flex:1; } .rg-list .rgi.reg-in { color:var(--text); } .rg-list .rgi.reg-in .rgp { color:var(--k); } .rg-list .rgt { position:static; order:3; flex:none; width:23px; height:23px; background:#2F7D3B; color:#fff; } .rg-list .rgi.rgnew { border:none; }
+.rg-two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); } .rg-two .rgi { min-height:58px; border-radius:15px; } .rg-two .rgn { flex:1; } .rg-two .rgi { gap:7px; padding:4px 9px; font-size:15px; }
+.rg-three { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); } .rg-three .rgi { flex-direction:column; justify-content:center; gap:5px; min-height:92px; padding:9px 5px; border-radius:17px; font-size:14.5px; text-align:center; } .rg-three .rgn { max-width:100%; } .rg-three .rgi small { max-width:100%; } .rg-three .rgp, .rg-three .rgp svg { width:37px; height:37px; } .rg-three .rga { position:absolute; top:7px; right:9px; } .rg-three .rgt { left:7px; top:7px; }
+.rgics { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 12px; } .rgrow { display:flex; gap:7px; margin:0 -14px 12px; padding:0 14px; overflow-x:auto; scrollbar-width:none; } .rgrow::-webkit-scrollbar { display:none; }
+:is(.rgics, .rgrow) button { flex:none; display:flex; align-items:center; justify-content:center; gap:7px; min-width:44px; height:44px; padding:0 10px; border:none; border-radius:14px; background:color-mix(in srgb, var(--k, var(--muted)) 14%, var(--card)); color:var(--text); font-family:inherit; font-size:15px; font-weight:800; } :is(.rgics, .rgrow) button.on { background:var(--k, var(--text)); color:var(--kt, var(--paper)); } :is(.rgics, .rgrow) button.on .cdraw { color:inherit !important; }
+.rgm { display:flex; } .rgch { display:flex; align-items:center; gap:7px; min-height:36px; margin:10px 2px 6px; } .rgch h3 { flex:1; margin:var(--reghdgap, 0px) 0 0; border:var(--reghdbw, 0px) solid var(--reghdbrd, transparent); border-radius:var(--reghdrad, 13px); padding:calc(var(--reghdpy0, 0px) + var(--reghdpy, 0px)) calc(var(--reghdpx0, 0px) + var(--reghdpx, 0px)); background:var(--reghdbg, transparent); color:var(--reghdtext, var(--text)); font-size:16.5px; font-weight:800; }   /* Advanced tile look, Regulars heading */ .rgch .rgi.rgnew { min-width:44px; min-height:36px; border-radius:12px; font-size:20px; } .rgbox + .rgch { margin-top:16px; }
+.rgshl { display:grid; gap:7px; } .rgsh { border-radius:16px; background:color-mix(in srgb, var(--k) 14%, var(--card)); } .rgsh > button { display:flex; align-items:center; gap:11px; width:100%; min-height:54px; padding:4px 14px 4px 11px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:16.5px; text-align:left; } .rgsh > button b { flex:1; font-weight:800; } .rgsh > button small { font-size:14px; font-weight:700; color:var(--muted2); } .rgsh > button i { font-style:normal; font-size:12px; } .rgsp { display:flex; gap:4px; width:95px; } .rgsh .rgbox { padding:2px 11px 12px; } .rgsh .rg-list { margin:0 8px 9px; padding:0 10px; } .rgsh .rgi:not(.reg-in):not(.idea) { background:var(--card); }
+.rgall { width:100%; min-height:52px; margin-top:12px; border:none; border-radius:15px; background:var(--card); color:var(--text); font-family:inherit; font-size:16px; font-weight:700; box-shadow:inset 0 0 0 1px var(--line); }
+.regpic rect { fill:currentColor; opacity:.85; } .regpic rect.h { opacity:.45; }
+@media (hover:none) { .rgi:active { filter:brightness(.96); } }
 /* v4.11: a row that slides (js/slide.js): its buttons are behind it, the outermost is the one a long slide does */
 .slrow { position:relative; overflow:hidden; border-radius:14px; --slb:var(--paper); } .planday.today .slrow { --slb:var(--card); }
 .slac { position:absolute; top:0; bottom:0; display:flex; overflow:hidden; visibility:hidden; } .slac.l { left:0; } .slac.r { right:0; justify-content:flex-end; } .slrow.ol .slac.l, .slrow.or .slac.r { visibility:visible; }

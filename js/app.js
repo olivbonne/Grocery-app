@@ -7,7 +7,7 @@
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
 import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del, tx, gone, tally, many, steps, now as srvNow, top as topOf, few, read as readRec } from "./store.js?v=4.11";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.11";
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=4.11";
 import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=4.11";
 import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=4.11";
 import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=4.11";
@@ -36,6 +36,7 @@ import * as alarm from "./alarm.js?v=4.11";   /* v3.78: the kitchen alarm of a r
 import { boot as planBoot, planOnce, twiceHTML, wireTwice, planWeekOf, planPhotoRead, ingCatId, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=4.11";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
 import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, recipesSlide, recipesColl, batchGet, batchFiles, webOpen, webSay, wireRecipes, recipeAwake, mealPic, socMode, socRows, socSaved, socSheet, socStop, socWipe, socWire } from "./recipes.js?v=4.11";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
 import { boot as slideBoot, slideRow, slideBusy } from "./slide.js?v=4.11";   /* sliding a row, and holding a planned meal to move it */
+import { boot as regsBoot, REG_CAT, REG_LAY, regCat, regLay, regsHTML, regsPlace, regsRest, regsWire, setReg } from "./regs.js?v=4.11";   /* Your regulars and More groceries, at the end of Shop */
 import { boot as fillBoot, dinnerFree, fillFree, fillOpen, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=4.11";
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=4.11";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=4.11";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
@@ -76,6 +77,8 @@ recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
 const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libHeld; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
 fillBoot(FILL_APP);
+/* Your regulars and More groceries live in js/regs.js; this is the app's side they reach through */
+const REGS_APP = { t, tf, get state(){ return state; }, get esc(){ return esc; }, get catList(){ return catList; }, get catShown(){ return catShown; }, get catLabel(){ return catLabel; }, get appLang(){ return appLang; }, get itemIcon(){ return itemIcon; }, get photoTile(){ return photoTile; }, get noteLine(){ return noteLine; }, get noteKey(){ return noteKey; }, get amtText(){ return amtText; }, get cap(){ return cap; }, get tileName(){ return tileName; }, get regSortCmp(){ return regSortCmp; }, get oldRegulars(){ return oldRegulars; }, get collapse(){ return collapse; }, catText:c=>onAccent(c), catMark:c=>catIcon(c, 21), render:()=>render(), moreOn, foldMore:on=>{ collapse.more=on; localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); }, moreKeep };
 /* a row that slides on Week and in the Recipes list, and a meal held to move it, live in js/slide.js; what each button does is slideDo and slideMove below */
 const SLIDE_APP = { t, tf, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get CART_SVG(){ return CART_SVG; }, get CAL_NAV_SVG(){ return CAL_NAV_SVG; }, vibrate, render:()=>render(), slideDo:(a, k)=>slideDo(a, k), slideMove:(f, id, d)=>slideMove(f, id, d) };
 
@@ -730,11 +733,10 @@ function predictDue(low, all){
    _low is this page while it shows: rows, and ids (row key -> the item a tap here made). It gives way to the usual list as soon as something else is on
    the list, at a shop, with something in the cart, or when Shop is left (another page, the app put away, Shop pressed again) — never in the aisles,
    where a tap has to tick. var: render reads them at boot. */
-var _low = null, _lowReg = false;   // _lowReg: Regular items opened on this page
-function lowEnd(){ const was = !!_low; _low=null; _lowReg=false; return was; }
+var _low = null;
+function lowEnd(){ const was = !!_low; _low=null; return was; }
 function lowPage(atShop, done){ const L=state.items;
-  if(!L.length){ if(!_low || _low.code!==listCode) _lowReg=false;
-    _low={ code:listCode, ids:{}, rows: predictCfg.on ? predictDue(true) : [] }; return _low; }
+  if(!L.length){ _low={ code:listCode, ids:{}, rows: predictCfg.on ? predictDue(true) : [] }; return _low; }
   if(_low && (_low.code!==listCode || atShop || done || !L.every(i=>Object.values(_low.ids).includes(i.id)))) lowEnd();
   return _low; }
 function lowEvery(d){ return d===1 ? t("every day") : d===7 ? t("every week") : d<11 ? tf("every {n} days", { n:d }) : tf("every {n} weeks", { n:Math.max(2, Math.round(d/7)) }); }
@@ -744,10 +746,10 @@ function lowTile(d){ const it=state.items.find(i=>i.id===_low.ids[d.key]), cat=C
     style: full ? fullStyle(cat.color, on) : fillMode()==="empty" ? "" : `border-left:4px solid ${catEdge(cat.color, on)}`,
     icon:tileIcon(itemIcon(d.name, cat.id), metaCol(cat.color, on, full && on), ""), name:cap(tileName(d.name)), note:on ? t("On the list") : lowEvery(d.cadenceDays),
     amt:amtText(it ? it.qty : d.qty, it ? it.weight : d.weight), marks:on ? [{ k:"low", h:`<span class="pmark">${LOW_TICK}</span>` }] : [] }); }
-function lowHTML(){ const R=_low.rows, n=state.items.length, tall=state.buyAgain.length && !_lowReg ? " emptytall" : "";
-  if(!R.length) return `<div class="empty${tall}" style="--dn:${dens()}"><div class="empty-basket">${BASKET_SVG}</div><p class="empty-title">${t("Your list is empty")}</p></div>`;
-  return `<div class="empty emptylow${tall}" style="--dn:${dens()}"><p class="empty-title" role="status">${n ? tf("{n} on your list", { n }) : t("Your list is empty")}</p>
-    <p class="empty-sub">${n ? t("Tap Shop to see the list.") : t("Probably running low. Tap to add, hold to hide.")}</p><div class="pills">${R.map(lowTile).join("")}</div></div>`; }
+function lowHTML(){ const R=_low.rows, n=state.items.length;
+  if(!R.length) return `<div class="empty" style="--dn:${dens()}"><div class="empty-basket">${BASKET_SVG}</div><p class="empty-title">${t("Your list is empty")}</p></div>`;
+  return `<div class="empty emptylow" style="--dn:${dens()}"><p class="empty-title">${n ? tf("{n} on your list", { n }) : t("Your list is empty")}</p>
+    <p class="empty-sub">${t("Probably running low. Tap to add, hold to hide.")}</p><div class="pills">${R.map(lowTile).join("")}</div></div>`; }
 function lowTap(key){ const d=_low && _low.rows.find(x=>x.key===key); if(!d) return;
   const id=_low.ids[key]; if(id && state.items.some(i=>i.id===id)){ delete _low.ids[key]; removeFromList(id); return; }
   const r=putItem({ name:d.name, qty:d.qty, cat:d.cat, weight:d.weight, sub:d.sub }, { anyNote:true }); if(!r) return;
@@ -1086,7 +1088,9 @@ function playCartSound(){
 let sorts = {}; try{ sorts = JSON.parse(localStorage.getItem("ml_sorts")||"null") || {}; }catch(e){ sorts={}; }
 const _legacySort = localStorage.getItem("ml_sort")||"cat";
 /* v4.11: ml_sort (one sort for every page, before v0.68) still travels in old styles, so what this phone uses is written down once, and ml_sort is not read after that */
-if(!sorts.shop || !sorts.plan){ sorts = Object.assign({ shop:_legacySort, plan:_legacySort }, sorts); try{ localStorage.setItem("ml_sorts", JSON.stringify(sorts)); }catch(e){} }
+/* v4.11: grouped by category, a list was by category whatever this said, and A to Z only within each; AI is part of Aisle order. Once per phone */
+if(sorts.v!==2){ const as = v => localStorage.getItem("ml_caton")!=="0" || !["ai", "location", "alpha"].includes(v) ? "cat" : v==="ai" ? "location" : v;
+  sorts = { shop:as(sorts.shop||_legacySort), plan:as(sorts.plan||_legacySort), v:2 }; try{ localStorage.setItem("ml_sorts", JSON.stringify(sorts)); }catch(e){} }
 function sortModeFor(){ const v=sorts[optMode()]||_legacySort; return v==="auto"?"cat":v; }
 function setSort(m){ sorts[optMode()]=m; localStorage.setItem("ml_sorts", JSON.stringify(sorts)); render(); }
 let displays = {}; try{ displays = JSON.parse(localStorage.getItem("ml_displays")||"null") || {}; }catch(e){ displays={}; }
@@ -1119,7 +1123,18 @@ function largeCols(mode){ const d=displays[mode||optMode()];
    deliberately NOT in APP_EXCLUDE. */
 function tileAll(){ try{ return localStorage.getItem("ml_tileall")==="1"; }catch(e){ return false; } }
 function setTileAll(on){ try{ if(on) localStorage.setItem("ml_tileall","1"); else localStorage.removeItem("ml_tileall"); }catch(e){} render(); }
-function displayFor(){ return catOn ? "cat" : "flat"; }
+/* v4.11 (O, from the mock-up: a button on the list that says how it is sorted): Categories, Aisle order or A to Z. The last two are one run of tiles, whatever Group by
+   category says; Categories follows that switch, as before. Aisle order needs a shop: at home the list is by category until you are in one. */
+function displayFor(){ return catOn && sortNow()==="cat" ? "cat" : "flat"; }
+function sortNow(){ const m = sortModeFor(); return m==="alpha" ? "alpha" : m==="location" && locActive() ? "location" : "cat"; }
+/* Aisle order is one choice for what were two, Location and AI: the shop's own aisle map if there is one, else the order things were ticked there, else the built-in one */
+function sortRun(){ const m = sortNow(); return m==="location" && !shopMap((activeStore()||{}).id) && aiSortOK() && aiSeenCount()>0 ? "ai" : m; }
+const SORT_NAME = { cat:"Categories", location:"Aisle order", alpha:"A to Z" };
+var sortOpen = false;   // the button's menu
+function sortBarHTML(){ const now = sortNow(), st = locActive() ? activeStore() : null;
+  return `<div class="lbar"><span class="lbsort"><button class="lbbtn" id="lsBtn" aria-haspopup="menu" aria-expanded="${sortOpen}" aria-label="${esc(tf("Sorted by {x}, change", { x:t(SORT_NAME[now]) }))}">${t(SORT_NAME[now])}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${sortOpen ? `<span class="lbbg" id="lsBg"></span><span class="lbmenu" role="menu" aria-label="${t("Sort")}">${["cat", "location", "alpha"].map(k=>`<button role="menuitemradio" data-lsort="${k}" aria-checked="${k===now}"${k==="location" && !st ? " disabled" : ""}><span>${t(SORT_NAME[k])}${k==="location" ? `<small>${st ? esc(storeName(st)) : t("When you’re in a shop")}</small>` : ""}</span>${k===now ? LOW_TICK : ""}</button>`).join("")}</span>` : ""}</span></div>`; }
+function wireSortBar(){ const b=app.querySelector("#lsBtn"); if(b) b.onclick=()=>{ sortOpen=!sortOpen; render(); }; const g=app.querySelector("#lsBg"); if(g) g.onclick=()=>{ sortOpen=false; render(); };
+  app.querySelectorAll("[data-lsort]").forEach(b=>b.onclick=()=>{ sortOpen=false; setSort(b.dataset.lsort); }); }
 /* v3.92 (O's ask): the recipes on Plan have the same five layouts as the tiles on Shop, and a switch says whether the two differ. They do until it is turned
    off: a phone that has touched neither key shows its recipes two across, as before. Both are part of the LOOK, so neither is in APP_EXCLUDE:
    ml_rcpcols (0 variable, 1 list, 2 to 4 across; nothing stored = 2) and ml_looksame ("1" = the recipes follow Shop's tiles; Plan's own pick is kept). */
@@ -1146,6 +1161,10 @@ function setCatEmoji(on){ _emojiCat = on?"1":"0"; localStorage.setItem("ml_emoji
 function setItemEmoji(on){ _emojiItem = on?"1":"0"; localStorage.setItem("ml_emoji_item", _emojiItem); render(); }
 /* v3.02 (U1, the household's four): a quick look sets tiles across and item icons — nothing else (v3.24: icon size is gone).
    v3.26: a quick look is a name for 1–4 across; it no longer touches item icons (they differed from the number buttons). */
+/* v4.11: the two rows of Regulars in Look, each choice with a small picture */
+const REG_PIC = { flow:[[0,0,14,7],[16,0,9,7],[27,0,9,7],[0,10,10,7],[12,10,18,7],[0,20,20,7],[22,20,10,7]], list:[[0,1,36,5],[0,9,36,5],[0,17,36,5],[0,25,36,3]], two:[[0,0,17,8],[19,0,17,8],[0,10,17,8],[19,10,17,8],[0,20,17,8],[19,20,17,8]], three:[[0,0,11,13],[13,0,11,13],[26,0,10,13],[0,15,11,13],[13,15,11,13],[26,15,10,13]],
+  icons:[[0,0,7,7,1],[9,0,7,7,1],[18,0,7,7,1],[27,0,7,7,1],[0,11,36,7],[0,20,36,7]], heads:[[0,0,14,3,1],[0,5,36,7],[0,16,14,3,1],[0,21,36,7]], row:[[0,2,13,7,1],[15,2,13,7,1],[30,2,6,7,1],[0,13,36,6],[0,21,36,6]], shelves:[[0,0,36,7,1],[0,9,36,7,1],[0,18,36,7,1]] };
+const regSeg = (attr, L, now) => `<div class="seg segfull seg4 seglook">${L.map(([id, l])=>`<button ${attr}="${id}" class="${now===id?"on":""}" aria-label="${t(l)}"><svg class="regpic" width="36" height="28" viewBox="0 0 36 28" aria-hidden="true">${REG_PIC[id].map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="2"${r[4]?' class="h"':""}/>`).join("")}</svg><span>${t(l)}</span></button>`).join("")}</div>`;
 const QUICK_LOOKS = [
   { id:"list",    label:"List",        short:"List",     cols:1 },
   { id:"simple",  label:"Simple",      short:"Simple",   cols:2 },
@@ -2321,7 +2340,7 @@ function acctWrite(part){ const ref=acctRef(); if(!ref) return; part.updated=Dat
 /* v4.11 (O's pick, "It follows you": Settings › Account › Your setup says it): the choices of Shopping and Planning go with the account too. "Say when I'm shopping" is out (O: "from a privacy
    perspective, probably better"): it and Share my prices are off on each phone until turned on there. The store, the cards, New versions first and First-time questions stay on the phone. */
 const PREF_KEYS = ["ml_lang","ml_units","ml_numdef","ml_smart","ml_siriSmart","ml_wakelock","ml_optcoll","ml_sorts","ml_sound","ml_useloc","ml_histgroup",   // the last four were in lookKeys, and are no part of a style now
-  "ml_fly","ml_addside","ml_addorder","ml_addorder2","ml_addorder3","ml_talkrec","ml_regnow","ml_ideas","ml_predict","ml_rcptask","ml_cardask","ml_mealslots","ml_stepamt","ml_fillrules","ml_soc","ml_recby","ml_ingsort"];
+  "ml_fly","ml_addside","ml_addorder","ml_addorder2","ml_addorder3","ml_talkrec","ml_regnow","ml_predict","ml_rcptask","ml_cardask","ml_mealslots","ml_stepamt","ml_fillrules","ml_soc","ml_recby","ml_ingsort"];
 var _prefsSig = null, _prefsUid = "", _prefsT = null, _prefsOffer = null;   // var: render reads them at any time
 function prefsKeys(){ const out = lookKeys();
   for(const k of PREF_KEYS){ let v = null; try{ v = localStorage.getItem(k); }catch(e){} if(v !== null) out[k] = String(v); }
@@ -4529,7 +4548,7 @@ function tileDragEnd(d, commit){
   if(!commit || !d.onCommit) return;
   const els=d.others.map(r=>r.el); els.splice(d.to, 0, d.b);
   d.onCommit(els); }
-function regDragStart(b, e){ return tileDragStart(b, e, b.closest(".pills"), "[data-regk]", els=>{
+function regDragStart(b, e){ return tileDragStart(b, e, b.closest(".rgbox"), `[data-regk][data-regcat="${CSS.escape(b.dataset.regcat||"")}"]`, els=>{
   const now=Date.now();
   els.forEach((el,i)=>{ const p=el.dataset.regk.split("|"), cat=p.pop(), name=p.join("|");
     const en=regFind(name, cat, el.dataset.regNote||"");   // v2.68: the note is part of a Regular's key
@@ -4556,6 +4575,7 @@ function pressCancel(){ clearTimeout(pressTimer); }
 /* ---- rendering ---- */
 const app = document.getElementById("app");
 slideBoot(SLIDE_APP);
+regsBoot(REGS_APP);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* v2.10: the zoomer is scaled with a transform, which does not change layout height, so .zoomwrap
@@ -4809,9 +4829,7 @@ var _placeSel = null;
 function placeSelector(el){
   /* v3.32: and the Shop page's Regulars (the household: "tapping on Regulars scrolls the page back to the top") — anchored on the
      category's label, which survives the redraw (a tapped Regular or idea is replaced by another tile) */
-  const rs = el && el.closest && el.closest(".plansec");
-  if(rs){ const rc = el.closest(".regcat"), lb = rc && rc.querySelector("[data-regc]");
-    if(lb) return `[data-regc="${CSS.escape(lb.dataset.regc)}"]`; if(el.closest("[data-reg-showall]")) return "[data-reg-showall]"; return null; }
+  if(el && el.closest && el.closest(".plansec")) return regsPlace(el);   // v4.11: the thing tapped itself, which stays where it is; from More groceries, its heading
   const b = el && el.closest && el.closest(".optpage button, .optpage [role=button]"); if(!b) return null;
   const attrs = [...b.attributes].filter(a => /^data-/.test(a.name)); if(!attrs.length) return b.id ? "#"+CSS.escape(b.id) : null;
   return attrs.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join(""); }
@@ -5162,109 +5180,14 @@ function calmHead(cat, done, total, collapsed, attr, entryOpen){
     +`<div class="cprog" aria-hidden="true"><i style="width:${pct}%;background:${cat.color}"></i></div>`;
 }
 /* v1.15 combined page — the "planning" section, shown below the shopping list. Your regulars
-   (previously-bought items not currently on the list) as dotted pills, grouped by category and
-   COLLAPSED by default; tap one to add it, long-press to edit. Reuses the
-   .ba-restore wiring. v1.22: one collapsed "Regulars" header (collapse.regAll) reveals all groups. */
-/* v1.17 one row per regular — selected (on the list) shows a solid pill; not-selected shows a
-   dotted pill. Tap toggles; long-press edits. Sorted A-Z. */
-function regPill(entry, cat, it){
-  // v1.20 regulars look identical to shopping-list rows: emoji · name, qty/weight on the right.
-  // Selected (already on the list) uses the Full/Empty tile look; not-selected keeps the dotted
-  // outline (no "+"). No tick on selected — the solid/filled look already reads as "on the list".
-  const selected = !!it;
-  const q = selected ? (it.qty||1) : (entry.qty||1);
-  const w = selected ? (it.weight||"") : (entry.weight||"");
-  const full = selected && fillMode()==="full";
-  const qcol = metaCol(cat.color, selected, full);
-  const em = itemIcon(entry.name, cat.id);
-  const photo = photoTile(selected && it && it.ph ? it : entry);   // v2.96 PHOTOS hook
-  /* v2.68: a Regular is its name, category AND note — the tile shows its note, as a list item does, and carries it */
-  const nl = noteLine(selected ? it : entry);
-  const tile = (cls, attrs, style) => tileHTML({ cls, attrs, style, color:cat.color, full, icon: photo || tileIcon(em, qcol, ""), name:cap(tileName(entry.name)), note:nl, amt:amtText(q, w), marks:[] });   // v3.24: the one tile
-  const nAttr = ` data-reg-note="${esc(entry.note||"")}"`;
-  if(selected){
-    /* v1.57 item 1: only the category-driven parts stay inline. Fill, line and text now come from
-       CSS so that one rule owns all four sides of the border — see .pill.reg-in / .pill.reg-out. */
-    const style = full ? fullStyle(cat.color, true)
-      : (fillMode()==="empty" ? "" : `border-left:4px solid ${catEdge(cat.color, true)}`);
-    return tile("reg-in", `data-reg-rm="${it.id}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr}`, style);
-  }
-  /* v1.57 item 1: the unselected regular used to hard-code its own border, background and text
-     inline. The Empty-mode rule repaints border-left-color with !important, which beat the inline
-     declaration for that ONE side and left the other three grey — a coloured bar down the left of a
-     tile that is not on the list at all. All four sides come from the same token now. */
-  const outStyle = fillMode()==="full" ? fullStyle(cat.color, false)
-    : fillMode()==="empty" ? ""
-    : `border-left:4px solid ${catEdge(cat.color, false)}`;
-  return tile("reg-out", `data-reg-add="${esc(entry.name)}|${esc(entry.cat)}" data-regk="${esc(entry.name)}|${esc(entry.cat)}"${nAttr}`, outStyle);
-}
 /* v2.56 item 5: Regulars a person has dragged into order carry a numeric `pos` and come first, in that order; the rest
    stay A–Z after them — so nothing moves until someone reorders a category. */
 function regSortCmp(a,b){ const pa=typeof a.pos==="number", pb=typeof b.pos==="number";
   if(pa && pb) return (a.pos-b.pos) || a.name.localeCompare(b.name);
   if(pa) return -1; if(pb) return 1; return a.name.localeCompare(b.name); }
-/* v3.31 — Ideas: at the end of each Regulars category (the tile before its "+"), typical items the household does not have yet
-   (js/data/catalog.js IDEAS). Nothing is stored until one is tapped: it then goes on the list and is kept as a Regular, as a
-   Regular's tap does. A category stops offering ideas at 8 Regulars, when a long press hides them (Undo), or with
-   Settings › Shopping › Ideas off. Which ideas are open is this screen only (ideasOpen).
-   v3.33: nor what the household removed from its Regulars (state.baTomb). */
-var ideasOpen = {};   // cat id → 1: the first 7 shown, 2: all
-const IDEAS_FIRST = 7, IDEAS_MAX_REGS = 8;
-const IDEAS_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7v8M24 33v8M7 24h8M33 24h8M13 13l5 5M30 30l5 5M35 13l-5 5M18 30l-5 5"/><circle cx="24" cy="24" r="4"/></svg>`;
-function ideasOn(){ try{ return localStorage.getItem("ml_ideas")!=="0"; }catch(e){ return true; } }
-function ideasHidden(){ try{ const a=JSON.parse(localStorage.getItem("ml_ideashide")||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-function ideaKeys(s){ const w=String(s||"").toLowerCase().trim(); return [w, w.replace(/s$/,""), w.replace(/es$/,"")]; }   // "Bananas", "banana"; "Cheese", "cheeses"
-/* the ideas still to offer in a list category, in order: none for a category the household made, or with enough Regulars */
-function ideasFor(cat, regs){
-  if(!ideasOn() || ideasHidden().includes(cat.id) || regs.length >= IDEAS_MAX_REGS) return [];
-  const thirteen = catList().some(c=>c.id==="pantry");
-  const gone = Object.keys(state.baTomb||{}).map(k=>k.split("|")[0]);   // v3.33: what the household removed from Regulars is not offered back
-  const have = new Set(state.buyAgain.map(e=>e.name).concat(state.items.map(i=>i.name), gone).flatMap(ideaKeys));
-  const fr = appLang==="fr";
-  const out = [];
-  for(const [c13, list] of Object.entries(IDEAS)){ if((thirteen ? c13 : IDEAS_CAT9[c13]) !== cat.id) continue;
-    list.forEach(([en, frn])=>{ if(!ideaKeys(en).concat(ideaKeys(frn)).some(k=>have.has(k))) out.push(fr ? frn : en); }); }
-  return out; }
-function ideaTiles(cat, regs){
-  const ideas = ideasFor(cat, regs); if(!ideas.length) return "";
-  const lvl = ideasOpen[cat.id] || 0, shown = lvl >= 2 ? ideas : lvl === 1 ? ideas.slice(0, IDEAS_FIRST) : [];
-  const tiles = shown.map(n=>tileHTML({ cls:"idea", attrs:`data-idea="${esc(n)}|${esc(cat.id)}" aria-label="${esc(tf("Add {x}", { x:n }))}"`, style:`--gc:${cat.color};`,
-    color:cat.color, full:false, icon:tileIcon(itemIcon(n, cat.id), cat.color, ""), name:cap(n), note:"", amt:"", marks:[] }).replace(/<\/button>$/, `<span class="ideaplus" aria-hidden="true">+</span></button>`)).join("");
-  const left = ideas.length - shown.length;
-  const more = left > 0 ? tileHTML({ cls:"ideas", attrs:`data-ideas="${esc(cat.id)}" aria-label="${esc(tf("{n} ideas for {x}", { n:left, x:catLabel(cat) }))}"`, style:`--gc:${cat.color};`,
-    color:cat.color, full:false, icon:`<span class="pemoji" aria-hidden="true">${IDEAS_SVG}</span>`, name: lvl ? t("More ideas") : t("Ideas"), note:tf("{n} typical", { n:left }), amt:"", marks:[] }) : "";
-  return tiles + more; }
-function ideaAdd(name, catId){
-  moveToBuyAgain([{ name, cat:catId, qty:1, weight:"", sub:"", note:"", where:"" }]); histLog("regadd", name);
-  addFromRegular(name, catId, ""); }
-function ideasHide(catId){ const was = ideasHidden(); if(was.includes(catId)) return;
-  try{ localStorage.setItem("ml_ideashide", JSON.stringify(was.concat(catId))); }catch(e){}
-  delete ideasOpen[catId];
-  toast = tf("Ideas hidden for {x}", { x:catLabel(CAT(catId)) });
-  toastAction = { label:"Undo", fn:()=>{ try{ localStorage.setItem("ml_ideashide", JSON.stringify(ideasHidden().filter(x=>x!==catId))); }catch(e){} toast=null; toastAction=null; clearTimeout(_toastT); render(); } };
-  render(); clearTimeout(_toastT); _toastT=setTimeout(()=>{ toast=null; toastAction=null; softRender(); }, 5000); }
-function planningSection(){
-  if(collapse.regOpen===undefined && !state.buyAgain.length){ collapse.regOpen = catList().map(c=>c.id); try{ localStorage.setItem(LS.collapse, JSON.stringify(collapse)); }catch(e){} }   // v3.31: a blank list opens its categories, so its Ideas show
-  // v1.24 the "Regulars" section shows its categories by default; each category is collapsed by default.
-  const groups = catList().map(cat=>{
-    const regs = state.buyAgain.filter(e=>catShown(e.cat)===cat.id).slice().sort(regSortCmp);   // v2.56: the household's order (pos), then A–Z
-    /* v2.34 (the household's item 5): every category is listed, even with no Regulars yet, and ends with a "+" tile that adds
-       a Regular straight into it. v2.37 (item 4): it opens the same add sheet as '+ Add items'; what is added there goes on
-       the list in this category and is kept as a Regular */
-    const addT = `<button class="pill baadd" data-ba-new="${esc(cat.id)}" style="border:1.5px dashed ${cat.color};color:${cat.color}" aria-label="${esc(tf("Add a Regular to {x}", { x:catLabel(cat) }))}"><span class="baplus" aria-hidden="true">+</span></button>`;
-    const ccol = !(collapse.regOpen||[]).includes(cat.id);   // v1.24 per-category collapse — collapsed unless the user opened it
-    const pills = ccol ? "" : `<div class="pills" style="margin-top:6px">${regs.map(e=>{
-      const it = state.items.find(i=>!i.checked && i.name.toLowerCase()===e.name.toLowerCase() && catShown(i.cat)===cat.id && noteKey(i.note)===noteKey(e.note));   // show selected ones too · v2.68: of the same note
-      return regPill(e,cat,it); }).join("")}${ideaTiles(cat, regs)}${addT}</div>`;
-    const oldN = (cat.id===catShown("\u0000")) ? oldRegulars().length : 0;   // v2.96: the group old categories fall into
-    const sortL = oldN ? `<div class="regsort" role="note"><span>${tf("{n} of these are from the old categories.", { n:oldN })}</span><button class="colbtn2" data-reg-sortold>${t("Sort them")}</button></div>` : "";
-    return `<div class="regcat"><button class="regcatlbl" data-regc="${cat.id}"><span>${esc(catLabel(cat))}</span><span class="regcnum">${regs.length}${ccol?' ▸':' ▾'}</span></button>${sortL}${pills}</div>`;
-  }).filter(Boolean).join("");
-  if(!groups) return "";   // v2.34: never empty now — every category has its row
-  const low = !!_low && state.buyAgain.length>0;   // v4.08: one row on the empty page (each open category ends with one more +); a list with no Regulars yet keeps its Ideas in view
-  const open = low ? _lowReg : collapse.regAll !== false;   // v1.24 shown by default (categories visible)
-  return `<div class="plansec${low && !open ? " regrow" : ""}"><button class="plansec-h" data-reg-showall aria-expanded="${open}"><span>${t("Regular items")}</span>${/* v3.38: was "＋ Add from your regulars" */""}<span class="plansec-count">${state.buyAgain.length}${open?' ▾':' ▸'}</span></button>${open?groups:""}</div>`;
-}
+/* v4.11: a tap in More groceries keeps the thing in the regulars, no more than that. A phone that had Ideas off (a setting of v3.31, gone) starts with the part folded */
+function moreOn(){ try{ return localStorage.getItem("ml_ideas")!=="0"; }catch(e){ return true; } }
+function moreKeep(name, catId){ moveToBuyAgain([{ name, cat:catId, qty:1, weight:"", sub:"", note:"", where:"" }]); histLog("regadd", name); save(); render(); }
 /* v1.74 item 1: adding straight into a category suggests what to add. `addMatches` already ranks
    exactly right for this — predicted-due first, then your regulars, then the dictionary — so this is
    that list filtered to the category being added to, which is the question actually being asked
@@ -5359,8 +5282,7 @@ function renderMain(){ tripByPlace();   // v3.89
 
   const pct = state.items.length ? Math.round(done/state.items.length*100) : 0;
   const disp = displayFor();
-  let sm = (disp==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();   // Location & AI need flat display
-  if(sm==="ai" && !aiSortOK()) sm="location";   // Home/Other: AI unavailable → fall back to Location
+  const sm = sortRun();
   /* v1.64 item 2: with no Urgent section to put them in (v1.63 item 2), ungrouped lists lead with the
      urgent items instead. A STABLE partition — whatever order the chosen sort produced is preserved
      inside each half, so Location still walks the aisles and A-Z is still alphabetical, just with the
@@ -5445,7 +5367,7 @@ function renderMain(){ tripByPlace();   // v3.89
     <div class="zoomwrap"><div class="zoomer ${styl()}${lineList()?' linelist':''}${gridCols()?(' gridmode grid'+gridCols()):''}${(dispBase()==='large'&&largeCols()===0)?' largevar':''}${tileAll()?' tileall':''}" id="zoomer" style="transform:scale(${dens()});transform-origin:top left;width:calc(100% / ${dens()})">
       ${lockedHTML()}${newerDataHTML()}${tripLineHTML(state.items.filter(i=>listHere(i) && (disp==="cat" || sm!=="location" || !locActive() || storeShows(i))))}${pageBlocksHTML("shop", { "shop.notes": `${shoppingHTML()}${(()=>{ const lp=prefsCardHTML(), ins=installCardHTML();
           /* v3.58: at a shop, the messages for home (price comparison, duplicates, a new look, installing) wait until you are home */
-          return noticeStackHTML(atShop ? [tenCardHTML(), (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())] : [tenCardHTML(), cmpCardHTML(), mergeCardHTML(), lp, ins, (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())]); })()}${low ? lowHTML() : ""}`.trim(), "shop.urgent":pbUrgent, "shop.list":(low ? "" : finishedTripHTML(done, openHere) + listBody).trim(), "shop.else":pbElse, "shop.regulars":(regAtShopFolded ? regShopFoldHTML() : planningSection()).trim() })}
+          return noticeStackHTML(atShop ? [tenCardHTML(), (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())] : [tenCardHTML(), cmpCardHTML(), mergeCardHTML(), lp, ins, (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())]); })()}${low ? lowHTML() : ""}`.trim(), "shop.urgent":pbUrgent, "shop.list":(low ? (state.items.length ? `<h3 class="lowmine" role="status">${t("Your list")}</h3>${listBody}` : "") : finishedTripHTML(done, openHere) + (openHere>0 ? sortBarHTML() : "") + listBody).trim(), "shop.else":pbElse, "shop.regulars":(regAtShopFolded ? regShopFoldHTML() : regsHTML()).trim() })}
     </div></div>
   </div>
   ${(!addOpen && srchAlign()!=="bar")?`<div class="addpill-wrap" id="shopAddFabWrap"><button class="addpill" id="shopAddFab" aria-label="${t("Add items")}"><span class="addpill-in"><span class="addpill-plus" aria-hidden="true">+</span><span class="addpill-lbl">${t("Add items")}</span></span></button></div>`:""}${/* v1.36 item 4: search bar shows even on an empty list */""}
@@ -6936,14 +6858,14 @@ const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Your setup
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Icons":"Look", "Store":"Shopping", "Sort":"Shopping", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices":"Shopping", "Membership":"Shopping", "Memberships":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
+const OPT_FOLD = { "Icons":"Look", "Store":"Shopping", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices":"Shopping", "Membership":"Shopping", "Memberships":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
 const OPT_FOLD_IN = { "Fly to cart":"Behaviour", "Memberships":"Membership", "Restore":"Backup", "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the ones around it are open
 const foldPath = k => { const a = []; for(let x=k; x; x=OPT_FOLD_IN[x]) a.push(x); return a; };   // the fold and those around it
 /* v3.77 (the household: "I would like the setting to be fitting in one page"): a fold that holds a whole group. Its rows keep their names and their (i), as on the page itself */
 const OPT_FOLD_GROUP = new Set(["Behaviour", "Adding", "Prices", "Membership"]);
 var optFolds = new Set();
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
-const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
+const OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
 /* v3.74 (the household: "when I change the style, it goes back to the setting page instead of staying inside the look page"): a
    style, Reset look and an update all reload the app. When the app reloads ITSELF while Settings is open it
    comes back to the same page, at the same place: written down just before, read once here. Closing the app and opening it again
@@ -7147,7 +7069,6 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-sound]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optSound==="1"; if(soundOn!==want) toggleSound(); });
   app.querySelectorAll("[data-opt-fly]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_fly", b.dataset.optFly); }catch(e){} render(); });   // v3.58
   app.querySelectorAll("[data-opt-regnow]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_regnow", b.dataset.optRegnow); }catch(e){} render(); });   // v2.90
-  app.querySelectorAll("[data-opt-ideas]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_ideas", b.dataset.optIdeas); if(b.dataset.optIdeas==="1") localStorage.removeItem("ml_ideashide"); }catch(e){} render(); });   // v3.31
   app.querySelectorAll("[data-opt-wake]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_wakelock", b.dataset.optWake); }catch(e){} render(); });   // v2.16
   app.querySelectorAll("[data-memb-on]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.membOn.split("|"); const m=memb(); m[k].on=(v==="1"); membSave(m); });   // v2.20 the 10% shop
   app.querySelectorAll("[data-opt-sayshop]").forEach(b=>b.onclick=()=>{ const on=b.dataset.optSayshop==="1"; try{ localStorage.setItem("ml_sayshop", on?"1":"0"); }catch(e){}
@@ -7178,7 +7099,6 @@ function wireOptions(){
   app.querySelectorAll("[data-pred-on]").forEach(b=>b.onclick=()=>{ predictCfg.on=(b.dataset.predOn==="1"); savePredictCfg(); render(); });   // B4 predictions
   app.querySelectorAll("[data-pred-freq]").forEach(b=>b.onclick=()=>{ predictCfg.freq=b.dataset.predFreq; savePredictCfg(); render(); });
   app.querySelectorAll("[data-pred-day]").forEach(b=>b.onclick=()=>{ predictCfg.day=+b.dataset.predDay; savePredictCfg(); render(); });
-  app.querySelectorAll("[data-opt-sort]").forEach(b=>b.onclick=()=>setSort(b.dataset.optSort));
   app.querySelectorAll("[data-tiledisp]").forEach(b=>b.onclick=()=>setDispBase(b.dataset.tiledisp));   // v1.29 sets the display base only; grouping is separate
   app.querySelectorAll("[data-opt-tileall]").forEach(b=>b.onclick=()=>{ const on=b.dataset.optTileall==="1"; if(tileAll()!==on) setTileAll(on); });   // v3.24
   wireUserTiles();
@@ -7204,6 +7124,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-iconstyle]").forEach(b=>b.onclick=()=>{ if(iconStyle()!==b.dataset.optIconstyle) setIconStyle(b.dataset.optIconstyle); });
   app.querySelectorAll("[data-opt-itememoji]").forEach(b=>b.onclick=()=>{ const want=b.dataset.optItememoji==="1"; if(itemEmojiOn()!==want) setItemEmoji(want); });
   app.querySelectorAll("[data-opt-qlook]").forEach(b=>b.onclick=()=>applyQuickLook(b.dataset.optQlook));   // v3.02 (U1)
+  app.querySelectorAll("[data-opt-reglay]").forEach(b=>b.onclick=()=>setReg("ml_reglay", b.dataset.optReglay)); app.querySelectorAll("[data-opt-regcat]").forEach(b=>b.onclick=()=>setReg("ml_regcat", b.dataset.optRegcat));   // v4.11
   app.querySelectorAll("[data-opt-rlook]").forEach(b=>b.onclick=()=>applyRecipeLook(b.dataset.optRlook));   // v3.92: the recipes on Plan
   app.querySelectorAll("[data-opt-apart]").forEach(b=>b.onclick=()=>setLooksApart(b.dataset.optApart==="1"));
   app.querySelectorAll("[data-opt-store]").forEach(b=>b.onclick=()=>{ const v=b.dataset.optStore;
@@ -7623,8 +7544,6 @@ function optionsBody(){
      first header suppresses it in CSS. Both names stay because they are called from many places. */
   const sectHR=h=>`<button class="optsect" data-sect="${esc(h)}">${OPT_SECT_IC[h]?optIc(OPT_SECT_IC[h]()):""}<span class="optsname">${t(h)}</span><span class="optcaret" aria-hidden="true"></span></button>`;
   const sect=sectHR;
-  let curSort = (displayFor()==="cat" && (sortModeFor()==="location"||sortModeFor()==="ai")) ? "cat" : sortModeFor();
-  if(curSort==="ai" && !aiSortOK()) curSort="location";
   return `
     ${view!=="lists" ? `<div class="optsearch${optQuery?' has':''}"><span class="optsearch-ic" aria-hidden="true">${SEARCH_SVG}</span><input id="optSearch" type="search" placeholder="${t("Search settings")}" aria-label="${t("Search settings")}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(optQuery)}"><button id="optSearchClear" type="button" aria-label="Clear search">×</button></div>
     <p class="optnone" id="optNoMatch" role="status" hidden></p>
@@ -7673,6 +7592,10 @@ function optionsBody(){
     <div class="opthint">${t("On: the items on Shop and the recipes on Plan each have their own layout. Off: one layout for both.")}</div>
     ${rowNL(two ? t("Items on Shop") : t("Items on Shop, recipes on Plan"), looks("data-opt-qlook", quickLookNow(), catOn), 1)}
     ${how}${two ? rowNL(t("Recipes on Plan"), looks("data-opt-rlook", recipeLookNow(), false), 1) : ""}`; })()}
+    ${rowNL(t("Regulars on Shop"), regSeg("data-opt-reglay", REG_LAY, regLay()), 1)}
+    <div class="opthint">${t("Your regulars and More groceries, at the end of Shop. Variable: each as wide as its words.")}</div>
+    ${rowNL(t("Their categories"), regSeg("data-opt-regcat", REG_CAT, regCat()), 1)}
+    <div class="opthint">${t("Icons: every category in view, and one tap shows only that one. Headings: all of them, under their names. One row: names that slide sideways. Shelves: folded, one opens at a time.")}</div>
     ${/* v3.35 (the household): Group by category right under Quick look; Tiles across and the Preview are gone (the looks set and show them) */""}${view!=="lists" ? `
     ${rowNL(t("Group by category"), `<div class="seg optsw"><button data-opt-caton="1" class="${catOn?'on':''}">${t("On")}</button><button data-opt-caton="0" class="${!catOn?'on':''}">${t("Off")}</button></div>`)}
     ${catOn ? rowNL(t("Group by subcategory"), `<div class="seg optsw"><button data-opt-subon="1" class="${subOn?'on':''}">${t("On")}</button><button data-opt-subon="0" class="${!subOn?'on':''}">${t("Off")}</button></div>`) : ""}` : ""}
@@ -7706,13 +7629,6 @@ function optionsBody(){
     ${(storeSel==="home" || isRealStore(storeSel)) ? `<button class="optaction" id="optSetStore" style="margin-top:2px">${PIN_SVG(14)} ${tf("Set {x} location here", { x:esc(storeName(storeById(storeSel))||t("store")) })}</button>` : ""}
     ${(()=>{ const hid=[...STORES,...(state.stores||[])].filter(s=>{ const o=storeOverride(s.id); return o.hidden && !o.removed; }); return hid.length ? `<div class="optrow" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:6px"><span class="optlabel" style="font-size:12.5px;color:var(--muted2)">${t("Hidden stores")}</span>${hid.map(s=>`<div style="display:flex;gap:7px;align-items:center"><span style="flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600">${esc((storeById(s.id)||s).name||s.id)}</span><button class="storechip" data-store-restore="${s.id}" style="flex:0 0 auto">${t("Restore")}</button><button class="storechip" data-store-delete="${s.id}" aria-label="Delete" style="flex:0 0 auto;border-color:#C24A33;color:#C24A33">✕</button></div>`).join("")}</div>` : ""; })()}
     <div style="margin:-2px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const nid=storeSel==="auto"?(useLoc&&!locState.busy&&locState.checked&&!locState.err&&locState.nearId):storeSel; return nid==="home"?HOME_SVG(14)+" ":(storeSel==="auto"&&nid&&storeById(nid))?PIN_SVG(14)+" ":""; })()}${esc(storeLabel())}</div>
-    <i class="optsubat" data-optsub=""></i>${view!=="lists" ? `<button class="optgo optfold" data-optfold="Sort" aria-expanded="${optFolds.has("Sort")}"><span class="optsname">${t("Sort")}</span><span class="optval">${t(OPT_SORT_NAME[curSort]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Sort"></i>` : ""}
-    ${view!=="lists" ? `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Sort")}</span><div class="optwide">
-      <div class="seg segfull">${(displayFor()==="flat" && shopMode && aiSortOK())?`<button data-opt-sort="ai" class="${curSort==='ai'?'on':''}">${t("✨ AI")}</button>`:""}${displayFor()==="flat"?`<button data-opt-sort="location" class="${curSort==='location'?'on':''}">${t("Location")}</button>`:""}<button data-opt-sort="cat" class="${curSort==='cat'?'on':''}">${t("Category")}</button><button data-opt-sort="alpha" class="${curSort==='alpha'?'on':''}">${t("A–Z")}</button></div>
-    </div></div>
-    <div class="opthint">${t("<b>Location</b> walks the shop you're at, aisle by aisle — its own aisle map if you have made one (under the location button on Shop), otherwise the built-in order — and at a market shows only what it sells. <b>✨ AI</b> learns the order you tick things at each shop and follows it next time. <b>Category</b>: your categories in the order they are listed, then A–Z. <b>A–Z</b>: by name. Location and AI show when the list is not grouped by category.")}</div>
-    ${(displayFor()==="flat" && curSort==="ai") ? `<div class="opthint">✨ AI learns the order you check things off at ${esc((activeStore()||{}).name||"each store")} and reorders your next trip. Pick the store in Location so it learns per shop.</div>` : ""}
-    ` : ""}
     <i class="optsubat" data-optsub=""></i>
     ${/* v3.77 (the household: "for your shop, I want to see all the time store and sort"; the rest under Behaviour, then Adding, then Prices & cards, each closed at first) */""}<button class="optgo optfold" data-optfold="Behaviour" aria-expanded="${optFolds.has("Behaviour")}"><span class="optsname">${t("Behaviour")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Behaviour"></i>${subhead("Behaviour")}
     <button class="optgo optfold" data-optfold="Fly to cart" aria-expanded="${optFolds.has("Fly to cart")}"><span class="optsname">${t("Fly to cart")}</span><span class="optval">${t(OPT_FLY_NAME[flyPref()||"normal"]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Fly to cart"></i>
@@ -7733,8 +7649,6 @@ function optionsBody(){
     ${canTalkRec() ? `${row(t("Talk without the keyboard"), `<div class="seg optsw"><button data-opt-talkrec="1" class="${talkRecOn()?'on':''}">${t("On")}</button><button data-opt-talkrec="0" class="${!talkRecOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Talk listens as soon as you press it, and your voice goes to Google to become text; the app keeps no recording. Off, Talk opens the keyboard, whose own microphone is Apple's. Each phone has its own choice.")}</div>` : ""}
     ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("What you add with + is kept in Regulars straight away, not only after a shop.")}</div>
-    ${row(t("Ideas for each category"), `<div class="seg optsw"><button data-opt-ideas="1" class="${ideasOn()?'on':''}">${t("On")}</button><button data-opt-ideas="0" class="${!ideasOn()?'on':''}">${t("Off")}</button></div>`)}
-    <div class="opthint">${t("Suggests typical items at the end of each Regulars category, until it has 8 of its own. Turning it on again brings back the ones you hid.")}</div>
     ${(view!=="lists") ? `${row(t("Restock suggestions"), `<div class="seg optsw"><button data-pred-on="1" class="${predictCfg.on?'on':''}">${t("On")}</button><button data-pred-on="0" class="${!predictCfg.on?'on':''}">${t("Off")}</button></div>`, 1).replace("<div ", `<div data-find="${t("Suggest restocks")}" `)}
     ${predictCfg.on ? `${rowNL(t("Remind me"), `<div class="seg"><button data-pred-freq="weekly" class="${predictCfg.freq==='weekly'?'on':''}">${t("Weekly")}</button><button data-pred-freq="monthly" class="${predictCfg.freq==='monthly'?'on':''}">${t("Monthly")}</button></div>`)}
     ${predictCfg.freq==='weekly' ? `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Day")}</span><div class="optwide">
@@ -7867,7 +7781,7 @@ function optionsBody(){
     <div class="optrow optconn"><span class="optlabel">${t("Web searches")}</span><span class="optdiag" id="optWebLeft" role="status">${webLeftText()}</span></div>
     ${myUid() ? `<button class="optaction" id="optUid" style="margin-top:10px">${t("Copy this account's id")}</button>` : ""}
     ${stuckLog().length ? `<button class="optaction" id="optStuck" style="margin-top:10px">${tf("Screen log · {n}", { n:stuckLog().length })}</button>` : ""}
-    ${(view!=="lists" && displayFor()==="flat" && curSort==="ai" && aiSeenCount()>0) ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("♻︎ Reset AI — restart from category")}</button>` : ""}`;
+    ${(view!=="lists" && sortRun()==="ai") ? `<button class="optaction" id="optResetAI" style="margin:-2px 0 10px">${t("Forget the aisle order learned here")}</button>` : ""}`;
 }
 function renderSettingsPage(){
   app.innerHTML = `
@@ -8206,17 +8120,8 @@ function wire(){
     saf.onpointerdown=pressStart; saf.onpointerleave=pressCancel; saf.onpointercancel=pressCancel;
     saf.onpointerup=()=>{ pressCancel(); if(longFired){ fabMoveOpen=true; render(); } else openAdd(); }; }
   const rsa=app.querySelector("[data-reg-showall]"); if(rsa) rsa.onclick=()=>{   // v1.24 "Regulars" header — shown by default; tap to hide/show the categories
-    if(_low && state.buyAgain.length){ _lowReg=!_lowReg; if(_lowReg && collapse.regAll===false){ collapse.regAll=true; localStorage.setItem(LS.collapse, JSON.stringify(collapse)); } render(); return; }   // v4.08: opened here, it stays open once one is tapped
     collapse.regAll = (collapse.regAll===false); localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); };
-  app.querySelectorAll("[data-idea]").forEach(b=>{ const p=b.dataset.idea.split("|"), cat=p.pop(), name=p.join("|");   // v3.31
-    b.onclick=()=>ideaAdd(name, cat); });
-  app.querySelectorAll("[data-ideas]").forEach(b=>{ const cat=b.dataset.ideas;   // v3.31: tap shows the ideas, a long press hides them
-    b.oncontextmenu=e=>e.preventDefault(); b.onpointerdown=pressStart; b.onpointerleave=pressCancel; b.onpointercancel=pressCancel;
-    b.onpointerup=()=>{ pressCancel(); if(longFired){ ideasHide(cat); return; } ideasOpen[cat]=Math.min(2,(ideasOpen[cat]||0)+1); render(); }; });
-  app.querySelectorAll("[data-regc]").forEach(b=>{ const id=b.dataset.regc;   // v1.24 each regulars category collapsed by default; tap to open (tracked in regOpen)
-    b.onclick=()=>{ if(!collapse.regOpen) collapse.regOpen=[];
-      collapse.regOpen = collapse.regOpen.includes(id) ? collapse.regOpen.filter(x=>x!==id) : [...collapse.regOpen, id];
-      localStorage.setItem(LS.collapse, JSON.stringify(collapse)); render(); }; });
+  regsWire(app); wireSortBar();
   /* v2.56 item 5: hold a Regular (the usual 450 ms buzz), then move the finger more than 8px — it drags within its category
      instead of opening its details; letting go renumbers the category's `pos` 0..n-1 (ts bumped so the order syncs).
      A hold with no movement still opens the details as before. touch-action and the touchmove block only apply once held,

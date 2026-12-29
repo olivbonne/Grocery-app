@@ -56,7 +56,7 @@ function onbCardHTML(){
      by Hide, or by Done once all three are ticked. Replaces v2.48's "How it works" tip (its message is step 3). */
   if(A.shopMode && onb.fresh && !onb.guide){
     const steps = [
-      { done:(A.state.buyAgain||[]).length>=3, text:A.t("Tap a few Ideas under your Regulars — they go on the list and stay one tap away."), btn:`<button class="colbtn2" id="onbGuideIdeas">${A.t("Show me")}</button>` },
+      { done:(A.state.buyAgain||[]).length>=3, text:A.t("Tap a few in More groceries, at the end of Shop. They stay in your regulars, one tap away."), btn:`<button class="colbtn2" id="onbGuideIdeas">${A.t("Show me")}</button>` },
       { done:!!onb.smart, text:A.t("Paste a message or a list into + — Smart add sorts it into items."), btn:`<button class="colbtn2" id="onbGuideSmart">${A.t("Try it")}</button>` },
       { done:Object.keys(A.state.purch||{}).length>0, text:A.t("In the shop, tick things off, then Save to Regulars."), btn:"" } ];
     const all = steps.every(s=>s.done);

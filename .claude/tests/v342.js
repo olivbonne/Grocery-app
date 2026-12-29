@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v3.42 — the household (December 2026): "after editing an item in Regulars, do not scroll up to the shopping list — stay in the same
    position"; "only allow the owner (me) to push a new look to every phone".
 
@@ -49,11 +50,11 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     /* 1 — Regulars keep their place after a long edit */
     const { ctx, pg } = await phone('O', ['O', 'P']);
     await pg.addStyleTag({ content: '*{overflow-anchor:none!important}' });   // as an iPhone: no scroll anchoring
-    const label = () => pg.evaluate(() => Math.round(document.querySelector('[data-regc="meat"]').getBoundingClientRect().top));
-    await pg.evaluate(() => document.querySelector('[data-regc="meat"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300);
-    await pg.click('[data-regc="meat"]'); await pg.waitForTimeout(600);
+    const label = () => pg.evaluate(() => Math.round(document.querySelector('[data-rgcat="a|meat"]').getBoundingClientRect().top));
+    await pg.evaluate(() => document.querySelector('[data-rgcat="a|meat"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300);
+    await pg.click('[data-rgcat="a|meat"]'); await pg.waitForTimeout(600);
     const longEdit = async (name, close) => {
-      const t = pg.locator('.pill.reg-out').filter({ hasText: name }); await t.scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
+      const t = pg.locator('.rgi.reg-out').filter({ hasText: name }); await t.scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
       const b = await t.boundingBox(); const y0 = await label();
       await t.dispatchEvent('pointerdown', { pointerId: 1, clientX: b.x + 5, clientY: b.y + 5 }); await pg.waitForTimeout(700); await t.dispatchEvent('pointerup', { pointerId: 1 }); await pg.waitForTimeout(500);
       const open = await pg.evaluate(() => !!document.getElementById('sheet'));

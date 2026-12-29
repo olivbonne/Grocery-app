@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v3.41 — the household (December 2026): "when I press an item from Regulars, do not scroll up — keep me at the same position; same
    when an item is edited in Regulars"; "when I long-press an item and Save, add it to the shopping list directly"; the parked
    ⋯ menu words ("Show cards", "Read receipt", the receipt mark); "push this to all users now".
@@ -44,15 +45,15 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","1"); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
     await pg.addStyleTag({ content: '*{overflow-anchor:none!important}' });   // as an iPhone: no scroll anchoring
-    const label = () => pg.evaluate(() => Math.round(document.querySelector('[data-regc="meat"]').getBoundingClientRect().top));
-    await pg.evaluate(() => document.querySelector('[data-regc="meat"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300);
-    await pg.click('[data-regc="meat"]'); await pg.waitForTimeout(600);
-    const t = pg.locator('.pill.reg-out').filter({ hasText: 'Meat reg 5' }); await t.scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
+    const label = () => pg.evaluate(() => Math.round(document.querySelector('[data-rgcat="a|meat"]').getBoundingClientRect().top));
+    await pg.evaluate(() => document.querySelector('[data-rgcat="a|meat"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300);
+    await pg.click('[data-rgcat="a|meat"]'); await pg.waitForTimeout(600);
+    const t = pg.locator('.rgi.reg-out').filter({ hasText: 'Meat reg 5' }); await t.scrollIntoViewIfNeeded(); await pg.waitForTimeout(300);
     const y0 = await label();
     await t.click(); await pg.waitForTimeout(40); await pg.evaluate(() => window.scrollTo(0, 0));   // the phone throws the page up
     await pg.waitForTimeout(700); const y1 = await label();
     ok('a tap on a Regular keeps its category where it was, even when the page is thrown to the top', Math.abs(y1 - y0) <= 2, JSON.stringify({ y0, y1 }));
-    const t2 = pg.locator('.pill.reg-out').filter({ hasText: 'Meat reg 6' }); const b2 = await t2.boundingBox(); const y2 = await label();
+    const t2 = pg.locator('.rgi.reg-out').filter({ hasText: 'Meat reg 6' }); const b2 = await t2.boundingBox(); const y2 = await label();
     await t2.dispatchEvent('pointerdown', { pointerId: 1, clientX: b2.x + 5, clientY: b2.y + 5 }); await pg.waitForTimeout(700); await t2.dispatchEvent('pointerup', { pointerId: 1 }); await pg.waitForTimeout(900);
     const open = await pg.evaluate(() => !!document.getElementById('sheet'));
     await pg.evaluate(() => window.scrollTo(0, 0));   // a field in the sheet scrolls the page under it

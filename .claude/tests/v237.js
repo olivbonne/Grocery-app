@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.37 — the household's five items of 15 October (second batch).
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -126,7 +127,7 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 4 the Regulars "+" tile ─────────────────────────────────────── */
     await mk({ doc:{ buyAgain:[{ name:'Cream', cat:'fresh', qty:1, ts:1 }] } });
-    await tap('[data-regc="bulk"]');
+    await tap('[data-rgcat="a|bulk"]');
     await tap('[data-ba-new="bulk"]'); await page.waitForTimeout(700);
     const t4 = await page.evaluate(()=>({ sheet:!!document.querySelector('#addSheet'), main:!!document.querySelector('#mainInput'), old:!!document.querySelector('#bnTitle'), ph:(document.querySelector('#mainInput')||{}).placeholder||'' }));
     ok('(4) the "+" tile opens the same add sheet as "+ Add items", not the little "New Regular" sheet', t4.sheet && t4.main && !t4.old, JSON.stringify(t4));

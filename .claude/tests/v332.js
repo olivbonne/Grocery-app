@@ -72,13 +72,13 @@ const MSG = "Can you get baguette  , feta cheeese, our fav cheese on your way ba
     const place = async sel => { await pg.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); await pg.waitForTimeout(300);
       const a = await pg.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().top), sel); await pg.click(sel); await pg.waitForTimeout(500);
       const z = await pg.evaluate(s => ({ top: Math.round(document.querySelector(s).getBoundingClientRect().top), sy: Math.round(scrollY) }), sel); return { before: a, after: z.top, sy: z.sy }; };
-    const p1 = await place('[data-regc="vegetable"]');
-    const p2 = await place('[data-regc="meat"]');
+    const p1 = await place('[data-rgcat="a|vegetable"]');
+    const p2 = await place('[data-rgcat="a|"]');
     ok('a tap on a Regulars category keeps it where it was, even when the redraw drops the page to the top (iPhone)', Math.abs(p1.before - p1.after) <= 2 && p1.sy > 300 && Math.abs(p2.before - p2.after) <= 2, JSON.stringify({ p1, p2 }));
-    const r1 = await pg.evaluate(() => { const b = document.querySelector('[data-reg-add^="Reg 1|"]'); b.scrollIntoView({ block: 'center' }); return Math.round(b.closest('.regcat').querySelector('[data-regc]').getBoundingClientRect().top); });
+    const r1 = await pg.evaluate(() => { const b = document.querySelector('[data-reg-add^="Reg 1|"]'); b.scrollIntoView({ block: 'center' }); return Math.round(b.getBoundingClientRect().top); });
     await pg.click('[data-reg-add^="Reg 1|"]'); await pg.waitForTimeout(600);
-    const r2 = await pg.evaluate(() => Math.round(document.querySelector('[data-regc="vegetable"]').getBoundingClientRect().top));
-    ok('…and tapping a Regular (it goes on the list, the page grows above) keeps its category where it was', Math.abs(r1 - r2) <= 2, JSON.stringify({ r1, r2 }));
+    const r2 = await pg.evaluate(() => Math.round(document.querySelector('[data-regk^="Reg 1|"]').getBoundingClientRect().top));   // SUPERSEDED by v4.11: the regular itself is what stays
+    ok('…and tapping a Regular (it goes on the list, the page grows above) keeps it where it was', Math.abs(r1 - r2) <= 2, JSON.stringify({ r1, r2 }));
     await ctx.close();
 
     /* pasting a message */

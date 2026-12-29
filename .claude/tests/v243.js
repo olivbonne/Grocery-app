@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.43 — the household's items of 19 October: a Regular picked in "+ Add items" opens Edit item at once; (a) an account
    made from the email link can set a password. (Items e and f — the phone-features layer and the module split — change no
    behaviour: every older suite is their test.)
@@ -107,7 +108,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     await shot('pick');
     await page.locator('#addDone').click({ force:true }); await page.waitForTimeout(1600);
     await mk({ doc:{ buyAgain:[{ name:'Sourdough', cat:'fresh', qty:1, ts:1 }] } });
-    await page.locator('[data-regc="fresh"]').first().click(); await page.waitForTimeout(400);
+    await page.locator('[data-rgcat="a|fresh"]').first().click(); await page.waitForTimeout(400);
     await page.locator('[data-reg-add^="Sourdough|"]').first().click(); await page.waitForTimeout(500);
     ok('(1) …while a tap under "Add from your regulars" still just adds it', await page.evaluate(()=>!document.querySelector('#addSheet') && JSON.parse(localStorage.getItem('ml_cache_v101')).items.some(i=>i.name==='Sourdough')), '');
 

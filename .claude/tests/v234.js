@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.34 — the household's eight items (14 October 2026).
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -115,13 +116,13 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 5 Regulars ──────────────────────────────────────────────────── */
     await mk({ doc:{ buyAgain:[{ name:'Cream', cat:'fresh', qty:1, ts:1 }] } });
-    const rc = await page.evaluate(()=>[...document.querySelectorAll('.regcat .regcatlbl')].map(b=>b.dataset.regc));
+    const rc = await page.evaluate(()=>[...document.querySelectorAll('[data-rgcat]')].map(b=>b.dataset.rgcat.slice(2)).filter(Boolean));
     ok('(5) "Add from your regulars" lists every category, even those with no Regulars yet', rc.length===9 && rc.includes('bulk') && rc.includes('fresh'), JSON.stringify(rc));
-    await tap('[data-regc="fresh"]');
+    await tap('[data-rgcat="a|fresh"]');
     /* SUPERSEDED by v3.31: an Ideas tile now sits between the Regulars and the "+" (the tile before last). Still protected: the
        category's Regulars come first and the "+" that adds one straight into it is the last tile. */
-    ok('(5) …an opened category ends with a "+" tile after its Regulars', await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-regc="fresh"]')); const t=r && [...r.querySelectorAll('.pills > *')]; return !!(t && t.length>=2 && t[0].matches('[data-regk]') && t[t.length-1].matches('[data-ba-new="fresh"]')); }), await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-regc="fresh"]')); return JSON.stringify(r && [...r.querySelectorAll('.pills > *')].map(e=>e.className+' '+Object.keys(e.dataset).join(','))); }));
-    await tap('[data-regc="bulk"]');
+    ok('(5) …an opened category ends with a "+" tile after its Regulars', await page.evaluate(()=>{ const r=document.querySelector('.rgbox'); const t=r && [...r.children]; return !!(t && t.length>=2 && t[0].matches('[data-regk]') && t[t.length-1].matches('[data-ba-new="fresh"]')); }), await page.evaluate(()=>{ const r=[...document.querySelectorAll('.regcat')].find(x=>x.querySelector('[data-rgcat="a|fresh"]')); return JSON.stringify(r && [...r.querySelectorAll('.pills > *')].map(e=>e.className+' '+Object.keys(e.dataset).join(','))); }));
+    await tap('[data-rgcat="a|bulk"]');
     await shot('regulars');
     /* SUPERSEDED by v2.37: the tile opens the same add sheet as "+ Add items" (the household's item 4), not a sheet asking for a
        name. Still protects: what is typed after tapping it becomes a Regular in that category. */

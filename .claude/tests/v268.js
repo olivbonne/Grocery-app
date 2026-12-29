@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.68 — the household's batch: Regulars by note, notes remembered, the note as text + chosen tiles, one pill height,
    no lines, more shape settings, no AI explanation, Theme / Group / Sort in the Shop menu, bigger line under the name.
 
@@ -74,10 +75,10 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     let c = await cache();
     const chilis = c.buyAgain.filter(r=>r.name==='Chili').map(r=>r.note).sort();
     ok('"Chili · large, red" and "Chili · small, green" are two Regulars', JSON.stringify(chilis)==='["large, red","small, green"]', JSON.stringify(c.buyAgain));
-    await page.locator('[data-regc="vegetable"]').first().click().catch(()=>{}); await page.waitForTimeout(500);
-    const tiles = await page.evaluate(()=>[...document.querySelectorAll('.pill.reg-in, .pill.reg-out')].filter(p=>/Chili/.test(p.textContent)).map(p=>p.textContent.replace(/\s+/g,' ').trim()));
+    await page.locator('[data-rgcat="a|vegetable"]').first().click().catch(()=>{}); await page.waitForTimeout(500);
+    const tiles = await page.evaluate(()=>[...document.querySelectorAll('.rgi.reg-in, .rgi.reg-out')].filter(p=>/Chili/.test(p.textContent)).map(p=>p.textContent.replace(/\s+/g,' ').trim()));
     ok('…both show as tiles, each with its note', tiles.length===2 && tiles.some(t=>/large, red/.test(t)) && tiles.some(t=>/small, green/.test(t)), JSON.stringify(tiles));
-    const red = page.locator('.pill.reg-out', { hasText:'large, red' }).first();
+    const red = page.locator('.rgi.reg-out', { hasText:'large, red' }).first();
     if(await red.count()){ await red.click(); await page.waitForTimeout(500); }
     c = await cache();
     ok('tapping the red one adds a second Chili with its own note (not merged into the green one)', c.items.filter(i=>i.name==='Chili').map(i=>i.note).sort().join('|')==='large, red|small, green', JSON.stringify(c.items));
@@ -101,16 +102,16 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* D. the Shop menu */
     await openLook(page);   /* SUPERSEDED by v3.96: the display options left the ⋯; they are in Settings › Look only. Still protects the same controls, there */
-    const m0 = await page.evaluate(()=>({ theme:document.querySelectorAll('[data-opt-theme]').length, cat:document.querySelectorAll('[data-opt-caton]').length, sort:[...document.querySelectorAll('[data-opt-sort]')].map(b=>b.dataset.optSort) }));
+    const m0 = await page.evaluate(()=>({ theme:document.querySelectorAll('[data-opt-theme]').length, cat:document.querySelectorAll('[data-opt-caton]').length, sort:document.querySelectorAll('[data-opt-sort]').length }));
     /* SUPERSEDED by v3.34: Group by category is one switch, not an On/Off pair (data-sm-caton carries the state it turns to). Still protected: all three are in the menu */
-    ok('Settings has Theme, Group by category and Sort', m0.theme===2 && m0.cat===2 && m0.sort.includes('cat') && m0.sort.includes('alpha'), JSON.stringify(m0));
+    ok('Settings has Theme and Group by category; Sort is on the list (SUPERSEDED by v4.11)', m0.theme===2 && m0.cat===2 && m0.sort===0, JSON.stringify(m0));
     await page.locator('[data-opt-theme="dark"]').click(); await page.waitForTimeout(300);
     await page.locator('[data-opt-caton="1"]').click(); await page.waitForTimeout(300);
     const m1 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), caton:localStorage.getItem('ml_caton'), open:!!document.querySelector('.optpage') }));
     ok('…they work, and the page stays', m1.theme==='dark' && m1.caton==='1' && m1.open, JSON.stringify(m1));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-menu.png') });
-    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); await require('./_nav.js').openSettings(page);
-    await page.evaluate(()=>document.querySelector('[data-opt-sort="alpha"]').click()); await page.waitForTimeout(300);   // SUPERSEDED by v4.04: it was in the ⋯, which is gone; Settings › Shopping has it
+    await page.locator('#cartNav').first().click(); await page.waitForTimeout(900); await page.locator('#lsBtn').click(); await page.waitForTimeout(200);
+    await page.locator('[data-lsort="alpha"]').click(); await page.waitForTimeout(300);   // SUPERSEDED by v4.04: it was in the ⋯, which is gone; Settings › Shopping has it
     ok('…Sort too', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), await page.evaluate(()=>localStorage.getItem('ml_sorts')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

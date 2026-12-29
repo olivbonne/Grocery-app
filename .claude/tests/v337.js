@@ -31,13 +31,13 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
       localStorage.setItem("ml_lists", JSON.stringify([{code:"v101",name:"Groceries"}])); localStorage.setItem("ml_lastlist","v101"); localStorage.setItem("ml_me","O"); if(localStorage.getItem("ml_optcoll")===null) localStorage.setItem("ml_optcoll","[]");
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1}));
       localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_largecols","3"); localStorage.setItem("ml_displays", JSON.stringify({shop:"large"})); localStorage.setItem("ml_caton","1");
-      localStorage.setItem("ml_reghdbg","sand"); })()`);
+      localStorage.setItem("ml_reghdbg","sand"); localStorage.setItem("ml_regcat","heads"); })()`);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400);
-    const m = () => pg.evaluate(() => { const r = document.querySelector('.regcatlbl'), c = document.querySelector('.catheadchip.catcalm');
+    const m = () => pg.evaluate(() => { const r = document.querySelector('.rgch h3') /* SUPERSEDED by v4.11: the categories' names in Regulars, with Headings */, c = document.querySelector('.catheadchip.catcalm');
       const g = x => { const s = getComputedStyle(x); return { rad: s.borderTopLeftRadius, pl: s.paddingLeft, pt: s.paddingTop, mt: s.marginTop }; };
       return { reg: r && g(r), cat: c && g(c), chead: c && getComputedStyle(c.closest('.chead')).marginTop }; });
     const a = await m();
-    ok('untouched, both headings look as before', a.reg && a.cat && a.reg.rad === '13px' && a.reg.pl === '11px' && a.reg.pt === '7px' && a.reg.mt === '10px'
+    ok('untouched, both headings look as before', a.reg && a.cat && a.reg.rad === '13px' && a.reg.pl === '11px' && a.reg.pt === '7px' && a.reg.mt === '0px'
       && a.cat.rad === '13px' && a.cat.pl === '4px' && a.cat.pt === '7px' && a.chead === '0px', JSON.stringify(a));
     await openSettings(pg, true); await pg.waitForTimeout(700);
     await pg.click('#optTileLook') /* SUPERSEDED by v3.75: Advanced tile look, from Shopping */; await pg.waitForTimeout(700); /* SUPERSEDED by v3.49: the Headings area, not a folded header */ await pg.click('[data-lk-area="heads"]'); await pg.waitForTimeout(500);
@@ -49,7 +49,7 @@ const it = (id, n, c) => ({ id, name: n, cat: c, qty: 1, weight: "", checked: fa
     await tap('chdr', -1, 13); await tap('chdx', 1, 6); await tap('chdy', 1, 2); await tap('chdg', 1, 8);
     await pg.evaluate(() => document.getElementById('cartNav').click()); await pg.waitForTimeout(900);
     const b = await m();
-    ok('the steppers change the Regulars heading: corner 4, inside 16/10, 16px above', b.reg && b.reg.rad === '4px' && b.reg.pl === '16px' && b.reg.pt === '10px' && b.reg.mt === '16px', JSON.stringify(b.reg));
+    ok('the steppers change the Regulars heading: corner 4, inside 16/10, 6px above', b.reg && b.reg.rad === '4px' && b.reg.pl === '16px' && b.reg.pt === '10px' && b.reg.mt === '6px', JSON.stringify(b.reg));
     ok('…and the list heading: square, inside 10/9, 8px above', b.cat && b.cat.rad === '0px' && b.cat.pl === '10px' && b.cat.pt === '9px' && b.chead === '8px', JSON.stringify(b));
     await pg.click('.chead .plus[data-add="fresh"]'); await pg.waitForTimeout(600);
     const chips = await pg.evaluate(() => [...document.querySelectorAll('.catsugchip')].filter(b => /^Yogurt/.test(b.textContent)).map(b => b.textContent.trim()));
