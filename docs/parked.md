@@ -102,6 +102,7 @@ prices from receipts but there may be a better way to import all the shop data."
   database move, since the price records live there.
 
 ## What is already at home — photo, barcodes, video (October 2026)
+(A) was built as v2.94 and became, in v4.10, a photo that shows what is probably missing (`js/missing.js`). (B) and video are still open.
 The household (25 Oct 2026): keep both as future options — (A) the AI recognises the products in one photo of the fridge or
 pantry (brand, product, size), matched to the Regulars and the list as "you have it", confirmed before anything changes;
 (B) live scanning of several barcodes at once, which needs the native (App Store) app. "I want to explore the feasibility

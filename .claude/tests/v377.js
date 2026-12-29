@@ -59,7 +59,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     const v = s => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length, s);
     await open('Shopping'); await tap('[data-optfold="Prices & cards"]'); await pg.evaluate(() => document.querySelector('[data-optfold="Prices & cards"]').scrollIntoView({ block: 'start' })); await pg.evaluate(() => scrollBy(0, -90)); await pg.waitForTimeout(250); await shot('prices');
     const rows = () => pg.evaluate(() => { const k = [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length), i = k.findIndex(e => e.dataset.optfold === 'Prices & cards'), o = [];
-      for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.findIndex(e => e.id === 'optFridge') - 2].id }; });   // SUPERSEDED by v3.96: Tools comes after it
+      for (const e of k.slice(i + 1)) { const n = e.querySelector('.optsname, .optlabel'); if (n) { const t = n.childNodes[0], r = document.createRange(); r.selectNodeContents(t); o.push({ n: t.textContent.trim(), h: r.getClientRects().length }); } } return { o, end: k[k.findIndex(e => e.id === 'optCompare') - 2].id }; });   // SUPERSEDED by v3.96: Tools comes after it
     const r0 = await rows();
     ok('Prices & cards, in the order asked for', r0.o.map(x => x.n).join('|') === "Read the receipt after a shop|Memberships|Cards|Share my prices with others|Weekly shelf prices", JSON.stringify(r0));
     ok('…each name on one line', r0.o.every(x => x.h === 1), JSON.stringify(r0.o)); ok('…and shelf prices is the last of Prices & cards', r0.end === 'optFeedOff', r0.end);
@@ -82,7 +82,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
 
     /* the whole page: what is used less is folded */
     await open('Shopping'); const line = () => pg.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > .optcell')].filter(e => e.getClientRects().length).map(e => (e.querySelector('.optsname, .optlabel, .olb-t > span') || e).childNodes[0].textContent.trim()).join('|'));
-    const l0 = await line(), L0 = /* SUPERSEDED by v3.92: the tiles are in Look (v392.js) */ "Your shop|Store|Sort|Behaviour|Adding|Prices & cards|Tools|What's in the fridge?|Which store is cheaper|What we spend";   // v3.96: Tools
+    const l0 = await line(), L0 = /* SUPERSEDED by v3.92: the tiles are in Look (v392.js) */ "Your shop|Store|Sort|Behaviour|Adding|Prices & cards|Tools|Which store is cheaper|What we spend";   // v3.96: Tools
     ok('Shopping: Store and Sort always show; Behaviour, Adding and Prices & cards are closed rows', l0 === L0, l0);
     /* the iPhone in the household's pictures is 428 by 926, less 47 at the top and 34 at the bottom that this browser has not; 390 by 844 is the smaller one of that year */
     const fit = []; for (const [w, h] of [[428, 845], [390, 763]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(350); fit.push(await pg.evaluate(() => { const e = document.querySelector('#optSpend').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return { last: Math.round(e.bottom + scrollY), nav: Math.round(n.top) }; })); await shot('one-screen-' + w); }

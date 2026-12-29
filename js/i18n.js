@@ -8,6 +8,28 @@
 
    Never translate stored data, item or list names, or text sent to the server — only what is shown to the person. */
 export const FR = {
+  /* v4.10 one photo: what it shows, and what's probably missing from the fridge */
+  "A list, a recipe, a receipt or your fridge": "Une liste, une recette, un ticket ou votre frigo",
+  "What's in the photo?": "Qu'y a-t-il sur la photo ?",
+  "Shopping list": "Liste de courses",
+  "Fridge or freezer": "Frigo ou congélateur",
+  "Probably missing": "Sans doute manquant",
+  "Looking for what's missing…": "Recherche de ce qui manque…",
+  "There is nothing to compare the photo with yet. Finish two shops with Done, or plan a dinner, and a photo of the fridge shows what's missing.": "Il n'y a encore rien à quoi comparer la photo. Terminez deux courses avec OK, ou prévoyez un dîner, et une photo du frigo montrera ce qui manque.",
+  "Not in the photo, and you're due to buy it or a dinner needs it. Tap to add.": "Absent de la photo, et bientôt à racheter ou nécessaire à un dîner. Touchez pour ajouter.",
+  "Nothing you're due to buy seems to be missing.": "Rien de ce que vous devez racheter ne semble manquer.",
+  "Add the door or a drawer": "Ajouter la porte ou un tiroir",
+  "Finds things this photo didn't show": "Trouve ce que cette photo ne montrait pas",
+  "Found: {x}": "Trouvé : {x}",
+  "Nothing more turned up.": "Rien de plus n'a été trouvé.",
+  "On your list, but in the photo: {x}": "Sur votre liste, mais sur la photo : {x}",
+  "Take off": "Retirer",
+  "Took 1 item off the list": "1 article retiré de la liste",
+  "Took {n} items off the list": "{n} articles retirés de la liste",
+  "Maybe, or just hidden": "Peut-être, ou juste caché",
+  "Done · {n} added": "OK · {n} ajoutés",
+  "Not a fridge?": "Ce n'est pas un frigo ?",
+  "These photos are too big together.": "Ces photos sont trop lourdes ensemble.",
   /* v4.08 the empty Shop page */
   "every day": "chaque jour",
   "every week": "chaque semaine",

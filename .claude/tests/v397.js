@@ -76,30 +76,30 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
 
     /* ── Photo ── */
     await photo(pg); let s = await sheet(pg); await shot(pg, 'photo');
-    ok('the +, Photo: Camera, Photo library, File, from top to bottom', good(s, 'Photo of your list'), JSON.stringify(s));
+    ok('the +, Photo: Camera, Photo library, File, from top to bottom', good(s, 'PhotoA list, a recipe, a receipt or your fridge'), JSON.stringify(s));
     ok('…and nothing has been opened on the phone yet', (await pg.evaluate(() => window.__in.length)) === 0);
     await tap(pg, '#phClose'); const c1 = await has(pg, '#photoAsk'); await photo(pg); await pg.mouse.click(195, 120); await pg.waitForTimeout(200); const c2 = await has(pg, '#photoAsk'); await photo(pg); await pg.keyboard.press('Escape'); const c3 = await has(pg, '#photoAsk');
     ok('Cancel, a tap outside and Escape each close it', !c1 && !c2 && !c3, [c1, c2, c3].join());
     for (const [way, want] of [['camera', 'image/*|environment|true'], ['library', 'image/*||true'], ['file', 'application/octet-stream||true']]) {
       await photo(pg); pg.sent.length = 0; const got = await choose(pg, way, img('list.png')); await pg.waitForTimeout(300);
-      ok(`…${way}: asks the phone for the right thing, and the picture is read`, got === want && pg.sent.join() === '/api/recipe', got + ' ' + pg.sent.join());
+      ok(`…${way}: asks the phone for the right thing, and the picture is read`, got === want && pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.10: what the photo shows is looked at first (vmissing.js) */, got + ' ' + pg.sent.join());
       await pg.evaluate(() => { const b = document.querySelector('#smartBg'); if (b) b.click(); }); await pg.waitForTimeout(300); }
     await photo(pg); pg.sent.length = 0; await choose(pg, 'file', { name: 'receipt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
     ok('a file that isn\'t a picture is turned away in words, and nothing is sent', pg.sent.length === 0 && !(await has(pg, '#smartBg')) && /isn't a picture/.test(await pg.locator('#toast').textContent()), pg.sent.join());
-    await photo(pg); pg.sent.length = 0; await choose(pg, 'file', img('IMG_1.HEIC', '')); ok('a picture the phone gives no type for goes by its name', pg.sent.join() === '/api/recipe', pg.sent.join());
+    await photo(pg); pg.sent.length = 0; await choose(pg, 'file', img('IMG_1.HEIC', '')); ok('a picture the phone gives no type for goes by its name', pg.sent.join() === '/api/fridge,/api/recipe' /* SUPERSEDED by v4.10: what the photo shows is looked at first (vmissing.js) */, pg.sent.join());
     await pg.evaluate(() => { const b = document.querySelector('#smartBg'); if (b) b.click(); }); await pg.waitForTimeout(300);
 
     /* ── the receipt, the same ── */
     await tap(pg, '#tcRcpt'); s = await sheet(pg); await shot(pg, 'receipt'); ok('the receipt button: the same three, in the same order', good(s, 'Read a receipt'), JSON.stringify(s));
     pg.sent.length = 0; const rin = await choose(pg, 'camera', img('r.png')); ok('…and the picture goes to the receipt reader', rin === 'image/*|environment|true' && pg.sent.join() === '/api/receipt', rin + ' ' + pg.sent.join());
     await tap(pc, '#tcRcpt'); ok('not on an iPhone, File asks for pictures', (await choose(pc, 'file', img('r.png'))) === 'image/*||true');
-    await photo(small); s = await sheet(small); ok('in French at 320 wide it fits', good(s, 'Photo de votre liste', 'Appareil photo,Photothèque,Fichier'), JSON.stringify(s)); await shot(small, 'fr');
+    await photo(small); s = await sheet(small); ok('in French at 320 wide it fits', good(s, 'PhotoUne liste, une recette, un ticket ou votre frigo', 'Appareil photo,Photothèque,Fichier'), JSON.stringify(s)); await shot(small, 'fr');
 
     /* ── Type ── */
     await tap(ty, '#shopAddFab'); await tap(ty, '#addFan [data-way="type"]', 1200); await shot(ty, 'type');
     const row = await ty.evaluate(() => [...document.querySelectorAll('#addBg .addstart')].map(b => b.textContent.trim()));
     ok('Type: no camera and no photos above the keyboard, Smart add stays', await has(ty, '#mainInput') && row.length === 1 && /Smart add/.test(row[0]) && !(await has(ty, '[data-add-photo]')), row.join());
-    if (await has(wide, '#shopAddFabWrap')) { await tap(wide, '#shopAddFab', 1200); const n = await wide.evaluate(() => document.querySelectorAll('[data-add-photo]').length); await tap(wide, '[data-add-photo]'); s = await sheet(wide); ok('the wide Add items button has no Photo of its own, so its sheet keeps one, with the same three', n === 1 && good(s, 'Photo of your list'), n + JSON.stringify(s)); }
+    if (await has(wide, '#shopAddFabWrap')) { await tap(wide, '#shopAddFab', 1200); const n = await wide.evaluate(() => document.querySelectorAll('[data-add-photo]').length); await tap(wide, '[data-add-photo]'); s = await sheet(wide); ok('the wide Add items button has no Photo of its own, so its sheet keeps one, with the same three', n === 1 && good(s, 'PhotoA list, a recipe, a receipt or your fridge'), n + JSON.stringify(s)); }
     else ok('the wide Add items button can be chosen (the key it is stored under)', false);
 
     /* ── Plan: the top row, the week, the wall ── */

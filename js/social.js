@@ -11,7 +11,7 @@
      address: 'p-' + its id, and it stays in the list.
    What this phone has said is in ml_soc_mine ({ key: { v, t, s, at, sent } }): `sent` is what the sums hold of it, so whatever could not be sent (no signal, the
    question not answered yet) goes later. A = the app's side, H = js/recipes.js's helpers: set by boot(). */
-import * as C from "./comments.js?v=4.09";
+import * as C from "./comments.js?v=4.10";
 let A = null, H = null;
 const FIELDS = ["u", "d", "s", "a", "b", "c", "e", "f"], NIL = "00000000", HOURS = 3600000, FEW = 10;
 const WORDS = [["a", "Delicious"], ["b", "Easy"], ["c", "Go-to"], ["e", "Makes leftovers"], ["f", "Kids liked it"]];

@@ -112,7 +112,7 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
        limit the prompt still shows, and reading one says so (30) instead of reading. */
     const capOn = (await card())!==null;
     const [fcCap] = await Promise.all([page.waitForEvent('filechooser'), pickPhoto(page, '#tcRcpt')]);
-    await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForTimeout(800);
+    await fcCap.setFiles({ name:'r.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64') }); await page.waitForFunction(()=>/receipts read on this phone today/.test(document.body.innerText||''), null, { timeout:8000 }).catch(()=>{});   // waits for the words, up to 8 s: a fixed 0.8 s was too short on a busy runner
     const capTxt = await page.evaluate(()=>document.body.innerText||'');
     ok('at today\'s receipt limit the Receipt button still shows, and reading one says so', capOn && /30 receipts read on this phone today/.test(capTxt), capTxt.replace(/\s+/g,' ').slice(0,160));
     await mk(L17, `localStorage.setItem("ml_rcptnudge", String(Date.now()-4*3600*1000));`);
