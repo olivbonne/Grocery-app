@@ -6,6 +6,9 @@
    access to the repo, so it must never leak into a log, a response or a URL; and the endpoint must
    accept only a small, fixed shape so it cannot be used to post arbitrary content.
 
+   SUPERSEDED in part by v4.11 (O: feedback is kept privately, never in the public repo or its issues): only a crash is a GitHub issue
+   now. What the notes themselves do is in api-inbox.js; the GitHub checks below send crashes.
+
    WHAT THESE CHECKS HAVE TO PROVE:
    - only POST; a bad body, blank or oversized text, or an unknown kind is "bad_request";
    - not configured -> exactly one "[feedback]" log line, and nothing is fetched;
@@ -80,13 +83,16 @@ const TOKEN = 'SECRET-TOKEN-123';
     /* ── configured: GitHub ─────────────────────────────────────────── */
     process.env.FEEDBACK_GITHUB_TOKEN = TOKEN; process.env.FEEDBACK_REPO = 'owner/repo';
     reset(); status = 201; reply = { number: 42 };
-    r = await call({ kind: 'broken', text: 'The list will not load\nsecond line', diag: { version: '2.13', page: 'list' } });
-    ok('one fetch, to the repo issues URL', calls.length === 1 && calls[0].url === 'https://api.github.com/repos/owner/repo/issues', calls.map(c => c.url).join());
-    ok('…the URL carries no token', calls.length === 1 && !calls[0].url.includes(TOKEN), '');
-    ok('…Authorization carries the token', calls[0] && calls[0].opts.headers.Authorization === 'Bearer ' + TOKEN, '');
-    const sent = calls[0] ? JSON.parse(calls[0].opts.body) : {};
-    ok('…title starts "[Broken] " and is the first line', sent.title === '[Broken] The list will not load', sent.title);
-    ok('…labels are from-app and the kind', Array.isArray(sent.labels) && sent.labels.includes('from-app') && sent.labels.includes('broken'), JSON.stringify(sent.labels));
+    /* v4.11: a note never goes to GitHub, whatever is configured */
+    for (const k of ['feedback', 'broken', 'looks', 'idea', 'complaint']) { reset(); r = await call({ kind: k, text: 'not for GitHub' }); ok(`a "${k}" note is never fetched to GitHub`, calls.length === 0 && r.body.via === 'log', JSON.stringify(calls.map(c => c.url))); }
+    reset();
+    r = await call({ kind: 'crash', text: 'The list will not load\nsecond line', diag: { version: '2.13', page: 'list' } });
+    ok('one issue, to the repo issues URL', calls.length === 2 && calls[1].url === 'https://api.github.com/repos/owner/repo/issues', calls.map(c => c.url).join());
+    ok('…the URL carries no token', calls.length === 2 && !calls.some(c => c.url.includes(TOKEN)), '');
+    ok('…Authorization carries the token', calls[1] && calls[1].opts.headers.Authorization === 'Bearer ' + TOKEN, '');
+    const sent = calls[1] ? JSON.parse(calls[1].opts.body) : {};
+    ok('…title starts "[Crash] " and is the first line', /^\[Crash\] The list will not load · sig:/.test(sent.title), sent.title);
+    ok('…labels are from-app and the kind', Array.isArray(sent.labels) && sent.labels.includes('from-app') && sent.labels.includes('crash'), JSON.stringify(sent.labels));
     ok('…body has the text then the diag', /second line\n\n---\nversion: 2\.13\npage: list/.test(sent.body || ''), sent.body);
     ok('201 + {number:42} -> via github, ref 42', r.code === 200 && r.body.ok === true && r.body.via === 'github' && r.body.ref === 42, JSON.stringify(r.body));
     ok('nothing is logged on success', fbLines().length === 0, JSON.stringify(logs));
@@ -101,19 +107,19 @@ const TOKEN = 'SECRET-TOKEN-123';
     ok('…labels include from-app and crash', Array.isArray(sentCrash.labels) && sentCrash.labels.includes('from-app') && sentCrash.labels.includes('crash'), JSON.stringify(sentCrash.labels));
 
     reset(); status = 500; reply = { message: 'boom ' + TOKEN };
-    r = await call({ kind: 'idea', text: 'github is down' });
+    r = await call({ kind: 'crash', text: 'github is down' });
     ok('GitHub 500 falls back to log', r.body.via === 'log' && fbLines().length === 1, JSON.stringify(r.body));
     ok('…and console.error names the status', errs.some(l => l === 'feedback github 500'), JSON.stringify(errs));
 
     reset(); status = 201; throwNet = true;
-    r = await call({ kind: 'complaint', text: 'network is gone' });
+    r = await call({ kind: 'crash', text: 'network is gone' });
     ok('a fetch that throws falls back to log', r.body.via === 'log' && fbLines().length === 1, JSON.stringify(r.body));
     ok('…and console.error says net fail', errs.some(l => l === 'feedback github net fail'), JSON.stringify(errs));
     throwNet = false;
 
     for (const bad of ['owner/repo?x=1', '../x']) {
       process.env.FEEDBACK_REPO = bad; reset();
-      r = await call({ kind: 'idea', text: 'bad repo ' + bad });
+      r = await call({ kind: 'crash', text: 'bad repo ' + bad });
       ok('bad FEEDBACK_REPO "' + bad + '" is never fetched, via log', calls.length === 0 && r.body.via === 'log', calls.length + ' ' + JSON.stringify(r.body));
     }
 
@@ -137,9 +143,6 @@ const TOKEN = 'SECRET-TOKEN-123';
       reset(); status = 200; reply = [{ number: 7, title: 'something else · sig:0000000000' }];
       r = await call({ kind: 'crash', text: 'RangeError: a different problem', diag: {} });
       ok('a different crash still opens its own issue', calls.some(c => /\/issues$/.test(c.url) && c.opts && c.opts.method === 'POST'), calls.map(c => c.url).join(' '));
-      reset(); status = 201; reply = { number: 61 };
-      r = await call({ kind: 'idea', text: 'an idea' });
-      ok('other kinds are not grouped: one call, no signature', calls.length === 1 && !/sig:/.test(JSON.parse(calls[0].opts.body).title), calls.length);
       ok('no log line holds the token', !allOut.some(l => l.includes(TOKEN)), '');
     }
   } catch (e) { ok('the suite ran to the end', false, e.stack); }

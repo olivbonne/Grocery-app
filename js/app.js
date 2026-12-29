@@ -67,7 +67,7 @@ const CARDSUI_APP = { get cardPhKept(){ return cardPhKept; }, get tenRows(){ ret
 cardsuiBoot(CARDSUI_APP);
 /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers lives in js/plan.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const PLAN_APP = { get keepPart(){ return keepPart; }, get CART_SVG(){ return CART_SVG; }, get recSaved(){ return socSaved; }, get unitsMode(){ return unitsMode; }, get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get MIC_SVG(){ return MIC_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
+const PLAN_APP = { get catIcon(){ return catIcon; }, get catFixOf(){ return catFixOf; }, get catFixSet(){ return catFixSet; }, get keepPart(){ return keepPart; }, get CART_SVG(){ return CART_SVG; }, get recSaved(){ return socSaved; }, get unitsMode(){ return unitsMode; }, get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get MIC_SVG(){ return MIC_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
 const RECIPES_APP = { get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get steps(){ return steps; }, get now(){ return srvNow; }, get top(){ return topOf; }, get few(){ return few; }, get read(){ return readRec; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get feedback(){ return feedback; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
@@ -222,7 +222,7 @@ function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ i
    receipts, restock history) speaks the nine; this puts it in the thirteen — by the item's aisle type first, so bread lands
    in Bakery and ham in Deli rather than all in "Fresh". On a list with the nine, or for a category the list has, it changes
    nothing. Only ever used as an item is ADDED — a stored category is never rewritten (the v2.17 rule). */
-function newCat(cat, name){ const cs=catList();
+function newCat(cat, name){ const cs=catList(), fixed=catFixOf(name); if(fixed) return fixed;
   if(!cs.some(c=>c.id==="pantry")){ if(cat && cat!=="others") return cat;   // the nine: v4.11, a name that nothing knew no longer stays under Others when its aisle says where it goes
     const y=aisleTypeOf(name||""), z=y==="produce" ? (isFruit(name) ? "fruit" : "vegetable") : TYPE_CAT9[y]; return z && cs.some(c=>c.id===z) ? z : cat; }
   const have=new Set(cs.map(c=>c.id)), t=aisleTypeOf(name||""), m=TYPE_CAT13[t];
@@ -235,6 +235,22 @@ function newCat(cat, name){ const cs=catList();
   if(m && have.has(m)) return m;
   const o=OLD_CAT13[cat]; if(o && have.has(o)) return o;
   return (cat && have.has(cat)) ? cat : (have.has("others") ? "others" : cat); }
+/* v4.11 (O: "is there a way to help with that … inaccurate categorization?"; from the mock-up: "it stays there in every recipe and on Shop, for everyone on your list"): a category a person
+   gave an ingredient by hand. It wins over what the app thinks, wherever a name gets its category (newCat, ingCatId). Kept in the list's `aisle` field, beside what the shops have
+   taught it, under a key no shop has: the database's rules allow no new field, and a phone on an older version keeps what it doesn't know there. "" takes one back. */
+const CATFIX = "@cat", CATFIX_MAX = 600;
+function catFixKey(name){ return String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’‘`]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/([^s])s$/,"$1").slice(0, 80); }
+function catFixAll(){ const m = state.aisle && state.aisle[CATFIX]; return (m && m.n && typeof m.n==="object") ? m.n : {}; }
+function catFixOf(name){ const all = catFixAll(), k = catFixKey(name), c = k && Object.prototype.hasOwnProperty.call(all, k) ? all[k] : ""; return c && catList().some(x=>x.id===c) ? c : ""; }
+function catFixKeep(name, cat){ const k = catFixKey(name); if(!k) return; const n = Object.assign({}, catFixAll()); delete n[k]; n[k] = cat;   // the newest last, so the oldest go when there are very many
+  const ks = Object.keys(n); while(ks.length > CATFIX_MAX) delete n[ks.shift()]; state.aisle = Object.assign({}, state.aisle||{}, { [CATFIX]:{ n } }); }
+/* the same name on the list and in Regulars goes with it */
+function catFixSet(name, cat){ const prev = snapState(), k = catFixKey(name), now = Date.now(); if(!k) return; catFixKeep(name, cat);
+  (state.items||[]).forEach(i=>{ if(i && i.cat!==cat && catFixKey(i.name)===k){ i.cat = cat; i.sub = null; i.ts = now; markDirty(i.id); } });
+  (state.buyAgain||[]).forEach(b=>{ if(!b || b.cat===cat || catFixKey(b.name)!==k || state.buyAgain.some(x=>x!==b && x.cat===cat && baKey(Object.assign({}, b, { cat }))===baKey(x))) return; baForget(b.name, b.cat, b.note); b.cat = cat; b.sub = null; b.ts = now; });
+  save(); showUndo(prev, tf(/s$/i.test(String(name).trim()) ? "{x} go in {c} from now on" : "{x} goes in {c} from now on", { x:cap(name), c:catLabel(CAT(cat)) })); }
+/* its category changed on Shop later: that is the newer word */
+function catFixFollow(name, cat){ const was = catFixOf(name); if(was && was!==cat) catFixKeep(name, cat); }
 function knownEntry(name){ const n=(name||"").toLowerCase().trim(); if(!n) return null;
   return state.items.find(i=>i.name.toLowerCase()===n) || state.buyAgain.find(e=>e.name.toLowerCase()===n) || null; }
 function guessCat(name){ const n=(name||"").toLowerCase(); let best=null, bestLen=0;
@@ -908,11 +924,11 @@ const GEAR_TOP_SVG = GEAR_SVG.replace('width="21" height="21" viewBox="0 0 24 24
 const PLUS_NAV_SVG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 /* the round + on Shop: Type opens the add sheet with the keyboard up, Talk the box to dictate in (on an iPhone with the keyboard's own
    microphone: a Home Screen app cannot listen by itself), Photo a picture read as a list */
-const ADD_WORD = { type:"Type", talk:"Talk", photo:"Photo", din:"Dinner", fill:"Fill my week", list:"Add to list", reuse:"Reuse a week", food:"Just a food" };
+const ADD_WORD = { type:"Type", talk:"Talk", photo:"Photo", din:"Dinner", fill:"Fill my week", list:"Add to list", reuse:"Copy a week", food:"Just a food" };
 const plusOn = () => srchAlign()==="bar";   // the round + is beside the bar (Advanced look › + button); over the list it is the wide one, on Shop only
 function addFace(k){ return k==="type" ? ICO('<rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8"/>',33) : k==="talk" ? MIC_SVG(33) : k==="photo" ? CAMERA_SVG(33)
   : k==="din" ? ICO('<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21V3c-2.5 1.5-3.5 4.5-3.5 7.500 0 2 1.5 3 3.5 3"/>',33) : k==="fill" ? ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M8.5 14l2.5 2.5 4.5-5"/>',33)
-  : k==="list" ? ICO('<path d="M3 4h3l3 11h10l2-7"/><circle cx="10" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/><path d="M14.5 3v6M11.5 6h6"/>',33) : k==="reuse" ? REUSE_SVG(33)
+  : k==="list" ? ICO('<path d="M3 4h3l3 11h10l2-7"/><circle cx="10" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/><path d="M14.5 3v6M11.5 6h6"/>',33) : k==="reuse" ? COPY_WK_SVG(33)
   : ICO('<path d="M12 8c-2-2.5-7-2-7 3.5C5 16 8 20.5 10 20.5c1 0 1.300-.5 2-.5s1 .5 2 .5c2 0 5-4.500 5-9C19 6 14 5.500 12 8zM12 8c0-2 1-4 3-4.500"/>',33); }
 const addWord = k => t(k==="din" && !mealSlotsOn() ? "Meal" : ADD_WORD[k]), addWays = pg => addOrder(pg).map(k=>({ k, word:addWord(k), face:addFace(k) }));
 const FAN_ARROWS = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>`;
@@ -933,8 +949,9 @@ function planWay(k){ const day = planForDay || (planWeek===0 ? dayKey(new Date()
 function planFanBack(){ const a=planAdd; planAdd=null; if(a.pick) planForDay=a.pick; planView="recipes"; render(); window.scrollTo(0, a.fan.y); }
 /* the count on the +: the shown week's items that are not on the list yet */
 const weekNew = WS => WS && WS.meals && WS.rows ? WS.newN : 0;
-function weekWays(){ const free=fillFree().length, n=weekNew(planWeekStatus(planWeek));
-  return addWays("week").map(w=>Object.assign(w, { tag:w.k==="fill" && free ? tf("{n} free", { n:free }) : w.k==="list" && n ? tf("{n} new", { n }) : "" })); }
+/* v4.11 (O: "I don't really like to repeat control"): Fill my week is not in the + while its button is on the page, and a week that has passed can be neither filled nor copied into */
+function weekWays(){ const free=fillFree().length, n=weekNew(planWeekStatus(planWeek)), gone=planWeek<0;
+  return addWays("week").filter(w=>w.k==="fill" ? !gone && planWeekCount(planWeek) : w.k!=="reuse" || !gone).map(w=>Object.assign(w, { tag:w.k==="fill" && free ? tf("{n} free", { n:free }) : w.k==="list" && n ? tf("{n} new", { n }) : "" })); }
 function weekWay(k){ const next=fillFree()[0]; let day=next;
   if(!day){ day=dayKey(new Date()); if(k==="din" || k==="food") planWeek=0; }   // no dinner is free in the shown week: today
   if(k==="din") planPickFor(day);
@@ -942,7 +959,7 @@ function weekWay(k){ const next=fillFree()[0]; let day=next;
   else if(k==="list"){ if(weekNew(planWeekStatus(planWeek))) planWeekToList(); else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
   else if(planWeek<0) showToast("This week has passed");
   else if(k==="fill"){ if(next) fillOpen(); else showToast("Every dinner is planned"); }
-  else if(planReuseHas(planWeek)){ planWeekOpen="reuse"; render(); } else showToast("No other week to reuse yet"); }
+  else if(planReuseHas(planWeek)){ planWeekOpen="reuse"; render(); } else showToast("No other week to copy yet"); }
 function wirePlanPlus(b){ const pg = planView==="recipes" ? "plan" : "week", ways = () => pg==="week" ? weekWays() : addWays("plan"), act = pg==="week" ? weekWay : planWay;
   wirePlus(b, { t, x:PLUS_NAV_SVG, buzz:()=>vibrate(10), quick:()=>quickWay(pg, ways(), act),
     open:kbd=>openFan({ t, kbd, from:"planAddFab", name:pg==="week" ? t("Plan the week") : t("Add recipe"), pg, ways:ways(), act, x:PLUS_NAV_SVG, arrows:FAN_ARROWS }) }); }
@@ -2298,7 +2315,10 @@ function acctWrite(part){ const ref=acctRef(); if(!ref) return; part.updated=Dat
    them silently and reloads once; any other phone is offered them on the Shop page when they are newer than ml_prefsseen.
    Two phones: the newest settings win only when the person accepts the card — a phone never overwrites its own look
    unasked, and its next change is what the account then keeps. A fresh phone takes them silently. */
-const PREF_KEYS = ["ml_lang","ml_units","ml_numdef","ml_smart","ml_siriSmart","ml_wakelock","ml_sayshop","ml_optcoll","ml_sorts","ml_sound","ml_useloc","ml_histgroup"];   // v4.11: the last four were in lookKeys, and are no part of a style now
+/* v4.11 (O's pick, "It follows you": Settings › Account › Your setup says it): the choices of Shopping and Planning go with the account too. "Say when I'm shopping" is out (O: "from a privacy
+   perspective, probably better"): it and Share my prices are off on each phone until turned on there. The store, the cards, New versions first and First-time questions stay on the phone. */
+const PREF_KEYS = ["ml_lang","ml_units","ml_numdef","ml_smart","ml_siriSmart","ml_wakelock","ml_optcoll","ml_sorts","ml_sound","ml_useloc","ml_histgroup",   // the last four were in lookKeys, and are no part of a style now
+  "ml_fly","ml_addside","ml_addorder","ml_addorder2","ml_addorder3","ml_talkrec","ml_regnow","ml_ideas","ml_predict","ml_rcptask","ml_cardask","ml_mealslots","ml_stepamt","ml_fillrules","ml_soc","ml_recby","ml_ingsort"];
 var _prefsSig = null, _prefsUid = "", _prefsT = null, _prefsOffer = null;   // var: render reads them at any time
 function prefsKeys(){ const out = lookKeys();
   for(const k of PREF_KEYS){ let v = null; try{ v = localStorage.getItem(k); }catch(e){} if(v !== null) out[k] = String(v); }
@@ -2313,7 +2333,7 @@ function prefsSchedule(){ if(_prefsT) clearTimeout(_prefsT);
     if(!_booted || !acctEmail() || _prefsSig === null) return;   // not during boot; signed out or anonymous: nothing is written
     const u = _auth && _auth.currentUser; if(!u || u.uid !== _prefsUid) return;   // only after acctSync has read THIS account
     const keys = prefsKeys(), sig = prefsSig(keys); if(sig === _prefsSig) return;
-    const at = Date.now(); _prefsSig = sig; prefsSeenSet(at); acctWrite({ prefs:{ at, json: JSON.stringify(keys) } }); }, 4000); }   // one string, not a map: acctWrite merges, and a merged map would keep keys this phone has since reset
+    const at = Date.now(); _prefsSig = sig; prefsSeenSet(at); acctWrite({ prefs:{ at, json: JSON.stringify(keys) } }); if(optOpen && /^(Account|Your setup)$/.test(optPg)) softRender(); }, 4000); }   // one string, not a map: acctWrite merges, and a merged map would keep keys this phone has since reset
 function prefsApply(keys){ const look = {}; ownKeep();   // v3.74: this phone's own look is not lost to the account's
  
   for(const [k, v] of Object.entries(keys || {})){ if(typeof k !== "string" || k.indexOf("ml_") !== 0) continue;
@@ -2325,7 +2345,7 @@ function prefsFromAccount(data, uid){ _prefsUid = uid; _prefsOffer = null;
   let keys = null; try{ const o = P && typeof P.json === "string" ? JSON.parse(P.json) : null; if(o && typeof o === "object" && !Array.isArray(o)) keys = o; }catch(e){}
   if(!keys){ _prefsSig = ""; prefsSchedule(); return; }   // the account has none yet: this phone's are sent
   _prefsSig = prefsSig(prefsKeys());   // from now on only a real change is sent
-  if(at <= prefsSeen()) return;
+  if(at <= prefsSeen()){ if(PREF_KEYS.some(k=>!(k in keys) && localStorage.getItem(k)!==null)){ _prefsSig = ""; prefsSchedule(); } return; }   // v4.11: what the account did not keep before
   if(prefsSig(keys) === _prefsSig){ prefsSeenSet(at); return; }   // this phone already has them
   /* a fresh phone: apply silently and reload ONCE. ml_prefsseen is set first and a session flag guards the reload, so it
      cannot loop (after the reload at <= ml_prefsseen, and ml_theme exists so the phone is no longer fresh). */
@@ -2340,6 +2360,15 @@ function prefsCardHTML(){ const P = _prefsOffer; if(!P || P.at <= prefsSeen() ||
     <div class="ic-btns"><button class="newlist" id="prefsUse">${t("Use them")}</button><button class="optaction" id="prefsNo">${t("Not now")}</button></div>
   </div>`; }
 function acctDenied(e){ if(/permission/i.test(String((e && (e.code||e.message)) || ""))) { _acctNote="Your lists can't be saved to your account yet: the app's owner still has to publish the new database rules."; render(); } }
+/* v4.11: is this phone's setup in the account? "no": no email; "wait": not read yet, or changed a moment ago; "bad": the database refuses it */
+function setupState(){ return !acctEmail() ? "no" : _acctNote ? "bad" : _prefsSig===null || !_auth || !_auth.currentUser || _prefsUid!==_auth.currentUser.uid || (_prefsSig!==prefsSig(prefsKeys()) && !_prefsOffer) ? "wait" : "ok"; }
+function setupHTML(){ if(!configured) return ""; const s = setupState(), go = (pg, v)=>`<button class="optgo" data-optgo="${pg}"><span class="optsname">${t(pg)}</span><span class="optval">${v}</span><span class="optcaret" aria-hidden="true"></span></button>`;
+  const say = { ok:["Saved to your account", "Kept as you change things. Sign in on another phone and it’s there."], wait:["Saving to your account…", "Kept as you change things. Sign in on another phone and it’s there."], bad:["Not saved to your account yet", _acctNote], no:["On this phone only", "Add your email to keep your setup and find it on another phone."] }[s];
+  const cur = myStyleGet(), S = stylesGet(), st = lookOwn() ? null : styleFind(cur.id) || styleFind(S.def), look = lookOwn() ? t("Your own") : st ? (st.id===S.def ? "★ " : "")+esc(st.name) : "";
+  return `<div class="acctbox setupbox ${s}" id="setupBox"${s==="wait" ? ' role="status"' : ""}>${s==="ok" ? `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>` : ""}<div><div class="accthd">${t(say[0])}</div><div class="acctline">${esc(t(say[1]))}</div>${s==="no" ? `<button class="newlist" data-optgo="Your account" id="setupMail">${t("Add your email")}</button>` : ""}</div></div>
+    <div class="optsub">${t("What it keeps")}</div>${go("Look", look)}${go("Shopping", t("Sort, behaviour, adding"))}${go("Planning", t("Meal slots, amounts"))}<div class="optrow"><span class="optlabel">${t("Language")}</span><span class="optctrl optval">${(LANGS.find(l=>l.code===appLang)||{}).name||""}</span></div>
+    <i class="optgap"></i><div class="acctbox setupbox"><div><div class="accthd">${t("Up to you on each phone")}</div><div class="acctline">${t("Say when I’m shopping and Share my prices stay off until you turn them on.")}</div></div></div>
+    <i class="optgap"></i><div class="acctbox setupbox"><div><div class="accthd">${t("Stays on this phone")}</div><div class="acctline">${t("Your store, your cards, New versions first and First-time questions.")}</div></div></div>`; }
 function acctHTML(){ if(!configured) return "";
   const em=acctEmail(), a=acct||{};
   const status = a.del ? "" : a.busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${esc(t(a.step||"Working…"))}</div>`
@@ -2974,7 +3003,7 @@ function saveEdit(){ if(!editing||!editing.name.trim()) return;
 function applyEdit(){   // v2.65: saveEdit's field updates, without closing (saveEverywhere uses it too)
   const it=state.items.find(i=>i.id===editing.id);
   if(it){ if(it.cat!==editing.cat) delete it.pos;   // v2.57 item 10a: a dragged place belongs to its category
-    it.name=editing.name.trim(); it.qty=Math.max(1,editing.qty||1); it.cat=editing.cat; it.sub=editing.sub||null; it.starred=!!editing.starred; it.weight=editing.weight||""; it.tags=Array.isArray(editing.tags)?editing.tags:[]; it.note=String(editing.note||"").trim().slice(0,140); it.where=editing.where||"";
+    it.name=editing.name.trim(); it.qty=Math.max(1,editing.qty||1); it.cat=editing.cat; catFixFollow(it.name, it.cat); it.sub=editing.sub||null; it.starred=!!editing.starred; it.weight=editing.weight||""; it.tags=Array.isArray(editing.tags)?editing.tags:[]; it.note=String(editing.note||"").trim().slice(0,140); it.where=editing.where||"";
     if(editing.ph) it.ph=editing.ph; else delete it.ph; } }   // v2.96 PHOTOS hook: editing is a copy of the item, so it carries ph
 /* v2.65 (the household): one Save. An item on the list is saved there AND as a Regular; a Regular is saved as a Regular
    AND, when it is on the list (an unticked item of the same name and category), on the list too. */
@@ -3014,7 +3043,7 @@ function saveEverywhere(){ if(!editing) return;
   const nm=(editing.name||"").trim(); if(!nm) return;
   const li=state.items.find(i=>itemIsReg(i, editing.origName, editing.origCat, editing.origNote));   // v2.68: and the same note
   if(li){ if(li.cat!==editing.cat) delete li.pos;
-    li.name=nm; li.qty=Math.max(1,editing.qty||1); li.cat=editing.cat; li.weight=editing.weight||"";
+    li.name=nm; li.qty=Math.max(1,editing.qty||1); li.cat=editing.cat; catFixFollow(nm, li.cat); li.weight=editing.weight||"";
     if(editing.note!==undefined) li.note=String(editing.note||"").trim().slice(0,140);
     if(editing.where!==undefined) li.where=editing.where||"";
     markDirty(li.id); }
@@ -4095,7 +4124,7 @@ function wireAddEdit(){
       it.note=noteChipTap(b); touch(it); };
     noteChipDrag(b, n=>{ const it=cur(); if(it){ it.note=n; touch(it); } }, ()=>{ const it=cur(); return it ? it.name : ""; }); }
   document.querySelectorAll("[data-ae-notechip]").forEach(aeChip);
-  document.querySelectorAll("[data-ae-cat]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const [id,cid]=b.dataset.aeCat.split("|"); const it=state.items.find(i=>i.id===id); if(it){ it.cat=cid; it.sub=null; touch(it); refreshAddBody(); } }; });
+  document.querySelectorAll("[data-ae-cat]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const [id,cid]=b.dataset.aeCat.split("|"); const it=state.items.find(i=>i.id===id); if(it){ it.cat=cid; catFixFollow(it.name, cid); it.sub=null; touch(it); refreshAddBody(); } }; });
   document.querySelectorAll("[data-ae-sub]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const p=b.dataset.aeSub.split("|"), id=p[0], sub=p[1]||null; const it=state.items.find(i=>i.id===id); if(it){ it.sub=sub; touch(it); refreshAddBody(); } }; });
   /* v1.47: prompt() blurs the page and focus never comes back on its own, so the keyboard stayed
      down after adding a category. Guard the pointerdown like every sibling control, and hand focus
@@ -5573,11 +5602,19 @@ function planPickDone(){ planForDay = ""; planView = "week"; recipesReset(); }
 function planSegHTML(){ const w = planView!=="recipes";
   return `<div class="pvseg" role="tablist" aria-label="${t("Plan")}"><button id="pvRecipes" role="tab" aria-selected="${!w}" class="${w?'':'on'}">${t("Recipes")}</button><button id="pvWeek" role="tab" aria-selected="${w}" class="${w?'on':''}">${t("Week")}</button></div>`; }
 function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2"/><path d="M20 4v5h-5"/><path d="M20 13a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-5h5"/></svg>`; }
+function COPY_WK_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg>`; }
+/* v4.11 (O, from the mock-up "Market List all changes"): what is under a week's days. Planned: Save week and Clear week. Empty with a week before it: Copy last week, in one tap, and
+   Fill my week. Empty with none: Fill my week. Passed: Save week if there is something to save; This week is over its days. */
+function weekFootHTML(){ const n=planWeekCount(planWeek), past=planWeek<0, b=(id, cls, icon, w)=>`<button class="wkbtn${cls}" id="${id}">${icon}<span>${t(w)}</span></button>`;
+  if(n) return `<div class="wkfoot">${b("pwSave", "", SAVE_SVG(20), "Save week")}${past ? "" : b("pwClear", " del", ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9 9l6 6M15 9l-6 6"/>',20), "Clear week")}</div>`;
+  if(past) return "";
+  const c=planCopyWeek(planWeek-1, planWeek, true), f=fillFree().length ? b("wkFill", c ? "" : " go", ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M8.500 14l2.500 2.500 4.500-5"/>',20), "Fill my week") : "";
+  return c || f ? `<div class="wkfoot">${c ? b("wkCopy", " go", COPY_WK_SVG(20), "Copy last week") : ""}${f}</div>${c ? `<p class="wksay">${c===1 ? t("Copy brings 1 meal in one tap") : tf("Copy brings {n} meals in one tap", { n:c })}</p>` : ""}` : ""; }
 /* v3.88 (O's pick X, "less clunky and busy"): the week is a list, one line a day, today first and larger. The line saying where the week stands, the
    Tonight box and the row of three buttons are gone: ticks and Add to list say what is on the list, today's meal is the first line, and Reuse, Save
    and Clear are in the ⋯. Fill my week and Add to list stay in reach over the bar, each only while it has something to do. (With the round + beside the bar they are in it.) */
 function planStickHTML(WS){ if(plusOn()) return "";   // both are in the round + (weekWays)
-  const fill = fillButtonHTML(), add = WS && WS.meals && WS.rows && WS.newN>0;
+  const fill = planWeekCount(planWeek) ? fillButtonHTML() : "", add = WS && WS.meals && WS.rows && WS.newN>0;
   if(!fill && !add) return "";
   return `<div class="pwstick" id="pwStick">${fill}${add ? `<button class="pwstickbtn" id="pwToList"><span class="pwsh">${t("Add to list")}</span><small class="pwss">${WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })}</small></button>` : ""}</div>`; }
 /* v3.60: the folded line for this week's past days: ▸ closed, ▾ open. v3.88: it and the days it opens are drawn under the days to come (.wklist, by
@@ -5620,7 +5657,7 @@ function renderPlanTab(){
     if(planWeek===0 && past){ pastDays.push({ nm:short(d), n:es0.length }); if(!planPastOpen) continue; }
     days.push(`<section class="planday${isToday?' today':''}${past?' past':''}">
       <div class="pdhead">
-        <button class="pdmore pdwhen" data-pd="${esc(k)}" aria-label="${tf("Add to {x}", { x:esc(d.toLocaleDateString(dateLoc(),{weekday:"long"})) })}"><span class="pdname">${esc(isToday ? today : short(d))}</span><span class="pddate">${esc(isToday ? short(d)+" "+d.getDate() : d.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}))}</span></button>
+        <${planWeek<0 ? `span class="pdmore pdwhen"` : `button class="pdmore pdwhen" data-pd="${esc(k)}" aria-label="${tf("Add to {x}", { x:esc(d.toLocaleDateString(dateLoc(),{weekday:"long"})) })}"`}><span class="pdname">${esc(isToday ? today : short(d))}</span><span class="pddate">${esc(isToday ? short(d)+" "+d.getDate() : d.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}))}</span></${planWeek<0 ? "span" : "button"}>
         ${(chips||ghost) ? `<div class="pdchips">${chips}${ghost}</div>` : `<span class="pdempty">${t("Nothing planned")}</span>`}
       </div>
     </section>`);
@@ -5638,10 +5675,9 @@ function renderPlanTab(){
         <button class="pwlbl" id="pwNow">${esc(weekLabel(planWeek))}</button>
         <button class="pwarrow" id="pwNext" aria-label="${t("Next week")}">›</button>
       </div>`}`,
-      /* v4.06 (O: "That plan Monday looks off"; mock-up A, just the days): the button did what the first day's own + does. The sentence stays for a
-         list that has never planned a meal. */
-      "plan.hint": (planView==="recipes" || Object.values(planData().days||{}).some(d => (d||[]).length)) ? "" : `<p class="planhint" role="note">${t("Plan your dinners here, then add every ingredient to the shopping list in one tap.")}</p>`,
-      "plan.days": planView!=="recipes" ? `<div class="wklist">${days.join("")}</div><button class="wkfoot" id="pwMore">${t("Save or clear this week")}</button>` : "",
+      /* v4.06 (O: "That plan Monday looks off"; mock-up A, just the days). v4.11: an empty week with no week before it says what to do; one that has passed has the way back */
+      "plan.hint": planView==="recipes" ? "" : planWeek<0 ? `<button class="wkbtn wknow" id="wkNow">${CAL_NAV_SVG}<span>${t("This week")}</span></button>` : planWeekCount(planWeek) || planCopyWeek(planWeek-1, planWeek, true) ? "" : `<div class="wklead" role="note"><b>${t("What’s for dinner this week?")}</b><span>${t("Tap a day to choose, or let the app suggest.")}</span></div>`,
+      "plan.days": planView!=="recipes" ? `<div class="wklist">${days.join("")}</div>${weekFootHTML()}` : "",
       "plan.tolist": (planView!=="recipes" && planStickHTML(WS)) ? `<div class="pwstickpad" aria-hidden="true"></div>` : "" })}
     </div></div>
   </div>
@@ -5660,8 +5696,8 @@ function renderPlanTab(){
 let rcpt = null;
 /* v2.13: a note to the person who builds the app, from inside it. v3.74 (the household: "Send feedback … make it very clear and
    simple"): one box, no kinds to pick and no tick box — the app details always go with it, and a line says which.
-   It goes to /api/feedback, which files it where the builder will see it (a GitHub issue when configured, otherwise the server
-   log). Never the list itself. Every wait is visible and ends: a spinner while sending, a 20s limit, and on failure a message
+   It goes to /api/feedback, which keeps it in a private file for the builder (v4.11, js/inbox.js; until then a GitHub issue or the
+   server's log). Never the list itself. Every wait is visible and ends: a spinner while sending, a 20s limit, and on failure a message
    plus a way to share the text instead. */
 let rpt = null;   // { text, busy, err, sent, about: what the first line already says }
 /* v4.11 (O: Feedback in a recipe's three dots): the same sheet, with the recipe's name already written, where the person sees it and can take it out */
@@ -5692,10 +5728,10 @@ function rptSend(){ const text=String(rpt.text||"").trim();
   const timer=setTimeout(()=>{ if(ctl) ctl.abort(); }, 20000);
   apiFetch("/api/feedback", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
     .then(r=>r.json().catch(()=>({})).then(j=>({ ok:r.ok, j })))
-    .then(({ok,j})=>{ if(!rpt) return; if(!ok || !j || j.ok!==true) throw new Error("not sent");
+    .then(({ok,j})=>{ if(!rpt) return; if(!ok || !j || j.ok!==true) throw Object.assign(new Error("not sent"), { full:!!(j && (j.code==="full" || j.code==="quota")) });
       rptCount(); rpt={ sent:true }; render(); })
     .catch(e=>{ if(!rpt) return; rpt.busy=false; rpt.canShare=true;
-      rpt.err = (e && e.name==="AbortError") ? "That took too long. Check the connection and try again." : "Couldn't send it. Try again, or share it instead.";
+      rpt.err = (e && e.full) ? "Too many messages came in today, so this one wasn't sent. Try again tomorrow, or share it instead." : (e && e.name==="AbortError") ? "That took too long. Check the connection and try again." : "Couldn't send it. Try again, or share it instead.";
       render(); })
     .finally(()=>clearTimeout(timer)); }
 async function rptShare(){ const msg=`Market List ${APP_VERSION} — ${t("Feedback")}\n\n${String(rpt.text||"").trim()}`;
@@ -5773,6 +5809,13 @@ const MISSING_APP = { t, tf, esc, get app(){ return app; }, get state(){ return 
   render:()=>render(), save:()=>save(), apiFetch:(u, o)=>apiFetch(u, o), uiTrail:x=>uiTrail(x), dayKey:d=>dayKey(d), every:d=>lowEvery(d), photoFrom:(a, b, c)=>photoFrom(a, b, c), bought:missBought,
   add:e=>{ const r=putItem(e, { anyNote:true }); if(r && r.added) playPlan(true); return r; }, drop:id=>{ playPlan(false); state.items=state.items.filter(i=>i.id!==id); save(); }, takeOff:missTakeOff, tiles:missTiles };
 function missGet(){ if(MISS) return Promise.resolve(MISS); if(!missLoading) missLoading=import("./missing.js?v=4.11").then(m=>{ m.boot(MISSING_APP); MISS=m; return m; }).catch(e=>{ missLoading=null; throw e; }); return missLoading; }
+/* v4.11 Settings › Help › Feedback received, only for the account that looks after the app: js/inbox.js, fetched when the page is opened */
+var INBOX = null, inboxErr = false;
+const INBOX_APP = { t, esc, get app(){ return app; }, get dateLoc(){ return dateLoc; }, render:()=>{ if(optOpen && optPg==="Feedback received") render(); }, apiFetch:(u, o)=>apiFetch(u, o), showToast:x=>showToast(x) };
+const inboxMine = () => { try{ return localStorage.getItem("ml_soc_own")==="1"; }catch(e){ return false; } };
+function inboxHTML(){ return INBOX ? INBOX.html() : inboxErr ? `<div class="inbox"><p role="alert">${t("Couldn't load this page. Check the signal and try again.")}</p><button class="storechip" id="inbFetch">${t("Try again")}</button></div>` : `<div class="inbox"><p role="status"><span class="spin" aria-hidden="true"></span> ${t("Loading…")}</p></div>`; }
+function wireInbox(){ if(optPg!=="Feedback received"){ if(INBOX) INBOX.leave(); return; } if(INBOX){ INBOX.wire(); return; }
+  const b=app.querySelector("#inbFetch"); if(b) b.onclick=()=>{ inboxErr=false; render(); }; if(!inboxErr) import("./inbox.js?v=4.11").then(m=>{ if(!INBOX){ m.boot(INBOX_APP); INBOX=m; } INBOX_APP.render(); }).catch(()=>{ inboxErr=true; INBOX_APP.render(); }); }
 function photoSort(files, o, plain){ missGet().then(m=>m.start(files, o)).catch(()=>plain()); }
 /* past shops, for the photo: what is due, and what is bought again and again but isn't due. What was hidden as a wrong guess this week is in neither */
 function missBought(){ const due=predictDue(true, true), now=Date.now(), dz=(predictSeen[predictPeriod()]||{}).dismissed||[], other=[];
@@ -6634,39 +6677,32 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const pv=app.querySelector("#pwPrev"); if(pv) pv.onclick=()=>{ planWeek--; render(); };
   const nx=app.querySelector("#pwNext"); if(nx) nx.onclick=()=>{ planWeek++; render(); };
   const nw=app.querySelector("#pwNow");  if(nw) nw.onclick=()=>{ planWeek=0; render(); };
-  const mo=app.querySelector("#pwMore"); if(mo) mo.onclick=()=>{ planWeekOpen=true; render(); };
   const tl=app.querySelector("#pwToList"); if(tl) tl.onclick=planWeekToList;
-  const al=app.querySelector("#pwAll"); if(al) al.onclick=()=>{ planWeekOpen=false; render(); planWeekToList(); };   // the way there once everything is on the list and the button is gone (it was in the ⋯)
   const pwBg=app.querySelector("#pwBg"); if(pwBg) pwBg.onclick=e=>{ if(e.target===pwBg){ planWeekOpen=false; render(); } };
   /* v3.54: no prompt() or confirm() in the week sheet (English-only pop-ups that block the page). Save asks for the name
      inside the sheet; Clear, Apply and Delete act at once and offer Undo (the whole plan is one field, so Undo puts it
      back exactly, unless it changed since). */
-  const pwS=app.querySelector("#pwSave"); if(pwS) pwS.onclick=()=>{
-    if(!planWeekCount(planWeek)) return;
-    planWeekOpen="name"; render();
-    const f=app.querySelector("#pwName"); if(f){ f.focus(); try{ f.select(); }catch(e){} } };
+  const pwS=app.querySelector("#pwSave"); if(pwS) pwS.onclick=()=>{ planWeekOpen="name"; render();
+    const f=app.querySelector("#pwName"); if(f){ f.focus({ preventScroll:true }); try{ f.select(); }catch(e){} } };
   const pwN=app.querySelector("#pwName");
   const pwNameSave=()=>{ const f=app.querySelector("#pwName"); const nm=String((f&&f.value)||"").trim();
     if(!nm){ if(f) f.focus(); return; }
-    planSaveWeek(planWeek, nm); planWeekOpen=false; render(); showToast(tf("Saved “{x}”", { x:nm.slice(0,40) })); };
+    planSaveWeek(planWeek, nm); planWeekOpen=false; render(); showToast("Week saved. Find it under Copy a week"); };
   if(pwN) pwN.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); pwNameSave(); } };
   const pwNG=app.querySelector("#pwNameGo"); if(pwNG){ pwNG.onpointerdown=e=>e.preventDefault(); pwNG.onclick=pwNameSave; }
-  const pwC=app.querySelector("#pwClear"); if(pwC) pwC.onclick=()=>{
-    const n=planWeekCount(planWeek); if(!n) return;
-    const prev=snapState(); planClearWeek(planWeek); planWeekOpen=false;
-    showUndo(prev, tf("Cleared {x}", { x:weekLabel(planWeek) })); };
-  /* v3.71: Reuse a week, on the page and in the week sheet */
-  const reuse=(sel, v)=>{ const b=app.querySelector(sel); if(b) b.onclick=()=>{ planWeekOpen=v; render(); }; };
-  reuse("#pwReuse","reuse"); reuse("#ruKeep","reuse"); reuse("#ruReplace","replace"); reuse("#ruCancel",false);
-  const reused=(f, nm)=>{ const prev=snapState(), n=f(planWeekOpen==="replace"); if(!n){ showToast("Every day already has a meal. Tap Replace the week to use this one instead."); return; }
-    planWeekOpen=false; showUndo(prev, tf("Reused {x}", { x:nm })); };
-  app.querySelectorAll("[data-pwcopy]").forEach(b=>b.onclick=()=>{ const w=+b.dataset.pwcopy; reused(rep=>planCopyWeek(w, planWeek, rep), weekLabel(w)); });
-  /* v3.60: "Your recipes" opens the Recipes view beside Week (search, filters, Plan it, edit) — it used to open a list in a sheet */
-  const pwR=app.querySelector("#pwRecipes"); if(pwR) pwR.onclick=()=>{ planWeekOpen=false; planView="recipes"; render(); window.scrollTo(0,0); };
+  const pwC=app.querySelector("#pwClear"); if(pwC) pwC.onclick=()=>{ const prev=snapState(); planClearWeek(planWeek); showUndo(prev, t("Week cleared")); };
+  { const x=app.querySelector("#ruCancel"); if(x) x.onclick=()=>{ planWeekOpen=false; render(); }; }
+  /* v4.11: one tap copies the week before into an empty one; Copy a week, in the +, any other */
+  const copied=f=>{ const prev=snapState(), n=f(); if(!n){ showToast("Those days are already planned"); return; }
+    planWeekOpen=false; showUndo(prev, n===1 ? t("1 meal copied") : tf("{n} meals copied", { n })); };
+  { const x=app.querySelector("#wkCopy"); if(x) x.onclick=()=>copied(()=>planCopyWeek(planWeek-1, planWeek)); }
+  { const x=app.querySelector("#wkFill"); if(x) x.onclick=fillOpen; }
+  { const x=app.querySelector("#wkNow"); if(x) x.onclick=()=>{ planWeek=0; render(); }; }
+  app.querySelectorAll("[data-pwcopy]").forEach(b=>b.onclick=()=>copied(()=>planCopyWeek(+b.dataset.pwcopy, planWeek)));
   const ppf=app.querySelector("#pdPast"); if(ppf) ppf.onclick=()=>{ planPastOpen=!planPastOpen; render(); };
   app.querySelectorAll("[data-pwapply]").forEach(b=>b.onclick=()=>{
     const pl=planData().saved.find(x=>x.id===b.dataset.pwapply); if(!pl) return;
-    reused(rep=>planApplySaved(pl.id, planWeek, rep), pl.name || t("Plan")); });
+    copied(()=>planApplySaved(pl.id, planWeek)); });
   app.querySelectorAll("[data-pwdel]").forEach(b=>b.onclick=()=>{
     const pl=planData().saved.find(x=>x.id===b.dataset.pwdel); if(!pl) return;
     const prev=snapState(); planDeleteSaved(pl.id); planWeekOpen=false;
@@ -6822,7 +6858,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
     if(i){ i.value=""; i.parentElement.classList.remove("has"); i.focus(); } filterOptions(); };
   app.querySelectorAll("[data-optgo]").forEach(b=>b.onclick=()=>optGo(b.dataset.optgo));   // v3.72
   const opv=app.querySelector("#optPrivacy"); if(opv) opv.onclick=e=>{ e.preventDefault(); privErr=false; optGo("Privacy"); };   // v3.74: inside Settings; the address stays, for a long press
-  if(optPg==="Privacy") privLoad(); const opa=app.querySelector("#privAgain"); if(opa) opa.onclick=()=>{ privErr=false; render(); };
+  wireInbox(); if(optPg==="Privacy") privLoad(); const opa=app.querySelector("#privAgain"); if(opa) opa.onclick=()=>{ privErr=false; render(); };
   app.querySelectorAll("[data-optfold]").forEach(b=>b.onclick=()=>{ const k=b.dataset.optfold, on=!optFolds.has(k); if(on) optFolds.add(k); else optFolds.delete(k); if(on && k==="People"){ _accessFor=""; accessCheck(); }   // v3.74: classes only, never render()
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
@@ -6869,8 +6905,8 @@ const lookName = area => area==="tiles" || area==="heads" ? "Advanced tile look"
    .optsubat markers, after the row (data-optgo) that opens them. One page's rows at a time is done with classes in groupOptions,
    so every row is always in the page and the search still finds it. var: boot-order rule. */
 var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen (v3.74: kept over the app's own reloads, see reloadHere; v4.11: and over a look at Shop or Plan, see openSettings)
-const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{ sect:"Account", back:"Account" },
-  "Leave or erase":{ sect:"Account", back:"Account" } };
+const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Your setup":{ sect:"Account", back:"Account" }, "Privacy":{ sect:"Account", back:"Account" },
+  "Leave or erase":{ sect:"Account", back:"Account" }, "Feedback received":{ sect:"Help", back:"Help" } };
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
@@ -7726,6 +7762,7 @@ function optionsBody(){
     ${/* v3.75 (the household, from the mock-up they picked): short groups with the detail folded away — You, This list, Privacy (v3.77: Backup is a row of This list) */""}${subhead("You")}
     ${configured ? `<button class="optgo" data-optgo="Your account"><span class="optsname">${t("Your account")}</span><span class="optval">${acctEmail() ? t("Signed in") : ""}</span><span class="optcaret" aria-hidden="true"></span></button>` : ""}
     <i class="optsubat" data-optsub="Your account"></i>${acctHTML()}<i class="optsubat" data-optsub=""></i>
+    ${configured ? `<button class="optaction" data-optgo="Your setup"><span class="optsname">${t("Your setup")}</span><span class="optval">${t({ ok:"Saved", wait:"Saving", bad:"Not saved yet", no:"This phone only" }[setupState()])}</span></button><i class="optsubat" data-optsub="Your setup"></i>${optPg==="Your setup" ? setupHTML() : ""}<i class="optsubat" data-optsub=""></i>` : ""}
     <div class="optrow optnl optlang" data-find="Language Langue"><span class="optlabel">${t("Language")}</span><span class="optctrl"><div class="seg">${LANGS.map(l=>`<button data-opt-lang="${l.code}" lang="${l.code}" class="${appLang===l.code?'on':''}">${l.name}</button>`).join("")}</div></span></div>${/* O, 28 December 2026: "move language into account below your account setting" (from v2.56 it was the first row of Settings). The search finds it in both languages, whichever is showing */""}
     ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
@@ -7794,6 +7831,7 @@ function optionsBody(){
     <i class="optsubat" data-optsub=""></i>
     ${sect("Help")}
     <button class="optaction" id="optReport" style="margin-top:10px">${t("Send feedback")}</button>
+    ${inboxMine() ? `<button class="optaction" data-optgo="Feedback received"><span class="optsname">${t("Feedback received")}</span></button><i class="optsubat" data-optsub="Feedback received"></i>${optPg==="Feedback received" ? inboxHTML() : ""}<i class="optsubat" data-optsub=""></i>` : ""}
     <button class="optaction" id="optDiagFold" aria-expanded="${optDiagOpen?"true":"false"}" style="margin-top:10px">${t("Diagnostics")}</button>${/* v3.23: the diagnostics, folded */""}
     ${/* always drawn, so the Settings search finds them; folded = hidden by .optdiagx (wireOptions) unless searching */""}
     <button class="optaction" id="optDiag" style="margin-top:10px">${t("AI diagnostics")}</button>
