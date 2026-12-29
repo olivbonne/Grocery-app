@@ -205,7 +205,7 @@ const SEED = (extra)=>`(() => {
        lists them. Still protected: a saved recipe is offered on another day and lands there, and only there. */
     ok('precondition: it has not been added to the day yet', ((await dayChips(5))||[]).length===0, JSON.stringify(await dayChips(5)));
     await page.locator('.planday').nth(5).locator('[data-pd]').click(); await page.waitForTimeout(600);
-    ok('a saved recipe is offered on another day', await page.locator('#prList .rwopen', { hasText:'Bolognese' }).count()===1, '');
+    ok('a saved recipe is offered on another day', await /* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ page.locator('#prList .rwall').first().locator('.rwopen', { hasText:'Bolognese' }).count()===1, '');
     await page.locator('#prList .rwopen', { hasText:'Bolognese' }).first().click(); await page.waitForTimeout(700);
     if(await page.locator('#pdPast[aria-expanded="false"]').count()){ await page.locator('#pdPast').click(); await page.waitForTimeout(300); }
     ok('…and a tap lands it on the day', ((await dayChips(5))||[]).some(c=>/Bolognese/.test(c)), JSON.stringify(await dayChips(5)));

@@ -921,7 +921,7 @@ function planWeekStatus(off){ const P=planData(), ks=planWeekKeys(off), wk=A.day
   let meals=0, sent=0; const free=[];
   ks.forEach(k=>{ const es=P.days[k]||[]; if(!es.length) free.push(k); es.forEach(e=>{ meals++; if(planMealSent(e, sentWk)) sent++; }); });
   const R = meals ? planWeekRows(off) : { items:[] };
-  return { meals, sent, free, sentWk, newN: R.items.filter(x=>x.sel).length, rows: R.items.length }; }
+  return { meals, sent, free, sentWk, newN: R.items.filter(x=>x.sel).length, home: R.items.filter(x=>x.have && !x.sent).length, rows: R.items.length }; }
 /* v3.59: each recipe's plans across every week the plan keeps — how many, and the latest day on or before this week's end */
 function planRecipeStats(){ const P=planData(), o={}, end=planWeekKeys(0)[6];
   for(const k of Object.keys(P.days)) for(const e of (P.days[k]||[])) if(e && e.kind==="recipe" && e.rid){

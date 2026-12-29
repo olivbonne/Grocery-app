@@ -83,7 +83,7 @@ const seed = `(() => {
       /APP_VERSION = "v([\d.]+)"/.exec(fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8'))[1]);
     ok('a time with a fraction is one timer, of the right length', JSON.stringify(T)===JSON.stringify(['6300 1 3/4 hours|1800 30 to 45 minutes','5400 1½ hours','2700 ¾ hour','5400 1 1/2 to 2 hours','300 5 minutes']), JSON.stringify(T));
     /* ── B. the wall ──────────────────────────────────────────────────── */
-    await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await tap('[data-prsrc="library"]', 900);
+    await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900); await RF.ideas(page); /* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own */ 
     const wall = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#libList .rwc:not(.rwfind)')]; const b=[...document.querySelectorAll('#libList .rwc')].slice(0,8).map(x=>x.getBoundingClientRect());
       return { n:c.length, photo:c.filter(x=>x.querySelector('img[src^="/img/library/"]')).length, draw:c.filter(x=>x.querySelector('.rwart svg')).length, cols:new Set(b.map(r=>Math.round(r.left))).size, wide:document.documentElement.scrollWidth, size:b[0].width, square:b.every(r=>Math.abs(r.height-r.width)<1 && Math.abs(r.width-b[0].width)<1), rows:b.every((r,i)=>Math.abs(r.top-b[i-i%2].top)<1) }; });
     ok('Library is a wall of sixty cards, two across, each a photo or a drawing', wall.n===60 && wall.cols===2 && wall.photo===E.length && wall.photo+wall.draw===60, JSON.stringify(wall));
@@ -114,7 +114,7 @@ const seed = `(() => {
     await RF.planOn(page, '2026-12-29');
     let P = await plan(); const mine = P.recipes.find(r=>r.lib===L.id);
     ok('a day tapped there is the day it goes on', mine && (P.days['2026-12-29']||[]).some(e=>e.rid===mine.id), JSON.stringify(P.days));
-    await tap('#lbBack', 400); await tap('[data-prsrc="mine"]', 500);
+    await tap('#lbBack', 400); 
     ok('as one of yours it keeps the library\'s photo', await page.evaluate(([id,f])=>{ const i=document.querySelector(`[data-propen="${id}"] img`); return !!i && i.getAttribute('src')==='/img/library/'+f+'.webp'; }, [mine.id, PH[L.id].f]), '');
 
     /* ── D. Search the web, with a key ────────────────────────────────── */

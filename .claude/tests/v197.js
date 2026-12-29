@@ -91,7 +91,7 @@ const SEED = `(() => {
   const mealsOf = async()=>(await week()).flatMap(d=>d.meals);
   /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
      header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
-  const openSheet = async()=>{ await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
+  const openSheet = async()=>{ /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
   /* SUPERSEDED by v3.71 (O's ask): the saved weeks are under Reuse a week, on the page and in the ⋯, no longer in that sheet. They fill
      the free days unless Replace the week is picked. Still protected: they are listed by name, survive edits and land weekday for weekday. */
   const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
@@ -189,7 +189,7 @@ const SEED = `(() => {
 
     /* Applying REPLACES: the same plan twice must not double the week.
        SUPERSEDED by v3.54: no confirm() any more — Apply acts at once and offers Undo. */
-    await openReuse(); await tap('#ruReplace');
+    /* SUPERSEDED by v4.11: Copy a week has no Replace; it fills the days that are free, so a week is cleared first, or left as it is */ await openReuse();
     await page.evaluate(()=>{ const b=document.querySelector('[data-pwapply]'); if(b) b.click(); });
     await page.waitForTimeout(900);
     ok('applying the same plan again replaces rather than doubles it',

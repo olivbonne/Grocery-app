@@ -18,7 +18,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     after the imports: `look.js` (themes, colours, applyTheme — keeps the look settings), `lookpage.js`, `plan.js`,
     `fill.js` (Fill my week),
     `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
-    `js/data/library-photos.js`), `social.js`, `comments.js`, `batch.js`, `printout.js`, `missing.js`,
+    `js/data/library-photos.js`), `social.js`, `comments.js`, `batch.js`, `printout.js`, `missing.js`, `inbox.js`,
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
     `invite.js` (Share list; pure: `sharekey.js`, `qr.js`).
 - Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and

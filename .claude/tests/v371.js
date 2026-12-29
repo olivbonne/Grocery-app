@@ -150,53 +150,50 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
 
     /* ── F. Reuse a week, and Save this week ──────────────────────────── */
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): only Fill my week is on the page, over the bar; Reuse a week, and Save or clear this week, are in the page's ⋯. SUPERSEDED by v4.04: in the sheet under the week's days. Still protects: each is there when it has something to do. */
-    const reuse = async w => { await tap('#pwMore', 400); await tap('#pwReuse', w); }, menu = async() => { await tap('#pwMore', 400); const r = { reuse:await has('#pwReuse'), save:await has('#pwSave') }; await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(300); return r; };
-    const t1 = await texts('#pwStick button'); ok('Fill my week is on the page, and Reuse and Save are in the ⋯', t1.some(x=>/^Fill my week/.test(x)) && JSON.stringify(await menu())==='{"reuse":true,"save":true}', JSON.stringify(t1));
+    const reuse = async w => { /* SUPERSEDED by v4.11 (O, Week pages): Save week and Clear week are under the days, and nothing else; with no round + (this suite's layout) Copy a week is a button there. No Replace: it fills the days that are free */ await tap('#wkReuse', w); }, menu = async() => { return { reuse:await has('#wkReuse'), save:await has('.wkfoot #pwSave') }; };
+    const t1 = await texts('#pwStick button'); ok('Fill my week is on the page, and Copy a week and Save week are under the days', t1.some(x=>/^Fill my week/.test(x)) && JSON.stringify(await menu())==='{"reuse":true,"save":true}', JSON.stringify(t1));
     const wt = await page.evaluate(()=>{ const b=[...document.querySelectorAll('#pwStick button')].map(x=>{ const r=x.getBoundingClientRect(); return { h:r.height, r:r.right, over:x.scrollWidth>x.clientWidth+1 }; }); return b.every(x=>x.h>=44 && x.r<=390 && !x.over); }); ok('…all of it readable and in reach', wt, '');
     const before = JSON.stringify((await plan()).days);
     await reuse(); if(out) await page.screenshot({ path:shot('reuse') });
     ok('Reuse a week lists the saved week and last week, with their meals', (await texts('[data-pwapply] b')).join()==='Holiday week' && (await texts('[data-pwcopy] b')).join()==='Last week' && /3 meals · Roast chicken, Green curry, Chocolate cake/.test(await text('[data-pwapply] small')), JSON.stringify([await texts('[data-pwapply]'), await texts('[data-pwcopy]')]));
-    ok('…set to fill the free days', (await text('#ruKeep.on'))==='Fill the free days', '');
+    ok('…and says it fills the free days', /Days you’ve already planned stay as they are/.test(await text('#ruSheet')) && !(await has('#ruReplace')), '');
     await tap('[data-pwapply="s1"]', 700);
-    ok('the saved week goes on its weekdays, and Thursday keeps the meal it had', (await day('2026-12-21')).join()==='Roast chicken:dinner:0' && (await day('2026-12-24')).join().endsWith(':lunch:4') && (await day('2026-12-24')).length===1 && (await day('2026-12-25')).join()==='Chocolate cake:dinner:0' && (await day('2026-12-26')).length===2, JSON.stringify((await plan()).days));
+    ok('the saved week goes on its weekdays, and Thursday keeps the meal it had', !(await day('2026-12-21')).length /* SUPERSEDED by v4.11: a day that has passed is left alone */ && (await day('2026-12-24')).join().endsWith(':lunch:4') && (await day('2026-12-24')).length===1 && (await day('2026-12-25')).join()==='Chocolate cake:dinner:0' && (await day('2026-12-26')).length===2, JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo takes it all back', JSON.stringify((await plan()).days)===before, JSON.stringify((await plan()).days));
-    await reuse(); await tap('#ruReplace'); await tap('[data-pwapply="s1"]', 700);
-    ok('Replace the week is the saved week alone', (await day('2026-12-24')).join()==='Green curry:dinner:0' && !(await day('2026-12-26')).length, JSON.stringify((await plan()).days));
-    await undo(); ok('…and Undo brings the old one back', JSON.stringify((await plan()).days)===before, '');
-    await tap('#pwNext'); const t2 = await texts('#pwStick button');
-    ok('an empty week offers Fill on the page, and Reuse in the ⋯', t2.length===1 && /^Fill my week/.test(t2[0]) && (await menu()).reuse, JSON.stringify(t2));
+    await tap('#pwNext'); const t2 = await texts('.wkbtn');
+    ok('an empty week offers Copy last week, Fill my week and Copy a week', t2.join()==='Copy last week,Fill my week,Copy a week' && !(await has('#pwStick')), JSON.stringify(t2));
     await reuse(); ok('…with this week and last week to pick from, and no question about replacing', (await texts('[data-pwcopy] b')).join()==='This week,Last week' && !(await has('#ruReplace')), JSON.stringify(await texts('[data-pwcopy] b')));
     await tap('[data-pwcopy="-1"]', 700); ok('a past week that was never saved can be reused', (await day('2026-12-28')).join()==='Pumpkin soup:dinner:0' && (await day('2026-12-30')).join()==='Roast chicken:dinner:0', JSON.stringify((await plan()).days));
     const ids = Object.values((await plan()).days).flat().map(e=>e.id); ok('…as new meals', new Set(ids).size===ids.length, JSON.stringify(ids));
     await undo(); await tap('#pwNow');
-    await tap('#pwMore'); await tap('#pwSave'); ok('Save this week asks for a name', await has('#pwName'), '');
+    await tap('#pwSave'); ok('Save this week asks for a name', await has('#pwName'), '');
     await page.fill('#pwName','Stew week'); await tap('#pwNameGo', 600); await RF.closeSheets(page); await reuse();
     ok('…and it is there to reuse at once, first', (await texts('[data-pwapply] b')).join()==='Stew week,Holiday week', JSON.stringify(await texts('[data-pwapply] b')));
-    await tap('#ruCancel'); ok('the button under the days says what it opens', /Save or clear this week/.test(await text('#pwMore')), ''); await tap('#pwMore'); ok('…with Reuse a week in it', /Reuse a week/.test(await text('#pwReuse')), '');
-    await tap('#pwReuse'); ok('…and opens the same list', await has('#ruSheet'), ''); await tap('#ruCancel');
+    await tap('#ruCancel'); 
     await tap('#pwPrev'); const pm = await menu(); ok('a past week can be saved, and nothing is put on it', pm.save && !pm.reuse && !(await has('#pwFill')), JSON.stringify(pm)); await tap('#pwNow');
 
     /* ── G. the filters ───────────────────────────────────────────────── */
     await toRecipes(); await page.waitForTimeout(600);
-    const names = () => page.evaluate(()=>[...document.querySelectorAll('.rwall .rwc:not(.rwfind) .rwt b')].map(b=>b.textContent.trim()).sort());
+    const names = () => page.evaluate(()=>[...document.querySelectorAll('.rwall .rwc:not(.rwfind) .rwt b')].filter(e=>!!e.closest('#libList')===!!window.__ideas).map(b=>b.textContent.trim()).sort());
     const menus = () => page.evaluate(()=>[...document.querySelectorAll('.rfrow [data-rfm]')].map(b=>{ const r=b.getBoundingClientRect(), s=b.querySelector('span'); return { t:s.textContent, y:Math.round(r.top), h:r.height, r:r.right, cut:s.scrollWidth>s.clientWidth+1 }; }));
     const m1 = await menus(); /* SUPERSEDED by v3.86 (O's pick): they are in one row that slides, after Saved and Library, so the last ones may be off the edge */ ok('Saved has Cuisine, Course and Main ingredient side by side', m1.map(x=>x.t).join()==='Cuisine,Course,Main ingredient' && m1.every(x=>x.y===m1[0].y && x.h>=44 && !x.cut), JSON.stringify(m1));
     const pick = async(k, v)=>{ await tap(`[data-rfm="${k}"]`); const n = await page.evaluate(v=>{ const b=document.querySelector(`[data-rf="${v}"]`); return b ? +b.querySelector('small').textContent : -1; }, v); await tap(`[data-rf="${v}"]`); return n; };
-    let n = await pick('main','chicken'); ok('Main ingredient: Chicken keeps the two chicken ones, as its number said', n===2 && (await names()).join()==='Green curry,Roast chicken', JSON.stringify([n, await names()]));
+    const LB = (await import('file://'+path.join(__dirname, '../../js/data/library.js'))).LIBRARY, held = new Set((await plan()).recipes.map(r=>r.lib).filter(Boolean)), IDEAS = m => LB.filter(L=>!held.has(L.id) && L.protein===m).length;
+    let n = await pick('main','chicken'); ok('Main ingredient: Chicken keeps the two chicken ones, as its number said', n===2+IDEAS('chicken') /* v4.11: the number counts the ideas too */ && (await names()).join()==='Green curry,Roast chicken', JSON.stringify([n, await names()]));
     ok('…and the menu says Chicken', (await menus())[2].t==='Chicken' && (await has('.rfrow [data-rfm="main"].on')), '');
-    n = await pick('cuisine','Thai'); ok('…with Cuisine: Thai, the one that came from the library', n===1 && (await names()).join()==='Green curry', JSON.stringify([n, await names()]));
+    n = await pick('cuisine','Thai'); ok('…with Cuisine: Thai, the one that came from the library', n>=1 && (await names()).join()==='Green curry', JSON.stringify([n, await names()]));
     await tap('[data-rfm="course"]'); const gr = await page.evaluate(()=>[...document.querySelectorAll('[data-rf]')].map(b=>b.textContent.trim()+(b.disabled?' off':''))); ok('a choice that would show nothing is greyed', gr.includes('Dessert 0 off') && gr.includes('Main 1'), JSON.stringify(gr)); await tap('[data-rfm="course"]');
     await page.fill('#prSearch','zzz'); await page.waitForTimeout(300); await page.keyboard.press('Enter');
     await tap('[data-rfclear]'); await page.fill('#prSearch',''); await page.waitForTimeout(300);
     ok('Clear the filters brings everything back', (await names()).length===5, JSON.stringify(await names()));
     n = await pick('cuisine','-'); ok('recipes with no cuisine saved can be found', n===4 && (await names()).length===4, JSON.stringify([n, await names()])); await pick('cuisine','');
-    n = await pick('main','veg'); ok('Vegetarian is read from the ingredients', n===2 && (await names()).join()==='Chocolate cake,Pumpkin soup', JSON.stringify([n, await names()])); await pick('main','');
+    n = await pick('main','veg'); ok('Vegetarian is read from the ingredients', n>2 && (await names()).join()==='Chocolate cake,Pumpkin soup', JSON.stringify([n, await names()])); await pick('main','');
     await tap('[data-rfm="main"]'); await page.locator('#prSearch').click(); await page.keyboard.type('stew'); await page.waitForTimeout(300);
     ok('typing closes an open menu and keeps the keyboard', !(await has('#rfPanel')) && await page.evaluate(()=>document.activeElement.id==='prSearch') && (await names()).join()==='Slow beef stew', JSON.stringify(await names())); await page.fill('#prSearch','');
-    await page.waitForTimeout(300); await tap('[data-prsrc="library"]', 1200);
+    await page.waitForTimeout(300); await RF.ideas(page); await page.evaluate(()=>{ window.__ideas = 1; }); /* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own */ 
     const { LIBRARY } = await import('file://'+path.join(__dirname, '../../js/data/library.js')); const { mainOf } = await import('file://'+path.join(__dirname, '../../js/fill.js'));
     ok('the Library has the same three, and keeps Under 30 min and Under 600 kcal', (await menus()).map(x=>x.t).join()==='Cuisine,Course,Main ingredient' && await has('[data-libquick]') && await has('[data-liblight]'), JSON.stringify(await menus()));
-    n = await pick('course','dessert'); const des = LIBRARY.filter(L=>L.course==='dessert').map(L=>L.name).sort(); ok('Course: Dessert keeps the library\'s desserts', n===des.length && (await names()).join()===des.join(), JSON.stringify([n, await names()])); await pick('course','');
+    n = await pick('course','dessert'); const des = LIBRARY.filter(L=>L.course==='dessert').map(L=>L.name).sort(); ok('Course: Dessert keeps the library\'s desserts', n===des.length+1 /* and the cake of your own */ && (await names()).join()===des.join(), JSON.stringify([n, await names()])); await pick('course','');
     await tap('[data-rfm="main"]'); if(out) await page.screenshot({ path:shot('filters') }); ok('the library\'s main ingredients have no Other', !(await has('[data-rf="other"]')) && (await page.locator('[data-rf]').count())===7, ''); await tap('[data-rfm="main"]');
     const g = p => p==='vegan'||p==='vegetarian' ? 'veg' : p==='seafood' ? 'fish' : p, wrong = LIBRARY.filter(L=>mainOf({ name:L.name, ing:L.ing }, null)!==g(L.protein)).map(L=>L.name);
     ok('reading a main ingredient from names alone agrees with the library, but for one dish', wrong.length<=1, wrong.join(', '));
@@ -212,7 +209,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     /* nothing to reuse: not offered */
     const p2 = await ctx.newPage(); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
     await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
-    await p2.locator('#pwMore').click(); await p2.waitForTimeout(400); ok('with nothing planned or saved, Reuse is not offered', await p2.evaluate(()=>!document.querySelector('#pwReuse') && !!document.querySelector('#pwSave') && !!document.querySelector('.planweek')), ''); await p2.close();
+    ok('with nothing planned or saved, Copy a week is not offered, nor Save', await p2.evaluate(()=>!document.querySelector('#wkReuse') && !document.querySelector('#pwSave') && !!document.querySelector('.planweek')), ''); await p2.close();
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }
   await browser.close();

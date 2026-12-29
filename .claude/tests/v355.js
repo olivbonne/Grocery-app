@@ -77,15 +77,13 @@ const seed = `(() => {
     /* ── B. the Plan page ──────────────────────────────────────────────── */
     await tap('[id^="planNav"]'); await require('./_recipe-form.js').week(page);
     ok('the Plan page has the gear in its header', await has('header #shopMenuP'), '');
-    await tap('#pwMore');
-    ok('Save or clear this week, under the days, opens the week sheet', await has('#pwSheet') && await has('#pwSave') && await has('#pwClear'), '');
-    await tap('#pwAll');
+    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ ok('Save week and Clear week are under the days', await has('.wkfoot #pwSave') && await has('.wkfoot #pwClear'), '');
+    /* SUPERSEDED by v4.11: Add to list is in the + only */ await require('./_recipe-form.js').weekWay(page, 'list');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].map(n=>n.textContent.trim().replace(/\s+/g,' ')));
     ok('Add this week to the list opens the week\'s review', rows.length===2 && rows.some(r=>/Leeks$/.test(r)), JSON.stringify(rows));
     await page.evaluate(()=>{ const b=document.querySelector('#smartCancel'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await tap('#pwNext'); await tap('#pwMore');
-    ok('on an empty week there is nothing to add to the list', !(await has('#pwAll')) && await page.evaluate(()=>document.querySelector('#pwSave').disabled), '');
-    await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
+    await tap('#pwNext'); await require('./_recipe-form.js').weekWay(page, 'list');
+    ok('on an empty week there is nothing to add to the list, and nothing to save', !(await has('#smartSheetEl')) && !(await has('#pwSave')) && !(await has('#pwClear')), '');
     /* SUPERSEDED by v4.11: Edit this page is gone (v295.js) */ ok('the week\'s sheet has gone and the week is there', await page.evaluate(()=>!document.querySelector('#pwSheet') && document.querySelectorAll('.planday').length>=7), '');
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

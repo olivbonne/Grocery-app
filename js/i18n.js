@@ -411,6 +411,7 @@ export const FR = {
   "Removed, and this person can't comment any more": "Retiré, et cette personne ne peut plus commenter",
   "Removed for everyone": "Retiré pour tout le monde",
   "Not saved. Check your connection and try again.": "Non enregistré. Vérifiez votre connexion et réessayez.",
+  "Search in {x}": "Chercher dans {x}",
   "Feedback received": "Avis reçus",
   "The place where feedback is kept isn't connected yet.": "L'endroit où les avis sont gardés n'est pas encore connecté.",
   "Only the person who looks after the app can read this.": "Seule la personne qui s'occupe de l'application peut lire ceci.",

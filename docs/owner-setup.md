@@ -154,16 +154,19 @@ Note: the future iPhone/Android app needs App Attest / Play Integrity for App Ch
 ---
 
 ## 6c. Problem reports that last (≈5 min) — added 30 Nov 2026
-**Unlocks:** crash reports, Send feedback and server failures kept as GitHub issues. Until this is done they reach only
+**Unlocks:** crash reports and server failures kept as GitHub issues (what people send with Send feedback is kept apart since v4.11, see 6d). Until this is done they reach only
 Vercel's log, which keeps them for **one hour** (on 30 Nov 2026 the repository had never received one: neither setting
 below existed in Vercel).
 1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token. Repository access: **only
    olivbonne/Grocery-app**. Permissions: **Issues: Read and write**, nothing else. Pick an expiry and note it.
 2. Vercel → the project → Settings → **Environment Variables**: add `FEEDBACK_GITHUB_TOKEN` (the token, marked
    **Sensitive**) and `FEEDBACK_REPO` = `olivbonne/Grocery-app`, for Production. Redeploy (or merge the next PR).
-3. **Check:** Settings › Help › Send feedback in the app, send "test". An issue labelled `from-app` should appear in
-   the repository within seconds.
+3. **Check:** the next crash or server failure appears as an issue in the repository.
 When the token expires, reports quietly go back to the one-hour log: renew it before then.
+
+## 6d. A private place for feedback (≈1 min) — added 29 Dec 2026
+Vercel → the project → **Storage** → Create → **Blob** → **Private**, named `market-list-feedback`, connected to the project for Production and Preview. It is in the
+free plan. Then redeploy (or merge the next PR). **Check:** send "test" with Settings › Help › Send feedback, and find it in Settings › Help › Feedback received.
 
 ---
 

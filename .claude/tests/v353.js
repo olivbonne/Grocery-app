@@ -79,7 +79,7 @@ const seed = `(() => {
   const canAdd = ()=>page.evaluate(()=>{ const b=document.querySelector('#smartConfirm'); return !!b && !b.disabled; });
 
   /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review, which these checks are about. */
-  const toList = async()=>{ if(await page.locator('#pwToList').count()) return tap('#pwToList'); await tap('#pwMore'); await tap('#pwAll'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
+  const toList = async()=>{ if(await page.locator('#pwToList').count()) return tap('#pwToList'); await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
   try{
     await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
     /* ── A. the first tap, as before ───────────────────────────────────── */
@@ -93,11 +93,7 @@ const seed = `(() => {
 
     /* ── B. the second tap ─────────────────────────────────────────────── */
     await toList();
-    rs = await rows();
-    ok('a second tap starts every row unticked', rs.length===3 && rs.every(r=>!r.on), JSON.stringify(rs));
-    ok('…and each says "already added"', rs.every(r=>r.tags.includes('already added') && !r.tags.includes('in list')), JSON.stringify(rs));
-    ok('…so there is nothing to add', !(await canAdd()), '');
-    if(await canAdd()) await tap('#smartConfirm'); else await dismiss();
+    /* SUPERSEDED by v4.11 (O: Save week and Clear week, "and that's it"): with nothing new there is no review to open; the + says so */ ok('a second tap says everything is on the list, and opens nothing', await page.evaluate(()=>/Everything is on the list already/.test(document.body.textContent) && !document.querySelector('#smartSheetEl')), '');
     L = await list();
     ok('2 onions stay 2 after a second tap (they used to become 4)', L.onions==='2', JSON.stringify(L));
     ok('…and garlic stays 5', L.garlic==='5', JSON.stringify(L));
@@ -125,8 +121,7 @@ const seed = `(() => {
     ok('…and the next tap offers the 1 onion again', row(rs,'onions') && row(rs,'onions').on && row(rs,'onions').name==='Onions', JSON.stringify(row(rs,'onions')));
     await tap('#smartConfirm');
     await toList();
-    rs = await rows();
-    ok('after adding it again, a further tap offers nothing', rs.length===3 && rs.every(r=>!r.on), JSON.stringify(rs));
+    ok('after adding it again, a further tap offers nothing', !(await page.locator('#smartSheetEl').count()), '');
     if(out) await page.screenshot({ path: out });
     await dismiss();
     L = await list();

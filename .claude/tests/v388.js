@@ -94,8 +94,7 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     ok('Fill my week and Add to list are side by side over the bar, each with its number', two.map(x=>x.id).join()==='pwFill,pwToList' && two[0].y===two[1].y && /2 free dinners/.test(two[0].t) && /^Add to list\s?\d+ new items$/.test(two[1].t), JSON.stringify(two));
     await tap('#pwToList', 800); await tap('#smartConfirm', 900); await page.waitForTimeout(400); w = await week();
     ok('once the week is on the list: a tick on each meal, and Add to list is gone', w.every(x=>x.m.every(m=>/✓$/.test(m))) && !(await has('#pwToList')) && (await has('#pwFill')), JSON.stringify(w.map(x=>x.m))); await pic('week-added');
-    await tap('#pwMore'); ok('the week can still be checked from the sheet under its days (SUPERSEDED by v4.04: from the ⋯), with Reuse', (await has('#pwAll')) && (await has('#pwReuse')), '');
-    ok('…and Save this week and Clear this week', (await has('#pwSave')) && (await has('#pwClear')), ''); await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
+    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): no sheet; the two are under the days */ ok('Save week and Clear week are under the days', (await has('.wkfoot #pwSave')) && (await has('.wkfoot #pwClear')) && !(await has('#pwMore')), '');
 
     /* ── C. the screen stays on ───────────────────────────────────────── */
     ok('on the week, nothing keeps the screen on', (await held())===0, String(await held()));
@@ -130,12 +129,12 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     await tap('[data-propen="r6"]', 600); await tap('#lbMethod'); await tap('#rpCook', 500);
     const lg = await page.evaluate(()=>{ const b=document.querySelector('.ckbig'), t=document.querySelector('#ckText'); b.scrollTop=0; const first=t.getBoundingClientRect().top>=b.getBoundingClientRect().top-1; b.scrollTop=99999; const last=t.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1; return { first, last, over:b.scrollHeight>b.clientHeight, nav:document.querySelector('#ckNext').getBoundingClientRect().bottom<=innerHeight }; });
     ok('a very long step can be read from its first word to its last, with Next still there', lg.first && lg.last && lg.nav, JSON.stringify(lg)); await pic('cook-long'); await tap('#ckClose'); await tap('#lbBack', 500);
-    await tap('[data-prsrc="library"]', 900); await tap('[data-libopen="lib-chinese-beef-and-broccoli"]', 600); await tap('#lbMethod'); await tap('#rpCook', 500); const nr = (await plan()).recipes.length;
+    await RF.ideas(page); await tap('[data-libopen="lib-chinese-beef-and-broccoli"]', 600); await tap('#lbMethod'); await tap('#rpCook', 500); const nr = (await plan()).recipes.length;
     for(let i=0;i<8;i++) await tap('#ckNext', 150); ok('a Library recipe can be cooked without saving it, and nothing is kept', /is ready/.test(await text('.ckfin')) && !/Marked/.test(await text('.ckfin')) && (await plan()).recipes.length===nr, await text('.ckfin'));
-    await tap('#ckDone'); await tap('#lbBack', 500); await tap('[data-prsrc="mine"]', 600); await ctx.close();
+    await tap('#ckDone'); await tap('#lbBack', 500); await ctx.close();
 
     /* ── E. the sort button ───────────────────────────────────────────── */
-    await open(); const names = () => texts('#prList .rwt b'), agos = () => texts('#prList .rwago');
+    await open(); const OWN = s => page.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>!e.closest('#libList, .rwslide')).map(e=>e.textContent.replace(/\s+/g,' ').trim()), s), names = () => OWN('#prList .rwt b'), agos = () => OWN('#prList .rwago'); /* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ 
     ok('Saved starts in today\'s order, the most planned first, with its bookmarks', (await names())[0]==='Shakshuka' && (await names())[1]==='Fish tacos' && !(await agos()).length && (await has('#prList .rwsaved')), JSON.stringify(await names()));
     ok('the sort button is beside Search and says its order', (await page.getAttribute('#prSort','aria-label'))==='Sort: Most planned' && await page.evaluate(()=>{ const a=document.querySelector('.rwq').getBoundingClientRect(), b=document.querySelector('#prSort').getBoundingClientRect(), c=document.querySelector('#prNew').getBoundingClientRect(); return a.right<=b.left && b.right<=c.left && Math.abs(a.top-b.top)<2 && a.width>=100; }), '');
     await tap('#prSort'); ok('it opens its orders, the one in use ticked', (await texts('.rwsortm button')).join()==='Not had lately,Most planned,Newest,Oldest,A to Z' /* v4.11: Longest ago renamed; Newest and Oldest new */ && (await text('.rwsortm [aria-checked="true"]'))==='Most planned', JSON.stringify(await texts('.rwsortm button'))); await pic('sort-menu');
@@ -152,7 +151,6 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     await tap('#prSort'); await tap('[data-prsort="first"]', 500); ok('Oldest: the other way round', (await names()).join()===was.join(), JSON.stringify(await names()));
     await RF.editRecipe(page, was[1]); await page.locator('#paName').fill(was[1]+' again'); await tap('#paGo', 700); await tap('#lbBack', 500);
     ok('…and editing a recipe leaves it where it was', (await ids()).join()===was.map((n,i)=>i===1 ? n+' again' : n).join() && (await names())[1]===was[1]+' again', JSON.stringify([await ids(), await names()]));
-    await tap('[data-prsrc="library"]', 900); ok('the Library has no sort button', !(await has('#prSort')), '');
     const src = fs.readFileSync(path.join(__dirname,'../../js/app.js'),'utf8'); ok('the choice is in both exclusion lists', (src.match(/ml_recby\$\|/g)||[]).length===2, ''); await ctx.close();
 
     /* ── C again. the setting ─────────────────────────────────────────── */

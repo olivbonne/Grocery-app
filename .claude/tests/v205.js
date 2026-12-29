@@ -57,7 +57,7 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const open = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await tap('.pdmore'); await require('./_recipe-form.js').add(page); };
-  const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
+  const rows = ()=>page.evaluate(()=>/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
   const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;
     return [...s.querySelectorAll('button')].filter(b=>{ const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);

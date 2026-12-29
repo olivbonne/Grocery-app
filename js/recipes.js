@@ -252,7 +252,7 @@ export function recipesHTML(){ if(!LIB && !libErr) libGet().then(()=>A.softRende
   { const S = soc(); if(S){ S.tidy(planSaved()); S.ask(planSaved().concat(ideas()).map(S.key)); } }
   const add = A.plusOn() ? "" : `<button class="rwadd" id="prNew">${PLUS} ${A.t("Add recipe")}</button>`;   // the round + beside the bar adds one (O, 27 December 2026); here only where that button is over Shop's list
   /* v3.63 (O's ask): Add recipe is at the top, and picking for a day has Just a food beside it */
-  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="prSearch" type="search" enterkeyhint="search" placeholder="${A.t("Search")}" value="${A.esc(q0)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Search recipes")}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
+  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="prSearch" type="search" enterkeyhint="search" placeholder="${coll ? A.esc(A.tf("Search in {x}", { x:coll })) : A.t("Search")}" value="${A.esc(q0)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Search recipes")}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
   return `<div class="prview">${forDay}${find}${menusHTML()}<div id="prList">${listHTML()}</div></div>`; }
 
 /* ── a recipe on its own page ───────────────────────────────────────────────────────────────────────────────────────────── */

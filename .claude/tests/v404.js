@@ -69,17 +69,14 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       await tap(p, '#pvWeek'); ok('Week has it as well', await seen(p, '#shopMenuP'), '');
 
       /* what the ⋯ had for the week */
-      const f = await p.evaluate(() => { const b = document.querySelector('#pwMore'), r = b.getBoundingClientRect(), l = document.querySelector('.wklist').getBoundingClientRect(); return { t: b.textContent, h: r.height, under: r.top >= l.bottom, nav: r.bottom < document.querySelector('#bottomnav').getBoundingClientRect().top }; });
-      ok('Save or clear this week is under the days, in reach', f.t === 'Save or clear this week' && f.h >= 44 && f.under && f.nav, JSON.stringify(f)); await shot(p, 'week');
-      await tap(p, '#pwMore'); ok('its sheet can add the week to the list, save it, reuse one, and clear it', await seen(p, '#pwAll') && await seen(p, '#pwSave') && await seen(p, '#pwReuse') && await seen(p, '#pwClear'), ''); await shot(p, 'week-sheet');
-      await tap(p, '#pwAll', 800); ok('Add this week to the list opens the review, with the sheet put away', !await seen(p, '#pwSheet') && /Leeks/.test(await p.locator('.smartchip').first().textContent()), '');
-      await p.evaluate(() => document.querySelector('#smartCancel').click()); await p.waitForTimeout(500); await tap(p, '#pwNext'); await tap(p, '#pwMore');
-      ok('on an empty week there is nothing to add or save, and Reuse is there', !await seen(p, '#pwAll') && await p.evaluate(() => document.querySelector('#pwSave').disabled && document.querySelector('#pwClear').disabled) && await seen(p, '#pwReuse'), ''); await p.context().close();
+      /* SUPERSEDED by v4.11 (O, Week pages: "save this week, clear this week, and that's it"): two buttons under the days in place of that sheet */ const f = await p.evaluate(() => { const l = document.querySelector('.wklist').getBoundingClientRect(), nav = document.querySelector('#bottomnav').getBoundingClientRect().top; return ['#pwSave', '#pwClear'].map(s => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return { t: b.textContent.trim(), h: r.height, under: r.top >= l.bottom, nav: r.bottom < nav }; }); });
+      ok('Save week and Clear week are under the days, in reach', f.map(x => x.t).join() === 'Save week,Clear week' && f.every(x => x.h >= 44 && x.under && x.nav), JSON.stringify(f)); await shot(p, 'week');
+      await tap(p, '#pwNext'); ok('on an empty week there is nothing to save or clear', !await seen(p, '#pwSave') && !await seen(p, '#pwClear'), ''); await p.context().close();
     })(), (async () => {
       /* Language */
       const p = await open(390); await tap(p, '#shopMenu', 800); await tap(p, '.optsect[data-sect="Account"]'); await shot(p, 'account');
       const a = await p.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')].filter(e => e.getClientRects().length).slice(0, 4).map(e => (e.querySelector('.optsname, .optlabel') || e).textContent.replace(/i$/, '').trim()));
-      ok('Account: You, Your account, then Language just under it, then New versions first', a.join() === 'You,Your account,Language,New versions first', a.join());
+      ok('Account: You, Your account, Your setup (v4.11), then Language', a.join() === 'You,Your account,Your setup,Language', a.join());
       const s = await p.evaluate(() => [...document.querySelectorAll('.optlang .seg button')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent, b.classList.contains('on'), r.right <= innerWidth - 12].join(); }).join(' '));
       ok('…with a button a language, the one in use lit', s === 'English,true,true Français,false,true', s);
       await tap(p, '[data-opt-lang="fr"]', 900); ok('a tap changes the language, and Account stays open', await title(p) === 'Compte' && await seen(p, '.optlang') && /Langue/.test(await p.locator('.optlang').textContent()), await title(p)); await shot(p, 'account-fr');

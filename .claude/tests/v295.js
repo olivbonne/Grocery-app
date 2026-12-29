@@ -86,8 +86,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('Advanced look has no Page layout', await page.evaluate(()=>!!document.querySelector('#optNumFactory') && !document.querySelector('#optEditShop, #optEditPlan, #optPageReset') && !/Page layout/.test(document.querySelector('.optpage').textContent)));
     await page.locator('#planNavS').click(); await page.waitForTimeout(900); await require('./_recipe-form.js').week(page);
     ok('…nor on Plan: the Tip is there', await page.evaluate(()=>!!document.querySelector('.pblock[data-pb="plan.hint"]')));
-    await page.locator('#pwMore').click(); await page.waitForTimeout(500);
-    ok('the week\'s sheet has no Edit this page', await page.evaluate(()=>!!document.querySelector('#pwClear') && !document.querySelector('#pwEdit') && !/Edit this page/.test(document.querySelector('#pwSheet').textContent)));
+        /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ ok('Week has no Edit this page', await page.evaluate(()=>!document.querySelector('#pwEdit') && !/Edit this page/.test(document.querySelector('#app').textContent)));
     ok('the saved layout is not erased', await page.evaluate(()=>localStorage.getItem('ml_pagelay'))===JSON.stringify(LAY));
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8'), fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('ml_pagelay is in neither exclude list, and the editor\'s words are gone', ['APP_EXCLUDE_BOOT','APP_EXCLUDE'].every(n=>{ const m=src.match(new RegExp('const '+n+' = (/.*/);')); return m && !m[1].includes('pagelay'); }) && !['Edit this page','Editing this page','Page layout'].some(k=>fr.includes(`"${k}"`)));

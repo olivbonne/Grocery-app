@@ -79,7 +79,7 @@ const seedOf = (o) => `(() => {
     ok('…Cancel moves nothing', (await day('2026-12-24')).includes('Beef stew:lunch') && (await day('2026-12-27'))==='Beef stew:dinner', await day('2026-12-27'));
     await tap('#rdCopy', 500); ok('copied there: asked', await has('#twSheet'), ''); await tap('#twGo', 500); ok('…and yes copies it', (await day('2026-12-27'))==='Beef stew:dinner,Beef stew:lunch', await day('2026-12-27'));
     await ctx.close(); }
-    if(part('B')){ await open(); await RF.openRecipes(page); await tap('[data-prsrc="library"]', 900);
+    if(part('B')){ await open(); await RF.openRecipes(page); await RF.ideas(page);
     const lib = await page.evaluate(()=>document.querySelector('[data-libdays]').dataset.libdays);
     const planLib = async()=>{ await tap(`[data-libdays="${lib}"]`, 500); await tap('[data-rdday="2026-12-28"]'); await tap('#rdGo', 600); };
     await planLib(); const n1 = (await cache()).plan.recipes.length; if(!(await has(`[data-libdays="${lib}"]`))){ ok('a dish of Ideas that is planned is not offered there again', true, ''); }

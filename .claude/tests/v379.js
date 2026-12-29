@@ -153,7 +153,7 @@ const seed = extra => `(() => {
     await tap('#lbMethod'); const g = await page.evaluate(()=>document.querySelector('.ppsteps li').getBoundingClientRect().top-document.querySelector('.rphead').getBoundingClientRect().bottom); ok('…Method opens on its first step, close under the boxes', g>=0 && g<=100 /* SUPERSEDED by v3.88 (O's pick): Cook is between them */ && (await bar()).on, String(g));
     await RF.openEdit(page); await page.waitForTimeout(600); await page.fill('#paName', 'Longer stew'); await to(-1); const b3 = await bar(); ok('while editing it shows the name as typed', b3.on && b3.name==='Longer stew', JSON.stringify(b3)); if(out) await page.screenshot({ path:shot('bar-edit') });
     await tap('.rpbarback', 600); ok('…and its way back leaves the editing, not the recipe', await has('#lbSheet:not(.editing)') && (await texts('#lbSheet h2'))[0]==='Long stew', JSON.stringify(await texts('#lbSheet h2'))); await RF.closeSheets(page);
-    await RF.openRecipes(page); await tap('[data-prsrc="library"]', 1200); await tap('[data-libopen]', 700); await to(-1); const b4 = await bar(); ok('…and on a library recipe', b4.on && b4.name===(await texts('.rpbody h2'))[0] && b4.back, JSON.stringify(b4));
+    await RF.openRecipes(page); await RF.ideas(page); await tap('[data-libopen]', 700); await to(-1); const b4 = await bar(); ok('…and on a library recipe', b4.on && b4.name===(await texts('.rpbody h2'))[0] && b4.back, JSON.stringify(b4));
     await tap('#lbMethod'); await to(0); ok('…whose method has its amounts too', await page.locator('.ppamt').count()>=3, ''); if(out) await page.screenshot({ path:shot('library') });
     await ctx.close();
 

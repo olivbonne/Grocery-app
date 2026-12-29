@@ -144,7 +144,7 @@ const seed = `(() => {
     /* ── C. the week sheet, with no pop-ups ────────────────────────────── */
     /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
        header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
-    const openWeekSheet = async()=>{ await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
+    const openWeekSheet = async()=>{ /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
     /* SUPERSEDED by v3.71 (O's ask): the saved weeks, and Copy last week here, are now Reuse a week: saved and past weeks in one list, filling
        the free days or replacing the week. Still protected: everything they did, checked below through it. */
     const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
@@ -152,7 +152,7 @@ const seed = `(() => {
     await openWeekSheet();
     await tap('#pwSave');
     const nameVal = await page.evaluate(()=>{ const f=document.querySelector('#pwName'); return f ? f.value : null; });
-    ok('Save asks for the name inside the sheet, filled with the week\'s label', nameVal==='This week', String(nameVal));
+    ok('Save asks for the name inside the sheet, filled with the week\'s label', /* SUPERSEDED by v4.11: the week's dates, so two saved weeks are not both This week */ /^\d+ [A-Z][a-z]+ to \d+ [A-Z][a-z]+$|^[A-Z][a-z]+ \d+ to [A-Z][a-z]+ \d+$/.test(nameVal), String(nameVal));
     await page.fill('#pwName', 'Pasta week');
     await tap('#pwNameGo');
     await openReuse();
@@ -163,10 +163,10 @@ const seed = `(() => {
     ok('Clear empties the week at once', (await meals()).length===0, JSON.stringify(await meals()));
     await tap('#undoBtn');
     ok('…and Undo brings both meals back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
-    await openReuse(); await tap('#ruReplace');
+    /* SUPERSEDED by v4.11: Copy a week has no Replace: it fills the days that are free and leaves what is planned */ await openReuse();
     await page.locator('[data-pwapply]', { hasText:'Old week' }).first().click(); await page.waitForTimeout(700);
     w = await week();
-    ok('Replace the week puts it there at once: Soup on Friday, nothing else', JSON.stringify(w.map(d=>d.meals))==='[[],[],[],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
+    ok('a saved week lands at once on its free day: Soup on Friday, the week\'s own meals as they were', JSON.stringify(w.map(d=>d.meals))==='[["Bolognese"],[],["Tacos"],[],["Soup"],[],[]]', JSON.stringify(w.map(d=>d.meals)));
     await tap('#undoBtn');
     ok('…and Undo puts the week back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));
     await openReuse();
@@ -192,14 +192,13 @@ const seed = `(() => {
     await tap('#pwNow');
 
     /* ── E. your recipes ───────────────────────────────────────────────── */
-    await openWeekSheet();
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
-    ok('the week sheet offers Your recipes, with their count', rb==='Saved recipes · 2'   /* SUPERSEDED by v3.86 (O's ask): Yours is Saved */, String(rb));
-    await tap('#pwRecipes');
+    ok('Saved recipes is not among the week\'s own things (v4.11): Recipes is beside Week', rb===null, String(rb));
+    await tap('#pvRecipes');
     /* SUPERSEDED by v3.60: Your recipes opens the Recipes view beside Week (the household's Plan redesign), not a sheet. Still
        protected: both recipes are listed, nothing there adds to a day by itself, and a tap opens the recipe's editor. */
     const rs = await page.evaluate(()=>({ view:!!document.querySelector('#prList'), sheet:!!document.querySelector('#paSheet'),
-      rows:[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()).sort() }));
+      rows:/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent.trim()).sort() }));
     ok('…the Recipes view listing both', rs.view && !rs.sheet && JSON.stringify(rs.rows)==='["Bolognese","Pasta bake"]', JSON.stringify(rs));
     ok('…and nothing for adding to a day until the calendar button is tapped', (await page.locator('[data-prplan]').count())===0, '');
     await RF.editRecipe(page, 'Pasta bake');   // v3.68: a tap opens the recipe's page, whose Edit opens the editor

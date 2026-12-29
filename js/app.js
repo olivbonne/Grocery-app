@@ -956,7 +956,7 @@ function weekWay(k){ const next=fillFree()[0]; let day=next;
   if(!day){ day=dayKey(new Date()); if(k==="din" || k==="food") planWeek=0; }   // no dinner is free in the shown week: today
   if(k==="din") planPickFor(day);
   else if(k==="food"){ planAdd=newPlanAdd(day, "food"); render(); }
-  else if(k==="list"){ if(weekNew(planWeekStatus(planWeek))) planWeekToList(); else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
+  else if(k==="list"){ const WS=planWeekStatus(planWeek); if(weekNew(WS) || WS.home) planWeekToList(); /* something is probably at home: only the review shows it, to tick */ else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
   else if(planWeek<0) showToast("This week has passed");
   else if(k==="fill"){ if(next) fillOpen(); else showToast("Every dinner is planned"); }
   else if(planReuseHas(planWeek)){ planWeekOpen="reuse"; render(); } else showToast("No other week to copy yet"); }
@@ -5605,11 +5605,11 @@ function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 2
 function COPY_WK_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg>`; }
 /* v4.11 (O, from the mock-up "Market List all changes"): what is under a week's days. Planned: Save week and Clear week. Empty with a week before it: Copy last week, in one tap, and
    Fill my week. Empty with none: Fill my week. Passed: Save week if there is something to save; This week is over its days. */
-function weekFootHTML(){ const n=planWeekCount(planWeek), past=planWeek<0, b=(id, cls, icon, w)=>`<button class="wkbtn${cls}" id="${id}">${icon}<span>${t(w)}</span></button>`;
-  if(n) return `<div class="wkfoot">${b("pwSave", "", SAVE_SVG(20), "Save week")}${past ? "" : b("pwClear", " del", ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9 9l6 6M15 9l-6 6"/>',20), "Clear week")}</div>`;
+function weekFootHTML(){ const n=planWeekCount(planWeek), past=planWeek<0, reuse=plusOn() || past || !planReuseHas(planWeek) ? "" : `<div class="wkfoot wkfoot2"><button class="wkbtn" id="wkReuse">${COPY_WK_SVG(20)}<span>${t("Copy a week")}</span></button></div>`, /* with the wide + over Shop's list there is no round + to hold it */ b=(id, cls, icon, w)=>`<button class="wkbtn${cls}" id="${id}">${icon}<span>${t(w)}</span></button>`;
+  if(n) return `<div class="wkfoot">${b("pwSave", "", SAVE_SVG(20), "Save week")}${past ? "" : b("pwClear", " del", ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9 9l6 6M15 9l-6 6"/>',20), "Clear week")}</div>${reuse}`;
   if(past) return "";
   const c=planCopyWeek(planWeek-1, planWeek, true), f=fillFree().length ? b("wkFill", c ? "" : " go", ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M8.500 14l2.500 2.500 4.500-5"/>',20), "Fill my week") : "";
-  return c || f ? `<div class="wkfoot">${c ? b("wkCopy", " go", COPY_WK_SVG(20), "Copy last week") : ""}${f}</div>${c ? `<p class="wksay">${c===1 ? t("Copy brings 1 meal in one tap") : tf("Copy brings {n} meals in one tap", { n:c })}</p>` : ""}` : ""; }
+  return c || f ? `<div class="wkfoot">${c ? b("wkCopy", " go", COPY_WK_SVG(20), "Copy last week") : ""}${f}</div>${c ? `<p class="wksay">${c===1 ? t("Copy brings 1 meal in one tap") : tf("Copy brings {n} meals in one tap", { n:c })}</p>` : ""}${reuse}` : reuse; }
 /* v3.88 (O's pick X, "less clunky and busy"): the week is a list, one line a day, today first and larger. The line saying where the week stands, the
    Tonight box and the row of three buttons are gone: ticks and Add to list say what is on the list, today's meal is the first line, and Reuse, Save
    and Clear are in the ⋯. Fill my week and Add to list stay in reach over the bar, each only while it has something to do. (With the round + beside the bar they are in it.) */
@@ -5676,7 +5676,7 @@ function renderPlanTab(){
         <button class="pwarrow" id="pwNext" aria-label="${t("Next week")}">›</button>
       </div>`}`,
       /* v4.06 (O: "That plan Monday looks off"; mock-up A, just the days). v4.11: an empty week with no week before it says what to do; one that has passed has the way back */
-      "plan.hint": planView==="recipes" ? "" : planWeek<0 ? `<button class="wkbtn wknow" id="wkNow">${CAL_NAV_SVG}<span>${t("This week")}</span></button>` : planWeekCount(planWeek) || planCopyWeek(planWeek-1, planWeek, true) ? "" : `<div class="wklead" role="note"><b>${t("What’s for dinner this week?")}</b><span>${t("Tap a day to choose, or let the app suggest.")}</span></div>`,
+      "plan.hint": planView==="recipes" ? "" : planWeek<0 ? `<button class="wkbtn wknow" id="wkNow">${CAL_NAV_SVG}<span>${t("This week")}</span></button>` : Object.values(P.days).some(d=>d && d.length) ? "" /* v4.06: once a first meal is planned an empty week is just its days */ : `<div class="wklead" role="note"><b>${t("What’s for dinner this week?")}</b><span>${t("Tap a day to choose, or let the app suggest.")}</span></div>`,
       "plan.days": planView!=="recipes" ? `<div class="wklist">${days.join("")}</div>${weekFootHTML()}` : "",
       "plan.tolist": (planView!=="recipes" && planStickHTML(WS)) ? `<div class="pwstickpad" aria-hidden="true"></div>` : "" })}
     </div></div>
@@ -6697,6 +6697,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
     planWeekOpen=false; showUndo(prev, n===1 ? t("1 meal copied") : tf("{n} meals copied", { n })); };
   { const x=app.querySelector("#wkCopy"); if(x) x.onclick=()=>copied(()=>planCopyWeek(planWeek-1, planWeek)); }
   { const x=app.querySelector("#wkFill"); if(x) x.onclick=fillOpen; }
+  { const x=app.querySelector("#wkReuse"); if(x) x.onclick=()=>{ planWeekOpen="reuse"; render(); }; }
   { const x=app.querySelector("#wkNow"); if(x) x.onclick=()=>{ planWeek=0; render(); }; }
   app.querySelectorAll("[data-pwcopy]").forEach(b=>b.onclick=()=>copied(()=>planCopyWeek(+b.dataset.pwcopy, planWeek)));
   const ppf=app.querySelector("#pdPast"); if(ppf) ppf.onclick=()=>{ planPastOpen=!planPastOpen; render(); };

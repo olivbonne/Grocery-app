@@ -106,22 +106,21 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     /* ── D. Share ─────────────────────────────────────────────────────── */
     await tap('[data-propen="r1"]', 800); await pic('page');
     const spot = sel => page.evaluate(s=>{ const m=document.querySelector(s), r=m.getBoundingClientRect(); return { l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), w:Math.round(r.width), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), name:m.getAttribute('aria-label') }; }, sel);
-    const s1 = await spot('.rpshare'), m1 = await spot('.rpmore');
-    ok('Share is on the photo, beside the three dots and as big', s1.hit && m1.hit && s1.t===m1.t && s1.w===m1.w && m1.l-s1.r>=6 && m1.l-s1.r<=14 && s1.name==='Share', JSON.stringify([s1, m1]));
-    await tap('.rpshare'); const d1 = await page.evaluate(()=>window.__sent); ok('…it sends the recipe, and the page stays', d1.length===1 && d1[0].title==='Beef stew' && /800 g beef chuck/i.test(d1[0].text) && await has('.rpage'), JSON.stringify(d1));
+    /* SUPERSEDED by v4.11 (O: "I want the share to be on top, then I want edit, print, and then feedback at the bottom"): Share is in the three dots, and no longer beside them */ const m1 = await spot('.rpmore'); ok('the three dots are on the photo, alone', m1.hit && !(await has('.rpshare')), JSON.stringify(m1));
+    await tap('.rpmore'); ok('Share, Edit, Print, Feedback', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
+    await tap('.rpmenu [data-rpshare]'); const d1 = await page.evaluate(()=>window.__sent); ok('…it sends the recipe, and the page stays', d1.length===1 && d1[0].title==='Beef stew' && /800 g beef chuck/i.test(d1[0].text) && await has('.rpage'), JSON.stringify(d1));
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
-    const s2 = await spot('.rpbarshare'), m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
-    ok('scrolled, it is in the bar that stays, beside the dots', stuck && s2.hit && m2.hit && s2.t===m2.t && m2.l>s2.r, JSON.stringify([stuck, s2, m2]));
-    await tap('.rpbarshare'); ok('…and sends from there too', (await page.evaluate(()=>window.__sent)).length===2, '');
-    await tap('.rpbarmore'); ok('the three dots hold Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button'))); await tap('.rpdim');
-    await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); ok('a tap on Saved, then Remove from Library, takes the recipe out', (await text('#lbSave'))==='Save' && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
-    ok('…and Undo puts it back', (await text('#lbSave'))==='Saved' && !(await rec('r1')).hid, await text('#lbSave')); await RF.closeSheets(page);
+    const m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
+    ok('scrolled, the dots are in the bar that stays', stuck && m2.hit, JSON.stringify([stuck, m2]));
+    await tap('.rpbarmore'); await tap('.rpmenu [data-rpshare]'); ok('…and it sends from there too', (await page.evaluate(()=>window.__sent)).length===2, '');
+    await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); /* v4.11: into the Archive, and back on Recipes */ ok('a tap on Saved, then Archive, takes the recipe out', !(await has('.rpage')) && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
+    ok('…and Undo puts it back', !(await rec('r1')).hid && await has('[data-propen="r1"]'), ''); await RF.closeSheets(page);
     await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly');
-    await tap('.rpshare'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
-    await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', ''); await ctx.close();
+    await tap('.rpmore'); await tap('.rpmenu [data-rpshare]'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
+    await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', ''); await ctx.close();
 
     /* ── E. the photos ────────────────────────────────────────────────── */
-    await open(); await tap('[data-prsrc="library"]', 1200);
+    await open(); await RF.ideas(page);
     const { LIBRARY_PHOTOS } = await import('file://'+path.join(__dirname, '../../js/data/library-photos.js')), none = LIBRARY.filter(l=>!LIBRARY_PHOTOS[l.id]).map(l=>l.name);
     ok('all sixty library recipes have a photo', LIBRARY.length===60 && !none.length, none.join());
     const bad = await page.evaluate(async fs=>(await Promise.all(fs.map(f=>new Promise(r=>{ const i=new Image(); i.onload=()=>r(i.naturalWidth>=400 && Math.abs(i.naturalWidth-i.naturalHeight)<=1 ? '' : f+' '+i.naturalWidth+'x'+i.naturalHeight); i.onerror=()=>r(f); i.src='/img/library/'+f+'.webp'; })))).filter(Boolean), Object.values(LIBRARY_PHOTOS).map(p=>p.f));
@@ -163,7 +162,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     ok('in French on a narrow phone the row and its words fit', f1.month==='Décembre' && f1.seen.length>=5 && f1.edge && f1.still && !(await cut('#rdSheet button')).length && !/\b(Today|Meal|Dinner)\b/.test(await text('#rdSheet')), JSON.stringify([f1, await cut('#rdSheet button'), await text('#rdSheet')]));
     await tap('#rdCancel'); await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 150; }); await page.waitForTimeout(300); await pic('fr-side'); const f2 = await duo(); ok('…Cook and Serves too, in French', f2.word==='Portions' && f2.big && f2.side<=0 && f2.hit.every(Boolean) && !(await cut('.rprow button, .rprow .servlbl')).length && (await text('#rpCook'))==='Cuisiner', JSON.stringify([f2, await cut('.rprow button, .rprow .servlbl')]));
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('fr-stuck');
-    ok('…and the bar holds the way back, the name, Share and the dots', await page.evaluate(()=>{ const b=[...document.querySelectorAll('.rpbar > *')].map(x=>x.getBoundingClientRect()); return b.length===4 && b.every((r,i)=>!i || r.left>=b[i-1].right-1) && b[3].right<=innerWidth && b[1].width>60; }), ''); await ctx.close();
+    ok('…and the bar holds the way back, the name and the dots (v4.11: Share is in them)', await page.evaluate(()=>{ const b=[...document.querySelectorAll('.rpbar > *')].map(x=>x.getBoundingClientRect()); return b.length===3 && b.every((r,i)=>!i || r.left>=b[i-1].right-1) && b[2].right<=innerWidth && b[1].width>60; }), ''); await ctx.close();
     await open('localStorage.setItem("ml_theme","dark");'); await tap('[data-propen="r1"]', 800); await pic('dark'); await tap('#rpDay', 500); await pic('dark-row');
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }

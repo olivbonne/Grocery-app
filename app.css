@@ -2551,7 +2551,7 @@ html[data-theme="ink"] .tripprog i, html[data-theme="noir"] .tripprog i { backgr
 .planweek.plain .pwarrow { border:none; font-size:26px; font-weight:500; color:var(--muted); }
 .wklist { display:flex; flex-direction:column; }
 /* v4.11: under the days, what this week can do; over them, its first words or the way back from a week that has passed */
-.wkfoot { display:flex; gap:9px; margin:16px 0 0; }
+.wkfoot { display:flex; gap:9px; margin:16px 0 0; } .wkfoot2 { margin-top:9px; }
 .wkbtn { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:6px 8px; border:1.5px solid var(--line); border-radius:15px; background:var(--card); color:var(--text); font-family:inherit; font-size:15px; font-weight:800; line-height:1.15; }
 .wkbtn svg { flex:none; width:20px; height:20px; } .wkbtn.go { border-color:var(--accent); background:var(--accent); color:var(--on-accent); } .wkbtn.del { border-color:#C24A33; color:#C24A33; } .dark .wkbtn.del { border-color:#E8735C; color:#E8735C; }
 .wknow { width:100%; margin:0 0 8px; }

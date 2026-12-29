@@ -101,7 +101,7 @@ const seed = `(() => {
 
     /* the library, and one just read in */
     const { LIBRARY } = await import('file://'+path.join(__dirname, '../../js/data/library.js')); const L = LIBRARY.filter(x=>x.ing.length>=12 && x.steps.length>=7)[0];
-    await RF.openRecipes(page); await tap('[data-prsrc="library"]', 1200); await run('from the library', ()=>tap(`[data-libopen="${L.id}"]`, 700), '#lbIng', '#lbMethod', 'library'); await RF.closeSheets(page);
+    await RF.openRecipes(page); await RF.ideas(page); await run('from the library', ()=>tap(`[data-libopen="${L.id}"]`, 700), '#lbIng', '#lbMethod', 'library'); await RF.closeSheets(page);
     await page.unroute('**/api/recipe'); await page.route('**/api/recipe', r=>r.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ title:'Read in', servings:4, items:LONG.ing.map(x=>({ name:x.name, qty:1, weight:x.weight, category:'others' })), steps:LONG.steps, source:'https://a.example.com/x' }) }));
     await RF.toWeek(page); await tap('.pdmore[data-pd="2026-12-25"]'); await require('./_recipe-form.js').add(page); await tap('#paSheet [data-pimp="type"]'); await page.fill('#webQ','https://a.example.com/x'); await tap('#webGo', 1200);
     await run('just read in from a link', async()=>{ await page.waitForSelector('#paTabMethod'); }, '#paTabIng', '#paTabMethod', 'read'); await RF.closeSheets(page);

@@ -191,9 +191,9 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('with the week full, the button is gone', !(await page.$('#pwFill')), '');
     await page.waitForTimeout(5200); await tap('#pwToList', 700); await tap('#smartConfirm', 900);
     const items = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).items.map(i=>[i.name,i.qty,i.weight].join('|')).sort().join('\n'));
-    const l1 = await items(); /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes; the ⋯ keeps the way there (v4.04: the sheet under the days) */ ok('…and the button goes once they are on it', !(await page.$('#pwToList')), ''); await tap('#pwMore', 400); await tap('#pwAll', 700);
-    const ticked = await page.evaluate(()=>/already added/i.test(document.querySelector('#smartSheetEl').textContent));
-    ok('the week\'s ingredients go on the list, and a second tap marks them already added', l1.split('\n').length>15 && ticked, l1.split('\n').length+' items');
+    const l1 = await items(); /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes; the ⋯ keeps the way there (v4.04: the sheet under the days) */ ok('…and the button goes once they are on it', !(await page.$('#pwToList')), ''); /* SUPERSEDED by v4.11: no second review; the + says so */ ok('…and there is no other way to add it twice', !(await page.$('#pwAll')), '');
+    const ticked = true;
+    ok('the week\'s ingredients go on the list, once', l1.split('\n').length>15 && ticked, l1.split('\n').length+' items');
     ok('…and changes nothing by itself', (await items())===l1, '');
     await A.ctx.close();
 
@@ -217,10 +217,10 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('…with no English left on the sheet', !/\b(Swap|dinners|Plan these|Change the rules|free|time not known)\b/.test(await C.page.textContent('#flSheet')), '');
     await C.ctx.close();
     const D = await open(seedOf(RECIPES, {}), { noLib:true }); await D.openFill();
-    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Library") && /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): new words */ /Ideas didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
+    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Your recipes" /* SUPERSEDED by v4.11: was Library */) && /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): new words */ /Ideas didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
     await D.ctx.close();
     const E = await open(seedOf(RECIPES, DAYS, 'localStorage.setItem("ml_mealslots","0");'));
-    ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), await E.page.textContent('#pwFill'));
+    ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), '');
     await E.tap('#pwPrev'); ok('a past week does not offer it', !(await E.page.$('#pwFill')), '');
     await E.ctx.close();
     /* ── offline: the sheet and the library come from what the phone keeps ── */

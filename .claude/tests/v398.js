@@ -120,7 +120,7 @@ const LIBR = { id: 'r9', name: 'Kung pao chicken', emoji: '', servings: 4, src: 
       ok('the saved recipe\'s page shows the dish upright', (await corners(pg, '.rphero img')).startsWith('RGBY'), await corners(pg, '.rphero img'));
       for (let i = 0; i < 6; i++) await pg.locator('[data-rpserv="1"]').click(); await pg.w(300); ok('twice the servings, twice the amounts', JSON.stringify((await pg.amts()).slice(0, 5)) === '["100 g","1500 g","4×","80 g","4 litres"]', JSON.stringify(await pg.amts()));
       await pg.locator('#lbBack').click(); await pg.w(500); ok('its card on the wall has the picture', (await pg.$$('.rwall .rwc:has-text("Onion soup") img')).length === 1); await shot(pg, 'wall');
-      await pg.locator('[data-rfm="cuisine"]').click(); await pg.w(300); ok('the Cuisine menu has French', /French 1/.test(await pg.words('#rfPanel')), await pg.words('#rfPanel')); await pg.locator('#rfPanel [data-rf="French"]').click(); await pg.w(300); ok('…and finds it', (await pg.$$('.rwopen')).length === 1);
+      await pg.locator('[data-rfm="cuisine"]').click(); await pg.w(300); ok('the Cuisine menu has French', /French 7/.test(await pg.words('#rfPanel')) /* SUPERSEDED by v4.11: yours and the six ideas */, await pg.words('#rfPanel')); await pg.locator('#rfPanel [data-rf="French"]').click(); await pg.w(300); ok('…and finds it', (await pg.$$('.rwopen')).length === 7 && (await pg.words('.rwall .rwt b')) === 'Onion soup');
 
       /* a second page straight after the first */
       pg.hold = false; pg.reply = Object.assign(with_('up', boxOf.up), { title: 'Second page', cuisine: '' }); await pg.photo('up'); await pg.waitForSelector('#paSaveOnly'); await pg.w(300);

@@ -33,6 +33,9 @@ async function blankRecipe(page){
 }
 /* v3.94 (O's pick A for Week): Dinner, Fill my week, Add to list, Reuse a week and Just a food are in the round + on Week (din, fill, list, reuse, food) */
 async function weekWay(page, k){ await page.locator('#planAddFab').click(); await wait(page, 350); await page.evaluate(k=>document.querySelector(`#addFan [data-way="${k}"]`).click(), k); await wait(page, 500); }
+/* SUPERSEDED by v4.11 (O, "Recipes as one page"): there is no Library | Ideas choice. Your own are on top and the ideas under them, all of them until there are twelve of your own,
+   then one row with See all. ideas() shows them all */
+async function ideas(page){ const all = page.locator('[data-ideasall]'); if(await all.count()) await all.first().click(); await page.waitForSelector('#libList [data-libopen], #libList [data-libplan], #libList .rwnomine'); await wait(page, 300); }
 async function closeSheets(page){
   await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#edCancel','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
   await wait(page, 400);
@@ -71,4 +74,4 @@ async function toWeek(page){
   await closeSheets(page);
   await page.locator('#pvWeek').click(); await wait(page, 500);
 }
-module.exports = { add, weekWay, sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };
+module.exports = { ideas, add, weekWay, sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };

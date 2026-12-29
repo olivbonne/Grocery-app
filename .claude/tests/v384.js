@@ -62,7 +62,7 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
       await pg.addInitScript(seed(o)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); };
     const tap = async s => { await pg.locator(s).first().click(); await pg.waitForTimeout(500); };
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review. */
-    const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await tap('#pwMore'); await tap('#pwAll'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
+    const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await require('./_recipe-form.js').weekWay(pg, 'list'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
     const rows = () => pg.evaluate(() => [...document.querySelectorAll('.smartchip')].map(c => { const n = c.querySelector('.smartchip-name').cloneNode(true), w = n.querySelector('.smartchip-with'); if (w) w.remove();
       return [n.textContent.trim().replace(/\s+/g, ' '), w ? w.textContent.trim() : '', c.querySelector('.smartcheck').getAttribute('aria-checked') === 'true', [...c.querySelectorAll('.smartchip-have')].map(t => t.textContent.trim()).join()]; }));
     const asks = () => pg.evaluate(() => [...document.querySelectorAll('.smartasks .mergerow-names')].map(x => x.textContent.trim()));
@@ -111,7 +111,7 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
     ok('a line already on the list takes the week\'s amount on top of its own, and loses nothing', is(l3, [['onions', 3, ''], ['zucchini', 1, '2 + 400 g']]) && r5.every(r => r[3] === 'in list'), [r5, l3]);
     await open({ items: [{ name: 'Onion', cat: 'veg', qty: 2 }, { name: 'Brown onion', cat: 'veg', qty: 3 }], sent: { '2026-12-21': { 'onion': { q: 2, w: '' }, 'brown onion': { q: 3, w: '' } } }, meals: [[I('onion', 2)], [I('brown onion', 3)]] });
     await toList(); const r6 = await rows();
-    ok('two lines this week already put on the list stay two, both already added', r6.length === 2 && r6.every(r => !r[2] && r[3].includes('already added')) && !(await asks()).length, r6);
+    /* SUPERSEDED by v4.11: with nothing new the + says so and opens nothing */ ok('two lines this week already put on the list stay two, and there is nothing to add', !r6.length && (await list()).length === 2 && await pg.evaluate(() => /Everything is on the list already/.test(document.body.textContent)), [r6, await list()]);
     await open({ purch: { 'brown onion|veg': { name: 'brown onion', cat: 'veg', qty: 1, weight: '', sub: '', ts: [new Date(2026, 11, 20, 12).getTime()] } }, meals: [[I('onion', 2)], [I('brown onion')]] });
     await toList(); const r7 = await rows();
     ok('bought yesterday under one of its names: probably at home, unticked', r7.length === 1 && !r7[0][2] && r7[0][3] === 'probably have', r7);

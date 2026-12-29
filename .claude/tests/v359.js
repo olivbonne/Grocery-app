@@ -129,10 +129,10 @@ const seed = `(() => {
 
     /* ── F. Recipes ────────────────────────────────────────────────────── */
     await tap('#pvRecipes');
-    const f1 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt')].map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent));
+    const f1 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent));
     ok('Recipes lists each recipe with how often and how lately it was planned', f1.length===2 && f1[0]==='Leek stew | planned 1×' && f1[1]==='Lemon tart | not planned yet' /* SUPERSEDED by v3.68: a card has room for how often; how lately is on the recipe's page, below */, JSON.stringify(f1));
     await page.fill('#prSearch', 'lem'); await page.waitForTimeout(400);
-    const f2 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent));
+    const f2 = await page.evaluate(()=>/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent));
     ok('the search narrows the list as you type', JSON.stringify(f2)==='["Lemon tart"]', JSON.stringify(f2));
     await tap('[data-prdays="r2"]');
     const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-rdday]').length);

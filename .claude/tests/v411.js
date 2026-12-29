@@ -110,7 +110,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       ok('(a change in Look makes it your own, as before)', await on(p) === 'Your own', await on(p));
       await tap(p, '.optstytop .on'); await tap(p, '.optstytop [data-chip="save"]'); await p.locator('.optstytop [data-chip-name]').fill('Mine'); await tap(p, '.optstytop [data-chip="go"]', 900);
       const k = await p.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.find(s => s.name === 'Mine').keys); ok('a new style holds none of them', MINE.every(x => !(x in k)) && !('ml_sayshop' in k) && !('ml_fly' in k), Object.keys(k).join());
-      ok('the account keeps the person\'s own', /const PREF_KEYS = \[[^\]]*"ml_smart"[^\]]*"ml_sorts","ml_sound","ml_useloc","ml_histgroup"\]/.test(SRC), ''); await p.context().close();
+      ok('the account keeps the person\'s own', /const PREF_KEYS = \[[^\]]*"ml_smart"[^\]]*"ml_sorts","ml_sound","ml_useloc","ml_histgroup"[^\]]*\]/.test(SRC), ''); await p.context().close();
     })(), (async () => {
       /* the update from v4.08: the fingerprint as that version took it */
       for (const own of [0, 1]) {

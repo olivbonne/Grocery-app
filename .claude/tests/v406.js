@@ -116,12 +116,12 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
     const PLANNED = { [D(-20)]: [{ id: 'p1', kind: 'food', name: 'Pizza', slot: 'dinner' }] };
     pg = await open(390, { dpr: 2, days: PLANNED, ls: { ml_wall: 'wall-4' } }); await tap(pg, '#planNav'); await RF.week(pg); await tap(pg, '#pwNext'); await pg.waitForTimeout(300); await pic(pg, 'week');
     const wk = await pg.evaluate(() => { const r = [...document.querySelectorAll('.planday')].map(e => e.getBoundingClientRect()), l = document.querySelector('.planweek').getBoundingClientRect(), n = document.querySelector('#bottomnav').getBoundingClientRect();
-      return { n: r.length, card: !!document.querySelector('.planhint, #pwHint'), text: /Plan Monday|Plan today|one tap/.test(document.querySelector('#zoomer').textContent), gap: Math.round(r[0].top - l.bottom), h: r.map(x => Math.round(x.height)), clear: Math.round(n.top - r[6].bottom), box: document.querySelector('.pgbox').getBoundingClientRect().width }; });
+      return { n: r.length, card: !!document.querySelector('.wklead, #pwHint'), text: /Plan Monday|Plan today|one tap/.test(document.querySelector('#zoomer').textContent), gap: Math.round(r[0].top - l.bottom), h: r.map(x => Math.round(x.height)), clear: Math.round(n.top - r[6].bottom), box: document.querySelector('.pgbox').getBoundingClientRect().width }; });
     ok('next week, empty: the days right under the week\'s name, no card, no Plan Monday', wk.n === 7 && !wk.card && !wk.text && wk.gap <= 14, JSON.stringify(wk));
     ok('all seven days are in view on a tall phone, clear of the bar, with a little more room each (they were 53)', wk.clear >= 0 && wk.h.every(h => h >= 60 && h <= 66) && wk.box === 48, JSON.stringify(wk));
     await tap(pg, '.planday .pghost'); ok('a day\'s own + still starts it', await has(pg, '.prview .prfor'), ''); await pg.context().close();
     pg = await open(390, {}); await tap(pg, '#planNav'); await RF.week(pg);
-    ok('a list that has never planned a meal gets the sentence, with no button', await has(pg, '.planhint') && !(await has(pg, '.planhint button')), ''); await pic(pg, 'never'); await pg.context().close();
+    ok('a list that has never planned a meal gets the sentence, with no button', await has(pg, '.wklead') && !(await has(pg, '.wklead button')) /* v4.11: new words, .planhint before */, ''); await pic(pg, 'never'); await pg.context().close();
     pg = await open(375, { h: 667, days: PLANNED }); await tap(pg, '#planNav'); await RF.week(pg); await tap(pg, '#pwNext');
     ok('a small phone keeps its rows', (await box(pg, '.planday')).h <= 54, (await box(pg, '.planday')).h); await pg.context().close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
