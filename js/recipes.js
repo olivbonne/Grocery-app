@@ -266,7 +266,7 @@ function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
 export function recipesHTML(){ if(!LIB && !libErr) libGet().then(()=>A.softRender()).catch(()=>{ libErr = true; A.softRender(); });
   const day = A.planForDay;
   const next = day && A.planSeq ? A.dinnerAfter(day) : "";
-  const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf(A.planSeq ? "Pick a dinner for {d}" : "Adding to {d}", { d:dayName(day) }))}</span>${next ? `<button class="patext" id="prSkip">${A.esc(A.tf("Skip {d}", { d:dayName(day, false) }))}</button>` : ""}<button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
+  const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf(A.planSwap ? "Pick another one for {d}" : A.planSeq ? "Pick a dinner for {d}" : "Adding to {d}", { d:dayName(day) }))}</span>${next ? `<button class="patext" id="prSkip">${A.esc(A.tf("Skip {d}", { d:dayName(day, false) }))}</button>` : ""}<button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
   if(W) return `<div class="prview">${forDay}${webHTML()}</div>`;
   if(arch) return `<div class="prview">${archHTML()}</div>`;
   { const S = soc(); if(S){ S.tidy(planSaved()); S.ask(planSaved().concat(ideas()).map(S.key)); } }
@@ -549,7 +549,7 @@ function dayRow(row, s, month, back){ const bs = [...row.children], step = bs[1]
   const name = ()=>{ s.x = row.scrollLeft; const i = Math.round(s.x/step), a = nm(i), b = nm(i+seen-1), t = a===b ? a : a+" – "+b; if(month.textContent!==t) month.textContent = t; };
   row.addEventListener("scroll", name, { passive:true }); name();
   back.onclick = ()=>row.scrollTo({ left:step*at(A.dayKey(new Date())), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
-function planned(name, day, prev){ playPlan(true); const away = !planWeekKeys(0).includes(day) && !planWeekKeys(1).includes(day);
+function planned(name, day, prev){ playPlan(true); if(A.planForDay===day) A.planSwapEnd(day); const away = !planWeekKeys(0).includes(day) && !planWeekKeys(1).includes(day);
   const d = away ? new Date(day+"T00:00:00").toLocaleDateString(A.dateLoc(),{ weekday:"long", day:"numeric", month:"short" }) : dayName(day);
   /* v4.11 (O): Single meal in Week's + goes on to the next day without a dinner, until there is none or it is cancelled */
   const next = A.planForDay===day && A.planSeq ? A.dinnerAfter(day) : ""; if(next){ page = daySheet = W = null; A.planForDay = next; A.showUndo(prev, A.tf("{x} added to {d}. Now {n}", { x:name, d, n:dayName(next) })); window.scrollTo(0,0); return; }
@@ -560,7 +560,7 @@ function dayPick(kind, id){ const p = page && page.id===id ? page : {}, today = 
   return { kind, id, from, day:freeDay(from, "dinner"), slot:"dinner", serves:p.serves }; }
 function planIt(kind, v, o){ const i = v.lastIndexOf("|"), id = v.slice(0,i), day = v.slice(i+1), r = kind==="lib" ? libById(id) : recipeById(id); if(!r || !day) return;
   const p = o || (page && page.id===id ? { serves:page.serves } : {});
-  planOnce(day, kind==="lib" ? { lib:r.id, name:r.name } : { rid:r.id, name:r.name }, ()=>{ const prev = A.snapState(), rid = kind==="lib" ? libAdopt(r) : r.id;
+  planOnce(day, kind==="lib" ? { lib:r.id, name:r.name } : { rid:r.id, name:r.name, not:A.planSwap && A.planSwap.id }, ()=>{ const prev = A.snapState(), rid = kind==="lib" ? libAdopt(r) : r.id;
     if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev); }); }
 /* a recipe just read in: saved first, then planned or opened to edit; its page goes on as the saved recipe's */
 function readKeep(){ const d = A.planAdd; if(!d || !(d.name||"").trim()){ A.showToast(A.t("A recipe needs a name.")); return ""; }

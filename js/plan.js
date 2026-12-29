@@ -801,26 +801,6 @@ function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f
 function planIngScaled(x, f){ const n=planIngNorm(x); if(!(f>0) || f===1) return n;
   return Object.assign({}, n, n.weight ? { weight:A.scaleAmt(n.weight, f) } : { qty:Math.max(1, Math.round(n.qty*f)) }); }
 /* v3.54: Move | Copy, then the days of the meal's week */
-function planMoveHTML(){ const copy = A.planPick.mcMode==="copy", attr = copy ? "ppcopy" : "ppmove";
-  const dayBtns=weekKeysOf(A.planPick.day).map(k=>{ const d=new Date(k+"T00:00:00"), cur=k===A.planPick.day;
-    return `<button data-${attr}="${k}"${cur?' disabled aria-current="date"':''} aria-label="${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"long"}))}">${A.esc(d.toLocaleDateString(A.dateLoc(),{weekday:"short"}).replace(/\.$/,""))}</button>`; }).join("");
-  return `<div class="ppmc"><div class="slotseg" role="group" aria-label="${A.t("Move or copy")}"><button id="ppMcMove" class="${copy?'':'on'}" aria-pressed="${!copy}">${A.t("Move")}</button><button id="ppMcCopy" class="${copy?'on':''}" aria-pressed="${copy}">${A.t("Copy")}</button></div>
-    <div class="slotseg ppdays" role="group" aria-label="${copy?A.t("Copy to"):A.t("Move to")}">${dayBtns}</div></div>`; }
-const planRemoveHTML = k => `<button class="optaction ppdel" id="ppDel">${A.tf("Remove from {d}", { d:A.esc(new Date(k+"T00:00:00").toLocaleDateString(A.dateLoc(),{weekday:"long"})) })}</button>`;
-function planPickSheet(){
-  const e = planEntries(A.planPick.day).find(x=>x.id===A.planPick.id); if(!e) return "";
-  const day = new Date(A.planPick.day+"T00:00:00");
-  const slotL = (mealSlotsOn() && A.SLOT_LABEL && A.SLOT_LABEL[e.slot]) ? " · " + A.t(A.SLOT_LABEL[e.slot]) : "";
-  return `<div class="sheet-bg" id="ppBg"><div class="sheet" id="ppSheet">
-    <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${e.emoji?A.esc(e.emoji)+" ":""}${A.esc(e.name)}</div>
-    <p class="ppsub">${A.esc(day.toLocaleDateString(A.dateLoc(),{weekday:"short",day:"numeric",month:"short"}))}${A.esc(slotL)}</p>
-    ${mealSlotsOn() ? slotPicker("ppslot", e.slot||"") : ""}
-    <button class="pprow" id="ppMoveCopy" aria-expanded="${A.planPick.mc?'true':'false'}"><span>${A.t("Move or copy to another day")}</span><span aria-hidden="true">${A.planPick.mc?"▾":"›"}</span></button>
-    ${A.planPick.mc ? planMoveHTML() : ""}
-    <button class="optaction" id="ppList">${A.t("Add to the shopping list")}</button>
-    ${planRemoveHTML(A.planPick.day)}
-  </div></div>`;
-}
 /* v2.01: the whole week's shopping in one review — every planned meal, scaled to its servings,
    duplicates merged, and anything the pantry says is probably had left unticked. */
 /* v3.59: the week's review rows, built without opening the review — the Plan page counts what is new from them (the sticky
@@ -1055,6 +1035,7 @@ function planCommitAdd(saveOnly, sure){   // v3.66: saveOnly === true keeps the 
     planAddEntry(day, { id:"pe"+Date.now().toString(36), kind:"food", name:nm,
                         emoji:A.planAdd.emoji||"", cat:A.planAdd.cat||"", slot: A.planAdd.slot||"" });
   }
+  if(A.planAdd.swap || A.planAdd.pick) A.planSwapEnd(day, A.planAdd.swap);
   const next=A.planAdd.seq ? A.dinnerAfter(day) : ""; A.planAdd=null;
   if(next) A.planPickFor(next, true); else A.render();   // v4.11: Single meal goes on to the next day without a dinner
 }
@@ -1102,4 +1083,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, planMoveHTML, planRemoveHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planPickSheet, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};
+export {weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};

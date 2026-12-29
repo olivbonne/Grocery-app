@@ -1975,6 +1975,9 @@ export const FR = {
   "tomorrow": "demain",
   "in {n} h": "dans {n} h",
   "Get it now": "L’installer maintenant",
+  "No recipe": "Sans recette",
+  "For {n}. Change {x}": "Pour {n}. Modifier {x}",
+  "Pick another one for {d}": "Choisissez-en un autre pour {d}",
   // v4.11: the + on a recipe's photo, and Week's +
   "Single meal": "Un seul repas",
   "Share week": "Partager la semaine",
