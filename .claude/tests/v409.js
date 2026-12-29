@@ -1,145 +1,111 @@
-/* v4.09 (O, 29 December 2026, on a call: "when I'm in setting, let's say I go all the way down to advanced look. Changing something. If I go back to shop or
-   plan, I want to be able to go back to setting to the same place"):
+/* v4.09: comments everyone can read (O, 27 December 2026: "comment, and other user can like, the more like the higher the comment"; "settings to allow to display
+   comments from everyone, comment from only people on my list"; "the social part should be there first").
+
+   The fake database (_social.js) keeps firebase/firestore.rules for them; the rules themselves were run in Firebase's emulator: rules-ratings.mjs, by hand.
 
    WHAT THESE CHECKS HAVE TO PROVE:
-   - from deep in Advanced look, changed and scrolled down, the gear of Shop AND of Plan opens the same page, area and place, with the change kept, twice in a row;
-   - ‹ from there goes to Look where it was, then to the first screen, then to the page the gear was on; opened after that, Settings is on its first screen;
-   - Shopping comes back with the rows that were open still open; a page inside Account comes back, and its ‹ goes to Account;
-   - a search comes back with its words and its results; ‹ on the first screen puts it away;
-   - Shop keeps its own scroll place;
-   - the app closed and opened again starts on the first screen; so does Settings after another person was picked in it;
-   - a style is only what is in Look (O: "I want to keep the style in the look"): Sort, Sound and Smart add are not saved with one, not put on by one that was saved
-     with them, not reset by one that was not, and changing them does not make the look your own; the same for Your own, and for the phone's old one-sort-for-all key;
-   - a phone that wore its style in v4.08 still does after the update, one with its own look keeps it, and no phone reloads for it;
-   - the account's copy of a person's settings still has the four that left the style;
-   - First-time questions (O: "a button that I don't even know whether I pressed it or not") is a switch that says whether they are on: off, neither the cards nor "Which
-     shop?" ask, and it stays off after a restart; on again, what was skipped is asked again, and the days at a shop are kept;
-   - Shopping has Prices and Membership, each a card of its own (O: "the price stuff should have its own … island or menu", "another one for cards … called membership"), Adding
-     in Your shop's card, after Behaviour, and Siri & Shortcuts last in it; the search finds each by its old words;
-   - Clear prices and spending is red, last and set apart, and its question says it is for everyone on the list;
-   - a phone that has not been in Settings gets the first screen, at its top. */
+   A. before these rules are published: the list's comments work as in v4.02, nothing new is drawn, on a recipe or in Settings;
+   B. everyone's comments: the most liked first, then the newest; who is on the list is marked; one that is on the list too is there once; a stranger's
+      name never passes for somebody's on the list; a like counts once, and can be taken back; more than four can be sorted, and are folded;
+   C. posting: the name others see is asked first, once; links are refused; for the list only when chosen; two in a row wait, the words kept; deleting one's own;
+   D. Report: asked first, hidden here at once, for everyone after three; Hide this person, and back again from Settings;
+   E. the owner's page: only for the owner; Keep, Remove, Remove and stop this person, and letting them back;
+   F. My list shows the list's alone and posts to it alone; Delete my account takes everyone's ones back;
+   G. no signal: nothing is lost; 320 px, dark, French: nothing cut, every button big enough; words stay words; typing survives a redraw. */
+const path = require('path');
+const { openSettings } = require('./_nav.js'), { FSTUB, AUTHSTUB } = require('./_social.js');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
-const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
-export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
-export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
-export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
-const SRC = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'js', 'app.js'), 'utf8'), EX = SRC.match(/const APP_EXCLUDE = \/(.+)\/;/)[1];
-const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
-const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green dinner', 'light'], ['d', 'Compact', 'light']];
+const ROOT = path.resolve(__dirname, '..', '..');
+const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : typeof x === 'string' ? x : JSON.stringify(x)]);
+
 (async () => {
-  const [port, out] = process.argv.slice(2); const errors = []; let browser;
-  try {
-    browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-    const open = async (w, o = {}) => {
-      const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
-      await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB }));
-      const pg = await ctx.newPage(); pg.setDefaultTimeout(8000);
-      pg.on('console', m => { if (m.type() !== 'error') return; const t = m.text(); if (/Failed to load resource|Content Security Policy|service ?worker/i.test(t)) return; errors.push(t.slice(0, 160)); });
-      pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
-      await pg.addInitScript(x => { window.__ex = new RegExp(x); }, EX);
-      await pg.addInitScript(o => { if (localStorage.getItem('ml_me')) return;
-        const items = (o.many ? 'Zucchini Apple Leeks Onions Garlic Pears Plums Lemons Limes Kale Celery Carrots Grapes Figs Mango Beans Peas Corn Radish Fennel Dates Quince Melon Turnip Beetroot Spinach Rocket Lettuce Cabbage Parsnip'.split(' ') : ['Zucchini', 'Apple']).map((n, i) => ({ id: 'i' + i, name: n, cat: ['vegetable', 'fruit'][i % 2], qty: 1, weight: '', checked: false, tags: [] }));
-        const d = new Date(), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        localStorage.setItem('ml_cache_v101', JSON.stringify({ items, buyAgain: [], baTomb: {}, stores: [], storeMeta: {}, members: ['O', 'P'], name: 'Groceries', v: 2, mv: 2,
-          ...(o.prices ? { prices: { milk: { home: { p: 3, at: 1 } } }, spend: [] } : {}), plan: { days: { [k]: [{ id: 'm1', kind: 'food', name: 'Leeks', cat: 'vegetable', slot: '' }] }, recipes: [], saved: [{ id: 's1', name: 'Holiday week', days: { 0: [{ id: 'x', kind: 'food', name: 'Peas', cat: 'vegetable' }] } }] },
-          ...(o.styles ? { looks: { '*': { keys: { ml_theme: 'light' }, at: 1 }, '#styles': { at: 1, by: 'O', def: 'a', defAt: 1, tomb: {}, list: o.styles.map(([id, name, th]) => ({ id, name, at: 1, by: 'O', keys: Object.assign({ ml_theme: th }, o.old && id === 'b' ? { ml_sound: '0', ml_smart: '1', ml_sorts: '{"shop":"location"}', ml_sort: 'location', ml_histgroup: 'month', ml_useloc: '0' } : {}) })) } } } : {}) }));
-        localStorage.setItem('ml_lists', JSON.stringify([{ code: 'v101', name: 'Groceries' }, { code: 'v102', name: 'Beach house' }]));
-        const L = { ml_lastlist: 'v101', ml_me: 'O', ml_shop: '1', ml_appmig163: '1', ml_onb: '{"done":1}', ml_installhint: '1', ml_theme: 'light', ml_fill_v141: '1', ml_fill: 'empty', ml_store: 'home', ...(o.keys || {}) };
-        for (const k in L) localStorage.setItem(k, L[k]); }, { styles: STYLES.slice(0, 2), ...o });
-      await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1800); return pg; };
-    const tap = async (p, s, w) => { await p.locator(s).first().click(); await p.waitForTimeout(w || 500); };
-    const seen = (p, s) => p.evaluate(s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length > 0), s);
-    const title = p => p.evaluate(() => document.querySelector('.topfix [role="heading"]').textContent.trim());
-    const shot = async (p, n) => { if (out) await p.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
-    const at = p => p.evaluate(() => ({ t: document.querySelector('.topfix [role="heading"]').textContent.trim(), a: (document.querySelector('[data-lk-area].on') || { dataset: {} }).dataset.lkArea || '', y: Math.round(scrollY) }));
-    const down = async (p, y) => { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(250); return (await at(p)).y; };
-    const SHOP = '[id^="cartNav"]', PLAN = '[id^="planNav"]', same = (x, y) => x.t === y.t && x.a === y.a && Math.abs(x.y - y.y) <= 2;
+  const [port, out] = process.argv.slice(2), errors = []; const base = `http://127.0.0.1:${port}/index.html`;
+  const S = await import('file://' + path.join(ROOT, 'js/social.js')), { LIBRARY } = await import('file://' + path.join(ROOT, 'js/data/library.js'));
+  const BUTTER = LIBRARY.find(r => r.id === 'lib-indian-butter-chicken'), KB = S.key(BUTTER), BID = 'pr' + BUTTER.id.slice(-6), now = Date.now(), H = 3600000;
+  const rec = L => ({ id:'pr' + L.id.slice(-6), name:L.name, emoji:'', ing:L.ing, servings:4, src:L.src, pic:'', steps:L.steps, course:'main', lib:L.id }), TYPED = { id:'prtyped', name:'Mum\'s soup', emoji:'', ing:[{ name:'leek', qty:2, weight:'' }], servings:4, src:'', pic:'', steps:['Boil.'], course:'main' };
+  const C = (cid, uid, by, x, n, ago, o) => ({ [`ratings/${KB}/comments/${cid}`]:Object.assign({ uid, by, x, at:{ __ts:now - ago }, n, q:0, k:false, s:n }, o || {}) }), L = (id, u, by, x, ago, o) => ({ [`lists/l1/social/c_${KB}_${id}__${u}`]:Object.assign({ k:'c', r:KB, uid:u, by, x, at:now - ago }, o || {}) });
+  const SRV = x => Object.assign({ 'lists/l1':{ items:[], itemTomb:{}, buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:['O', 'Ana', 'Leo'], name:'Groceries', baMeta:{ label:'Buy again', emoji:'b', img:'', pos:99 }, predictReset:0, purch:{}, plan:{ days:{}, recipes:[rec(BUTTER), TYPED], saved:[] }, parts:['items', 'regulars', 'prices', 'spend'], v:4 },
+    'access/l1':{ acl:{ me:true, ana:true, leo:true, old:false }, names:{ me:'O', ana:'Ana', leo:'Leo', old:'Zed' }, joinKey:'abcdefghijklmnopqrstuv', openUntil:0, joinProof:{} } }, x || {});
+  const FEW = { ...C('aaaaaaaa1', 's1', 'Priya', 'Double the sauce', 12, 30 * H), ...C('aaaaaaaa2', 'ana', 'Annie', 'More ginger', 3, 50 * H), ...L('g1', 'ana', 'Ana', 'More ginger', 50 * H, { c:'aaaaaaaa2' }), ...L('p1', 'leo', 'Leo', 'Too hot for us', 5 * H) };
+  const MANY = { ...FEW, ...C('aaaaaaaa3', 's2', 'Ana', 'I am another Ana', 3, 2 * H), ...C('aaaaaaaa4', 's3', 'Tom <img src=x onerror="window.__bad=1">', 'Yoghurt <b>works</b> too', 1, H), ...C('aaaaaaaa5', 's3', 'Tom', 'Freezes well', 0, 9 * H), ...C('aaaaaaaa6', 's4', 'Mei', 'Buy this instead', 9, H, { q:3, s:-1 }) };
+  const browser = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium' });
+  const phone = async o => { const ctx = await browser.newContext({ viewport:{ width:o.w || 390, height:844 }, deviceScaleFactor:2, hasTouch:true });
+    await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body:/firebase-auth\.js/.test(r.request().url()) ? AUTHSTUB : FSTUB }));
+    const P = { ctx, asked:[], yes:true }, page = P.page = await ctx.newPage(); page.setDefaultTimeout(7000); page.on('pageerror', e => errors.push('PAGEERR ' + e.message)); page.on('dialog', d => { P.asked.push(d.message()); if(P.yes) d.accept(); else d.dismiss(); });
+    page.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|Content Security/i.test(m.text()) && !(P.left && /insufficient permissions/.test(m.text()))) errors.push(m.text().slice(0, 160)); });
+    await page.addInitScript(`(()=>{ const saved=localStorage.getItem('t_docs'); window.__srv=Object.assign({ docs:saved?JSON.parse(saved):${JSON.stringify(SRV(o.srv))}, writes:[], pub:true }, ${JSON.stringify(o.set || {})}); addEventListener('pagehide',()=>localStorage.setItem('t_docs',JSON.stringify(window.__srv.docs)));
+      if(localStorage.getItem('t_on')) return; const L=${JSON.stringify(Object.assign({ t_on:'1', ml_installhint:'1', ml_appmig163:'1', ml_me:'O', ml_onb:'{"done":1}', ml_soc:'e', ml_lists:JSON.stringify([{ code:'l1', name:'Groceries' }]), ml_lastlist:'l1' }, o.ls || {}))}; for(const k in L) localStorage.setItem(k, L[k]); })()`);
+    P.wait = w => page.waitForTimeout(w); await page.goto(base, { waitUntil:'domcontentloaded' }); await P.wait(1300);
+    P.tap = async (s, w) => { await page.locator(s).first().click(); await P.wait(w || 350); }; P.has = s => page.evaluate(s => !!document.querySelector(s), s); P.ls = k => page.evaluate(k => localStorage.getItem(k), k);
+    P.txt = s => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, s); P.db = p => page.evaluate(p => window.__srv.docs[p], p); P.srv = k => page.evaluate(k => window.__srv[k], k);
+    P.set = o => page.evaluate(o => { Object.assign(window.__srv, o); }, o); P.docs = f => page.evaluate(f => Object.keys(window.__srv.docs).filter(p => p.indexOf(f) >= 0), f); P.shot = async n => { if(out) await page.screenshot({ path:out.replace(/\.png$/, '') + '-' + n + '.png' }); };
+    P.recipe = async id => { await P.tap('#planNav, #planNavP, #planNavS', 900); if(await P.has('[data-planview="recipes"]')) await P.tap('[data-planview="recipes"]', 700); if(await P.has('#lbBack')) await P.tap('#lbBack', 500); await P.tap(`[data-propen="${id || BID}"]`, 800); };
+    P.planning = async () => { await openSettings(page, true); await P.wait(500); await page.evaluate(() => [...document.querySelectorAll('.optsect')].find(x => x.dataset.sect === 'Planning').click()); await P.wait(500); };
+    P.list = () => page.evaluate(() => [...document.querySelectorAll('#socCm .soccm')].map(e => e.innerText.replace(/\s+/g, ' ').trim())); P.write = async (x, w) => { await page.locator('#socText').fill(x); await P.tap('#socPost', w || 700); };
+    return P; };
+  const who = l => l.map(x => x.replace(/^\S+ /, '').split(/ (?:\d|just|yesterday|last)/)[0]).join();
 
-    const ls = (p, ...k) => p.evaluate(k => k.map(x => localStorage.getItem(x)).join(), k);
-    const on = p => p.evaluate(() => { const e = [...document.querySelectorAll('.stylechips .on')].find(e => e.getClientRects().length); return e ? e.textContent.replace('★', '').trim() : ''; });
+  const A = async () => { const P = await phone({ set:{ pub:false }, srv:FEW }); await P.recipe();
+    ok('rules not published: the list\'s comments alone, as before', who(await P.list()) === 'Leo,Ana' && !await P.has('#socTo, .socbdg, [data-socdots], .socseg') && /Only the people on your list can read it/.test(await P.txt('#socCm')), await P.list());
+    await P.write('Lovely'); ok('…and posting goes to the list, with no question', !await P.has('#socTSheet') && (await P.docs('/social/c_')).length === 3 && (await P.docs('/comments/')).length === 2 && !await P.srv('no'));
+    const n = await P.srv('lists'); await P.tap('#lbBack'); await P.tap(`[data-propen="${BID}"]`, 700); ok('…the database is not asked again', n === 1 && await P.srv('lists') === 1, n);
+    await P.planning(); ok('…and Settings has only the likes', await P.has('[data-opt-soc]') && !await P.has('[data-opt-socc], #optSocName, #optSocDesk')); await P.ctx.close(); };
 
-    await Promise.all([(async () => {
-      const p = await open(390); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await p.waitForTimeout(300);
-      const groups = () => p.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > *')) { if (!k.getClientRects().length || !k.matches('.optcell')) continue; const n = (k.querySelector('.optsname, .optlabel') || k).childNodes[0].textContent.trim(), t = parseFloat(getComputedStyle(k).borderTopLeftRadius) > 4; if (t || !g.length) g.push([]); g[g.length - 1].push(n); } return g.map(x => x.join()).join(' | '); });
-      let G = await groups(); ok('Shopping: Your shop with Adding in it, Prices, Membership, Tools, each a card', G === "Your shop,Store,Sort,Behaviour,Adding | Prices | Membership | Tools,What's in the fridge?", G); await shot(p, 'shopping');
-      await tap(p, '[data-optfold="Membership"]'); G = await groups(); ok('Membership opens to the 10%, the cards, the question and the copy', /\| Membership,Monthly 10% off,\+?.*Add a card,Ask for a card after a shop,Copy of my cards \|/.test(G), G); await shot(p, 'membership'); await tap(p, '#lookBack');
-      for (const [q, s] of [['cheaper', '#optCompare'], ['spend', '#optSpend'], ['memberships', '[data-memb-on]'], ['cards at the till', '#optCardAdd'], ['receipt', '[data-opt-rcptask]'], ['siri', '#optSiri']]) { await p.fill('#optSearch', q); await p.waitForTimeout(250); ok(`the search finds "${q}"`, await seen(p, s)); }
-      await p.context().close();
-    })(), (async () => {
-      const p = await open(390, { many: 1 });
-      const sy = await down(p, 300); await tap(p, '#shopMenu', 900); let a = await at(p);
-      ok('the first time, Settings opens on its first screen, at its top', a.t === 'Settings' && a.y === 0 && await seen(p, '.optstytop'), JSON.stringify(a));
-      await tap(p, '.optsect[data-sect="Look"]'); const ly = await down(p, 200);
-      await p.evaluate(() => document.querySelector('#optLook').click()); await p.waitForTimeout(600); await tap(p, '[data-lk-area="sheets"]');
-      const set = await p.evaluate(() => { const b = [...document.querySelectorAll('.optpage .seg:not(.lkareaseg) button:not(.on)')].filter(e => e.getClientRects().length && e.parentElement.querySelectorAll('.on').length === 1).pop(); if (!b) return '';
-        const k = [...b.attributes].find(x => x.name.startsWith('data-')); b.scrollIntoView({ block: 'center' }); b.click(); return `[${k.name}="${k.value}"]`; }); await p.waitForTimeout(500);
-      const was = await at(p); ok('(in Advanced look, on Sliders, scrolled down, and something was changed)', was.t === 'Advanced look' && was.a === 'sheets' && was.y > 60 && set && await p.locator(set + '.on').count() > 0, JSON.stringify({ was, set })); await shot(p, 'left');
-      await tap(p, SHOP, 900); a = await at(p); ok('Shop is where it was too', await seen(p, '#shopMenu') && sy > 0 && Math.abs(a.y - sy) <= 2, a.y + ' ' + sy);
-      await tap(p, '#shopMenu', 900); a = await at(p); ok('back from Shop: the same page, area and place, and the change is there', same(a, was) && await p.locator(set + '.on').count() > 0, JSON.stringify(a)); await shot(p, 'back');
-      await tap(p, PLAN, 900); await tap(p, '#shopMenuP', 900); a = await at(p); ok('back from Plan: the same again', same(a, was), JSON.stringify(a));
-      await tap(p, '#lookBack', 600); a = await at(p); ok('‹ goes to Look, where Advanced look was opened', a.t === 'Look' && Math.abs(a.y - ly) <= 2, JSON.stringify(a) + ' ' + ly);
-      await tap(p, '#lookBack', 600); a = await at(p); ok('‹ again: the first screen', a.t === 'Settings' && a.y === 0, JSON.stringify(a));
-      await tap(p, '#setBack', 900); ok('‹ once more: Plan, where the gear was', await seen(p, '#shopMenuP'), '');
-      await tap(p, '#shopMenuP', 900); a = await at(p); ok('left from the first screen, it opens on the first screen', a.t === 'Settings' && a.y === 0, JSON.stringify(a)); await p.context().close();
-    })(), (async () => {
-      const p = await open(390); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Behaviour"]'); await tap(p, '[data-optfold="Fly to cart"]');
-      const y = await down(p, 150), open2 = () => p.evaluate(() => [...document.querySelectorAll('[data-optfold][aria-expanded="true"]')].filter(e => e.getClientRects().length).map(e => e.dataset.optfold).join());
-      const o = await open2(); await tap(p, SHOP, 900); await tap(p, '#shopMenu', 900); let a = await at(p);
-      ok('Shopping comes back with its open rows open', a.t === 'Shopping' && o === 'Behaviour,Fly to cart' && await open2() === o && Math.abs(a.y - y) <= 2, JSON.stringify(a) + ' ' + await open2());
-      await tap(p, '#lookBack'); await tap(p, '.optsect[data-sect="Account"]'); await tap(p, '[data-optgo="Leave or erase"]'); await tap(p, PLAN, 900); await tap(p, '#shopMenuP', 900);
-      ok('so does a page inside Account', await title(p) === 'Leave or erase', await title(p)); await tap(p, '#lookBack'); ok('…and its ‹ goes to Account', await title(p) === 'Account', await title(p));
-      await tap(p, '#lookBack'); await p.fill('#optSearch', 'corner'); await p.waitForTimeout(400); const res = () => p.evaluate(() => document.querySelector('.optpage').innerText.trim());
-      const r = await res(); await tap(p, SHOP, 900); await tap(p, '#shopMenu', 900); ok('a search comes back with its words and results', await p.inputValue('#optSearch') === 'corner' && r.length > 0 && await res() === r && await seen(p, '#optSearchClear'), r.slice(0, 60));
-      await tap(p, '#setBack', 900); await tap(p, '#shopMenu', 900); ok('‹ on the first screen puts the search away', await p.inputValue('#optSearch') === '' && await seen(p, '.optstytop'), '');
-      await tap(p, '.optsect[data-sect="Planning"]'); await tap(p, SHOP, 900); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1800); await tap(p, '#shopMenu', 900);
-      ok('the app opened again: Settings starts on its first screen', await title(p) === 'Settings', await title(p));
-      await tap(p, '.optsect[data-sect="Account"]'); await tap(p, SHOP, 900); await tap(p, '#shopMenu', 900); await tap(p, '[data-optfold="People"]');
-      const who = p.locator('[data-switch-user="P"]'); if (await who.count()) { await who.first().evaluate(e => e.click()); await p.waitForTimeout(700); await tap(p, '#shopMenu', 900); ok('after another person was picked: the first screen', await title(p) === 'Settings' && (await at(p)).y === 0, await title(p)); } else ok('(there is a person to pick)', false);
-      await p.context().close();
-    })(), (async () => {
-      /* what a style carries */
-      const p = await open(390, { old: 1 }); p.on('dialog', d => d.accept());
-      await p.evaluate(() => Object.entries({ ml_sound: '1', ml_smart: '0', ml_histgroup: 'week', ml_useloc: '1' }).forEach(([k, v]) => localStorage.setItem(k, v))); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1800);
-      const MINE = ['ml_sorts', 'ml_sound', 'ml_smart', 'ml_histgroup', 'ml_useloc'], all = () => ls(p, ...MINE);
-      await tap(p, '#shopMenu', 900); ok('the ★ style is worn', await on(p) === 'Market', await on(p));
-      await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Sort"]'); await tap(p, '[data-opt-sort]:not(.on)'); const mine = await all(); await tap(p, '#lookBack');
-      ok('Sort picked: the style is still worn', await on(p) === 'Market' && /alpha/.test(mine), mine);
-      await tap(p, '.optstytop [data-style-use="b"]', 2600); ok('Night, saved with other ones and an old sort, changes only the look', await ls(p, 'ml_theme') === 'dark' && await all() === mine && await on(p) === 'Night', await all());
-      await tap(p, '.optstytop [data-style-use="a"]', 2600); ok('Market, saved with none, resets none of them', await ls(p, 'ml_theme') === 'light' && await all() === mine, await all());
-      await tap(p, '.optsect[data-sect="Look"]'); await p.evaluate(() => { const b = [...document.querySelectorAll('.optgrpbody[data-sc="Look"] .seg button:not(.on)')].filter(e => e.getClientRects().length && e.parentElement.querySelectorAll('.on').length === 1)[0]; b.click(); }); await p.waitForTimeout(500); await tap(p, '#lookBack');
-      ok('(a change in Look makes it your own, as before)', await on(p) === 'Your own', await on(p));
-      await tap(p, '.optstytop .on'); await tap(p, '.optstytop [data-chip="save"]'); await p.locator('.optstytop [data-chip-name]').fill('Mine'); await tap(p, '.optstytop [data-chip="go"]', 900);
-      const k = await p.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).looks['#styles'].list.find(s => s.name === 'Mine').keys); ok('a new style holds none of them', MINE.every(x => !(x in k)) && !('ml_sayshop' in k) && !('ml_fly' in k), Object.keys(k).join());
-      ok('the account keeps the person\'s own', /const PREF_KEYS = \[[^\]]*"ml_smart"[^\]]*"ml_sorts","ml_sound","ml_useloc","ml_histgroup"\]/.test(SRC), ''); await p.context().close();
-    })(), (async () => {
-      /* the update from v4.08: the fingerprint as that version took it */
-      for (const own of [0, 1]) {
-        const p = await open(390); const r = await p.evaluate(own => { Object.entries({ ml_sound: '1', ml_sorts: '{"shop":"alpha"}', ml_sort: 'alpha' }).forEach(([k, v]) => localStorage.setItem(k, v)); const src = window.__ex, o = {};
-          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('ml_') && !src.test(k)) o[k] = localStorage.getItem(k); }
-          let h = 5381; const str = JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;   // v4.08 left out the same five by LOOK_NOT
-          localStorage.setItem('ml_mystyle', JSON.stringify({ id: '', at: 0, h: own ? '1' : String(h >>> 0), pend: 0 })); }, own);
-        let loads = 0; p.on('load', () => loads++); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(2500); await tap(p, '#shopMenu', 900);
-        ok(own ? 'the update: a look of your own stays your own' : 'the update: a phone that wore Market still does, sorted as it was, with one start', await on(p) === (own ? 'Your own' : 'Market') && await ls(p, 'ml_sound', 'ml_sorts') === '1,{"shop":"alpha","plan":"alpha"}' && loads === 1, await on(p) + ' ' + loads + await ls(p, 'ml_sorts')); await p.context().close(); }
-    })(), (async () => {
-      const p = await open(390, { prices: 1 }); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Prices"]'); const pc = () => p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ml_cache_v101')).prices || {}).length);
-      await p.locator('#optPriceClear').scrollIntoViewIfNeeded(); await shot(p, 'prices');
-      const c = await p.evaluate(() => { const b = document.querySelector('#optPriceClear'), x = b.closest('.optdanger'), r = x.getBoundingClientRect(), f = document.querySelector('#optFeedOff').getBoundingClientRect(), m = document.querySelector('[data-optfold="Membership"]').getBoundingClientRect(); return { col: getComputedStyle(b).color, below: r.top - f.bottom, before: m.top - r.bottom, t: x.textContent }; });
-      ok('Clear prices and spending is red, last in Prices, set apart, and says for whom (O: it "is going to clear everything")', c.col === 'rgb(194, 74, 51)' && c.below >= 6 && c.before >= 6 && /For everyone on this list/.test(c.t), JSON.stringify(c));
-      let q = ''; p.once('dialog', d => { q = d.message(); d.dismiss(); }); await tap(p, '#optPriceClear'); ok('…its question says it too, and Cancel clears nothing', /for everyone on this list\?$/.test(q) && await pc() === 1, q); p.once('dialog', d => d.accept()); await tap(p, '#optPriceClear', 700); ok('…and yes clears them', await pc() === 0 && !await seen(p, '.optdanger')); await p.context().close();
-    })(), (async () => {
-      const p = await open(390, { keys: { ml_onb: '{"fresh":1,"shops":"skip","visits":{"c1":["2026-12-28"]}}' } }), onb = () => p.evaluate(() => localStorage.getItem('ml_onb'));
-      ok('(a new phone is shown the first steps)', await seen(p, '#onbGuide')); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Behaviour"]');
-      const sw = () => p.evaluate(() => [...document.querySelectorAll('[data-opt-onb]')].map(b => b.textContent + b.classList.contains('on') + b.closest('.optsw').getAttribute('aria-label')).join());
-      await p.locator('[data-opt-onb="0"]').scrollIntoViewIfNeeded(); ok('First-time questions is a switch, and it is on', await sw() === 'OntrueFirst-time questions,OfffalseFirst-time questions', await sw()); await shot(p, 'switch');
-      await tap(p, '[data-opt-onb="0"]'); ok('a tap turns it off, and it shows', /^Onfalse.*Offtrue/.test(await sw()), await sw());
-      await tap(p, SHOP, 900); ok('off: nothing is asked on Shop', !await seen(p, '[id^="onb"]')); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1800); ok('…nor after a restart, and the answers are kept', !await seen(p, '[id^="onb"]') && /"shops":"skip"/.test(await onb()), await onb());
-      await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Behaviour"]'); await tap(p, '[data-opt-onb="1"]');
-      ok('on again: what was skipped can be asked, the shop days are kept', await onb() === '{"fresh":1,"visits":{"c1":["2026-12-28"]}}' && /^Ontrue/.test(await sw()), await onb());
-      await tap(p, SHOP, 900); ok('…and Shop asks', await seen(p, '#onbShops, #onbGuide')); await p.context().close();
-    })()]);
-    ok('no console errors anywhere in the run', errors.length === 0, errors.slice(0, 3).join(' | '));
-  } catch (e) { ok('suite ran to completion', false, String(e && e.message).slice(0, 300)); }
-  if (browser) await browser.close();
-  let f = 0; for (const [n, c, x] of results) { if (!c) f++; console.log((c ? 'PASS  ' : 'FAIL  ') + n + (x ? '   ' + x : '')); }
-  console.log(`\n${results.length - f}/${results.length} passed`); process.exit(f ? 1 : 0);
+  const B = async () => { const P = await phone({ srv:FEW }); await P.recipe(); let l = await P.list();
+    ok('everyone\'s and the list\'s together, the most liked first, the one in both only once', who(l) === 'Priya,Annie,Leo' && l.length === 3, l); await P.page.locator('#socCm').scrollIntoViewIfNeeded(); await P.shot('few');
+    ok('who is on the list is marked, and what only the list sees', /On your list/.test(l[1]) && /Only your list sees this/.test(l[2]) && !/list/.test(l[0]), l); ok('three need no sorting', !await P.has('.socseg, #socMore') && await P.txt('[data-soccm]') === '3');
+    const at = `ratings/${KB}/comments/aaaaaaaa2`; await P.set({ busyOnce:2 }); await P.tap('[data-soclike="aaaaaaaa2"]', 2500); ok('a like counts, though the database was busy twice', (await P.db(at)).n === 4 && (await P.db(at)).s === 4 && (await P.db(at + '/likes/me')).v === 1 && / 4$/.test((await P.list())[1]) && await P.page.evaluate(() => document.querySelector('[data-soclike="aaaaaaaa2"]').getAttribute('aria-pressed') === 'true'), await P.list());
+    await P.tap('[data-soclike="aaaaaaaa2"]', 700); ok('…once, and it can be taken back', (await P.db(at)).n === 3 && (await P.db(at + '/likes/me')).v === 0 && / 3$/.test((await P.list())[1])); ok('every write kept the rules', !await P.srv('no'), await P.srv('why')); await P.ctx.close();
+    const Q = await phone({ srv:MANY }); await Q.recipe(); l = await Q.list(); ok('six: four of them, a button for the rest, and a choice of order', l.length === 4 && await Q.txt('#socMore') === 'See all 6' && await Q.txt('.socseg') === 'Most liked Newest My list' && await Q.txt('[data-soccm]') === '6', [l, await Q.txt('#socMore')]); await Q.page.locator('#socCm').scrollIntoViewIfNeeded(); await Q.shot('many');
+    ok('a stranger with a name of the list\'s is not marked as on it', l.some(x => /^A Ana .*another Ana/.test(x) && !/On your list/.test(x)) && l.some(x => /^A Annie .*On your list/.test(x)), l); ok('one hidden by reports is not there', !l.concat(await Q.list()).some(x => /Buy this/.test(x)));
+    await Q.tap('#socMore'); l = await Q.list(); ok('all of them; words stay words', l.length === 6 && !await Q.has('#socMore') && !await Q.page.evaluate(() => window.__bad || document.querySelector('.soccm img, .soccm p b')), l);
+    await Q.tap('[data-socsort="new"]'); ok('Newest', who(await Q.list()).startsWith('Tom <img src=x onerror="window.__bad=1">,Ana,Leo,Tom'), who(await Q.list())); await Q.tap('[data-socsort="mine"]'); ok('My list: the list\'s people only, the row\'s number as it was', who(await Q.list()) === 'Annie,Leo' && await Q.txt('[data-soccm]') === '6', await Q.list()); await Q.ctx.close(); };
+
+  const D1 = async () => { const P = await phone({ srv:FEW }); await P.recipe(); ok('it says who can read it', /^Everyone can read it\. Change$/.test(await P.txt('#socCm .rpnote')), await P.txt('#socCm .rpnote'));
+    await P.write('See www.spam.com'); ok('a link is refused, the words kept', /Links can't go/.test(await P.txt('#toast')) && await P.page.evaluate(() => document.querySelector('#socText').value) === 'See www.spam.com' && !await P.has('#socTSheet'));
+    await P.write('Half the cream'); ok('the first one asks for the name others see, filled in', await P.has('#socTSheet') && await P.page.evaluate(() => document.querySelector('#socName').value) === 'O' && (await P.docs('/comments/')).length === 2); await P.shot('name');
+    await P.tap('#socShut'); ok('Cancel: nothing sent, the words kept', (await P.docs('/social/c_')).length === 2 && await P.page.evaluate(() => document.querySelector('#socText').value) === 'Half the cream'); await P.tap('#socPost');
+    await P.page.locator('#socName').fill('Olive'); await P.tap('#socNameGo', 900); const cid = (await P.docs('/comments/')).find(p => !/aaaaaaaa/.test(p)), d = cid && await P.db(cid), mineL = (await P.docs('/social/c_')).find(p => p.endsWith('__me')), t = await P.db('talkers/me');
+    ok('posted: to everyone with that name, to the list as the same one, and noted for this account', d && d.by === 'Olive' && d.x === 'Half the cream' && d.uid === 'me' && d.n === 0 && (await P.db(mineL)).c === cid.split('/').pop() && (await P.db(mineL)).by === 'O' && t.ids.join() === KB + '/' + cid.split('/').pop(), [d, mineL, t]);
+    let l = await P.list(); ok('…shown once, with Delete and no like of one\'s own', l.length === 4 && l.filter(x => /Half the cream/.test(x)).length === 1 && l.some(x => /^O Olive just now Half the cream Delete$/.test(x)), l); await P.shot('posted');
+    await P.write('And lime', 900); ok('a second within twenty seconds: it says to wait, the words kept', /Wait half a minute/.test(await P.txt('#toast')) && await P.page.evaluate(() => document.querySelector('#socText').value) === 'And lime' && (await P.docs('/comments/')).length === 3, await P.txt('#toast'));
+    const no = await P.srv('no'); await P.set({ rest:0 }); await P.tap('#socPost', 900); ok('…then it goes, and the name is not asked again', !await P.has('#socTSheet') && (await P.docs('/comments/')).length === 4 && (await P.db('talkers/me')).ids.length === 2 && await P.srv('no') === no);
+    await P.tap('#socTo'); ok('Change: this one for the list only', /^Only the people on your list can read it\. Change$/.test(await P.txt('#socCm .rpnote'))); await P.write('Just us', 700); ok('…it goes to the list alone, and the next is for everyone again', (await P.docs('/comments/')).length === 4 && (await P.list()).some(x => /Only your list sees this Just us/.test(x)) && /^Everyone can read it/.test(await P.txt('#socCm .rpnote')), await P.list());
+    const c = cid.split('/').pop(); if(await P.has('#socMore')) await P.tap('#socMore'); P.yes = false; await P.tap(`[data-socdel="${c}"]`, 500); const kept = !!await P.db(cid); P.yes = true; await P.tap(`[data-socdel="${c}"]`, 800); ok('Delete asks first, then takes it away for everyone and from the list', kept && P.asked.every(x => /for everyone/.test(x)) && !await P.db(cid) && !await P.db(mineL) && !(await P.db('talkers/me')).ids.some(x => x.endsWith(c)) && !(await P.list()).some(x => /Half the cream/.test(x)), [kept, P.asked, await P.list()]);
+    await P.tap('#lbBack'); await P.tap('[data-propen="prtyped"]', 700); ok('a typed recipe\'s comments are the list\'s only', /^Only the people on your list can read it\.$/.test(await P.txt('#socCm .rpnote')) && !await P.has('#socTo')); await P.ctx.close();
+    const Q = await phone({ srv:FEW }); await Q.recipe(); await Q.write('Ours'); await Q.tap('#socNear', 700); ok('asked for a name, "Keep it on my list" posts it there', (await Q.docs('/comments/')).length === 2 && (await Q.list()).some(x => /Only your list sees this Ours/.test(x)) && await Q.ls('ml_soc_name') === null, await Q.list()); await Q.ctx.close();
+    const R = await phone({ srv:{ ...FEW, 'banned/me':{ at:5, by:'O' } }, ls:{ ml_soc_name:'O' } }); await R.recipe(); await R.write('Spam', 900); ok('an account that was stopped is told so, not to wait', /can't post for everyone/.test(await R.txt('#toast')) && (await R.docs('/comments/')).length === 2, await R.txt('#toast')); await R.ctx.close(); };
+
+  const D2 = async () => { const P = await phone({ srv:{ ...MANY, [`ratings/${KB}/comments/aaaaaaaa1`]:Object.assign({}, MANY[`ratings/${KB}/comments/aaaaaaaa1`], { q:2 }) } }); await P.recipe(); ok('only a stranger\'s has the dots', await P.page.evaluate(() => [...document.querySelectorAll('.soccm')].every(e => /Annie|Leo/.test(e.innerText) !== !!e.querySelector('[data-socdots]'))));
+    await P.tap('[data-socdots="aaaaaaaa1"]'); await P.shot('dots'); await P.tap('[data-socrep]'); ok('Report asks first', await P.has('#socTSheet') && /Report this comment\?/.test(await P.txt('#socTSheet')) && !(await P.docs('reports/')).length); await P.shot('report'); await P.tap('#socRepGo', 800);
+    const d = await P.db(`ratings/${KB}/comments/aaaaaaaa1`), r = await P.db(`reports/${KB}__aaaaaaaa1__me`); ok('the third report hides it from everyone; this phone does not show it either', d.q === 3 && d.s === -1 && r.t === BUTTER.name && !(await P.list()).some(x => /Double the sauce/.test(x)) && /Reported/.test(await P.txt('#toast')), [d, r]);
+    await P.tap('[data-socsort="new"]'); await P.tap('[data-socdots="aaaaaaaa4"]'); await P.tap('[data-sochide]'); const l = await P.list(); await P.tap('#undoBtn'); const back = await P.list(); ok('Hide this person: all of theirs go, and Undo', !l.some(x => /Tom/.test(x)) && back.some(x => /Tom/.test(x)), [l, back]);
+    if(!await P.has('[data-sochide]')) await P.tap('[data-socdots="aaaaaaaa4"]'); await P.tap('[data-sochide]'); await P.planning(); ok('Settings can show them again', /1 hidden person/.test(await P.txt('.optpage'))); await P.tap('#optSocHid'); ok('…and then has no such row', !await P.has('#optSocHid') && await P.ls('ml_soc_hid') === null && !await P.has('#optSocDesk')); ok('every write kept the rules', !await P.srv('no'), await P.srv('why')); await P.ctx.close(); };
+
+  const E = async () => { const rep = (c, u) => ({ [`reports/${KB}__${c}__${u}`]:{ key:KB, cid:c, t:'Butter chicken', at:{ __ts:now } } }); const P = await phone({ srv:{ ...MANY, 'admin/me':{ on:true }, ...rep('aaaaaaaa6', 'x1'), ...rep('aaaaaaaa6', 'x2'), ...rep('aaaaaaaa6', 'x3'), ...rep('aaaaaaaa1', 'x1'), ...rep('aaaaaaaa5', 'x1'), ...rep('gonegone1', 'x1') } });
+    await P.recipe(); await P.wait(500); await P.planning(); ok('the owner\'s Settings say how many wait', await P.txt('#optSocDesk') === '3 to look at', await P.txt('#optSocDesk')); await P.page.locator('#optSocDesk').scrollIntoViewIfNeeded(); await P.shot('settings'); await P.tap('#optSocDesk', 700); const T = () => P.txt('#socTSheet');
+    ok('the page: the most reported first, with the recipe; one already deleted is cleared', /Mei Butter chicken Buy this instead 3 reports · hidden .* 1 report /.test(await T()) && !(await P.docs('gonegone1')).length, await T()); await P.shot('desk');
+    await P.tap('[data-sockeep="0"]', 900); { const d = await P.db(`ratings/${KB}/comments/aaaaaaaa6`); ok('Keep: everyone sees it again, and three more reports do not hide it', d.k === true && d.s === 9 && d.q === 0 && !(await P.docs('aaaaaaaa6__')).length && !/Buy this/.test(await T()), d); }
+    const i = await P.page.evaluate(() => [...document.querySelectorAll('#socTSheet .soccm')].findIndex(e => /Freezes well/.test(e.innerText))); await P.tap(`[data-socstop="${i}"]`, 900); ok('Remove and stop this person', !await P.db(`ratings/${KB}/comments/aaaaaaaa5`) && !!await P.db('banned/s3') && /Stopped people Tom/.test(await T()), await T());
+    await P.tap('[data-socgone="0"]', 900); ok('Remove', !await P.db(`ratings/${KB}/comments/aaaaaaaa1`) && /Nothing to look at/.test(await T()) && !(await P.docs('reports/')).length, await T()); await P.tap('[data-soclet]', 600); ok('…and letting them comment again', !await P.db('banned/s3') && !/Stopped people/.test(await T())); await P.tap('#socShut');
+    ok('closed; every write kept the rules', !await P.has('#socTSheet') && !await P.srv('no'), await P.srv('why')); await P.ctx.close(); };
+
+  const F = async () => { const P = await phone({ srv:FEW, ls:{ ml_soc_name:'Olive' } }); await P.recipe(); await P.write('Half the cream', 900); await P.planning(); const seg = () => P.page.evaluate(() => [...document.querySelectorAll('[data-opt-socc]')].map(b => b.innerText.trim() + (b.classList.contains('on') ? '*' : '')).join());
+    ok('Settings: Comments on Everyone, with the name', await seg() === 'Everyone*,My list' && await P.txt('#optSocName') === 'Olive'); await P.tap('#optSocName'); await P.page.locator('#socName').fill('Oli'); await P.tap('#socNameGo'); ok('…which can be changed', await P.txt('#optSocName') === 'Oli' && !await P.has('#socTSheet'));
+    await P.tap('[data-opt-socc="l"]'); const n = await P.srv('lists'); await P.recipe(); const l = await P.list(); ok('My list: the list\'s comments alone, and nobody else\'s asked for', await P.ls('ml_soc_c') === 'l' && who(l) === 'O,Leo,Ana' && await P.srv('lists') === n && !await P.has('#socTo, .socbdg, [data-socdots]'), l); ok('…the likes setting is its own', /Like/.test(await P.page.evaluate(() => document.querySelector('.socrow').innerHTML)) && await P.has('[data-socsave]'));
+    await P.set({ rest:0 }); await P.write('Ours alone', 700); ok('…and a new one stays on the list', (await P.docs('/comments/')).length === 3 && (await P.list()).length === 4);
+    await openSettings(P.page, true); await P.wait(400); P.left = true; await P.page.evaluate(() => [...document.querySelectorAll('.optsect')].find(x => x.dataset.sect === 'Account').click()); await P.wait(400); for(let i = 0; i < 2; i++){ await P.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /^Delete my account$/.test(b.textContent.trim())); if(b) b.click(); }).catch(() => {}); await P.wait(i ? 3000 : 700); }
+    const left = (await P.docs('/comments/')).filter(p => !/aaaaaaaa/.test(p)).concat((await P.docs('/social/')).filter(p => p.endsWith('__me')), await P.docs('talkers/me')); ok('Delete my account takes back what was written for everyone, and on the list', !left.length && (await P.docs('/comments/')).length === 2, left); await P.ctx.close(); };
+
+  const G = async () => { const P = await phone({ srv:FEW, ls:{ ml_soc_name:'Olive' } }); await P.recipe(); await P.set({ offline:true }); await P.page.locator('#socText').click(); await P.page.keyboard.type('Half the'); await P.page.evaluate(() => { window.__srv.docs['lists/l1'] = Object.assign({}, window.__srv.docs['lists/l1'], { predictReset:1 }); window.__fire(); }); await P.wait(500); await P.page.keyboard.type(' cream');
+    ok('a change from another phone while typing: the box and the keyboard stay', await P.page.evaluate(() => document.activeElement.id === 'socText' && document.activeElement.value === 'Half the cream')); await P.tap('#socPost', 500); ok('no signal: while it is tried the button waits', await P.page.evaluate(() => document.querySelector('#socPost').disabled)); await P.wait(15200);
+    ok('…then it says so, and the words are back in the box', /Check your connection/.test(await P.txt('#toast')) && await P.page.evaluate(() => document.querySelector('#socText').value) === 'Half the cream' && !(await P.docs('talkers')).length, await P.txt('#toast')); await P.ctx.close(); };
+  const W = async () => { for(const [w, ls, n] of [[320, { ml_theme:'dark' }, 'dark'], [320, { ml_lang:'fr' }, 'fr']]){ const Q = await phone({ w, ls, srv:{ ...MANY, ...C('aaaaaaaa7', 's5', 'AVeryLongNameWithoutAnySpace30x', 'A_very_long_word_without_a_single_space_in_it_to_see_whether_it_is_cut_or_wraps', 99, H), 'admin/me':{ on:true }, [`reports/${KB}__aaaaaaaa7__x1`]:{ key:KB, cid:'aaaaaaaa7', t:'Butter chicken', at:{ __ts:now } } } }); await Q.recipe();
+      const bad = s => Q.page.evaluate(s => [...document.querySelectorAll(s + ' button, ' + s + ' input')].filter(b => { const r = b.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(b => 'small ' + (b.textContent || b.id)).concat([...document.querySelectorAll(s + ' *')].filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map(e => 'cut ' + e.textContent.slice(0, 30)), document.documentElement.scrollWidth > innerWidth ? ['page'] : []), s);
+      await Q.tap('[data-socdots]'); const b = await bad('#socCm'); await Q.page.locator('#socCm').scrollIntoViewIfNeeded(); await Q.shot(n); await Q.write('Test'); b.push(...await bad('#socTSheet')); await Q.shot(n + 'name'); await Q.tap('#socShut'); await Q.tap('[data-socrep]'); b.push(...await bad('#socTSheet')); await Q.tap('#socShut'); await Q.planning(); await Q.page.locator('#optSocDesk').scrollIntoViewIfNeeded(); await Q.shot(n + 'set'); await Q.tap('#optSocDesk', 700); b.push(...await bad('#socTSheet')); await Q.shot(n + 'desk');
+      ok(`${n} ${w}: nothing cut, every button big enough`, !b.length, b); if(n === 'fr') ok('French throughout', /^Commentaires signalés .*1 signalement .*Garder Retirer Retirer et bloquer cette personne Fermer$/.test(await Q.txt('#socTSheet')), await Q.txt('#socTSheet')); await Q.ctx.close(); } };
+
+  await Promise.all([A, B, D1, D2, E, F, G, W].map(async f => { try{ await f(); }catch(e){ ok(f.name + ' ran to its end', false, String(e && e.message).split('\n').slice(0, 3).join(' ')); } }));
+  ok('no page errors', !errors.length, errors.slice(0, 5)); await browser.close();
+  results.forEach(([n, c, x]) => console.log((c ? 'PASS' : 'FAIL') + '  ' + n + (c || !x ? '' : '   [' + x.slice(0, 900) + ']'))); console.log(`${results.filter(r => r[1]).length}/${results.length}`); process.exit(results.every(r => r[1]) ? 0 : 1);
 })();

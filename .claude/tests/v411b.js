@@ -1,4 +1,4 @@
-/* v4.09 (O, 29 December 2026, on a call: "I had taken pictures of all the cards, and now I've added again the one for Flybuys … all the pictures are now gone"; "in the
+/* v4.11 (O, 29 December 2026, on a call: "I had taken pictures of all the cards, and now I've added again the one for Flybuys … all the pictures are now gone"; "in the
    settings it would be nice to be able to add a card in there directly as well"; "is it also saving the picture or just the text"):
 
    WHAT THESE CHECKS HAVE TO PROVE:

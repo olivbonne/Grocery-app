@@ -76,7 +76,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const depthAt = i => { let d=0; for(let k=0;k<i;k++){ if(bare[k]==='{')d++; else if(bare[k]==='}')d--; } return d; };
     ok('the app layer closes just before the blocks layer, and the file ends when blocks closes', depthAt(iBlk)===0 && depthAt(bare.length)===0 && /\}\s*$/.test(bare));
     const blk = bare.slice(iBlk);
-    ok('the blocks layer has plain selectors: no repeated class, no "html body", no !important', !/\.([a-z-]+)\.\1\b/.test(blk) && !/html body/.test(blk) && !/!important/.test(blk) && /\.pill\.aeglow \{/.test(blk) /* SUPERSEDED by v4.09: the blocks' own alignment went with Edit this page */, '');
+    ok('the blocks layer has plain selectors: no repeated class, no "html body", no !important', !/\.([a-z-]+)\.\1\b/.test(blk) && !/html body/.test(blk) && !/!important/.test(blk) && /\.pill\.aeglow \{/.test(blk) /* SUPERSEDED by v4.11: the blocks' own alignment went with Edit this page */, '');
     ok('the repeated-class tile overrides for blocks are gone from the app layer', !/\.pblock\.pb-t[av]-[a-z]+ \.pill\.pill/.test(bare.slice(0,iBlk)));
     const BASE='localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","3");';
     const D = DOC({ items:[ it("1","Yogurt","dairy",{ note:"Greek" }), it("2","Bread","bakery"), it("3","Milk","dairy") ] });
@@ -87,7 +87,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.09: a tiles layer sits between the two. Still protected: the browser builds app first and blocks last. */
     ok('the browser builds the layers app, …, blocks', /^app,(?:[a-z]+,)*blocks$/.test(t0.layers), t0.layers);
     ok('a block with no setting keeps the tiles\' own centre', t0.ai==='center' && t0.nameTa==='center', JSON.stringify(t0));
-    /* SUPERSEDED by v4.09: Edit this page is gone, so nothing sets a block's alignment; v298.js checks that a saved one does nothing */
+    /* SUPERSEDED by v4.11: Edit this page is gone, so nothing sets a block's alignment; v298.js checks that a saved one does nothing */
     const tool = fs.existsSync(path.join(ROOT,'.claude','tools','cssdiff.js')) ? fs.readFileSync(path.join(ROOT,'.claude','tools','cssdiff.js'),'utf8') : '';
     ok('the comparison tool is in the repo and stubs the Firebase SDK', /firebasejs/.test(tool) && /snap/.test(tool) && /diff/.test(tool));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }

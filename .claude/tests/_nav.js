@@ -1,8 +1,8 @@
 /* The way to Settings, for the suites. Until v3.94 they pressed the bottom bar's Settings tab (#setNav, #setNavP, #setNavS); from v3.96 to v4.03 it was
    in the ⋯ of Shop and Plan; since v4.04 that button is a gear and opens Settings at once. openSettings(page): on Shop or Plan it presses the gear, as a
    person does; on Settings it goes back to its first page with the search over, as a second press of that tab did. openSettings(page, true) does the same
-   with element.click(), for the suites that did so because something else is over the page. v404.js checks the way itself. SUPERSEDED by v4.09: the gear opens Settings where it was left
-   (v409.js checks that), so from there this goes on to the first page too. */
+   with element.click(), for the suites that did so because something else is over the page. v404.js checks the way itself. SUPERSEDED by v4.11: the gear opens Settings where it was left
+   (v411.js checks that), so from there this goes on to the first page too. */
 const SETS = '.optpage', GEAR = '#shopMenu, #shopMenuP';
 async function openSettings(page, js){
   const has = s => page.evaluate(s => !!document.querySelector(s), s);
@@ -14,7 +14,7 @@ async function openSettings(page, js){
   if(await has(SETS)) return top();
   await press(GEAR); await page.waitForTimeout(700); await top(); }
 /* What the ⋯ held until v3.94, at the place it moved to: the suites that check a sheet reach it here by the old row's name. */
-const AT = { smFridge:['Shopping', '#optFridge'], smCompare:['Shopping', '[data-optfold="Prices"]', '#optCompare'], smSpend:['Shopping', '[data-optfold="Prices"]', '#optSpend'], smReport:['Help', '#optReport'], smLook:['Look', '#optLook'] };
+const AT = { smCompare:['Shopping', '[data-optfold="Prices"]', '#optCompare'], smSpend:['Shopping', '[data-optfold="Prices"]', '#optSpend'], smReport:['Help', '#optReport'], smLook:['Look', '#optLook'] };
 async function toMoved(page, id){   // everything up to the last press: returns what to press
   if(id === 'smAisle'){ if(await page.evaluate(s => !!document.querySelector(s) || !document.querySelector('#tcShop'), SETS)){ await page.locator('#cartNav, #cartNavP').first().click(); await page.waitForTimeout(900); }
     await page.locator('#tcShop').click(); await page.waitForTimeout(400); return '#spAisle'; }

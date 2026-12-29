@@ -26,7 +26,7 @@ function onbWhichHTML(ids){
     <div class="whfoot"><button id="onbWhichLater">${A.t("Not now")}</button><button id="whOther">${A.t("Another shop")}</button><button id="onbWhichNever">${A.t("Don't ask again")}</button></div>
   </div></div>`; }
 function onbCardHTML(){
-  const onb=onbGet(), items=A.state.items||[]; if(onb.off) return "";   // v4.09: turned off in Settings
+  const onb=onbGet(), items=A.state.items||[]; if(onb.off) return "";   // v4.11: turned off in Settings
   if(A.shopMode && onb.fresh && !onb.shops && !A._onbLater.shops && (A._onbShopsOpen || (!(A.state.stores||[]).length && !Object.keys(A.state.storeMeta||{}).length))){
     A._onbShopsOpen=true;
     const chips=[...A.STORES.filter(s=>!A.storeOverride(s.id).removed).map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)]

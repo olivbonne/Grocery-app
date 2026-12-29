@@ -93,6 +93,8 @@ async function swUnit(){
        open offline. Still protects: the worker keeps exactly the start-up modules plus the ones loaded later, at that version. */
     const lazy = []; for(const f of ['js/app.js', ...imps.map(u=>u.replace(/^\//,'').replace(/\?.*$/,''))]){
       for(const m of read(f).matchAll(/import\("(\.{1,2}\/[^"]+)"\)/g)){ const u=new URL(m[1], 'https://x/'+f); const k=u.pathname+u.search; if(!lazy.includes(k) && !imps.includes(k)) lazy.push(k); } }
+    /* SUPERSEDED by v4.09: a module loaded later can load one itself (js/social.js loads js/comments.js): the worker must keep that one too. */
+    mods.clear(); lazy.slice().forEach(u=>walk(u.replace(/^\//,'').replace(/\?.*$/,''))); for(const u of mods) if(!lazy.includes(u) && !imps.includes(u)) lazy.push(u);
     ok('the modules loaded later carry that version too', lazy.every(s=>s.endsWith('?v='+V)), JSON.stringify(lazy));
     const wantSW = [...want, ...lazy].sort();
     ok('the worker precaches exactly the stylesheet, the app and every module it loads, at that version', JSON.stringify(pre)===JSON.stringify(wantSW), JSON.stringify({pre,want:wantSW}));

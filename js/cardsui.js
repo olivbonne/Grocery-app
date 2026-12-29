@@ -11,7 +11,7 @@ function cardsPut(a){ a = a.slice(0, A.CARD_MAX);
   const was = new Map(); try{ A.cardsParse(localStorage.getItem("ml_cards")).forEach(c => was.set(c.id, c.photo)); }catch(e){}
   const pend = [];
   const out = a.map(c => { const p = c.photo || "";
-    /* v4.09 (O: "all the pictures are now gone"): an empty photo is "not read", never a delete: the store may have failed to open, or be read by another window.
+    /* v4.11 (O: "all the pictures are now gone"): an empty photo is "not read", never a delete: the store may have failed to open, or be read by another window.
        Only Remove takes a photo off (nophoto, kept with the card so that a start doesn't bring it back). */
     if(p && c.nophoto){ c = Object.assign({}, c); delete c.nophoto; }
     if(!p && !c.nophoto && was.get(c.id) === "idb") return Object.assign({}, c, { photo:"idb" });
@@ -173,7 +173,7 @@ function wireCards(){
       if(!num && !e.photo && !(e.id && !e.nophoto && A.cardPhKept(e.id))){ e.err="Add the card's number, or a photo of it."; A.render(); return; }
       if(num && !A.code128SVG(num)){ e.err="That number has characters a barcode can't carry. Check it, or add a photo instead."; A.render(); return; }
       const c={ id:e.id || ("c"+Date.now().toString(36)), name:e.name.trim().slice(0,40), chain:A.cardChainOf(e.name, num) || e.chain || "", num, photo:e.photo||"" };   // v2.35: worked out, not asked
-      if(e.nophoto && !c.photo) c.nophoto=1;   // v4.09: taken off with Remove
+      if(e.nophoto && !c.photo) c.nophoto=1;   // v4.11: taken off with Remove
       if(Array.isArray(e.stores) && e.stores.length) c.stores=e.stores.slice();   // v2.56 item 8: the shops it is for
       const a=cardsGet(), i=a.findIndex(x=>x.id===c.id);
       if(i<0 && !A.cardRoom(a)){ e.err=A.tf("Up to {n} cards", { n:A.CARD_MAX }); A.render(); return; }   // v3.04: refused with a word, never trimmed away by cardsPut

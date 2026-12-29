@@ -72,7 +72,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       th:getComputedStyle(document.documentElement).getPropertyValue('--tileh').trim(), shown:[...document.querySelectorAll('#zoomer .pill[data-pill] .pemoji')].filter(e => e.offsetParent !== null).length }));
     for(const [lab, x] of [["", ""], [" at Tile height 2", 'localStorage.setItem("ml_tilelines","2");']]){
       await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x + 'localStorage.setItem("ml_emoji_item","0");' }); const off = await H();
-      const pb = off;   // SUPERSEDED by v4.09: a block's own Pictures off went with Edit this page; Item icons off is the one way
+      const pb = off;   // SUPERSEDED by v4.11: a block's own Pictures off went with Edit this page; Item icons off is the one way
       if(out && !lab) await page.screenshot({ path: out });
       await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x }); const on = await H();
       ok('Item icons off: no picture, every tile the same height' + lab, pb.h.length===3 && pb.h.every(v => Math.abs(v - pb.h[0]) <= 1) && pb.shown===0, JSON.stringify({ off, pb }));

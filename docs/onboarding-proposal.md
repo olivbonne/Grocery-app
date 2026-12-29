@@ -5,7 +5,7 @@ launch. 2. Pinning is offered on the first tick at a shop with no pin — and wh
 which shop this is, pins it, and gives that trip's ticks (last 3 hours) the shop. 3. The aisle map is offered on the second
 day at a shop with no map. 4. "Never" is per shop. Moments 1 and 2 are for a NEW phone only (one that gave its name since
 v2.48), so the household's phones are not lectured. Phone-level answers live in `ml_onb`; Settings › Shopping ›
-First-time questions, off and on again, clears them (v4.09; off alone stops all of them). Suite: `.claude/tests/v248.js`.
+First-time questions, off and on again, clears them (v4.11; off alone stops all of them). Suite: `.claude/tests/v248.js`.
 
 The household asked: "the workflow after adding to Regulars should consider the first time using the app — define where
 this applies, make sure it doesn't disturb the rest; add the membership card (scan, photo, file or later) if not already

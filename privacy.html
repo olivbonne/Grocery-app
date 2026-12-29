@@ -104,8 +104,12 @@
       photo or the number; the card itself is then kept on this phone only.</li>
     <li><b>Reading an aisle sign</b> (mapping a shop's aisles) — the photo goes to Gemini or Groq to read the aisle's number and
         what the sign lists. The server never keeps or logs the photo or what it read.</li>
-    <li><b>What's in the fridge?</b> — the photo goes to Gemini or Groq to name the products in it; it is not kept, and
-        neither the photo nor what was read is logged. Nothing on your list changes until you confirm.</li>
+    <li><b>Photo, on Shop and on Recipes</b> (from v4.10) — a small copy of the photo goes to Gemini or Groq first, to see what it is: a fridge, a
+        recipe, a list or a receipt. A recipe, a list or a receipt is then read as described here. <b>For a fridge or freezer</b>, to show what is probably
+        missing, the photo goes to Gemini or Groq again (up to four of them), with the names of up to 80 things: what is on your list, what this week's meals
+        need, and what your household often buys. It answers which of those it can see. The photos are not kept, and neither they nor the answer
+        are logged. Nothing on your list changes until you tap. If the app is on Google's free plan, Google may use what it is sent to improve its
+        products, and people may review it.</li>
     <li><b>Reading a receipt</b> — the photo goes to Gemini or Groq to be read. The app's server never keeps or logs the
         photo or what it read; the prices you confirm are saved in your list.</li>
     <li><b>Likes, dislikes, saves and comments on recipes</b> (from v4.02) — with Everyone chosen (the app asks at your first like, and
@@ -113,7 +117,13 @@
         added to totals that every phone with the app can read, filed under a scrambled form of the recipe's web address: no name, no list. Which
         of them were yours is kept beside the totals under your account's random id, readable only by your account, so you can change your mind.
         With My list chosen, what was counted is taken back out and nothing more is added. Either way your like or dislike, and any
-        comment you write, is kept in your list with your name, for the people on it and nobody else. A recipe you typed or photographed is never in the totals.</li>
+        comment you write, is kept in your list with your name, for the people on it. A recipe you typed or photographed is never in the totals.</li>
+    <li><b>Comments everyone can read</b> (from v4.09) — with Comments on Everyone (Settings › Planning › Ratings), a comment on a recipe from the web or
+        the app's Ideas can be read by anyone who uses the app, with the name you chose for it and your account's random id, filed under
+        the same scrambled address. The app asks for that name before the first one is sent, and the line under the box says who can read it; tap Change to
+        keep one on your list, or choose My list. You can delete yours at any time. A like of somebody's comment is counted; which ones you liked only
+        your account can read. A report says which comment and which recipe, with your account's random id, and only the person who looks after the
+        comments can read it. That person can remove a comment, or stop an account from commenting. Hiding a person stays on your phone.</li>
     <li><b>Shared prices</b> (only if you turn it on, v2.47) — the prices you confirm from receipts at Coles, Woolworths and ALDI: the chain, the item's name, the unit price and the day, stored in Firebase under your account's random id so you can update your own. Sharing yours needs your email in Your account; seeing others' does not. Other households that turned it on can read them; they see the price and that id, never your email, list, shop, suburb or card.</li>
     <li><b>Shelf prices</b> (from v3.19; not set up yet, so it is off on every phone and nothing is sent) — once it is set up and you switch it on: once a week, and when you search in Edit item › More › Shelf prices, the names and ids of the products you pinned (or the item's name you search for) and the supermarket chain (Coles, Woolworths or ALDI) go to the app's server, and from there to Apify, a scraping service, which visits the supermarkets' websites and sends back the products and their prices. Nothing about you — no list, name, email, shop or card. The prices are kept in your list like a receipt's. Household use only: the supermarkets' terms do not allow scraping.</li>
     <li><b>Send feedback</b> — what you write, and the app's version, the
@@ -159,11 +169,12 @@
         for their people.</li>
     <li><b>Delete my account</b> (from v3.18) — everything "Forget everything on this phone" does, and also: your name comes
         off the list you have open (a list only you are on is emptied); your likes, dislikes and saves are taken out of
-        everyone's totals, and with your comments off that list; every list this phone knows marks your account as
+        everyone's totals, and with your comments off that list; the comments you wrote for everyone are deleted; every list this phone knows marks your account as
         no longer on it; your account's saved lists and settings on the server are deleted; and your sign-in (the quiet
         one, or your email and password) is deleted. What stays: lists shared with others, for them; on each list's access
         record, this phone's random id, marked as off; the daily counts of the AI features (numbers only, under that random
-        id); and any shared shelf prices you sent (a unit price and a date under that id).</li>
+        id); any shared shelf prices you sent (a unit price and a date under that id); and likes and reports you gave to
+        other people's comments, and when you last wrote one for everyone (under that id).</li>
   </ul>
   <p class="muted">"Clear prices and spending" in Settings › Shopping clears just those. Feedback already sent
      can be removed by the developer — ask through Send feedback.</p>

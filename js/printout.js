@@ -1,4 +1,4 @@
-/* Market List: a recipe on paper (v4.09, O: "maybe print recipe. People may want to print it"). Fetched when a recipe's three dots open.
+/* Market List: a recipe on paper (v4.11, O: "maybe print recipe. People may want to print it"). Fetched when a recipe's three dots open.
    The recipe is drawn once, on white A4 pages, whatever the look: name, servings and time, where it is from, photo, ingredients, method. A browser
    that prints gets those pages through its own print window. An iPhone's Home Screen app may do nothing at all on print() (reported up to iOS 27.2),
    so there the same pages become a PDF for the phone's share sheet, which has Print. No imports; the words come in translated. */

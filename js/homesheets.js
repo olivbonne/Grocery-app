@@ -1,45 +1,10 @@
-/* Market List — two At home sheets (v3.28): what we spend, what's in the fridge (occasions left in v3.96). Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
+/* Market List — an At home sheet (v3.28): what we spend (occasions left in v3.96, the fridge in v4.10: js/missing.js). Moved from js/app.js (its lines 33–137) by .claude/tools/lookmove.js, statement for
    statement, in the same order. What it needs from the app comes through A — one object (HOMESHEETS_APP) the app hands to
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
 let A = null;   // the app's side: set by boot() before anything here runs
-/* ==== gathered by .claude/tools/gather.js: 12 functions (moved here unchanged; declarations are hoisted) ==== */
-function fridgeSheet(){
-  const head=`<div class="disp" style="font-weight:800;font-size:17px;margin-bottom:4px">${A.FRIDGE_SVG(18)} ${A.t("In the photo")}</div>`;
-  if(A.fridge.busy) return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">${head}
-    <div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.esc(A.t(A.fridge.step||"Looking at the photo…"))}</div>
-    <div class="rcnote" style="text-align:center">${A.t("This usually takes 5–20 seconds.")}</div></div></div>`;
-  if(A.fridge.err || !A.fridge.rows) return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">${head}
-    <div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${A.esc(A.t(A.fridge.err||"Couldn't read that photo."))}</div>
-    ${A.fridge.why ? `<div class="hint" style="text-align:left;margin:-8px 2px 12px">${A.t("Reason:")} ${A.esc(A.fridge.why)}</div>` : ""}
-    <button class="optaction" id="frOk">${A.t("OK")}</button></div></div>`;
-  const n=A.fridge.rows.filter(R=>R.on).length;
-  const none=!A.fridge.rows.length && !A.fridge.also.length;
-  return `<div class="sheet-bg kbpin" id="frBg"><div class="sheet" id="fridgeSheet">
-  ${head}
-  ${none ? `<div style="padding:6px 2px 16px;color:var(--text);font-weight:600;line-height:1.5">${A.t("Nothing recognised. Try a closer photo, in good light.")}</div>` : ""}
-  ${A.fridge.rows.length ? `<p class="palabel">${A.t("On your list — you have these")}</p>
-  <div class="rclines">${A.fridge.rows.map((R,i)=>`<div class="rcrow${R.on?"":" off"}">
-     <button class="smartcheck ${R.on?"on":""}" data-frkeep="${i}" role="checkbox" aria-checked="${R.on?"true":"false"}" aria-label="${A.esc(R.name)}">✓</button>
-     <div class="rcmid"><b>${A.esc(R.name)}</b>${R.note?` · ${A.esc(R.note)}`:""}<span class="rcraw">${A.esc(R.seen)}</span></div></div>`).join("")}</div>` : ""}
-  ${A.fridge.also.length ? `<p class="palabel">${A.t("Also seen")}</p>
-  <div class="frseen" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${A.fridge.also.map(a=>`<span class="basub" style="margin-left:0;font-size:12px">${A.esc(a)}</span>`).join("")}</div>` : ""}
-  <div class="ppedbtns"><button class="optaction" id="frClose">${A.t("Close")}</button><button class="newlist" id="frTake" ${n?"":"disabled"}>${A.tf("Take {n} off the list", { n })}</button></div>
-</div></div>`; }
-function fridgeTake(){ if(!A.fridge || !A.fridge.rows) return;
-  const ids=new Set(A.fridge.rows.filter(R=>R.on).map(R=>R.id)); let n=0;
-  /* a removal like an item's Delete: off the list only — no sweep, no Regular, no purchase recorded */
-  (A.state.items||[]).forEach(i=>{ if(ids.has(i.id) && !i.checked){ A.histLog("rm", i.name); n++; } });
-  A.state.items=(A.state.items||[]).filter(i=>!(ids.has(i.id) && !i.checked));
-  A.fridge=null; if(n) A.save(); A.render();
-  if(n) A.showToast(A.tf("Took {n} off the list — you have them", { n })); }
-function wireFridge(){
-  const close=()=>{ A.fridge=null; A.render(); };
-  const bg=A.app.querySelector("#frBg"); if(bg) bg.onclick=e=>{ if(e.target===bg) close(); };
-  ["#frOk","#frClose"].forEach(id=>{ const b=A.app.querySelector(id); if(b) b.onclick=close; });
-  const tk=A.app.querySelector("#frTake"); if(tk) tk.onclick=fridgeTake;
-  A.app.querySelectorAll("[data-frkeep]").forEach(b=>{ b.onclick=()=>{ const R=A.fridge && A.fridge.rows && A.fridge.rows[+b.dataset.frkeep]; if(R){ R.on=!R.on; A.render(); } }; }); }
+/* ==== gathered by .claude/tools/gather.js: functions (moved here unchanged; declarations are hoisted) ==== */
 function spendAll(){ const log = Array.isArray(A.state.spend) ? A.state.spend : [];
   /* v3.19: a shelf price from the feed (f:1) is not a purchase — never counted as spending */
   const P = {}; for(const [k, recs] of Object.entries(A.state.prices || {})){ const a = Array.isArray(recs) ? recs.filter(r => !(r && r.f)) : []; if(a.length) P[k] = a; }
@@ -81,4 +46,4 @@ function wireSpend(){
 export function boot(app){ A = app;
 }
 
-export { fridgeSheet, spendSheetHTML, wireFridge, wireSpend };
+export { spendSheetHTML, wireSpend };

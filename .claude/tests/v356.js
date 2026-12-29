@@ -82,7 +82,7 @@ const seed = (lang, coll) => `(() => {
        blk && blk.sect==='Account' /* SUPERSEDED by v3.74: Leave or erase is the last group of Account */ && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
     ok('…each with its own line under it', blk && blk.pairs==='optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint', blk && blk.pairs);
     ok('…in a bordered block', blk && /^solid /.test(blk.border) && parseFloat(blk.border.split(' ')[1])>=1, blk && blk.border);
-    ok('"Clear prices and spending" is under Prices now (SUPERSEDED by v4.09: it was Prices & cards)', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));
+    ok('"Clear prices and spending" is under Prices now (SUPERSEDED by v4.11: it was Prices & cards)', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));
     await page.fill('#optSearch', 'forget everything'); await page.waitForTimeout(400);
     const sr = await page.evaluate(()=>[...document.querySelectorAll('.optdanger:not(.optapart) > *')].filter(e=>e.offsetParent!==null).map(e=>e.id||e.className));
     ok('the Settings search finds one of the four on its own, with its line', JSON.stringify(sr)==='["optForget","optdhint"]', JSON.stringify(sr));

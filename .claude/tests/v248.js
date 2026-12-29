@@ -157,7 +157,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('ml_onb is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_onb\$/.test(x)).length===2, '');
     await mk({ onb:{ fresh:1, shops:'skip', tip:1, visits:{ c1:[DAY(0)] } } });
     await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics
-    /* SUPERSEDED by v4.09: a switch, not an Ask again button; off and on again does what the button did (v409.js checks Off) */
+    /* SUPERSEDED by v4.11: a switch, not an Ask again button; off and on again does what the button did (v411.js checks Off) */
     await page.locator('[data-opt-onb="0"]').scrollIntoViewIfNeeded(); await tap('[data-opt-onb="0"]'); await tap('[data-opt-onb="1"]');
     const o2 = await onb();
     ok('Settings › First-time questions, off and on again, clears the answers and keeps the visit days', o2.fresh===1 && !o2.shops && !o2.tip && o2.visits && o2.visits.c1, JSON.stringify(o2));

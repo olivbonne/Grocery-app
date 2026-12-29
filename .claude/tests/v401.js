@@ -113,12 +113,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     const s2 = await spot('.rpbarshare'), m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
     ok('scrolled, it is in the bar that stays, beside the dots', stuck && s2.hit && m2.hit && s2.t===m2.t && m2.l>s2.r, JSON.stringify([stuck, s2, m2]));
     await tap('.rpbarshare'); ok('…and sends from there too', (await page.evaluate(()=>window.__sent)).length===2, '');
-    await tap('.rpbarmore'); ok('the three dots hold Edit, Print, Feedback (SUPERSEDED by v4.09: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button'))); await tap('.rpdim');
+    await tap('.rpbarmore'); ok('the three dots hold Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button'))); await tap('.rpdim');
     await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); ok('a tap on Saved, then Remove from Library, takes the recipe out', (await text('#lbSave'))==='Save' && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
     ok('…and Undo puts it back', (await text('#lbSave'))==='Saved' && !(await rec('r1')).hid, await text('#lbSave')); await RF.closeSheets(page);
     await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly');
     await tap('.rpshare'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
-    await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.09: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', ''); await ctx.close();
+    await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', ''); await ctx.close();
 
     /* ── E. the photos ────────────────────────────────────────────────── */
     await open(); await tap('[data-prsrc="library"]', 1200);

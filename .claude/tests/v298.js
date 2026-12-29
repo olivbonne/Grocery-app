@@ -1,4 +1,4 @@
-/* v2.98 — Edit this page, step 2: each block's own settings (Pictures, Text, Position). SUPERSEDED by v4.09: the editor is gone (v295.js). What this suite still protects:
+/* v2.98 — Edit this page, step 2: each block's own settings (Pictures, Text, Position). SUPERSEDED by v4.11: the editor is gone (v295.js). What this suite still protects:
    - block settings saved before (Pictures off, Text left, Position top) do nothing: every drawing shows, and a tile's name is centred as the tiles draw it, at 3 across. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));

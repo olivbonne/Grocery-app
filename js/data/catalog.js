@@ -175,7 +175,7 @@ export const TYPE_CAT13 = { meat:"meat", deli:"deli", dairy:"dairy", bakery:"bak
   spreads:"pantry", pasta:"pantry", canned:"pantry", sauces:"pantry", oil:"pantry", spices:"pantry", baking:"pantry",
   snacks:"snacks", drinks:"snacks", world:"asian", health:"health", personal:"health", baby:"household",
   cleaning:"household", paper:"household", pet:"household", liquor:"liquor", household:"household" };
-/* v4.09: the same on a list with the nine */
+/* v4.11: the same on a list with the nine */
 export const TYPE_CAT9 = { meat:"meat", deli:"meat", dairy:"fresh", bakery:"fresh", frozen:"fresh", breakfast:"bulk", spreads:"bulk", pasta:"bulk", canned:"bulk", sauces:"bulk", oil:"bulk", spices:"bulk", baking:"bulk",
   snacks:"bulk", drinks:"bulk", world:"asian", health:"health", personal:"health", baby:"bulk", cleaning:"bulk", paper:"bulk", pet:"bulk", household:"bulk", liquor:"alcohol" };
 /* the nine's ids that the thirteen do not have, for a name whose aisle type is unknown */

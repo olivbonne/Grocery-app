@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.08";
-import { stepAmounts } from "./stepamts.js?v=4.08";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.11";
+import { stepAmounts } from "./stepamts.js?v=4.11";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -79,7 +79,7 @@ function planRemoveEntry(k, id){ const P=planData();
   writePlan(P); }
 function planSaveRecipe(r){ const P=planData(), had=P.recipes.find(x=>x.id===r.id); if(!r.hid && !(had && !had.hid)) A.recSaved(r, true);   // counted among everyone's saves (js/social.js)
   P.recipes = recPut(P.recipes, r); writePlan(P); }
-/* v4.09: the order of P.recipes is the order they came to the Library, which Newest and Oldest go by (js/recipes.js). So an edited recipe, and
+/* v4.11: the order of P.recipes is the order they came to the Library, which Newest and Oldest go by (js/recipes.js). So an edited recipe, and
    one put back, keeps its place; a new one goes last. */
 const recPut = (l, r) => l.some(x=>x.id===r.id) ? l.map(x=>x.id===r.id ? r : x) : l.concat([r]);
 /* v1.89: a recipe can be thrown away. Days that had it keep their entry — the chip falls back to the

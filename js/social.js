@@ -6,11 +6,12 @@
    (firebase/firestore.rules: lists/{code}/social and ratings/{key}) the database refuses the list's records and nothing here is drawn: the app is as before.
    - The list: lists/{code}/social/r_{key}__{uid} = { k:'r', r:key, uid, by, v, at }, one per person and recipe, read by the list's people only.
    - Everyone: ratings/{key} holds sums alone; ratings/{key}/votes/{uid} is this account's own vote, which only it can read. The two change in one step.
-   - Comments: beside those, { k:'c', x } and { k:'l', c, v }, a like of one. The list's only.
+   - Comments, the list's and everyone's: js/comments.js.
    - {key} is a scrambled form of the recipe's address, so the same web page is the same recipe in every household. One typed or photographed has no
      address: 'p-' + its id, and it stays in the list.
    What this phone has said is in ml_soc_mine ({ key: { v, t, s, at, sent } }): `sent` is what the sums hold of it, so whatever could not be sent (no signal, the
    question not answered yet) goes later. A = the app's side, H = js/recipes.js's helpers: set by boot(). */
+import * as C from "./comments.js?v=4.11";
 let A = null, H = null;
 const FIELDS = ["u", "d", "s", "a", "b", "c", "e", "f"], NIL = "00000000", HOURS = 3600000, FEW = 10;
 const WORDS = [["a", "Delicious"], ["b", "Easy"], ["c", "Go-to"], ["e", "Makes leftovers"], ["f", "Kids liked it"]];
@@ -19,7 +20,8 @@ const keep = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch
 let mine = null, nums = null;   // ml_soc_mine; ml_soc_nums: { key: { t, n:[8 sums] } }
 let recs = null, off = null, forList = "", refused = "", asking = false, busy = false, timer = 0, later = 0;
 const pend = new Set();   // keys whose numbers are being read
-export function boot(app, helpers){ A = app; H = helpers; mine = read("ml_soc_mine", {}); nums = read("ml_soc_nums", {}); window.addEventListener("online", () => push(500)); }
+export function boot(app, helpers){ A = app; H = helpers; mine = read("ml_soc_mine", {}); nums = read("ml_soc_nums", {}); window.addEventListener("online", () => push(500));
+  C.boot(app, { key, recs:() => recs, rec, say:say2, newId, onList, nameOf, tint, thumb, when, heads, count }); }
 
 /* ── who sees it: "e" everyone, "l" the list, "" not asked yet (everyone's numbers show, nothing of this phone's is sent) ─────────────────────────────── */
 export function mode(){ let v = ""; try{ v = localStorage.getItem("ml_soc") || ""; }catch(e){} return v === "e" || v === "l" ? v : ""; }
@@ -44,7 +46,7 @@ export function key(r){ const u = String((r && r.src) || ""), at = u || "id:" + 
 const wide = k => k[0] === "w" && mode() !== "l";   // everyone's numbers for this one
 
 /* ── the list's records ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
-export function stop(){ if(off){ try{ off(); }catch(e){} } off = null; recs = null; forList = ""; refused = ""; }
+export function stop(){ if(off){ try{ off(); }catch(e){} } off = null; recs = null; forList = ""; refused = ""; C.stop(); }
 /* live(): the list's records can be read here, so the rules are published. ml_soc_on remembers it for a start with no signal */
 export function live(){ return !!recs; }
 export function start(){ const code = A.listCode; if(!A.canSplit() || !code || refused === code || forList === code) return; stop();
@@ -58,7 +60,7 @@ export function start(){ const code = A.listCode; if(!A.canSplit() || !code || r
 /* somebody on the list has just said something: everyone's numbers of that recipe are read again once theirs has had time to be counted, so the row does
    not say "Leo likes it" beside a number without him */
 function heard(had){ const u = A.myUid(), ks = [...recs].filter(([id, x]) => x.k === "r" && x.uid !== u && x.r && (had.get(id) || {}).at !== x.at).map(([, x]) => x.r).filter(k => nums[k]); if(!ks.length) return;
-  setTimeout(() => { ks.forEach(k => { if(nums[k]) nums[k].t = 0; }); A.softRender(); }, 3000); }
+  setTimeout(() => { ks.forEach(k => { if(nums[k]) nums[k].t = 0; C.stale(k); }); A.softRender(); }, 3000); }
 /* the same account on another phone has said something since: that is this person's word here too */
 function adopt(){ const u = A.myUid(); let ch = false; if(!u) return;
   for(const x of recs.values()) if(x.k === "r" && x.uid === u && x.r){ const m = mine[x.r] || {}; if((+x.at || 0) > (+m.at || 0) && (m.v || 0) !== x.v){ mine[x.r] = Object.assign({ s:"" }, m, { v:x.v, t:"", at:x.at }); ch = true; } }
@@ -123,8 +125,8 @@ function names(p){ const some = v => p.filter(x => x.v === v), list = a => a.len
     return me && o.length ? A.tf(v>0 ? "You and {x} like it" : "You and {x} don't like it", { x }) : me ? A.t(v>0 ? "You like it" : "You don't like it") : A.tf(o.length > 1 ? (v>0 ? "{x} like it" : "{x} don't like it") : v>0 ? "{x} likes it" : "{x} doesn't like it", { x }); };
   return [part(1), part(-1)].filter(Boolean).join(". "); }
 export function rowHTML(r, isSaved){ const k = key(r); if(!live() || !k) return ""; ask([k], 120000);
-  const n = sums(k), m = mine[k] || {}, all = wide(k), p = people(k), cs = comments(k).length, btn = (v, c, w) => `<button data-soc="${v}" class="${v>0?"up":"dn"}${m.v===v?" on":""}" aria-pressed="${m.v===v}" aria-label="${A.esc(heads(c, A.t(w)))}">${thumb(v, 22)}${c ? `<span>${count(c)}</span>` : ""}</button>`;
-  return `<div class="socrow">${all ? `<button data-socsave class="sv${isSaved?" on":""}" aria-pressed="${!!isSaved}" aria-label="${A.esc(heads(n.s, A.t(isSaved ? "Saved" : "Save")))}">${H.BOOKMARK(21)}${n.s ? `<span>${count(n.s)}</span>` : ""}</button>` : ""}${btn(1, n.u, "Like")}${btn(-1, n.d, "Dislike")}<button data-soccm aria-label="${A.esc(cs ? A.tf(cs === 1 ? "1 comment" : "{n} comments", { n:cs }) : A.t("Write a comment"))}">${BUBBLE(21)}${cs ? `<span>${count(cs)}</span>` : ""}</button></div>
+  const n = sums(k), m = mine[k] || {}, all = wide(k), p = people(k), cs = C.comments(k).length, ct = C.total(k), btn = (v, c, w) => `<button data-soc="${v}" class="${v>0?"up":"dn"}${m.v===v?" on":""}" aria-pressed="${m.v===v}" aria-label="${A.esc(heads(c, A.t(w)))}">${thumb(v, 22)}${c ? `<span>${count(c)}</span>` : ""}</button>`;
+  return `<div class="socrow">${all ? `<button data-socsave class="sv${isSaved?" on":""}" aria-pressed="${!!isSaved}" aria-label="${A.esc(heads(n.s, A.t(isSaved ? "Saved" : "Save")))}">${H.BOOKMARK(21)}${n.s ? `<span>${count(n.s)}</span>` : ""}</button>` : ""}${btn(1, n.u, "Like")}${btn(-1, n.d, "Dislike")}<button data-soccm aria-label="${A.esc(cs ? A.tf(cs === 1 ? "1 comment" : "{n} comments", { n:cs }) : A.t("Write a comment"))}">${BUBBLE(21)}${cs ? `<span>${ct}</span>` : ""}</button></div>
     ${p.some(x => !x.me) ? `<div class="socwho">${faces(p, 5)}<span>${A.esc(names(p))}</span></div>` : ""}
     ${all && m.v === 1 ? `<div class="prfilt libscroll socw" role="group" aria-label="${A.t("What did you like?")}"><span>${A.t("What did you like?")}</span>${WORDS.map(([w, l]) => { const on = (m.t || "").includes(w); return `<button data-socw="${w}" class="${on?"on":""}" aria-pressed="${on}">${A.t(l)}</button>`; }).join("")}</div>` : ""}`; }
 /* under the ingredients or the method: how many, and the words picked most. Nothing until somebody has rated it */
@@ -132,25 +134,16 @@ export function boxHTML(r){ const k = key(r); if(!live() || !k || !wide(k)) retu
   const w = WORDS.map((x, i) => [x[1], n.w[i]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   return `<section class="socbox"><h3>${A.t("Everyone's ratings")}</h3><div class="socbar" aria-hidden="true"><i style="flex:${n.u}"></i><i style="flex:${n.d}"></i></div>
     <p><span class="up">${thumb(1, 18)}${A.esc(A.tf("{n} liked", { n:count(n.u) }))}</span><span class="dn">${thumb(-1, 18)}${A.esc(A.tf("{n} disliked", { n:count(n.d) }))}</span></p>${w.length ? `<div class="socws">${w.map(x => `<span>${A.t(x[0])} ${count(x[1])}</span>`).join("")}</div>` : ""}</section>`; }
-/* ── comments (k:'c', x the words; k:'l', c the comment somebody likes): the list's people only ─────────────────────────────────────────────────────────── */
 const BUBBLE = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.500 11.500a8 8 0 0 1-8.500 7.500 9 9 0 0 1-3.500-.700L4 20l1.300-3.700A7 7 0 0 1 3.500 11.500 8 8 0 0 1 12 4a8 8 0 0 1 8.500 7.500z"/></svg>`;
-let draft = { k:"", x:"" };   // what is being written, kept through a redraw
-function onList(x){ const I = A.accessInfo || {}; return x.uid === A.myUid() || !I.acl || I.acl[x.uid] === true; }
+/* sure: only somebody known to be on the list (everyone's comments carry an account, and one that is not on the list is a stranger's) */
+function onList(x, sure){ const I = A.accessInfo || {}; return x.uid === A.myUid() || (I.acl ? I.acl[x.uid] === true : !sure); }
 const nameOf = x => String(((A.accessInfo || {}).names || {})[x.uid] || x.by || "").trim() || "?";
-/* the comments of a recipe, the most liked first, then the newest: [{ id, x, n: name, at, mine, likes, on }]. One like a name, as with the thumbs */
-function comments(k){ const u = A.myUid(), out = [], by = new Map(); if(!recs) return out;
-  for(const [id, x] of recs){ if(x.r !== k || !onList(x)) continue; if(x.k === "c" && x.x) out.push({ id, x:String(x.x), n:x.uid === u ? A.me || nameOf(x) : nameOf(x), at:+x.at || 0, mine:x.uid === u }); else if(x.k === "l" && x.v === 1){ if(!by.has(x.c)) by.set(x.c, []); by.get(x.c).push(x); } }
-  out.forEach(c => { const l = by.get(c.id) || []; c.likes = new Set(l.map(x => x.uid === u ? A.me || nameOf(x) : nameOf(x)).filter(n => n !== c.n)).size; c.on = l.some(x => x.uid === u); }); return out.sort((a, b) => b.likes - a.likes || b.at - a.at); }
 function when(at){ const m = Math.round((at - Date.now()) / 60000), R = new Intl.RelativeTimeFormat(A.dateLoc(), { numeric:"auto" }); return m > -2 ? A.t("just now") : m > -60 ? R.format(m, "minute") : m > -1440 ? R.format(Math.round(m / 60), "hour") : m > -43200 ? R.format(Math.round(m / 1440), "day") : m > -525600 ? R.format(Math.round(m / 43200), "month") : R.format(Math.round(m / 525600), "year"); }
-export function commentsHTML(r){ const k = key(r); if(!live() || !k) return ""; const L = comments(k), x = draft.k === k ? draft.x : "";
-  return `<section class="socbox" id="socCm"><h3>${A.t("Comments")}${L.length ? " · " + L.length : ""}</h3><div class="socnew"><textarea id="socText" rows="1" maxlength="600" placeholder="${A.t(L.length ? "Add a comment" : "What would you change?")}" aria-label="${A.t("Your comment")}" autocapitalize="sentences">${A.esc(x)}</textarea><button id="socPost">${A.t("Post")}</button></div><p class="rpnote">${A.t("Only the people on your list can read it.")}</p>
-    ${L.map(c => `<div class="soccm"><span class="socfc" aria-hidden="true"><i class="c${tint(c.n)}">${A.esc((c.n[0] || "?").toUpperCase())}</i></span><div><b>${A.esc(c.n)}</b> <small>${A.esc(when(c.at))}</small><p>${A.esc(c.x)}</p><span class="socac">${c.mine ? (c.likes ? `<span role="img" aria-label="${A.esc(heads(c.likes, A.t("Like")))}">${thumb(1, 17)}${count(c.likes)}</span>` : "") + `<button data-socdel="${A.esc(c.id)}">${A.t("Delete")}</button>` : `<button data-soclike="${A.esc(c.id)}" class="${c.on?"on up":""}" aria-pressed="${c.on}" aria-label="${A.esc(heads(c.likes, A.t("Like this comment")))}">${thumb(1, 17)}${c.likes ? count(c.likes) : ""}</button>`}</span></div></div>`).join("")}</section>`; }
-function rec(id, x){ if(x) recs.set(id, x); else recs.delete(id); const at = A.ref("lists", A.listCode, "social", id); (x ? A.put(at, x) : A.del(at)).catch(e => console.warn("[comments] not saved", e && (e.code || e.message))); A.render(); }
-const say2 = (k, u, o) => Object.assign({ r:k, uid:u, by:String(A.me || "").slice(0, 60), at:Date.now() }, o);
-function post(r){ const k = key(r), u = A.myUid(), x = (draft.k === k ? draft.x : "").trim().slice(0, 600); if(!x){ A.showToast(A.t("Write a comment first")); return; } if(!u || !recs){ A.showToast(A.t("Not connected yet. Try again in a moment.")); return; }
-  draft = { k:"", x:"" }; rec("c_" + k + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "__" + u, say2(k, u, { k:"c", x })); }
-function like(r, id){ const u = A.myUid(), at = "l_" + id + "__" + u, was = recs && recs.get(at); if(!u || !recs) return; rec(at, say2(key(r), u, { k:"l", c:id, v:was && was.v === 1 ? 0 : 1 })); }
-function unsay(id){ const was = recs && recs.get(id); if(!was) return; rec(id, null); A.showAction(A.t("Comment deleted"), A.t("Undo"), () => { if(recs) rec(id, was); }); }
+function rec(id, x){ if(!recs) return; if(x) recs.set(id, x); else recs.delete(id); const at = A.ref("lists", A.listCode, "social", id); (x ? A.put(at, x) : A.del(at)).catch(e => console.warn("[comments] not saved", e && (e.code || e.message))); A.render(); }
+const say2 = (k, u, o) => Object.assign({ r:k, uid:u, by:String(A.me || "").slice(0, 60), at:Date.now() }, o), newId = k => "c_" + k + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + "__" + A.myUid();
+export function commentsHTML(r){ return live() && key(r) ? C.html(r) : ""; }
+export function setHTML(rowNL){ return C.setHTML(rowNL); }
+export function commentSheet(){ return C.sheetHTML(); }
 /* on a tile: the share who like it from ten ratings on, how many before that; faces when it is only the list */
 export function tileHTML(r){ const k = key(r); if(!live() || !k) return { sub:"", top:"" }; const n = sums(k);
   if(!wide(k)){ const p = people(k); return { sub:"", top:p.length ? faces(p, 4) + `<span class="sr">${A.esc(names(p))}. </span>` : "" }; }
@@ -160,14 +153,15 @@ export function sheetHTML(){ return asking && live() ? `<div class="sheet-bg" id
     <div class="disp rdtitle">${A.t("Count your likes with everyone's?")}</div>
     <p class="hint" style="text-align:left">${A.t("Your likes, dislikes and saves are added to everyone's numbers, without your name. People on your list see your name.")}</p>
     <button class="newlist" id="socAll">${A.t("Count them with everyone's")}</button><button class="optaction" id="socList">${A.t("Keep them on my list")}</button>
-    <p class="hint">${A.t("You can change this in Settings, Planning.")}</p></div></div>` : ""; }
+    <p class="hint">${A.t("You can change this in Settings, Planning.")}</p></div></div>` : C.sheetHTML(); }
 export function wire(r, onSave){ const app = A.app, all = (s, f) => app.querySelectorAll(s).forEach(b => { b.onclick = () => f(b); });
   if(r){ all("[data-soc]", b => vote(r, +b.dataset.soc)); all("[data-socw]", b => word(r, b.dataset.socw)); all("[data-socsave]", () => onSave()); const w = app.querySelector(".socw"); if(w){ w.scrollLeft = wx; w.addEventListener("scroll", () => { wx = w.scrollLeft; }, { passive:true }); } }
-  if(r){ all("[data-soccm]", () => { const e = app.querySelector("#socCm"); if(e) e.scrollIntoView({ block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); all("#socPost", () => post(r)); all("[data-soclike]", b => like(r, b.dataset.soclike)); all("[data-socdel]", b => unsay(b.dataset.socdel));
-    const t = app.querySelector("#socText"); if(t){ const fit = () => { t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight + 3) + "px"; }; if(t.value) fit(); t.oninput = () => { draft = { k:key(r), x:t.value }; fit(); }; } }
+  if(r){ all("[data-soccm]", () => { const e = app.querySelector("#socCm"); if(e) e.scrollIntoView({ block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }); }
+  C.wire(r);
   all("#socAll", () => setMode("e")); all("#socList", () => setMode("l")); const bg = app.querySelector("#socBg"); if(bg) bg.onclick = e => { if(e.target === bg){ asking = false; A.render(); } }; }
 let wx = 0;
 /* Delete my account: every vote taken back and its record deleted, and this account's words on the open list */
 export async function wipe(){ const u = A.myUid(); if(!u) return; try{ localStorage.setItem("ml_soc", "l"); }catch(e){}
   for(const k of Object.keys(mine)) if(k[0] === "w" && (mine[k].sent || NIL) !== NIL){ await move(k, u, NIL); mine[k].sent = NIL; await A.del(A.ref("ratings", k, "votes", u)).catch(() => {}); }
+  await C.wipe().catch(e => console.warn("[comments] not taken back", e && (e.code || e.message)));
   if(recs) for(const [id, x] of recs) if(x.uid === u) await A.del(A.ref("lists", A.listCode, "social", id)).catch(() => {}); }

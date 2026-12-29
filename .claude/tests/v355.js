@@ -86,7 +86,7 @@ const seed = `(() => {
     await tap('#pwNext'); await tap('#pwMore');
     ok('on an empty week there is nothing to add to the list', !(await has('#pwAll')) && await page.evaluate(()=>document.querySelector('#pwSave').disabled), '');
     await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
-    /* SUPERSEDED by v4.09: Edit this page is gone (v295.js) */ ok('the week\'s sheet has gone and the week is there', await page.evaluate(()=>!document.querySelector('#pwSheet') && document.querySelectorAll('.planday').length>=7), '');
+    /* SUPERSEDED by v4.11: Edit this page is gone (v295.js) */ ok('the week\'s sheet has gone and the week is there', await page.evaluate(()=>!document.querySelector('#pwSheet') && document.querySelectorAll('.planday').length>=7), '');
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

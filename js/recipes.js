@@ -2,17 +2,17 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.08";
-import { printWay, printPage, share } from "./platform.js?v=4.08";
-import { mainOf } from "./fill.js?v=4.08";
-import { textW } from "./tile.js?v=4.08";
+import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.11";
+import { printWay, printPage, share } from "./platform.js?v=4.11";
+import { mainOf } from "./fill.js?v=4.11";
+import { textW } from "./tile.js?v=4.11";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.08"), import("./data/library-photos.js?v=4.08").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.11"), import("./data/library-photos.js?v=4.11").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -44,18 +44,22 @@ export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
 let SOC = null, socLoading = null;
-function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.08").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
+function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.11").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
 function soc(){ if(!A.canSplit()) return null; if(!SOC){ socLoad().then(m=>{ m.start(); A.softRender(); }).catch(()=>{}); return null; } SOC.start(); return SOC.live() ? SOC : null; }
 export function socStop(){ if(SOC) SOC.stop(); }
 /* Delete my account takes this phone's likes back first: it waits for the list's records, five seconds at most */
 export async function socWipe(){ if(!A.canSplit() || !socKnown()) return; const m = await socLoad(); m.start(); for(let i=0; i<25 && !m.live(); i++) await new Promise(ok=>setTimeout(ok, 200)); if(m.live()) await m.wipe(); }
 /* v4.05: several photos at once (js/batch.js), fetched when Photo is pressed */
 let BAT = null, batLoading = null;
-export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.08").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ src = "mine"; coll = n; mq = ""; F.mine = { cuisine:"", course:"", main:"" }; } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
+export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.11").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ src = "mine"; coll = n; mq = ""; F.mine = { cuisine:"", course:"", main:"" }; } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
 export function batchFiles(files, y){ batchGet().then(m=>m.start(files, y)).catch(()=>A.showToast("Couldn't open this page. Check your connection and try again.")); }
 /* the collection a new recipe goes into without being asked: the one being looked at */
 export function recipesColl(){ return src==="mine" && coll && A.planView==="recipes" ? [coll] : []; }
 function socKnown(){ try{ return localStorage.getItem("ml_soc_on")==="1"; }catch(e){ return false; } }
+/* everyone's comments (js/comments.js) in Settings: its rows, its sheet, its buttons */
+export function socRows(rowNL){ return socKnown() && soc() ? SOC.setHTML(rowNL) : ""; }
+export function socSheet(){ return SOC ? SOC.commentSheet() : ""; }
+export function socWire(){ if(SOC) SOC.wire(null); }
 export function socMode(v){ if(A.canSplit()) socLoad().then(m=>{ m.start(); m.setMode(v); }).catch(()=>A.render()); }
 /* a recipe saved or taken out of Saved on this phone, wherever that happened (js/plan.js) */
 export function socSaved(r, on){ if(socKnown() && A.canSplit()) socLoad().then(m=>m.saved(r, on)).catch(()=>{}); }
@@ -101,8 +105,8 @@ function agoWords(k){ const mon = planWeekKeys(0)[0]; if(k>=mon) return A.t("thi
 function recipeMeta(r, st){ const C = (A.COURSES.find(c=>c[0]===recipeCourse(r)) || [,""])[1], when = !st || !st.n ? A.t("not planned yet") : st.last ? agoWords(st.last) : A.t("coming up");
   return [C ? A.t(C) : "", st && st.n ? A.tf("planned {n}×", { n:st.n }) : "", when].filter(Boolean).join(" · "); }
 /* v3.88 (O's pick A): the saved recipes in the order chosen beside Search, kept on this phone (ml_recby, in APP_EXCLUDE_BOOT and APP_EXCLUDE; ml_recsort was v2.05's, and an old phone may still hold it).
-   Not had lately (Longest ago until v4.09) goes by the last day a recipe was planned (this week's days count), or cooked, when Cook view was finished. One planned for a later
-   week comes after those, and one never planned last. v4.09 (O: "you want to show it on top"): Newest and Oldest go by when a recipe came to the Library: its place in the
+   Not had lately (Longest ago until v4.11) goes by the last day a recipe was planned (this week's days count), or cooked, when Cook view was finished. One planned for a later
+   week comes after those, and one never planned last. v4.11 (O: "you want to show it on top"): Newest and Oldest go by when a recipe came to the Library: its place in the
    plan's list (recPut, js/plan.js); no date is stored. */
 const SORTS = [["old","Not had lately"],["most","Most planned"],["like","Most liked"],["new","Newest"],["first","Oldest"],["az","A to Z"]];
 function sortBy(){ let v = ""; try{ v = localStorage.getItem("ml_recby")||""; }catch(e){} return SORTS.some(x=>x[0]===v) && (v!=="like" || soc()) ? v : "most"; }
@@ -331,13 +335,13 @@ const PLAN = () => A.tf("Plan {x}", { x:"" }).trim();   // the verb: "Plan" alon
 const shortDay = k => dayName(k, false), slotName = k => { const x = A.MEAL_SLOTS.find(m=>m[0]===k); return x && mealSlotsOn() ? A.t(x[1]) : ""; };
 /* Edit, behind the three dots (O's pick: what is on the page already isn't repeated there). v4.01: Share is a button beside them, and Saved, at the foot, takes a recipe out */
 const PRINTER = SVG("M7 8V3.500h10V8M7 17H4.500a1.500 1.500 0 0 1-1.500-1.500V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.500a1.500 1.500 0 0 1-1.500 1.500H17M7 14h10v6.500H7z", 22, 2), BUBBLE = SVG("M5 4.500h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.500 3.500v-3.500H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z", 22, 2);
-/* v4.09 (O): Print and Feedback, on every recipe, saved or not */
+/* v4.11 (O): Print and Feedback, on every recipe, saved or not */
 function menuHTML(o, items){ items = items.concat([["data-rpprint", PRINTER, "Print"], ["data-rpfeed", BUBBLE, "Feedback"]]); return o.menu ? `<button class="rpdim" data-rpmore aria-label="${A.t("Close")}"></button><div class="rpmenu" role="menu" aria-label="${A.t("More")}">${items.map(([attr, icon, l])=>`<button role="menuitem" ${attr}>${icon}<span>${A.t(l)}</span></button>`).join("")}</div>` : ""; }
 /* the recipe as words, for the phone's share sheet, with the amounts for the servings shown */
 function ingWords(r, f){ const all = (r.ing||[]).map(planIngNorm).filter(x=>x.name); return all.map(x=>{ const n = planIngScaled(x, f), w = planWords(x, all); return [A.showAmt(planIngAmt(n)), w.main+(w.more ? (/^[,:;]/.test(w.more)?"":" ")+w.more : "")]; }); }
-/* v4.09: the recipe on paper (js/printout.js), for the servings shown, with the page's own words and amounts. A Home Screen app on an iPhone shares it as a
+/* v4.11: the recipe on paper (js/printout.js), for the servings shown, with the page's own words and amounts. A Home Screen app on an iPhone shares it as a
    file, and the phone lets that happen only soon after a tap: when the photo took too long, the page is kept and one more tap sends it. */
-let PRT = null, prtFile = null, prtBusy = false; const printGet = ()=>PRT || (PRT = import("./printout.js?v=4.08").catch(e=>{ PRT = null; throw e; }));
+let PRT = null, prtFile = null, prtBusy = false; const printGet = ()=>PRT || (PRT = import("./printout.js?v=4.11").catch(e=>{ PRT = null; throw e; }));
 async function printRecipe(r, serves, L, pic){ const way = printWay(); if(!way){ A.showToast("This phone can't print from the app. Open Market List in Safari and print from there."); return; } if(prtBusy) return; prtBusy = true;
   const n = serves||r.servings||4, f = n/(r.servings||4), ing = ingWords(r, f), steps = stepsShown(r.steps).filter(x=>String(x||"").trim()), link = httpUrl(r.src), cr = L ? PHOTOS[L.id] : null, box = document.createElement("template"), m = L ? L.minutes : Math.round(+r.minutes||0);
   const d = { name:r.name||"", facts:[ing.length ? A.tf("Serves {n}", { n }) : "", m ? (!L && r.minutesEst ? A.tf("about {x}", { x:planMins(m) }) : planMins(m)) : ""].filter(Boolean).join(" · "), from: link ? A.tf("From {x}", { x:siteName(link, L && L.site) }) : "", pic, credit: pic && cr ? A.tf("Photo: {a}, {b}, cropped", { a:cr.by, b:cr.lic })+". "+A.t("It shows the dish, not this exact recipe.") : "",

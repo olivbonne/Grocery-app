@@ -2883,6 +2883,16 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .socac { display:flex; align-items:center; gap:14px; margin:-4px 0 0 -8px; }
 .socac > * { display:inline-flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 8px; border:none; background:transparent; color:var(--muted2); font-family:inherit; font-size:14px; font-weight:700; }
 .socac .on svg path { fill:currentColor; } .socac .on { color:color-mix(in srgb, #1F8A4C 78%, var(--text)); }
+.socac .up { color:color-mix(in srgb, #1F8A4C 78%, var(--text)); }
+/* everyone's comments (js/comments.js) */
+.socbdg { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:99px; background:var(--line); color:var(--text); font-size:12px; font-weight:700; }
+.socto { min-height:44px; margin:-12px 0; padding:0 8px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:inherit; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+.soccm b { overflow-wrap:anywhere; } #socTSheet .hint { font-size:14px; }
+#socName { display:block; width:100%; min-height:48px; margin:12px 0; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); font-family:inherit; font-size:16px; font-weight:600; }
+.socseg { display:flex; margin:0 0 12px; } .socseg button { flex:1; min-height:44px; }
+.socst { margin:18px 0 6px; color:var(--text); font-size:16px; font-weight:800; }
+#socTSheet .soccm p { margin:3px 0; font-weight:500; line-height:1.4; overflow-wrap:anywhere; white-space:pre-line; }
+#socTSheet .socac { flex-wrap:wrap; margin-top:4px; } #socTSheet .soccm button { border:1.5px solid var(--line); border-radius:12px; background:var(--card); padding:0 14px; color:var(--text); } #socTSheet .soccm .socac { gap:8px; margin-left:0; }
 .soct { margin-left:4px; white-space:nowrap; }
 .soct svg { margin-right:3px; vertical-align:-1.5px; }
 .rwt .socfc { margin-bottom:5px; } .rwt .socfc em { box-shadow:none; }
@@ -3241,7 +3251,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
   :where(.pill.tile.ideas > .pname) { color:var(--gc); }
   :where(.pill.tile.ideas > .pnote) { color:var(--ink); opacity:.7; }
   :where(.pill.tile.ideas > .pemoji > svg) { width:100%; height:100%; }
-/* v4.09: a recipe on paper (js/printout.js): its pages are pictures that only a printer sees */
+/* v4.11: a recipe on paper (js/printout.js): its pages are pictures that only a printer sees */
 #printPages { display:none; }
 @media print { html:has(#printPages), body:has(#printPages) { margin:0 !important; padding:0 !important; min-height:0 !important; height:auto !important; background:#fff !important; overflow:visible !important; position:static !important; }
   body:has(#printPages) > :not(#printPages) { display:none !important; } #printPages { display:block; } #printPages img { display:block; width:100%; max-height:100vh; object-fit:contain; } #printPages img + img { break-before:page; } }
@@ -3521,6 +3531,20 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .rpcolls i { font-style:normal; font-size:18px; color:var(--muted); }
 .shotfix { flex-wrap:wrap; gap:6px; } .shotfix button { gap:6px; padding:0 10px; }
 .btbody { flex:1 0 auto; padding:calc(12px + env(safe-area-inset-top)) 16px 20px; }
+/* v4.10 — what's probably missing from a fridge photo (js/missing.js) */
+.phtitle small { display:block; margin-top:3px; font-weight:600; font-size:14px; color:var(--muted); }
+.mspage { overflow-y:auto; }
+.mstop { display:flex; align-items:flex-start; gap:10px; margin:0 0 4px; } .mstop h2 { flex:1; margin:0; font-size:25px; line-height:1.15; font-weight:800; }
+.msx { flex:none; width:44px; height:44px; margin-top:-7px; display:grid; place-items:center; border:none; border-radius:50%; background:var(--chip); color:var(--text); }
+.mssub, .mssay { margin:0 0 14px; font-size:15px; font-weight:600; line-height:1.4; color:var(--muted); } .mssay { font-size:16px; color:var(--text); }
+.msnote { margin:0 0 12px; padding:11px 14px; border-radius:14px; background:var(--chip); font-size:15px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+.mspage .shop { padding:0; min-height:0; } .mspage .zoomer { width:100%; min-height:0; padding:0; }
+.msrow { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:12px 0 0; padding:8px 14px; text-align:left; font-size:15.5px; font-weight:700; }
+.msrow > span { flex:1; min-width:0; overflow-wrap:anywhere; } .msrow > svg { flex:none; } .msrow small { display:block; margin-top:2px; font-size:13.5px; font-weight:600; color:var(--muted); } .msrow em { font-style:normal; color:var(--muted); }
+.msspare { border:1.5px solid var(--line); border-radius:14px; } .msspare button { flex:none; min-height:44px; padding:0 4px; border:none; background:transparent; color:var(--accent); font:inherit; font-weight:800; }
+.mschips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; } .mschips .storechip { min-height:44px; }
+.msfoot { position:sticky; bottom:0; padding:10px 16px calc(6px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); } .msfoot .newlist { width:100%; min-height:52px; margin:0; }
+.mslnk { display:block; width:100%; min-height:44px; border:none; background:transparent; color:var(--muted); font:inherit; font-size:14.5px; font-weight:600; } .msask { margin-top:12px; }
 .btwait { margin:4px 0 14px; padding:10px; }
 .btgrid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; opacity:.6; }
 .btpg { position:relative; flex:none; display:block; overflow:hidden; border-radius:9px; background:var(--chip); }

@@ -94,7 +94,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
     /* ── C. the actions and the three dots ────────────────────────────── */
     ok('its foot is Save, Add to list and Plan', (await texts('.rpfoot button')).join()==='Save,Add to list,Plan' && !(await small()).length, JSON.stringify([await texts('.rpfoot button'), await small()]));
-    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit, Print, Feedback (SUPERSEDED by v4.09: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
+    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
     await page.mouse.click(40, 700); await page.waitForTimeout(300); ok('…closed by a tap beside them', !(await has('.rpmenu')) && await has('.rpage'), '');
     await tap('#lbSave', 600); const lr = (await plan()).recipes.find(r=>r.lib===L.id);
     ok('Save keeps it, and the page stays, now saying Saved', !!lr && await has('.rpact.kept') && (await text('.rpact.kept'))==='Saved' && (await text('.rpbody h2'))===L.name, await text('.rpfoot'));
@@ -108,7 +108,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
     const st = await page.evaluate(()=>{ const m=document.querySelector('.rpbarmore'), r=m.getBoundingClientRect(), b=document.querySelector('.ppsrc'), i=b.querySelector('img').getBoundingClientRect(), n=b.querySelector('span').getBoundingClientRect(); return { stuck:document.querySelector('.rphead').classList.contains('stuck'), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), inline:Math.abs((i.top+i.bottom)-(n.top+n.bottom))<6, w:document.querySelector('.rpage').scrollWidth-innerWidth }; });
     if(st.stuck) ok('scrolled, the bar keeps the three dots and the site\'s icon', st.hit && st.inline && st.w<=0, JSON.stringify(st));
-    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit, Print, Feedback (SUPERSEDED by v4.09: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
+    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Edit,Print,Feedback' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
     await tap('.rpdim'); await tap('[data-rpshare]:visible'); const sent = await page.evaluate(()=>window.__sent); ok('Share sends the name, the amounts, the method and the link', sent.length===1 && sent[0].title==='Beef stew' && /Serves 4/.test(sent[0].text) && /- 800 g beef chuck/i.test(sent[0].text) && /2\. Simmer for 90 minutes\./.test(sent[0].text) && /https:\/\/www\.stew\.example\.com\/beef$/.test(sent[0].text) && !(await has('.rpmenu')), JSON.stringify(sent));
 
     /* ── D. out of Saved ──────────────────────────────────────────────── */

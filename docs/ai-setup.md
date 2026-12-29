@@ -178,13 +178,20 @@ lower-case words for what the sign lists. It is built from `api/receipt.js`: the
 to set up. It never logs the photo or what it read. A photo that is not a sign comes back as `{ aisle:"", items:[] }`.
 In the app it fills the location button › Aisle map, one line per sign, at most 60 signs a day per phone.
 
-## What's in the fridge? (v2.94)
+## A photo of the fridge (v2.94, v4.10)
 
 `POST /api/fridge` with `{ image }` (a `data:` URL of a photo of a fridge, freezer or pantry shelf) returns
 `{ items: [{ name, brand, size, qty, category }] }` — the grocery products clearly visible, at most 60. It is built from
 `api/aisle.js`: the same key, the same vision model (`GEMINI_MODEL` on Gemini, `GROQ_VISION_MODEL` on Groq), the same
 retries, time budget and error codes. Nothing new to set up. It never logs the photo or what it read. In the app the matches
-to the list are confirmed before anything changes, at most 30 photos a day per phone (`QUOTA_FRIDGE` to change it).
+to the list are confirmed before anything changes, at most 90 requests a day per phone (`QUOTA_FRIDGE` to change it; 30 until v4.10).
+
+Since v4.10 the app asks two other things of it, and only phones on an older version still use the one above:
+- `{ kind: "sort", image }`, a small copy of any photo taken with Photo, returns `{ what }`: `fridge`, `recipe`, `list`, `receipt` or `unsure`;
+- `{ kind: "missing", images, names }`, up to four photos of one fridge or freezer and up to 80 product names, returns `{ seen, away }`, two lists of
+  indexes into `names`: what can be seen, and what would not be kept there anyway. What is missing is worked out on the phone (`js/missing.js`).
+
+So a photo of the fridge takes two requests of the AI, one more for each photo added, and any other photo one more than before.
 
 ## Shelf prices (v3.19)
 

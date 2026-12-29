@@ -1,4 +1,4 @@
-/* v2.95 — "Edit this page": the Shop and Plan pages are columns of blocks. SUPERSEDED by v4.09 (O: "the edit layout … I don't think it's really necessary"): the editor is
+/* v2.95 — "Edit this page": the Shop and Plan pages are columns of blocks. SUPERSEDED by v4.11 (O: "the edit layout … I don't think it's really necessary"): the editor is
    gone. What this suite still protects:
    - the pages are drawn in their one order, Your list before Regulars, with nothing of the editor on them; a tap ticks an item;
    - a layout saved before (Regulars first, Your list half wide, the Tip and Add to list hidden) changes nothing on Shop or Plan, so no block is hidden with no way back;

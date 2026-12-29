@@ -1,4 +1,4 @@
-/* v4.09, ingredients in their category (O, 29 December 2026: "why is it under others? It shouldn't be … look at through all the recipe").
+/* v4.11, ingredients in their category (O, 29 December 2026: "why is it under others? It shouldn't be … look at through all the recipe").
 
    WHAT THESE CHECKS HAVE TO PROVE, through ingCatId, the app's own way:
    - no ingredient of the sixty library recipes is under Others, on a list with the thirteen categories or with the older nine: a new library recipe that puts one there fails here;
