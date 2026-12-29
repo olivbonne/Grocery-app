@@ -129,7 +129,7 @@ function brute(pool, W, R, F){ let best=[0,0];
       rows: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flrow')].map(r=>({ day:r.dataset.flday, off:r.classList.contains('off'), name:(r.querySelector('.prname b')||{}).textContent||"", meta:(r.querySelector('.prname small')||{}).textContent||"", src:(r.querySelector('.flsrc')||{}).textContent||"" }))),
       sum: ()=>page.evaluate(()=>(document.querySelector('#flSheet .flsum b')||{}).textContent||""),
       msgs: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flmsg')].map(x=>x.textContent)),
-      openFill: async()=>{ await h.tap('#pwFill', 100); await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
+      openFill: async()=>{ await h.tap('#pwFill, #wkFill', 100); /* v4.11: on an empty week the button sits under the days */ await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
     await h.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(page); return h; };
 
   try{
@@ -199,7 +199,7 @@ function brute(pool, W, R, F){ let best=[0,0];
 
     /* ── next week, and the time question ──────────────────────────────── */
     const B = await open(seedOf(RECIPES.slice(0,1), {}, 'localStorage.setItem("ml_fillrules", JSON.stringify({veg:0,quick:true,norep:true,src:"mine",days:[0,1,2,3,4,5,6]}));'));
-    await B.tap('#pwNext'); ok('next week offers all seven', /7 free dinners/.test(await B.page.textContent('#pwFill')), '');
+    await B.tap('#pwNext'); ok('next week, empty, offers Fill my week under its days (SUPERSEDED by v4.11: was in the bar with 7 free dinners; the seven are counted on the sheet)', /Fill my week/.test(await B.page.textContent('#wkFill')) && !(await B.page.$('#pwFill')), '');
     await B.openFill(); const b1 = await B.rows();
     ok('one saved recipe fills one day only; the others say nothing fits', b1.length===7 && b1.filter(r=>r.name).length===1 && /6 days have nothing/.test((await B.msgs()).join()), JSON.stringify(await B.msgs()));
     const askOn = b1.find(r=>r.name), wkday = !['2027-01-02','2027-01-03'].includes(askOn.day);
@@ -221,7 +221,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     await D.ctx.close();
     const E = await open(seedOf(RECIPES, DAYS, 'localStorage.setItem("ml_mealslots","0");'));
     ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), '');
-    await E.tap('#pwPrev'); ok('a past week does not offer it', !(await E.page.$('#pwFill')), '');
+    await E.tap('#pwPrev'); ok('a past week does not offer it', !(await E.page.$('#pwFill, #wkFill')), '');
     await E.ctx.close();
     /* ── offline: the sheet and the library come from what the phone keeps ── */
     const G = await open(seedOf([], {}, 'localStorage.setItem("ml_swtest","1");'));
