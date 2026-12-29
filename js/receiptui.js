@@ -18,9 +18,8 @@ function rcSave(){ if(!A.rcpt || !A.rcpt.lines) return;
   /* v2.72: a shop the receipt names that the list does not have joins the list's shops — unpinned (the receipt may be
      read at home), and without changing which shop is selected */
   if(A.rcpt.store && A.rcpt.store.id==="" && String(A.rcpt.store.name||"").trim()){ const nm=String(A.rcpt.store.name).trim();
-    const hit=A.rcSavedStores().find(s=>s.name.toLowerCase()===nm.toLowerCase());
-    if(hit) A.rcpt.store.id=hit.id;
-    else { const ns={ id:"c"+A.uid().slice(0,6), name:nm, aisles:[] }; A.state.stores=[...(A.state.stores||[]), ns]; A.rcpt.store.id=ns.id; } }
+    A.rcpt.store=A.receiptShop(nm, true); }   // v4.11: under its chain, or as a shop that is only from receipts
+  else if(A.rcpt.store && A.rcpt.store.id) A.rcpt.store.id=A.pickKey(A.rcpt.store.id);
   const used=new Set(); let n=0, m=0; const at=Date.now();   // v2.49 not "t": that name is the translation function
   for(const L of A.rcpt.lines){ const nm=String(L.name||"").trim(); if(!L.keep || !nm || !isFinite(L.price)) continue;
     const un=rcUnit(L), rec={ p:Math.round(L.price*100)/100, s:A.rcpt.store.id||"", sn:A.rcpt.store.name||"", l:A.rcpt.place||"", d:A.rcpt.date, q:L.qty||1, w:L.weight||"", t:at, u:un.u, per:un.per };
@@ -61,13 +60,14 @@ function rcptSheet(){
     <button class="optaction" id="rcOk">${A.t("OK")}</button></div></div>`;
   const keptL=A.rcpt.lines.filter(L=>L.keep), kept=keptL.length, sumKept=Math.round(keptL.reduce((a,L)=>a+(+L.price||0),0)*100)/100;
   const stores=A.rcSavedStores();
-  const chips=stores.map(s=>`<button data-rcstore="${A.esc(s.id)}" class="${A.rcpt.store.id===s.id?'on':''}">${A.esc(s.name)}</button>`).join("")
+  const chips=stores.map(s=>`<button data-rcstore="${A.esc(s.id)}" class="${A.sameShop(A.rcpt.store.id, s.id)?'on':''}">${A.esc(s.name)}</button>`).join("")
+    + (A.rcpt.store.id && !stores.some(s=>A.sameShop(s.id, A.rcpt.store.id)) ? `<button data-rcstore="${A.esc(A.rcpt.store.id)}" class="on">${A.esc(A.rcpt.store.name)}</button>` : "")
     + ((A.rcpt.detected && A.rcpt.store.id==="") ? `<button data-rcstore="" class="on">${A.esc(A.rcpt.detected)}</button>` : "");
   return `<div class="sheet-bg kbpin" id="rcBg"><div class="sheet" id="rcSheet">
   ${head}
   <div class="rcnote">${A.t("Check the names. The app remembers each price for this store and ticks off what's on your list.")}</div>
   <p class="palabel">${A.t("Store")}</p>
-  <div class="slotseg rcstores">${chips}</div>
+  <div class="slotseg rcstores">${chips}</div>${A.rcpt.detected && A.rcpt.store.name && A.rcpt.detected.toLowerCase()!==A.rcpt.store.name.toLowerCase() ? `<div class="hint rcunder">${A.esc(A.tf("The receipt says {x}. It goes under {y}.", { x:A.rcpt.detected, y:A.rcpt.store.name }))}</div>` : ""}
   <div class="rcmeta"><label for="rcDate">${A.t("Date")}</label><input id="rcDate" type="date" value="${A.esc(A.rcpt.date)}" /></div>
   <div class="rcsum"><b>${A.tf("Total on the receipt: {x}", { x:A.rcpt.total ? A.priceMoney(A.rcpt.total) : A.t("not read") })}</b><br>${kept===1?A.tf("{n} item kept",{ n:kept }):A.tf("{n} items kept",{ n:kept })} · ${A.priceMoney(sumKept)}${(()=>{ const d=(A.rcpt.discounts||[]).reduce((a,x)=>a+((+x.amount>0)?+x.amount:0),0); return d>0 ? ` · ${A.t("discounts")} −${A.priceMoney(d)}` : ""; })()}${A.rcpt.total && Math.abs(A.rcpt.total-sumKept)>0.05 ? ` · ${A.priceMoney(Math.abs(A.rcpt.total-sumKept))} ${A.rcpt.total>sumKept?A.t("not in the lines read"):A.t("more than the total")}` : ""}</div>
   ${(A.rcpt.cart && A.rcpt.cart.length) ? rcCartSummary() : ""}<div class="rclines">${A.rcpt.lines.map((L,i)=>`<div class="rcrow${L.keep?"":" off"}">

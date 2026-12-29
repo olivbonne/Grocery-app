@@ -42,17 +42,20 @@ import { boot as fillBoot, dinnerFree, fillFree, fillOpen, fillButtonHTML, fillC
 import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wireCards } from "./cardsui.js?v=4.11";   /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one — see CARDSUI_APP */
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=4.11";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
 import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=4.11";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
-import { boot as homesheetsBoot, spendSheetHTML, wireSpend } from "./homesheets.js?v=4.11";   /* an At home sheet (v3.28): what we spend — see HOMESHEETS_APP */
+import { boot as homesheetsBoot, spendAll, spendSheetHTML, wireSpend } from "./homesheets.js?v=4.11";   /* an At home sheet (v3.28): what we spend — see HOMESHEETS_APP */
 import { newKey, shutKey, keyEnd, keyOver, startWith } from "./sharekey.js?v=4.11";   /* the invite link's key and its end */
 import { boot as inviteBoot, shareOpen, shareHTML, wireShare, joinOpen, joinHTML, wireJoin, inviteHTML, wireInvite, linkTidy, linkReady } from "./invite.js?v=4.11";   /* Share list, the page an invite opens on, Join with a link — see INVITE_APP */
 import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit, onbWhichHTML, onbWhichIds } from "./onboarding.js?v=4.11";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const ONBOARDING_APP = { get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
+const ONBOARDING_APP = { get sameShop(){ return sameShop; }, get shopMapAsk(){ return shopMapAsk; }, get shopList(){ return shopList; }, get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
 onboardingBoot(ONBOARDING_APP);
 /* an At home sheet (v3.28): what we spend lives in js/homesheets.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const HOMESHEETS_APP = { get CAT(){ return CAT; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; } };
+import { boot as shopsBoot, BIG as SHOP_BIG, askHTML as shopAskHTML, branchHere, branchTitle, mapAsk as shopMapAsk, mapGet as shopMapGet, pickKey, receiptShop, sameShop, shopKey, shopList, shopRec, shopTitle, shopsHTML, shopsOpen, shopsSaved, whereToggle, wireShops } from "./shops.js?v=4.11";   /* your shops (v4.11): see SHOPS_APP */
+const SHOPS_APP = { get STORES(){ return STORES; }, get activeStore(){ return activeStore; }, get aisleKnown(){ return aisleKnown; }, get app(){ return app; }, get distM(){ return distM; }, get esc(){ return esc; }, get learn(){ return (id, at)=>{ storeLocs[id]={ lat:at.lat, lng:at.lng, n:1 }; try{ localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs)); }catch(e){} }; }, get locState(){ return locState; }, get onbGet(){ return onbGet; }, get pick(){ return shopSet; }, get pin(){ return (id, at)=>{ if(id!=="home" && at && storeSel!=="auto") shopSet("auto"); pinStoreHere(id, null, at); }; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get save(){ return save; }, get setAuto(){ return setAutoShop; }, get shopPrices(){ return shopPriceCount; }, get shopSpent(){ return shopSpentNow; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get state(){ return state; }, get storeCoord(){ return storeCoord; }, get storeLocs(){ return storeLocs; }, get storeOverride(){ return storeOverride; }, get storeRaw(){ return storeById; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; }, get useLoc(){ return useLoc; } };
+shopsBoot(SHOPS_APP, { map:()=>import("./data/shopmap.js?v=4.11"), pickOpen:()=>shopPickOpen(), spendOpen:()=>{ spendOpen=true; spendM=""; render(); }, aisles:id=>{ amOpen=id; amDraft=null; amRead=null; render(); }, forget:id=>aiResetStore(id) });
+const HOMESHEETS_APP = { get shopRec(){ return shopRec; }, get CAT(){ return CAT; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; } };
 homesheetsBoot(HOMESHEETS_APP);
 const INVITE_APP = { get accessKnown(){ return accessKnown; }, get canPaste(){ return canPaste; }, get closeLists(){ return closeLists; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get esc(){ return esc; }, get getLists(){ return getLists; }, get gone(){ return gone; }, get has(){ return has; }, get hasClipboard(){ return hasClipboard; }, get hasShare(){ return hasShare; }, get hold(){ return _hold; }, get invite(){ return _invite; }, set invite(v){ _invite = v; }, get inviteDone(){ return inviteDone; }, get inviteDrop(){ return inviteDrop; }, get isAppleMobile(){ return isAppleMobile; }, get isHomeScreenApp(){ return isHomeScreenApp; }, get listCode(){ return listCode; }, get me(){ return me; }, get myUid(){ return myUid; }, get people(){ return people; }, get put(){ return put; }, get readText(){ return readText; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get share(){ return share; }, get showToast(){ return showToast; }, get state(){ return state; }, get storeReady(){ return storeReady; }, get t(){ return t; }, get tf(){ return tf; }, get toPeople(){ return toPeople; }, get tx(){ return tx; } };
 inviteBoot(INVITE_APP);
@@ -62,7 +65,7 @@ const SMART_APP = { get same(){ return same; }, get mergeAmt(){ return mergeAmt;
 smartBoot(SMART_APP);
 /* reading a receipt (v3.28): the receipt sheet and its steps lives in js/receiptui.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const RECEIPTUI_APP = { get CAMERA_SVG(){ return CAMERA_SVG; }, get CHAINS(){ return CHAINS; }, get SPEND_MAX(){ return SPEND_MAX; }, get _auth(){ return _auth; }, get app(){ return app; }, get chainOfStore(){ return chainOfStore; }, get db(){ return db; }, get discountSeen(){ return discountSeen; }, get esc(){ return esc; }, get markDirty(){ return markDirty; }, get me(){ return me; }, get memb(){ return memb; }, get membMark(){ return membMark; }, get monthName(){ return monthName; }, get noteKey(){ return noteKey; }, get priceAmt(){ return priceAmt; }, get priceKey(){ return priceKey; }, get priceMoney(){ return priceMoney; }, get priceRecord(){ return priceRecord; }, get put(){ return put; }, get rcMatchItem(){ return rcMatchItem; }, get rcSavedStores(){ return rcSavedStores; }, get rcpt(){ return rcpt; }, set rcpt(v){ rcpt = v; }, get rcptNudgeClear(){ return rcptNudgeClear; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get shareChain(){ return shareChain; }, get shareEmailAcct(){ return shareEmailAcct; }, get sharePxOn(){ return sharePxOn; }, get sharedKey(){ return sharedKey; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get spendEntry(){ return spendEntry; }, get spendLog(){ return spendLog; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; } };
+const RECEIPTUI_APP = { get receiptShop(){ return receiptShop; }, get sameShop(){ return sameShop; }, get pickKey(){ return pickKey; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CHAINS(){ return CHAINS; }, get SPEND_MAX(){ return SPEND_MAX; }, get _auth(){ return _auth; }, get app(){ return app; }, get chainOfStore(){ return chainOfStore; }, get db(){ return db; }, get discountSeen(){ return discountSeen; }, get esc(){ return esc; }, get markDirty(){ return markDirty; }, get me(){ return me; }, get memb(){ return memb; }, get membMark(){ return membMark; }, get monthName(){ return monthName; }, get noteKey(){ return noteKey; }, get priceAmt(){ return priceAmt; }, get priceKey(){ return priceKey; }, get priceMoney(){ return priceMoney; }, get priceRecord(){ return priceRecord; }, get put(){ return put; }, get rcMatchItem(){ return rcMatchItem; }, get rcSavedStores(){ return rcSavedStores; }, get rcpt(){ return rcpt; }, set rcpt(v){ rcpt = v; }, get rcptNudgeClear(){ return rcptNudgeClear; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get shareChain(){ return shareChain; }, get shareEmailAcct(){ return shareEmailAcct; }, get sharePxOn(){ return sharePxOn; }, get sharedKey(){ return sharedKey; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get spendEntry(){ return spendEntry; }, get spendLog(){ return spendLog; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; } };
 receiptuiBoot(RECEIPTUI_APP);
 /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one lives in js/cardsui.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
@@ -367,7 +370,7 @@ function distM(a,b){ const R=6371000, toR=x=>x*Math.PI/180;
    but it has no aisles — being at Home always sorts by category. */
 const HOME_STORE = { id:"home", name:"Home" };
 /* v2.46: a store's name as shown — the built-in home store says "Home" in the app's language; every other name is the household's own */
-function storeName(s){ return (s && s.id==="home" && s.name==="Home") ? t("Home") : ((s && s.name) || ""); }
+function storeName(s){ return (s && s.id==="home" && s.name==="Home") ? t("Home") : s && s.id && s.name && isRealStore(s.id) ? shopTitle(s.id, s.name) : ((s && s.name) || ""); }   // v4.11: one name for each chain (js/shops.js)
 function storeOverride(id){ return (state.storeMeta||{})[id] || {}; }   // {name?, hidden?} for built-in stores
 function storeById(id){ if(id==="home") return HOME_STORE;
   const s = STORES.find(x=>x.id===id) || (state.stores||[]).find(x=>x.id===id); if(!s) return null;
@@ -380,6 +383,10 @@ function activeStore(){ if(storeSel!=="auto") return storeById(storeSel); if(use
 function activeAisles(){ const s=activeStore(); return (s&&s.aisles) || AISLES_DAND; }
 // Should Location sort show STORE aisle order right now?
 function locActive(){ if(storeSel==="home"||storeSel==="other") return false; if(storeSel!=="auto") return true; if(!useLoc) return false; return !!(locState.checked && locState.nearId && locState.nearId!=="home"); }
+/* v4.11: on Shop, where the phone has already said yes to location, look for the shop before the first tick; never a reason for the phone to ask */
+let _lookAt=0;
+function lookIfAllowed(){ if(storeSel!=="auto" || !useLoc || !hasGeolocation() || locState.busy || (locState.checked && Date.now()-locState.ts<120000) || Date.now()-_lookAt<120000 || !navigator.permissions) return; _lookAt=Date.now();
+  try{ navigator.permissions.query({ name:"geolocation" }).then(p=>{ if(p.state==="granted" && shopMode) ensureLocCheck(); }).catch(()=>{}); }catch(e){} }
 function ensureLocCheck(){
   if(storeSel!=="auto" || !useLoc) return;            // GPS only needed for auto-detect
   const now=Date.now();
@@ -427,7 +434,7 @@ function locChooseHTML(){ const ch=locState && locState.choose; if(!ch || storeS
   return `<div class="installcard" id="locChoose" role="region" aria-label="${t("Which shop are you at?")}">
     <div class="ic-t">${PIN_SVG(16)} ${t("Which shop are you at?")}</div>
     <div class="ic-b">${tf("Two of your shops are closer together than your phone can tell here (±{n} m).", { n:Math.round(locState.acc||0) })}</div>
-    <div class="ic-btns" style="flex-wrap:wrap">${ch.map(id=>`<button class="catchip${locState.nearId===id?' on':''}" data-locpick="${esc(id)}">${esc(storeName(storeById(id))||id)}</button>`).join("")}</div></div>`; }
+    <div class="ic-btns" style="flex-wrap:wrap">${ch.map(id=>`<button class="catchip${locState.nearId===id?' on':''}" data-locpick="${esc(id)}">${esc(branchTitle(id)||storeName(storeById(id))||id)}</button>`).join("")}</div></div>`; }
 /* v2.10: the cart finishes itself. When location confirms you are at a saved store that is NOT the one
    the cart was filled at, that trip is over: the ticked items are saved to Regulars exactly as Finish
    does, with the same Undo. Only a positive match counts. No fix, home, or an unknown store never finish
@@ -438,8 +445,8 @@ function autoFinishAt(nearId){
   if(!nearId || !isRealStore(nearId)) return false;
   const ck=state.items.filter(i=>i.checked); if(!ck.length) return false;
   const last=ck.reduce((a,i)=>((i.checkedAt||0)>(a.checkedAt||0)?i:a), ck[0]);
-  const from=last.checkedStore||""; if(!from || from===nearId) return false;
-  const name=(storeById(from)||{}).name||"your last shop";
+  const from=last.checkedStore||""; if(!from || sameShop(from, nearId)) return false;
+  const name=storeName(storeById(from))||"your last shop";
   sweep(`Finished your ${name} shop · ${ck.length} saved to Regulars`); return true; }
 /* v2.48 first-time use (Do later L1; docs/onboarding-proposal.md). Four moments, each asked once per phone
    (ml_onb) and never twice in one visit (_onbLater, "Not now"):
@@ -458,9 +465,8 @@ var _whichOpen = false;    // v4.06: the shops of "Which shop?" are showing, und
 var _onbShopsOpen = false; // the shops card stays up once shown, though touching a chip fills storeMeta
 function onbWire(){
   const q=s=>app.querySelector(s), on=(s,f)=>{ const b=q(s); if(b) b.onclick=f; };
-  app.querySelectorAll("[data-onb-store]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbStore; state.storeMeta=state.storeMeta||{};
-    if(storeOverride(id).hidden){ if(state.storeMeta[id]) delete state.storeMeta[id].hidden; }
-    else state.storeMeta[id]=Object.assign({}, state.storeMeta[id], {hidden:true});
+  app.querySelectorAll("[data-onb-store]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbStore, hide=!storeOverride(id).hidden, l=[...STORES, ...(state.stores||[])].map(x=>x.id).filter(x=>sameShop(x, id)); state.storeMeta=Object.assign({}, state.storeMeta);
+    l.forEach(x=>{ const o=Object.assign({}, state.storeMeta[x]); if(hide) o.hidden=true; else delete o.hidden; state.storeMeta[x]=o; });
     save(); render(); });
   on("#onbShopAdd", ()=>{ const inp=q("#onbShopName"); const name=((inp&&inp.value)||"").trim(); if(!name) return;
     state.stores=state.stores||[]; state.stores.push({ id:"c"+uid().slice(0,6), name, aisles:[] }); save(); render(); });
@@ -469,7 +475,7 @@ function onbWire(){
   on("#onbPinGo", ()=>pinStoreHere(storeSel));
   on("#onbPinLater", ()=>{ _onbLater["pin:"+storeSel]=1; render(); });
   on("#onbPinNever", ()=>{ const id=storeSel; onbSet(o=>{ o.pin=o.pin||{}; o.pin[id]="never"; }); render(); });
-  app.querySelectorAll("[data-onb-here]").forEach(b=>b.onclick=()=>{ const id=b.dataset.onbHere; _whichOpen=false; render();
+  app.querySelectorAll("[data-onb-here]").forEach(b=>b.onclick=()=>{ const id=pickKey(b.dataset.onbHere); _whichOpen=false; render();
     const backfill=()=>{ for(const it of (state.items||[])){ if(it.checked && !it.checkedStore && (Date.now()-(it.checkedAt||0))<3*3600000){ it.checkedStore=id; markDirty(it.id); } } save(); };
     if(!hasGeolocation()){ backfill(); showToast(t("Location not available here")); render(); return; }
     pinStoreHere(id, backfill); });
@@ -497,14 +503,19 @@ function setStoreHere(){
   if(!hasGeolocation()){ showToast("Location not available here"); return; }
   pinStoreHere(storeSel);
 }
-function pinStoreHere(id, onDone){   // v2.48 setStoreHere's body for any store (the onboarding pin cards use it too)
+/* v4.11: the shop you are at, picked by hand; Auto-detect turned on or off (off, you are nowhere until you pick) */
+function shopSet(v){ if(storeSel!==v){ storeSel=v; localStorage.setItem("ml_store", v); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; } if(v==="auto") ensureLocCheck(); render(); }
+function setAutoShop(on, quiet){ if(on && !useLoc && !quiet){ useLoc=true; localStorage.setItem("ml_useloc","1"); } if(quiet){ storeSel="auto"; localStorage.setItem("ml_store","auto"); return; } shopSet(on ? "auto" : activeStore() ? activeStore().id : "other"); }
+function shopPriceCount(key){ let n=0; for(const a of Object.values(state.prices||{})) if(Array.isArray(a) && a.some(r=>r && !r.f && shopKey(r.s, r.sn)===key)) n++; return n; }   // items it has a price for
+function shopSpentNow(key){ const m=monthKey(dayKey(new Date())); return spendAll().filter(e=>e && monthKey(e.d)===m && shopKey(e.s, e.sn)===key).reduce((a, e)=>a+(+e.tot||0), 0); }
+function pinStoreHere(id, onDone, spot){   // v2.48 setStoreHere's body for any store (the onboarding pin cards use it too)
   showToast("Getting location…");
   /* v3.40 (the household): the precise reading, best of a few; and a shop saved here no longer wipes the saved spot of any other shop
      within 120 m (v1.28) — two stalls a few metres apart both keep theirs, and the app asks between them when it cannot tell */
-  bestFix().then(
-    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.round(+pos.coords.accuracy||0);
+  (spot ? Promise.resolve({ coords:{ latitude:spot.lat, longitude:spot.lng, accuracy:0 } }) : bestFix()).then(   // v4.11: the built-in map's own spot
+    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.round(+pos.coords.accuracy||0); { const b=branchHere(id, here); if(b!==id){ if(storeSel===id){ storeSel=b; localStorage.setItem("ml_store", b); } id=b; save(); } }
       storeLocs[id]={ lat:here.lat, lng:here.lng, n:1 }; localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs));
-      locState={ checked:false, busy:false, ts:0, err:0, nearId:null, dist:Infinity };   // force a fresh detection
+      _lookAt=0; locState = spot && storeSel==="auto" ? { checked:true, busy:false, ts:Date.now(), err:0, nearId:id, dist:0, here, acc:0 } : { checked:false, busy:false, ts:0, err:0, nearId:null, dist:Infinity };   // force a fresh detection; a spot from the map was just answered with Yes
       showToast(tf("Saved {x} ✓", { x:storeName(storeById(id))||t("store") }) + (acc ? " · " + tf("±{n} m", { n:acc }) : ""));
       onDone && onDone(); render(); },
     err=>{ showToast("Couldn’t get location — check permissions"); });
@@ -611,7 +622,7 @@ function aiProposal(){
   if(aiDismiss[key]===propKey) return null;                                         // this exact proposal was dismissed
   return { key, propKey };
 }
-function aiResetStore(){ const key=aiStoreKey();
+function aiResetStore(k){ const key=typeof k==="string" ? k : aiStoreKey();
   delete aiOrder[key]; delete aiApplied[key]; delete aiDismiss[key]; delete aiItems[key]; delete aiItemsApplied[key]; _aiTripCats=[]; _aiTripItems=[];
   try{ localStorage.setItem(lkey("ml_aiorder"),JSON.stringify(aiOrder)); localStorage.setItem(lkey("ml_aiapplied"),JSON.stringify(aiApplied)); localStorage.setItem(lkey("ml_aidismiss"),JSON.stringify(aiDismiss)); localStorage.setItem(lkey("ml_aiitems"),JSON.stringify(aiItems)); localStorage.setItem(lkey("ml_aiitemsapplied"),JSON.stringify(aiItemsApplied)); }catch(e){}
   showToast("AI reset — category order until it relearns"); render(); }   // stay in AI sort; cold AI = category order
@@ -1651,10 +1662,10 @@ function awayStoreId(){ const s=activeStore(); return (s && s.id && isRealStore(
 /* v2.35 (the household's item 2): an item can be for several shops — `where` holds their ids joined by commas, so every
    place that copies an item keeps them without a change of shape */
 function whereIds(i){ return String((i && i.where) || "").split(",").map(s=>s.trim()).filter(Boolean); }
-function whereNames(ids){ return ids.map(w=>(storeById(w)||{}).name).filter(Boolean); }
-function listHere(i){ const a=awayStoreId(), w=whereIds(i); return !a || !w.length || w.includes(a); }
+function whereNames(ids){ return [...new Set(ids.map(w=>storeName(storeById(w))).filter(Boolean))]; }
+function listHere(i){ const a=awayStoreId(), w=whereIds(i); return !a || !w.length || w.some(x=>sameShop(x, a)); }
 /* v2.22 R16/R17 the tile's second line: which shop it is for (unless you are there) and its note */
-function noteLine(i){ const a=awayStoreId(), w=whereIds(i), names=(a && w.includes(a)) ? [] : whereNames(w);
+function noteLine(i){ const a=awayStoreId(), w=whereIds(i), names=(a && w.some(x=>sameShop(x, a))) ? [] : whereNames(w);
   return [names.join(" "+t("or")+" "), String(i.note||"").trim()].filter(Boolean).join(" · "); }   // v3.55: "or" shown in the app's language
 /* the same, for text that leaves the app (share, export) */
 function noteSuffix(i){ const names=whereNames(whereIds(i)), n=String(i.note||"").trim();
@@ -1666,7 +1677,7 @@ function sayShopOn(){ try{ return localStorage.getItem("ml_sayshop")==="1"; }cat
 function shoppingMark(){ const a=awayStoreId(); if(!sayShopOn() || !a || !me) return;
   const st=storeById(a), now=Date.now(), s={};
   for(const [k,v] of Object.entries(state.shopping||{})) if(v && now-(+v.at||0) < SHOPPING_MS) s[k]=v;   // old ones are dropped as we go
-  s[me]={ store:(st&&st.name)||"a shop", at:now }; state.shopping=s; }
+  s[me]={ store:storeName(st)||"a shop", at:now }; state.shopping=s; }
 function shoppingClear(){ if(state.shopping && me && state.shopping[me]){ const s=Object.assign({}, state.shopping); delete s[me]; state.shopping=s; } }
 function shoppingHTML(){ const s=state.shopping||{}, now=Date.now();
   const who=Object.keys(s).filter(m=>m!==me && s[m] && now-(+s[m].at||0) < SHOPPING_MS);
@@ -2683,7 +2694,7 @@ function whichHTML(){ const ids = _whichOpen ? onbWhichIds() : []; if(!ids.lengt
 function topRowHTML(open){ const shop = view !== "plan", st = shop ? activeStore() : null, at = !!(st && isRealStore(st.id)), nm = state.name || (getLists().find(l=>l.code===listCode)||{}).name || "Market List";
   const sc = syncChip(), quiet = sc.includes("syncchip sav"), said = updChip() + (quiet ? "" : sc);
   const ask = shop ? onbWhichIds().length > 0 : false;   // v4.06: where the shop's name goes, "Which shop?" while the app can't tell
-  const sub = said || (st && storeName(st) ? `<span class="hshop">${esc(storeName(st))}</span>` : ask ? `<button class="hwhich" id="hWhich" aria-haspopup="dialog" aria-expanded="${_whichOpen?'true':'false'}">${t("Which shop?")}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
+  const sub = said || (st && storeName(st) ? `${at ? `<button class="hshop" id="hShop" aria-haspopup="dialog">${esc(storeName(st))}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : `<span class="hshop">${esc(storeName(st))}</span>`}` : ask ? `<button class="hwhich" id="hWhich" aria-haspopup="dialog" aria-expanded="${_whichOpen?'true':'false'}">${t("Which shop?")}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
   const ic = (id, svg, label, cls) => `<button class="hic${cls||""}" id="${id}" aria-label="${esc(label)}" title="${esc(label)}">${svg}</button>`;
   return `<header class="onerow">${quiet ? sc : ""}
         <div class="hname${said?" said":""}"><div role="heading" aria-level="1"><button class="title disp listswitch" id="listSwitch" aria-haspopup="dialog" aria-expanded="${listsOpen?'true':'false'}" aria-label="${esc(nm)}${open>0 ? ", "+tf("{n} to buy", { n:open }) : ""}"><span class="lsname">${esc(nm)}</span><span class="lschev" aria-hidden="true">${CHEV_BIG_SVG}</span>${open>0?`<span class="hcount">${open}</span>`:""}</button></div>${sub?`<div class="hsub">${sub}</div>`:""}</div>
@@ -2887,7 +2898,7 @@ function priceAmt(w){ const m=String(w||"").toLowerCase().replace(",",".").match
    different note gets null — a cubes estimate from a steak price is worse than none. */
 function priceFor(item, sid){ const a=priceLookup(item && item.name); if(!a || !a.length) return null;
   const nk=noteKey(item.note);
-  const pick=f=>{ let r=null; for(let k=a.length-1;k>=0;k--){ if(f(a[k]) && sid && a[k].s===sid){ r=a[k]; break; } }
+  const pick=f=>{ let r=null; for(let k=a.length-1;k>=0;k--){ if(f(a[k]) && sid && sameShop(a[k].s, sid)){ r=a[k]; break; } }
     if(!r) for(let k=a.length-1;k>=0;k--){ if(f(a[k])){ r=a[k]; break; } } return r; };
   if(!nk) return pick(()=>true);
   return pick(x=>x.n===nk) || pick(x=>!x.n) || null; }
@@ -2913,14 +2924,14 @@ function cartEstimate(){ const s=activeStore(), sid=(s && s.id) || "";
   return { total:Math.round(total*100)/100, priced, n }; }
 function priceDay(d){ try{ return new Date(d+"T00:00:00").toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}); }catch(e){ return d||""; } }
 /* "Last paid $5.50 at Coles Dandenong · 2 Oct", plus the latest at up to two other stores. */
-function priceLine(name, o){ const a=priceLookup(name); if(!a || !a.length) return "";
+function priceLine(name, o){ const a=priceLookup(name), sn=r=>shopTitle(r.s, r.sn); if(!a || !a.length) return "";   // v4.11: the shop, not the branch
   /* v2.72: o.note picks the last record the way priceFor does; a per-kilo record shows its unit price */
   const last=priceFor({ name, note:(o && o.note)||"" }, ""); if(!last) return "";
   /* v2.70: compact — one muted line for the Edit item title row: the last price and its shop */
-  if(o && o.compact){ const l=last; return `<span class="pricemem pricemem-c">${priceUnitTxt(l)}${l.sn?` · ${esc(l.sn)}`:""}</span>`; }
-  const seen={}, others=[]; seen[last.sn||""]=1;
-  for(let i=a.length-2;i>=0 && others.length<2;i--){ const x=a[i]; if(seen[x.sn||""]) continue; seen[x.sn||""]=1; others.push(x); }
-  return `<div class="pricemem">Last paid <b>${priceUnitTxt(last)}</b>${last.sn?` at ${esc(last.sn)}`:""} · ${esc(priceDay(last.d))}${others.map(x=>`<span class="pricemem-o">${priceMoney(x.p)}${x.sn?` at ${esc(x.sn)}`:""} · ${esc(priceDay(x.d))}</span>`).join("")}</div>`; }
+  if(o && o.compact){ const l=last; return `<span class="pricemem pricemem-c">${priceUnitTxt(l)}${l.sn?` · ${esc(sn(l))}`:""}</span>`; }
+  const seen={}, others=[]; seen[sn(last)]=1;
+  for(let i=a.length-2;i>=0 && others.length<2;i--){ const x=a[i]; if(seen[sn(x)]) continue; seen[sn(x)]=1; others.push(x); }
+  return `<div class="pricemem">Last paid <b>${priceUnitTxt(last)}</b>${last.sn?` at ${esc(sn(last))}`:""} · ${esc(priceDay(last.d))}${others.map(x=>`<span class="pricemem-o">${priceMoney(x.p)}${x.sn?` at ${esc(sn(x))}`:""} · ${esc(priceDay(x.d))}</span>`).join("")}</div>`; }
 /* v3.19 shelf prices (docs/price-feed.md): pinned supermarket products, priced once a week through /api/prices (Apify).
    state.feedPins: priceKey(name) → { coles?, woolworths?, aldi? } each { id, name, size }; state.feedAt: the last refresh.
    The Edit item draft lives on editing._feed (applyEdit and saveBA copy fields by name, so it never reaches an item) and is
@@ -4078,7 +4089,7 @@ function addEditPanel(){
           with the keyboard. */""}
     <div class="edcell" data-row="cat"${editCatOpen?' data-open="1"':''}><button class="editsec" data-ae-sechead="cat" aria-label="${t("Category")}"><span class="editsec-l">${t("Category")}</span><span class="editsec-v"><span class="edval">${cat?`${catIcon(cat,14)} ${esc(catLabel(cat))}`:'—'} <span class="editsec-ch">${editCatOpen?'▾':'▸'}</span></span></span></button>
     ${editCatOpen ? `<div class="edchips">${catChips}<button class="catchip" data-ae-addcat="${it.id}" style="border-style:dashed;font-weight:800">${t("＋ New")}</button></div>` : ""}</div>
-    ${vLay ? (()=>{ const ws=rcSavedStores(), w=it.where||"", wl=whereIds({ where:w }), cur=whereNames(wl).join(", ");   /* v3.36: Where to buy on the line, as in Edit item */
+    ${vLay ? (()=>{ const ws=rcSavedStores(), w=it.where||"", wl0=whereIds({ where:w }), wl=ws.filter(s=>wl0.some(x=>sameShop(x, s.id))).map(s=>s.id), cur=whereNames(wl0).join(", ");   /* v3.36: Where to buy on the line, as in Edit item */
       return `<div class="edcell" data-row="where"${editWhereOpen?' data-open="1"':''}><button class="editsec" data-ae-sechead="where" aria-expanded="${editWhereOpen}" aria-label="${t("Where to buy")}"><span class="editsec-l">${t("Where to buy")}</span><span class="editsec-v"><span class="edval">${esc(cur||t("Anywhere"))} <span class="editsec-ch">${editWhereOpen?'▾':'▸'}</span></span></span></button>
       ${editWhereOpen ? `<div class="edchips"><button class="catchip" data-ae-ew="${it.id}|" style="${!w?'background:var(--btn);border-color:var(--btn);color:#fff':''}">${t("Anywhere")}</button>${ws.map(s=>`<button class="catchip" data-ae-ew="${it.id}|${esc(s.id)}" style="${wl.includes(s.id)?'background:var(--btn);border-color:var(--btn);color:#fff':''}" aria-pressed="${wl.includes(s.id)}">${esc(s.name)}</button>`).join("")}</div>` : ""}</div>`; })() : ""}
     </div>
@@ -4143,7 +4154,7 @@ function wireAddEdit(){
       refreshAddBody(); edShowEnd(document.querySelector("#addSheetBody"), k); }; });
   /* v3.36: Where to buy in the panel — shops toggle on and off, Anywhere clears them (as in Edit item) */
   document.querySelectorAll("[data-ae-ew]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ const [id,sid]=b.dataset.aeEw.split("|"); const it=state.items.find(i=>i.id===id); if(!it) return;
-    if(!sid) it.where=""; else { const ws=new Set(whereIds(it)); if(ws.has(sid)) ws.delete(sid); else ws.add(sid); it.where=[...ws].join(","); }
+    if(!sid) it.where=""; else { it.where=whereToggle(whereIds(it), sid).join(","); }
     touch(it); refreshAddBody(); }; });
   /* v3.36: the arrow opens the photo under the flags */
   document.querySelectorAll("[data-ae-more]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ aeMoreOpen=!aeMoreOpen; refreshAddBody(); const mb=document.querySelector("#addSheetBody .edmorebox"); if(mb) mb.scrollIntoView({ block:"nearest" }); }; });
@@ -5297,7 +5308,7 @@ function renderMain(){ tripByPlace();   // v3.89
   const checkedOpen = collapse.checked===true;
   /* v2.10: a cart filled at a known store needs to know when you are somewhere else, whatever the sort —
      ensureLocCheck keeps its own two-minute cache, and autoFinishAt does the rest */
-  if(state.items.some(i=>i.checked && i.checkedStore)) ensureLocCheck();
+  if(state.items.some(i=>i.checked && i.checkedStore)) ensureLocCheck(); else lookIfAllowed();
 
   const pct = state.items.length ? Math.round(done/state.items.length*100) : 0;
   const disp = displayFor();
@@ -5358,7 +5369,7 @@ function renderMain(){ tripByPlace();   // v3.89
   const cartDrop = done>0 && !_cartWasShown; _cartWasShown = done>0; if(cartDrop){ _cartDropping = true; _cartDropAt = Date.now(); }   // v2.12 slides down only when the first item goes in
   /* v2.93 (the household, parked at v2.72 item 5): the card and the receipt prompts drop down from under the top bar in one
      fixed panel, instead of sitting at the top of the list where they scrolled away. Not modal; gone when both are. */
-  const tillInner = locChooseHTML() + cardNudgeHTML();   // v3.39: the receipt prompt is the Receipt button beside the shop's name now; the card still drops from the top
+  const tillInner = locChooseHTML() + shopAskHTML() + cardNudgeHTML();   // v3.39: the receipt prompt is the Receipt button beside the shop's name now; the card still drops from the top
   const tillTop = tillInner ? `<div class="tilltop${_tillTopShown?'':' drop'}" id="tillTop" role="region" aria-label="${t("At the till")}">${tillInner}</div>` : "";
   _tillTopShown = !!tillInner;
   /* v3.58: "at a shop" — a real shop that location found, or one picked by hand once the cart has something in it */
@@ -5396,7 +5407,7 @@ function renderMain(){ tripByPlace();   // v3.89
   ${fabMoveOpen?fabMoveSheet():""}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
-  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${editing?editSheet():(_editFoldKey="")}
   ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>`:""}</div>`:""}`;
 }
@@ -5641,7 +5652,7 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
   ${planWeekOpen?planWeekSheet():""}
   ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}${twiceHTML()}
   ${changeHTML()}${fillIsOpen()?fillSheet():""}
-  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
@@ -5710,11 +5721,9 @@ function rcptCount(){ const d=dayKey(new Date()); try{ localStorage.setItem("ml_
    sheet, no error (the household: "no indication that something is happening or failed"). */
 function rcPick(){ photoFrom("Read a receipt", rcRead); }   /* js/platform.js builds the attached input */
 /* v2.09: the saved real stores, in one place — rcStoreFor, the sheet's chips and their wiring all agree. */
-function rcSavedStores(){ return [...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)), ...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden)].filter(s=>s && s.name); }
-function rcStoreFor(detected){ const n=String(detected||"").toLowerCase().trim();
-  const saved=rcSavedStores();
-  if(n){ const hit=saved.find(s=>{ const sn=s.name.toLowerCase(); return sn===n || n.indexOf(sn)>=0 || sn.indexOf(n)>=0; }); if(hit) return { id:hit.id, name:hit.name }; }
-  const act=activeStore(); if(!n && act && isRealStore(act.id)) return { id:act.id, name:act.name };
+function rcSavedStores(){ return shopsSaved(); }   // v4.11: each chain once; not the shops that only came from receipts
+function rcStoreFor(detected){ const hit=receiptShop(detected); if(hit) return hit;
+  const act=activeStore(); if(!String(detected||"").trim() && act && isRealStore(act.id)) return { id:act.id, name:storeName(act) };
   return { id:"", name:String(detected||"").trim() }; }
 function rcRead(file){
   if(rcptToday()>=RCPT_DAY_CAP){ rcpt={ err:tf("That's {n} receipts read on this phone today, the most in a day. Keep the receipt — it can be read tomorrow.", { n:RCPT_DAY_CAP }) }; render(); return; }
@@ -5891,12 +5900,13 @@ function sharedFetch(keys){ if(!db) return; const now=Date.now(); let started=0;
       if(--_sharedPending<=0){ _sharedPending=0; clearTimeout(_sharedRenderT); _sharedRenderT=setTimeout(()=>softRender(), 50); } };   // v2.97
     try{ off=listen(ref("shared", k), s=>finish(s && s.exists && s.exists() ? sharedMedian((s.data()||{}).by, Date.now()) : null), ()=>finish(null)); }catch(e){ finish(null); }
     setTimeout(()=>finish(null), 15000); } }
+const shopPrices0 = name => (priceLookup(name) || []).map(shopRec);   // v4.11: as if every Coles were one
 function cmpModel(){ const items = state.items.filter(i => !i.checked);
-  if(!sharePxOn()) return compareStores({ items, lookup:name => priceLookup(name) || [], maxAgeDays:60, minItems:3 });
+  if(!sharePxOn()) return compareStores({ items, lookup:shopPrices0, maxAgeDays:60, minItems:3 });
   const stores = rcSavedStores(), chains = [...new Set(stores.map(s => shareChain(s.name)).filter(Boolean))], need = [];
   for(const i of items){ const pk = priceKey(i.name); for(const ch of chains){ const k = sharedKey(ch, pk); if(k) need.push(k); } }
   if(need.length) sharedFetch(need);
-  return compareStores({ items, maxAgeDays:60, minItems:3, lookup:name => { const own = priceLookup(name) || [], pk = priceKey(name), meds = {};
+  return compareStores({ items, maxAgeDays:60, minItems:3, lookup:name => { const own = shopPrices0(name), pk = priceKey(name), meds = {};
     for(const ch of chains){ const c = sharedCache[sharedKey(ch, pk)]; if(c && c.med) meds[ch] = c.med; }
     return own.concat(sharedRecords(own, stores, meds)); } }); }
 function cmpStoreLine(s, of){ const k = chainOfStore(s.name), m = k ? memb()[k] : null, p = m && m.on ? periodOf(new Date(), m.day) : null;
@@ -6247,11 +6257,14 @@ function wireLook(){
 var amOpen = "";   // the store whose map is open. var: render() reads it at boot
 var amDraft = null;   // v2.28: the box's text while the sheet is open (null = the saved map's); kept across re-renders
 function amLines(id){ const m = (state.aislemap || {})[id]; return (m && Array.isArray(m.aisles)) ? m.aisles.map(a => (a.n ? a.n + " " : "") + a.t).join("\n") : ""; }
+/* v4.11: what the ticking taught, for a shop with no map of its own */
+function aisleKnown(id){ const m=(state.aislemap||{})[id]; return m && Array.isArray(m.aisles) && m.aisles.length ? "map" : Object.keys(aiOrder[id]||{}).length ? "learnt" : ""; }
+function amLearnt(){ if(aisleKnown(amOpen)!=="learnt") return ""; return `<div class="amlearnt"><b>${t("Learnt from the order you tick things")}</b><ol>${aiSeq(aiOrder, amOpen).filter(c=>CAT(c)).map(c=>`<li>${catIcon(c, 15)} ${esc(catLabel(c))}</li>`).join("")}</ol></div>`; }
 function amSheetHTML(){ const st = storeById(amOpen) || {}, has = !!((state.aislemap || {})[amOpen]);
   return `<div class="sheet-bg" id="amBg"><div class="sheet" id="amSheet" role="dialog" aria-labelledby="amTitle">
-    <div class="disp" id="amTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Aisle map")} · ${esc(st.name || t("this shop"))}</div>
+    <div class="disp" id="amTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Aisle order")} · ${esc(st.name || t("this shop"))}</div>
     <div class="hint" style="text-align:left;margin:0 0 10px">${t("One line per aisle, in the order you walk the shop — the number and what the sign says: “5 Pasta, rice &amp; sauces”. The list then follows the shop; Location and AI sort start from it.")}</div>
-    <textarea id="amText" class="amtext" rows="10" spellcheck="false" aria-label="${t("Aisles, one per line")}" placeholder="${t("1 Fruit &amp; veg&#10;2 Bread, spreads &amp; cereal&#10;3 Pasta, rice &amp; sauces")}">${esc(amDraft!==null ? amDraft : amLines(amOpen))}</textarea>
+    ${amLearnt()}<textarea id="amText" class="amtext" rows="10" spellcheck="false" aria-label="${t("Aisles, one per line")}" placeholder="${t("1 Fruit &amp; veg&#10;2 Bread, spreads &amp; cereal&#10;3 Pasta, rice &amp; sauces")}">${esc(amDraft!==null ? amDraft : amLines(amOpen))}</textarea>
     <div class="amread" role="status">${amRead ? (amRead.busy ? `<span class="spin" aria-hidden="true"></span> ${esc(amRead.step)}` : esc(t(amRead.err || amRead.ok || ""))) : ""}</div>
     <button class="optaction" id="amCam" style="margin-top:8px" ${amRead && amRead.busy ? "disabled" : ""}>${CAMERA_SVG(16)} ${t("Read a sign")}</button>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="newlist" id="amSave" style="margin:0">${t("Save")}</button>${has ? `<button class="optaction" id="amClear" style="margin-top:0">${t("Clear")}</button>` : ""}<button class="optaction" id="amClose" style="margin-top:0">${t("Cancel")}</button></div>
@@ -6280,15 +6293,19 @@ function wireAisleMap(){
 function pageBlocksHTML(page, parts){ return `<div class="pblocks" data-page="${page}">${Object.keys(parts).filter(id => parts[id]).map(id => `<div class="pblock" data-pb="${id}"><div class="pbin">${parts[id]}</div></div>`).join("")}</div>`; }
 const PB_UP_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`;
 var shopPick = false;   // v3.93: the "Which shop are you at?" sheet, from the pin in the top bar. var: render() reads it at boot
-function shopChoices(){ return [{id:"auto",name:t("Auto-detect")},{id:"home",name:t("Home")},...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)),...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden),{id:"other",name:t("Other")}].filter(Boolean); }   // v3.10
+/* v4.11 (O: "super long"): Auto-detect and Home, the big ones, then where you go most; the rest are one tap away. A chain is one row. Shops that only came from a receipt are not here (js/shops.js) */
+var _spAll = false;
+const SP_OWN = 3;
 function newShopHTML(){ return smStoreAdding ? `<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>` : ""; }
-/* the same shops, in the same order, as Settings › Shopping › Store; a pick closes it. On Auto-detect it says what was found */
-function shopPickHTML(){ const at = activeStore(), auto = storeSel==="auto" ? at : null;
+/* a pick closes it. On Auto-detect it says what was found */
+function shopPickHTML(){ const at = activeStore(), auto = storeSel==="auto" ? at : null, on = id => id===storeSel || (isRealStore(storeSel) && shopKey(storeSel)===id);
+  const l = shopList(), big = l.filter(e=>e.chain), own = l.filter(e=>!e.chain), more = own.length-SP_OWN, cut = _spAll || more<2 ? own : own.filter((e, i)=>i<SP_OWN || on(e.key));
+  const row = (id, name, sub) => `<button class="sprow1${on(id)?' on':''}" data-sm-store="${esc(id)}" aria-pressed="${on(id)}"><span>${esc(name)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
   return `<div class="sheet-bg kbpin" id="spBg"><div class="sheet" id="spSheet" role="dialog" aria-labelledby="spTitle">
     <div class="disp" id="spTitle" style="font-weight:800;font-size:17px;margin-bottom:10px">${t("Which shop are you at?")}</div>
-    <div class="sprows">${shopChoices().map(s=>`<button class="sprow1${storeSel===s.id?' on':''}" data-sm-store="${esc(s.id)}" aria-pressed="${storeSel===s.id?'true':'false'}"><span>${esc(s.name)}</span>${s.id==="auto" && auto ? `<small>${esc(storeName(auto))}</small>` : ""}</button>`).join("")}
+    <div class="sprows">${row("auto", t("Auto-detect"), auto ? storeName(auto) : "")}${row("home", t("Home"))}${[...big, ...cut].map(e=>row(e.key, e.name)).join("")}${cut.length<own.length ? `<button class="sprow1" id="spMore"><span>${tf("Show all {n}", { n:l.length })}</span></button>` : ""}${row("other", t("Other"))}
       <button class="sprow1" data-sm-storeadd aria-expanded="${smStoreAdding}"><span>${t("＋ New shop")}</span></button></div>${newShopHTML()}
-    ${at && at.id && isRealStore(at.id) ? `<button class="optaction" id="spAisle">${PIN_SVG(16)} ${tf("Aisle map for {x}", { x:esc(at.name) })}</button>` : ""}
+    ${at && isRealStore(at.id) ? `<button class="optaction" id="spPage">${tf("{x}: its aisle order and prices", { x:esc(storeName(at)) })}</button>` : ""}
     <button class="optaction" id="spClose" style="margin-top:12px">${t("Close")}</button>
   </div></div>`; }
 var smStoreAdding = false;   // v2.72: the sheet's "＋ New shop" row is showing. var: render() reads it at boot
@@ -6317,11 +6334,12 @@ function wirePriceDiag(){
   const c = app.querySelector("#pdClose"); if(c) c.onclick = () => { priceDiagOpen = false; render(); };
   const bg = app.querySelector("#pdBg"); if(bg) bg.onclick = e => { if(e.target === bg){ priceDiagOpen = false; render(); } };
 }
-function shopPickOpen(){ shopPick = true; smStoreAdding = false; render(); }
+function shopPickOpen(){ shopPick = true; _spAll = false; smStoreAdding = false; render(); }
 function wireShopMenu(){
   app.querySelectorAll("#shopMenu, #shopMenuP").forEach(b => b.onclick = openSettings);   // #shopMenuP is the Plan page's
   app.querySelectorAll("[data-sm-ten]").forEach(c => c.onclick = () => { cardShow = null; cardEdit = null; tenOpen(c.dataset.smTen); });   // v3.23: tenOpen renders; v3.96: in the cards' sheet
-  { const a = app.querySelector("#spAisle"); if(a) a.onclick = () => { const st = activeStore(); shopPick = false; smStoreAdding = false; amOpen = st ? st.id : ""; amDraft = null; amRead = null; render(); }; }   // v3.96: in the pin's sheet
+  { const a = app.querySelector("#spPage"), m = app.querySelector("#spMore"); if(m) m.onclick = () => { _spAll = true; render(); };
+    if(a) a.onclick = () => { const st = activeStore(); shopPick = false; smStoreAdding = false; shopsOpen(st ? shopKey(st.id) : ""); }; const h = app.querySelector("#hShop"); if(h) h.onclick = () => { const st = activeStore(); if(st) shopsOpen(shopKey(st.id)); }; }   // v4.11: the shop's own page, with its aisle order
   /* v3.93: the top bar's own buttons. The card: at a shop, its own card comes down from the top with "Wrong card?" and a second tap puts it away
      (v3.39); anywhere else, or at a shop with no card, the sheet: the only card, else My cards, else adding one (v3.03) */
   { const c = app.querySelector("#tcCard"); if(c) c.onclick = () => { if(app.querySelector("#cardNudge")){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} cardWrongOpen = false; } else if(view !== "plan" && cardHere().c) cardNudgeSet(); else cardShow = cardOpenTarget(cardHere().c, cardsGet()); render(); };
@@ -6330,7 +6348,7 @@ function wireShopMenu(){
     const bg = app.querySelector("#spBg"), x = app.querySelector("#spClose"), shut = () => { shopPick = false; smStoreAdding = false; render(); };
     if(bg) bg.onclick = e => { if(e.target === bg) shut(); }; if(x) x.onclick = shut; }
   /* v2.72: the shop, exactly as Settings' data-opt-store */
-  const smPick = v => { if(storeSel !== v){ storeSel = v; localStorage.setItem("ml_store", v); locState = {checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(v === "auto") ensureLocCheck(); } shopPick = false; render(); };
+  const smPick = v => { if(String(v).includes(":")){ const n = (state.stores||[]).length; v = pickKey(v); if((state.stores||[]).length !== n) save(); } if(v === "auto" && !useLoc){ useLoc = true; localStorage.setItem("ml_useloc", "1"); } if(storeSel !== v){ storeSel = v; localStorage.setItem("ml_store", v); locState = {checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(v === "auto") ensureLocCheck(); } shopPick = false; render(); };
   app.querySelectorAll("[data-sm-store]").forEach(c => c.onclick = () => smPick(c.dataset.smStore));
   app.querySelectorAll("[data-sm-storeadd]").forEach(c => c.onclick = () => { smStoreAdding = !smStoreAdding; render(); const f = app.querySelector("#smStoreName"); if(f) f.focus(); });
   const sn = app.querySelector("#smStoreName"), sg = app.querySelector("#smStoreAddGo");
@@ -6462,7 +6480,7 @@ function cardPhotosLoad(){
     const w = [4000, 20000, 90000][_cardPhTries++]; if(w) setTimeout(cardPhotosLoad, w); }).then(() => { _cardPhBusy = false; }); }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !_cardPhOk && _booted) cardPhotosLoad(); });
 function cardFor(store){ if(store && noCardGet().includes(store.id)) return null;   /* v3.39: "No card at this shop" is obeyed — it only stopped the asking before */
-  return cardForStore(cardsGet(), store, chainOfStore); }   // v2.56 item 8 / v3.04: the logic is js/cards.js
+  return cardForStore(cardsGet(), store, chainOfStore, sameShop); }   // v2.56 item 8 / v3.04: the logic is js/cards.js
 var cardRead = null;   // v2.35 { busy, step } | { err } while a card's photo is read. var: render() reads it at boot
 var stuckOpen = false;   // v2.32 the screen log sheet. var: render() reads it at boot
 function stuckText(){ return "The + got stuck halfway up the page (" + APP_VERSION + ").\n" + stuckLog().slice(0,4).map(e=>JSON.stringify(e)).join("\n").slice(0,1700); }
@@ -6553,7 +6571,7 @@ var locDiagOpen = false;   // var: render() reads it at boot
 function awayFrom(co){ if(!co || !useLoc || !locState.checked || locState.err || !locState.here) return "";
   const m=distM(locState.here, co); return m<1000 ? tf("{n} m away", { n:Math.round(m) }) : tf("{n} km away", { n:(m/1000).toLocaleString(dateLoc(), { maximumFractionDigits: m<10000 ? 1 : 0 }) }); }
 function locDiagHTML(){ const nm=id=>esc((storeById(id)||{}).name||id);
-  const here = !useLoc ? t("Location is off — tap Auto-detect in Settings › Shopping › Store") : !locState.checked ? t("Not checked yet") : locState.err ? t("Location unavailable — permission or signal")
+  const here = !useLoc ? t("Location is off — tap Auto-detect in Settings › Shopping › Your shops") : !locState.checked ? t("Not checked yet") : locState.err ? t("Location unavailable — permission or signal")
     : locState.nearId ? `${tf("At {x}", { x:nm(locState.nearId) })}${isFinite(locState.dist)?` · ${tf("{n} m from its pin", { n:Math.round(locState.dist) })}`:""}` : `${t("Not at a saved shop")}${isFinite(locState.dist)?` · ${tf("nearest is {n} m away", { n:Math.round(locState.dist) })}`:""}`;
   const mode = storeSel==="auto" ? t("Auto-detect") : tf("Chosen by hand: {x}", { x:nm(storeSel) });
   const shops=[...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)), ...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden)].filter(Boolean);
@@ -6803,7 +6821,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const cn=app.querySelector("#cartNavP"); if(cn) cn.onclick=()=>gotoPage(1);
   wireListsSheet();
   wireSmartSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   wireUserTiles();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
@@ -6828,7 +6846,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
   wireEditSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
 }
 /* v1.77 item 3: which sections are folded. Keyed by the section's own name rather than its index, so
@@ -6875,7 +6893,7 @@ const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Your setup
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Icons":"Look", "Store":"Shopping", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices":"Shopping", "Membership":"Shopping", "Memberships":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
+const OPT_FOLD = { "Icons":"Look", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices":"Shopping", "Membership":"Shopping", "Memberships":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
 const OPT_FOLD_IN = { "Fly to cart":"Behaviour", "Memberships":"Membership", "Restore":"Backup", "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the ones around it are open
 const foldPath = k => { const a = []; for(let x=k; x; x=OPT_FOLD_IN[x]) a.push(x); return a; };   // the fold and those around it
 /* v3.77 (the household: "I would like the setting to be fitting in one page"): a fold that holds a whole group. Its rows keep their names and their (i), as on the page itself */
@@ -7144,22 +7162,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-reglay]").forEach(b=>b.onclick=()=>setReg("ml_reglay", b.dataset.optReglay)); app.querySelectorAll("[data-opt-regcat]").forEach(b=>b.onclick=()=>setReg("ml_regcat", b.dataset.optRegcat));   // v4.11
   app.querySelectorAll("[data-opt-rlook]").forEach(b=>b.onclick=()=>applyRecipeLook(b.dataset.optRlook));   // v3.92: the recipes on Plan
   app.querySelectorAll("[data-opt-apart]").forEach(b=>b.onclick=()=>setLooksApart(b.dataset.optApart==="1"));
-  app.querySelectorAll("[data-opt-store]").forEach(b=>b.onclick=()=>{ const v=b.dataset.optStore;
-    const locNow = v==="auto" && !useLoc; if(locNow){ useLoc=true; localStorage.setItem("ml_useloc","1"); }   // v3.48: Location is part of Auto-detect (its own row is gone)
-    if(storeSel!==v || locNow){ storeSel=v; localStorage.setItem("ml_store", v); locState={checked:false,busy:false,ts:0,err:0,nearId:null,dist:Infinity}; if(v==="auto") ensureLocCheck(); render(); } });
-  const sadd=app.querySelector("[data-store-add]"); if(sadd) sadd.onclick=()=>{ const id="c"+uid().slice(0,6); state.stores=state.stores||[]; state.stores.push({id,name:"New store",aisles:[]}); storeSel=id; localStorage.setItem("ml_store", id); save(); render(); };
-  const snm=app.querySelector("#storeName"); if(snm) snm.onchange=()=>{ const nm=(snm.value||"").trim()||"Store"; const cs=(state.stores||[]).find(x=>x.id===storeSel);
-    if(cs){ cs.name=nm; } else { state.storeMeta=state.storeMeta||{}; state.storeMeta[storeSel]=Object.assign({}, state.storeMeta[storeSel], {name:nm}); }
-    save(); render(); };
-  const srm=app.querySelector("#storeRemove"); if(srm) srm.onclick=()=>{   // hide any store (built-in or custom) so it can be restored later
-    state.storeMeta=state.storeMeta||{}; state.storeMeta[storeSel]=Object.assign({}, state.storeMeta[storeSel], {hidden:true});
-    storeSel="auto"; localStorage.setItem("ml_store","auto"); save(); render(); };
-  app.querySelectorAll("[data-store-restore]").forEach(b=>b.onclick=()=>{ const id=b.dataset.storeRestore; if(state.storeMeta&&state.storeMeta[id]){ delete state.storeMeta[id].hidden; delete state.storeMeta[id].removed; } save(); render(); });
-  app.querySelectorAll("[data-store-delete]").forEach(b=>b.onclick=()=>{ const id=b.dataset.storeDelete;
-    if((state.stores||[]).some(x=>x.id===id)){ state.stores=(state.stores||[]).filter(x=>x.id!==id); if(state.storeMeta) delete state.storeMeta[id]; }   // custom → gone for good
-    else { state.storeMeta=state.storeMeta||{}; state.storeMeta[id]=Object.assign({}, state.storeMeta[id], {hidden:true, removed:true}); }   // built-in → drop from the list (can't delete an app store)
-    save(); render(); });
-  const oss=app.querySelector("#optSetStore"); if(oss) oss.onclick=setStoreHere;
+  { const b=app.querySelector("#optShops"); if(b) b.onclick=()=>shopsOpen(); }   // v4.11 (O: "the shops need a place in Settings too"): js/shops.js
   const rai=app.querySelector("#optResetAI"); if(rai) rai.onclick=aiResetStore;
   app.querySelectorAll("[data-opt-style]").forEach(b=>b.onclick=()=>{ if(styl()!==b.dataset.optStyle) setStyle(b.dataset.optStyle); });
   app.querySelectorAll("[data-switch-user]").forEach(b=>b.onclick=()=>{ const nm=b.dataset.switchUser; if(nm && nm!==me){ me=nm; localStorage.setItem(LS.me, nm); } optOpen=false; render(); });
@@ -7638,15 +7641,7 @@ function optionsBody(){
     ${hasExtra("look") ? tileLookHTML({ colRow, row, rowNL, numCell, subhead, sectHR }) : ""}
     ${sect("Shopping")}${/* v2.30: the store, its order, its aisle map, and what helps while you shop. v3.48: Location is part of Auto-detect */""}
     ${/* v3.74 (the household: "It should be maybe one group … it should be a title for it") */""}${subhead("Your shop")}
-    <button class="optgo optfold" data-optfold="Store" aria-expanded="${optFolds.has("Store")}"><span class="optsname">${t("Store")}</span><span class="optval">${esc(optStoreVal())}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Store"></i>
-    <div class="optrow optrow-wide optnl"><span class="optlabel">${t("Store")}</span><div class="optwide">
-      <div class="storegrid">${[{id:"auto",name:t("Auto-detect")},{id:"home",name:t("Home")},...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)),...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden),{id:"other",name:t("Other")}].map(s=>`<button data-opt-store="${s.id}" class="storechip ${storeSel===s.id?'on':''}">${s.id==="home"?HOME_SVG(14)+" ":""}${esc(s.name)}</button>`).join("")}<button data-store-add class="storechip" style="border-style:dashed">${t("＋ Add store")}</button></div>
-      ${isRealStore(storeSel) ? `<div class="optrow" style="gap:7px"><input id="storeName" value="${esc((storeById(storeSel)||{}).name||"")}" placeholder="${t("Store name")}" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);outline:none;background:var(--card);color:var(--text);font-size:14px;font-weight:600" /><button id="storeRemove" style="padding:10px 12px;border-radius:12px;border:2px solid #C24A33;background:transparent;color:#C24A33;font-weight:700;font-size:13px">${t("Remove")}</button></div>` : ""}
-    </div></div>
-    ${(storeSel==="home" || isRealStore(storeSel)) ? `<button class="optaction" id="optSetStore" style="margin-top:2px">${PIN_SVG(14)} ${tf("Set {x} location here", { x:esc(storeName(storeById(storeSel))||t("store")) })}</button>` : ""}
-    ${(()=>{ const hid=[...STORES,...(state.stores||[])].filter(s=>{ const o=storeOverride(s.id); return o.hidden && !o.removed; }); return hid.length ? `<div class="optrow" style="flex-direction:column;align-items:stretch;gap:6px;margin-top:6px"><span class="optlabel" style="font-size:12.5px;color:var(--muted2)">${t("Hidden stores")}</span>${hid.map(s=>`<div style="display:flex;gap:7px;align-items:center"><span style="flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600">${esc((storeById(s.id)||s).name||s.id)}</span><button class="storechip" data-store-restore="${s.id}" style="flex:0 0 auto">${t("Restore")}</button><button class="storechip" data-store-delete="${s.id}" aria-label="Delete" style="flex:0 0 auto;border-color:#C24A33;color:#C24A33">✕</button></div>`).join("")}</div>` : ""; })()}
-    <div style="margin:-2px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const nid=storeSel==="auto"?(useLoc&&!locState.busy&&locState.checked&&!locState.err&&locState.nearId):storeSel; return nid==="home"?HOME_SVG(14)+" ":(storeSel==="auto"&&nid&&storeById(nid))?PIN_SVG(14)+" ":""; })()}${esc(storeLabel())}</div>
-    <i class="optsubat" data-optsub=""></i>
+    <button class="optaction optlookbtn" id="optShops"><span class="olb-t"><span>${t("Your shops")}</span><span class="olb-s">${esc(tf("You’re at: {x}", { x:optStoreVal() }))}</span></span><span class="olb-c" aria-hidden="true">›</span></button>
     ${/* v3.77 (the household: "for your shop, I want to see all the time store and sort"; the rest under Behaviour, then Adding, then Prices & cards, each closed at first) */""}<button class="optgo optfold" data-optfold="Behaviour" aria-expanded="${optFolds.has("Behaviour")}"><span class="optsname">${t("Behaviour")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Behaviour"></i>${subhead("Behaviour")}
     <button class="optgo optfold" data-optfold="Fly to cart" aria-expanded="${optFolds.has("Fly to cart")}"><span class="optsname">${t("Fly to cart")}</span><span class="optval">${t(OPT_FLY_NAME[flyPref()||"normal"]||"")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Fly to cart"></i>
     ${(()=>{ const fp=flyPref()||"normal"; const fb=(v,l)=>`<button data-opt-fly="${v}" class="${fp===v?'on':''}">${t(l)}</button>`;   /* v3.58 */
@@ -7820,7 +7815,7 @@ function renderSettingsPage(){
     ${bottomNav({planId:"planNavS",planActive:false,cartId:"cartNav",cartActive:false})}${userTilesHTML()}
     ${diagOpen?diagSheet():""}
     ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}${socSheet()}
-    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
     ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
     ${editing?editSheet():(_editFoldKey="")}
@@ -7959,7 +7954,7 @@ function editSheet(){
     ${editCatOpen ? `<div class="edchips">${chipsHTML(editing.cat)}<button class="catchip" id="ecAddCat" style="border-style:dashed;font-weight:800">${t("＋ New")}</button></div>` : ""}</div>
     ${hasMore && !vLay ? `<div class="edcell" data-row="more"><button class="editsec edmore" id="edMore" aria-expanded="${editMoreOpen}" aria-label="${t("More")}"><span class="editsec-l">${t("More")}</span><span class="editsec-v"><span class="edval">${esc(moreSum)} <span class="editsec-ch">${editMoreOpen?'▾':'▸'}</span></span></span></button></div>` : ""}
     ${hasMore && !vLay && editMoreOpen ? `${photoSecHTML(editing)}${/* v2.96 PHOTOS hook */""}` : ""}
-    ${hasMore && (vLay || editMoreOpen) ? (()=>{ const ws=rcSavedStores(), w=editing.where||"", wl=whereIds({ where:w }), cur=whereNames(wl).join(", ");
+    ${hasMore && (vLay || editMoreOpen) ? (()=>{ const ws=rcSavedStores(), w=editing.where||"", wl0=whereIds({ where:w }), wl=ws.filter(s=>wl0.some(x=>sameShop(x, s.id))).map(s=>s.id), cur=whereNames(wl0).join(", ");
       return `<div class="edcell" data-row="where"${editWhereOpen?' data-open="1"':''}><button class="editsec" id="ewHead" aria-expanded="${editWhereOpen}" aria-label="${t("Where to buy")}"><span class="editsec-l">${t("Where to buy")}</span><span class="editsec-v"><span class="edval">${esc(cur||t("Anywhere"))} <span class="editsec-ch">${editWhereOpen?'▾':'▸'}</span></span></span></button>
       ${editWhereOpen ? `<div class="edchips"><button class="catchip" data-ew="" style="${!w?'background:var(--btn);border-color:var(--btn);color:#fff':''}">${t("Anywhere")}</button>${ws.map(s=>`<button class="catchip" data-ew="${esc(s.id)}" style="${wl.includes(s.id)?'background:var(--btn);border-color:var(--btn);color:#fff':''}" aria-pressed="${wl.includes(s.id)}">${esc(s.name)}</button>`).join("")}</div>` : ""}</div>`; })() : ""}
     ${hasMore && !vLay && editMoreOpen ? feedSecHTML() : ""}${/* v3.19 shelf prices */""}
@@ -8008,7 +8003,7 @@ function wire(){
   const et=app.querySelector("#elseToggle"); if(et) et.onclick=()=>{ elseOpen=!elseOpen; render(); };   // v2.22 R17
   wireAddSheet();
   wireSmartSheet(); wireVoice(); wireSiri();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   { const cb=app.querySelector("#checkedbar.drop"); if(_cartDropping){ const done=()=>{ _cartDropping=false; };
       if(cb && !matchMedia("(prefers-reduced-motion: reduce)").matches){ cb.addEventListener("animationend", done, { once:true }); setTimeout(done, 700); } else done(); } }
   const chh=app.querySelector("#checkedHead"); if(chh) chh.onclick=()=>{ if(_cartDropping) return;   /* v2.72: a stray tap from the tick that moved the list */
@@ -8251,7 +8246,7 @@ function wireEditSheet(){
       const ewh=app.querySelector("#ewHead"); if(ewh) ewh.onclick=()=>{ editWhereOpen=!editWhereOpen; if(editWhereOpen){ wOpen=null; editCatOpen=false; } renderSheet(); edShowEnd(document.querySelector("#sheet"), "where"); };   // v2.22 R17
       /* v2.35: shops toggle on and off — several can be ticked; Anywhere clears them */
       app.querySelectorAll("[data-ew]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ew; if(!id){ editing.where=""; renderSheet(); return; }
-        const s=new Set(whereIds(editing)); if(s.has(id)) s.delete(id); else s.add(id); editing.where=[...s].join(","); renderSheet(); });
+        editing.where=whereToggle(whereIds(editing), id).join(","); renderSheet(); });
       /* v2.70: a chosen tile is removed by a tap; typed text becomes tiles at a comma, Enter or leaving the field */
       const enChip=b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=e=>{ if(b._noClick){ b._noClick=false; return; }
           if(b.closest(".ednotechips") && e.target.closest(".ednotex")){ noteSgHide(b, editing.name); return; }   // v2.89: the × hides the suggestion

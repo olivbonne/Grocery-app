@@ -16,13 +16,13 @@ const week = (now, off) => { const m = new Date(now); m.setHours(12, 0, 0, 0); m
 module.exports = async function start() {
   const [port, out] = process.argv.slice(2), results = [], errors = [], browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300)]);
-  const open = async (o = {}) => { const ctx = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, serviceWorkers: 'block', hasTouch: true });
+  const open = async (o = {}) => { const ctx = await browser.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, serviceWorkers: 'block', hasTouch: true, ...(o.geo ? { geolocation: o.geo, permissions: ['geolocation'] } : {}) }); if (o.map) await ctx.route('**/js/data/shopmap.js*', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: o.map }));
     await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: !o.email ? STUB : /firebase-auth\.js/.test(r.request().url()) ? AUTH : FSTUB })); await ctx.route('**/api/**', r => r.fulfill({ status: 503, body: '{}' }));
     const pg = await ctx.newPage(); pg.setDefaultTimeout(6000); if (o.now) await pg.clock.setSystemTime(new Date(o.now));
     pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Content Security Policy|service ?worker/i.test(m.text())) errors.push(m.text().slice(0, 160)); }); pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
     if (o.email) await pg.addInitScript(o => { window.__email = o.email; window.__acct = o.acct || null; }, o);
     await pg.addInitScript(o => { if (localStorage.getItem('ml_me')) return;
-      const L = { ml_cache_v101: JSON.stringify({ items: o.items || [], buyAgain: o.regs || [], baTomb: {}, stores: [], storeMeta: {}, members: ['O', 'P'], name: 'Groceries', v: 2, mv: 2, ...(o.cats ? { categories: o.cats } : {}), plan: { days: o.days || {}, saved: o.saved || [], recipes: o.recipes || [], ...(o.cols ? { cols: o.cols } : {}) } }), ml_lists: JSON.stringify([{ code: 'v101', name: 'Groceries' }]),
+      const L = { ml_cache_v101: JSON.stringify({ items: o.items || [], buyAgain: o.regs || [], baTomb: {}, stores: [], storeMeta: {}, members: ['O', 'P'], name: 'Groceries', v: 2, mv: 2, ...(o.cats ? { categories: o.cats } : {}), plan: { days: o.days || {}, saved: o.saved || [], recipes: o.recipes || [], ...(o.cols ? { cols: o.cols } : {}) }, ...(o.state || {}) }), ml_lists: JSON.stringify([{ code: 'v101', name: 'Groceries' }]),
         ml_lastlist: 'v101', ml_me: 'O', ml_shop: '0', ml_appmig163: '1', ml_onb: '{"done":1}', ml_installhint: '1', ml_theme: o.dark ? 'dark' : 'light', ml_units: 'metric', ...(o.fr ? { ml_lang: 'fr' } : {}), ...(o.ls || {}) };
       for (const k in L) localStorage.setItem(k, L[k]); }, o);
     await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500);

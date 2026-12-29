@@ -18,18 +18,19 @@ function onbWhichIds(){
   if(onb.off || !A.shopMode || A.storeSel!=="auto" || !A.useLoc || onb.which==="never" || onb.whichDay===A.dayKey(new Date()) || !(A.state.items||[]).some(fresh3h)) return [];
   A.ensureLocCheck();   // nothing else looks while no tick has a shop
   if(!A.locState.checked || A.locState.busy || A.locState.err || A.locState.nearId) return [];
-  return [...A.STORES.map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)].filter(id=>A.isRealStore(id) && !A.storeOverride(id).hidden && !A.storeOverride(id).removed && A.storeById(id));
+  if(A.shopMapAsk()) return [];   // v4.11: the built-in map knows a shop here, and asks about that one
+  return A.shopList().slice(0, 7).map(e=>e.key);
 }
 function onbWhichHTML(ids){
   return `<div class="whichbg" id="whBg"><div class="whichpan" id="whPan" role="dialog" aria-label="${A.t("Which shop are you in?")}">
-    <div class="whgrid">${ids.map(id=>`<button data-onb-here="${A.esc(id)}">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("")}</div>
+    <div class="whgrid">${ids.map(id=>`<button data-onb-here="${A.esc(id)}">${A.esc((A.shopList().find(e=>e.key===id)||{}).name||"")}</button>`).join("")}</div>
     <div class="whfoot"><button id="onbWhichLater">${A.t("Not now")}</button><button id="whOther">${A.t("Another shop")}</button><button id="onbWhichNever">${A.t("Don't ask again")}</button></div>
   </div></div>`; }
 function onbCardHTML(){
   const onb=onbGet(), items=A.state.items||[]; if(onb.off) return "";   // v4.11: turned off in Settings
   if(A.shopMode && onb.fresh && !onb.shops && !A._onbLater.shops && (A._onbShopsOpen || (!(A.state.stores||[]).length && !Object.keys(A.state.storeMeta||{}).length))){
     A._onbShopsOpen=true;
-    const chips=[...A.STORES.filter(s=>!A.storeOverride(s.id).removed).map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)]
+    const chips=[...A.STORES.filter(s=>!A.storeOverride(s.id).removed).map(s=>s.id), ...(A.state.stores||[]).map(s=>s.id)].filter((id, i, l)=>l.findIndex(x=>A.sameShop(x, id))===i)   // v4.11: a chain once
       .map(id=>`<button data-onb-store="${A.esc(id)}" class="storechip ${A.storeOverride(id).hidden?'':'on'}">${A.esc(A.storeName(A.storeById(id))||"")}</button>`).join("");
     return onbCard("onbShops", A.t("Where do you usually shop?"),
       `<div class="ic-b">${A.t("Untick the ones you never use, or add yours. The list then walks the shop you're in.")}</div><div class="storegrid">${chips}</div>`+
