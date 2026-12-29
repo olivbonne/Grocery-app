@@ -7,14 +7,14 @@
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
 import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, has, col, listenAll, putMany, canSplit, del, tx, gone, tally, many } from "./store.js?v=4.08";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.08";
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS, IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.08";
 import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=4.08";
 import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=4.08";
 import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=4.08";
 import { compareStores, worthIt } from "./compare.js?v=4.08";
 import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=4.08";   /* v2.47: shared shelf prices (opt-in) */
 import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=4.08";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf } from "./aisles.js?v=4.08";
+import { parseAisleLine, mapAisles, mapRank, aisleTypeOf, isFruit } from "./aisles.js?v=4.08";
 import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=4.08";
 import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText, canPaste, readText } from "./platform.js?v=4.08";   /* v2.43 (architecture review A3): the phone's features, one door */
 import { UNIT_TABLE, roundAmt, scaleAmt, mergeAmt, pickAmt, readAmt } from "./amounts.js?v=4.08";   /* v2.43 (architecture review L17) */
@@ -63,14 +63,14 @@ const RECEIPTUI_APP = { get CAMERA_SVG(){ return CAMERA_SVG; }, get CHAINS(){ re
 receiptuiBoot(RECEIPTUI_APP);
 /* the membership cards' screens (v3.28): My cards, a card at the till, adding and editing one lives in js/cardsui.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const CARDSUI_APP = { get tenRows(){ return tenRows; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CARD_MAX(){ return CARD_MAX; }, get NEXT_SVG(){ return NEXT_SVG; }, get PENCIL_SVG(){ return PENCIL_SVG; }, get PREV_SVG(){ return PREV_SVG; }, get _cardPh(){ return _cardPh; }, get _cardPhOk(){ return _cardPhOk; }, get _cardPhReady(){ return _cardPhReady; }, get activeStore(){ return activeStore; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get barcodeSupported(){ return barcodeSupported; }, get cardBrand(){ return cardBrand; }, get cardChain(){ return cardChain; }, get cardChainOf(){ return cardChainOf; }, get cardCopyPut(){ return cardCopyPut; }, get cardDbDo(){ return cardDbDo; }, get cardEdit(){ return cardEdit; }, set cardEdit(v){ cardEdit = v; }, get cardHere(){ return cardHere; }, get cardMove(){ return cardMove; }, get cardNumFmt(){ return cardNumFmt; }, get cardPhStore(){ return cardPhStore; }, get cardRead(){ return cardRead; }, set cardRead(v){ cardRead = v; }, get cardRoom(){ return cardRoom; }, get cardShow(){ return cardShow; }, set cardShow(v){ cardShow = v; }, get cardsParse(){ return cardsParse; }, get chainOfStore(){ return chainOfStore; }, get code128SVG(){ return code128SVG; }, get detectBarcodes(){ return detectBarcodes; }, get esc(){ return esc; }, get longFired(){ return longFired; }, get noCardGet(){ return noCardGet; }, get pickFile(){ return pickFile; }, get planShrinkImage(){ return planShrinkImage; }, get pressCancel(){ return pressCancel; }, get pressStart(){ return pressStart; }, get rcSavedStores(){ return rcSavedStores; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showToast(){ return showToast; }, get t(){ return t; }, get tf(){ return tf; }, get tileDragEnd(){ return tileDragEnd; }, get tileDragMove(){ return tileDragMove; }, get tileDragStart(){ return tileDragStart; } };
+const CARDSUI_APP = { get cardPhKept(){ return cardPhKept; }, get tenRows(){ return tenRows; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get CARD_MAX(){ return CARD_MAX; }, get NEXT_SVG(){ return NEXT_SVG; }, get PENCIL_SVG(){ return PENCIL_SVG; }, get PREV_SVG(){ return PREV_SVG; }, get _cardPh(){ return _cardPh; }, get _cardPhOk(){ return _cardPhOk; }, get _cardPhReady(){ return _cardPhReady; }, get activeStore(){ return activeStore; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get barcodeSupported(){ return barcodeSupported; }, get cardBrand(){ return cardBrand; }, get cardChain(){ return cardChain; }, get cardChainOf(){ return cardChainOf; }, get cardCopyPut(){ return cardCopyPut; }, get cardDbDo(){ return cardDbDo; }, get cardEdit(){ return cardEdit; }, set cardEdit(v){ cardEdit = v; }, get cardHere(){ return cardHere; }, get cardMove(){ return cardMove; }, get cardNumFmt(){ return cardNumFmt; }, get cardPhStore(){ return cardPhStore; }, get cardRead(){ return cardRead; }, set cardRead(v){ cardRead = v; }, get cardRoom(){ return cardRoom; }, get cardShow(){ return cardShow; }, set cardShow(v){ cardShow = v; }, get cardsParse(){ return cardsParse; }, get chainOfStore(){ return chainOfStore; }, get code128SVG(){ return code128SVG; }, get detectBarcodes(){ return detectBarcodes; }, get esc(){ return esc; }, get longFired(){ return longFired; }, get noCardGet(){ return noCardGet; }, get pickFile(){ return pickFile; }, get planShrinkImage(){ return planShrinkImage; }, get pressCancel(){ return pressCancel; }, get pressStart(){ return pressStart; }, get rcSavedStores(){ return rcSavedStores; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showToast(){ return showToast; }, get t(){ return t; }, get tf(){ return tf; }, get tileDragEnd(){ return tileDragEnd; }, get tileDragMove(){ return tileDragMove; }, get tileDragStart(){ return tileDragStart; } };
 cardsuiBoot(CARDSUI_APP);
 /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers lives in js/plan.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const PLAN_APP = { get keepPart(){ return keepPart; }, get CART_SVG(){ return CART_SVG; }, get recSaved(){ return socSaved; }, get unitsMode(){ return unitsMode; }, get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get MIC_SVG(){ return MIC_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PAGE_EDIT_SVG(){ return PAGE_EDIT_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
+const PLAN_APP = { get keepPart(){ return keepPart; }, get CART_SVG(){ return CART_SVG; }, get recSaved(){ return socSaved; }, get unitsMode(){ return unitsMode; }, get same(){ return same; }, get sameAns(){ return sameAns; }, set sameAns(v){ sameAns = v; try{ localStorage.setItem("ml_merge_same", JSON.stringify(v)); }catch(e){} }, get smartAsks(){ return smartAsks; }, set smartAsks(v){ smartAsks = v; }, get alarm(){ return alarm; }, get syncWakeLock(){ return syncWakeLock; }, get photoOk(){ return photoOk; }, get softRender(){ return softRender; }, get photoKeep(){ return photoKeep; }, get photoOff(){ return !PHOTOS_ON || _photoNo; }, get showToast(){ return showToast; }, get vibrate(){ return vibrate; }, get BROOM_SVG(){ return BROOM_SVG; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get CAMERA_SVG(){ return CAMERA_SVG; }, get MIC_SVG(){ return MIC_SVG; }, get CAT(){ return CAT; }, get COURSES(){ return COURSES; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get IMAGE_SVG(){ return IMAGE_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get NOTE_SVG(){ return NOTE_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get SAVE_SVG(){ return SAVE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get UNIT_TABLE(){ return UNIT_TABLE; }, get __ac(){ return __ac; }, set __ac(v){ __ac = v; }, get _peSeq(){ return _peSeq; }, set _peSeq(v){ _peSeq = v; }, get addMatches(){ return addMatches; }, get apiFetch(){ return apiFetch; }, get baKey(){ return baKey; }, get cap(){ return cap; }, get catEdge(){ return catEdge; }, get catLabel(){ return catLabel; }, get catList(){ return catList; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get fillMode(){ return fillMode; }, get fullStyle(){ return fullStyle; }, get histLog(){ return histLog; }, get itemEmoji(){ return itemEmoji; }, get itemIcon(){ return itemIcon; }, get knownEntry(){ return knownEntry; }, get listsOpen(){ return listsOpen; }, set listsOpen(v){ listsOpen = v; }, get markHave(){ return markHave; }, get me(){ return me; }, get mergeAmt(){ return mergeAmt; }, get metaCol(){ return metaCol; }, get newCat(){ return newCat; }, get optOpen(){ return optOpen; }, set optOpen(v){ optOpen = v; }, get params(){ return params; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, get planPick(){ return planPick; }, get planWeek(){ return planWeek; }, set planWeek(v){ planWeek = v; }, get planWeekOpen(){ return planWeekOpen; }, get quickEdit(){ return quickEdit; }, get readableOn(){ return readableOn; }, get render(){ return render; }, get renderSmart(){ return renderSmart; }, get save(){ return save; }, get scaleAmt(){ return scaleAmt; }, get showAmt(){ return showAmt; }, get smartCOpen(){ return smartCOpen; }, set smartCOpen(v){ smartCOpen = v; }, get smartEdit(){ return smartEdit; }, set smartEdit(v){ smartEdit = v; }, get smartError(){ return smartError; }, set smartError(v){ smartError = v; }, get smartItems(){ return smartItems; }, set smartItems(v){ smartItems = v; }, get smartLoading(){ return smartLoading; }, set smartLoading(v){ smartLoading = v; }, get smartOpen(){ return smartOpen; }, set smartOpen(v){ smartOpen = v; }, get smartServings(){ return smartServings; }, set smartServings(v){ smartServings = v; }, get smartTitle(){ return smartTitle; }, set smartTitle(v){ smartTitle = v; }, get smartWOpen(){ return smartWOpen; }, set smartWOpen(v){ smartWOpen = v; }, get soundOn(){ return soundOn; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get tileGroundHex(){ return tileGroundHex; }, get view(){ return view; }, set view(v){ view = v; } };
 planBoot(PLAN_APP);
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
-const RECIPES_APP = { get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
+const RECIPES_APP = { get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get feedback(){ return feedback; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
 recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
 const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libHeld; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
@@ -211,7 +211,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -222,13 +222,15 @@ function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ i
    receipts, restock history) speaks the nine; this puts it in the thirteen — by the item's aisle type first, so bread lands
    in Bakery and ham in Deli rather than all in "Fresh". On a list with the nine, or for a category the list has, it changes
    nothing. Only ever used as an item is ADDED — a stored category is never rewritten (the v2.17 rule). */
-function newCat(cat, name){ const cs=catList(); if(!cs.some(c=>c.id==="pantry")) return cat;
+function newCat(cat, name){ const cs=catList();
+  if(!cs.some(c=>c.id==="pantry")){ if(cat && cat!=="others") return cat;   // the nine: v4.09, a name that nothing knew no longer stays under Others when its aisle says where it goes
+    const y=aisleTypeOf(name||""), z=y==="produce" ? (isFruit(name) ? "fruit" : "vegetable") : TYPE_CAT9[y]; return z && cs.some(c=>c.id===z) ? z : cat; }
   const have=new Set(cs.map(c=>c.id)), t=aisleTypeOf(name||""), m=TYPE_CAT13[t];
   /* where the shop shelves it beats what it is: ham is at the deli, frozen chicken in Frozen — so an aisle type that
      names one of the thirteen's own (not shared with the nine) wins over a shared category like Meat */
   if(m && have.has(m) && !DEFAULT_CATS.some(c=>c.id===m)) return m;
   if(cat && cat!=="others" && cat!=="fruit" && cat!=="vegetable" && have.has(cat)) return cat;
-  if(t==="produce") return (cat==="fruit" || cat==="vegetable") ? cat : "vegetable";
+  if(t==="produce") return (cat==="fruit" || cat==="vegetable") ? cat : isFruit(name) && have.has("fruit") ? "fruit" : "vegetable";
   if(cat==="fruit" || cat==="vegetable") return cat;
   if(m && have.has(m)) return m;
   const o=OLD_CAT13[cat]; if(o && have.has(o)) return o;
@@ -425,7 +427,7 @@ function autoFinishAt(nearId){
    1 and 2 are for a NEW phone only (onb.fresh, set when it first gives its name, or by the Settings reset), so a
    household already using the app is not lectured. ONE card at a time: onbCardHTML returns the first that applies, and the list shows it only when the
    look / install / card / receipt cards are all quiet. visits only counts days for moment 6 — a tick is
-   not a purchase, nothing else is learned from it. */
+   not a purchase, nothing else is learned from it. v4.09: onb.off (Settings › Shopping › Behaviour) stops all of them. */
 var _onbLater = {};        // session-only "Not now": "shops", "pin:"+id, "map:"+id
 var _whichOpen = false;    // v4.06: the shops of "Which shop?" are showing, under the top bar. var: boot-order rule
 var _onbShopsOpen = false; // the shops card stays up once shown, though touching a chip fills storeMeta
@@ -723,7 +725,7 @@ function lowTile(d){ const it=state.items.find(i=>i.id===_low.ids[d.key]), cat=C
     style: full ? fullStyle(cat.color, on) : fillMode()==="empty" ? "" : `border-left:4px solid ${catEdge(cat.color, on)}`,
     icon:tileIcon(itemIcon(d.name, cat.id), metaCol(cat.color, on, full && on), ""), name:cap(tileName(d.name)), note:on ? t("On the list") : lowEvery(d.cadenceDays),
     amt:amtText(it ? it.qty : d.qty, it ? it.weight : d.weight), marks:on ? [{ k:"low", h:`<span class="pmark">${LOW_TICK}</span>` }] : [] }); }
-function lowHTML(){ const R=_low.rows, n=state.items.length, tall=state.buyAgain.length && !_lowReg && !pageEdit ? " emptytall" : "";
+function lowHTML(){ const R=_low.rows, n=state.items.length, tall=state.buyAgain.length && !_lowReg ? " emptytall" : "";
   if(!R.length) return `<div class="empty${tall}" style="--dn:${dens()}"><div class="empty-basket">${BASKET_SVG}</div><p class="empty-title">${t("Your list is empty")}</p></div>`;
   return `<div class="empty emptylow${tall}" style="--dn:${dens()}"><p class="empty-title" role="status">${n ? tf("{n} on your list", { n }) : t("Your list is empty")}</p>
     <p class="empty-sub">${n ? t("Tap Shop to see the list.") : t("Probably running low. Tap to add, hold to hide.")}</p><div class="pills">${R.map(lowTile).join("")}</div></div>`; }
@@ -927,8 +929,8 @@ function planWay(k){ const day = planForDay || (planWeek===0 ? dayKey(new Date()
   batchGet().catch(()=>{});   // v4.05: several photos have a page of their own (js/batch.js), fetched while the photos are being chosen
   photoFrom("Photo of a recipe", files=>{ if(planAdd) return; if(files.length>1){ batchFiles(files, y); return; } const file=files[0], cols=recipesColl(),  pick=planForDay; if(pick){ planForDay=""; planView="week"; } planAdd=newPlanAdd(day, "recipe"); planAdd.pick=pick; planAdd.fan={ y }; planAdd.cols=cols; planPhotoRead(file); }, true); }
 function planFanBack(){ const a=planAdd; planAdd=null; if(a.pick) planForDay=a.pick; planView="recipes"; render(); window.scrollTo(0, a.fan.y); }
-/* the count on the +: the shown week's items that are not on the list yet; none while Edit this page has Add to list hidden */
-const weekNew = WS => WS && WS.meals && WS.rows && !pageLay("plan").h.includes("plan.tolist") ? WS.newN : 0;
+/* the count on the +: the shown week's items that are not on the list yet */
+const weekNew = WS => WS && WS.meals && WS.rows ? WS.newN : 0;
 function weekWays(){ const free=fillFree().length, n=weekNew(planWeekStatus(planWeek));
   return addWays("week").map(w=>Object.assign(w, { tag:w.k==="fill" && free ? tf("{n} free", { n:free }) : w.k==="list" && n ? tf("{n} new", { n }) : "" })); }
 function weekWay(k){ const next=fillFree()[0]; let day=next;
@@ -1060,6 +1062,8 @@ function playCartSound(){
 }
 let sorts = {}; try{ sorts = JSON.parse(localStorage.getItem("ml_sorts")||"null") || {}; }catch(e){ sorts={}; }
 const _legacySort = localStorage.getItem("ml_sort")||"cat";
+/* v4.09: ml_sort (one sort for every page, before v0.68) still travels in old styles, so what this phone uses is written down once, and ml_sort is not read after that */
+if(!sorts.shop || !sorts.plan){ sorts = Object.assign({ shop:_legacySort, plan:_legacySort }, sorts); try{ localStorage.setItem("ml_sorts", JSON.stringify(sorts)); }catch(e){} }
 function sortModeFor(){ const v=sorts[optMode()]||_legacySort; return v==="auto"?"cat":v; }
 function setSort(m){ sorts[optMode()]=m; localStorage.setItem("ml_sorts", JSON.stringify(sorts)); render(); }
 let displays = {}; try{ displays = JSON.parse(localStorage.getItem("ml_displays")||"null") || {}; }catch(e){ displays={}; }
@@ -2030,7 +2034,7 @@ function accessOff(id){ return has("deleteField") ? { acl:{[id]:gone()}, names:{
 function people(){ const a = accessInfo || {}, out = (state.members||[]).slice(); Object.keys(a.names||{}).forEach(id=>{ const n = a.names[id]; if(n && (a.acl||{})[id]===true && !out.includes(n)) out.push(n); }); if(me && !out.includes(me)) out.push(me); return out; }
 function addMember(n){ if(!n || state.members.includes(n) || state.members.length>=4) return false; state.members.push(n); return true; }
 function closeLists(){ listsOpen=false; listOptsCode=null; listActOpen=false; }
-function toPeople(){ if(!optOpen) gotoPage(2); optGo("Account"); optFolds.add("People"); _accessFor=""; accessCheck(); render(); const r = document.querySelector('[data-optfold="People"]'); if(r) r.scrollIntoView({ block:"center" }); }
+function toPeople(){ if(!optOpen) gotoPage(2); setLook=false; optGo("Account"); optFolds.add("People"); _accessFor=""; accessCheck(); render(); const r = document.querySelector('[data-optfold="People"]'); if(r) r.scrollIntoView({ block:"center" }); }
 /* the invite's page is done with: joined, or put away */
 function inviteDone(I, nm){ const code = I.code; try{ localStorage.setItem("ml_jk_"+code, I.k); localStorage.setItem("ml_ki_"+code, I.k); }catch(e){}
   if(!me) onbSet(o=>{ o.fresh=1; }); me = nm; localStorage.setItem(LS.me, nm);
@@ -2291,7 +2295,7 @@ function acctWrite(part){ const ref=acctRef(); if(!ref) return; part.updated=Dat
    them silently and reloads once; any other phone is offered them on the Shop page when they are newer than ml_prefsseen.
    Two phones: the newest settings win only when the person accepts the card — a phone never overwrites its own look
    unasked, and its next change is what the account then keeps. A fresh phone takes them silently. */
-const PREF_KEYS = ["ml_lang","ml_units","ml_numdef","ml_smart","ml_siriSmart","ml_wakelock","ml_sayshop","ml_optcoll"];
+const PREF_KEYS = ["ml_lang","ml_units","ml_numdef","ml_smart","ml_siriSmart","ml_wakelock","ml_sayshop","ml_optcoll","ml_sorts","ml_sound","ml_useloc","ml_histgroup"];   // v4.09: the last four were in lookKeys, and are no part of a style now
 var _prefsSig = null, _prefsUid = "", _prefsT = null, _prefsOffer = null;   // var: render reads them at any time
 function prefsKeys(){ const out = lookKeys();
   for(const k of PREF_KEYS){ let v = null; try{ v = localStorage.getItem(k); }catch(e){} if(v !== null) out[k] = String(v); }
@@ -3253,26 +3257,33 @@ async function exportListText(){
   catch(e){ if(hasClipboard()){ try{ await copyText(txt); showToast("Copied the list as text"); }catch(_){ showToast("Could not export on this device"); } }
     else showToast("Could not export on this device"); } }
 /* v3.43 (the household: cards lost): a copy of the cards as a file, and bring it back. No clipboard fallback (card numbers). */
-async function cardsCopySave(){ const all = cardsGet(); if(!all.length){ showToast("No cards to copy"); return; }
-  const now = new Date(), p = n => String(n).padStart(2,"0"), fn = `market-list-cards-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}.json`;
+/* v4.09 (O: "it's just a JSON, so is it also saving the picture or just the text"): what a copy holds, in numbers; a picture that is not here to be copied is said */
+function cardsCopySays(){ const a = cardsGet(), p = a.filter(c => c.photo).length, lost = a.filter(c => !c.photo && cardPhKept(c.id)).length;
+  return tf("cards {n}, pictures {p}", { n:a.length, p }) + (lost ? " · " + tf("pictures that can't be read: {n}", { n:lost }) : ""); }
+async function cardsCopySave(){ if(!_cardPhReady || !_cardPhOk) await cardPhotosLoad();
+  if(!_cardPhOk && window.indexedDB && cardsParse(localStorage.getItem("ml_cards")).some(c => c.photo === "idb")){ showToast("The cards' photos can't be read just now. Try again in a moment."); return; }   // v4.09: never a copy without them
+  const all = cardsGet(); if(!all.length){ showToast("No cards to copy"); return; }
+  const says = cardsCopySays(), now = new Date(), p = n => String(n).padStart(2,"0"), fn = `market-list-cards-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}.json`;
   const txt = JSON.stringify({ kind:"market-list-cards", v:1, at:Date.now(), cards:all.map(c => Object.assign({}, c, { photo:(c.photo && c.photo !== "idb") ? c.photo : "" })) });
   try{ const f=new File([txt], fn, {type:"application/json"});
-    if(canShare({files:[f]})){ await share({files:[f], title:fn}); return; } }
+    if(canShare({files:[f]})){ await share({files:[f], title:fn}); showToast(t("In the copy:") + " " + says); return; } }
   catch(e){ if(e && e.name==="AbortError") return; }
   try{ const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
     const a=document.createElement("a"); a.href=url; a.download=fn; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000); showToast(tf("Saved {x}", { x:fn })); }
+    setTimeout(()=>URL.revokeObjectURL(url),4000); showToast(t("In the copy:") + " " + says); }
   catch(e){ showToast("Could not save the copy on this device"); } }
 async function cardsCopyLoad(){ const f = await pickFile({ accept:".json,application/json" }); if(!f) return;
   let o = null; try{ o = JSON.parse(await f.text()); }catch(e){}
   if(!o || o.kind !== "market-list-cards" || !Array.isArray(o.cards)){ showToast("That file isn't a copy of your cards"); return; }
   const have = cardsGet(), key = c => (String(c.name||"").trim().toLowerCase() + "|" + String(c.num||""));
-  const ids = new Set(have.map(c => c.id)), keys = new Set(have.map(key)), add = [];
+  const ids = new Set(have.map(c => c.id)), keys = new Set(have.map(key)), add = []; let ph = 0;
+  cardsParse(JSON.stringify(o.cards)).forEach(c => { if(typeof c.photo !== "string" || !/^data:image\//.test(c.photo)) return;   // v4.09: a card that is here without its photo gets it back
+    const h = have.find(x => x.id === c.id) || have.find(x => key(x) === key(c)); if(h && !h.photo){ h.photo = c.photo; ph++; } });
   cardsParse(JSON.stringify(o.cards)).forEach(c => { if(ids.has(c.id) || keys.has(key(c))) return; ids.add(c.id); keys.add(key(c)); add.push({ id:c.id, name:String(c.name).slice(0,40), chain:c.chain||"", num:String(c.num||""), photo:(typeof c.photo==="string" && /^data:image\//.test(c.photo)) ? c.photo : "", ...(Array.isArray(c.stores) && c.stores.length ? { stores:c.stores.filter(s => typeof s === "string") } : {}) }); });
-  if(!add.length){ showToast("Those cards are already on this phone"); return; }
+  if(!add.length && !ph){ showToast("Those cards are already on this phone"); return; }
   const all = have.concat(add).slice(0, CARD_MAX), n = all.length - have.length;
   if(!cardsPut(all)){ showToast("This phone's storage is full"); return; }
-  showToast(tf("{n} cards brought back", { n })); }
+  showToast(n || !ph ? tf("{n} cards brought back", { n }) : ph === 1 ? t("1 card photo brought back") : tf("{n} card photos brought back", { n:ph })); if(ph) render(); }
 /* v2.15: backups. A list is one shared document, and Undo covers one action, not a bad afternoon. "Back up" writes
    the list to a file (JSON, so it can come back); the app also keeps one copy a day for a week on this phone.
    Restoring replaces the items, the plan, the prices and the stores for everyone on the list, and adds the
@@ -4545,7 +4556,6 @@ function syncZoomHeight(){ const z=document.getElementById("zoomer"); const bb=d
      Regulars, Save to Regulars) — reports a fixed element's rect several hundred px too low for that moment; measured then,
      the list was pushed down by the error and stayed there (the household's screenshots, a blank band above the tiles). */
   if(zw && tf){ const tb=fixedBottom(tf); 
-    const peb=document.getElementById("pageEditBar"); if(peb) peb.style.top = Math.ceil(tb) + "px";   // v2.95, as the till panel
     const whp=document.getElementById("whPan"); if(whp) whp.style.top = Math.ceil(tb) + "px";   // v4.06 "Which shop?"
     const ttp=document.getElementById("tillTop"); if(ttp) ttp.style.top = Math.ceil(tb) + "px";   // v2.93 under the header
     /* v3.24: and under the till panel when it shows — it is fixed, so without this the list's first row sat beneath it
@@ -5364,7 +5374,7 @@ function renderMain(){ tripByPlace();   // v3.89
   if(elsewhere.length){ const groups={}; for(const i of elsewhere) (groups[i.where]=groups[i.where]||[]).push(i);
     const inner = elseOpen ? Object.keys(groups).map(w=>`<div class="elsehd">${esc(whereNames(whereIds({ where:w })).join(" "+t("or")+" ")||t("Another shop"))}</div>${pillsMixed(sortList(groups[w]))}`).join("") : "";
     bodyBlocks.push(`<section class="cat elsewhere"><button class="elsebtn" id="elseToggle" aria-expanded="${elseOpen?'true':'false'}"><span>${t("For other shops")}</span> <span class="cnum">${elsewhere.length}${elseOpen?' ▾':' ▸'}</span></button>${inner}</section>`); }
-  /* v2.95 Edit this page: the urgent and "for other shops" sections are blocks of their own; the rest is the list */
+  /* v2.95: the urgent and "for other shops" sections are blocks of their own; the rest is the list */
   const isSec = (b, c) => b.startsWith(`<section class="cat ${c}`);
   const pbUrgent = bodyBlocks.filter(b => isSec(b, "urgentsec")).join("");
   const pbElse = bodyBlocks.filter(b => isSec(b, "elsewhere")).join("");
@@ -5401,7 +5411,7 @@ function renderMain(){ tripByPlace();   // v3.89
       ${lockedHTML()}${newerDataHTML()}${tripLineHTML(state.items.filter(i=>listHere(i) && (disp==="cat" || sm!=="location" || !locActive() || storeShows(i))))}${pageBlocksHTML("shop", { "shop.notes": `${shoppingHTML()}${(()=>{ const lp=prefsCardHTML(), ins=installCardHTML();
           /* v3.58: at a shop, the messages for home (price comparison, duplicates, a new look, installing) wait until you are home */
           return noticeStackHTML(atShop ? [tenCardHTML(), (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())] : [tenCardHTML(), cmpCardHTML(), mergeCardHTML(), lp, ins, (lp+ins) ? "" : (tillInner ? "" : onbCardHTML())]); })()}${low ? lowHTML() : ""}`.trim(), "shop.urgent":pbUrgent, "shop.list":(low ? "" : finishedTripHTML(done, openHere) + listBody).trim(), "shop.else":pbElse, "shop.regulars":(regAtShopFolded ? regShopFoldHTML() : planningSection()).trim() })}
-    </div></div>${pageEditBarHTML("shop")}
+    </div></div>
   </div>
   ${(!addOpen && srchAlign()!=="bar")?`<div class="addpill-wrap" id="shopAddFabWrap"><button class="addpill" id="shopAddFab" aria-label="${t("Add items")}"><span class="addpill-in"><span class="addpill-plus" aria-hidden="true">+</span><span class="addpill-lbl">${t("Add items")}</span></span></button></div>`:""}${/* v1.36 item 4: search bar shows even on an empty list */""}
   <div class="barfade" aria-hidden="true"></div>${whichHTML()}
@@ -5565,7 +5575,7 @@ function REUSE_SVG(n){ return `<svg width="${n}" height="${n}" viewBox="0 0 24 2
    Tonight box and the row of three buttons are gone: ticks and Add to list say what is on the list, today's meal is the first line, and Reuse, Save
    and Clear are in the ⋯. Fill my week and Add to list stay in reach over the bar, each only while it has something to do. (With the round + beside the bar they are in it.) */
 function planStickHTML(WS){ if(plusOn()) return "";   // both are in the round + (weekWays)
-  const fill = fillButtonHTML(), add = WS && WS.meals && WS.rows && WS.newN>0 && !pageLay("plan").h.includes("plan.tolist");   // hidden with Edit this page
+  const fill = fillButtonHTML(), add = WS && WS.meals && WS.rows && WS.newN>0;
   if(!fill && !add) return "";
   return `<div class="pwstick" id="pwStick">${fill}${add ? `<button class="pwstickbtn" id="pwToList"><span class="pwsh">${t("Add to list")}</span><small class="pwss">${WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })}</small></button>` : ""}</div>`; }
 /* v3.60: the folded line for this week's past days: ▸ closed, ▾ open. v3.88: it and the days it opens are drawn under the days to come (.wklist, by
@@ -5631,7 +5641,7 @@ function renderPlanTab(){
       "plan.hint": (planView==="recipes" || Object.values(planData().days||{}).some(d => (d||[]).length)) ? "" : `<p class="planhint" role="note">${t("Plan your dinners here, then add every ingredient to the shopping list in one tap.")}</p>`,
       "plan.days": planView!=="recipes" ? `<div class="wklist">${days.join("")}</div><button class="wkfoot" id="pwMore">${t("Save or clear this week")}</button>` : "",
       "plan.tolist": (planView!=="recipes" && planStickHTML(WS)) ? `<div class="pwstickpad" aria-hidden="true"></div>` : "" })}
-    </div></div>${pageEditBarHTML("plan")}
+    </div></div>
   </div>
   ${planView!=="recipes" ? `<div class="barfade" aria-hidden="true"></div>`+planStickHTML(WS) : ""}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,plus:plusOn()?"planAddFab":"",plusName:planView==="recipes" ? t("Add recipe") : t("Plan the week")+(weekNew(WS) ? ", "+(WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })) : ""),plusN:planView==="recipes" ? 0 : weekNew(WS)})}${userTilesHTML()}
   ${planWeekOpen?planWeekSheet():""}
@@ -5651,7 +5661,10 @@ let rcpt = null;
    It goes to /api/feedback, which files it where the builder will see it (a GitHub issue when configured, otherwise the server
    log). Never the list itself. Every wait is visible and ends: a spinner while sending, a 20s limit, and on failure a message
    plus a way to share the text instead. */
-let rpt = null;   // { text, busy, err, sent }
+let rpt = null;   // { text, busy, err, sent, about: what the first line already says }
+/* v4.09 (O: Feedback in a recipe's three dots): the same sheet, with the recipe's name already written, where the person sees it and can take it out */
+function feedback(about){ rpt={ text:about+"\n", about }; render(); rptEnd(); }
+function rptEnd(){ const ta=app.querySelector("#rptText"); if(ta){ ta.focus({ preventScroll:true }); ta.setSelectionRange(ta.value.length, ta.value.length); } }
 let rst = null;   // v2.15 the restore confirmation sheet: { list, label }
 const RPT_DAY_CAP = 10;
 function rptToday(){ const d=dayKey(new Date()); try{ const v=String(localStorage.getItem("ml_rptday")||"").split("|"); return v[0]===d ? (+v[1]||0) : 0; }catch(e){ return 0; } }
@@ -5669,7 +5682,7 @@ function rptSheet(){
     ${rpt.err?`<div class="rpterr" role="alert">${esc(t(rpt.err))}${rpt.canShare?` <button class="linkbtn" id="rptShare">${t("Share it instead")}</button>`:""}</div>`:""}
     <div class="ppedbtns"><button class="optaction" id="rptCancel">${t("Cancel")}</button><button class="newlist" id="rptSend">${t("Send")}</button></div>`); }
 function rptSend(){ const text=String(rpt.text||"").trim();
-  if(!text){ rpt.err="Write a few words first."; rpt.canShare=false; render(); return; }
+  if(!text || text===rpt.about){ rpt.err="Write a few words first."; rpt.canShare=false; render(); if(rpt.about) rptEnd(); return; }
   if(rptToday()>=RPT_DAY_CAP){ rpt.err=tf("That's {n} messages today from this phone. Try again tomorrow.", { n:RPT_DAY_CAP }); rpt.canShare=true; render(); return; }
   const body={ kind:"feedback", text, diag:rptDiag() };
   rpt.busy=true; rpt.err=""; render();
@@ -5981,9 +5994,10 @@ function lookAllCheck(){ if(addOpen || editing || typingNow() || optOpen) return
   lookAllSeenSet(+D.at);
   if(own || sameLook(D.keys)) return;   // its own look is kept (v3.46); or it already looks like that
   styleWear(D.keys); }
-/* v3.46: what a look is, for "changed by hand": every look key but the few that are preferences rather than looks */
-const LOOK_NOT = /^(ml_sound|ml_smart|ml_siri|ml_useloc|ml_histgroup|ml_sorts)$/;
-function lookSig(){ const o = lookKeys(), ks = Object.keys(o).filter(k => !LOOK_NOT.test(k)).sort(); let h = 5381; const str = JSON.stringify(ks.map(k => [k, o[k]]));
+/* v3.46: what a look is, for "changed by hand": every look key. v4.09 (O: "I want to keep the style in the look"): the few that are preferences (Sort, Sound, Smart
+   add, how History is grouped, using the location) are no longer in a style at all: they are in both exclude lists. A style saved before still holds them: they are
+   neither put on (applyStoredAppearance) nor compared (sameLook). */
+function lookSig(){ const o = lookKeys(), ks = Object.keys(o).sort(); let h = 5381; const str = JSON.stringify(ks.map(k => [k, o[k]]));
   for(let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return String(h >>> 0); }
 function lookOwn(){ const m = myStyleGet(); return !!m.h && !m.pend && lookSig() !== m.h; }   // v3.46: this phone wears its own look
 function styleWear(keys){ const m = myStyleGet(); m.pend = 1; myStyleSet(m); applyStoredAppearance(keys); }   // reloads; the signature is taken at the next start
@@ -6117,7 +6131,7 @@ function myLooksToStyles(){ if(!me || _styMode === "wait") return;
 function myStyleGet(){ try{ const o = JSON.parse(localStorage.getItem("ml_mystyle") || "null"); return (o && typeof o === "object") ? { id:String(o.id || ""), at:+o.at || 0, h:String(o.h || ""), pend:o.pend ? 1 : 0 } : { id:"", at:0, h:"", pend:0 }; }catch(e){ return { id:"", at:0, h:"", pend:0 }; } }
 function myStyleSet(o){ try{ localStorage.setItem("ml_mystyle", JSON.stringify({ id:o.id || "", at:+o.at || 0, h:o.h || "", pend:o.pend ? 1 : 0 })); }catch(e){} }
 function myStyleFollow(id, at){ myStyleSet({ id:id || "", at:+at || 0, h:lookSig(), pend:0 }); }   // this phone wears that style now, as it is
-function sameLook(keys){ const cur = lookKeys(), a = Object.keys(keys || {}), b = Object.keys(cur); return a.length === b.length && a.every(k => cur[k] === keys[k]); }
+function sameLook(keys){ const cur = lookKeys(), a = Object.keys(keys || {}).filter(k => !APP_EXCLUDE.test(k)), b = Object.keys(cur); return a.length === b.length && a.every(k => cur[k] === keys[k]); }
 function styleBy(s){ return String((s && s.by) || lookOwner() || ""); }   // v3.46: styles from v3.44–v3.45 are the owner's
 function styleCanEdit(s){ if(!s || !me) return false;
   if(_styMode === "recs") return lookAllMine() || (!!s.uid && s.uid === myUid());   // v3.47: the account that made it, or the owner's
@@ -6275,96 +6289,10 @@ function wireAisleMap(){
 }
 /* The gear of Shop and of Plan opens Settings at once (O, 28 December 2026, from the gear mock-ups: 1). It was the ⋯ menu until v4.03: Style is the first row
    of Settings, Share is on the list's own row in Your lists, Save or clear this week stands under the week's days, Sort is in Settings › Shopping. */
-/* v2.95 Edit this page (the page builder, step 1): Shop and Plan are columns of blocks; in edit mode each can move up or down,
-   hide, and be full, half or a third wide. ml_pagelay = { shop:{ o:[ids], h:[ids], w:{ id:"half"|"third" } }, plan:{…} } is a
-   LOOK, so it is deliberately NOT in APP_EXCLUDE / APP_EXCLUDE_BOOT: the appearance slots and the looks carry it. */
-var pageEdit = "";   // "" | "shop" | "plan" — var: render() reads it at boot
-function pbIds(page){ return ({ shop:["shop.notes","shop.urgent","shop.list","shop.else","shop.regulars"], plan:["plan.week","plan.hint","plan.days","plan.tolist"] })[page] || []; }   // a function: hoisted, safe at boot
-var PB_NAME = { "shop.notes":"Messages", "shop.urgent":"Urgent", "shop.list":"Your list", "shop.else":"For other shops", "shop.regulars":"Regulars",
-  "plan.week":"Week", "plan.hint":"Tip", "plan.days":"Days", "plan.tolist":"Add to list" };
-const PAGE_EDIT_SVG = (s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>`;
+/* v2.95 to v4.08: Edit this page let each block of Shop and Plan be moved, hidden and narrowed (ml_pagelay). v4.09 (O: "I don't think it's really necessary"): gone. A
+   layout saved before is not read, on the phone or in a style, and not erased. The blocks stay, in their one order; an empty one is not drawn. */
+function pageBlocksHTML(page, parts){ return `<div class="pblocks" data-page="${page}">${Object.keys(parts).filter(id => parts[id]).map(id => `<div class="pblock" data-pb="${id}"><div class="pbin">${parts[id]}</div></div>`).join("")}</div>`; }
 const PB_UP_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>`;
-const PB_DOWN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-const PB_EYE_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
-/* v2.98 each block's own settings: a drawn sliders mark opens a panel inside the block */
-const PB_SET_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="var(--chip)"/><circle cx="15" cy="12" r="2.2" fill="var(--chip)"/><circle cx="7" cy="18" r="2.2" fill="var(--chip)"/></svg>`;
-var pbSetOpen = "";   // "" | a block id — var: render() reads it at boot
-function pbTile(id){ return ["shop.list","shop.urgent","shop.else","shop.regulars"].includes(id); }
-const PB_TA = ["left","center","right"], PB_TV = ["top","middle","bottom"];
-const PB_EYEOFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>`;
-function pageLayAll(){ try{ const a = JSON.parse(localStorage.getItem("ml_pagelay") || "{}"); return (a && typeof a === "object" && !Array.isArray(a)) ? a : {}; }catch(e){ return {}; } }
-function pageLay(page){ const ids = pbIds(page), ok = x => ids.includes(x);
-  const r = pageLayAll()[page], rec = (r && typeof r === "object") ? r : {};
-  const o = Array.isArray(rec.o) ? rec.o.filter((x, i, a) => ok(x) && a.indexOf(x) === i) : [];
-  const h = Array.isArray(rec.h) ? rec.h.filter((x, i, a) => ok(x) && a.indexOf(x) === i) : [];
-  const w = {}; if(rec.w && typeof rec.w === "object") for(const k in rec.w){ if(ok(k) && (rec.w[k] === "half" || rec.w[k] === "third")) w[k] = rec.w[k]; }
-  /* v2.98: s = { id:{ img:"off", ta, tv } }, only non-default values; pictures and position only on tile blocks */
-  const s = {}; if(rec.s && typeof rec.s === "object") for(const k in rec.s){ const v = rec.s[k]; if(!ok(k) || !v || typeof v !== "object") continue;
-    const e = {}; if(pbTile(k) && v.img === "off") e.img = "off"; if(PB_TA.includes(v.ta)) e.ta = v.ta; if(pbTile(k) && PB_TV.includes(v.tv)) e.tv = v.tv;
-    if(Object.keys(e).length) s[k] = e; }
-  return { o, h, w, s }; }
-function pageLaySet(page, rec){ const all = pageLayAll();
-  if(rec) all[page] = rec; else delete all[page];
-  try{ if(Object.keys(all).length) localStorage.setItem("ml_pagelay", JSON.stringify(all)); else localStorage.removeItem("ml_pagelay"); }catch(e){} }
-/* the saved order, with any block it does not name (new in a later version) where today's default order puts it */
-function pageOrder(page){ const ids = pbIds(page), out = pageLay(page).o.slice();
-  ids.forEach((id, i) => { if(out.includes(id)) return; let at = 0;
-    for(let j = i - 1; j >= 0; j--){ const p = out.indexOf(ids[j]); if(p >= 0){ at = p + 1; break; } }
-    out.splice(at, 0, id); });
-  return out; }
-/* parts: { id: html }. An empty part is not drawn at all; a hidden one only in edit mode, dimmed. No measuring here. */
-function pageBlocksHTML(page, parts){ const L = pageLay(page), ed = pageEdit === page;
-  const shown = pageOrder(page).filter(id => parts[id] && (ed || !L.h.includes(id)));
-  const WL = { "":"Full", half:"½", third:"⅓" };
-  return `<div class="pblocks${ed ? ' editing' : ''}" data-page="${page}">${shown.map((id, i) => { const hid = L.h.includes(id), w = L.w[id] || "";
-    const S = L.s[id] || {}, so = ed && pbSetOpen === id;
-    const tools = ed ? `<span class="pblbl">${t(PB_NAME[id])}</span><span class="pbtools">`
-      + `<button class="pbbtn" data-pbmove="-1" data-pbid="${id}" aria-label="${t("Move up")}"${i === 0 ? " disabled" : ""}>${PB_UP_SVG}</button>`
-      + `<button class="pbbtn" data-pbmove="1" data-pbid="${id}" aria-label="${t("Move down")}"${i === shown.length - 1 ? " disabled" : ""}>${PB_DOWN_SVG}</button>`
-      + `<button class="pbbtn" data-pbhide="${id}" aria-label="${hid ? t("Show") : t("Hide")}">${hid ? PB_EYEOFF_SVG : PB_EYE_SVG}</button>`
-      + `<button class="pbbtn pbw" data-pbwidth="${id}" aria-label="${tf("Width: {w}", { w:t(WL[w]) })}">${t(WL[w])}</button>`
-      + `<button class="pbbtn${so ? ' on' : ''}" data-pbset="${id}" aria-label="${tf("Settings for {x}", { x:t(PB_NAME[id]) })}" aria-expanded="${so}">${PB_SET_SVG}</button></span>`
-      + (so ? pbSetHTML(id, S) : "") : "";
-    const cls = (S.img === "off" ? " pb-noimg" : "") + (S.ta ? " pb-ta-" + S.ta : "") + (S.tv ? " pb-tv-" + S.tv : "");
-    return `<div class="pblock${w ? ' w-' + w : ''}${hid ? ' pbhidden' : ''}${cls}" data-pb="${id}">${tools}<div class="pbin">${parts[id]}</div></div>`; }).join("")}</div>`; }
-/* v2.98: the block's settings panel (edit mode). Defaults show as chosen: Pictures On, Text as the layout draws it, Position Middle. */
-function pbSetHTML(id, S){ const tile = pbTile(id), col = tile && gridCols() > 0;
-  const seg = (k, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-pbs="${k}" data-pbsid="${id}" data-pbsv="${v}" class="${cur === v ? 'on' : ''}">${t(l)}</button>`).join("")}</div>`;
-  const row = (l, c) => `<div class="pbsrow"><span class="pbslbl">${t(l)}</span>${c}</div>`;
-  return `<div class="pbset">`
-    + (tile ? row("Pictures", seg("img", S.img === "off" ? "off" : "on", [["on","On"],["off","Off"]])) : "")
-    + row("Text", seg("ta", S.ta || (col ? "center" : "left"), [["left","Left"],["center","Centre"],["right","Right"]]))
-    + (tile ? row("Position", seg("tv", S.tv || "middle", [["top","Top"],["middle","Middle"],["bottom","Bottom"]])) : "")
-    + `</div>`; }
-function pageEditBarHTML(page){ if(pageEdit !== page) return "";
-  return `<div class="pagedit" id="pageEditBar" role="region" aria-label="${t("Editing this page")}"><span class="pagedit-t">${t("Editing this page")}</span>`
-    + `<button class="colbtn2" id="peReset">${t("Reset")}</button><button class="colbtn2 on" id="peDone">${t("Done")}</button></div>`; }
-function wirePageEdit(){
-  const pe = app.querySelector("#pwEdit"); if(pe) pe.onclick = () => { planWeekOpen = false; planView = "week"; pageEdit = "plan"; render(); };
-  const box = app.querySelector(".pblocks.editing");
-  if(box){ const page = box.dataset.page;
-    const cur = () => { const L = pageLay(page); return { o:pageOrder(page), h:L.h, w:L.w, s:L.s }; };
-    box.querySelectorAll("[data-pbmove]").forEach(b => b.onclick = () => { const id = b.dataset.pbid, d = +b.dataset.pbmove, L = cur();
-      const vis = [...box.querySelectorAll(".pblock")].map(x => x.dataset.pb), k = vis.indexOf(id), other = vis[k + d];
-      if(!other) return; const a = L.o.indexOf(id), c = L.o.indexOf(other); L.o[a] = other; L.o[c] = id; pageLaySet(page, L); render(); });
-    box.querySelectorAll("[data-pbhide]").forEach(b => b.onclick = () => { const id = b.dataset.pbhide, L = cur();
-      L.h = L.h.includes(id) ? L.h.filter(x => x !== id) : L.h.concat(id); pageLaySet(page, L); render(); });
-    box.querySelectorAll("[data-pbwidth]").forEach(b => b.onclick = () => { const id = b.dataset.pbwidth, L = cur();
-      const nx = { "":"half", half:"third", third:"" }[L.w[id] || ""]; if(nx) L.w[id] = nx; else delete L.w[id]; pageLaySet(page, L); render(); });
-    box.querySelectorAll("[data-pbset]").forEach(b => b.onclick = () => { const id = b.dataset.pbset; pbSetOpen = pbSetOpen === id ? "" : id; render(); });
-    /* v2.98: a default value is stored as nothing */
-    box.querySelectorAll("[data-pbs]").forEach(b => b.onclick = () => { const id = b.dataset.pbsid, k = b.dataset.pbs, v = b.dataset.pbsv, L = cur();
-      const e = Object.assign({}, L.s[id]), col = pbTile(id) && gridCols() > 0;
-      const dflt = { img:"on", ta:(col ? "center" : "left"), tv:"middle" }[k];
-      if(v === dflt) delete e[k]; else e[k] = v;
-      if(Object.keys(e).length) L.s[id] = e; else delete L.s[id];
-      pageLaySet(page, L); render(); }); }
-  const dn = app.querySelector("#peDone"); if(dn) dn.onclick = () => { pageEdit = ""; pbSetOpen = ""; render(); };
-  const rs = app.querySelector("#peReset"); if(rs) rs.onclick = () => { if(!confirm(t("Put this page back as it was?"))) return; pageLaySet(pageEdit, null); render(); };
-  const es = app.querySelector("#optEditShop"); if(es) es.onclick = () => { pageEdit = "shop"; gotoPage(1); };
-  const ep = app.querySelector("#optEditPlan"); if(ep) ep.onclick = () => { pageEdit = "plan"; gotoPage(0); };
-  const ra = app.querySelector("#optPageReset"); if(ra) ra.onclick = () => { if(!confirm(t("Put the Shop and Plan pages back as they were?"))) return; try{ localStorage.removeItem("ml_pagelay"); }catch(e){} render(); };
-}
 var shopPick = false;   // v3.93: the "Which shop are you at?" sheet, from the pin in the top bar. var: render() reads it at boot
 function shopChoices(){ return [{id:"auto",name:t("Auto-detect")},{id:"home",name:t("Home")},...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)),...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden),{id:"other",name:t("Other")}].filter(Boolean); }   // v3.10
 function newShopHTML(){ return smStoreAdding ? `<div class="smaddrow"><input id="smStoreName" placeholder="${t("Shop name")}" aria-label="${t("Shop name")}" autocomplete="off" /><button class="colbtn" id="smStoreAddGo" style="width:auto;padding:0 12px">${t("Add")}</button></div>` : ""; }
@@ -6505,7 +6433,7 @@ function cardDb(){ return new Promise((res, rej) => { let late = false; const to
     try{ const r = indexedDB.open(CARD_DB, 2);   // v3.43: version 2 adds the copy store
       r.onupgradeneeded = () => { const db = r.result; if(!db.objectStoreNames.contains(CARD_STORE)) db.createObjectStore(CARD_STORE); if(!db.objectStoreNames.contains(CARD_COPY)) db.createObjectStore(CARD_COPY); };
       r.onsuccess = () => { clearTimeout(to); if(late){ try{ r.result.close(); }catch(e){} return; } res(r.result); };
-      r.onerror = () => { clearTimeout(to); rej(r.error); }; r.onblocked = () => { clearTimeout(to); rej(new Error("blocked")); };
+      r.onerror = () => { clearTimeout(to); rej(r.error); }; r.onblocked = () => { late = true; clearTimeout(to); rej(new Error("blocked")); };
     }catch(e){ clearTimeout(to); rej(e); } }); }
 function cardDbDo(mode, fn, store){ store = store || CARD_STORE; return cardDb().then(db => new Promise((res, rej) => { try{ const tx = db.transaction(store, mode), st = tx.objectStore(store);
     const out = fn(st); tx.oncomplete = () => { db.close(); res(typeof out === "function" ? out() : (out && out.result !== undefined ? out.result : undefined)); };
@@ -6523,17 +6451,30 @@ function cardCopyCheck(){ return cardDbDo("readonly", st => { const g = st.get("
     if(!cur.length && back.length){ try{ localStorage.setItem("ml_cards", String(copy)); _cardsBack = back.length; }catch(e){} }
     else if(cur.length && !copy){ cardCopyPut(localStorage.getItem("ml_cards")); }   // the first copy, for cards added before v3.43
   }).catch(() => {}); }
+function cardPhKept(id){ const c = cardsParse(localStorage.getItem("ml_cards")).find(x => x.id === id); return !!(c && c.photo); }   // v4.09: it has a photo, even if it can't be read just now
+/* v4.09 (O: "I had taken pictures of all the cards … all the pictures are now gone"): the store failing to open once made every card look as if it had no photo; the next
+   card added wrote that down, and the next start deleted the photos themselves. Now nothing is taken from a failure: the store is tried again (after a while, and when
+   the app comes back to the front), and a photo still in the store whose card lost its mark is put back on the card. A photo is deleted only with its card, or by Remove. */
+var _cardPhBusy = false, _cardPhTries = 0;
 function cardPhotosLoad(){
-  if(!_cardPhOk){ _cardPhReady = true; return Promise.resolve(); }
+  if(typeof window === "undefined" || !window.indexedDB){ _cardPhReady = true; return Promise.resolve(); }
+  if(_cardPhBusy) return Promise.resolve(); _cardPhBusy = true;
   return cardCopyCheck().then(() => cardDbDo("readonly", st => { const k = st.getAllKeys(), v = st.getAll(); return () => ({ keys:k.result || [], vals:v.result || [] }); })).then(r => {
     r.keys.forEach((k, i) => { if(!_cardPh.has(k)) _cardPh.set(k, r.vals[i]); });
-    _cardPhReady = true;
-    const cards = cardsParse(localStorage.getItem("ml_cards")), byId = new Map(cards.map(c => [c.id, c]));
-    for(const id of [..._cardPh.keys()]){ const c = byId.get(id); if(!c || !c.photo){ _cardPh.delete(id); cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }   // a card gone, or its photo removed, while a write was in flight
+    _cardPhOk = true; _cardPhReady = true;
+    const raw = localStorage.getItem("ml_cards"), cards = cardsParse(raw), byId = new Map(cards.map(c => [c.id, c])); let back = 0;
+    for(const id of [..._cardPh.keys()]){ const c = byId.get(id);
+      if(c && !c.photo && !c.nophoto){ c.photo = "idb"; back++; continue; }
+      if(c ? c.nophoto && !c.photo : raw !== null){ _cardPh.delete(id); cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }   // a card gone, or its photo removed, while a write was in flight or the store was closed
+    if(back){ try{ localStorage.setItem("ml_cards", JSON.stringify(cards)); cardCopyPut(JSON.stringify(cards)); }catch(e){ back = 0; } }
     cards.forEach(c => { if(typeof c.photo === "string" && /^data:/.test(c.photo)){ _cardPh.set(c.id, c.photo); cardPhStore(c.id, c.photo); } });   // move the inline photos (inline until stored)
-    if(cards.some(c => c.photo === "idb") && (cardShow || cardEdit)) render();
+    if(cardEdit && cardEdit.id && !cardEdit.photo && !cardEdit.nophoto) cardEdit.photo = _cardPh.get(cardEdit.id) || "";   // its form was opened before the photos were read
+    if((cards.some(c => c.photo === "idb") || back) && (cardShow || cardEdit || (optOpen && !typingNow()))) render();
     if(_cardsBack){ showToast(tf("{n} cards brought back from this phone's copy", { n:_cardsBack })); _cardsBack = 0; render(); }   // v3.43
-  }).catch(() => { _cardPhOk = false; _cardPhReady = true; console.log("[cards] photo store unavailable"); }); }
+    else if(back) showToast(back === 1 ? t("1 card photo brought back") : tf("{n} card photos brought back", { n:back }));
+  }).catch(() => { _cardPhOk = false; _cardPhReady = true; console.log("[cards] photo store unavailable");
+    const w = [4000, 20000, 90000][_cardPhTries++]; if(w) setTimeout(cardPhotosLoad, w); }).then(() => { _cardPhBusy = false; }); }
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !_cardPhOk && _booted) cardPhotosLoad(); });
 function cardFor(store){ if(store && noCardGet().includes(store.id)) return null;   /* v3.39: "No card at this shop" is obeyed — it only stopped the asking before */
   return cardForStore(cardsGet(), store, chainOfStore); }   // v2.56 item 8 / v3.04: the logic is js/cards.js
 var cardRead = null;   // v2.35 { busy, step } | { err } while a card's photo is read. var: render() reads it at boot
@@ -6874,13 +6815,13 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const cn=app.querySelector("#cartNavP"); if(cn) cn.onclick=()=>gotoPage(1);
   wireListsSheet();
   wireSmartSheet();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   wireUserTiles();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
   const bk=app.querySelector("#setBack"); if(bk) bk.onclick=()=>{ optQuery=""; gotoPage(settingsFrom); };   // ‹ back slides to where we came from
-  const pns=app.querySelector("#planNavS"); if(pns) pns.onclick=()=>{ optQuery=""; gotoPage(0); };   // Plan tab
-  const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>{ optQuery=""; gotoPage(1); };   // Shop lies to the left → slides in from the left
+  const pns=app.querySelector("#planNavS"); if(pns) pns.onclick=()=>gotoPage(0);   // Plan tab; v4.09: a search stays, as the page does (openSettings)
+  const cn=app.querySelector("#cartNav"); if(cn) cn.onclick=()=>gotoPage(1);   // Shop lies to the left → slides in from the left
   const ol=app.querySelector("#optLook"); if(ol) ol.onclick=()=>{ if(tileLook()) lookArea="page"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };
   const otl=app.querySelector("#optTileLook"); if(otl) otl.onclick=()=>{ if(!tileLook()) lookArea="tiles"; _lookY=window.scrollY||0; setLook=true; optQuery=""; render(); window.scrollTo(0,0); };   // v3.75: Advanced tile look (v3.92: in Look, under Advanced look)
   app.querySelectorAll("[data-lk-area]").forEach(b=>b.onclick=()=>{ if(lookArea!==b.dataset.lkArea){ lookArea=b.dataset.lkArea; render(); window.scrollTo(0,0); } });   // v3.49
@@ -6899,7 +6840,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
   wireEditSheet();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); };
 }
 /* v1.77 item 3: which sections are folded. Keyed by the section's own name rather than its index, so
@@ -6917,7 +6858,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
    v2.18: everyday Tiles is open by default now that its colours moved to the look page; the look page's sections start folded, as its index. */
 /* v2.18 (R12): Settings has two layers — everyday settings, and "Customise the look" on its own page — and a
    search across both. Memory only: the look page is where you are, not a preference, and a search left on would
-   make Settings look broken the next time. var, not let: boot-order rule. */
+   make Settings look broken the next day. var, not let: boot-order rule. */
 var setLook = false, optQuery = "", _lookY = 0;
 var lookArea = "page";   // v3.49: which area the Advanced look page shows — memory only. var: boot-order rule
 /* v3.48 (the household: "the advanced look should be a feature that could be paid for in future"): the extras — what may one day
@@ -6940,17 +6881,17 @@ const lookName = area => area==="tiles" || area==="heads" ? "Advanced tile look"
    longer read or written). A few settings have a page inside their section (OPT_SUB): in the template they sit between two
    .optsubat markers, after the row (data-optgo) that opens them. One page's rows at a time is done with classes in groupOptions,
    so every row is always in the page and the search still finds it. var: boot-order rule. */
-var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen (v3.74: kept over the app's own reloads, see reloadHere)
+var optPg = "";   // "" the first screen, a section's name, or an OPT_SUB page; memory only, so a launch opens the first screen (v3.74: kept over the app's own reloads, see reloadHere; v4.09: and over a look at Shop or Plan, see openSettings)
 const OPT_SUB = { "Your account":{ sect:"Account", back:"Account" }, "Privacy":{ sect:"Account", back:"Account" },
   "Leave or erase":{ sect:"Account", back:"Account" } };
 /* v3.74 (the household, of Store, Sort, Fly to cart and History: "instead of opening a new page … I'd like it to drop down below"): rows that open in place. Written like
    a page inside a section (between the .optsubat markers), but the row is a data-optfold and its rows show under it while it is open. Open until the
    section is left; a page becomes a fold by moving its name here. var: boot-order rule. */
-const OPT_FOLD = { "Icons":"Look", "Store":"Shopping", "Sort":"Shopping", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices & cards":"Shopping", "Memberships":"Shopping", "Cards":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
-const OPT_FOLD_IN = { "Fly to cart":"Behaviour", "Memberships":"Prices & cards", "Cards":"Prices & cards", "Restore":"Backup", "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the ones around it are open
+const OPT_FOLD = { "Icons":"Look", "Store":"Shopping", "Sort":"Shopping", "Behaviour":"Shopping", "Fly to cart":"Shopping", "Adding":"Shopping", "Prices":"Shopping", "Membership":"Shopping", "Memberships":"Shopping", "People":"Account", "History":"Account", "Backup":"Account", "Restore":"Account", "From this phone":"Account", "From online":"Account" };
+const OPT_FOLD_IN = { "Fly to cart":"Behaviour", "Memberships":"Membership", "Restore":"Backup", "From this phone":"Restore", "From online":"Restore" };   // v3.75: a fold inside a fold: it shows only while the ones around it are open
 const foldPath = k => { const a = []; for(let x=k; x; x=OPT_FOLD_IN[x]) a.push(x); return a; };   // the fold and those around it
 /* v3.77 (the household: "I would like the setting to be fitting in one page"): a fold that holds a whole group. Its rows keep their names and their (i), as on the page itself */
-const OPT_FOLD_GROUP = new Set(["Behaviour", "Adding", "Prices & cards"]);
+const OPT_FOLD_GROUP = new Set(["Behaviour", "Adding", "Prices", "Membership"]);
 var optFolds = new Set();
 const OPT_SECT_IC = { "Look":()=>PALETTE_SVG, "Shopping":()=>CART2_SVG, "Planning":()=>CALP_SVG, "Account":()=>ME_SVG, "Help":()=>HELP_SVG };
 const OPT_SORT_NAME = { ai:"✨ AI", location:"Location", cat:"Category", alpha:"A–Z" }, OPT_FLY_NAME = { off:"Off", fast:"Fast", normal:"Normal", slow:"Slow" };
@@ -7117,9 +7058,11 @@ function optCards(){ const page=document.querySelector(".optpage"); if(!page) re
       k.classList.add("optcell"); if(!prev) k.classList.add("cdtop"); prev=k; }
     end(); }); }
 function wireOptions(){
-  const obr=app.querySelector("#optOnbReset"); if(obr) obr.onclick=()=>{   // v2.48 keep only the visit days, ask the rest again
+  app.querySelectorAll("[data-opt-onb]").forEach(b=>b.onclick=()=>{   // v4.09: a switch. Off: asked nothing, the answers kept. On: v2.48, keep only the visit days, ask the rest again
+    if(b.dataset.optOnb!=="1"){ onbSet(o=>{ o.off=1; }); _whichOpen=false; render(); return; }
+    if(!onbGet().off) return;
     const v=onbGet().visits; try{ localStorage.setItem("ml_onb", JSON.stringify(v ? {fresh:1, visits:v} : {fresh:1})); }catch(e){}
-    _onbLater={}; _onbShopsOpen=false; showToast(t("They will ask again")); render(); };
+    _onbLater={}; _onbShopsOpen=false; showToast(t("They will ask again")); render(); });
   const optBg=app.querySelector("#optBg"); if(optBg) optBg.onclick=()=>{ optOpen=false; render(); };
   const optS=app.querySelector("#optSheet"); if(optS) optS.onclick=e=>e.stopPropagation();
   const oca=app.querySelector("#optCollapseAll"); if(oca) oca.onclick=()=>{
@@ -7148,7 +7091,7 @@ function wireOptions(){
   app.querySelectorAll("[data-opt-feed]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_feed", b.dataset.optFeed); }catch(e){} render(); if(feedOn()) feedRefreshMaybe(); });   // v3.19
   app.querySelectorAll("[data-opt-sharepx]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_sharepx", b.dataset.optSharepx); }catch(e){} render(); });   // v2.47
   app.querySelectorAll("[data-opt-rcptask]").forEach(b=>b.onclick=()=>{ try{ localStorage.setItem("ml_rcptask", b.dataset.optRcptask); }catch(e){} render(); });   // v2.17
-  const opc=app.querySelector("#optPriceClear"); if(opc) opc.onclick=()=>{ if(confirm(t("Forget every remembered price, and what you spent, in this list?"))){ const now=Date.now(); state.prices={}; state.spend=[]; state.clr=Object.assign({}, state.clr, { prices:now, spend:now }); save(); render(); } };
+  const opc=app.querySelector("#optPriceClear"); if(opc) opc.onclick=()=>{ if(confirm(t("Forget every remembered price, and all the spending, for everyone on this list?"))){ const now=Date.now(); state.prices={}; state.spend=[]; state.clr=Object.assign({}, state.clr, { prices:now, spend:now }); save(); render(); } };
   wireLookPage();   // v3.26: the Advanced look page's handlers
   const ozm=app.querySelector("#optZoomMinus"); if(ozm) ozm.onclick=()=>setDensity(dens()-0.1);
   const ozp=app.querySelector("#optZoomPlus"); if(ozp) ozp.onclick=()=>setDensity(dens()+0.1);
@@ -7524,7 +7467,7 @@ const MARKET_LOOK = { ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v1
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23]?$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7620,7 +7563,7 @@ function optionsBody(){
       + step(-1,t("Darker")) + step(1,t("Lighter"))
       + `${Object.keys(pal).map(sw).join("")}</div></div>`;
   };
-  const subhead=x=>`<div class="optsub">${t(x)}</div>`, yd=x=>`<div class="optsub" data-find="${t("Your data")}">${t(x)}</div>`;
+  const subhead=(x,find)=>`<div class="optsub"${find ? ` data-find="${t(find)}"` : ""}>${t(x)}</div>`, yd=x=>`<div class="optsub" data-find="${t("Your data")}">${t(x)}</div>`;
   /* v1.12 grouped settings; v1.29 the HR variant.
      v1.77 item 3: a section header is a button now, and the rows under it are folded into a body by
      groupOptions() after the render. Settings is sixteen colour rows long since v1.76 — an index you
@@ -7730,14 +7673,13 @@ function optionsBody(){
     <div class="opthint">${t("While the cart has something in it, so the phone does not dim and lock mid-aisle.")}</div>
     ${state.members.length ? `${row(t("Say when I'm shopping"), `<div class="seg optsw"><button data-opt-sayshop="1" class="${sayShopOn()?'on':''}">${t("On")}</button><button data-opt-sayshop="0" class="${!sayShopOn()?'on':''}">${t("Off")}</button></div>`)}${/* v3.23: from People */""}
     <div class="opthint">${t("While you tick things off at a shop, the others see which shop — only its name, for an hour and a half, gone when you finish.")}</div>` : ""}
-    ${/* v3.74 (the household): the questions come up while shopping, so their row is here, not in Help */""}${row(t("First-time questions"), `<button class="storechip" id="optOnbReset">${t("Ask again")}</button>`)}<div class="opthint">${t("Your shops, pinning a shop, the aisle map and the how-it-works tip each ask once. This brings back any you answered with Skip or Never.")}</div>
-    <i class="optsubat" data-optsub=""></i><i class="optgap"></i>
+    ${/* v3.74 (the household): the questions come up while shopping, so their row is here, not in Help */""}${/* v4.09 (O: "a button that I don't even know whether I pressed it or not, and whether it's on or not") */""}${row(t("First-time questions"), `<div class="seg optsw"><button data-opt-onb="1" class="${!onbGet().off?'on':''}">${t("On")}</button><button data-opt-onb="0" class="${onbGet().off?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Your shops, which shop you are in, pinning it, its aisle map and the first steps are each asked once. Off stops them. Turning it on again also brings back the ones you skipped.")}</div>
+    <i class="optsubat" data-optsub=""></i>${/* v4.09 (O: "store, sort, behaviour, adding … that be under your shop") */""}
     <button class="optgo optfold" data-optfold="Adding" aria-expanded="${optFolds.has("Adding")}"><span class="optsname">${t("Adding")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Adding"></i>${subhead("Adding")}
     ${/* the round +: this phone's own side and order */srchAlign()==="bar" ? `${row(t("The + sits on the"), `<div class="seg"><button data-opt-addside="l" class="${addSide()==="l"?'on':''}">${t("Left")}</button><button data-opt-addside="r" class="${addSide()==="r"?'on':''}">${t("Right")}</button></div>`)}
     <div class="opthint">${t("On Shop and on Plan. Its colours, and the order of what it opens, are in Look › Advanced look › + button.")}</div>` : ""}
     ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
     ${canTalkRec() ? `${row(t("Talk without the keyboard"), `<div class="seg optsw"><button data-opt-talkrec="1" class="${talkRecOn()?'on':''}">${t("On")}</button><button data-opt-talkrec="0" class="${!talkRecOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Talk listens as soon as you press it, and your voice goes to Google to become text; the app keeps no recording. Off, Talk opens the keyboard, whose own microphone is Apple's. Each phone has its own choice.")}</div>` : ""}
-    ${/* v3.77 (the household: "maybe you should bring it to shopping"): it adds to a list, so it is next to Smart add */""}${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
     ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("What you add with + is kept in Regulars straight away, not only after a shop.")}</div>
     ${row(t("Ideas for each category"), `<div class="seg optsw"><button data-opt-ideas="1" class="${ideasOn()?'on':''}">${t("On")}</button><button data-opt-ideas="0" class="${!ideasOn()?'on':''}">${t("Off")}</button></div>`)}
@@ -7747,12 +7689,21 @@ function optionsBody(){
     ${predictCfg.freq==='weekly' ? `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Day")}</span><div class="optwide">
       <div class="daychips">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>{ const dv=(i+1)%7; return `<button class="daychip ${predictCfg.day===dv?'on':''}" data-pred-day="${dv}">${d}</button>`; }).join("")}</div></div></div>` : ""}
     <div class="opthint">${t("Suggests restocking items on your schedule, from how often you buy them — on your device. Adds only when you tap.")}</div>` : ""}` : ""}
-    <i class="optsubat" data-optsub=""></i><button class="optgo optfold" data-optfold="Prices & cards" aria-expanded="${optFolds.has("Prices & cards")}"><span class="optsname">${t("Prices & cards")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Prices & cards"></i>${subhead("Prices & cards")}${/* v3.48: receipts, prices, memberships and cards together (were under Smart features and Your data) */""}
-    ${(view!=="lists") ? `
+    ${/* v3.77 (the household: "maybe you should bring it to shopping"): it adds to a list. v4.09 (O: "right at the bottom … It's never really used"): the last row of Adding */""}${(view!=="lists") ? `${row(t("Siri & Shortcuts"), `<button class="storechip" id="optSiri">${t("Set up Siri")}</button>`)}<div class="opthint">${t("Add to any of your lists by voice from anywhere, with an iPhone Shortcut. On Android, share any text to Market List.")}</div>` : ""}
+    <i class="optsubat" data-optsub=""></i>${/* v4.09 (O: "the price stuff should have its own … island or menu"; "another one for cards … called membership"): Prices & cards was one row. Shelf prices stays last, greyed: it
+          needs a price service that is not set up (feedReady), so there is nothing to switch */""}
+    ${(view!=="lists") ? `<i class="optgap"></i><button class="optgo optfold" data-optfold="Prices" aria-expanded="${optFolds.has("Prices")}"><span class="optsname">${t("Prices")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Prices"></i>${subhead("Prices")}
+    <button class="optaction" id="optCompare" data-find="${t("Which store is cheaper for this list")}">${t("Which store is cheaper")}</button>
+    <button class="optaction" id="optSpend">${t("What we spend")}</button>
       ${row(t("Read the receipt after a shop"), `<div class="seg optsw"><button data-opt-rcptask="1" class="${rcptAskOn()?'on':''}">${t("On")}</button><button data-opt-rcptask="0" class="${!rcptAskOn()?'on':''}">${t("Off")}</button></div>`)}
-      <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${(()=>{ const pc=Object.keys(state.prices||{}).length; return pc ? (pc===1 ? tf("{n} item with a remembered price. Kept in this list, shared only with the people on it.", { n:pc }) : tf("{n} items with a remembered price. Kept in this list, shared only with the people on it.", { n:pc })) : t("Read a receipt after a shop and the app remembers what you paid at each store. Free."); })()}</div>
-      ` : ""}
-    ${(view!=="lists") ? `<button class="optgo optfold" data-optfold="Memberships" aria-expanded="${optFolds.has("Memberships")}"><span class="optsname">${t("Memberships")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Memberships"></i>${subhead("Memberships")}${/* v2.20 the 10% shop: which memberships the household has, the rules (they change), this month */""}
+      <div class="opthint">${(()=>{ const pc=Object.keys(state.prices||{}).length; return pc ? (pc===1 ? tf("{n} item with a remembered price. Kept in this list, shared only with the people on it.", { n:pc }) : tf("{n} items with a remembered price. Kept in this list, shared only with the people on it.", { n:pc })) : t("Read a receipt after a shop and the app remembers what you paid at each store. Free."); })()}</div>
+      ${row(t("Share my prices with others"), `<div class="seg optsw"><button data-opt-sharepx="1" class="${sharePxOn()?'on':''}">${t("On")}</button><button data-opt-sharepx="0" class="${!sharePxOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Shares receipt prices, never your list or your card.")}</div>
+      ${(sharePxOn() && !shareEmailAcct()) ? `<div style="margin:0 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Add your email in Your account to share yours — you can already see others'.")}</div>` : ""}
+      ${feedReady() ? `${row(t("Weekly shelf prices"), `<div class="seg optsw"><button data-opt-feed="1" class="${feedOn()?'on':''}">${t("On")}</button><button data-opt-feed="0" class="${!feedOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.19 */""}${t("Once a week the app asks a price service (Apify) for the shelf prices of the products you pinned in Edit item › More › Shelf prices. Product names and ids are sent, nothing about you. Household use only — the supermarkets' terms do not allow scraping.")}</div>`
+        : `<div class="optrow optdim" id="optFeedOff"><span class="optlabel">${t("Weekly shelf prices")}<span class="olb-s">${t("Not set up yet")}</span></span><span class="optctrl"><div class="seg optsw"><button disabled>${t("On")}</button><button class="on" disabled>${t("Off")}</button></div></span></div>`}
+      ${/* v4.09 (O: it "is going to clear everything"): red, last and set apart, as Leave or erase is; and it says for whom */""}${(Object.keys(state.prices||{}).length || (state.spend||[]).length) ? `<div class="optdanger optapart" role="group" aria-label="${t("Clear prices and spending")}"><button class="optaction" id="optPriceClear">${t("Clear prices and spending")}</button><div class="optdhint">${t("For everyone on this list.")}</div></div>` : ""}` : ""}
+    <i class="optsubat" data-optsub=""></i><i class="optgap"></i><button class="optgo optfold" data-optfold="Membership" aria-expanded="${optFolds.has("Membership")}"><span class="optsname">${t("Membership")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Membership"></i>${subhead("Membership")}
+    ${(view!=="lists") ? `<button class="optgo optfold" data-optfold="Memberships" data-find="${t("Memberships")}" aria-expanded="${optFolds.has("Memberships")}"><span class="optsname">${t("Monthly 10% off")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Memberships"></i>${subhead("Monthly 10% off", "Memberships")}${/* v2.20 the 10% shop: which memberships the household has, the rules (they change), this month */""}
       ${Object.keys(CHAINS).map(k=>{ const c=memb()[k], p=periodOf(new Date(), c.day), u=c.used[p.key];
         return `${row(esc(CHAINS[k].name), `<div class="seg optsw"><button data-memb-on="${k}|1" class="${c.on?'on':''}">${t("On")}</button><button data-memb-on="${k}|0" class="${!c.on?'on':''}">${t("Off")}</button></div>`)}
         ${c.on ? `<div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${t("Its rules")}</span><div class="optwide"><div class="numgrid">
@@ -7764,26 +7715,16 @@ function optionsBody(){
           <button class="storechip" data-memb-used="${k}|${u?0:1}">${u?t("Not used yet"):t("Used it")}</button></div>
         ` : ""}`; }).join("")}
       <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("10% off one shop a month. Match these to your membership's rules.")}</div>
-      <i class="optsubat" data-optsub="Prices & cards"></i><button class="optgo optfold" data-optfold="Cards" aria-expanded="${optFolds.has("Cards")}"><span class="optsname">${t("Cards")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Cards"></i><div class="optsub" data-find="${t("Cards at the till")}">${t("Cards")}</div>${/* v2.31 item 5: kept on this phone only */""}
+      <i class="optsubat" data-optsub="Membership"></i><div class="optsub" data-find="${t("Cards at the till")}">${t("Cards")}</div>${/* v2.31 item 5: kept on this phone only */""}
       ${cardsGet().map(c=>row(esc(c.name), `<div class="seg"><button data-card-open="${esc(c.id)}">${t("Show")}</button><button data-card-edit="${esc(c.id)}">${t("Edit")}</button></div>`)).join("")}
+      ${/* v4.09 (O: "it would be nice to be able to add a card in there directly as well"): the same panel as Shop's */""}<button class="optaction" id="optCardAdd" data-card-add="1">+ ${t("Add a card")}</button>
       ${row(t("Ask for a card after a shop"), `<div class="seg optsw"><button data-opt-cardask="1" class="${cardAskOn()?'on':''}">${t("On")}</button><button data-opt-cardask="0" class="${!cardAskOn()?'on':''}">${t("Off")}</button></div>`)}
-      <div class="snapnote">${t("On this phone only. A card comes up when you finish a shop at its store, and from the cards button at the top of Shop.")}</div>` : ""}
-    ${cardsGet().length ? `<button class="optaction" id="optCardsCopy" style="margin-top:10px">${t("Save a copy of my cards")}</button>` : ""}
-    <button class="optaction" id="optCardsBack" style="margin-top:10px">${t("Bring back cards from a copy")}</button>
-    <div style="margin:6px 2px 10px;font-size:12.5px;color:var(--muted2);font-weight:600">${/* under buttons, not a row: not an .opthint (v232) */""}${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")}</div>
-    <i class="optsubat" data-optsub="Prices & cards"></i>
-    ${/* v3.77 (the household: shorter lines, memberships and cards above, shelf prices last): sharing, what is remembered, then shelf prices, greyed: they need a price service that is
-          not set up (feedReady), so there is nothing to switch */""}${(view!=="lists") ? `
-      ${row(t("Share my prices with others"), `<div class="seg optsw"><button data-opt-sharepx="1" class="${sharePxOn()?'on':''}">${t("On")}</button><button data-opt-sharepx="0" class="${!sharePxOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Shares receipt prices, never your list or your card.")}</div>
-      ${(sharePxOn() && !shareEmailAcct()) ? `<div style="margin:0 2px 8px;font-size:12.5px;color:var(--muted2);font-weight:600">${t("Add your email in Your account to share yours — you can already see others'.")}</div>` : ""}
-      ${/* v3.56: moved here from Your data — it is about prices */""}${(view!=="lists" && (Object.keys(state.prices||{}).length || (state.spend||[]).length)) ? `<button class="optaction" id="optPriceClear" style="margin-top:10px">${t("Clear prices and spending")}</button>` : ""}
-      ${feedReady() ? `${row(t("Weekly shelf prices"), `<div class="seg optsw"><button data-opt-feed="1" class="${feedOn()?'on':''}">${t("On")}</button><button data-opt-feed="0" class="${!feedOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.19 */""}${t("Once a week the app asks a price service (Apify) for the shelf prices of the products you pinned in Edit item › More › Shelf prices. Product names and ids are sent, nothing about you. Household use only — the supermarkets' terms do not allow scraping.")}</div>`
-        : `<div class="optrow optdim" id="optFeedOff"><span class="optlabel">${t("Weekly shelf prices")}<span class="olb-s">${t("Not set up yet")}</span></span><span class="optctrl"><div class="seg optsw"><button disabled>${t("On")}</button><button class="on" disabled>${t("Off")}</button></div></span></div>`}` : ""}
+      <div class="opthint">${t("On this phone only. A card comes up when you finish a shop at its store, and from the cards button at the top of Shop.")}</div>` : ""}
+    ${/* v4.09 (O: "Can you make this i button, so that it's a bit less clunky with too much text?"): the two buttons are one row, its text behind the (i) */""}${row(`${t("Copy of my cards")}${cardsGet().length ? `<span class="olb-s" id="optCardsN">${t("In the copy:")} ${cardsCopySays()}</span>` : ""}`, `<div class="cardcopy">${cardsGet().length ? `<button class="storechip" id="optCardsCopy" aria-label="${t("Save a copy of my cards")}">${t("Save")}</button>` : ""}<button class="storechip" id="optCardsBack" aria-label="${t("Bring back cards from a copy")}">${t("Bring back")}</button></div>`)}
+    <div class="opthint">${t("Cards are kept on this phone only, with a second copy the app brings back by itself. Keep a saved copy in Files or iCloud Drive for a lost or reset phone — it holds the cards' numbers and photos.")} ${t("Bring back also gives a card that lost its picture the one in the copy.")}</div>
     <i class="optsubat" data-optsub=""></i>
-    ${/* v3.96 (O: "All of this should be in the settings itself"): always open */""}${view!=="lists" ? `<i class="optgap"></i>${subhead("Tools")}
-    <button class="optaction" id="optFridge">${t("What's in the fridge?")}</button>
-    <button class="optaction" id="optCompare" data-find="${t("Which store is cheaper for this list")}">${t("Which store is cheaper")}</button>
-    <button class="optaction" id="optSpend">${t("What we spend")}</button>` : ""}
+    ${/* v3.96 (O: "All of this should be in the settings itself"): always open. v4.09: the prices' two rows are in Prices */""}${view!=="lists" ? `<i class="optgap"></i>${subhead("Tools")}
+    <button class="optaction" id="optFridge">${t("What's in the fridge?")}</button>` : ""}
     ${sect("Planning")}${/* v3.74 (the household): what the Plan tab has to set */""}
     ${(view!=="lists") ? `<div class="optsub">${t("Plan & recipes")}</div>${/* v3.23: a subhead of Smart features */""}${row(t("Meal slots"), `<div class="seg optsw"><button data-opt-mealslots="1" class="${mealSlotsOn()?'on':''}">${t("On")}</button><button data-opt-mealslots="0" class="${!mealSlotsOn()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("Breakfast, lunch, dinner or snack on each planned meal.")}</div>
@@ -8082,7 +8023,7 @@ function wire(){
   const et=app.querySelector("#elseToggle"); if(et) et.onclick=()=>{ elseOpen=!elseOpen; render(); };   // v2.22 R17
   wireAddSheet();
   wireSmartSheet(); wireVoice(); wireSiri();
-  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePageEdit(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); wireFridge(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   { const cb=app.querySelector("#checkedbar.drop"); if(_cartDropping){ const done=()=>{ _cartDropping=false; };
       if(cb && !matchMedia("(prefers-reduced-motion: reduce)").matches){ cb.addEventListener("animationend", done, { once:true }); setTimeout(done, 700); } else done(); } }
   const chh=app.querySelector("#checkedHead"); if(chh) chh.onclick=()=>{ if(_cartDropping) return;   /* v2.72: a stray tap from the tick that moved the list */
@@ -8362,7 +8303,6 @@ function wireEditSheet(){
 function curPageIdx(){ return optOpen ? 2 : (view==="plan" ? 0 : 1); }
 function applyPage(idx){
   catEntry=null; quickEdit=null;
-  if(pageEdit && pageEdit !== (idx===0 ? "plan" : idx===1 ? "shop" : "")) pageEdit = "";   // v2.95 leaving the page leaves edit mode
   if(idx===2){ optOpen=true; return; }
   optOpen=false;
   if(idx===0){ view="plan"; } else { view="detail"; shopMode=true; }
@@ -8382,7 +8322,7 @@ function setTransSpd(v){ transSpd=v; setLS("ml_transspd",v); render(); }
    halfway down it — but a page you scrolled is a page you scrolled, so all three are remembered.
    Restored after the render AND again on the next frame: the new page's content does not have its
    full height until it has been laid out, so a single scrollTo before that lands short. */
-const _pageY={};
+const _pageY={}; let _setKept=false;   // _setKept: Settings was left for another page, and opens again where it was (openSettings)
 /* v1.14/1.18 single-layer transition: render the new page, then slide/fade the incoming .wrap in
    from the correct side. No cloned "ghost" layer, so the old and new screens can never be on
    screen at the same time. As of v1.18 the fixed header (.topfix) lives OUTSIDE .wrap (so an
@@ -8394,7 +8334,7 @@ function transitionTo(idx){
   if(idx===from){ render(); return; }
   const dir = idx>from ? 1 : -1;                                  // 1 → new page enters from the right (it lies to the right)
   applyPage(idx);
-  _pageY[from]=window.scrollY||window.pageYOffset||0;
+  _pageY[from]=window.scrollY||window.pageYOffset||0; if(from===2) _setKept=true;
   window.scrollTo(0,0);
   render();
   const backY=_pageY[idx]||0;
@@ -8504,7 +8444,11 @@ function wireSiri(){
 function takePendingOutside(){ let o=null; try{ o=JSON.parse(sessionStorage.getItem("ml_pendingoutside")||"null"); sessionStorage.removeItem("ml_pendingoutside"); }catch(e){}
   if(o && o.text) addFromOutside(o.text, o.source); }
 function gotoPage(idx){ closeFan(); closePhotoAsk(); transitionTo(idx); }
-function openSettings(){ const i=curPageIdx(); if(i!==2){ settingsFrom=i; setLook=false; optPg=""; optQuery=""; optFolds.clear(); chipMenu=""; } gotoPage(2); }   // always on its first screen, where the styles are (it used to open on the page it was left on); from the gear, or a tile of your own; its ‹ goes back to that page
+/* v4.09 (O: "If I go back to shop or plan, I want to be able to go back to setting to the same place"): the gear, or a tile of your own, opens Settings where it was
+   left: the page, its area, the rows that are open, the search, and how far down (_pageY). Memory only: the app opened again starts on the first screen, where the
+   styles are, and so does Settings after anything that closed it another way (a new list, another person). ‹ goes up a page, and from the first screen back to
+   the page the gear was on. */
+function openSettings(){ const i=curPageIdx(); if(i!==2 && !_pageAnim){ settingsFrom=i; chipMenu=""; if(!_setKept){ setLook=false; optPg=""; optQuery=""; optFolds.clear(); _pageY[2]=0; } _setKept=false; } gotoPage(2); }
 // v1.20 swipe-between-pages is disabled — navigation is via the bottom nav only (the transition
 // still animates, sliding in the logical direction based on the pages' relative positions).
 let _swipe=null, _drag=null;

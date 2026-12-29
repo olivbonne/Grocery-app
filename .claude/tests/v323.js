@@ -55,7 +55,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     await pg.click('#optDiagFold'); await pg.waitForTimeout(400);
     await pg.evaluate(() => document.querySelector('#optDiagFold').scrollIntoView({ block: 'start' })); await pg.waitForTimeout(200);
     if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-diag.png') });
-    const d1 = { fold: await pg.getAttribute('#optDiagFold', 'aria-expanded'), ai: await vis('#optDiag'), price: await vis('#optPriceDiag'), loc: await vis('#optLocDiag'), conn: await vis('#optConnDiag'), onb: await vis('#optOnbReset') };
+    const d1 = { fold: await pg.getAttribute('#optDiagFold', 'aria-expanded'), ai: await vis('#optDiag'), price: await vis('#optPriceDiag'), loc: await vis('#optLocDiag'), conn: await vis('#optConnDiag'), onb: await vis('[data-opt-onb]') };
     ok('…a tap shows AI, price and location diagnostics, the connection check and First-time questions', d1.fold === 'true' && d1.ai && d1.price && d1.loc && d1.conn && d1.onb, JSON.stringify(d1));
     await pg.click('#optDiagFold'); await pg.waitForTimeout(300);
     /* the search */
@@ -67,7 +67,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     /* SUPERSEDED by v3.41: the action is called "Read receipt" now (the household); still protects: the search finds it, focus kept */
     ok('typing "receipt" shows "→ Read receipt", the field still focused (no redraw)', a1.shown.length === 1 && /Read receipt/.test(a1.shown[0]) && a1.focus === 'optSearch', JSON.stringify(a1));
     await pg.fill('#optSearch', ''); await pg.click('#optSearch'); await pg.keyboard.type('spend', { delay: 20 }); await pg.waitForTimeout(400);
-    await pg.locator('#optSpend').click();   /* SUPERSEDED by v3.96: a row of Shopping again, no action of the search */ await pg.waitForTimeout(600);
+    /* v4.09: in the Prices row, which the search opens */ await pg.locator('#optSpend').click();   /* SUPERSEDED by v3.96: a row of Shopping again, no action of the search */ await pg.waitForTimeout(600);
     ok('…and "spend" → What we spend opens its sheet from there', !!(await pg.$('#spendSheet')), '');
     await pg.keyboard.press('Escape'); await pg.evaluate(() => { const c = document.querySelector('#spendClose'); if (c) c.click(); }); await pg.waitForTimeout(400);
     await pg.evaluate(() => { const b = document.querySelector('.bottomnav [data-nav="shop"], #shopNav'); if (b) b.click(); }); await pg.waitForTimeout(500);

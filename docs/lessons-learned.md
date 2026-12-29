@@ -586,3 +586,11 @@ the household asked for is not a lesson.*
     planned meal went on the list through another door that wrote nothing there, so the week then brought all of it again: 2 onions became 4, and the meal never got its tick.
     *Rule:* what records that something was done belongs to the thing done, not to the button; when a second way in is added, it writes the same record. *Guard:* v407 puts one
     meal on the list, then its week, and reads the list; the question before a second plan sits in one function (`planOnce`) that every way of planning goes through.
+120. **"Could not read it" is not "there is none".** When the card pictures' store failed to open, every card read as having no picture; the next save wrote that down, and the next good
+    start deleted the pictures as belonging to nothing: one failed open lost them all. A form opened before the pictures were read did the same to one card. *Rule:* a reader says
+    apart "empty" and "not read"; a delete comes only from the person's own act, recorded as such (`nophoto`), never from something missing; what is found without its owner's mark
+    is given back before it is thrown away, and a failed store is tried again. *Guard:* v409b closes the store, adds a card, opens it again and looks for every picture.
+121. **A word list written for one use fails quietly in the next.** The aisle words were written for a weekly shop; recipes then asked them about bay leaves and puff pastry (93 of the
+    library's 778 lines fell under Others) and about chicken stock (put with the meat). *Rule:* when a list answers for new material, run all of that material through it, look at what falls
+    through and at what lands in the wrong place, and keep that run as a test. What a thing is stands in its last word ("strawberry jam"), not in its longest. *Guard:* v409d runs every
+    library ingredient through the app's own function, on both sets of categories.

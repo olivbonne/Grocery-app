@@ -19,8 +19,6 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
         hasNumDefs()?`<button id="optNumReset" class="colbtn2">${A.t("Reset to mine")}</button>`:""
       }<button id="optNumFactory" class="colbtn2">${A.t("Factory default")}</button></div></div></div>
     <div class="opthint">${A.t("The space around every page — Plan, Shop and Settings.")}</div>
-    <div class="optrow"><span class="optlabel">${A.t("Page layout")}</span><div class="numbtns"><button id="optEditShop" class="colbtn2">${A.t("Edit Shop")}</button><button id="optEditPlan" class="colbtn2">${A.t("Edit Plan")}</button><button id="optPageReset" class="colbtn2">${A.t("Reset all")}</button></div></div>
-    <div class="opthint">${A.t("Move, hide and resize the parts of the Shop and Plan pages.")}</div>
     ${/* v1.75 item 3: the two page-change controls sit with Text size and the wallpaper — the settings
           that change how the whole app looks and moves rather than one part of it. */""}
     ${/* v3.49: one row — the direction is automatic */""}

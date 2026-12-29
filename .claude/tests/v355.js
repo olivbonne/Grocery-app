@@ -86,11 +86,8 @@ const seed = `(() => {
     await tap('#pwNext'); await tap('#pwMore');
     ok('on an empty week there is nothing to add to the list', !(await has('#pwAll')) && await page.evaluate(()=>document.querySelector('#pwSave').disabled), '');
     await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
-    await toMoved(page, 'smEditPage'); await tap('#optEditPlan', 900);   /* SUPERSEDED by v3.96: Edit this page is in Settings › Look › Advanced look, one button a page */
-    const ed = await page.evaluate(()=>({ bar:!!document.getElementById('pageEditBar'), plan:!!document.querySelector('.pblocks.editing[data-page="plan"]'), days:document.querySelectorAll('.planday').length }));
-    ok('its button for Plan edits the Plan page', ed.bar && ed.plan && ed.days>=7, JSON.stringify(ed));
+    /* SUPERSEDED by v4.09: Edit this page is gone (v295.js) */ ok('the week\'s sheet has gone and the week is there', await page.evaluate(()=>!document.querySelector('#pwSheet') && document.querySelectorAll('.planday').length>=7), '');
     if(out) await page.screenshot({ path: out });
-    await page.evaluate(()=>{ const b=document.querySelector('#peDone'); if(b) b.click(); }); await page.waitForTimeout(400);
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 
   ok('no console errors anywhere in the run', errors.length===0, errors.join(' | '));

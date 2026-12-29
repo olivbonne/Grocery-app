@@ -83,7 +83,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       const s = await p.evaluate(() => [...document.querySelectorAll('.optlang .seg button')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent, b.classList.contains('on'), r.right <= innerWidth - 12].join(); }).join(' '));
       ok('…with a button a language, the one in use lit', s === 'English,true,true Français,false,true', s);
       await tap(p, '[data-opt-lang="fr"]', 900); ok('a tap changes the language, and Account stays open', await title(p) === 'Compte' && await seen(p, '.optlang') && /Langue/.test(await p.locator('.optlang').textContent()), await title(p)); await shot(p, 'account-fr');
-      await tap(p, '[id^="cartNav"]', 900); await tap(p, '#shopMenu', 800); ok('left there and opened again by the gear, Settings is on its first screen', await title(p) === 'Réglages' && await seen(p, '.optstytop'), await title(p));
+      await tap(p, '[id^="cartNav"]', 900); await tap(p, '#shopMenu', 800); ok('left there and opened again by the gear, Settings is on Account still (SUPERSEDED by v4.09: it was on its first screen), and ‹ brings the styles', await title(p) === 'Compte', await title(p)); await tap(p, '#lookBack'); ok('…', await title(p) === 'Réglages' && await seen(p, '.optstytop'), await title(p));
       for (const q of ['language', 'langue']) { await p.fill('#optSearch', q); await p.waitForTimeout(400); ok(`the search finds it by "${q}"`, await seen(p, '.optlang [data-opt-lang="en"]'), ''); }
       await tap(p, '[data-opt-lang="en"]', 900); ok('…and it can be changed right there', await p.evaluate(() => localStorage.getItem('ml_lang')) === 'en', ''); await p.context().close();
     })(), (async () => {

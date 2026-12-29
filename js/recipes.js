@@ -3,6 +3,7 @@
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
 import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.08";
+import { printWay, printPage, share } from "./platform.js?v=4.08";
 import { mainOf } from "./fill.js?v=4.08";
 import { textW } from "./tile.js?v=4.08";
 let A = null;   // the app's side: set by boot() before anything here runs
@@ -100,9 +101,10 @@ function agoWords(k){ const mon = planWeekKeys(0)[0]; if(k>=mon) return A.t("thi
 function recipeMeta(r, st){ const C = (A.COURSES.find(c=>c[0]===recipeCourse(r)) || [,""])[1], when = !st || !st.n ? A.t("not planned yet") : st.last ? agoWords(st.last) : A.t("coming up");
   return [C ? A.t(C) : "", st && st.n ? A.tf("planned {n}×", { n:st.n }) : "", when].filter(Boolean).join(" · "); }
 /* v3.88 (O's pick A): the saved recipes in the order chosen beside Search, kept on this phone (ml_recby, in APP_EXCLUDE_BOOT and APP_EXCLUDE; ml_recsort was v2.05's, and an old phone may still hold it).
-   Longest ago goes by the last day a recipe was planned (this week's days count), or cooked, when Cook view was finished. One planned for a later
-   week comes after those, and one never planned last. */
-const SORTS = [["old","Longest ago"],["most","Most planned"],["like","Most liked"],["az","A to Z"]];
+   Not had lately (Longest ago until v4.09) goes by the last day a recipe was planned (this week's days count), or cooked, when Cook view was finished. One planned for a later
+   week comes after those, and one never planned last. v4.09 (O: "you want to show it on top"): Newest and Oldest go by when a recipe came to the Library: its place in the
+   plan's list (recPut, js/plan.js); no date is stored. */
+const SORTS = [["old","Not had lately"],["most","Most planned"],["like","Most liked"],["new","Newest"],["first","Oldest"],["az","A to Z"]];
 function sortBy(){ let v = ""; try{ v = localStorage.getItem("ml_recby")||""; }catch(e){} return SORTS.some(x=>x[0]===v) && (v!=="like" || soc()) ? v : "most"; }
 function lastHad(r, st){ const s = st[r.id] || {}, k = [s.last||"", DAYK.test(r.cooked||"") ? r.cooked : ""].sort().pop();
   return s.next ? { at:"9998", words:A.t("coming up") } : k ? { at:k, words:agoWords(k) } : { at:"9999", words:A.t("not planned yet") }; }
@@ -161,9 +163,9 @@ function wireColls($, on, all){
     if(s.back){ const b = s.back, r = b.d || recipeById(b.id); if(r){ const l = recipeColls(r).concat([n]); if(b.d) b.d.cols = l; else planCollsOf(b.id, l); } cs = b; A.render(); return; }
     if(s.was && coll===s.was || !s.was){ coll = n; if(!s.was) collX = 1e6; } cs = null; A.showUndo(prev, s.was ? A.tf("{x} changed", { x:n }) : A.tf("{x} made", { x:n })); });
   on("#collDrop", ()=>{ const prev = A.snapState(); planCollDrop(s.was); coll = ""; cs = null; A.showUndo(prev, A.tf("{x} deleted. Its recipes are still in your Library.", { x:s.was })); }); }
-function mineList(q, f, skip){ const st = planRecipeStats(), by = sortBy(), n = r => by==="most" ? (st[r.id]||{}).n || 0 : 0, at = r => by==="old" ? lastHad(r, st).at : "", S = by==="like" ? soc() : null; q = String(q||"").trim().toLowerCase();
+function mineList(q, f, skip){ const st = planRecipeStats(), by = sortBy(), n = r => by==="most" ? (st[r.id]||{}).n || 0 : 0, at = r => by==="old" ? lastHad(r, st).at : "", S = by==="like" ? soc() : null, ix = by==="new" || by==="first" ? new Map(planData().recipes.map((r,i)=>[r.id, by==="new" ? -i : i])) : null; q = String(q||"").trim().toLowerCase();
   return collOf(coll).filter(r => (!q || String(r.name||"").toLowerCase().includes(q) || cuisWords(r).includes(q)) && facetFits(mineFacets(r), f, skip))
-    .sort((a,b)=>(S ? S.score(b)-S.score(a) : 0) || n(b)-n(a) || at(a).localeCompare(at(b)) || String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" })); }
+    .sort((a,b)=>(ix ? ix.get(a.id)-ix.get(b.id) : 0) || (S ? S.score(b)-S.score(a) : 0) || n(b)-n(a) || at(a).localeCompare(at(b)) || String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" })); }
 function mineCard(r, st){ const id = A.esc(r.id), day = A.planForDay, nm = r.name || "";
   const add = `data-prplan="${id}|${A.esc(day)}"`;   // v3.63: picking for a day, a tap anywhere on the card plans it there
   return cardHTML({ name:nm, saved:true, mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
@@ -328,10 +330,26 @@ function footHTML(b){ const btn = (x, cls, icon, label) => x ? `<button ${x} cla
 const PLAN = () => A.tf("Plan {x}", { x:"" }).trim();   // the verb: "Plan" alone is the tab's name, another word in French
 const shortDay = k => dayName(k, false), slotName = k => { const x = A.MEAL_SLOTS.find(m=>m[0]===k); return x && mealSlotsOn() ? A.t(x[1]) : ""; };
 /* Edit, behind the three dots (O's pick: what is on the page already isn't repeated there). v4.01: Share is a button beside them, and Saved, at the foot, takes a recipe out */
-function menuHTML(o, items){ return o.menu ? `<button class="rpdim" data-rpmore aria-label="${A.t("Close")}"></button><div class="rpmenu" role="menu" aria-label="${A.t("More")}">${items.map(([attr, icon, l])=>`<button role="menuitem" ${attr}>${icon}<span>${A.t(l)}</span></button>`).join("")}</div>` : ""; }
+const PRINTER = SVG("M7 8V3.500h10V8M7 17H4.500a1.500 1.500 0 0 1-1.500-1.500V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.500a1.500 1.500 0 0 1-1.500 1.500H17M7 14h10v6.500H7z", 22, 2), BUBBLE = SVG("M5 4.500h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.500 3.500v-3.500H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z", 22, 2);
+/* v4.09 (O): Print and Feedback, on every recipe, saved or not */
+function menuHTML(o, items){ items = items.concat([["data-rpprint", PRINTER, "Print"], ["data-rpfeed", BUBBLE, "Feedback"]]); return o.menu ? `<button class="rpdim" data-rpmore aria-label="${A.t("Close")}"></button><div class="rpmenu" role="menu" aria-label="${A.t("More")}">${items.map(([attr, icon, l])=>`<button role="menuitem" ${attr}>${icon}<span>${A.t(l)}</span></button>`).join("")}</div>` : ""; }
 /* the recipe as words, for the phone's share sheet, with the amounts for the servings shown */
-function recipeWords(r, serves){ const f = (serves||r.servings||4)/(r.servings||4), all = (r.ing||[]).map(planIngNorm).filter(x=>x.name), steps = stepsShown(r.steps).map(x=>String(x||"").trim()).filter(Boolean), link = httpUrl(r.src);
-  const ing = all.map(x=>{ const n = planIngScaled(x, f), w = planWords(x, all); return "- "+[A.showAmt(planIngAmt(n)), w.main+(w.more ? (/^[,:;]/.test(w.more)?"":" ")+w.more : "")].filter(Boolean).join(" "); });
+function ingWords(r, f){ const all = (r.ing||[]).map(planIngNorm).filter(x=>x.name); return all.map(x=>{ const n = planIngScaled(x, f), w = planWords(x, all); return [A.showAmt(planIngAmt(n)), w.main+(w.more ? (/^[,:;]/.test(w.more)?"":" ")+w.more : "")]; }); }
+/* v4.09: the recipe on paper (js/printout.js), for the servings shown, with the page's own words and amounts. A Home Screen app on an iPhone shares it as a
+   file, and the phone lets that happen only soon after a tap: when the photo took too long, the page is kept and one more tap sends it. */
+let PRT = null, prtFile = null, prtBusy = false; const printGet = ()=>PRT || (PRT = import("./printout.js?v=4.08").catch(e=>{ PRT = null; throw e; }));
+async function printRecipe(r, serves, L, pic){ const way = printWay(); if(!way){ A.showToast("This phone can't print from the app. Open Market List in Safari and print from there."); return; } if(prtBusy) return; prtBusy = true;
+  const n = serves||r.servings||4, f = n/(r.servings||4), ing = ingWords(r, f), steps = stepsShown(r.steps).filter(x=>String(x||"").trim()), link = httpUrl(r.src), cr = L ? PHOTOS[L.id] : null, box = document.createElement("template"), m = L ? L.minutes : Math.round(+r.minutes||0);
+  const d = { name:r.name||"", facts:[ing.length ? A.tf("Serves {n}", { n }) : "", m ? (!L && r.minutesEst ? A.tf("about {x}", { x:planMins(m) }) : planMins(m)) : ""].filter(Boolean).join(" · "), from: link ? A.tf("From {x}", { x:siteName(link, L && L.site) }) : "", pic, credit: pic && cr ? A.tf("Photo: {a}, {b}, cropped", { a:cr.by, b:cr.lic })+". "+A.t("It shows the dish, not this exact recipe.") : "",
+    ing, steps:steps.map((_, i)=>{ box.innerHTML = planCookStep(steps, i, r.ing||[], f).html; return [...box.content.childNodes].map(x=>({ t:x.textContent, b:x.nodeName==="B" })); }), w:{ ing:A.t("Ingredients"), method:A.t("Method") } };
+  try{ const key = JSON.stringify(d), P = await printGet();
+    if(way==="print"){ await P.layPages(await P.drawPages(d)); printPage(); return; }
+    A.showToast("In the list that opens, choose Print.");
+    if(!prtFile || prtFile.key!==key) prtFile = { key, file:new File([await P.pdfOf(await P.drawPages(d), d.name)], (d.name.replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60) || "recipe")+".pdf", { type:"application/pdf" }) };
+    await share({ files:[prtFile.file], title:d.name });
+  }catch(e){ if(e && e.name==="AbortError") return; A.showToast(e && e.name==="NotAllowedError" && prtFile ? "The page is ready. Choose Print once more." : "Couldn't prepare the page. Try again."); }finally{ prtBusy = false; } }
+function recipeWords(r, serves){ const f = (serves||r.servings||4)/(r.servings||4), steps = stepsShown(r.steps).map(x=>String(x||"").trim()).filter(Boolean), link = httpUrl(r.src);
+  const ing = ingWords(r, f).map(x=>"- "+x.filter(Boolean).join(" "));
   return [r.name||"", A.tf("Serves {n}", { n:serves||r.servings||4 }), ing.length ? "\n"+A.t("Ingredients")+"\n"+ing.join("\n") : "", steps.length ? "\n"+A.t("Method")+"\n"+steps.map((x,i)=>(i+1)+". "+x).join("\n") : "", link ? "\n"+link : ""].filter(Boolean).join("\n"); }
 /* v4.01 (O: "I still want to see serving while I'm on method", then "Side by side for cook and serves"): Cook on the left and Serves on the right, as tall as
    the buttons at the foot, on Ingredients and on Method. While a recipe is read they are part of what stays at the top. In Edit, and on a recipe just read
@@ -651,8 +669,11 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   if(c && !editing()) wireCook(c, $, on);
   if(SOC) SOC.wire(c && !editing() ? c.r : null, ()=>{ const b = $("#lbSave"); if(b) b.click(); });
   { const o = c ? c.o : A.planAdd;
-    all("[data-rpmore]", ()=>{ o.menu = !o.menu; A.render(); const b = $(o.menu ? ".rpmenu button" : "[data-rpmore]"); if(b) b.focus({ preventScroll:true }); });
+    all("[data-rpmore]", ()=>{ o.menu = !o.menu; if(o.menu) printGet().catch(()=>{}); A.render(); const b = $(o.menu ? ".rpmenu button" : "[data-rpmore]"); if(b) b.focus({ preventScroll:true }); });
     const m = $(".rpmenu"); if(m) m.onkeydown = e=>{ if(e.key==="Escape"){ e.stopPropagation(); o.menu = false; A.render(); } };
+    all("[data-rpprint]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }), L = !c ? null : c.kind==="lib" ? c.r : c.r.lib ? libById(c.r.lib) : null; o.menu = false; A.render();
+      printRecipe(r, (at && at.e.serves) || (c ? c.o.serves : o.serves), L, c ? (c.kind==="lib" ? libPic(c.r.id) : minePic(c.r)) : o.hero || (planPicOk(o.pic) ? o.pic : o.webPic || "")); });
+    all("[data-rpfeed]", ()=>{ o.menu = false; A.feedback(A.tf("Recipe: {x}", { x:(c ? c.r : o).name||"" })); });
     all("[data-rpshare]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }); A.shareWords(r.name||"", recipeWords(r, (at && at.e.serves) || (c ? c.o.serves : o.serves))); }); }
   /* a recipe just read in */
   { const cz = $("#paCuisine"); if(cz) cz.onchange = ()=>{ if(!A.planAdd) return; A.planAdd.cuisine = cz.value; A.render(); }; }

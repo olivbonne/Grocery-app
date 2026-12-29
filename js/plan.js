@@ -78,7 +78,10 @@ function planRemoveEntry(k, id){ const P=planData();
   if(!P.days[k].length) delete P.days[k];
   writePlan(P); }
 function planSaveRecipe(r){ const P=planData(), had=P.recipes.find(x=>x.id===r.id); if(!r.hid && !(had && !had.hid)) A.recSaved(r, true);   // counted among everyone's saves (js/social.js)
-  P.recipes = P.recipes.filter(x=>x.id!==r.id).concat([r]); writePlan(P); }
+  P.recipes = recPut(P.recipes, r); writePlan(P); }
+/* v4.09: the order of P.recipes is the order they came to the Library, which Newest and Oldest go by (js/recipes.js). So an edited recipe, and
+   one put back, keeps its place; a new one goes last. */
+const recPut = (l, r) => l.some(x=>x.id===r.id) ? l.map(x=>x.id===r.id ? r : x) : l.concat([r]);
 /* v1.89: a recipe can be thrown away. Days that had it keep their entry — the chip falls back to the
    name stored on the entry, so a deleted recipe leaves the plan readable instead of blank. */
 function planDeleteRecipe(id){
@@ -366,7 +369,6 @@ function planWeekSheet(){ if(A.planWeekOpen==="reuse" || A.planWeekOpen==="repla
     ${reuse ? `<button class="optaction" id="pwReuse">${A.t("Reuse a week")}</button>` : ""}
     ${nRec ? `<button class="optaction" id="pwRecipes">${A.t("Saved recipes")} · ${nRec}</button>` : ""}
     <button class="optaction" id="pwClear"${n?"":" disabled"} style="border-color:#C24A33;color:#C24A33">${A.BROOM_SVG(16)} ${A.t("Clear this week")}</button>
-    <button class="optaction" id="pwEdit">${A.PAGE_EDIT_SVG(16)} ${A.t("Edit this page")}</button>${/* v2.95 */""}
   </div></div>`;
 }
 /* v1.84: what you type is matched against the app's own items — the same addMatches() the add sheet

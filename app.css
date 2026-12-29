@@ -341,40 +341,11 @@
   .tilltop.drop { animation:sheetdown .24s cubic-bezier(.32,.72,.3,1); }
   .tilltop > .installcard:last-child { margin-bottom:0; }
   @media (prefers-reduced-motion: reduce) { .tilltop.drop { animation:none; } }
-  /* v2.95 Edit this page: Shop and Plan are columns of blocks, full, half or a third wide (narrower ones sit side by side).
-     The gap across is the tiles' own (--tilegapx), never below 0. In edit mode each block is outlined and its content cannot
-     be tapped; a toolbar sits on its top-right corner and the bar under the header (placed by syncZoomHeight, as the till panel). */
+  /* v2.95: Shop and Plan are columns of blocks */
   .pblocks { --pbgap:max(0px, var(--tilegapx,8px)); display:flex; flex-wrap:wrap; gap:0 var(--pbgap); align-items:flex-start; }
   .pblock { flex:0 0 100%; min-width:0; }
-  .pblock.w-half { flex-basis:calc(50% - var(--pbgap)/2); }
-  .pblock.w-third { flex-basis:calc(33.333% - var(--pbgap)*2/3); }
-  .pblocks.editing { padding-top:58px; }
-  .pblocks.editing .pblock { position:relative; outline:2px dashed var(--accent); outline-offset:-2px; border-radius:12px; padding:44px 6px 6px; margin-bottom:10px; box-sizing:border-box; }
-  .pblocks.editing .pbin { pointer-events:none; user-select:none; -webkit-user-select:none; }
-  .pblocks.editing .pbhidden .pbin { opacity:.35; }
-  .pblbl { position:absolute; top:10px; left:10px; font-size:13px; font-weight:800; color:var(--accent); max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pbtools { position:absolute; top:4px; right:4px; display:flex; gap:2px; pointer-events:auto; }
   .pbbtn { min-width:36px; height:36px; padding:0 6px; border:none; border-radius:10px; background:var(--chip); color:var(--text); font:inherit; font-weight:800; font-size:14px; display:inline-flex; align-items:center; justify-content:center; }
   .pbbtn:disabled { opacity:.35; }
-  /* v2.98 block settings: each block's own Pictures (off), Text (left/centre/right) and Position (top/middle/bottom).
-     Pictures off hides the item pictures (.pemoji, which also carries the v2.96 .pphoto) in that block only. Text and Position
-     beat the tile layout rules by specificity (html body + repeated classes, as the v2.58 one-line rules). Position is for
-     column tiles only (gridmode); the one-line layouts (.linelist, .largevar) move their row's text with justify-content. */
-  .pbset { pointer-events:auto; display:flex; flex-direction:column; gap:6px; margin:0 0 8px; padding:8px; border-radius:10px; background:var(--card); }
-  .pbsrow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .pbslbl { font-size:13px; font-weight:800; }
-  .pbbtn.on { background:var(--accent); color:var(--on-accent); }
-  /* v2.98b: the page (.zoomer) holds the blocks, so the block is the descendant — and the tile rules are strong, so these match
-     their weight (.pill ×4) */
-  html body .pblock.pb-noimg .pill .pemoji, html body .pblock.pb-noimg .pill .pphoto { display:none !important; }
-  /* v3.06: the block's text alignment and vertical place moved to the `blocks` layer at the end of this file, with plain selectors */
-  /* text blocks (Messages and the Plan blocks): the block's own content */
-  .pblock.pb-ta-left > .pbin { text-align:left; } .pblock.pb-ta-center > .pbin { text-align:center; } .pblock.pb-ta-right > .pbin { text-align:right; }
-  .pagedit { position:fixed; z-index:28; top:0; left:var(--topleft, 0px); right:var(--topright, 0px); margin:0 auto; max-width:var(--topw, 480px);
-    box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:8px var(--padr,14px) 10px var(--padl,14px);
-    background:var(--lksbg, var(--glass-bg, var(--paper))); color:var(--lkstext, inherit); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
-    border-bottom:1px solid var(--glass-brd); border-radius:0 0 22px 22px; box-shadow:0 8px 16px -12px rgba(20,30,22,.45); }
-  .pagedit-t { flex:1; font-weight:800; font-size:15px; }
   /* v2.00 item 1: the count and the action share one row; the cart opens above it, so the row stays where it is. */
   .checkedfoot { flex:none; display:flex; align-items:center; gap:8px; padding:3px 4px 3px 20px; }
   .checkedbarhead { flex:1; min-width:0; min-height:44px; border:none; background:transparent; color:var(--text); font-weight:700; font-size:16px; text-align:left;
@@ -2550,17 +2521,6 @@ html body .shop .zoomer.gridmode .pill.pill.pill:not(.tile) > .pill-meta .qty { 
 /* v2.87b: bigger pills only where they fit — at 4 to 6 across "2 × 1 bunch" at XL is 82px in a 64px row, so the pill size
    stays M there (the Settings hint says so) */
 .shop .zoomer:is(.grid4, .grid5, .grid6) { --cu-pk:1; }
-/* v2.95b: a half- or third-width block shows proportionally fewer tile columns (rounded up), not the page's count in a third of
-   the room. Smaller tiles (--sc) take two columns in a half block and one in a third. */
-.shop .zoomer.grid1 .pblock.w-half .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
-.shop .zoomer.grid1 .pblock.w-third .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
-.shop .zoomer.grid2 .pblock.w-half .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
-.shop .zoomer.grid2 .pblock.w-third .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
-.shop .zoomer.grid3 .pblock.w-half .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-.shop .zoomer.grid3 .pblock.w-third .pills { grid-template-columns:repeat(1, minmax(0,1fr)); }
-.shop .zoomer.grid4 .pblock.w-half .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-.shop .zoomer.grid4 .pblock.w-third .pills { grid-template-columns:repeat(2, minmax(0,1fr)); }
-
 /* v2.96: the Others group says when it holds Regulars from the old categories, with a button to sort them */
 .regsort { display:flex; align-items:center; gap:10px; justify-content:space-between; margin:6px 2px 2px; font-size:13px; font-weight:600; color:var(--muted2); }
 .regsort .colbtn2 { flex:none; }
@@ -3281,26 +3241,13 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
   :where(.pill.tile.ideas > .pname) { color:var(--gc); }
   :where(.pill.tile.ideas > .pnote) { color:var(--ink); opacity:.7; }
   :where(.pill.tile.ideas > .pemoji > svg) { width:100%; height:100%; }
+/* v4.09: a recipe on paper (js/printout.js): its pages are pictures that only a printer sees */
+#printPages { display:none; }
+@media print { html:has(#printPages), body:has(#printPages) { margin:0 !important; padding:0 !important; min-height:0 !important; height:auto !important; background:#fff !important; overflow:visible !important; position:static !important; }
+  body:has(#printPages) > :not(#printPages) { display:none !important; } #printPages { display:block; } #printPages img { display:block; width:100%; max-height:100vh; object-fit:contain; } #printPages img + img { break-before:page; } }
+@page { margin:0; }
 }   /* end @layer tile */
 @layer blocks {
-  /* Edit this page › a block's text alignment and vertical place (v2.98), over the tiles' own layout rules */
-  .zoomer.gridmode .pblock.pb-ta-left .pill { align-items:flex-start; text-align:left; }
-  .zoomer.gridmode .pblock.pb-ta-center .pill { align-items:center; text-align:center; }
-  .zoomer.gridmode .pblock.pb-ta-right .pill { align-items:flex-end; text-align:right; }
-  .zoomer.gridmode .pblock.pb-ta-left .pill > :is(.pname, .pnote) { text-align:left; align-self:flex-start; }
-  .zoomer.gridmode .pblock.pb-ta-center .pill > :is(.pname, .pnote) { text-align:center; align-self:center; }
-  .zoomer.gridmode .pblock.pb-ta-right .pill > :is(.pname, .pnote) { text-align:right; align-self:flex-end; }
-  .zoomer.gridmode .pblock.pb-ta-left .pill .pill-meta { justify-content:flex-start; }
-  .zoomer.gridmode .pblock.pb-ta-center .pill .pill-meta { justify-content:center; }
-  .zoomer.gridmode .pblock.pb-ta-right .pill .pill-meta { justify-content:flex-end; }
-  .zoomer:is(.linelist,.largevar) .pblock.pb-ta-center .pill { justify-content:center; }
-  .zoomer:is(.linelist,.largevar) .pblock.pb-ta-right .pill { justify-content:flex-end; }
-  .zoomer.gridmode .pblock.pb-tv-top .pill { justify-content:flex-start; }
-  .zoomer.gridmode .pblock.pb-tv-middle .pill { justify-content:center; }
-  .zoomer.gridmode .pblock.pb-tv-bottom .pill { justify-content:flex-end; }
-  .zoomer.gridmode .pblock.pb-tv-top .pill.tile::before { flex-grow:0; }
-  .zoomer.gridmode .pblock.pb-tv-top .pill.tile::after { flex-grow:1; }
-  .zoomer.gridmode .pblock.pb-tv-bottom .pill.tile::after { flex-grow:0; }
   /* v3.36: the item being set in the + sheet, on the list just above it */
   .pill.aeglow { box-shadow:0 0 0 3px var(--accent), 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); position:relative; z-index:2; }
 }
@@ -3467,6 +3414,7 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell.membstat { font-size:14px; }
 .optpage .optcell.histlist { padding:6px 14px; }
 .optpage .optdanger.optcell { border:1.5px solid #C24A33; border-radius:18px; padding:4px 14px 10px; }
+.optpage:not(.flat) .optgrpbody .optdanger.optcell.optapart { margin-top:14px; } .optpage .optgrpbody .optcell:has(+ .optapart) { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
 .optpage .optdanger .optaction { margin:0; padding:13px 0 2px; border:none; border-radius:0; background:transparent; text-align:left; font-size:16px; }
 .optpage .optdanger .optdhint { margin:0; padding-bottom:12px; font-size:13.5px; font-weight:500; }
 .optpage .optdanger .optdhint + .optaction { border-top:1px solid var(--line); }
@@ -3481,7 +3429,8 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .optsw button.on { z-index:0; pointer-events:none; }
 /* v3.77: a setting that cannot be used yet: greyed, with why under its name */
 .optsw:has(> button[disabled]) { opacity:.45; } .optsw button[disabled] { pointer-events:none; cursor:default; }
-.optpage .optcell.optdim > .optlabel { color:var(--muted2); } .optpage .optdim .olb-s { display:block; margin-top:2px; font-size:13px; font-weight:500; }
+.optpage .optcell.optdim > .optlabel { color:var(--muted2); } .optpage .optlabel > .olb-s { display:block; margin-top:2px; font-size:13px; font-weight:500; color:var(--muted2); }
+.optpage .cardcopy { display:flex; gap:8px; } @media (max-width:419px){ html[lang="fr"] .optpage .cardcopy { flex-direction:column; } } @media (max-width:359px){ .optpage .cardcopy { flex-direction:column; } }
 .optsw:has(button:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; }
 /* a choice of a few words */
 .optpage .optcell .seg:not(.optsw):not(.seglook) { border:none; padding:3px; background:var(--chip); }
@@ -3522,6 +3471,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 #verFoot { padding:14px 0 6px; }   /* v3.75: under Help, on the first screen */
 /* what a row opened: tucked in and shaded, so it reads as the row's own */
 .optpage:not(.flat):not(.searching) .optcell.optinfold { --fin:26px; border-top:none; padding-left:var(--fin); background:color-mix(in srgb, var(--ink) 8%, var(--card)); }
+.optpage:not(.flat):not(.searching) .optcell.optinfold.optapart { border-top:1.5px solid #C24A33; }
 .optpage:not(.flat):not(.searching) .optinfold.opthint:not(.optoff, .optdiagx, .optingrp) { display:block; }
 .optpage:not(.flat):not(.searching) .optcell.optinfold2 { --fin:40px; background:color-mix(in srgb, var(--ink) 14%, var(--card)); }   /* v3.75: a fold inside a fold */
 .optpage:not(.flat):not(.searching) .optcell.optinfold3 { --fin:52px; background:color-mix(in srgb, var(--ink) 20%, var(--card)); }   /* v3.77: and one inside that */

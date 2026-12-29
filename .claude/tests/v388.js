@@ -9,7 +9,7 @@
    D. Cook view: one step at a time, large, with its amounts for the servings shown; a time is a button of its own; a timer left running shows on the
       other steps and leads back; Ingredients on a sheet; closed half-way it opens there again; Finish keeps the day, Back takes that away;
       a recipe of the Library that isn't saved can be cooked and nothing is kept; a long step can be read to its end;
-   E. the sort button: today's order until it is used, remembered after a reload; Longest ago goes by the last day planned or cooked, then coming up,
+   E. the sort button: today's order until it is used, remembered after a reload; Not had lately (Longest ago until v4.09) goes by the last day planned or cooked, then coming up,
       then never planned, and says so on each tile; an appearance slot does not wipe it (both exclusion lists);
    F. French, a narrow phone and a dark theme: nothing cut or off the side; every button big enough. 
    SUPERSEDED by v3.94 (O's pick A for Week): with the round + beside the bar, Fill my week, Add to list and Reuse are in the +, and so is Add recipe (v394.js). They stay on
@@ -138,14 +138,20 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     await open(); const names = () => texts('#prList .rwt b'), agos = () => texts('#prList .rwago');
     ok('Saved starts in today\'s order, the most planned first, with its bookmarks', (await names())[0]==='Shakshuka' && (await names())[1]==='Fish tacos' && !(await agos()).length && (await has('#prList .rwsaved')), JSON.stringify(await names()));
     ok('the sort button is beside Search and says its order', (await page.getAttribute('#prSort','aria-label'))==='Sort: Most planned' && await page.evaluate(()=>{ const a=document.querySelector('.rwq').getBoundingClientRect(), b=document.querySelector('#prSort').getBoundingClientRect(), c=document.querySelector('#prNew').getBoundingClientRect(); return a.right<=b.left && b.right<=c.left && Math.abs(a.top-b.top)<2 && a.width>=100; }), '');
-    await tap('#prSort'); ok('it opens three orders, the one in use ticked', (await texts('.rwsortm button')).join()==='Longest ago,Most planned,A to Z' && (await text('.rwsortm [aria-checked="true"]'))==='Most planned', JSON.stringify(await texts('.rwsortm button'))); await pic('sort-menu');
+    await tap('#prSort'); ok('it opens its orders, the one in use ticked', (await texts('.rwsortm button')).join()==='Not had lately,Most planned,Newest,Oldest,A to Z' /* v4.09: Longest ago renamed; Newest and Oldest new */ && (await text('.rwsortm [aria-checked="true"]'))==='Most planned', JSON.stringify(await texts('.rwsortm button'))); await pic('sort-menu');
     await page.mouse.click(60, 600); await page.waitForTimeout(300); ok('a tap beside it closes it and opens nothing', !(await has('.rwsortm')) && !(await has('.rpage')), '');
     await tap('#prSort'); await tap('[data-prsort="old"]', 500); await pic('sorted'); const o1 = await names(), a1 = await agos();
-    ok('Longest ago: the last day planned decides; then coming up; then never planned', o1.join()==='Moussaka,Old favourite,Butter chicken,Fish tacos,Shakshuka,Goulash,Never tried', JSON.stringify(o1));
+    ok('Not had lately (SUPERSEDED by v4.09: Longest ago): the last day planned decides; then coming up; then never planned', o1.join()==='Moussaka,Old favourite,Butter chicken,Fish tacos,Shakshuka,Goulash,Never tried', JSON.stringify(o1));
     ok('…and each tile says how long it has been', a1[0]==='11 weeks ago' && a1.slice(1,5).every(x=>x==='This week') && a1[5]==='Coming up' && a1[6]==='Not planned yet', JSON.stringify(a1));
     await page.fill('#prSearch','ta'); await page.waitForTimeout(400); ok('the search keeps the order', (await names()).join()==='Fish tacos', JSON.stringify(await names())); await page.fill('#prSearch',''); await page.waitForTimeout(300);
-    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #planNavP', 1000); ok('the choice is remembered', (await names())[0]==='Moussaka' && (await page.getAttribute('#prSort','aria-label'))==='Sort: Longest ago', JSON.stringify(await names()));
+    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #planNavP', 1000); ok('the choice is remembered', (await names())[0]==='Moussaka' && (await page.getAttribute('#prSort','aria-label'))==='Sort: Not had lately', JSON.stringify(await names()));
     await tap('#prSort'); await tap('[data-prsort="az"]', 500); ok('A to Z is A to Z', (await names()).join()===[...(await names())].sort().join() && (await names()).length===7, JSON.stringify(await names()));
+    /* v4.09 (O: "newest, oldest … when you have the newer recipe, you want to show it on top"): by when each came to the Library */
+    const ids = async () => (await plan()).recipes.filter(r=>!r.hid).map(r=>r.name), was = await ids(); await tap('#prSort'); await tap('[data-prsort="new"]', 500);
+    ok('Newest: the last one added is first', (await names()).join()===[...was].reverse().join() && (await page.getAttribute('#prSort','aria-label'))==='Sort: Newest', JSON.stringify([await names(), was]));
+    await tap('#prSort'); await tap('[data-prsort="first"]', 500); ok('Oldest: the other way round', (await names()).join()===was.join(), JSON.stringify(await names()));
+    await RF.editRecipe(page, was[1]); await page.locator('#paName').fill(was[1]+' again'); await tap('#paGo', 700); await tap('#lbBack', 500);
+    ok('…and editing a recipe leaves it where it was', (await ids()).join()===was.map((n,i)=>i===1 ? n+' again' : n).join() && (await names())[1]===was[1]+' again', JSON.stringify([await ids(), await names()]));
     await tap('[data-prsrc="library"]', 900); ok('the Library has no sort button', !(await has('#prSort')), '');
     const src = fs.readFileSync(path.join(__dirname,'../../js/app.js'),'utf8'); ok('the choice is in both exclusion lists', (src.match(/ml_recby\$\|/g)||[]).length===2, ''); await ctx.close();
 
