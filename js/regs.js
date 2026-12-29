@@ -4,9 +4,11 @@
    Nothing here writes to the list: app.js wires the same data-reg-* handles as before v4.11. It replaces the category folds of v1.24 and the Ideas tiles of v3.31. */
 import { IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.11";
 let A = null;
-export const REG_LAY = [["flow", "Variable"], ["list", "List"], ["two", "2 across"], ["three", "3 across"]], REG_CAT = [["icons", "Icons"], ["heads", "Headings"], ["row", "One row"], ["shelves", "Shelves"]];
+export const REG_LAY = [["flow", "Variable"], ["list", "List"], ["two", "2 across"], ["three", "3 across"]];
+export const REG_CAT = [["icons", "Icons"], ["heads", "Headings"], ["row", "One row"], ["shelves", "Shelves"]];
 const kept = (k, L) => { let v = null; try{ v = localStorage.getItem(k); }catch(e){} return L.some(x=>x[0]===v) ? v : L[0][0]; };
-export const regLay = () => kept("ml_reglay", REG_LAY), regCat = () => kept("ml_regcat", REG_CAT);
+export const regLay = () => kept("ml_reglay", REG_LAY);
+export const regCat = () => kept("ml_regcat", REG_CAT);
 /* the first of each is what a phone that never chose shows, so it is not stored (as ml_rcpcols) */
 export function setReg(k, v){ const L = k==="ml_reglay" ? REG_LAY : REG_CAT; try{ if(v===L[0][0]) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} A.render(); }
 /* this visit only: the category picked, the shelf open, and whether More groceries shows all */

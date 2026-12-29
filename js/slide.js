@@ -13,7 +13,7 @@ const NAME = { add:"Add to list", plan:"Plan", arch:"Archive", save:"Save", rm:"
 
 /* `front` in a row that slides. l and r are the actions behind it, from the row's outer edge inwards: the outermost is the one a long slide does.
    They are out of the reach of a screen reader and of the keyboard until shown: the same things are on the recipe's or the meal's page. */
-export function slideRow(front, key, l, r, attrs){ const bt = (k, on) => `<button type="button" tabindex="-1" class="sl-${k}${on ? " prm" : ""}" data-slact="${k}|${key}">${ICON[k]()}<span>${A.t(NAME[k])}</span></button>`;
+export function slideRow(front, key, l, r, attrs){ const bt = (k, on) => `<button type="button" tabindex="-1" class="sl-${k}${on ? " prm" : ""}" data-slact="${k}|${key}">${ICON[k]()}<span>${k==="plan" ? A.tf("Plan {x}", { x:"" }).trim() : A.t(NAME[k])}</span></button>`;
   const w = a => a.length===1 ? 92 : a.length*78, side = (a, c) => a.length ? `<div class="slac ${c}" aria-hidden="true" style="width:${w(a)}px">${(c==="l" ? a : a.slice().reverse()).map(k=>bt(k, k===a[0])).join("")}</div>` : "";
   return `<div class="slrow" data-l="${l.length ? w(l) : 0}" data-r="${r.length ? w(r) : 0}" ${attrs || ""}>${side(l, "l")}${side(r, "r")}<div class="slfg">${front}</div></div>`; }
 

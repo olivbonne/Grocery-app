@@ -1975,6 +1975,17 @@ export const FR = {
   "tomorrow": "demain",
   "in {n} h": "dans {n} h",
   "Get it now": "L’installer maintenant",
+  // v4.11: the + on a recipe's photo, and Week's +
+  "Single meal": "Un seul repas",
+  "Share week": "Partager la semaine",
+  "Nothing to take back": "Rien à annuler",
+  "Pick a dinner for {d}": "Choisissez un dîner pour {d}",
+  "Skip {d}": "Passer {d}",
+  "{x} added to {d}. Now {n}": "{x} ajouté à {d}. Maintenant {n}",
+  "No recipe needed": "Sans recette",
+  "Add to list, plan or share {x}": "Ajouter à la liste, prévoir ou partager {x}",
+  "Take back the last action": "Annuler la dernière action",
+  "Tap a day to choose, or press + and Plan the week.": "Touchez un jour pour choisir, ou touchez + puis Prévoir la semaine.",
   "Updating…": "Mise à jour…",
 };
 

@@ -2,7 +2,8 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { slideRow } from "./slide.js?v=4.11";
+import { slideRow, slideClose } from "./slide.js?v=4.11";
+import { boot as plusBoot, plusHTML, plusOpen, plusReset, turned } from "./photoplus.js?v=4.11";   /* the + on a recipe's photo */
 import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.11";
 import { printWay, printPage, share } from "./platform.js?v=4.11";
 import { mainOf } from "./fill.js?v=4.11";
@@ -42,12 +43,18 @@ let coll = "", collX = 0;   // v4.05: the collection being looked at in the Libr
 let cs = null;         // the sheet of collections: { kind:"of", id | d, sync } the ones a recipe is in (d: one just read in, with its `cols`), or { kind:"one", was, name, ids, err, back } one collection
 let rowX = 0;          // how far the row of filters is slid
 let W = null;       // Add a recipe, one page: { q, scope:"web"|"tiktok"|…, say, y, busy, err, from:"web"|"model", asked, res:[{ title, url, site, note, pic, st:""|"busy"|"done"|"err", msg, rid }], run }
-export function recipesReset(){ page = daySheet = W = cs = arch = null; sortOpen = false; }
+export function recipesReset(){ plusReset(); page = daySheet = W = cs = arch = null; sortOpen = false; }
 /* v4.11: what sliding a recipe does, besides Add to list (js/app.js slideDo) */
 export function recipesSlide(act, kind, id){ const prev = A.snapState();
-  if(act==="plan"){ const b = document.querySelector(kind==="lib" ? `[data-libdays="${CSS.escape(id)}"]` : `[data-prdays="${CSS.escape(id)}"]`); if(b) b.click(); return; }
+  if(act==="plan"){ daySheet = dayPick(kind, id); A.render(); return; }
   if(act==="arch"){ if(!recipeById(id)) return; planUnsave(id); A.showUndo(prev, A.t("Moved to the archive")); return; }
-  if(act==="save"){ const L = libById(id); if(!L) return; libAdopt(L); A.showUndo(prev, A.t("Saved to Your recipes")); } }
+  if(act==="save"){ const L = libById(id); if(!L) return; const rid = libAdopt(L); A.showUndo(prev, A.t("Saved to Your recipes")); return rid; } }
+/* the + on a photo: what its ways do. Saving an idea moves it to your recipes, where its + is the one that takes it back */
+function plusAct(k, key){ const i = key.indexOf("|"), kind = key.slice(0, i), id = key.slice(i+1), r = kind==="lib" ? libById(id) : recipeById(id); if(!r) return;
+  if(k==="coll"){ cs = { kind:"of", id }; return; }
+  if(k==="share"){ A.shareWords(r.name||"", recipeWords(r)); return; }
+  if(k==="save"){ const rid = recipesSlide("save", kind, id); return rid ? "mine|"+rid : ""; }
+  if(k==="plan") recipesSlide("plan", kind, id); else A.slideDo(k, key); }
 export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
@@ -85,6 +92,7 @@ function imgHTML(url, eager){ return `<img src="${A.esc(url)}" alt="" ${eager ||
 const SVG = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const CALPLUS = SVG("M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.500v5M9.500 15h5", 19, 2), PLUS = SVG("M12 5v14M5 12h14", 19, 2.6), BACK = SVG("M15 5l-7 7 7 7", 21, 2.4);
 /* v3.86: the icons of the recipe page's three actions and its three dots, as on the approved mock-up */
+const FORK = SVG("M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 12.500V21M17 21V3c-2.500 1.500-3.500 4.500-3.500 7.500 0 2 1.500 3 3.500 3", 32, 1.9);
 const BOOKMARK = n => SVG("M6 3.500h12v17l-6-4.600-6 4.600z", n, 2), CART = SVG("M3 4h3l3 11h10l2-7M10 17.600a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 0 0 0-2.800zM18 17.600a1.400 1.400 0 1 0 0 2.800a1.400 1.400 0 0 0 0-2.800z", 21, 2), CAL = SVG("M6.500 5h11a3 3 0 0 1 3 3v9.500a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.500 10h17M8 3v4M16 3v4", 21, 2),
   PEN = SVG("M4 20l1-4L16 5l3 3L8 19z", 22, 2), SEND = SVG("M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8", 22, 2), CLOCK = SVG("M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2", 14, 2.200),
   POT = n => SVG("M5 10h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2.500 11.500H5M19 11.500h2.500M9 6.500c0-1.500 1.500-1.500 1.500-3M13.500 6.500c0-1.500 1.500-1.500 1.500-3", n, 2.200), CROSS = SVG("M6 6l12 12M18 6L6 18", 22, 2.200), ROWS = SVG("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", 22, 2.200), UPDOWN = SVG("M8 19V5M4.500 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500", 21, 2.200), TURN = SVG("M19.500 12a7.500 7.500 0 1 1-2.600-5.700M20 3.500v4.500h-4.500", 19, 2.200), FRAME = SVG("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", 19, 2.200), CUT = SVG("M6 3.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 15.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM8 7.500L20 17M8 16.500L20 7", 20, 2), JOIN = SVG("M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4", 18, 2.300), BOX = n => SVG("M3.500 5h17v4h-17zM5 9v10.500h14V9M9.500 13h5", n, 2), BIN = SVG("M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", 20, 2), TICK = n => SVG("M5 12.500l4.500 4.500L19 7.500", n, 2.600), SUN = SVG("M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400", 15, 2.200),
@@ -101,9 +109,10 @@ let inRow = false; const cols = () => inRow ? 2 : A.recipeCols();
 const wallHTML = (inner, cls) => { const c = cols(); return `<div class="rwall${c===2?"":" c"+(c||"v")}${cls?" "+cls:""}">${inner}</div>`; };
 function nameFs(name){ const c = cols(); if(c<3) return ""; const px = c===3 ? 13.5 : 12, box = (Math.min(480, window.innerWidth||390)-28-(c-1)*8)/c - (c===3 ? 22 : 17);
   const w = Math.max(0, ...String(name||"").split(/\s+/).map(x=>textW(x, px, "b")*1.06)); return w>box ? ` style="font-size:${Math.max(9.5, Math.floor(px*box/w*2)/2)}px"` : ""; }
-function cardHTML(o){ const c = cols(); if(c!==2){ const ago = o.ago; o.ago = ""; o.sub = c===1 ? [ago, o.sub].filter(Boolean).join(" · ") : ago || (c===4 ? "" : String(o.sub||"").split(" · ")[0]); } const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`;
-  const card = `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}"><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.ago?`<span class="rwago">${A.esc(o.ago)}</span>`:o.mark && c!==4?`<button class="rwsaved rwmark${o.saved?"":" off"}" ${o.mark[0]} aria-label="${A.esc(o.mark[1])}">${BOOKMARK(18)}</button>`:o.saved?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin||""}</div>`;
-  return c===1 && o.slide ? slideRow(card, o.slide[0], ["add", "plan"], [o.slide[1]]) : card; }   // v4.11: in the list, a recipe slides
+/* o.key: what the + on the photo is for (js/photoplus.js). Four across and in the list there is no room for it, and four across none for the flag: holding does the same */
+function cardHTML(o){ const c = cols(); if(c!==2){ const parts = String(o.sub||"").split(" · "); o.sub = c===1 ? o.sub : c===4 ? "" : sortBy()==="old" && parts[1] || parts[0]; } const art = o.pic ? imgHTML(o.pic) : `<span class="rwart" aria-hidden="true">${drawing(o.name, o.ing)}</span>`, small = c!==2 || inRow, on = o.key && !small && plusOpen(o.key);
+  const card = `<div class="rwc${o.pic?"":" none"}${o.cls?" "+o.cls:""}${on?" tpon":""}"${o.key && !(c===1 && o.slide) ? ` data-tphold="${A.esc(o.key)}"` : ""}><button class="rwopen" ${o.open}>${art}<span class="rwt">${c>0 && c<3 && o.soc ? o.soc.top : ""}<b${nameFs(o.name)}>${A.esc(o.name)}</b>${o.sub || (o.soc && o.soc.sub) ? `<small>${A.esc(o.sub||"")}${o.soc && o.soc.sub ? " "+o.soc.sub : ""}</small>`:""}${o.msg?`<small class="rwmsg">${A.esc(o.msg)}</small>`:""}</span></button>${o.mark && c!==4?`<button class="rwsaved rwmark${o.saved?"":" off"}" ${o.mark[0]} aria-label="${A.esc(o.mark[1])}">${BOOKMARK(18)}</button>`:o.saved && !o.key?`<span class="rwsaved" role="img" aria-label="${A.t("Saved")}">${BOOKMARK(18)}</span>`:""}${o.logo?`<span class="rwlogo">${o.logo}</span>`:""}${o.pin || (o.key && c!==1 && c!==4 ? plusHTML(o.key, o.name, small) : "")}</div>`;
+  return c===1 && o.slide ? slideRow(card, o.slide[0], ["add", "plan"], [o.slide[1]], o.key ? `data-tphold="${A.esc(o.key)}"` : "") : card; }   // v4.11: in the list, a recipe slides
 function pinHTML(attr, icon, label, cls){ return `<button class="rwpin${cls?" "+cls:""}" ${attr} aria-label="${A.esc(label)}">${icon}</button>`; }
 
 function socTile(r){ const S = soc(); return S ? S.tileHTML(r) : null; }
@@ -127,9 +136,9 @@ const DAYK = /^\d{4}-\d\d-\d\d$/;
 function sortHTML(){ if(planSaved().length<2 && !LIB) return ""; const v = sortBy(), nm = A.t(SORTS.find(x=>x[0]===v)[1]);
   return `<span class="rwsortw"><button class="rwsort${v==="most"?"":" on"}" id="prSort" aria-haspopup="menu" aria-expanded="${sortOpen}" aria-label="${A.esc(A.tf("Sort: {x}", { x:nm }))}">${UPDOWN}</button>${sortOpen ? `<span class="rwsortbg" id="prSortBg"></span><span class="rwsortm" role="menu" aria-label="${A.t("Sort")}">${SORTS.filter(x=>x[0]!=="like" || soc()).map(([k,l])=>`<button role="menuitemradio" aria-checked="${k===v}" data-prsort="${k}"><span>${A.t(l)}</span>${k===v ? TICK(20) : ""}</button>`).join("")}</span>` : ""}</span>`; }
 function mineSub(r, st){ const L = r.lib ? libById(r.lib) : null, m = L ? L.minutes : Math.round(+r.minutes||0), s = st[r.id];
-  if(sortBy()==="old") return m ? planMins(m) : "";   // how long ago is on the tile's corner then
-  const bits = [m ? planMins(m) : "", s && s.n ? A.tf("planned {n}×", { n:s.n }) : ""].filter(Boolean);
-  return bits.length ? bits.join(" · ") : A.t("not planned yet"); }
+  /* v4.11 (O, from the mock-up): the cuisine, then the time. Sorted by not had lately, how long ago takes the time's place; the flag keeps the photo's corner */
+  const cu = recipeCuisine(r, L), bits = [cu ? A.t(cu) : "", sortBy()==="old" ? lastHad(r, st).words : m ? planMins(m) : ""].filter(Boolean); if(bits.length<2 && s && s.n && sortBy()!=="old") bits.push(A.tf("planned {n}×", { n:s.n }));
+  return bits.length ? A.cap(bits.join(" · ")) : A.t("not planned yet"); }
 const cuisWords = r => { const c = recipeCuisine(r, r.lib ? libById(r.lib) : null); return c ? (c+" "+A.t(c)).toLowerCase() : ""; };   // v3.98: "french" in the search finds them too
 /* v4.05 (O's pick of four, "Covers on top"): the Library is everything of the household's, and its collections are a row of covers over the wall. A tap on one shows what is
    in it; a tap on the one that is showing opens it to rename it, choose its recipes or delete it. The search and the menus work inside it. */
@@ -183,8 +192,8 @@ function mineList(q, f, skip){ const st = planRecipeStats(), by = sortBy(), n = 
     .sort((a,b)=>(ix ? ix.get(a.id)-ix.get(b.id) : 0) || (S ? S.score(b)-S.score(a) : 0) || n(b)-n(a) || at(a).localeCompare(at(b)) || String(a.name||"").localeCompare(String(b.name||""), undefined, { sensitivity:"base" })); }
 function mineCard(r, st){ const id = A.esc(r.id), day = A.planForDay, nm = r.name || "";
   const add = `data-prplan="${id}|${A.esc(day)}"`;   // v3.63: picking for a day, a tap anywhere on the card plans it there
-  return cardHTML({ name:nm, saved:true, slide: day ? null : ["mine|"+id, "arch"], mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], ago: sortBy()==="old" ? A.cap(lastHad(r, st).words) : "", sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
-    pin: day ? pinHTML(add, PLUS, A.tf("Add {x} to {d}", { x:nm, d:dayName(day) }), "add") : pinHTML(`data-prdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:nm })) }); }
+  return cardHTML({ name:nm, saved:true, slide: day ? null : ["mine|"+id, "arch"], mark: day ? null : [`data-prmark="${id}"`, A.tf("Collections for {x}", { x:nm })], sub:mineSub(r, st), soc:socTile(r), pic:minePic(r), ing:r.ing, open: day ? add : `data-propen="${id}"`,
+    key: day ? "" : "mine|"+r.id, pin: day ? pinHTML(add, PLUS, A.tf("Add {x} to {d}", { x:nm, d:dayName(day) }), "add") : "" }); }
 /* v3.71 (O's ask): three menus side by side, Cuisine, Course and Main ingredient, the same for Yours and the Library. One is open at a
    time; each choice says how many it would show with the search and the other filters as they are. v3.98: your own recipe has the cuisine it was
    given (recipeCuisine, js/plan.js), else the library's when it came from there. */
@@ -221,10 +230,13 @@ function listHTML(){ const st = planRecipeStats(), q = q0.trim(), any = planSave
   if(by==="az") L.sort((a,b)=>a.name.localeCompare(b.name, undefined, { sensitivity:"base" })); else if(by==="like" && S){ const at = new Map(L.map((x,i)=>[x, i])); L.sort((a,b)=>S.score(b)-S.score(a) || at.get(a)-at.get(b)); }
   const archRow = old.length && !pick && !coll && !day ? `<button class="rwarch" data-archgo>${BOX(22)}<span>${A.t("Archive")}</span><small>${old.length}</small><i aria-hidden="true">›</i></button>` : "";
   let h = "";
+  /* v4.11 (O): Just a food is the first tile, only while a dinner is being chosen for a day */
+  const c1 = cols()===1, food = day && !q ? `<button class="rwfood${c1 ? " c1" : ""}" id="prFood"><i aria-hidden="true">${FORK}</i><span>${A.t("Just a food")}${cols()===4 ? "" : `<small>${A.t("No recipe needed")}</small>`}</span></button>` : "";
   if(pick && !mine.length && !L.length && (LIB || coll)) return noneHTML(q);
-  if(any) h += headHTML(coll ? A.esc(coll) : A.t("Your recipes"), mine.length) + (q || filtered() ? "" : collsHTML()) + (mine.length ? wallHTML(mine.map(r=>mineCard(r, st)).join(""))
+  if(any) h += headHTML(coll ? A.esc(coll) : A.t("Your recipes"), mine.length) + (q || filtered() ? "" : collsHTML()) + (mine.length || food ? wallHTML(food+mine.map(r=>mineCard(r, st)).join(""))
     : coll && !pick ? `<div class="rwnone"><p class="hint">${A.esc(A.tf("Nothing in {x} yet.", { x:coll }))}</p><button class="optaction" data-rcoladd>${A.t("Choose its recipes")}</button></div>` : `<p class="hint rwnomine">${A.t("Nothing of yours matches.")}</p>`);
   else if(!pick) h += `<div class="rwlead"><b>${A.t("Pick a few you like")}</b><span>${A.t("Tap the bookmark to keep one in Your recipes.")}</span></div>`;
+  if(food && !any) h = wallHTML(food);
   h += archRow; if(coll) return h;   // a collection is only what is in it, as before v4.11
   if(!LIB) return h + `<p class="hint" role="status" style="text-align:left">${libErr ? A.t("Couldn't open Ideas. Check your connection and try again.") : A.t("Opening Ideas…")}</p>${libErr?`<button class="optaction" id="libRetry">${A.t("Try again")}</button>`:""}`;
   if(!L.length && !pick) return h;   // every idea is saved
@@ -247,19 +259,20 @@ function libMatch(L, skip){ const q = q0.trim().toLowerCase();
   return facetFits(libFacets(L), F, skip) && !(quick && !(L.minutes<=30)) && !(light && !(L.kcal<600)); }
 function libCard(L){ const id = A.esc(L.id), day = A.planForDay;
   const mine = libMine(L);
-  return cardHTML({ name:L.name, saved:!!mine, slide: day ? null : ["lib|"+id, "save"], mark: day ? null : mine ? [`data-prmark="${A.esc(mine.id)}"`, A.tf("Collections for {x}", { x:L.name })] : [`data-libmark="${id}"`, A.tf("Save {x} to Your recipes", { x:L.name })], sub:planMins(L.minutes)+" · "+libKcal(L), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
-    pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : pinHTML(`data-libdays="${id}"`, CALPLUS, A.tf("Plan {x} on a day", { x:L.name })) }); }
+  return cardHTML({ name:L.name, saved:!!mine, slide: day ? null : ["lib|"+id, "save"], mark: day ? null : mine ? [`data-prmark="${A.esc(mine.id)}"`, A.tf("Collections for {x}", { x:L.name })] : [`data-libmark="${id}"`, A.tf("Save {x} to Your recipes", { x:L.name })], sub:A.t(L.cuisine)+" · "+planMins(L.minutes), soc:socTile(L), pic:libPic(L.id), ing:L.ing, open:`data-libopen="${id}"`,
+    key: day ? "" : "lib|"+L.id, pin: day ? pinHTML(`data-libplan="${id}|${A.esc(day)}"`, PLUS, A.tf("Add {x} to {d}", { x:L.name, d:dayName(day) }), "add") : "" }); }
 
 /* ── the Recipes view ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 export function recipesHTML(){ if(!LIB && !libErr) libGet().then(()=>A.softRender()).catch(()=>{ libErr = true; A.softRender(); });
   const day = A.planForDay;
-  const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf("Adding to {d}", { d:dayName(day) }))}</span><button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
+  const next = day && A.planSeq ? A.dinnerAfter(day) : "";
+  const forDay = day ? `<div class="prfor"><span>${A.esc(A.tf(A.planSeq ? "Pick a dinner for {d}" : "Adding to {d}", { d:dayName(day) }))}</span>${next ? `<button class="patext" id="prSkip">${A.esc(A.tf("Skip {d}", { d:dayName(day, false) }))}</button>` : ""}<button class="patext" id="prForCancel">${A.t("Cancel")}</button></div>` : "";
   if(W) return `<div class="prview">${forDay}${webHTML()}</div>`;
   if(arch) return `<div class="prview">${archHTML()}</div>`;
   { const S = soc(); if(S){ S.tidy(planSaved()); S.ask(planSaved().concat(ideas()).map(S.key)); } }
   const add = A.plusOn() ? "" : `<button class="rwadd" id="prNew">${PLUS} ${A.t("Add recipe")}</button>`;   // the round + beside the bar adds one (O, 27 December 2026); here only where that button is over Shop's list
   /* v3.63 (O's ask): Add recipe is at the top, and picking for a day has Just a food beside it */
-  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="prSearch" type="search" enterkeyhint="search" placeholder="${coll ? A.esc(A.tf("Search in {x}", { x:coll })) : A.t("Search")}" value="${A.esc(q0)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Search recipes")}" /></label>${sortHTML()}${day ? "" : add}</div>${day ? `<div class="rwfindrow two">${add}<button class="rwadd quiet" id="prFood">${A.t("Just a food")}</button></div>` : ""}`;
+  const find = `<div class="rwfindrow"><label class="rwq">${A.SEARCH_SVG}<input id="prSearch" type="search" enterkeyhint="search" placeholder="${coll ? A.esc(A.tf("Search in {x}", { x:coll })) : A.t("Search")}" value="${A.esc(q0)}" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="${A.t("Search recipes")}" /></label>${sortHTML()}${day ? "" : add}</div>${day && add ? `<div class="rwfindrow two">${add}</div>` : ""}`;
   return `<div class="prview">${forDay}${find}${menusHTML()}<div id="prList">${listHTML()}</div></div>`; }
 
 /* ── a recipe on its own page ───────────────────────────────────────────────────────────────────────────────────────────── */
@@ -538,6 +551,8 @@ function dayRow(row, s, month, back){ const bs = [...row.children], step = bs[1]
   back.onclick = ()=>row.scrollTo({ left:step*at(A.dayKey(new Date())), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
 function planned(name, day, prev){ playPlan(true); const away = !planWeekKeys(0).includes(day) && !planWeekKeys(1).includes(day);
   const d = away ? new Date(day+"T00:00:00").toLocaleDateString(A.dateLoc(),{ weekday:"long", day:"numeric", month:"short" }) : dayName(day);
+  /* v4.11 (O): Single meal in Week's + goes on to the next day without a dinner, until there is none or it is cancelled */
+  const next = A.planForDay===day && A.planSeq ? A.dinnerAfter(day) : ""; if(next){ page = daySheet = W = null; A.planForDay = next; A.showUndo(prev, A.tf("{x} added to {d}. Now {n}", { x:name, d, n:dayName(next) })); window.scrollTo(0,0); return; }
   if(A.planForDay){ A.planPickDone(); recipesReset(); } daySheet = null;   // v3.63: picked for a day — back to the week, where it now shows
   A.showUndo(prev, A.tf("{x} added to {d}", { x:name, d })); }
 /* the sheet starts at today, or at the week the Plan page is showing when that is a later one, on the first day without a dinner, with the servings of the page it was opened from */
@@ -679,6 +694,7 @@ function tabTo(o, k){ const was = tabsAt(), stuck = !!(was && was.stuck); o.tab 
 /* ── wiring ─────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s), on = (s, f) => { const b = $(s); if(b) b.onclick = f; }, all = (s, f) => app.querySelectorAll(s).forEach(b=>{ b.onclick = ()=>f(b); });
   wireCards();
+  on("#prSkip", ()=>{ const n = A.dinnerAfter(A.planForDay); if(n) A.planForDay = n; A.render(); window.scrollTo(0,0); });
   on("#prForCancel", ()=>{ A.planPickDone(); recipesReset(); A.render(); });
   /* the search redraws the list only: a render would drop the keyboard */
   const typed = (id, list, set, draw) => { const i = $(id); if(!i) return; i.oninput = ()=>{ set(i.value); if(menuOpen){ menuOpen = ""; const m = $("#rfPanel"); if(m) m.remove(); app.querySelectorAll("[data-rfm]").forEach(b=>{ b.setAttribute("aria-expanded","false"); b.lastElementChild.textContent = "▾"; }); } const l = $(list); if(l){ l.innerHTML = draw(); wireCards(); wireColls($, on, all); } }; i.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); i.blur(); } }; };
@@ -763,7 +779,7 @@ function wireCards(){ const all = (s, f) => A.app.querySelectorAll(s).forEach(b=
   all("[data-libopen]", b=>{ page = { kind:"lib", id:b.dataset.libopen, tab:"" }; A.render(); });
   all("[data-propen]", b=>{ page = { kind:"mine", id:b.dataset.propen, tab:"" }; A.render(); });
   all("[data-prmark]", b=>{ cs = { kind:"of", id:b.dataset.prmark }; A.render(); });
-  all("[data-libmark]", b=>{ const L = libById(b.dataset.libmark), prev = A.snapState(); if(!L) return; libAdopt(L); A.showUndo(prev, A.t("Saved to Your recipes")); });
+  all("[data-libmark]", b=>{ const rid = recipesSlide("save", "lib", b.dataset.libmark); if(rid) turned("mine|"+rid); });
   all("[data-rcoladd]", ()=>{ cs = { kind:"one", was:coll, name:coll, ids:new Set(collOf(coll).map(r=>r.id)), err:"", back:null }; A.render(); });
   all("[data-libdays]", b=>{ daySheet = dayPick("lib", b.dataset.libdays); A.render(); });
   all("[data-prdays]", b=>{ daySheet = dayPick("mine", b.dataset.prdays); A.render(); });
@@ -783,4 +799,4 @@ function wireCards(){ const all = (s, f) => A.app.querySelectorAll(s).forEach(b=
    
     i.onerror = ()=>{ const c = i.closest(".rwc, .rphero"); if(c) c.classList.add("none"); i.remove(); }; }); }   // offline and never seen: the card keeps its name on a plain ground
 
-export function boot(app){ A = app; }
+export function boot(app){ A = app; plusBoot(A, { act:plusAct, hold:slideClose }); }
