@@ -62,11 +62,12 @@ const MORE = {
   snacks:"peanut|peanuts|walnut|pecan|pistachio|macadamia|hazelnut|brazil nut|pine nut|cashew|almond|sunflower seed|pumpkin seed|pepita|chia|linseed|flaxseed|sultana|raisins|currants|dried apricot|dried cranberr|dried fruit|prunes|dates|medjool|trail mix|marshmallow|pappadum|papadum|noix|noisette|amande|pignons|cacahuete|raisins secs|gingerbread|rice cake|shortbread|winegum|wine gum|saltines|protein bar",
   drinks:"orange juice|apple juice|cranberry juice|pineapple juice|tomato juice|grape juice|lime cordial|lemon cordial|ginger beer|ginger ale|tonic water|mineral water|jus de|jus d'orange|eau|hot chocolate|drinking chocolate|iced tea|root beer",
   world:"mirin|cooking sake|cooking wine|chinese cooking wine|shaoxing wine|shaohsing wine|shaoxing|shaohsing|rice wine|tamarind|dashi|bonito|kelp|dried kelp|kombu|wakame|seaweed|wasabi|gochugaru|doubanjiang|pixian|doenjang|black bean sauce|black bean paste|preserved black bean|fermented black bean|chilli bean|chilli paste|chili paste|thai roasted chilli paste|thai chilli paste|roasted chilli paste|chipotle in adobo|chipotle chil|adobo|tom yum|laksa|shrimp paste|belacan|kecap|ketjap|palm sugar|fried shallot|crispy shallot|fried onions|taco shell|taco shells|enchilada|masa|hominy|teriyaki|ponzu|tonkatsu|curry sauce|indian pickle|mango chutney|mango pickle|ghochujang|soy|tamari|sauce soja|lait de coco|creme de coco|vermicelles de riz",
-  health:"painkiller|pain relief|plaster|lozenge|probiotic|supplement|melatonin|magnesium",
+  health:"protein powder|painkiller|pain relief|plaster|lozenge|probiotic|supplement|melatonin|magnesium",
   personal:"face cream|hand cream|shaving|shaving cream|body lotion|hair oil|baby oil|dental",
   household:"skewer|bamboo skewer|wooden skewer|toothpick|kitchen string|kitchen twine|paint|globes|cocktail stick|pastry brush|paintbrush|baking tray|kitchen roll|kitchen towel|tea towel|toothbrush holder",
   liquor:"red wine|white wine|dry white wine|dry red wine|sake|soju|brandy|cognac|sherry|marsala|port wine|vermouth|tequila|liqueur|cointreau|kahlua|bourbon|vin rouge|vin blanc|biere",
-  paper:"parchment|baking parchment|kitchen paper|greaseproof" };
+  cleaning:"dish soap|dish detergent|dishwashing liquid",
+  paper:"glad wrap|parchment|baking parchment|kitchen paper|greaseproof" };
 for(const a of AISLE_TYPES) if(MORE[a.id]) a.more = MORE[a.id].split("|").map(w => w.endsWith("*") ? { w:w.slice(0, -1) } : { w, whole: w.length <= 6 });
 /* of the produce words, the fruit: the thirteen categories keep them apart */
 const FRUIT = new Set("apple|banana|orange|orange zest|lemon|lime|lemon juice|lime juice|lemon zest|lime zest|lemon rind|avocado|fruit|berries|berry|grape|mango|pear|kiwi|melon|watermelon|rockmelon|mandarin|clementine|tangerine|grapefruit|strawberr|blueberr|raspberr|blackberr|cranberr|cherry|cherries|peach|nectarine|plum|apricot|pineapple|papaya|pawpaw|lychee|longan|dragonfruit|dragon fruit|passionfruit|pomegranate|fig|figs|persimmon|guava|quince|plantain|pomme|poire|peche|abricot|cerise|fraise|framboise|myrtille|ananas|pasteque|citron|pamplemousse|raisin frais|avocat|coconut|noix de coco".split("|"));
@@ -99,27 +100,99 @@ function best(name){ const whole = norm(name); let b = { id:"", word:"", last:fa
 export function aisleTypeOf(name){ return best(name).id; }
 export function isFruit(name){ const b = best(name); return b.id === "produce" && FRUIT.has(b.word); }
 
+/* v4.12 (O's photos of the aisle guide at Coles Victoria Gardens): a shop's AISLE GUIDE hangs at the end of an aisle and lists about a hundred products, each with
+   its aisle. It is finer than a type: juice is aisle 2 and soft drinks 4, both "drinks". So each type has its KINDS, named as such guides name them, and a name goes to its
+   kind's aisle first. A type's first kind is what a name of it is when no word says more; `near` is where to look when a guide does not name the kind.
+   Written for the wording on Coles' guide; another chain's own words are found by the same rule, the longest word that starts a word in the name. */
+const KINDS = {
+  bakery:   { bread:"" },
+  frozen:   { frozen:"", icecream:"ice cream|icecream|ice-cream|icy pole|ice block|gelato|sorbet", cones:"ice cream cone|waffle cone|cones" },
+  dairy:    { dairy:"", egg:"egg|eggs", longlife:"soy milk|almond milk|oat milk|rice milk|long life|longlife|uht" },
+  breakfast:{ cereal:"", oats:"oats|rolled oats|porridge", longlife:"long life milk|longlife milk|uht" },
+  spreads:  { spreads:"", honey:"honey", jam:"jam|marmalade|conserve", peanutbutter:"peanut butter|almond butter|cashew butter|nut butter", maple:"maple syrup|pancake syrup", golden:"golden syrup|treacle" },
+  pasta:    { pasta:"", rice:"rice|basmati|jasmine|arborio|risotto", noodles:"noodle|noodles|ramen|udon|soba|vermicelli|rice noodle|rice noodles", polenta:"polenta" },
+  canned:   { canveg:"", beans:"baked beans", canfish:"tuna|sardine|sardines|anchov|canned fish|tinned fish|canned salmon|tinned salmon|fish", canfruit:"canned fruit|tinned fruit|fruit|peach|pear|pineapple|apricot|lychee|mango", soup:"soup|minestrone", pickled:"pickled|gherkin|cornichon|dill pickle|sauerkraut|caper" },
+  sauces:   { sauces:"", mayo:"mayonnaise|mayo|aioli", dressing:"dressing|vinaigrette", pastasauce:"pasta sauce|pasta sauces|bolognese sauce|pasta bake", pesto:"pesto", stock:"gravy|stock|broth|bouillon", vinegar:"vinegar|balsamic" },
+  oil:      { oils:"" },
+  spices:   { spices:"", salt:"salt|pepper|black pepper", stock:"stock cube|stock powder|vegetable stock powder|chicken stock powder|vegetable stock cube|chicken stock cube|beef stock cube" },
+  baking:   { baking:"", flour:"flour", sugar:"sugar|brown sugar|caster sugar|stevia", yeast:"yeast", cocoa:"cocoa|cacao", cakemix:"cake mix|brownie mix|muffin mix", cornflour:"cornflour|corn flour|cornstarch|corn starch", crumbs:"breadcrumb|bread crumb|panko", jelly:"jelly", pancake:"pancake mix|pancake shake", golden:"treacle|molasses", topping:"topping" },
+  snacks:   { snacks:"", chips:"chips|crisps|corn chips|pretzel", crackers:"cracker|crackers|savoury biscuit|biscuits savoury", ricecrackers:"rice cracker|rice crackers|rice cake|corn thin", biscuits:"biscuit|biscuits|cookie|tim tam|shortbread|gingerbread", chocolate:"chocolate", gum:"gum|chewing gum|mints", lollies:"lollies|lolly|confectionery|marshmallow|wine gum|winegum",
+              bars:"muesli bar|muesli bars|protein bar|nut bar|snack bar|lunchbox", popcorn:"popcorn", nuts:"nut|nuts|almond|almonds|cashew|cashews|peanut|peanuts|walnut|pecan|pistachio|macadamia|hazelnut|pine nut|brazil nut|trail mix|seed", driedfruit:"dried|sultana|raisin|currants|prune|dates|medjool|cranberr" },
+  drinks:   { drinks:"", water:"water|coconut water", mineral:"mineral water|sparkling water|soda water|sparkling", soft:"soft drink|soft drinks|coke|cola|coca cola|pepsi|lemonade|ginger beer|ginger ale|tonic|tonic water|soda|fanta|sprite", juice:"juice|orange juice|apple juice", cordial:"cordial", energy:"energy drink|red bull", sports:"sports drink|gatorade|powerade", coffee:"coffee|milo|hot chocolate|drinking chocolate", tea:"tea|green tea|chai" },
+  world:    { asian:"", mexican:"mexican|taco|enchilada|tortilla chips|chipotle|adobo|masa|hominy", indian:"indian|pappadum|papadum|chutney|mango pickle|curry paste|curry sauce|tandoori", imported:"international" },
+  health:   { medicinal:"", vitamins:"vitamin|vitamins|supplement|fish oil|probiotic|magnesium|melatonin", bandaid:"band aid|bandaid|band-aid|bandage|plaster|first aid", healthfood:"health food|gluten free|protein powder" },
+  personal: { beauty:"", hair:"shampoo|conditioner|hair|hair care", soap:"soap|body wash|bodywash|shower gel", handwash:"hand wash|handwash", deodorant:"deodorant", teeth:"toothpaste|toothbrush|floss|dental", mouthwash:"mouthwash|mouth wash", shaving:"razor|razors|shaving", skin:"skincare|skin care|moisturiser|lotion|face cream|hand cream|sunscreen", makeup:"make up|makeup|cosmetic|cosmetics|mascara|lipstick" },
+  baby:     { baby:"", babyfood:"baby food|formula", nappies:"nappies|nappy|baby wipes|wipes" },
+  cleaning: { cleaning:"", laundry:"laundry|washing powder|washing liquid|fabric softener|detergent|stain remover", dishes:"dishwashing|dishwasher|dish detergent|dish soap|rinse aid", freshener:"air freshener", toiletclean:"toilet cleaner|toilet cleaning|toilet clean", pest:"fly spray|insect spray|insect|pest|mosquito|ant bait|mouse trap", gloves:"glove|gloves|rubber gloves" },
+  paper:    { foil:"", toiletpaper:"toilet paper|toilet roll", tissues:"tissue|tissues", towels:"paper towel|paper towels|kitchen towel|kitchen roll|kitchen paper", bags:"garbage bag|garbage bags|bin bag|bin bags|bin liner|rubbish bag", napkins:"napkin|napkins|serviette|serviettes", plates:"paper plate|paper cup" },
+  pet:      { pet:"", dog:"dog|puppy", cat:"cat|kitty|kitten", bird:"bird|bird seed" },
+  household:{ homewares:"", batteries:"battery|batteries", bulbs:"light bulb|light bulbs|globe|globes", electrical:"electrical|power board|extension lead", cookware:"cookware|kitchenware|baking tray|frying pan|saucepan", party:"party|candle|candles|balloon", stationery:"stationery|pens|pencil|notebook|envelope|glue|sticky tape|tape|wrapping paper|batteries aa", toothpicks:"toothpick|toothpicks|skewer|cocktail stick",
+              garden:"garden|gardening|potting mix|fertiliser", bbq:"bbq|barbecue|picnic|charcoal|firelighter|matches", sewing:"sewing|needle|thread", magazines:"magazine|magazines|newspaper", socks:"sock|socks|hosiery|stockings|tights|underwear" } };
+const NEAR = { cones:"topping", longlife:"cereal", oats:"cereal", honey:"spreads", jam:"spreads", peanutbutter:"spreads", maple:"golden honey spreads", golden:"maple honey", rice:"pasta", noodles:"asian pasta", polenta:"pasta flour", beans:"canveg", canfish:"canveg", canfruit:"canveg", soup:"canveg", pickled:"canveg sauces",
+  mayo:"dressing sauces", dressing:"mayo sauces", pastasauce:"pasta sauces", pesto:"pastasauce pasta", stock:"soup sauces", vinegar:"oils sauces", oils:"vinegar", salt:"spices", flour:"baking", sugar:"baking", yeast:"baking flour", cocoa:"baking", cakemix:"baking flour", cornflour:"flour baking", crumbs:"baking", jelly:"topping baking", pancake:"cakemix baking", topping:"cones baking",
+  chips:"snacks", crackers:"ricecrackers biscuits snacks", ricecrackers:"crackers snacks", biscuits:"crackers snacks", chocolate:"lollies snacks", gum:"lollies chocolate", lollies:"chocolate gum snacks", bars:"biscuits snacks", popcorn:"chips snacks", nuts:"driedfruit snacks", driedfruit:"nuts snacks",
+  water:"mineral soft drinks", mineral:"water soft drinks", soft:"drinks", juice:"drinks", cordial:"juice soft drinks", energy:"soft drinks", sports:"energy soft drinks", coffee:"tea", tea:"coffee", mexican:"imported asian", indian:"imported asian", asian:"imported indian", imported:"asian", medicinal:"bandaid beauty", vitamins:"healthfood medicinal", bandaid:"medicinal", healthfood:"vitamins",
+  hair:"beauty", soap:"handwash beauty", handwash:"soap beauty", deodorant:"beauty", teeth:"mouthwash beauty", mouthwash:"teeth beauty", shaving:"beauty", skin:"beauty makeup", makeup:"beauty skin", beauty:"skin makeup hair", babyfood:"baby", nappies:"baby", dishes:"cleaning", laundry:"cleaning", freshener:"cleaning", toiletclean:"cleaning", pest:"cleaning garden", gloves:"cleaning",
+  toiletpaper:"tissues", tissues:"toiletpaper", towels:"toiletpaper tissues", bags:"foil", napkins:"party towels", plates:"party napkins", foil:"bags", dog:"pet", cat:"pet", bird:"pet", pet:"dog cat", batteries:"electrical bulbs", bulbs:"electrical batteries", electrical:"batteries bulbs", cookware:"homewares", homewares:"cookware", party:"plates stationery", toothpicks:"party homewares", bbq:"garden" };
+/* headings that two words in them would send elsewhere, whole as a guide prints them */
+const HEADINGS = { "asian":"asian", "asian foods":"asian", "health & beauty":"beauty", "medicinal & health":"medicinal", "medicinal":"medicinal", "health foods":"healthfood", "health food":"healthfood", "foil & wrap":"foil", "foil & wraps":"foil", "gravy & stock":"stock", "stock & gravy":"stock", "salt & pepper":"salt", "herbs & spices":"spices", "spices & herbs":"spices", "dried fruit & nuts":"driedfruit nuts", "bbq & picnic":"bbq",
+  "hosiery underwear & socks":"socks", "hosiery underwear & so":"socks", "baby":"baby", "party":"party", "drinks":"drinks", "snacks":"snacks", "canned veg":"canveg", "canned vegetables":"canveg", "canned fruit":"canfruit", "canned fish":"canfish", "canned meat":"canfish", "biscuits savoury":"crackers", "biscuits sweet":"biscuits", "ice cream cones":"cones", "chewing gum & mints":"gum",
+  "imported international":"imported", "international":"imported", "indian":"indian", "mexican":"mexican", "pet needs":"pet", "pet food":"pet", "toppings":"topping", "homewares":"homewares", "cookware":"cookware", "electrical":"electrical", "soap & body wash":"soap", "shampoo & conditioner":"hair", "salad dressing":"dressing", "sauces & condiments":"sauces", "baking":"baking", "cleaning":"cleaning", "spreads":"spreads", "cereal":"cereal", "make up":"makeup", "band aids":"bandaid" };
+const kindWords = {}; for(const [ty, ks] of Object.entries(KINDS)) kindWords[ty] = Object.entries(ks).flatMap(([k, l]) => l ? l.split("|").map(w => ({ k, w })) : []);
+const KIND_TYPE = {}; for(const [ty, ks] of Object.entries(KINDS)) for(const k of Object.keys(ks)) if(!KIND_TYPE[k]) KIND_TYPE[k] = ty;
+/* the kind of a name: inside its type, the longest word that starts a word in it, else the type's first; with no type, any kind's word */
+export function kindOf(name){ const ty = aisleTypeOf(name), t = norm(name); let k = "", n = 0;
+  for(const x of ty ? kindWords[ty] || [] : Object.values(kindWords).flat()) if(x.w.length > n && startsWord(t, x.w)){ k = x.k; n = x.w.length; }
+  return k || (KINDS[ty] ? Object.keys(KINDS[ty])[0] : ""); }
+
 /* one line of a map, as typed or read from a sign: "Aisle 5 — Pasta, rice & sauces" → { n:"5", t:"Pasta, rice & sauces" } */
+const LINE_MAX = 600;   // a guide's longest aisle has some thirty products (it was 80, for a sign)
 export function parseAisleLine(line){ let s = String(line || "").trim(); if(!s) return null;
   let n = ""; const m = s.match(/^(?:aisle\s*)?([0-9]{1,3}[a-z]?)\b[\s.:·—–-]*/i);
   if(m){ n = m[1].toUpperCase(); s = s.slice(m[0].length).trim(); }
   s = s.replace(/^aisle\b[\s.:·—–-]*/i, "").trim();
   if(!s) return null;
-  return { n, t:s.slice(0, 80) }; }
+  return { n, t:s.slice(0, LINE_MAX) }; }
 
-/* the map's aisles, each with the types and words its sign names */
-export function mapAisles(aisles){ return (Array.isArray(aisles) ? aisles : []).filter(a => a && a.t).map(a => {
-  const parts = String(a.t).toLowerCase().split(/,|&|\/|\+|\band\b|·|;/).map(x => x.trim()).filter(Boolean);
+/* the kinds a heading names: whole as a guide prints it, else each of its parts */
+const plainHead = x => String(x || "").toLowerCase().replace(/\s+[-–—]\s+/g, " ").replace(/\band\b/g, "&").replace(/[^a-z0-9&' ]+/g, " ").replace(/\s+/g, " ").trim();
+function headKinds(h){ const x = plainHead(h); if(HEADINGS[x]) return HEADINGS[x].split(" "); return x.split(/[&\/+]/).map(y => HEADINGS[y.trim()] || kindOf(y)).join(" ").split(" ").filter(Boolean); }
+
+/* the map's aisles, each with the types, the kinds and the words its sign names. guide: a whole guide, not signs: it is complete, so what it does not name is a fresh
+   counter or a fridge; and with so many products in one aisle, a type belongs where most of its products are */
+export function mapAisles(aisles, guide){ const out = (Array.isArray(aisles) ? aisles : []).filter(a => a && a.t).map(a => {
+  const parts = String(a.t).toLowerCase().split(/,|&|\/|\+|\band\b|·|;/).map(x => x.trim()).filter(Boolean), kinds = String(a.t).split(/[,;·]/).flatMap(headKinds);
   const types = new Set(parts.map(aisleTypeOf).filter(Boolean)); const whole = aisleTypeOf(a.t); if(whole) types.add(whole);
-  return { n:a.n || "", t:a.t, types, parts }; }); }
+  return { n:a.n || "", t:a.t, types, parts, kinds:new Set(kinds), much:kinds.reduce((o, k) => { const y = KIND_TYPE[k]; o[y] = (o[y] || 0) + 1; return o; }, {}) }; });
+  out.guide = !!guide; return out; }
 
-/* where an item goes in a mapped shop: the index of the first aisle that names its type — or, failing that, a word of its
+/* on a guide, what is picked up at a fresh counter: meat, vegetables and fruit as they were put on the list, unless the name says it comes in a tin, a bag or a jar */
+const COUNTER = new Set(["meat", "vegetable", "fruit"]), FRIDGE = new Set(["produce", "meat", "deli", "dairy"]);
+function atCounter(name, cat, ty){ return COUNTER.has(cat) && (!ty || ty === "produce" || ty === "meat" || (ty === "canned" && !/ (canned|tinned|baked|tin|can) /.test(norm(name)))); }
+
+/* where an item goes in a mapped shop: the index of the first aisle that names its kind, or a kind like it, or its type — or, failing that, a word of its
    name, or its broad category's usual type — and -1 when the map cannot place it */
 export function mapRank(mapped, name, cat){ if(!mapped || !mapped.length) return -1;
-  const ty = aisleTypeOf(name);
-  if(ty){ const i = mapped.findIndex(a => a.types.has(ty)); if(i >= 0) return i; }
+  const ty = aisleTypeOf(name); if(mapped.guide && atCounter(name, cat, ty)) return -1;
+  const kds = (HEADINGS[plainHead(name)] || kindOf(name)).split(" "); for(const k of kds.concat(kds.flatMap(x => (NEAR[x] || "").split(" "))).filter(Boolean)){ const i = mapped.findIndex(a => a.kinds.has(k)); if(i >= 0) return i; }
+  if(ty && mapped.guide && FRIDGE.has(ty)) return -1; if(ty && mapped.guide){ let i = -1, n = 0; mapped.forEach((a, j) => { if((a.much[ty] || 0) > n){ n = a.much[ty]; i = j; } }); if(i >= 0) return i; }
+  else if(ty){ const i = mapped.findIndex(a => a.types.has(ty)); if(i >= 0) return i; }
   const t = norm(name);
   const j = mapped.findIndex(a => a.parts.some(p => p.length > 2 && startsWord(t, p)));
-  if(j >= 0) return j;
+  if(j >= 0) return j; if(mapped.guide) return -1;
   const ct = CAT_TYPE[cat]; if(ct){ const k = mapped.findIndex(a => a.types.has(ct)); if(k >= 0) return k; }
   return -1; }
+
+/* a guide read from a photo, joined to the lines there are: rows [product, aisle]. Each product joins the line with its aisle's number; one that stood on another line moves
+   (the newest photo is what the shop says now); a new aisle takes its place by number, when the numbered lines are in order, else the end. One with no number is not put anywhere: its name
+   comes back in `lost`, unless a line has it already (the other photo, without the glare). */
+export function guideJoin(text, rows){ const key = x => plainHead(x), num = n => parseInt(n, 10) || 0, lines = String(text || "").split(/\n+/).map(parseAisleLine).filter(Boolean).map(l => ({ n:l.n, l:l.t.split(/\s*,\s*/).filter(Boolean) }));
+  let added = 0, moved = 0; const lost = [], has = k => lines.some(l => l.l.some(x => key(x) === k));
+  for(const [p, n0] of rows || []){ const name = String(p || "").replace(/\s*,\s*/g, " ").trim(), k = key(name), n = String(n0 || "").toUpperCase(); if(!k) continue;
+    if(!n){ lost.push(name); continue; }
+    let at = lines.find(l => l.n === n); if(at && at.l.some(x => key(x) === k)) continue;
+    let was = false; for(const l of lines){ const i = l.l.findIndex(x => key(x) === k); if(i >= 0){ l.l.splice(i, 1); was = true; } }
+    if(!at){ at = { n, l:[] }; const N = lines.filter(l => l.n), sorted = N.every((l, i) => !i || num(N[i - 1].n) <= num(l.n)), i = sorted ? lines.findIndex(l => l.n && num(l.n) > num(n)) : -1; if(i >= 0) lines.splice(i, 0, at); else lines.push(at); }
+    at.l.push(name); if(was) moved++; else added++; }
+  const left = lines.filter(l => l.l.length);
+  return { text:left.map(l => (l.n ? l.n + " " : "") + l.l.join(", ")).join("\n"), aisles:left.filter(l => l.n).length, products:left.reduce((a, l) => a + (l.n ? l.l.length : 0), 0), added, moved, lost:lost.filter(x => !has(key(x))) }; }

@@ -83,33 +83,28 @@ export const AISLES_DAND = [
   { r:24, words:["frozen","gelato","sorbet","dip","pastry","puff pastry","pizza","fries","ready meal","frozen meal","berries"] },                                             // 14
 ];
 
-// Coles Victoria Gardens, Richmond — 10 aisles (r = aisle number + 10; perimeter dairy last).
-export const AISLES_RICH = [
-  // specific overrides
-  { r:12, words:["longlife milk","long life milk","uht"] },                 // aisle 2
-  { r:12, words:["peanut butter"] },                                        // aisle 2 (spreads)
-  { r:13, words:["muesli bar"] },                                           // aisle 3 (beat "muesli")
-  { r:15, words:["coconut milk","soy sauce","fish sauce","oyster sauce","hoisin","sriracha","sambal","curry paste","canned fish","tinned fish","tuna","sardine"] }, // aisle 5
-  { r:18, words:["toilet paper","toilet roll","toilet"] },                  // aisle 8 (beat "oil")
-  { r:20, words:["ice cream","ice-cream","icecream","frozen veg","mixed veg","frozen pea","frozen meal","fish finger","fish fillet"] }, // aisle 10
-  // numbered aisles 1–10
-  { r:11, words:["bread","flatbread","gluten free","health food","tortilla","bagel","crumpet","croissant","baguette","topping","sprinkle"] },        // 1
-  { r:12, words:["coffee","tea","cereal","weetbix","oats","muesli","spread","honey","jam","nutella","milo"] },                                       // 2
-  { r:13, words:["lolly","lollies","candy","sweets","chocolate","biscuit","cookie","cracker","snack","popcorn","gum"] },                             // 3
-  { r:14, words:["energy drink","soft drink","softdrink","soda","cola","lemonade","chip","crisps","water","mineral water","sparkling","mixer","tonic","cordial","juice"] }, // 4
-  { r:15, words:["indian","international","asian","noodle","ramen","udon","soba","rice","curry","couscous","laksa","pho","pasta","spaghetti","macaroni","canned","tinned","bean","baked bean","chickpea","lentil","passata","pasta sauce","sauce","ketchup","mayo","mustard","soup","stock","broth"] }, // 5
-  { r:16, words:["sugar","cookware","houseware","oil","vinegar","flour","baking","herb","spice","seasoning","salt","pepper","gravy"] },               // 6
-  { r:17, words:["cosmetic","makeup","lipstick","mascara","dental","toothpaste","toothbrush","floss","mouthwash","body wash","bodywash","soap","hair care","haircare","shampoo","conditioner","deodorant","medicine","panadol","paracetamol","ibuprofen","nurofen","razor","shaving","shave","sunscreen","sanitary","tampon"] }, // 7
-  { r:18, words:["baby","formula","nappy","nappies","diaper","wipes","laundry","detergent","fabric softener","tissue","paper towel","kitchen towel","hosiery","sock"] }, // 8
-  { r:19, words:["gardening","garden","cleaning","cleaner","brush","air freshener","bleach","dishwashing","dishwasher","sponge","foil","cling wrap","glad wrap","bin bag","garbage bag","pet food","dog food","dog treat","cat food","cat litter","bird seed","kibble","pest control","pest","insect","fly spray"] }, // 9
-  { r:20, words:["pizza","frozen","gelato","sorbet","pastry","puff pastry","fries","ready meal","berries","dip","egg","vegetable"] },                 // 10 (eggs + frozen veg)
-  // perimeter dairy (end of the walk)
-  { r:23, words:["milk","cheese","cream","yogurt","yoghurt","butter"] },
+// (Coles Victoria Gardens has its own guide below: GUIDE_RICH.)
+/* Coles Victoria Gardens, Richmond: the shop's own aisle guide, both sides, photographed by O on 30 December 2026. Each line is an aisle, as a household's own aisle order is
+   kept (js/aisles.js). Not from the guide: aisle 10's frozen food and ice cream, which were in the app before and which the guide does not list. Left out: lemon juice, whose
+   number the glare hides. The fresh counters and the fridges have no number on it. */
+export const GUIDE_RICH = [
+  { n:"1", t:"Bread, canned fruit, golden syrup, health foods, ice cream cones, jelly, maple syrup, toppings, vitamins" },
+  { n:"2", t:"Cereal, coffee, cordial, fruit juice, honey, jam, juice, longlife milk, oats, peanut butter, soy milk, spreads, tea" },
+  { n:"3", t:"Biscuits savoury, biscuits sweet, chewing gum & mints, chocolate, crackers, muesli bars, rice crackers" },
+  { n:"4", t:"Chips, drinks, energy drinks, mineral water, popcorn, snacks, soft drinks, sports drinks, water" },
+  { n:"5", t:"Asian, baked beans, canned fish, canned veg, imported international, indian, mexican, noodles, noodles instant, pasta, pasta sauces, pesto, rice, soup" },
+  { n:"6", t:"Baking, breadcrumbs, cake mix, cocoa powder, cookware, corn starch, dried fruit & nuts, flour, foil & wrap, gravy & stock, herbs & spices, homewares, mayonnaise, napkins, nuts, oils, pancake mix, paper plates, paper towels, pickled veg, polenta, salad dressing, salt & pepper, sauces & condiments, spices & herbs, sugar, vinegar, yeast" },
+  { n:"7", t:"Band aids, bodywash, cosmetics, deodorant, hair care, handwash, health & beauty, make up, medicinal & health, mouth wash, razor blades, shampoo & conditioner, shaving, skincare, soap & body wash, toothpaste" },
+  { n:"8", t:"Baby, baby food, garbage bags, hosiery underwear & socks, laundry, magazines, nappies, party, sewing aids, stationery, tissues, toilet paper, toothpicks" },
+  { n:"9", t:"Air freshener, batteries, BBQ & picnic, bird seed, cat food, cleaning, dishwashing, dog food, electrical, fly spray, gardening, gloves, light bulbs, pest control, pet needs, toilet cleaning" },
+  { n:"10", t:"Eggs, frozen, ice cream" },
 ];
 
 export const STORES = [
   { id:"dand",  name:"Coles Dandenong",   lat:-37.9881, lng:145.2140, aisles:AISLES_DAND, naisles:14 },
-  { id:"rich",  name:"Coles Vic Garden",  lat:-37.8158, lng:144.9996, aisles:AISLES_RICH, naisles:10 },
+  /* v4.12: its place is the one on the map (js/data/shopmap.js); until then it was a kilometre to the west, so the app never saw that one is there. `same`: the names a
+     household may have given a shop of its own for the same place, which then has the guide too */
+  { id:"rich",  name:"Coles Vic Garden",  lat:-37.81399, lng:145.01156, aisles:[], guide:GUIDE_RICH, naisles:10, same:/^coles\b.*\bvic(toria|\.)?\s*gardens?\b/i },
   { id:"trade", name:"Coles Traders",     lat:null,     lng:null,     aisles:[] },   // aisle map TBC
   { id:"asri",  name:"Asian Richmond",    lat:null,     lng:null,     aisles:[] },   // aisle map TBC
   { id:"asgl",  name:"Asian Glenferrie",  lat:null,     lng:null,     aisles:[] },   // aisle map TBC

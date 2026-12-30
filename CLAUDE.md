@@ -73,6 +73,9 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying a style wipes them.
+- **A palette (`ml_pal`, `PALS` in look.js, `[data-pal]` tokens in app.css) goes over Light and over Dark;** `readyStyles()` are the styles that come with the
+  app, written in no list. An accent as words is `var(--accent-tx)`. A way back at the top of a page is `.rwback` or `.backbtn`: one round button.
+- **An aisle guide** (`g:1` in `aislemap`, `GUIDE_RICH`) is matched by the finer `KINDS` in aisles.js, a map of signs by type.
 - **Settings is pages of cards:** a first screen (search, the styles, the five sections) and a page per section;
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
   (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts

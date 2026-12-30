@@ -169,14 +169,18 @@ read from it — only the reason for a failure and the reply's length. In the ap
 lines are reviewed before anything is kept; the prices go into the list's own document,
 shared only with the people on that list. Each phone reads at most 10 receipts a day.
 
-## Reading an aisle sign (v2.28)
+## Reading an aisle sign or a shop's aisle guide (v2.28, v4.12)
 
 `POST /api/aisle` with `{ image }` (a `data:` URL of a photo of the sign above an aisle) returns
 `{ aisle, items }` — the aisle's short code ("5", "12B", or "" when the sign shows none) and up to twelve short
 lower-case words for what the sign lists. It is built from `api/receipt.js`: the same key, the same vision model
 (`GEMINI_MODEL` on Gemini, `GROQ_VISION_MODEL` on Groq), the same retries, time budget and error codes. Nothing new
 to set up. It never logs the photo or what it read. A photo that is not a sign comes back as `{ aisle:"", items:[] }`.
-In the app it fills the location button › Aisle map, one line per sign, at most 60 signs a day per phone.
+In the app it fills the shop's aisle order, one line per sign, at most 60 photos a day per phone.
+
+Since v4.12 the same photo may be one side of an **aisle guide**, the A to Z card at the end of an aisle. The answer is then
+`{ aisle:"", items:[], guide:[[product, aisle], …] }`, at most 250 rows, `""` where a number can't be read (the prompt forbids
+working one out). `guideJoin` in js/aisles.js merges the sides into one line per aisle; nothing is saved until Save is tapped.
 
 ## A photo of the fridge (v2.94, v4.10)
 

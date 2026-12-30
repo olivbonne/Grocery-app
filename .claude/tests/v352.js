@@ -10,7 +10,8 @@
    - a style deleted on one list stays deleted on the other; a new default on one list is the default on the other;
    - while the styles records are refused (the v3.47 rules not published), all of this works in the list record;
    - no console error.
-   The database is a stub that keeps its documents across reloads (sessionStorage); the records of styles are refused. */
+   The database is a stub that keeps its documents across reloads (sessionStorage); the records of styles are refused. 
+   SUPERSEDED by v4.12: the row of styles also holds two that come with the app (claude-light, claude-dark; v412.js). Still protects: the list's own, in their order. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -79,7 +80,7 @@ export async function signInAnonymously(){ throw Object.assign(new Error('x'),{c
       localStorage.setItem("ml_shop","1"); localStorage.setItem("ml_appmig163","1"); localStorage.setItem("ml_appmig348","1"); localStorage.setItem("ml_onb", JSON.stringify({done:1})); localStorage.setItem("ml_fill_v141","1"); localStorage.setItem("ml_installhint","1"); })()`);
     const open = async code => { await pg.evaluate(c => { sessionStorage.removeItem('ml_backto'); localStorage.setItem('ml_lastlist', c); }, code).catch(() => {}); /* the app opens the list it was last on (a ?list= link alone is a join) */ await pg.goto(`http://127.0.0.1:${port}/index.html?list=${code}`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(2200); };
     const srv = code => pg.evaluate(c => { const d = JSON.parse(sessionStorage.getItem('t_srv'))['lists/' + c] || {}; const S = (d.looks || {})['#styles'] || {}; return { ids: (S.list || []).map(s => s.name), def: S.def || '', tomb: S.tomb || {}, star: ((d.looks || {})['*'] || {}).at || 0 }; }, code);
-    const chips = () => pg.evaluate(() => [...(document.querySelector('.stylechips') || document.createElement('i')).querySelectorAll('[data-style-use]')].map(b => b.textContent.trim()));
+    const chips = () => pg.evaluate(() => [...(document.querySelector('.stylechips') || document.createElement('i')).querySelectorAll('[data-style-use]')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => b.textContent.trim()));
     const settings = async () => { await openSettings(pg, true); await pg.waitForTimeout(800); };
     const toShop = async () => { await pg.evaluate(() => { const b = document.querySelector('[id^="cartNav"]'); if (b) b.click(); }); await pg.waitForTimeout(700); };
 

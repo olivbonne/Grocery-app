@@ -7,14 +7,14 @@
 import { initializeApp } from "/vendor/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "/vendor/firebasejs/10.12.2/firebase-firestore.js";   /* v2.55: a namespace import, passed to js/store.js */
 import { storeInit, storeReady, storeStop, storeAlive, isAssertion, ref, listen, put, putField, has, col, listenAll, putMany, canSplit, del, tx, gone, tally, many, steps, now as srvNow, top as topOf, few, read, read as readRec } from "./store.js?v=4.11";   /* v2.55 (architecture review S8/S10): the database, one door */
-import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, AISLES_RICH, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=4.11";
+import { DEFAULT_CATS, MEAT_SUBS, DICT, WALL_TINTS, TINT_BAND, AISLES_DAND, STORES, DEFAULT_CAT_IMG, MEAT_DEFAULT_SUBS, EMOJI_LIB, CATS13, TYPE_CAT13, TYPE_CAT9, OLD_CAT13, NOTE_HINTS } from "./data/catalog.js?v=4.11";
 import { DRAWN, CATMARK, DRAW_EXACT, DRAW_HINTS } from "./data/drawings.js?v=4.11";
 import { libEmpty, libNorm, libFold, libWant, sameStyles } from "./stylesync.js?v=4.11";
 import { CHAINS, membNorm, periodOf, chainOfStore, discountSeen, stockUp, stockTotal, setRowQty } from "./tenpct.js?v=4.11";
 import { compareStores, worthIt } from "./compare.js?v=4.11";
 import { shareChain, sharedKey, sharedMedian, sharedRecords } from "./shared.js?v=4.11";   /* v2.47: shared shelf prices (opt-in) */
 import { SPEND_MAX, monthKey, prevMonth, spendEntry, spendLog, spendFromPrices, spendMonths, spendMonth } from "./spend.js?v=4.11";
-import { parseAisleLine, mapAisles, mapRank, aisleTypeOf, isFruit } from "./aisles.js?v=4.11";
+import { parseAisleLine, mapAisles, mapRank, guideJoin, aisleTypeOf, isFruit } from "./aisles.js?v=4.11";
 import { code128SVG, reconcile, nameScore, cardBrand } from "./till.js?v=4.11";
 import { pickFile, hasGeolocation, getPosition, wakeLockSupported, requestWakeLock, hasShare, canShare, share, hasClipboard, copyText, vibrate, barcodeSupported, detectBarcodes, speechRecognitionCtor, isAppleMobile, isHomeScreenApp, safariUrl, isNativeApp, takeOutsideText, onOutsideText, canPaste, readText } from "./platform.js?v=4.11";   /* v2.43 (architecture review A3): the phone's features, one door */
 import { UNIT_TABLE, roundAmt, scaleAmt, mergeAmt, pickAmt, readAmt } from "./amounts.js?v=4.11";   /* v2.43 (architecture review L17) */
@@ -29,7 +29,7 @@ import { TRIP_MS, tripOn, tripTouch, tripArrivals, tripSeen, tripLine } from "./
 import { canTalkRec, talkRecOn, setTalkRec, openTalk } from "./talkrec.js?v=4.11";   /* Talk without the keyboard on an iPhone */
 import { ADD_COLS, addSide, setAddSide, addCol, setAddCol, addOrder, addOrderUp, openFan, closeFan, fanIsOpen, wirePlus, quickWay } from "./addfan.js?v=4.11";   /* the round +, on Shop and on Plan, and the column of ways it opens */
 import { askPhoto, closePhotoAsk, photoAskOpen, isPicture } from "./photoask.js?v=4.11";   /* Camera, Photo library, File */
-import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=4.11";   /* v3.25: the look — see LOOK_APP */
+import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, themeSwatch, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles, set_lookSheet } from "./look.js?v=4.11";   /* v3.25: the look — see LOOK_APP */
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=4.11";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as same from "./same.js?v=4.11";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
 import * as alarm from "./alarm.js?v=4.11";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
@@ -48,7 +48,7 @@ import { boot as inviteBoot, shareOpen, shareHTML, wireShare, joinOpen, joinHTML
 import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit, onbWhichHTML, onbWhichIds } from "./onboarding.js?v=4.11";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
-const ONBOARDING_APP = { get sameShop(){ return sameShop; }, get shopMapAsk(){ return shopMapAsk; }, get shopList(){ return shopList; }, get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
+const ONBOARDING_APP = { get sameShop(){ return sameShop; }, get aisleKnown(){ return aisleKnown; }, get shopMapAsk(){ return shopMapAsk; }, get shopList(){ return shopList; }, get STORES(){ return STORES; }, get _onbLater(){ return _onbLater; }, get _onbShopsOpen(){ return _onbShopsOpen; }, set _onbShopsOpen(v){ _onbShopsOpen = v; }, get activeStore(){ return activeStore; }, get amOpen(){ return amOpen; }, get dayKey(){ return dayKey; }, get ensureLocCheck(){ return ensureLocCheck; }, get esc(){ return esc; }, get isRealStore(){ return isRealStore; }, get locState(){ return locState; }, get shopMode(){ return shopMode; }, get state(){ return state; }, get storeById(){ return storeById; }, get storeCoord(){ return storeCoord; }, get storeName(){ return storeName; }, get storeOverride(){ return storeOverride; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get useLoc(){ return useLoc; } };
 onboardingBoot(ONBOARDING_APP);
 /* an At home sheet (v3.28): what we spend lives in js/homesheets.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
@@ -63,7 +63,7 @@ occBoot(OCC_APP);
 const HOME_APP = { get getLists(){ return getLists; }, get listCode(){ return listCode; }, get listen(){ return listen; }, get photoCopy(){ return photoCopy; }, get putField(){ return putField; }, get redraw(){ return ()=>{ applyingRemote=true; renderKeepingAdd(); applyingRemote=false; }; }, get ref(){ return ref; }, get save(){ return save; }, get showToast(){ return showToast; }, get state(){ return state; } };
 homeBoot(HOME_APP);
 const SHOPS_APP = { get STORES(){ return STORES; }, get activeStore(){ return activeStore; }, get aisleKnown(){ return aisleKnown; }, get app(){ return app; }, get distM(){ return distM; }, get esc(){ return esc; }, get learn(){ return (id, at)=>{ storeLocs[id]={ lat:at.lat, lng:at.lng, n:1 }; try{ localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs)); }catch(e){} }; }, get locState(){ return locState; }, get onbGet(){ return onbGet; }, get pick(){ return shopSet; }, get pin(){ return (id, at)=>{ if(id!=="home" && at && storeSel!=="auto") shopSet("auto"); pinStoreHere(id, null, at); }; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get save(){ return save; }, get setAuto(){ return setAutoShop; }, get shopPrices(){ return shopPriceCount; }, get shopSpent(){ return shopSpentNow; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get state(){ return state; }, get storeCoord(){ return storeCoord; }, get storeLocs(){ return storeLocs; }, get storeOverride(){ return storeOverride; }, get storeRaw(){ return storeById; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; }, get useLoc(){ return useLoc; } };
-shopsBoot(SHOPS_APP, { map:()=>import("./data/shopmap.js?v=4.11"), pickOpen:()=>shopPickOpen(), spendOpen:()=>{ spendOpen=true; spendM=""; render(); }, aisles:id=>{ amOpen=id; amDraft=null; amRead=null; render(); }, forget:id=>aiResetStore(id) });
+shopsBoot(SHOPS_APP, { map:()=>import("./data/shopmap.js?v=4.11"), pickOpen:()=>shopPickOpen(), spendOpen:()=>{ spendOpen=true; spendM=""; render(); }, aisles:id=>{ amShut(); amOpen=id; render(); }, forget:id=>aiResetStore(id) });
 const HOMESHEETS_APP = { get shopRec(){ return shopRec; }, get CAT(){ return CAT; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; } };
 homesheetsBoot(HOMESHEETS_APP);
 const INVITE_APP = { get homeCode(){ return homeCode; }, get shareArrive(){ return shareArrive; }, get shareIn(){ return shareIn; }, get accessKnown(){ return accessKnown; }, get canPaste(){ return canPaste; }, get closeLists(){ return closeLists; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get esc(){ return esc; }, get getLists(){ return getLists; }, get gone(){ return gone; }, get has(){ return has; }, get hasClipboard(){ return hasClipboard; }, get hasShare(){ return hasShare; }, get hold(){ return _hold; }, get invite(){ return _invite; }, set invite(v){ _invite = v; }, get inviteDone(){ return inviteDone; }, get inviteDrop(){ return inviteDrop; }, get isAppleMobile(){ return isAppleMobile; }, get isHomeScreenApp(){ return isHomeScreenApp; }, get listCode(){ return listCode; }, get me(){ return me; }, get myUid(){ return myUid; }, get people(){ return people; }, get put(){ return put; }, get readText(){ return readText; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get share(){ return share; }, get showToast(){ return showToast; }, get state(){ return state; }, get storeReady(){ return storeReady; }, get t(){ return t; }, get tf(){ return tf; }, get toPeople(){ return toPeople; }, get tx(){ return tx; } };
@@ -233,7 +233,7 @@ function showAmt(w){
 /* A first launch reloads once on its own (the v1.63 slot migration) before sign-in, so the answer is kept for the session. */
 var _prefsFresh = (()=>{ try{ if(sessionStorage.getItem("ml_prefsfresh") === "1") return true;
   const f = !localStorage.getItem("ml_theme") && !localStorage.getItem("ml_appmig163"); if(f) sessionStorage.setItem("ml_prefsfresh", "1"); return f; }catch(e){ return false; } })();
-const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
+const APP_EXCLUDE_BOOT = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_addfront[23]?$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 
 const MEAT_ORDER = ["beef","lamb","chicken","seafood","other"];
 function meatSub(name){ const n=name.toLowerCase(); for(const s of MEAT_SUBS){ if(s.words.some(w=>n.includes(w))) return s.id; } return "other"; }
@@ -409,7 +409,8 @@ function ensureLocCheck(){
      its accuracy), the app asks which one — the answer holds for this visit (3 h) — instead of guessing. */
   bestFix().then(
     pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.max(5, +pos.coords.accuracy||50);
-      const ranked=[HOME_STORE,...STORES,...(state.stores||[])].filter(x=>!storeOverride(x.id).hidden).map(s=>{ const c=storeCoord(s); return c ? { s, d:distM(here,c) } : null; }).filter(Boolean).sort((a,b)=>a.d-b.d);
+      const twins=(state.stores||[]).filter(x=>storeCoord(x)).map(builtShop).filter(Boolean);   // v4.12: added by the household for the same place: theirs is the one, and nobody is asked "Coles or Coles?"
+      const ranked=[HOME_STORE,...STORES,...(state.stores||[])].filter(x=>!storeOverride(x.id).hidden && !twins.includes(x)).map(s=>{ const c=storeCoord(s); return c ? { s, d:distM(here,c) } : null; }).filter(Boolean).sort((a,b)=>a.d-b.d);
       const best=ranked[0]||null, bd=best?best.d:Infinity, next=ranked[1]||null;
       let nearId=(best&&bd<=LOC_RADIUS_M)?best.s.id:null, choose=null;
       if(nearId && next && next.d<=LOC_RADIUS_M && (next.d-bd) < Math.max(acc, 15) && best.s.id!=="home" && next.s.id!=="home"){
@@ -499,7 +500,7 @@ function onbWire(){
   const wb=q("#whBg"); if(wb){ wb.onclick=e=>{ if(e.target===wb) which(false); }; wb.onkeydown=e=>{ if(e.key==="Escape") which(false); };
     q("#topfix").addEventListener("click", e=>{ if(e.target.closest("#hWhich, #tcShop")) return; _whichOpen=false; setTimeout(()=>{ if(document.getElementById("whBg")===wb) render(); }, 0); }, true); }   // anything else in the bar closes it on its way
   const mg=q("#onbMapGo"); const mid=mg ? mg.dataset.onbMap : "";
-  on("#onbMapGo", ()=>{ amOpen=mid; amDraft=null; amRead=null; render(); });
+  on("#onbMapGo", ()=>{ amShut(); amTipSeen(); amOpen=mid; render(); });   // the card has just said what the sheet's tip says
   on("#onbMapLater", ()=>{ _onbLater["map:"+mid]=1; render(); });
   on("#onbMapNever", ()=>{ onbSet(o=>{ o.map=o.map||{}; o.map[mid]="never"; }); render(); });
   on("#onbTipOk", ()=>{ onbSet(o=>{ o.tip=1; }); render(); });
@@ -539,12 +540,17 @@ function storeShows(it){ const st=activeStore(); return (st&&st.market) ? MARKET
    sign names its aisle type (js/aisles.js), and what the map cannot place comes after, in the usual order. A market keeps
    its own short order. */
 var _shopMapMemo = null;   // var: render() reads it at boot
-function shopMap(id){ const m = id && state.aislemap && state.aislemap[id];
-  if(!m || !Array.isArray(m.aisles) || !m.aisles.length) return null;
+function ownMap(id){ const m = id && state.aislemap && state.aislemap[id]; return m && Array.isArray(m.aisles) && m.aisles.length ? m : null; }
+/* v4.12: a shop whose own aisle guide is in the app (js/data/catalog.js), until the household gives it an order of its own */
+const _guides = {};
+function builtShop(s){ return s ? STORES.find(x => x.id === s.id) || STORES.find(x => x.same && x.same.test(s.name || "")) || null : null; }   // a shop the household added for the same place counts as it
+function builtMap(id){ const st = id ? builtShop(storeById(id)) : null; return st && st.guide ? _guides[st.id] || (_guides[st.id] = { aisles:st.guide, g:1 }) : null; }
+function shopMap(id){ const m = ownMap(id) || builtMap(id); if(!m) return null;
   if(_shopMapMemo && _shopMapMemo.src === m) return _shopMapMemo.mapped;
-  const mapped = mapAisles(m.aisles); _shopMapMemo = { src:m, mapped }; return mapped; }
+  const mapped = mapAisles(m.aisles, m.g); _shopMapMemo = { src:m, mapped }; return mapped; }
 function aisleRank(it){ const st = activeStore(), am = (st && !st.market) ? shopMap(st.id) : null;
-  if(am){ const i = mapRank(am, it.name, it.cat); return i >= 0 ? 200 + i : 1000 + aisleRankBase(it); }
+  if(am){ const i = mapRank(am, it.name, it.cat); if(i >= 0) return 200 + i; const b = aisleRankBase(it);
+    return am.guide && b < 10 ? b : 1000 + b; }   /* v4.12: a guide numbers no fresh counter: meat, vegetables and fruit come before its aisles, as in every shop with no map */
   return aisleRankBase(it); }
 function aisleRankBase(it){ const c=it.cat;
   const st=activeStore();
@@ -851,6 +857,7 @@ function mergeHideAll(){ for(const c of mergeClusters()) mergeX[c.sig]=1; try{ l
    saying how many more there are; tapping it shows the next. Session only (not stored). */
 var _noticeAt = 0;   // var: render reads it at boot
 const NEXT_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';   // v3.01 a right chevron
+const BACK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';   // v4.12 inside the round way back
 const PREV_SVG = NEXT_SVG.replace('d="M9 5l7 7-7 7"', 'd="M15 5l-7 7 7 7"');   // v3.03 its mirror, a left chevron
 function noticeStackHTML(cards){ const c=cards.filter(Boolean); if(c.length<2) return c.join("");
   const i=((_noticeAt % c.length)+c.length) % c.length, more=c.length-1;
@@ -3777,7 +3784,7 @@ function addPillHTML(m, firstOfName){
   const qcol = metaCol(cat.color, !!on, full);
   const em=itemIcon(m.name,m.cat);
   const attr = on ? `data-add-inc="${m.onId}"` : (m.predKey?`data-add-pred="${esc(m.predKey)}"` : m.ba?`data-add-ba="${esc(m.name)}|${m.cat}" data-reg-note="${esc(m.note||"")}"` : `data-add-dict="${esc(m.name)}|${m.cat}"`);
-  const another = (on && firstOfName!==false) ? `<button class="pill addanother" data-add-another="${m.onId}" style="border:1.5px dashed var(--accent);color:var(--accent);background:transparent">+ ${esc(t("another"))} ${esc(cap(m.name))}</button>` : "";   // v2.90
+  const another = (on && firstOfName!==false) ? `<button class="pill addanother" data-add-another="${m.onId}" style="border:1.5px dashed var(--accent);color:var(--accent-tx);background:transparent">+ ${esc(t("another"))} ${esc(cap(m.name))}</button>` : "";   // v2.90
   return tileHTML({ cls:"", attrs:attr, style, color:cat.color, full: full && on, icon:tileIcon(em, qcol, ""), name:cap(m.name), note:m.note||"", amt:amtText(m.qty, m.weight), marks:[] }) + another;   // v3.24: the one tile (v2.90: the note too, so two Tofus read apart)
 }
 // v1.34 item 4: nothing typed → nothing shown (no browsing). Typing shows matches as a
@@ -3788,7 +3795,7 @@ function addSheetRows(){
   // item), so fall back to the query that produced these results — the pills stay put until Done.
   const frag = addEditId ? addLastQuery : addFrag();
   const f = frag.toLowerCase();
-  const dashed = `class="pill addstart" style="border:1.5px dashed var(--accent);color:var(--accent);background:transparent"`;
+  const dashed = `class="pill addstart" style="border:1.5px dashed var(--accent);color:var(--accent-tx);background:transparent"`;
   const smartT = smartOn() ? `<button ${dashed} data-add-smart aria-label="${t("Smart add")}">✨ ${t("Smart add")}</button>` : "";
   /* with nothing typed, the ways in. A photo is the round +'s own way, so Type doesn't offer it again (O, 27 December 2026: "when pressing text, I
      don't want to see photo and camera as option above keyboard"); the wide Add items button opens this sheet directly, so there it stays, as one button */
@@ -3801,7 +3808,7 @@ function addSheetRows(){
   /* v2.56 item 7: the tile shows the drawing the item would get (the empty basket when its name matches none), and Smart add
      sits right after it */
   const tIc = segs.length>1 ? "" : itemIcon(p.name, guessCat(p.name)||"others");
-  const typed = addEditId ? "" : `<button class="pill" data-add-typed style="border:1.5px dashed var(--accent);color:var(--accent);background:transparent">${tIc?`<span class="pemoji" aria-hidden="true">${tIc}</span>`:""}${esc(lbl)}</button>${smartT}`;
+  const typed = addEditId ? "" : `<button class="pill" data-add-typed style="border:1.5px dashed var(--accent);color:var(--accent-tx);background:transparent">${tIc?`<span class="pemoji" aria-hidden="true">${tIc}</span>`:""}${esc(lbl)}</button>${smartT}`;
   /* v1.66 item 1: a bounded list. `addMatches` walks the whole dictionary, so a one-letter query
      returned everything — fine when the results were one clipped row, but they wrap now and the
      panel would have to scroll through hundreds of them to reach the search bar. */
@@ -6125,8 +6132,17 @@ function stylesGet(){
   return { def: (S && list.some(s => s.id === S.def)) ? S.def : "", list }; }
 /* v3.74 (the household: "the star one should be the first"): the styles as they are shown — the default first, the others in the
    order they are kept. Only for showing: the kept order is what the lists share, and it does not change. */
-function stylesShown(){ const S = stylesGet(); return S.list.filter(s => s.id === S.def).concat(S.list.filter(s => s.id !== S.def)); }
-function styleFind(id){ return stylesGet().list.find(s => s.id === id) || null; }
+function stylesShown(){ const S = stylesGet(), l = S.list.filter(s => s.id === S.def).concat(S.list.filter(s => s.id !== S.def)); return l.concat(readyStyles().filter(r => !l.some(s => s.id === r.id))); }
+function styleFind(id){ return stylesGet().list.find(s => s.id === id) || readyStyles().find(s => s.id === id) || null; }
+/* v4.12 (O: "I like the light and dark theme of Claude, create a new style matching both and add them as new styles called Claude light and Claude dark"): two styles that
+   come with the app. They stand in the row after the list's own and are written nowhere: not in the list, so they take none of its 16 places and an older phone never
+   meets them. They set colours, corners and nothing else: how many tiles across, the headings, the icons stay as this phone has them (a style of the list carries those
+   too). `at` goes up when one changes, and the phones that wear it take it again. Made the default (★), one is written in the list like any other, under the same id.
+   Their name belongs to another company: to be renamed before the app is in a store. */
+const LOOK_PAINT = /^ml_(theme|pal|wall|wallpos|fill|fill_v141|accent|textcol|textscope|tilebg|tilebrd|tiletext|utilebg|utilebrd|utiletext|epillbg|epillbrd|epilltext|cattext|cathdbg|cathdbrd|reghdtext|reghdbg|reghdbrd|topbar|topbara|navbar|navbara|srchbar|srchbara|toptile|navsel|tilerad|eprad|addcol|[a-z_]+shade|[a-z]*calm(col)?|lk_[a-z]+_(bg|text|ptext|pbg|pbrd|rad|alpha))$/;
+const READY = [["claude-light", "Claude light", { ml_theme:"light" }], ["claude-dark", "Claude dark", { ml_theme:"dark" }]], READY_AT = 1;
+function readyStyles(){ const now = lookKeys(), kept = {}; for(const k in now) if(!LOOK_PAINT.test(k)) kept[k] = now[k];
+  return READY.map(([id, name, o]) => ({ id, name, at:READY_AT, by:"", ready:1, keys:Object.assign({}, kept, { ml_pal:"claude", ml_wall:"", ml_fill:"empty", ml_fill_v141:"1", ml_tilerad:"18" }, o) })); }
 /* the default: its look and its version (when it, or the choice of it, last changed) */
 function styleDefault(){ if(_styMode === "recs"){ const S = stylesGet(), M = styMeta(), s = S.def ? S.list.find(x => x.id === S.def) : null;
     return s ? { keys:s.keys, at:Math.max(+s.at || 0, +(M && M.at) || 0) } : null; }
@@ -6158,7 +6174,7 @@ function myStyleSet(o){ try{ localStorage.setItem("ml_mystyle", JSON.stringify({
 function myStyleFollow(id, at){ myStyleSet({ id:id || "", at:+at || 0, h:lookSig(), pend:0 }); }   // this phone wears that style now, as it is
 function sameLook(keys){ const cur = lookKeys(), a = Object.keys(keys || {}).filter(k => !APP_EXCLUDE.test(k)), b = Object.keys(cur); return a.length === b.length && a.every(k => cur[k] === keys[k]); }
 function styleBy(s){ return String((s && s.by) || lookOwner() || ""); }   // v3.46: styles from v3.44–v3.45 are the owner's
-function styleCanEdit(s){ if(!s || !me) return false;
+function styleCanEdit(s){ if(!s || !me || s.ready) return false;
   if(_styMode === "recs") return lookAllMine() || (!!s.uid && s.uid === myUid());   // v3.47: the account that made it, or the owner's
   return lookAllMine() || styleBy(s) === me; }
 /* one style written where the list keeps them (a record, or the list record's list) — false when it could not be */
@@ -6186,6 +6202,8 @@ function styleSetDef(id){ if(_styMode === "recs"){ const M = styMeta(); styleRec
   const S = stylesGet(); S.def = id; return stylesWrite(S); }
 function styleMakeDefault(id){ if(!lookAllMine()) return; const s = styleFind(id); if(!s) return;
   if(!confirm(tf("Every phone on this list that has not picked another style or made its own takes “{x}”. Make it the default?", { x:s.name }))) return;
+  if(s.ready){ if(stylesGet().list.length >= STYLE_MAX){ showToast(tf("Up to {n} styles — delete one first", { n:STYLE_MAX })); return; }   // the default is kept in the list, for every phone
+    if(!styleWrite({ id, name:s.name, keys:s.keys, at:Date.now(), by:me })) return; }
   if(!styleSetDef(id)) return;
   lookDefaultPush(s); save(); chipMenu = "";
   showToast(tf("“{x}” is the default style", { x:s.name }));
@@ -6202,7 +6220,7 @@ function styleUpdateOwn(id){ const s = styleFind(id), o = ownGet(), def = styles
   myStyleSet({ id:def ? "" : id, at:def ? 0 : n.at, h:"", pend:1 }); applyStoredAppearance(n.keys); }
 /* v3.74: asked twice on its own button (chipMenu "del"), not by a pop-up. The last style stays. When the owner deletes the ★ style the
    next one takes the ★ (the button says which), so there is always a default. This phone wore the deleted one: it goes to the ★. */
-function styleHeir(id){ return (stylesGet().def === id && lookAllMine()) ? stylesShown().find(s => s.id !== id) || null : null; }
+function styleHeir(id){ return (stylesGet().def === id && lookAllMine()) ? stylesGet().list.find(s => s.id !== id) || null : null; }
 function styleDelete(id){ const s = styleFind(id); if(!s || !styleCanEdit(s)) return;
   if(stylesGet().list.length < 2){ showToast("Keep at least one style."); return; }
   const heir = styleHeir(id);
@@ -6242,7 +6260,7 @@ function ownDiscard(){ if(_styMode === "wait"){ showToast("Your styles are still
 /* saved under a new name from the menu; what is wrong with the name, or "" when it is done */
 function ownSaveAs(v){ const name = String(v || "").trim().slice(0, 24), pool = stylesGet().list; if(!me) return "";
   if(!name) return t("Enter a name first");
-  if(pool.some(s => s.name.toLowerCase() === name.toLowerCase())) return t("That name is taken. Pick another.");
+  if(pool.concat(readyStyles()).some(s => s.name.toLowerCase() === name.toLowerCase())) return t("That name is taken. Pick another.");
   if(pool.length >= STYLE_MAX) return tf("Up to {n} styles — delete one first", { n:STYLE_MAX });
   styleKeepLook({ id:uid(), name, keys:lookKeys(), at:Date.now(), by:me }); return ""; }
 /* v3.46: the style chips — every style on the list (★ the default, first), the one this phone wears lit. cls: the chip class
@@ -6261,7 +6279,7 @@ function styleMenuHTML(s, S){ const isDef = s.id === S.def, owner = lookAllMine(
   return (isDef ? chipLine("", STAR_SVG(18), t("This is the default")) : owner ? chipLine("def", STAR_SVG(18), t("Make default")) : "")
     + (ed ? chipLine("updown", REUSE_SVG(18), t("Update with Your own"))
       + chipLine(chipMenu === "del" ? "delgo" : "del", BIN_SVG(18), chipMenu !== "del" ? t("Delete") : heir ? tf("Tap again to delete {x}. {y} becomes the default.", { x:esc(s.name), y:esc(heir.name) }) : tf("Tap again to delete {x}", { x:esc(s.name) }), "red") : "")
-    + (ed && owner ? "" : `<div class="chipnote">${[ed ? "" : tf("Made by {x}.", { x:esc(styleBy(s)) }), owner ? "" : tf("Only {x} chooses the default style.", { x:esc(lookOwner()) })].filter(Boolean).join(" ")}</div>`); }
+    + (ed && owner ? "" : `<div class="chipnote">${[ed ? "" : s.ready ? t("Comes with the app.") : tf("Made by {x}.", { x:esc(styleBy(s)) }), owner ? "" : tf("Only {x} chooses the default style.", { x:esc(lookOwner()) })].filter(Boolean).join(" ")}</div>`); }
 /* the style your own look was made from: the one followed, or the ★ */
 function ownFrom(){ const id = myStyleGet().id; return (id && styleFind(id)) || styleFind(stylesGet().def); }
 function ownMenuHTML(){ const f = ownFrom();
@@ -6285,34 +6303,41 @@ function wireLook(){
 /* v2.27 the aisle map editor: one line per aisle, in walking order, as the sign says it. Kept in the list for everyone. */
 var amOpen = "";   // the store whose map is open. var: render() reads it at boot
 var amDraft = null;   // v2.28: the box's text while the sheet is open (null = the saved map's); kept across re-renders
-function amLines(id){ const m = (state.aislemap || {})[id]; return (m && Array.isArray(m.aisles)) ? m.aisles.map(a => (a.n ? a.n + " " : "") + a.t).join("\n") : ""; }
+function amLines(id){ const m = ownMap(id) || builtMap(id); return m ? m.aisles.map(a => (a.n ? a.n + " " : "") + a.t).join("\n") : ""; }
 /* v4.11: what the ticking taught, for a shop with no map of its own */
-function aisleKnown(id){ const m=(state.aislemap||{})[id]; return m && Array.isArray(m.aisles) && m.aisles.length ? "map" : Object.keys(aiOrder[id]||{}).length ? "learnt" : ""; }
+function aisleKnown(id){ const m=ownMap(id); return m ? (m.g ? "guide" : "map") : builtMap(id) ? "built" : Object.keys(aiOrder[id]||{}).length ? "learnt" : ""; }
 function amLearnt(){ if(aisleKnown(amOpen)!=="learnt") return ""; return `<div class="amlearnt"><b>${t("Learnt from the order you tick things")}</b><ol>${aiSeq(aiOrder, amOpen).filter(c=>CAT(c)).map(c=>`<li>${catIcon(c, 15)} ${esc(catLabel(c))}</li>`).join("")}</ol></div>`; }
 function amSheetHTML(){ const st = storeById(amOpen) || {}, has = !!((state.aislemap || {})[amOpen]);
+  const tip = !onbGet().off && !onbGet().aisletip, two = amRead && amRead.other;
   return `<div class="sheet-bg" id="amBg"><div class="sheet" id="amSheet" role="dialog" aria-labelledby="amTitle">
     <div class="disp" id="amTitle" style="font-weight:800;font-size:17px;margin-bottom:6px">${t("Aisle order")} · ${esc(st.name || t("this shop"))}</div>
-    <div class="hint" style="text-align:left;margin:0 0 10px">${t("One line per aisle, in the order you walk the shop — the number and what the sign says: “5 Pasta, rice &amp; sauces”. The list then follows the shop; Location and AI sort start from it.")}</div>
+    ${tip ? `<div class="installcard" id="amTip" role="note"><div class="ic-t">${t("Look for the aisle guide")}</div><div class="ic-b">${t("It’s a card that hangs at the end of an aisle and lists what is where. Photograph both sides, and the app works out this shop’s aisle numbers.")}</div><div class="ic-btns"><button class="optaction" id="amTipOk">${t("Got it")}</button></div></div>` : ""}
+    <div class="hint" style="text-align:left;margin:0 0 10px">${t("One line per aisle, in the order you walk the shop: its number and what is there, like “5 Pasta, rice &amp; sauces”. The list then follows the shop.")}</div>
     ${amLearnt()}<textarea id="amText" class="amtext" rows="10" spellcheck="false" aria-label="${t("Aisles, one per line")}" placeholder="${t("1 Fruit &amp; veg&#10;2 Bread, spreads &amp; cereal&#10;3 Pasta, rice &amp; sauces")}">${esc(amDraft!==null ? amDraft : amLines(amOpen))}</textarea>
-    <div class="amread" role="status">${amRead ? (amRead.busy ? `<span class="spin" aria-hidden="true"></span> ${esc(amRead.step)}` : esc(t(amRead.err || amRead.ok || ""))) : ""}</div>
-    <button class="optaction" id="amCam" style="margin-top:8px" ${amRead && amRead.busy ? "disabled" : ""}>${CAMERA_SVG(16)} ${t("Read a sign")}</button>
+    <div class="amread" role="status">${amRead ? (amRead.busy ? `<span class="spin" aria-hidden="true"></span> ${esc(t(amRead.step))}` : esc(t(amRead.err || amRead.ok || ""))) : ""}</div>
+    <button class="optaction" id="amCam" style="margin-top:8px" ${amRead && amRead.busy ? "disabled" : ""}>${CAMERA_SVG(16)} ${t(two ? "Photograph the other side" : "Photograph a guide or a sign")}</button>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="newlist" id="amSave" style="margin:0">${t("Save")}</button>${has ? `<button class="optaction" id="amClear" style="margin-top:0">${t("Clear")}</button>` : ""}<button class="optaction" id="amClose" style="margin-top:0">${t("Cancel")}</button></div>
   </div></div>`; }
 function amSave(text){ const id = amOpen; if(!id) return;
   const aisles = String(text || "").split(/\n+/).map(parseAisleLine).filter(Boolean).slice(0, 60);
-  const m = Object.assign({}, state.aislemap || {});
-  if(aisles.length) m[id] = { at:Date.now(), by:me || "", aisles }; else delete m[id];
-  state.aislemap = m; amOpen = ""; amDraft = null; amRead = null; save(); render();
+  const m = Object.assign({}, state.aislemap || {}), old = ownMap(id), built = builtMap(id), was = old || built, words = l => l.flatMap(a => a.t.toLowerCase().split(/\s*,\s*/)), kept = was && was.g ? words(was.aisles) : [], now = words(aisles),
+    g = _amGuide || now.filter(x => kept.includes(x)).length * 2 > now.length;   // still the guide while most of it is; written anew by hand, it is the household's own
+  if(!old && built && aisles.length && JSON.stringify(aisles) === JSON.stringify(built.aisles)){ amShut(); render(); return; }   // the app's own, as it is: nothing to keep
+  if(aisles.length) m[id] = Object.assign({ at:Date.now(), by:me || "", aisles }, g ? { g:1 } : {}); else delete m[id];
+  state.aislemap = m; amShut(); save(); render();
   if(!aisles.length){ showToast(t("Aisle map cleared")); return; }
-  const mapped = mapAisles(aisles), todo = state.items.filter(i => !i.checked), placed = todo.filter(i => mapRank(mapped, i.name, i.cat) >= 0).length;
+  const mapped = mapAisles(aisles, g), todo = state.items.filter(i => !i.checked), placed = todo.filter(i => mapRank(mapped, i.name, i.cat) >= 0).length;
   showToast((aisles.length === 1 ? t("Saved 1 aisle") : tf("Saved {n} aisles", { n:aisles.length })) + (todo.length ? " · " + tf("places {n} of {of} on the list", { n:placed, of:todo.length }) : "")); }
+function amShut(){ amOpen = ""; amDraft = null; amRead = null; _amGuide = false; }
+function amTipSeen(){ onbSet(o => { o.aisletip = 1; }); }
 function wireAisleMap(){
-  const o = app.querySelector("#optAisleMap"); if(o) o.onclick = () => { amOpen = storeSel; amDraft = null; amRead = null; render(); const t = app.querySelector("#amText"); if(t) t.focus(); };
+  const o = app.querySelector("#optAisleMap"); if(o) o.onclick = () => { amShut(); amOpen = storeSel; render(); const t = app.querySelector("#amText"); if(t) t.focus(); };
   const s = app.querySelector("#amSave"); if(s) s.onclick = () => amSave((app.querySelector("#amText") || {}).value);
   const c = app.querySelector("#amClear"); if(c) c.onclick = () => { if(confirm(t("Clear this shop's aisle map?"))) amSave(""); };
-  const x = app.querySelector("#amClose"); if(x) x.onclick = () => { amOpen = ""; amDraft = null; amRead = null; render(); };
-  const bg = app.querySelector("#amBg"); if(bg) bg.onclick = e => { if(e.target === bg){ amOpen = ""; amDraft = null; amRead = null; render(); } };
-  const cam = app.querySelector("#amCam"); if(cam) cam.onclick = () => { amKeepText(); amRead = null; amPick(); };
+  const x = app.querySelector("#amClose"); if(x) x.onclick = () => { amShut(); render(); };
+  const tp = app.querySelector("#amTipOk"); if(tp) tp.onclick = () => { amKeepText(); amTipSeen(); render(); };
+  const bg = app.querySelector("#amBg"); if(bg) bg.onclick = e => { if(e.target === bg){ amShut(); render(); } };
+  const cam = app.querySelector("#amCam"); if(cam) cam.onclick = () => { amKeepText(); amPick(); };
   const tx = app.querySelector("#amText"); if(tx) tx.oninput = () => { amDraft = tx.value; };
 }
 /* The gear of Shop and of Plan opens Settings at once (O, 28 December 2026, from the gear mock-ups: 1). It was the ⋯ menu until v4.03: Style is the first row
@@ -6386,43 +6411,54 @@ function wireShopMenu(){
   if(sg) sg.onclick = smAdd;
   if(sn) sn.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); smAdd(); } };
 }
-/* v2.28 map a shop by photographing its signs: "Read a sign" takes a photo, /api/aisle reads the aisle's number and what
-   the sign lists, and the line joins the end of the box — walk the shop once, a photo per sign. The wait shows its step
-   and always ends (75 s at most), and at most 60 signs a day per phone (ml_aisleday). */
+/* v2.28 map a shop by photographing its signs: /api/aisle reads the aisle's number and what the sign lists, and the line joins the end of the box — walk the shop
+   once, a photo per sign. v4.12 (O: "find aisle guide at end of aisle and photograph both side for app to figure out aisle numbers"): the same button reads the shop's
+   aisle guide, whose two sides list every product with its aisle. Each side is sorted into the lines by aisle (guideJoin, js/aisles.js), to be checked and changed in the
+   box before Save. The wait shows its step and always ends (75 s a photo), and at most 60 photos a day per phone (ml_aisleday). */
 const AISLE_DAY_CAP = 60;
-var amRead = null;   // null | { busy:true, step } | { err } | { ok }, under the box. var: render() reads it at boot
+var amRead = null;   // null | { busy:true, step } | { err } | { ok, other: a guide's first side is read }, under the box. var: render() reads it at boot
+var _amGuide = false;   // a side of a guide was read in this sheet
 function aisleToday(){ try{ const o=JSON.parse(localStorage.getItem("ml_aisleday")||"{}"); return o.d===dayKey(new Date()) ? (+o.n||0) : 0; }catch(e){ return 0; } }
 function aisleCount(){ try{ localStorage.setItem("ml_aisleday", JSON.stringify({ d:dayKey(new Date()), n:aisleToday()+1 })); }catch(e){} }
-function amPick(){ pickFile({ accept:"image/*", capture:"environment" }).then(file=>{ if(file) amReadSign(file); }); }   // attached to the page, for iOS (js/platform.js)
+function amPick(){ photoFrom("The aisle guide or a sign", fs=>amReadPhotos(fs.slice(0, 6)), true, "Both sides of the guide can be chosen at once."); }
 function amKeepText(){ const t=app.querySelector("#amText"); if(t) amDraft=t.value; }
-function amReadSign(file){
-  if(aisleToday()>=AISLE_DAY_CAP){ amRead={ err:`That's ${AISLE_DAY_CAP} signs today, the free limit on this phone. Type the rest, or carry on tomorrow.` }; render(); return; }
-  amKeepText(); amRead={ busy:true, step:"Preparing the photo…" }; render();
+function amReadPhotos(files){ amTipSeen(); const id=amOpen, got={ sides:amRead && amRead.other ? 1 : 0, lost:[] }; let k=0;
+  const next=()=>{ if(amOpen!==id || k>=files.length) return; amReadSign(files[k++], got, files.length>1 ? { n:k, of:files.length } : null).then(ok=>{ if(ok) next(); }); }; next(); }
+function amErr(c){ return c==="signin" ? "This phone isn't signed in yet. Check your connection and try again."
+  : c==="appcheck" ? "The app couldn't prove it's the real app. Close it completely and open it again."
+  : c==="not_configured" ? "Reading signs isn't set up on the server yet — type the aisle instead."
+  : c==="quota" ? "The free reading allowance is used up for today. Type the aisle, or try tomorrow."
+  : c==="busy" ? "The reader is busy. Try again in a minute."
+  : (c==="bad_image" || c==="too_large") ? "Couldn't use that photo. Try again, closer up."
+  : c==="vision_model" ? "Photo reading isn't set up on this account."
+  : "Couldn't read that photo. Try again, or type it."; }
+/* one photo, a sign or a side of a guide; resolves true when it was read and the next may follow */
+function amReadSign(file, got, at){
+  if(aisleToday()>=AISLE_DAY_CAP){ amRead={ err:tf("That's {n} photos today, the free limit on this phone. Type the rest, or carry on tomorrow.", { n:AISLE_DAY_CAP }) }; render(); return Promise.resolve(false); }
+  const id=amOpen, step=(x)=>at ? tf("Photo {n} of {of}:", at)+" "+t(x) : x, bad=m=>{ if(amOpen===id){ amRead={ err:m, other:got.sides===1 }; render(); } return false; };
+  amKeepText(); amRead={ busy:true, step:step("Preparing the photo…") }; render();
   const ctl=(typeof AbortController!=="undefined") ? new AbortController() : null;
   const timer=setTimeout(()=>{ if(ctl) ctl.abort(); }, 75000);
-  planShrinkImage(file, 1400, 0.8)
-    .then(img=>{ if(amRead && amRead.busy){ amRead.step="Reading the sign…"; render(); }
+  return planShrinkImage(file, 2000, 0.8)   // a guide has about thirty lines a column, so it is sent larger than a sign was
+    .then(img=>{ if(amOpen===id && amRead && amRead.busy){ amKeepText(); amRead.step=step("Reading it…"); render(); }
       return apiFetch("/api/aisle", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ image:img }), signal: ctl ? ctl.signal : undefined }); })
     .then(r=>r.json().catch(()=>({})).then(j=>({ ok:r.ok, j })))
     .then(({ok,j})=>{ if(ok) aisleCount();   // counted even if the sheet was closed while it read
-      if(!amOpen) return;
-      if(!ok){ const c=j && j.code;
-        amRead={ err: c==="signin" ? "This phone isn't signed in yet. Check your connection and try again."
-          : c==="appcheck" ? "The app couldn't prove it's the real app. Close it completely and open it again."
-          : c==="not_configured" ? "Reading signs isn't set up on the server yet — type the aisle instead."
-          : c==="quota" ? "The free reading allowance is used up for today. Type the aisle, or try tomorrow."
-          : c==="busy" ? "The reader is busy. Try again in a minute."
-          : (c==="bad_image" || c==="too_large") ? "Couldn't use that photo. Try again, closer to the sign."
-          : c==="vision_model" ? "Photo reading isn't set up on this account."
-          : "Couldn't read that sign. Try again, or type it." }; render(); return; }
+      if(amOpen!==id) return false;
+      if(!ok) return bad(amErr(j && j.code));
+      amKeepText(); const rows=Array.isArray(j.guide) ? j.guide.filter(x=>Array.isArray(x) && typeof x[0]==="string" && x[0].trim()) : [];
+      if(rows.length){ const r=guideJoin(amDraft!==null ? amDraft : amLines(id), rows); amDraft=r.text; _amGuide=true; got.sides++;
+        got.lost=guideJoin(r.text, [...new Set(got.lost.concat(r.lost))].map(x=>[x, ""])).lost;
+        amRead={ other:got.sides===1, ok:[tf("{n} products in {a} aisles.", { n:r.products, a:r.aisles }), got.lost.length ? tf("No number could be read for {x}: add it to its line.", { x:got.lost.slice(0, 6).join(", ").toLowerCase() }) : "",
+          t(got.sides===1 && !(at && at.n<at.of) ? "Now the other side." : got.sides===1 ? "" : "Check the lines, then Save.")].filter(Boolean).join(" ") }; render(); return true; }
       const items=Array.isArray(j.items) ? j.items.filter(x=>typeof x==="string" && x.trim()) : [];
-      if(!items.length){ amRead={ err:"No aisle sign in that photo. Try again, with the sign filling more of it." }; render(); return; }
-      const line=((j.aisle ? String(j.aisle)+" " : "") + items.map(x=>x.trim()).join(", ")).slice(0, 80);
-      amDraft = (amDraft && amDraft.trim() ? amDraft.replace(/\s+$/,"") + "\n" : "") + line;
-      amRead={ ok:`Added “${line}”. Next sign?` }; render(); })
-    .catch(e=>{ if(amOpen){ amRead={ err: navigator.onLine===false ? "No connection. Try again when you're online, or type the aisle."
-        : (e && e.name==="AbortError") ? "That took too long. Try again, closer to the sign."
-        : "Couldn't read that sign. Try again, or type it." }; render(); } })
+      if(!items.length) return bad("No aisle guide or sign in that photo. Try again, with it filling more of the picture.");
+      const line=((j.aisle ? String(j.aisle)+" " : "") + items.map(x=>x.trim()).join(", ")).slice(0, 80), had=amDraft!==null ? amDraft : amLines(id);
+      amDraft = (had.trim() ? had.replace(/\s+$/,"") + "\n" : "") + line;
+      amRead={ ok:tf("Added “{x}”. Next sign?", { x:line }) }; render(); return true; })
+    .catch(e=>bad(navigator.onLine===false ? "No connection. Try again when you're online, or type the aisle."
+        : (e && e.name==="AbortError") ? "That took too long. Try again, closer up."
+        : "Couldn't read that photo. Try again, or type it."))
     .finally(()=>clearTimeout(timer)); }
 /* v2.17: the receipt is in your hand at the till, not at the bottom of Settings. After a shop is finished the Shop
    page asks for it for up to three hours ("Got the receipt?"). Off in Settings › Prices; never past the day's free
@@ -6605,7 +6641,7 @@ function locDiagHTML(){ const nm=id=>esc((storeById(id)||{}).name||id);
   const mode = storeSel==="auto" ? t("Auto-detect") : tf("Chosen by hand: {x}", { x:nm(storeSel) });
   const shops=[...STORES.filter(s=>!storeOverride(s.id).hidden).map(s=>storeById(s.id)), ...(state.stores||[]).filter(s=>!storeOverride(s.id).hidden)].filter(Boolean);
   const rows=shops.map(s=>{ const co=storeCoord(s), m=(state.aislemap||{})[s.id], na=(m && Array.isArray(m.aisles)) ? m.aisles.length : 0, ai=Object.keys((aiItems||{})[s.id]||{}).length;
-    const src = na ? `${t("Its own aisle map")} · ${na===1 ? t("1 aisle") : tf("{n} aisles", { n:na })}` : s.market ? t("A market — fresh counters only") : s.aisles ? `${t("Built-in layout")}${s.naisles?` · ${tf("{n} aisles", { n:s.naisles })}`:""}` : t("No aisle order yet — sorted by category");
+    const src = na ? `${t("Its own aisle map")} · ${na===1 ? t("1 aisle") : tf("{n} aisles", { n:na })}` : s.guide ? `${t("From the shop’s aisle guide")} · ${tf("{n} aisles", { n:s.guide.length })}` : s.market ? t("A market — fresh counters only") : s.aisles ? `${t("Built-in layout")}${s.naisles?` · ${tf("{n} aisles", { n:s.naisles })}`:""}` : t("No aisle order yet — sorted by category");
     return `<details class="pdrow"><summary><span class="pd-n">${esc(s.name)}</span><span class="pd-s">${co ? (awayFrom(co) || t("can be detected")) : t("no location pin")}</span></summary>
       <div class="ldrec">${src}</div>
       <div class="ldrec">${co ? tf("Pinned at {lat}, {lng} — detected within {r} m", { lat:(+co.lat).toFixed(4), lng:(+co.lng).toFixed(4), r:LOC_RADIUS_M }) : t("Pin it with “Set … location here” while you are at the shop.")}</div>
@@ -6708,7 +6744,7 @@ function weekShare(){ const P=planData().days, ks=planWeekKeys(planWeek).filter(
     json:()=>{ const o={ days:day, rec:Object.fromEntries(Object.values(rec).map(r=>[r.id, giveRecipe(r, picOf("mine", r))])) }; let s=JSON.stringify(o); while(s.length>780000){ const b=Object.values(o.rec).filter(r=>/^data:/.test(r.p||"")).sort((x,y)=>y.p.length-x.p.length)[0]; if(!b) break; delete b.p; s=JSON.stringify(o); } return s; } }); }
 /* the household: one invitation for the home list and the others, so the week, the recipes and every list are shared */
 function inviteHome(){ shareOpen(homeCode(), true); }
-function givenHTML(){ if(!givenRec) return ""; const r=givenRec; return `<div class="sheet-bg rpbg" id="gvBg"><div class="sheet rpage" id="gvSheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><header class="octop"><button class="rwback" id="gvBack" aria-label="${t("Back")}">${PREV_SVG}</button><h2 class="disp">${esc(r.name)}</h2></header><div class="ocin gvin">${/^(data:image\/|\/?img\/)/.test(r.pic||"") ? `<img class="gvpic" src="${esc(r.pic)}" alt="">` : ""}${r.desc ? `<p>${esc(r.desc)}</p>` : ""}<div class="ochd">${t("Ingredients")} <em>${tf("serves {n}", { n:r.servings })}</em></div><ul class="gving">${r.ing.map(i=>`<li><span>${esc(cap(i.name))}</span><em>${esc([i.weight, i.qty>1 ? "×"+i.qty : ""].filter(Boolean).join(" "))}</em></li>`).join("")}</ul>${r.steps.length ? `<div class="ochd">${t("Method")}</div><ol class="gvst">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>` : ""}<button class="newlist" id="gvSave">${t("Save to your recipes")}</button></div></div></div>`; }
+function givenHTML(){ if(!givenRec) return ""; const r=givenRec; return `<div class="sheet-bg rpbg" id="gvBg"><div class="sheet rpage" id="gvSheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><header class="octop"><button class="rwback" id="gvBack" aria-label="${t("Back")}">${BACK_SVG}</button><h2 class="disp">${esc(r.name)}</h2></header><div class="ocin gvin">${/^(data:image\/|\/?img\/)/.test(r.pic||"") ? `<img class="gvpic" src="${esc(r.pic)}" alt="">` : ""}${r.desc ? `<p>${esc(r.desc)}</p>` : ""}<div class="ochd">${t("Ingredients")} <em>${tf("serves {n}", { n:r.servings })}</em></div><ul class="gving">${r.ing.map(i=>`<li><span>${esc(cap(i.name))}</span><em>${esc([i.weight, i.qty>1 ? "×"+i.qty : ""].filter(Boolean).join(" "))}</em></li>`).join("")}</ul>${r.steps.length ? `<div class="ochd">${t("Method")}</div><ol class="gvst">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>` : ""}<button class="newlist" id="gvSave">${t("Save to your recipes")}</button></div></div></div>`; }
 function wireGiven(){ const b=app.querySelector("#gvBack"), s=app.querySelector("#gvSave"); if(b) b.onclick=()=>{ givenRec=null; render(); }; if(s) s.onclick=()=>{ const prev=snapState(), r=givenRec; givenRec=null; keepGiven([r]); showUndo(prev, t("Saved to Your recipes")); }; }
 /* a link from someone: from their page (/?keep=…), or pasted into Join with a link. Kept until this phone has a name and a list */
 function shareArrive(id){ try{ localStorage.setItem("ml_keep", id); }catch(e){} keepSoon(0); }
@@ -7456,7 +7492,7 @@ function diagPredictHTML(){
   const sortBtn=(m,lbl)=>`<button data-diag-sort="${m}" style="background:${diagPredSort===m?'var(--accent)':'transparent'};color:${diagPredSort===m?'#fff':'var(--muted)'};border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;padding:3px 9px;cursor:pointer">${lbl}</button>`;
   const controls=`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
     <span style="font-size:11px;color:var(--muted2)">${t("Sort")}</span>${sortBtn("az","A–Z")}${sortBtn("short",t("Short"))}${sortBtn("long",t("Long"))}
-    <button id="diagPredToggleAll" style="margin-left:auto;background:none;border:none;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;padding:2px 2px">${allOpen?t("Collapse all"):t("Expand all")}</button></div>`;
+    <button id="diagPredToggleAll" style="margin-left:auto;background:none;border:none;color:var(--accent-tx);font-weight:700;font-size:12px;cursor:pointer;padding:2px 2px">${allOpen?t("Collapse all"):t("Expand all")}</button></div>`;
   return controls + rows.map(r=>{ const open=diagPredExpand.has(r.key);
     return `<div data-diag-pred="${esc(r.key)}" style="padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer">
       <div style="display:flex;justify-content:space-between;gap:8px">
@@ -7537,7 +7573,7 @@ const MARKET_LOOK = { ml_theme:"light", ml_wall:"", ml_fill:"accent", ml_fill_v1
    ml_lastview) are listed because applyStoredAppearance DELETES everything it does not exclude, and
    since v1.63 that clear runs at every launch: a look must never take your history, your stores or
    your learned route with it. Keep this in step with APP_EXCLUDE_BOOT at the top of the module. */
-const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
+const APP_EXCLUDE = /^(ml_cache_|ml_collapse_|ml_hist_|ml_ai|ml_predict|ml_purch|ml_store|ml_atstore|ml_merge_|ml_lists$|ml_webcount$|ml_lastlist$|ml_lastview[23t]?$|ml_home$|ml_homedirty$|ml_me$|ml_shop$|ml_kbh$|ml_app|ml_numdef$|ml_units$|ml_optcoll$|ml_mealslots$|ml_stepamt$|ml_recopen$|ml_recsort$|ml_ingsort$|ml_rcptday$|ml_rptday$|ml_crashday$|ml_dbwin$|ml_installhint$|ml_snap_|ml_wakelock$|ml_rcptnudge$|ml_rcptask$|ml_tenhide$|ml_cmphide$|ml_sayshop$|ml_lookseen$|ml_aisleday$|ml_cards$|ml_lastcart$|ml_cardnudge$|ml_cardask$|ml_stucklog$|ml_cardview$|ml_signinemail$|ml_lang$|ml_sharepx$|ml_onb$|ml_gonelists$|ml_micdenied$|ml_nosmall$|ml_lastoutside$|ml_siriSmart$|ml_prefsseen$|ml_nocard$|ml_notesg$|ml_regnow$|ml_ideas$|ml_ideashide$|ml_feed$|ml_tester$|ml_locpick$|ml_lookall$|ml_mystyle$|ml_mystyles$|ml_myown$|ml_noextras$|ml_stylelib$|ml_jk_|ml_ki_|ml_srvbak_|ml_fly$|ml_fillrules$|ml_sites$|ml_recby$|ml_talkrec$|ml_rectry$|ml_trip$|ml_soc|ml_addside$|ml_addorder[23]?$|ml_addlast[23]?$|ml_addslid$|ml_addfront[23]?$|ml_sorts$|ml_sound$|ml_smart$|ml_useloc$|ml_histgroup$)/;
 function appearanceSnapshot(){ const o={};
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
     if(k && k.indexOf("ml_")===0 && !APP_EXCLUDE.test(k)) o[k]=localStorage.getItem(k); }
@@ -7657,6 +7693,7 @@ function optionsBody(){
     <i class="optgap"></i>${rowNL(t("Theme"), `<div class="seg segfull" style="flex-wrap:wrap">${
       [{k:"light",label:"Light",bg:"#F6F2E7",br:"#DAD3C0",dot:"#D2542B"},
        {k:"dark", label:"Dark", bg:"#141C18",br:"#33433B",dot:"#E2502C"}]
+      .map(th=>{ const w=themeSwatch(th.k); return w ? Object.assign({}, th, { bg:w.tc, br:w.br, dot:w.dot }) : th; })   // v4.12: in a palette, its own two
       .map(th=>`<button data-opt-theme="${th.k}" class="themebtn ${theme===th.k?'on':''}"><span class="themesw" style="background:${th.bg};border-color:${th.br}"><i style="background:${accentHex()||th.dot}"></i></span>${t(th.label)}</button>`).join("")
     }</div>`, 1)}
     ${/* v1.57 item 2: no rule after Wallpaper in either case. Theme, Wallpaper and Text size are the
@@ -7879,8 +7916,8 @@ function renderSettingsPage(){
     <div class="topfix" id="topfix">
       <header>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${(setLook || optPg) ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">‹</button><span class="title disp" role="heading" aria-level="1">${t(setLook ? lookName(lookArea) : optPg)}</span>`
-                    : `<button class="backbtn" id="setBack" aria-label="${t(settingsFrom ? "Back to Shop" : planView==="recipes" ? "Back to Recipes" : "Back to Week")}">‹</button><span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
+          ${(setLook || optPg) ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">${BACK_SVG}</button><span class="title disp" role="heading" aria-level="1">${t(setLook ? lookName(lookArea) : optPg)}</span>`
+                    : `<button class="backbtn" id="setBack" aria-label="${t(settingsFrom ? "Back to Shop" : planView==="recipes" ? "Back to Recipes" : "Back to Week")}">${BACK_SVG}</button><span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
         </div>
         <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}</div>
       </header>

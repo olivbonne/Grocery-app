@@ -98,7 +98,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${rowNL(A.t("Order on Recipes"), A.addOrdHTML("plan"))}
     ${rowNL(A.t("Order on Week"), A.addOrdHTML("week"))}
     ${rowNL(A.t("Order on Shop"), A.addOrdHTML("shop"))}
-    <div class="opthint">${A.t("Number 1 is the nearest to the +. Hold the + for the one you used last. Each phone keeps its own order.")}</div>` : `${colRow(A.t("Background"), "opt-srchbar", srchBar, "srchbar", {page:true})}
+    <div class="opthint">${A.t("Number 1 is the nearest to the + at first. After that the + opens on the one that was in front, and holding it gives the one you used last. Each phone keeps its own order.")}</div>` : `${colRow(A.t("Background"), "opt-srchbar", srchBar, "srchbar", {page:true})}
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Size and place")}</span><div class="optwide">
       <div class="numgrid">${numCell("srchx")}${numCell("srchy")}${numCell("srchw")}${numCell("srchh")}${numCell("srchr")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">

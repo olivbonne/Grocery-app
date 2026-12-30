@@ -9,6 +9,7 @@
    - the photo goes to the VISION model, in the multimodal shape;
    - the reply is coerced: the aisle is a short code ("5", "12B") or "", and the items are short plain lower-case words,
      at most twelve; anything else the model says is dropped, and nothing but { aisle, items } leaves;
+   - (v4.12) a side of the shop's aisle guide comes back as { guide:[[product, aisle], …] }: "" where a number could not be read, at most 250 rows;
    - a photo that is not a sign comes back as { aisle:"", items:[] }, not an error;
    - upstream failures are named the way the other endpoints name them (busy, quota, model, vision_model, unreadable);
    - no log line, on success or failure, contains the image or any of the reply's text. */
@@ -58,6 +59,20 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(400);
     reply = { aisle: 'Frozen foods section near the back', items: ['ice cream'] };
     r = await call({ image: IMG });
     ok('a long "aisle" that is not a code becomes ""', r.code === 200 && r.body.aisle === '', JSON.stringify(r.body));
+    /* v4.12: one side of an aisle guide */
+    const row = (n, a) => [n, a], G = [row('Air freshener', '9'), row('Biscuits - Savoury', 3), row('Lemon juice', ''), row('Hosiery, Underwear & So…', 'Aisle 8'), row('Pasta', '12b'), row('Salt & Pepper', 'near the front'), { product: 'Soup', aisle: '5' }, row('Zz', '1'), row('A', ''), row(7, 7), 'junk', row('pasta', '4'), row('Lemon Juice', '6'), row('<b>Tea</b>', '2')];
+    calls = []; reply = { guide: G, note: 'opens 7am' }; r = await call({ image: IMG });
+    const at = n => (r.body.guide || []).find(x => x[0] === n);
+    ok('a guide comes back as its rows, and nothing else', r.code === 200 && JSON.stringify(Object.keys(r.body).sort()) === '["aisle","guide","items"]' && r.body.aisle === '' && r.body.items.length === 0 && r.body.guide.every(x => x.length === 2 && x.every(y => typeof y === 'string')), JSON.stringify(r.body));
+    ok('…each aisle its short code', at('Air freshener')[1] === '9' && at('Biscuits - Savoury')[1] === '3' && at('Pasta')[1] === '12B' && at('Soup')[1] === '5' && at('Hosiery Underwear & So')[1] === '8', JSON.stringify(r.body.guide));
+    ok('…"" for one that is not a number, never a guess', at('Salt & Pepper')[1] === '', JSON.stringify(at('Salt & Pepper')));
+    ok('…a product once, with the number that could be read', r.body.guide.filter(x => /^pasta$/i.test(x[0])).length === 1 && at('Lemon juice')[1] === '6' && !at('Lemon Juice'), JSON.stringify(r.body.guide));
+    ok('…letters, junk and tags dropped', !r.body.guide.some(x => /[<>]/.test(x[0]) || x[0] === 'A' || /^\d/.test(x[0])), JSON.stringify(r.body.guide));
+    ok('the photo is asked about once, for a sign and a guide alike', calls.length === 1 && /AISLE GUIDE/.test(calls[0].opts.body) && /Never work a number out/.test(calls[0].opts.body), calls.length);
+    reply = { guide: Array.from({ length: 390 }, (_, i) => ['Product ' + String.fromCharCode(97 + i % 26) + 'x' + i, String(i % 12 + 1)]) }; r = await call({ image: IMG });
+    ok('at most 250 rows', r.body.guide.length === 250, r.body.guide.length);
+    reply = { guide: [['Tea', '2'], ['Soup', '5']] }; r = await call({ image: IMG });
+    ok('two rows are no guide: neither a sign nor a guide', r.code === 200 && !r.body.guide && r.body.items.length === 0, JSON.stringify(r.body));
     reply = 'not json at all';
     r = await call({ image: IMG });
     ok('an unreadable reply is "unreadable"', r.code === 502 && r.body.code === 'unreadable', JSON.stringify(r.body));
@@ -72,7 +87,7 @@ const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(400);
     ok('no key is "not_configured"', r.code === 500 && r.body.code === 'not_configured', JSON.stringify(r.body));
 
     const all = logs.join('\n');
-    ok('no log line holds the photo or the reply\'s words', !all.includes('AAAA') && !/pasta|sauces|ice cream|opens 7am|not json/i.test(all), all.slice(0, 300));
+    ok('no log line holds the photo or the reply\'s words', !all.includes('AAAA') && !/pasta|sauces|ice cream|opens 7am|freshener|hosiery|not json/i.test(all), all.slice(0, 300));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   results.forEach(([n, p, x]) => console.log(`${p ? 'PASS' : 'FAIL'}  ${n}${x ? '   ' + x : ''}`));
   console.log(`\n${results.filter(r => r[1]).length}/${results.length} passed`);

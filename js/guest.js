@@ -28,7 +28,7 @@ const ingRows = (L, k) => `<div class="card">${L.map((i, x)=>k ? `<button class=
 const gots = () => parse(ls("ml_ggot_"+id), {}), got = (k, x) => !!gots()[k+":"+x];
 const steps = r => (r.st||[]).length ? `<h2>${t("Method")}</h2><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>` : "";
 function recipe(r, top, ing){ const p = safe(r.p); return `${p ? `<img class="hero" src="${esc(p)}" alt="">` : ""}${top}${r.d ? `<p>${esc(r.d)}</p>` : ""}<h2>${t("Ingredients")} <em>${esc(tf("for {n}", { n:ing ? ing.f : r.s||4 }))}</em></h2>${ingRows(ing ? ing.l : r.ing||[])}${steps(r)}${/^https?:\/\//.test(r.src||"") ? `<p class="hint"><a href="${esc(r.src)}" target="_blank" rel="noopener noreferrer">${t("The original recipe")}</a></p>` : ""}`; }
-const backB = () => `<button class="back" id="back">‹ ${t("Back")}</button>`;
+const backB = () => `<button class="back" id="back" aria-label="${t("Back")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
 
 const V = { recipe(){ return recipe(J, head(D.n, [J.cu ? cap(J.cu) : "", J.m ? tf("{n} min", { n:J.m }) : ""].filter(Boolean).join(" · ")))+foot("Keep this recipe"); },
   week(){ const R = J.rec||{}; if(view && R[view]) return backB()+recipe(R[view], `<h1>${esc(R[view].n)}</h1>`); const S = { breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snack:"Snack" };

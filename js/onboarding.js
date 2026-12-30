@@ -45,11 +45,11 @@ function onbCardHTML(){
       `<button class="newlist" id="onbPinGo">${A.t("Pin it")}</button><button class="optaction" id="onbPinLater">${A.t("Not now")}</button><button class="optaction" id="onbPinNever">${A.t("Never for this shop")}</button>`);
   }
   const st=A.shopMode ? A.activeStore() : null;
-  if(st && A.isRealStore(st.id) && !(A.state.aislemap&&A.state.aislemap[st.id]&&(A.state.aislemap[st.id].aisles||[]).length) && !A.amOpen
+  if(st && A.isRealStore(st.id) && !(A.state.aislemap&&A.state.aislemap[st.id]&&(A.state.aislemap[st.id].aisles||[]).length) && A.aisleKnown(st.id)!=="built" && !A.amOpen
      && (onb.map||{})[st.id]!=="never" && !A._onbLater["map:"+st.id]){
     const days=new Set((onb.visits||{})[st.id]||[]);
     if(days.size>=2 && days.has(A.dayKey(new Date()))) return onbCard("onbMap", A.tf("Want the list in {x}'s aisle order?", { x:A.esc(A.storeName(st)||"") }),
-      `<div class="ic-b">${A.t("Walk it once and photograph the aisle signs — next time the list follows the shop.")}</div>`,
+      `<div class="ic-b">${A.t("Look for the aisle guide, a card that hangs at the end of an aisle, and photograph both sides. No guide? Photograph the sign above each aisle.")}</div>`,
       `<button class="newlist" id="onbMapGo" data-onb-map="${A.esc(st.id)}">${A.t("Start")}</button><button class="optaction" id="onbMapLater">${A.t("Later")}</button><button class="optaction" id="onbMapNever">${A.t("Never for this shop")}</button>`);
   }
   /* v3.33 (the household: a new list should not start blank) — three first steps for a new phone, each ticked when it has

@@ -6,6 +6,9 @@
    typed, ready for the next sign; every failure ends in words — quota, not set up, a photo with no sign, no connection —
    never a silent nothing; the day's free limit is enforced, and its counter survives applying an appearance slot.
 
+   SUPERSEDED by v4.12: the button also reads a whole aisle guide, asks Camera, Photo library or File first, as the other photos do, and its messages say "photo" and
+   not "sign" (v412.js has the guide). Still protects: all of the above.
+
    /api/aisle is answered by a route here (the endpoint itself is tested in api-aisle.js, with no network).
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
 const fs = require('fs'), path = require('path');
@@ -47,7 +50,7 @@ const seed = (extra) => `(() => {
     for(const s of ['#cartNav','#tcShop','#spPage','[data-shmap]']){ await page.locator(s).first().click(); await page.waitForTimeout(400); } };   /* SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: under the pin. Still protects: the reader tests on the sheet */
   const status = ()=>page.evaluate(()=>{ const s=document.querySelector('.amread'); return s ? { t:s.textContent.replace(/\s+/g,' ').trim(), role:s.getAttribute('role') } : null; });
   const box = ()=>page.evaluate(()=>(document.querySelector('#amText')||{}).value);
-  const read = async()=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#amCam').click()]);
+  const read = async()=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), require('./_photo.js').pickPhoto(page, '#amCam', 'camera')]);
     await fc.setFiles({ name:'sign.png', mimeType:'image/png', buffer:PNG }); };
 
   try{
@@ -61,7 +64,7 @@ const seed = (extra) => `(() => {
     const busy = await status();
     const dis = await page.evaluate(()=>!!(document.querySelector('#amCam')||{}).disabled);
     ok('"Read a sign" opens the camera, and the wait shows at once — its step, in a status line — with the button held',
-       busy && busy.role==='status' && /(Preparing the photo|Reading the sign)…/.test(busy.t) && dis, JSON.stringify({ busy, dis }));
+       busy && busy.role==='status' && /(Preparing the photo|Reading it)…/.test(busy.t) && dis, JSON.stringify({ busy, dis }));
     release(); hold = null; await page.waitForTimeout(900);
     ok('the sign joins the END of the box, keeping what was typed', await box()==='1 Fruit & veg\n5 pasta, rice, sauces', JSON.stringify(await box()));
     const st = await status();
@@ -76,8 +79,8 @@ const seed = (extra) => `(() => {
     for(const [label, rep, want] of [
       ['the free allowance used up', { status:502, body:{ error:'x', code:'quota' } }, /allowance is used up/],
       ['reading not set up on the server', { status:500, body:{ error:'x', code:'not_configured' } }, /isn't set up on the server yet/],
-      ['a photo with no sign in it', { body:{ aisle:'', items:[] } }, /No aisle sign in that photo/],
-      ['no connection', 'abort', /Couldn't read that sign|No connection/] ]){
+      ['a photo with no sign in it', { body:{ aisle:'', items:[] } }, /No aisle guide or sign in that photo/],
+      ['no connection', 'abort', /Couldn't read that photo|No connection/] ]){
       reply = ()=>rep; await mk();
       await read(); await page.waitForTimeout(1200);
       const s = await status();
@@ -90,14 +93,14 @@ const seed = (extra) => `(() => {
     await mk(`localStorage.setItem("ml_aisleday", JSON.stringify({ d:"${dk}", n:60 }));`);
     await read(); await page.waitForTimeout(600);
     const capped = await status();
-    ok('at the day\'s limit it says so instead of reading', capped && /60 signs today/.test(capped.t), capped && capped.t);
+    ok('at the day\'s limit it says so instead of reading', capped && /60 photos today/.test(capped.t), capped && capped.t);
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
     const ex = (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]);
     ok('the day\'s counter survives applying an appearance slot (in both exclude lists)', ex.length===2 && ex.every(x=>/ml_aisleday\$/.test(x)), '');
     /* SUPERSEDED by v2.43: every file picker is built in js/platform.js (pickFile), and the aisle sign's goes through it.
        Still protects: the input is attached to the page before it is opened (iOS), and the sign's picker uses it. */
     const plat = fs.readFileSync(path.join(ROOT,'js','platform.js'),'utf8');
-    ok('the camera input is attached to the page before it is opened (iOS)', /document\.body\.appendChild\(f\);\s*\/\/ iOS fires change only/.test(plat) && /function amPick\(\)\{ pickFile\(/.test(src), '');
+    ok('the camera input is attached to the page before it is opened (iOS)', /document\.body\.appendChild\(f\);\s*\/\/ iOS fires change only/.test(plat) && /function amPick\(\)\{ photoFrom\(/.test(src) && /function photoFrom\([^)]*\)\{ askPhoto\(\{[^}]*pick:pickFile/.test(src), '');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   await browser.close();

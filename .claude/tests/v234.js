@@ -140,7 +140,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       return { now:s.querySelector('.ldrec').textContent, row }; });
     const dand = ld && ld.row.find(r=>r.n==='Coles Dandenong'), rich = ld && ld.row.find(r=>r.n==='Coles Vic Garden');
     ok('(6) Location diagnostics: per shop, its pin and its aisle order — its own map, with the signs, or the built-in layout', dand && /can be detected/.test(dand.s) && /Its own aisle map · 2 aisles/.test(dand.t) && /5 Bread & bakery/.test(dand.t)
-       && rich && /Built-in layout · 10 aisles/.test(rich.t), JSON.stringify(ld).slice(0,300));
+       && rich && /From the shop’s aisle guide · 10 aisles/.test(rich.t) /* SUPERSEDED by v4.12: Coles Vic Garden has its own guide; still protects: what each order rests on is said */, JSON.stringify(ld).slice(0,300));
     await shot('locdiag');
     await tap('#ldClose');
 

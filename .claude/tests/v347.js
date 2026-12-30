@@ -18,7 +18,8 @@
    - the rules carry the styles match (uid checks, _list owner, no delete), and ml_mystyles is in both exclude lists;
    - no console error.
 
-   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. 
+   SUPERSEDED by v4.12: the row of styles also holds two that come with the app (claude-light, claude-dark; v412.js). Still protects: the list's own, in their order. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -114,7 +115,7 @@ const seed = (o) => `(() => {
     await pg.evaluate(() => localStorage.setItem('ml_gapx', '9')); await stylesPage();
     /* SUPERSEDED by v3.74 (the household had the ready looks removed): "Start from" and its five starting points, and Factory
        default, became one "Reset look" button. Still protects: the slot style is listed, nothing is "on this phone only", no slot grid. */
-    const lp = await pg.evaluate(() => ({ rows:[...document.querySelectorAll('.optpage [data-style-use]')].map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'), reset:!!document.querySelector('#styleReset'),
+    const lp = await pg.evaluate(() => ({ rows:[...document.querySelectorAll('.optpage [data-style-use]')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(x => x.textContent.trim()), local:!!document.querySelector('#styleSaveLocal,.stylelocal'), reset:!!document.querySelector('#styleReset'),
       gone:!document.querySelector('[data-preset],#optAppFactory,.optrow-slots'), slots:document.querySelectorAll('[data-app-use],[data-app-save],[data-app-starthere]').length }));
     ok('Look: Reset look, no starting points; the slot style is listed; nothing "on this phone only"; no slot grid', lp.reset && lp.gone && lp.rows.some(r => /^O 1/.test(r)) && !lp.local && lp.slots === 0, JSON.stringify(lp));
     await ST.saveOwn(pg, '.optpage', 'Phone look');
@@ -124,7 +125,7 @@ const seed = (o) => `(() => {
     /* 3. the ⋯ menu */
     await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200);
     await menu();
-    const chips = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal') })));
+    const chips = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => ({ t:b.textContent.trim(), local:b.classList.contains('stylelocal') })));
     ok('the ⋯ menu shows the list\'s styles, none marked "on this phone only"', chips.length === 4 && chips.map(c => c.t.replace(/^★ /, '')).join() === 'Market,Bold,O 1,Phone look' && !chips.some(c => c.local), JSON.stringify(chips));
     const slotId = (await listStyles()).find(s => s.name === 'O 1').id;
     await pg.evaluate(id => document.querySelector(`.optstytop [data-style-use="${id}"]`).click(), slotId); await pg.waitForTimeout(2800);
@@ -135,7 +136,7 @@ const seed = (o) => `(() => {
     await pg.evaluate(() => { localStorage.setItem('ml_accent', 'black'); }); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2800);
     ok('a look changed by hand is kept as this phone\'s own', await ls('ml_accent') === 'black' && await ls('ml_linew') === 'bold', JSON.stringify({ acc:await ls('ml_accent'), lw:await ls('ml_linew') }));
     await menu();
-    const own = await pg.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
+    const own = await pg.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')));
     ok('…and the menu lights "Your own"', own.includes('Your own*'), JSON.stringify(own));
     await stylesPage();
     await ST.remove(pg, '.optpage', slotId);

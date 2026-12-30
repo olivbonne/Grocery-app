@@ -33,7 +33,8 @@
      picked, the row says the pick, and the search still finds what is inside;
    - Rows and Choices: Variable first, no Default or Classic, on every slider;
    - nothing in Settings or Advanced look runs past its frame: 360 and 390 px, French, text at 130%.
-   This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets: the check v3.72 lacked. */
+   This suite never stores ml_optcoll "[]" (the one-page view), so it meets the pages a person meets: the check v3.72 lacked. 
+   SUPERSEDED by v4.12: the row of styles also holds two that come with the app (claude-light, claude-dark; v412.js). Still protects: the list's own, in their order. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js'), WIDE = require('./_wide.js');
@@ -64,7 +65,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* where the person is: the title, a way back, how far down, and the styles on screen (* = the lit one) */
     const at = () => pg.evaluate(() => { const v = e => e.getClientRects().length > 0; const tt = document.querySelector('#topfix .title');
       return { title: tt ? tt.textContent.trim() : '', back: !!document.querySelector('#lookBack'), y: Math.round(scrollY), left: sessionStorage.getItem('ml_backto'),
-        chips: [...document.querySelectorAll('[data-style-use]')].filter(v).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')),
+        chips: [...document.querySelectorAll('[data-style-use]')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).filter(v).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')),
         menu: [...document.querySelectorAll('.optpage .chipmenu > *')].filter(v).map(e => e.textContent.trim()).join('|') }; });
     const ls = k => pg.evaluate(k => localStorage.getItem(k), k);
     const tap = async s => { await pg.locator(s).filter({ visible: true }).first().click(); await pg.waitForTimeout(450); };
@@ -120,7 +121,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1500); const d1 = await at();
     ok('the app opened again: Settings starts on its first screen', d1.title === 'Settings' && !d1.back, JSON.stringify(d1));
     await pg.evaluate(() => document.querySelector('[id^="cartNav"]').click()); await pg.waitForTimeout(700); await tap('#shopMenu', 900);   /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): its styles are the first row of Settings */
-    const m = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].map(b => b.textContent.trim()));
+    const m = await pg.evaluate(() => [...document.querySelectorAll('.optstytop [data-style-use]')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => b.textContent.trim()));
     ok('the first row of Settings shows the ★ style first too', m[0] === '★ Market' && m.length === 4 /* Your own is not a style */, JSON.stringify(m));
     await tapReload('.optstytop [data-style-use="d"]'); const d2 = { title: (await at()).title };
     ok('a style picked there stays on the first screen of Settings', d2.title === 'Settings' && await ls('ml_theme') === 'dark', JSON.stringify(d2));
