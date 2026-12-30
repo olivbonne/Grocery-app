@@ -107,7 +107,7 @@ async function mergeChecks(ok, ROOT, fs, path){
     ok('the server now holding the merged list, nothing more is written (no ping-pong)', (await writes()).length===w.length, (await writes()).length+' vs '+w.length);
     /* the other phone removed Apples */
     await push(Object.assign({}, lw, { items: lw.items.filter(i=>i.id!=='3'), itemTomb:{ '3':Date.now() } }));
-    ok('a removal on another phone removes the item here', !(await local()).some(i=>i.id==='3') && !/Apples/.test(await page.locator('#zoomer').textContent()), JSON.stringify((await local()).map(i=>i.name)));
+    ok('a removal on another phone removes the item here', !(await local()).some(i=>i.id==='3') && !/Apples/.test(await page.evaluate(()=>[...document.querySelectorAll('#zoomer [data-pill]')].map(p=>p.textContent).join())) /* v4.11: More groceries under the list may offer Apples */, JSON.stringify((await local()).map(i=>i.name)));
     await shot(page, out, 'merged');
 
     /* the move from older apps: a v1 list from the server lacks Apples, which this phone still has in its old cached copy */

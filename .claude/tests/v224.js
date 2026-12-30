@@ -9,7 +9,9 @@
    counts under Others; a backup carries the log; clearing the price memory clears the spending too.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.20 the clock is
-   moved with a Date subclass installed before the app loads (FAKE), so "this month" is October 2026, not today. */
+   moved with a Date subclass installed before the app loads (FAKE), so "this month" is October 2026, not today.
+
+   SUPERSEDED by v4.11 (O, "One name for each shop"): a chain is one shop, called by its name: Coles, where this suite's list has Coles Dandenong. */
 const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { pathToFileURL } = require('url');
@@ -125,13 +127,13 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await tap('#rcSaveBtn');
     const c = await cache(), e = (c.spend||[])[0]||{};
     const pt = ((c.prices||{}).milk||[]).slice(-1)[0]||{};
-    ok('a receipt read now is logged: the total it says, the store, the day, its lines by category', (c.spend||[]).length===1 && e.tot===23.5 && e.sn==='Coles Dandenong' && e.d==='2026-10-09' && e.c.meat===20 && e.c.fresh===4.5 && e.disc===1, JSON.stringify(c.spend));
+    ok('a receipt read now is logged: the total it says, the store, the day, its lines by category', (c.spend||[]).length===1 && e.tot===23.5 && e.sn==='Coles' && e.d==='2026-10-09' && e.c.meat===20 && e.c.fresh===4.5 && e.disc===1, JSON.stringify(c.spend));
     ok('…under the same time its prices were saved with', e.t && pt.t===e.t, JSON.stringify({ log:e.t, price:pt.t }));
     await openSpend();
     s = await sheet();
     ok('October now adds it once — $8.50 + $23.50, never its prices again — and says how it compares with September',
        s && /^about \$32\.00 in October 2026 · 2 receipts · \$24\.30 more than September$/.test(s.tot), JSON.stringify(s && s.tot));
-    ok('…Coles first among the stores', s && s.stores.length===2 && /^Coles Dandenong1 receipt$/.test(s.stores[0][0]) && s.stores[0][1]==='$23.50', JSON.stringify(s && s.stores));
+    ok('…Coles first among the stores', s && s.stores.length===2 && /^Coles1 receipt$/.test(s.stores[0][0]) && s.stores[0][1]==='$23.50', JSON.stringify(s && s.stores));
     if(out) await page.screenshot({ path: out });
 
     /* a month of logged receipts only is not "about" */

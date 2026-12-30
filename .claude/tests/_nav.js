@@ -17,7 +17,7 @@ async function openSettings(page, js){
 const AT = { smCompare:['Shopping', '[data-optfold="Prices"]', '#optCompare'], smSpend:['Shopping', '[data-optfold="Prices"]', '#optSpend'], smReport:['Help', '#optReport'], smLook:['Look', '#optLook'] };
 async function toMoved(page, id){   // everything up to the last press: returns what to press
   if(id === 'smAisle'){ if(await page.evaluate(s => !!document.querySelector(s) || !document.querySelector('#tcShop'), SETS)){ await page.locator('#cartNav, #cartNavP').first().click(); await page.waitForTimeout(900); }
-    await page.locator('#tcShop').click(); await page.waitForTimeout(400); return '#spAisle'; }
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('#spPage').click(); await page.waitForTimeout(400); return '[data-shmap]'; }   // v4.11: on the shop's own page
   if(id === 'smSend'){ await openSettings(page); await page.locator('#optSearch').fill('to another app'); await page.waitForTimeout(300); return '[data-optact="send"]'; }   // only the Settings search has it now
   const way = AT[id].slice(), last = way.pop(); await openSettings(page); await page.locator(`.optsect[data-sect="${way.shift()}"]`).click(); await page.waitForTimeout(500);
   for(const s of way){ if(await page.evaluate(q => { const e = document.querySelector(q); return !!(e && e.getClientRects().length); }, last)) break;   // with every fold open for good (ml_optcoll [], js/app.js) there is nothing to open
@@ -31,4 +31,12 @@ async function openLook(page){ await openSettings(page); await page.locator('.op
 async function way(page, k){ const round = await page.evaluate(() => !!document.querySelector('.bottomnav #shopAddFab, #shopAddFab.addround, #shopAddFab:not(.addpill)'));
   await page.locator('#shopAddFab').click(); if(!round && k === 'type') return; await page.locator(`.addfan [data-way="${k}"]`).click(); }
 const talk = page => way(page, 'talk'), type = page => way(page, 'type');
-module.exports = { talk, type, openSettings, moved, toMoved, openLook };
+/* SUPERSEDED by v4.11 (O, "One home week"): Recipes and Week have no list's name; the lists are opened from Shop. lists(page): there, then its name.
+   plan(page): what the days' foot had (Save week, Clear week, Copy a week) is in the round + on Week, Plan the week */
+async function lists(page){ if(!await page.evaluate(() => !!document.querySelector('#listSwitch'))){ await page.locator('#cartNav, #cartNavP').first().click(); await page.waitForTimeout(700); } await page.locator('#listSwitch').click(); await page.waitForTimeout(500); }
+async function weekDo(page, k){ await page.locator('#planAddFab').click(); await page.waitForTimeout(350); const at = s => page.evaluate(s => { const b = document.querySelector(s); if(b) b.click(); return !!b; }, s);
+  if(!await at(`.addfan [data-way="${k}"]`)){ await at('.addfan [data-way="plan"]'); await page.waitForTimeout(350); if(!await at(`.addfan [data-way="${k}"]`)){ await page.keyboard.press('Escape'); await page.waitForTimeout(300); return false; } } await page.waitForTimeout(600); return true; }
+/* SUPERSEDED by v4.11 (O, "Changing a dish"): a tap on a planned recipe opens the sheet to change it, and Recipe on it the recipe's page. For the suites about that page: it goes on by itself.
+   Call before the page is opened. v411l.js checks the sheet */
+const mealPages = page => page.addInitScript(() => { new MutationObserver(() => { const b = document.querySelector('#ppSheet #ppRecipe'); if(b && !b._t){ b._t = 1; b.click(); } }).observe(document, { childList:true, subtree:true }); });
+module.exports = { mealPages, lists, weekDo, talk, type, openSettings, moved, toMoved, openLook };

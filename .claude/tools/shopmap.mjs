@@ -5,7 +5,7 @@ const L = [["m", /\bwoolworths?\b.*\bmetro\b|\bmetro\b.*\bwoolworths?\b/i], ["w"
 const rows = [], seen = new Set(); let read = 0;
 for(const line of readFileSync(process.argv[2], "utf8").split(/\r?\n/)){ const [type, id, lat, lon, name, brand, suburb, street, branch] = line.split("|").map(x => (x||"").trim()); if(!/^(node|way|relation)$/.test(type)) continue; read++;
   const la = +lat, lo = +lon, full = name+" "+brand, hit = L.find(([, re]) => re.test(full)); if(!hit || !(la<-9 && la>-45 && lo>95 && lo<160)) continue;
-  const clean = x => x.replace(hit[1], " ").replace(/\b(supermarkets?|metro|supa|xpress|express|fresh|local|market)\b/ig, " ").replace(/[|"\\<>]/g, "").replace(/^[\s,()·–-]+|[\s,()·–-]+$/g, "").replace(/\s+/g, " ");
+  const clean = x => x.replace(hit[1], " ").replace(/\b(supermarkets?|metro|supa|x-?press|everyday|express|fresh|local|market)\b/ig, " ").replace(/[|"\\<>]/g, "").replace(/^[\s,()·–-]+|[\s,()·–-]+$/g, "").replace(/\s+/g, " ");
   const at = (clean(branch) || suburb || clean(name) || street).replace(/["\\<>]/g, "").slice(0, 40), a = Math.round(la*1e5), o = Math.round(lo*1e5), k = hit[0]+Math.round(a/60)+","+Math.round(o/60); if(seen.has(k)) continue; seen.add(k); rows.push([hit[0], a, o, at]); }
 rows.sort((x, y) => x[1]-y[1] || x[2]-y[2]);
 const out = new URL("../../js/data/shopmap.js", import.meta.url), head = readFileSync(out, "utf8").split("export const")[0];

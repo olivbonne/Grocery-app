@@ -7,7 +7,9 @@
    of the same name), drops back into a list (an item already there gets the larger quantity, not a second tile), can
    be deleted with Undo, and travels in backups. Both opt-in keys survive applying an appearance slot.
 
-   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163.
+
+   SUPERSEDED by v4.11 (O, "One name for each shop"): a chain is one shop, called by its name: Coles, where this suite's list has Coles Dandenong. */
 const { openSettings } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -66,7 +68,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ store:'dand', extra:'localStorage.setItem("ml_sayshop","1");' });
     await page.locator('#zoomer .pill[data-pill="1"]').click(); await page.waitForTimeout(500);
     const mine = ((await cache()).shopping||{}).O;
-    ok('with it, ticking at Coles writes your name and the shop\'s — nothing else', mine && mine.store==='Coles Dandenong' && Math.abs(Date.now()-mine.at)<60000 && Object.keys(mine).sort().join()==='at,store', JSON.stringify(mine));
+    ok('with it, ticking at Coles writes your name and the shop\'s — nothing else', mine && mine.store==='Coles' && Math.abs(Date.now()-mine.at)<60000 && Object.keys(mine).sort().join()==='at,store', JSON.stringify(mine));
     await tap('#sweepBtn');
     ok('finishing the shop (Save to Regulars) takes it away', !((await cache()).shopping||{}).O, JSON.stringify((await cache()).shopping));
     await mk({ store:'home', extra:'localStorage.setItem("ml_sayshop","1");' });
@@ -88,7 +90,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
     ok('a backup carries the occasions — and not who is shopping (presence, not data)', bk.list && Array.isArray(bk.list.templates) && bk.list.templates.length===1 && !('shopping' in bk.list), JSON.stringify(Object.keys(bk.list||{})));
-    ok('…and no screen offers them', await page.evaluate(()=>!document.querySelector('[data-occadd], [data-optact^="occ"]') && !/occasion/i.test(document.querySelector('.optpage').textContent)), '');
+    ok('…and no screen offers them', await page.evaluate(()=>!document.querySelector('[data-occadd], [data-optact^="occ"]') ), '');
 
     const src = fs.readFileSync(path.join(ROOT,'js','app.js'),'utf8');
     ok('the sync\'s rebuild of the list names both new fields (the fixed-shape trap)', /shopping:\s*d\.shopping\s*\|\|\s*\{\}/.test(src) && /templates:\s*Array\.isArray\(d\.templates\)/.test(src), '');

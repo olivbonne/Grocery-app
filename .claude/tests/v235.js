@@ -138,19 +138,19 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* ── 2 several shops ─────────────────────────────────────────────── */
     const W=[Object.assign(it('w1','Fish sauce','asian'),{ where:'asri,trade' }), it('w2','Milk','fresh')];
-    for(const [st, here] of [['asri',true],['trade',true],['dand',false]]){
-      await mk({ store:st, items:W });
+    for(const [st, here] of [['asri',true],['trade',true],['dand',true]]){
+      await mk({ store:st, items:W });   // SUPERSEDED by v4.11: every Coles is Coles, so an item for one Coles is on the list at another
       const s = await page.evaluate(()=>({ else:!!document.querySelector('.elsewhere'), tile:!![...document.querySelectorAll('#zoomer .pill[data-pill="w1"]')].find(p=>p.offsetParent && !p.closest('.elsewhere')) }));
       ok(`(2) an item for Asian Richmond or Coles Traders is ${here?'on the list':'under "For other shops"'} at ${st}`, here ? (s.tile && !s.else) : s.else, JSON.stringify(s));
     }
     await mk({ store:'home', items:W });
     const nl = await page.evaluate(()=>(document.querySelector('#zoomer .pill[data-pill="w1"] .pnote')||{}).textContent||'');
-    ok('(2) …and its tile names both shops', /Asian Richmond or Coles Traders/.test(nl), nl);
+    ok('(2) …and its tile names both shops', /Asian Richmond or Coles/.test(nl), nl);
     const p2 = pill('w2'); await p2.dispatchEvent('pointerdown'); await page.waitForTimeout(650); await p2.dispatchEvent('pointerup'); await page.waitForTimeout(500);
     /* SUPERSEDED by v3.10 (U5): Where to buy sits under More — open it first. */ await page.evaluate(()=>{ const m=document.querySelector('#edMore'); if(m && m.getAttribute('aria-expanded')!=='true') m.click(); }); await page.waitForTimeout(400);
-    await tap('#ewHead'); await tap('[data-ew="dand"]'); await tap('[data-ew="rich"]');
-    const ew = await page.evaluate(()=>({ on:[...document.querySelectorAll('[data-ew][aria-pressed="true"]')].map(b=>b.dataset.ew), v:(document.querySelector('#ewHead .editsec-v')||{}).textContent||'' }));
-    ok('(2) Edit item ticks several shops', JSON.stringify(ew.on)==='["dand","rich"]' && /Coles Dandenong, Coles Vic Garden/.test(ew.v), JSON.stringify(ew));
+    await tap('#ewHead'); await tap('[data-ew]:has-text("Coles")'); await tap('[data-ew]:has-text("Aldi")');
+    const ew = await page.evaluate(()=>({ on:[...document.querySelectorAll('[data-ew][aria-pressed="true"]')].map(b=>b.textContent.trim()), v:(document.querySelector('#ewHead .editsec-v')||{}).textContent||'' }));
+    ok('(2) Edit item ticks several shops', JSON.stringify(ew.on)==='["Coles","Aldi"]' && /Coles, Aldi/.test(ew.v), JSON.stringify(ew));
     await tap('#saveBtn');
     const wh = await page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_v101')).items.find(i=>i.id==='w2')||{}).where);
     ok('(2) …and saves them', wh==='dand,rich', wh);

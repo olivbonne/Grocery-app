@@ -9,7 +9,9 @@
    "…" instead of pushing its tile off the screen.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.20 a row is
-   found by an anchored name (hasText ignores case). Long-press = pointerdown, 600 ms, pointerup (the app waits 450). */
+   found by an anchored name (hasText ignores case). Long-press = pointerdown, 600 ms, pointerup (the app waits 450).
+
+   SUPERSEDED by v4.11 (O, "One name for each shop"): a chain is one shop, called by its name: Coles, where this suite's list has Coles Dandenong. */
 const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
@@ -98,7 +100,7 @@ const seed = (store, extra) => `(() => {
     await page.locator('#editNote').fill('2L full cream');
     await tap('#ewHead');
     const chips = await page.evaluate(()=>[...document.querySelectorAll('[data-ew]')].map(b=>b.textContent));
-    ok('"Where to buy" offers Anywhere and the saved shops', chips[0]==='Anywhere' && chips.includes('Asian Glenferrie') && chips.includes('Coles Dandenong'), JSON.stringify(chips));
+    ok('"Where to buy" offers Anywhere and the saved shops', chips[0]==='Anywhere' && chips.includes('Asian Glenferrie') && chips.includes('Coles'), JSON.stringify(chips));
     await tap('[data-ew="asgl"]');
     await tap('#saveBtn');
     const m = (await cache()).items.find(i=>i.id==='3');

@@ -72,7 +72,7 @@ const SEED = (extra)=>`(() => {
        pinned to a Monday, when every day of the week is still to come, so it still proves what it was written for. */
     await ctx.clock.setFixedTime(new Date(2026, 11, 21, 12, 0, 0));
     await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
-    page = await ctx.newPage(); page.setDefaultTimeout(9000);
+    page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
     /* v3.66: the empty form is reached through one stubbed 502 from /api/recipe (_recipe-form.js), which Chromium logs by itself.
        Only that one address is let through; any other failed load still counts. */
     page.on('console',m=>{if(m.type()==='error' && !/\/api\/recipe$/.test((m.location()||{}).url||''))errors.push(m.text().slice(0,160));});
@@ -226,9 +226,10 @@ const SEED = (extra)=>`(() => {
     ok('…without adding a second copy anywhere', (d3||[]).length===1 && (d5||[]).length===1, JSON.stringify({d3,d5}));
 
     /* ── 8. holding a FOOD offers its actions, since there is nothing to edit ── */
-    await hold(page.locator('.planday').nth(2).locator('.pchip').first());
+    /* SUPERSEDED by v4.11 (O, "hold the meal and slide it to a different day"): a hold picks the meal up; a tap opens its sheet */
+    await page.locator('.planday').nth(2).locator('.pchip').first().click(); await page.waitForTimeout(500);
     const pick = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return s ? { open:true, actions:[...s.querySelectorAll('.optaction')].map(b=>b.textContent.trim()) } : { open:false }; });
+      return s ? { open:true, actions:['#ppSwap','#ppList'].filter(q=>s.querySelector(q)) } : { open:false }; });
     ok('holding a food opens its actions, not an editor', pick.open===true && pick.actions.length===2, JSON.stringify(pick));
     ok('…and no recipe editor came up', (await page.locator('#paSheet').count())===0);
 

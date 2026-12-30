@@ -88,10 +88,10 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* the editor */
     await mk({ map:{} });
-    await tap('#tcShop');   /* SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: it is under the pin. Still protects: the chosen shop is named; the editor, the count, the backup and Clear */
-    const b = await page.evaluate(()=>(document.querySelector('#spAisle')||{}).textContent||'');
-    ok('the pin offers the chosen shop\'s aisle map', /Aisle map for Coles Dandenong/.test(b), b);
-    await tap('#spAisle');
+    await tap('#tcShop'); await tap('#spPage');   /* SUPERSEDED by v4.11: on the shop's own page, from the pin. SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: it is under the pin. Still protects: the chosen shop is named; the editor, the count, the backup and Clear */
+    const b = await page.evaluate(()=>(document.querySelector('#shSheet')||{}).textContent||'');
+    ok('the pin offers the chosen shop\'s aisle map', /Coles/.test(b) && !!(await page.$('[data-shmap]')), b);
+    await tap('[data-shmap]');
     await page.locator('#amText').fill('1 Fruit & veg\nAisle 3 — Bread, spreads & cereal\n\n7 Pasta, rice & sauces\n14 Toilet paper');
     await tap('#amSave');
     const am = ((await cache()).aislemap||{}).dand;

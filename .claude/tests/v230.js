@@ -117,7 +117,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('the pin\'s aisle map opens for this shop', await opens('smAisle', '#amBg'), '');
     await mk({ store:'home' });
     await tap('#tcShop');
-    ok('…away from a real store there is no aisle map in it', await page.evaluate(()=>!!document.querySelector('#spSheet') && !document.querySelector('#spAisle')), '');
+    ok('…away from a real store there is no aisle map in it', await page.evaluate(()=>!!document.querySelector('#spSheet') && !document.querySelector('#spPage')), '');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   await browser.close();

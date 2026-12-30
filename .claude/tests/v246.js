@@ -140,7 +140,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     await tap('#lookBack').catch(()=>{});
     await tap('[id^="planNav"]:visible'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(500);
     const plan = await page.evaluate(()=>document.body.innerText);
-    ok('(B) the Plan page reads in French', !/\bNothing planned\b/.test(plan) && /Menus/.test(plan), plan.slice(0,200));
+    ok('(B) the Plan page reads in French', !/\bNothing planned\b/.test(plan) && /Semaine/.test(plan) /* SUPERSEDED by v4.11: the tab is Semaine */, plan.slice(0,200));
     await shot('fr-plan');
 
     /* ── D, E ───────────────────────────────────────────────────────── */

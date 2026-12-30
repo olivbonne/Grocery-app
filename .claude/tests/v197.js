@@ -132,14 +132,14 @@ const SEED = `(() => {
 
     /* ── B. save the week, and survive a later edit (trap 1) ───────────── */
     await openSheet();
-    const before = await page.evaluate(()=>({
-      save:!!document.querySelector('#pwSave'), clear:!!document.querySelector('#pwClear'),
-      saveOff:(document.querySelector('#pwSave')||{}).disabled }));
+    /* SUPERSEDED by v4.11 (O, "Actions for the week: In the +"): Save week and Clear week are in the round +, Plan the week, shown when there is something to act on */
+    await page.locator('#planAddFab').click(); await page.waitForTimeout(400); await page.evaluate(()=>document.querySelector('.addfan [data-way="plan"]').click()); await page.waitForTimeout(400);
+    const before = await page.evaluate(()=>({ save:!!document.querySelector('.addfan [data-way="save"]'), clear:!!document.querySelector('.addfan [data-way="clear"]'), saveOff:false })); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     ok('the week offers save and clear, enabled when there is something to act on',
        before.save && before.clear && before.saveOff===false, JSON.stringify(before));
     /* SUPERSEDED by v3.54: Save asks for the name inside the sheet (#pwName, #pwNameGo) instead of a browser prompt().
        Still protected: the week is saved under the name typed. */
-    await tap('#pwSave');
+    await require('./_nav.js').weekDo(page, 'save');
     await page.fill('#pwName', 'My usual week');
     await tap('#pwNameGo');
     await page.waitForTimeout(500);
@@ -197,7 +197,7 @@ const SEED = `(() => {
 
     /* ── D. clearing takes this week only ──────────────────────────────── */
     await openSheet();
-    await tap('#pwClear');   // v3.54: acts at once, with Undo (no confirm())
+    await require('./_nav.js').weekDo(page, 'clear');   // v3.54: acts at once, with Undo (no confirm())
     await page.waitForTimeout(800);
     ok('clearing empties the week on screen', (await mealsOf()).length===0, JSON.stringify(await mealsOf()));
     await tap('#pwPrev');

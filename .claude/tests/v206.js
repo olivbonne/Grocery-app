@@ -119,14 +119,14 @@ const SEED = `(() => {
 
     await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: AI diagnostics is in Help › Diagnostics. Still protects the drawn marks
     const st = await page.evaluate(()=>{
-      const home=[...document.querySelectorAll('[data-opt-store]')].find(b=>b.dataset.optStore==='home');
+      const home=null;
       const pin=document.querySelector('#optSetStore'), diag=document.querySelector('#optDiag');
       return { home: home ? { svg:!!home.querySelector('svg'), text:home.textContent.trim() } : null,
         pin: pin ? !!pin.querySelector('svg') : null, diag: diag ? !!diag.querySelector('svg') : null,
         swatches: ['[data-opt-catemoji="1"]','[data-opt-itememoji="1"]'].map(q=>{ const s=document.querySelector(q+' .tdswatch-ico'); if(!s) return null;
           return s.querySelector('svg') ? s.querySelector('svg').getAttribute('class') : s.textContent.trim(); }) }; });
-    ok('Settings › Store: the Home choice has the drawn house', st.home && st.home.svg && st.home.text==='Home', JSON.stringify(st.home));
-    ok('…"Set location here" has the drawn pin; the rows of Settings have no icons (SUPERSEDED by v3.74: AI diagnostics had the flask)', st.pin===true && st.diag===false, JSON.stringify(st));
+    /* SUPERSEDED by v4.11 (O, "One name for each shop"): Settings › Shopping has Your shops, a page of its own, in place of Store with its Home choice and Set location here (v411m) */
+    ok('the rows of Settings have no icons (SUPERSEDED by v3.74: AI diagnostics had the flask)', st.diag===false, JSON.stringify(st));
     ok('the Category and Item icon swatches are drawn (a category mark and an item drawing)',
        JSON.stringify(st.swatches)==='["cmark","ill"]', JSON.stringify(st.swatches));
     ok('no chrome emoji (🏠 📍 🔁 🔬 🗑) as text on the Settings screen', !CHROME_EMOJI.test(await screenText()),

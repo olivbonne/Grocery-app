@@ -130,11 +130,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* SUPERSEDED by v1.87: the Lists tab is gone, so the nav is three. Plan being to the LEFT of Shop —
        what this version was actually asked for — is unchanged and still checked. */
     /* SUPERSEDED by v3.96: two; Settings is in the ⋯ */
-    ok('the nav has two tabs (v1.87: three, Lists went; v3.96: Settings went)', n.length===2, JSON.stringify(n.map(b=>b.label)));
-    ok('…in the order Plan · Shop',
-       n.map(b=>b.label).join('|')==='Plan|Shop', JSON.stringify(n.map(b=>b.label)));
+    /* SUPERSEDED by v4.11 (O, "One home week"): Recipes, Week, Shop */
+    ok('the nav has three tabs', n.length===3, JSON.stringify(n.map(b=>b.label)));
+    ok('…in the order Recipes · Week · Shop',
+       n.map(b=>b.label).join('|')==='Recipes|Week|Shop', JSON.stringify(n.map(b=>b.label)));
     ok('…with Plan to the LEFT of Shop, as asked', n[0].x < n[1].x, JSON.stringify({plan:n[0].x, shop:n[1].x}));
-    ok('…and Shop is the tab we are on', n[1].active===true && n[0].active===false,
+    ok('…and Shop is the tab we are on', n[2].active===true && !n[0].active && !n[1].active,
        JSON.stringify(n.map(b=>({l:b.label,a:b.active}))));
 
     await plan();
@@ -142,7 +143,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     const w = await week();
     ok('tapping Plan opens the Plan page', (await page.locator('.planweek').count())===1 && w.days.length===7,
        JSON.stringify({weekbar:await page.locator('.planweek').count(), days:w.days.length}));
-    ok('…and marks Plan as the current tab', n[0].active===true && n[1].active===false,
+    ok('…and marks Week as the current tab', n[1].active===true && !n[0].active && !n[2].active,
        JSON.stringify(n.map(b=>({l:b.label,a:b.active}))));
 
     /* ── 2. the week is a real week ─────────────────────────────────────── */

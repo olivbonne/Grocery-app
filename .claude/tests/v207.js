@@ -59,7 +59,7 @@ const SEED = `(() => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true });
   await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
-  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  const page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
   page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
   page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
   await page.addInitScript(SEED);
@@ -105,8 +105,8 @@ const SEED = `(() => {
     await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page);
     const chip = page.locator('.pchip').filter({ hasText:'Pad Thai' }).first();
     const bb = await chip.boundingBox();
-    await page.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(600);
-    ok('a press-and-hold no longer opens an editor', !(await has('#paSheet')), '');
+    await page.mouse.click(bb.x+bb.width/2, bb.y+bb.height/2); await page.waitForTimeout(600);   // SUPERSEDED by v4.11: a hold picks the meal up to move it
+    ok('a press opens no editor', !(await has('#paSheet')), '');
     ok('…any press opens the recipe sheet', await has('#ppSheet'), '');
     /* SUPERSEDED by v2.08: the ingredients fold behind their own "Ingredients" button, and the link reads
        "Open link" with the site's name UNDER it. Still protected: course, source and ingredients are all
