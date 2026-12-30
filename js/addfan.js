@@ -10,7 +10,7 @@
    This phone's own, so in both APP_EXCLUDE lists: ml_addside ("l" or "r"), ml_addorder, 2 and 3 (the order on Shop, on Recipes and on Week), ml_addlast, 2 and 3 (the way
    used last), ml_addslid (it has been turned once, so the hint goes). ml_addcol, the colours, is a look: a style carries it. */
 
-export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["type", "talk", "photo"], week:["plan", "list", "din"] };
+export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["type", "talk", "photo"], week:["plan", "list", "din", "occ"] };
 export const ADD_COLS = [["cream", "Cream", 1], ["accent", "Accent colour", 1], ["dark", "Dark", 1], ["each", "One each", 5], ["soft", "Soft", 5], ["sunset", "Sunset", 5]];
 const ORDER = { shop:"ml_addorder", plan:"ml_addorder2", week:"ml_addorder3" }, LAST = { shop:"ml_addlast", plan:"ml_addlast2", week:"ml_addlast3" };
 function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }

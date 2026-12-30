@@ -13,7 +13,10 @@ export const keyOver = (k, now) => keyEnd(k) <= now;                            
 export const keyShares = (k, now) => { const e = keyEnd(k); return e > now && e !== Infinity; };   // one Share list can show
 /* the invite in a pasted text (a whole WhatsApp message will do) → { code, k } or null */
 export function inviteIn(text){ const s = String(text||""), a = /[?&]list=([A-Za-z0-9_-]{1,64})(?![^&\s])/.exec(s), b = /[?&]k=([A-Za-z0-9_.-]{16,64})/.exec(s);
-  return a && b ? { code:a[1], k:b[1].replace(/\.+$/, "") } : null; }
+  return a && b ? Object.assign({ code:a[1], k:b[1].replace(/\.+$/, "") }, /[?&]home=1/.test(s) ? { home:true, more:moreIn((/[?&]more=([^&\s]+)/.exec(s)||[])[1]) } : {}) : null; }
+/* v4.11: an invite home carries the other lists too: code~key~name, with commas between */
+export function moreIn(x){ let s = String(x||""); try{ s = decodeURIComponent(s); }catch(e){} return s.split(",").map(p=>p.split("~")).filter(p=>/^[A-Za-z0-9_-]{1,64}$/.test(p[0]||"") && /^[A-Za-z0-9_.-]{16,64}$/.test(p[1]||"")).slice(0, 12).map(p=>({ code:p[0], k:p[1], n:String(p[2]||"").slice(0, 40) })); }
+export const moreOut = l => encodeURIComponent(l.map(x=>[x.code, x.k, String(x.n||"").replace(/[~,]/g, " ").slice(0, 24)].join("~")).join(","));
 /* what an address with a list and a key asks for, when the app starts:
    "start"  — only where a Home Screen app starts: the invite it was put there with, already used here;
    "open"   — a list this phone has, or one of the shortcuts' links (?add=, ?import=): opened at once, as always;

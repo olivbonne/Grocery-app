@@ -4,7 +4,7 @@
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
 import { slideRow, slideClose } from "./slide.js?v=4.11";
 import { boot as plusBoot, plusHTML, plusOpen, plusReset, turned } from "./photoplus.js?v=4.11";   /* the + on a recipe's photo */
-import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean } from "./plan.js?v=4.11";
+import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean, planKeepMany, writePlan } from "./plan.js?v=4.11";
 import { printWay, printPage, share } from "./platform.js?v=4.11";
 import { mainOf } from "./fill.js?v=4.11";
 import { textW } from "./tile.js?v=4.11";
@@ -52,7 +52,7 @@ export function recipesSlide(act, kind, id){ const prev = A.snapState();
 /* the + on a photo: what its ways do. Saving an idea moves it to your recipes, where its + is the one that takes it back */
 function plusAct(k, key){ const i = key.indexOf("|"), kind = key.slice(0, i), id = key.slice(i+1), r = kind==="lib" ? libById(id) : recipeById(id); if(!r) return;
   if(k==="coll"){ cs = { kind:"of", id }; return; }
-  if(k==="share"){ A.shareWords(r.name||"", recipeWords(r)); return; }
+  if(k==="share"){ A.shareRecipe(r, kind); return; }
   if(k==="save"){ const rid = recipesSlide("save", kind, id); return rid ? "mine|"+rid : ""; }
   if(k==="plan") recipesSlide("plan", kind, id); else A.slideDo(k, key, true); }
 export function recipesPageOpen(){ return !!page; }
@@ -99,6 +99,10 @@ const BOOKMARK = n => SVG("M6 3.500h12v17l-6-4.600-6 4.600z", n, 2), CART = SVG(
   DOTS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/></svg>`;
 
 /* v3.88: a meal's small picture in the week: its recipe's photo, else the drawing or emoji the app has for it */
+/* for sharing (js/sharing.js, js/occasion.js) */
+export const picOf = (kind, r) => kind==="lib" ? libPic(r.id) : minePic(r);
+export { drawing as recipeDrawing };
+export function keepGiven(L){ const out = L.map(r=>{ const lib = r.lib && libById(r.lib) ? r.lib : "", had = lib && libHeld(libById(lib)); if(had){ if(had.hid) planResave(had.id); return had.id; } const id = planKeepMany([r])[0]; if(lib || r.src){ const P = planData(); P.recipes = P.recipes.map(x=>x.id===id ? Object.assign({}, x, lib ? { lib } : {}, r.src ? { src:r.src } : {}) : x); writePlan(P); } return id; }); return out; }
 export function mealPic(r, em){ const p = r ? minePic(r) : ""; return `<span class="pcpic" aria-hidden="true">${p ? imgHTML(p, true) : (em || (r ? drawing(r.name, r.ing) : PLATE))}</span>`; }
 /* a card: a photo with the name and one line on it. The whole card is the button; the round one on the corner is the second. */
 /* v3.92 (O's ask): the wall is a list (1), 2, 3 or 4 across, or variable (0: as wide as its words), as the tiles on Shop are. The markup is one and app.css
@@ -727,7 +731,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
     all("[data-rpprint]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }), L = !c ? null : c.kind==="lib" ? c.r : c.r.lib ? libById(c.r.lib) : null; o.menu = false; A.render();
       printRecipe(r, (at && at.e.serves) || (c ? c.o.serves : o.serves), L, c ? (c.kind==="lib" ? libPic(c.r.id) : minePic(c.r)) : o.hero || (planPicOk(o.pic) ? o.pic : o.webPic || "")); });
     all("[data-rpfeed]", ()=>{ o.menu = false; A.feedback(A.tf("Recipe: {x}", { x:(c ? c.r : o).name||"" })); });
-    all("[data-rpshare]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }); o.menu = false; A.render(); A.shareWords(r.name||"", recipeWords(r, (at && at.e.serves) || (c ? c.o.serves : o.serves))); }); }
+    all("[data-rpshare]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }); o.menu = false; A.render(); if(c) A.shareRecipe(r, c.kind); else A.shareWords(r.name||"", recipeWords(r, o.serves)); }); }
   /* a recipe just read in */
   { const cz = $("#paCuisine"); if(cz) cz.onchange = ()=>{ if(!A.planAdd) return; A.planAdd.cuisine = cz.value; A.render(); }; }
   all("[data-shotfix]", b=>planPhotoFix(b.dataset.shotfix)); on("#paShotAgain", planPhotoGo);

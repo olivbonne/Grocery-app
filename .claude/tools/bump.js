@@ -19,7 +19,7 @@ const VRE = /const APP_VERSION = "v\d+\.\d\d";/g;
 const hits = app.match(VRE) || [];
 if (hits.length !== 1) { console.error(`js/app.js: expected exactly one APP_VERSION line, found ${hits.length}`); process.exit(1); }
 
-const files = [path.join(root, 'index.html'), path.join(root, 'sw.js')];
+const files = [path.join(root, 'index.html'), path.join(root, 'sw.js'), path.join(root, 's.html')];
 (function walk(d) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
@@ -35,7 +35,7 @@ for (const f of files) {
   s = s.replace(/\?v=\d+\.\d+/g, () => { n++; return '?v=' + v; });
   counts[rel(f)] = n; outs.set(f, s);
 }
-const bad = ['index.html', 'js/app.js', 'sw.js'].filter((k) => !counts[k]);
+const bad = ['index.html', 'js/app.js', 'sw.js', 's.html'].filter((k) => !counts[k]);
 if (bad.length) { console.error('no ?v= found in: ' + bad.join(', ') + ' — nothing written'); process.exit(1); }
 for (const [f, s] of outs) { if (s !== fs.readFileSync(f, 'utf8')) fs.writeFileSync(f, s); console.log(`${rel(f)}: ${counts[rel(f)]} ?v= set to ${v}`); }
 console.log(`js/app.js: APP_VERSION = v${v}`);

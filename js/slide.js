@@ -7,9 +7,9 @@
 let A = null;
 const HOLD = 450, FAR = .55, EDGE = 26, $$ = (q, e) => [...e.querySelectorAll(q)];
 let g = null, h = null, dg = null, mute = 0, due = false, t0 = 0, firing = false;
-const ICON = { add:() => A.CART_SVG, plan:() => A.CAL_NAV_SVG, arch:() => svg('<rect x="3.500" y="4.500" width="17" height="4.500" rx="1.500"/><path d="M5.500 9v8.500a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9M10 13h4"/>'), save:() => svg('<path d="M6 3.500h12v17l-6-4.600-6 4.600z"/>'), rm:() => svg('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500M10.500 11v5M13.500 11v5"/>') };
+const ICON = { swap:() => svg('<path d="M4 8.500h13M13.500 5l3.500 3.500-3.500 3.500M20 15.500H7M10.500 12L7 15.500l3.500 3.500"/>'), add:() => A.CART_SVG, plan:() => A.CAL_NAV_SVG, arch:() => svg('<rect x="3.500" y="4.500" width="17" height="4.500" rx="1.500"/><path d="M5.500 9v8.500a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9M10 13h4"/>'), save:() => svg('<path d="M6 3.500h12v17l-6-4.600-6 4.600z"/>'), rm:() => svg('<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500M10.500 11v5M13.500 11v5"/>') };
 const svg = p => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const NAME = { add:"Add to list", plan:"Plan", arch:"Archive", save:"Save", rm:"Remove" };
+const NAME = { swap:"Swap", add:"Add to list", plan:"Plan", arch:"Archive", save:"Save", rm:"Remove" };
 
 /* `front` in a row that slides. l and r are the actions behind it, from the row's outer edge inwards: the outermost is the one a long slide does.
    They are out of the reach of a screen reader and of the keyboard until shown: the same things are on the recipe's or the meal's page. */

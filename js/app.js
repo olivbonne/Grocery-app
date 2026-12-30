@@ -33,9 +33,9 @@ import { boot as lookBoot, ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEE
 import { boot as lookpageBoot, lookPageHTML, tileLookHTML, wireLookPage } from "./lookpage.js?v=4.11";   /* the Advanced look page (v3.26): its sections' markup and its handlers — see LOOKPAGE_APP */
 import * as same from "./same.js?v=4.11";   /* which ingredient names are the same thing; plan.js and smart.js reach it through their APP objects */
 import * as alarm from "./alarm.js?v=4.11";   /* v3.78: the kitchen alarm of a recipe timer; plan.js reaches it through PLAN_APP */
-import { boot as planBoot, weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, planPhotoRead, ingCatId, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts } from "./plan.js?v=4.11";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
-import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, recipesSlide, recipesColl, batchGet, batchFiles, webOpen, webSay, wireRecipes, recipeAwake, mealPic, socMode, socRows, socSaved, socSheet, socStop, socWipe, socWire } from "./recipes.js?v=4.11";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
-import { boot as changeBoot, changeHTML, wireChange, openMeal, changeClose } from "./change.js?v=4.11";   /* one sheet to change something: a planned meal, a dish, a thing to bring */
+import { boot as planBoot, weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, planPhotoRead, ingCatId, planIngNote, planReuseHas, planTimersAwake, planTimersHeld, planTimerTest, planTimerSaid, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planIngFromText, planIngNorm, planMoveEntry, planPicOk, planNoteSent, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, stepAmtOn, setStepAmt, takePendingRecipe, planSameAnswer, planSameParts, planMins, planSaved, writePlan } from "./plan.js?v=4.11";   /* Plan & recipes (v3.27): the recipe, week and pick sheets, importing a recipe, and the plan's data helpers — see PLAN_APP */
+import { boot as recipesBoot, LIB, daySheetHTML, keepPart, libById, libCopy, libGet as ideasGet, libHeld, pageField, readPageHTML, recipeDraft, recipePageHTML, recipesHTML, recipesReset, recipesSlide, recipesColl, batchGet, batchFiles, webOpen, webSay, wireRecipes, recipeAwake, mealPic, socMode, socRows, socSaved, socSheet, socStop, socWipe, socWire, keepGiven, picOf, recipeDrawing } from "./recipes.js?v=4.11";   /* Recipes as a photo wall (v3.68): cards, a recipe's page, Plan on a day and the web search — see RECIPES_APP */
+import { boot as changeBoot, changeHTML, wireChange, openMeal, changeClose, changeNow } from "./change.js?v=4.11";   /* one sheet to change something: a planned meal, a dish, a thing to bring */
 import { boot as slideBoot, slideRow, slideBusy } from "./slide.js?v=4.11";   /* sliding a row, and holding a planned meal to move it */
 import { boot as regsBoot, REG_CAT, REG_LAY, regCat, regLay, regsHTML, regsPlace, regsRest, regsWire, setReg } from "./regs.js?v=4.11";   /* Your regulars and More groceries, at the end of Shop */
 import { boot as fillBoot, dinnerFree, fillFree, fillOpen, fillButtonHTML, fillClose, fillIsOpen, fillSheet, wireFill } from "./fill.js?v=4.11";
@@ -43,7 +43,7 @@ import { boot as cardsuiBoot, cardEditHTML, cardShowHTML, cardsGet, cardsPut, wi
 import { boot as receiptuiBoot, rcptSheet, wireRcptSheet } from "./receiptui.js?v=4.11";   /* reading a receipt (v3.28): the receipt sheet and its steps — see RECEIPTUI_APP */
 import { boot as smartBoot, renderSmart, smartPutRows, smartSheet, wireSmartSheet } from "./smart.js?v=4.11";   /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items — see SMART_APP */
 import { boot as homesheetsBoot, spendAll, spendSheetHTML, wireSpend } from "./homesheets.js?v=4.11";   /* an At home sheet (v3.28): what we spend — see HOMESHEETS_APP */
-import { newKey, shutKey, keyEnd, keyOver, startWith } from "./sharekey.js?v=4.11";   /* the invite link's key and its end */
+import { moreIn, newKey, shutKey, keyEnd, keyOver, startWith } from "./sharekey.js?v=4.11";   /* the invite link's key and its end */
 import { boot as inviteBoot, shareOpen, shareHTML, wireShare, joinOpen, joinHTML, wireJoin, inviteHTML, wireInvite, linkTidy, linkReady } from "./invite.js?v=4.11";   /* Share list, the page an invite opens on, Join with a link — see INVITE_APP */
 import { boot as onboardingBoot, onbCardHTML, onbGet, onbSet, onbVisit, onbWhichHTML, onbWhichIds } from "./onboarding.js?v=4.11";   /* the first-time questions (v3.28) — see ONBOARDING_APP */
 /* the first-time questions (v3.28) lives in js/onboarding.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
@@ -52,15 +52,21 @@ const ONBOARDING_APP = { get sameShop(){ return sameShop; }, get shopMapAsk(){ r
 onboardingBoot(ONBOARDING_APP);
 /* an At home sheet (v3.28): what we spend lives in js/homesheets.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
+import { boot as occBoot, occClose, occDayHTML, occHTML, occJoin, occMine, occNew, occOpen, occRowsHTML, occSlide, occSync, STAR as OCC_STAR, wireOcc } from "./occasion.js?v=4.11";   /* occasions (v4.11): see OCC_APP */
+import { boot as sharingBoot, giveRecipe, shareHTML1, shareIn, shareList, shareLink, shareOff, shareOne, shareSync, shareTake, sharesMine, takeRecipe, wireShare1 } from "./sharing.js?v=4.11";   /* sharing one thing (v4.11): see SHARING_APP */
 import { boot as homeBoot, atHome, homeBring, homeCode, homeFit, homeLeaving, homeLeft, homeListen, homeSave, homeSet, listHeld, ownPlan, cacheText } from "./home.js?v=4.11";   /* one home week (v4.11): see HOME_APP */
 import { boot as shopsBoot, BIG as SHOP_BIG, askHTML as shopAskHTML, branchHere, branchTitle, mapAsk as shopMapAsk, mapGet as shopMapGet, pickKey, receiptShop, sameShop, shopKey, shopList, shopRec, shopTitle, shopsHTML, shopsOpen, shopsSaved, whereToggle, wireShops } from "./shops.js?v=4.11";   /* your shops (v4.11): see SHOPS_APP */
+const SHARING_APP = { get addItem(){ return addGuestItem; }, get app(){ return app; }, get col(){ return col; }, get copyText(){ return copyText; }, get del(){ return del; }, get esc(){ return esc; }, get hasShare(){ return hasShare; }, get inviteHome(){ return inviteHome; }, get listCode(){ return listCode; }, get listenAll(){ return listenAll; }, get markDirty(){ return markDirty; }, get me(){ return me; }, get put(){ return put; }, get read(){ return read; }, get ready(){ return storeReady; }, get ref(){ return ref; }, get render(){ return render; }, get save(){ return save; }, get share(){ return share; }, get showToast(){ return showToast; }, get softRender(){ return softRender; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return myUid; } };
+sharingBoot(SHARING_APP);
+const OCC_APP = { get PENCIL(){ return EDIT_SVG_18; }, get app(){ return app; }, get cap(){ return cap; }, get closeLists(){ return closeLists; }, get col(){ return col; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get del(){ return del; }, get drawing(){ return occDrawing; }, get esc(){ return esc; }, get hasShare(){ return hasShare; }, get homePeople(){ return homePeople; }, get listen(){ return listen; }, get listenAll(){ return listenAll; }, get me(){ return me; }, get put(){ return put; }, get ready(){ return storeReady; }, get recipeOf(){ return occRecipe; }, get recipes(){ return occRecipes; }, get recipesReady(){ return ()=>{ ideasGet().then(()=>render()).catch(()=>{}); }; }, get redraw(){ return ()=>softRender(); }, get ref(){ return ref; }, get render(){ return render; }, get share(){ return share; }, get showAction(){ return showAction; }, get showRecipe(){ return r=>{ givenRec=r; render(); }; }, get showToast(){ return showToast; }, get slideRow(){ return slideRow; }, get t(){ return t; }, get tf(){ return tf; }, get toList(){ return occToList; }, get uid(){ return myUid; } };
+occBoot(OCC_APP);
 const HOME_APP = { get getLists(){ return getLists; }, get listCode(){ return listCode; }, get listen(){ return listen; }, get photoCopy(){ return photoCopy; }, get putField(){ return putField; }, get redraw(){ return ()=>{ applyingRemote=true; renderKeepingAdd(); applyingRemote=false; }; }, get ref(){ return ref; }, get save(){ return save; }, get showToast(){ return showToast; }, get state(){ return state; } };
 homeBoot(HOME_APP);
 const SHOPS_APP = { get STORES(){ return STORES; }, get activeStore(){ return activeStore; }, get aisleKnown(){ return aisleKnown; }, get app(){ return app; }, get distM(){ return distM; }, get esc(){ return esc; }, get learn(){ return (id, at)=>{ storeLocs[id]={ lat:at.lat, lng:at.lng, n:1 }; try{ localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs)); }catch(e){} }; }, get locState(){ return locState; }, get onbGet(){ return onbGet; }, get pick(){ return shopSet; }, get pin(){ return (id, at)=>{ if(id!=="home" && at && storeSel!=="auto") shopSet("auto"); pinStoreHere(id, null, at); }; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get save(){ return save; }, get setAuto(){ return setAutoShop; }, get shopPrices(){ return shopPriceCount; }, get shopSpent(){ return shopSpentNow; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get state(){ return state; }, get storeCoord(){ return storeCoord; }, get storeLocs(){ return storeLocs; }, get storeOverride(){ return storeOverride; }, get storeRaw(){ return storeById; }, get storeSel(){ return storeSel; }, get t(){ return t; }, get tf(){ return tf; }, get uid(){ return uid; }, get useLoc(){ return useLoc; } };
 shopsBoot(SHOPS_APP, { map:()=>import("./data/shopmap.js?v=4.11"), pickOpen:()=>shopPickOpen(), spendOpen:()=>{ spendOpen=true; spendM=""; render(); }, aisles:id=>{ amOpen=id; amDraft=null; amRead=null; render(); }, forget:id=>aiResetStore(id) });
 const HOMESHEETS_APP = { get shopRec(){ return shopRec; }, get CAT(){ return CAT; }, get app(){ return app; }, get autoShade(){ return autoShade; }, get catIcon(){ return catIcon; }, get catLabel(){ return catLabel; }, get catShown(){ return catShown; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get guessCat(){ return guessCat; }, get histLog(){ return histLog; }, get knownEntry(){ return knownEntry; }, get monthKey(){ return monthKey; }, get prevMonth(){ return prevMonth; }, get priceMoney(){ return priceMoney; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get save(){ return save; }, get showToast(){ return showToast; }, get spendFromPrices(){ return spendFromPrices; }, get spendM(){ return spendM; }, set spendM(v){ spendM = v; }, get spendMonth(){ return spendMonth; }, get spendMonths(){ return spendMonths; }, get spendOpen(){ return spendOpen; }, set spendOpen(v){ spendOpen = v; }, get state(){ return state; }, get t(){ return t; }, get tf(){ return tf; } };
 homesheetsBoot(HOMESHEETS_APP);
-const INVITE_APP = { get accessKnown(){ return accessKnown; }, get canPaste(){ return canPaste; }, get closeLists(){ return closeLists; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get esc(){ return esc; }, get getLists(){ return getLists; }, get gone(){ return gone; }, get has(){ return has; }, get hasClipboard(){ return hasClipboard; }, get hasShare(){ return hasShare; }, get hold(){ return _hold; }, get invite(){ return _invite; }, set invite(v){ _invite = v; }, get inviteDone(){ return inviteDone; }, get inviteDrop(){ return inviteDrop; }, get isAppleMobile(){ return isAppleMobile; }, get isHomeScreenApp(){ return isHomeScreenApp; }, get listCode(){ return listCode; }, get me(){ return me; }, get myUid(){ return myUid; }, get people(){ return people; }, get put(){ return put; }, get readText(){ return readText; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get share(){ return share; }, get showToast(){ return showToast; }, get state(){ return state; }, get storeReady(){ return storeReady; }, get t(){ return t; }, get tf(){ return tf; }, get toPeople(){ return toPeople; }, get tx(){ return tx; } };
+const INVITE_APP = { get homeCode(){ return homeCode; }, get shareArrive(){ return shareArrive; }, get shareIn(){ return shareIn; }, get accessKnown(){ return accessKnown; }, get canPaste(){ return canPaste; }, get closeLists(){ return closeLists; }, get copyText(){ return copyText; }, get dateLoc(){ return dateLoc; }, get esc(){ return esc; }, get getLists(){ return getLists; }, get gone(){ return gone; }, get has(){ return has; }, get hasClipboard(){ return hasClipboard; }, get hasShare(){ return hasShare; }, get hold(){ return _hold; }, get invite(){ return _invite; }, set invite(v){ _invite = v; }, get inviteDone(){ return inviteDone; }, get inviteDrop(){ return inviteDrop; }, get isAppleMobile(){ return isAppleMobile; }, get isHomeScreenApp(){ return isHomeScreenApp; }, get listCode(){ return listCode; }, get me(){ return me; }, get myUid(){ return myUid; }, get people(){ return people; }, get put(){ return put; }, get readText(){ return readText; }, get ref(){ return ref; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get share(){ return share; }, get showToast(){ return showToast; }, get state(){ return state; }, get storeReady(){ return storeReady; }, get t(){ return t; }, get tf(){ return tf; }, get toPeople(){ return toPeople; }, get tx(){ return tx; } };
 inviteBoot(INVITE_APP);
 /* Smart add (v3.28): the sheet that turns a sentence or a recipe into items lives in js/smart.js (moved by .claude/tools/lookmove.js); this is the app's side it reaches through,
    and the point of start-up where its code used to run */
@@ -81,7 +87,7 @@ planBoot(PLAN_APP);
 const CHANGE_APP = { get app(){ return app; }, get t(){ return t; }, get tf(){ return tf; }, get esc(){ return esc; }, get cap(){ return cap; }, get render(){ return render; }, get snapState(){ return snapState; }, get showUndo(){ return showUndo; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get planWeek(){ return planWeek; }, get SLOT_LABEL(){ return SLOT_LABEL; }, get PENCIL(){ return PENCIL_SVG(14); }, get TRASH(){ return TRASH_SVG(17); } };
 changeBoot(CHANGE_APP, { libById, mealPic:(r, e)=>mealPic(r, foodPic(e)), openMealRecipe:(day, id)=>{ planPick={ day, id }; render(); }, swapMeal, mealToList:(day, id)=>slideDo("add", day+"|"+id, true) });
 /* Recipes (v3.68): the photo wall, a recipe's page, Plan on a day and the web search live in js/recipes.js; this is the app's side it reaches through */
-const RECIPES_APP = { get planSwap(){ return planSwap; }, get planSwapEnd(){ return planSwapEnd; }, get vibrate(){ return vibrate; }, get undoLast(){ return undoLast; }, undoCount:()=>undoSeq, get planSeq(){ return planSeq; }, get dinnerAfter(){ return dinnerAfter; }, get slideDo(){ return slideDo; }, get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get steps(){ return steps; }, get now(){ return srvNow; }, get top(){ return topOf; }, get few(){ return few; }, get read(){ return readRec; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get feedback(){ return feedback; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
+const RECIPES_APP = { get shareRecipe(){ return shareRecipe; }, get planSwap(){ return planSwap; }, get planSwapEnd(){ return planSwapEnd; }, get vibrate(){ return vibrate; }, get undoLast(){ return undoLast; }, undoCount:()=>undoSeq, get planSeq(){ return planSeq; }, get dinnerAfter(){ return dinnerAfter; }, get slideDo(){ return slideDo; }, get webCount(){ return webCount; }, get canSplit(){ return canSplit; }, get col(){ return col; }, get ref(){ return ref; }, get listenAll(){ return listenAll; }, get put(){ return put; }, get del(){ return del; }, get tally(){ return tally; }, get many(){ return many; }, get steps(){ return steps; }, get now(){ return srvNow; }, get top(){ return topOf; }, get few(){ return few; }, get read(){ return readRec; }, get myUid(){ return myUid; }, get me(){ return me; }, get listCode(){ return listCode; }, get accessInfo(){ return accessInfo; }, get pickFile(){ return pickFile; }, get plusOn(){ return plusOn; }, get recipeCols(){ return recipeCols; }, get isPicture(){ return isPicture; }, get screenKept(){ return screenKept; }, get pressStart(){ return pressStart; }, get pressCancel(){ return pressCancel; }, get longFired(){ return longFired; }, get COURSES(){ return COURSES; }, get MEAL_SLOTS(){ return MEAL_SLOTS; }, get DAY_MS(){ return DAY_MS; }, get GLOBE_SVG(){ return GLOBE_SVG; }, get SEARCH_SVG(){ return SEARCH_SVG; }, get LINK_SVG(){ return LINK_SVG; }, get PASTE_SVG(){ return PASTE_SVG; }, get apiFetch(){ return apiFetch; }, get app(){ return app; }, get cap(){ return cap; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get drawKey(){ return drawKey; }, get esc(){ return esc; }, get illSVG(){ return illSVG; }, get newPlanAdd(){ return newPlanAdd; }, get photoGet(){ return photoGet; }, get planForDay(){ return planForDay; }, set planForDay(v){ planForDay = v; }, get planPickDone(){ return planPickDone; }, get planView(){ return planView; }, get planWeek(){ return planWeek; }, get render(){ return render; }, get showAction(){ return showAction; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get softRender(){ return softRender; }, get t(){ return t; }, get tf(){ return tf; }, get editRecipe(){ return editRecipe; }, get shareWords(){ return shareWords; }, get feedback(){ return feedback; }, get showAmt(){ return showAmt; }, get showToast(){ return showToast; }, set planView(v){ planView = v; }, get recipeToList(){ return recipeToList; }, get planPick(){ return planPick; }, set planPick(v){ planPick = v; }, get planAdd(){ return planAdd; }, set planAdd(v){ planAdd = v; }, set shareInOpen(v){ shareInOpen = v; } };
 recipesBoot(RECIPES_APP);
 /* Fill my week (v3.67): choosing a week of dinners and its sheet live in js/fill.js; this is the app's side it reaches through */
 const FILL_APP = { get LIB(){ return LIB; }, get app(){ return app; }, get dateLoc(){ return dateLoc; }, get dayKey(){ return dayKey; }, get esc(){ return esc; }, get libById(){ return libById; }, get libCopy(){ return libCopy; }, get libGet(){ return libGet; }, get libMine(){ return libHeld; }, get mealSlotsOn(){ return mealSlotsOn; }, get planData(){ return planData; }, get planFillDays(){ return planFillDays; }, get planSetQuick(){ return planSetQuick; }, get planWeek(){ return planWeek; }, get planWeekKeys(){ return planWeekKeys; }, get playPlan(){ return playPlan; }, get recipeById(){ return recipeById; }, get recipeCourse(){ return recipeCourse; }, get render(){ return render; }, get renderOnly(){ return renderOnly; }, get showUndo(){ return showUndo; }, get snapState(){ return snapState; }, get t(){ return t; }, get tf(){ return tf; }, get weekLabel(){ return weekLabel; } };
@@ -309,7 +315,7 @@ let listCode = (()=>{
       if(p){ _bootOutside = { from:(params.get("add")||"").trim(), text:p.text, code:p.code }; return p.code; } }
     if(known.length === 0) _outsideNoList = true;
   }
-  if(_bootAsk === "invite"){ _invite = { code:_bootUrlList, k:_bootK };
+  if(_bootAsk === "invite"){ _invite = { code:_bootUrlList, k:_bootK, ...(params.get("home")==="1" ? { home:true, more:moreIn(params.get("more")) } : {}) };
     if(_bootLast && _bootKnown.includes(_bootLast) && !_bootGone[_bootLast]) return _bootLast;
     const own = _bootKnown.find(c=>!_bootGone[c]); if(own) return own;
     _hold = true; return _bootUrlList; }
@@ -948,9 +954,9 @@ const GEAR_TOP_SVG = GEAR_SVG.replace('width="21" height="21" viewBox="0 0 24 24
 const PLUS_NAV_SVG = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 /* the round + on Shop: Type opens the add sheet with the keyboard up, Talk the box to dictate in (on an iPhone with the keyboard's own
    microphone: a Home Screen app cannot listen by itself), Photo a picture read as a list */
-const ADD_WORD = { type:"Type", talk:"Talk", photo:"Photo", plan:"Plan the week", din:"Single meal", list:"Add to list", fill:"Fill my week", reuse:"Copy a week", save:"Save week", share:"Share week", clear:"Clear week" };
+const ADD_WORD = { type:"Type", talk:"Talk", photo:"Photo", plan:"Plan the week", din:"Single meal", occ:"Occasion", list:"Add to list", fill:"Fill my week", reuse:"Copy a week", save:"Save week", share:"Share week", clear:"Clear week" };
 const plusOn = () => srchAlign()==="bar";   // the round + is beside the bar (Advanced look › + button); over the list it is the wide one, on Shop only
-function addFace(k){ return k==="type" ? ICO('<rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8"/>',33) : k==="talk" ? MIC_SVG(33) : k==="photo" ? CAMERA_SVG(33)
+function addFace(k){ return k==="occ" ? OCC_STAR(33) : k==="type" ? ICO('<rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8"/>',33) : k==="talk" ? MIC_SVG(33) : k==="photo" ? CAMERA_SVG(33)
   : k==="din" ? ICO('<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21V3c-2.5 1.5-3.5 4.5-3.5 7.500 0 2 1.5 3 3.5 3"/>',33) : k==="fill" ? ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M8.5 14l2.5 2.5 4.5-5"/>',33)
   : k==="list" ? ICO('<path d="M3 4h3l3 11h10l2-7"/><circle cx="10" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/><path d="M14.5 3v6M11.5 6h6"/>',33) : k==="reuse" ? COPY_WK_SVG(33)
   : k==="plan" ? ICO('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3M13.500 14h3M8 17.300h3"/>',33) : k==="save" ? SAVE_SVG(31) : k==="share" ? ICO('<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/>',32) : k==="clear" ? ICO('<circle cx="12" cy="12" r="8.500"/><path d="M9 9l6 6M15 9l-6 6"/>',33)
@@ -987,6 +993,7 @@ function weekWay(k, kbd){ const next=fillFree()[0]; let day=next;
   if(k==="din"){ if(!day){ day=dayKey(new Date()); planWeek=0; }   // no dinner is free in the shown week: today
     planPickFor(day, !!next); }
   else if(k==="list"){ const WS=planWeekStatus(planWeek); if(weekNew(WS) || WS.home) whichList(weekNew(WS) || WS.home, weekLabel(planWeek), planWeekToList); /* something is probably at home: only the review shows it, to tick */ else showToast(planWeekCount(planWeek) ? "Everything is on the list already" : "Nothing is planned in this week yet"); }
+  else if(k==="occ"){ const ks=planWeekKeys(planWeek), t0=dayKey(new Date()); occNew(ks.find(d=>d>t0)||t0); }
   else if(k==="fill"){ if(next) fillOpen(); else showToast("Every dinner is planned"); }
   else if(k==="reuse"){ planWeekOpen="reuse"; render(); }
   else if(k==="save") weekSaveOpen();
@@ -994,9 +1001,6 @@ function weekWay(k, kbd){ const next=fillFree()[0]; let day=next;
   else if(k==="clear") weekClear(); }
 function weekSaveOpen(){ planWeekOpen="name"; render(); const f=app.querySelector("#pwName"); if(f){ f.focus({ preventScroll:true }); try{ f.select(); }catch(e){} } }
 function weekClear(){ const prev=snapState(); planClearWeek(planWeek); showUndo(prev, t("Week cleared")); }
-/* the week in words: its days with their meals */
-function weekShare(){ const P=planData().days, L=planWeekKeys(planWeek).filter(k=>(P[k]||[]).length).map(k=>new Date(k+"T00:00:00").toLocaleDateString(dateLoc(), { weekday:"long" }).replace(/^./, x=>x.toUpperCase())+": "+P[k].map(e=>{ const r=e.kind==="recipe" ? recipeById(e.rid) : null; return cap((r && r.name) || e.name || ""); }).join(", "));
-  shareWords(weekLabel(planWeek), weekLabel(planWeek)+"\n"+L.join("\n")); }
 function wirePlanPlus(b){ if(planView!=="recipes"){ wirePlus(b, { t, x:PLUS_NAV_SVG, buzz:()=>vibrate(10), quick:()=>quickWay("week", weekWays(), weekWay), open:weekFan }); return; }
   wirePlus(b, { t, x:PLUS_NAV_SVG, buzz:()=>vibrate(10), quick:()=>quickWay("plan", addWays("plan"), planWay),
     open:kbd=>openFan({ t, kbd, from:"planAddFab", name:t("Add recipe"), pg:"plan", ways:addWays("plan"), act:planWay, x:PLUS_NAV_SVG, arrows:FAN_ARROWS }) }); }
@@ -2138,7 +2142,11 @@ function inviteDone(I, nm){ const code = I.code; try{ localStorage.setItem("ml_j
   if(!me) onbSet(o=>{ o.fresh=1; }); me = nm; localStorage.setItem(LS.me, nm);
   _invite = null; _addMe = code; _accessFor = ""; accessDenied = ""; accessInfo = null; optOpen = false; view = "detail"; shopMode = false; rememberList(code);
   if(listCode===code){ _hold = false; localStorage.setItem(LS_LASTLIST, code); addrSet(); subscribe(); accessCheck(); render(); } else switchList(code);
+  if(I.home) homeJoined(I);
   takePendingOutside(); takePendingRecipe(); }
+/* v4.11: invited home: its other lists come too, and its week and recipes are the ones this phone shows. What was here before stays, and is offered on Recipes */
+function homeJoined(I){ const u=myUid(); (I.more||[]).forEach(l=>{ put(ref("access", l.code), { acl:{[u]:true}, names:{[u]:me||""}, joinProof:{[u]:l.k} }, true).then(()=>{ try{ localStorage.setItem("ml_jk_"+l.code, l.k); }catch(e){} rememberList(l.code, l.n||"Groceries"); render(); }).catch(e=>console.error(e)); });
+  homeSet(I.code); view="plan"; planView="week"; render(); showToast("You’re in. This is the week you share now"); }
 function inviteDrop(){ _invite = null; if(_hold){ location.href = location.pathname; return; } addrSet(); render(); }
 function accessWrite(part, okMsg, then){ const ref=accessRef(); if(!ref || accessBusy && accessBusy.busy) return;
   accessBusy={ busy:true }; render();
@@ -2355,6 +2363,7 @@ async function acctDelete(){ const u=_auth && _auth.currentUser;
     else if(me && mem.includes(me)){ state.members=others; shoppingClear(); await saveSoon(2500); } }catch(e){ fails.push("list"); }
   step("Deleting your account… taking back your likes");
   try{ await acctWait(socWipe()); }catch(e){ fails.push("likes"); }
+  try{ for(const s of sharesMine()) await acctWait(del(ref("shares", s.id))); for(const id of occMine()) await acctWait(del(ref("shares", id))); }catch(e){ fails.push("shares"); }   // v4.11
   step("Deleting your account… taking your name off your lists");
   for(const l of getLists()){ try{ await acctWait(put(ref("access",l.code), { acl:{[u.uid]:false}, names:{[u.uid]:""} }, true)); }catch(e){ fails.push("access"); } }
   if(!u.isAnonymous){ step("Deleting your account… deleting its saved settings");
@@ -2624,7 +2633,7 @@ async function save(){
   stampItems(state.items || [], _itemSigs, state.itemTomb, Date.now());
   state.itemTomb = pruneTomb(state.itemTomb, Date.now());
   if(_aside) return;   // v3.73: another window has the list; what changed here is merged in when this one takes it back
-  try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){} homeSave();
+  try { localStorage.setItem(LS.cache, cacheText(state)); } catch(e){} homeSave(); shareSync();
   if(!configured || !listRef) return;   // v2.54: !listRef — the database starts after App Check (a change made before is merged in by the first snapshot)
   if(_newerData) return;   // never write over a newer app's data
   syncing = true;
@@ -5029,6 +5038,7 @@ function renderInner(){
   if(_invite){ app.innerHTML = inviteHTML(); wireInvite(); if(toast) app.insertAdjacentHTML("beforeend", `<div class="toast" id="toast"><span>${esc(t(toast))}</span></div>`); window.__mlRendered=true; return; }
   if(!me){ renderOnboarding(); window.__mlRendered=true; return; }
   try{ localStorage.setItem("ml_lastview3", String(curPageIdx())); localStorage.setItem("ml_lastviewt", Date.now()+"|"+planView); }catch(e){}   // v1.21 remember the page across restarts (item 5)
+  occSync();   // v4.11
   if(optOpen || view==="plan") lowEnd();   // v4.08
   if(optOpen){ renderSettingsPage(); wireSettingsPage(); optBackTo(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
   if(view==="plan"){ renderPlanTab(); wirePlanTab(); window.__mlRendered=true; syncZoomHeight(); syncAddChrome(); return; }
@@ -5436,7 +5446,7 @@ function renderMain(){ tripByPlace();   // v3.89
   ${fabMoveOpen?fabMoveSheet():""}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
-  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${voiceOpen?voiceSheet():""}${micHelpOpen?micHelpHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occHTML()}${givenHTML()}${changeOver()}${listAskHTML()}${shareHTML1()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${editing?editSheet():(_editFoldKey="")}
   ${toast?`<div class="toast" id="toast"><span>${esc(t(toast))}</span>${toastAction?`<button id="undoBtn" class="undobtn">${esc(t(toastAction.label))}</button>${toastAction.more?`<button id="undoMore" class="undobtn">${esc(t(toastAction.more.label))}</button>`:""}`:""}</div>`:""}`;
 }
@@ -5502,6 +5512,7 @@ function wireListsSheet(){
     m.onclick=e=>{ e.stopPropagation(); const c=m.dataset.listMore; listOptsCode = (listOptsCode===c ? null : c); render(); }; });
   app.querySelectorAll("[data-lo-rename]").forEach(x=>x.onclick=()=>listActRename(x.dataset.loRename));
   app.querySelectorAll("[data-lo-share]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); listActShare(x.dataset.loShare); });
+  app.querySelectorAll("[data-lo-member]").forEach(x=>x.onclick=()=>{ listOptsCode=null; shareOpen(x.dataset.loMember); });
   app.querySelectorAll("[data-lo-dup]").forEach(x=>x.onclick=()=>listActDup(x.dataset.loDup));
   app.querySelectorAll("[data-lo-delete]").forEach(x=>x.onclick=()=>{ listOptsCode=null; listActDelete(x.dataset.loDelete); });
   wireListActSheet();
@@ -5526,7 +5537,7 @@ function wireListActSheet(){
 }
 /* v2.57 item 10b: the list actions, by code — the action sheet and the lists sheet's inline panel share them */
 function listActRename(code){ return renameListCode(code); }
-function listActShare(code){ return shareOpen(code); }
+function listActShare(code){ if(code!==listCode) switchList(code); listsOpen=false; shareList(); }
 function listActDup(code){ return duplicateListCode(code); }
 function listActDelete(code){ return delListUndo(code); }
 function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
@@ -5644,7 +5655,7 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
     }).join("");
     /* v3.59: a day still to come that has meals but no dinner shows the gap as a "+ Dinner" chip (opens the add sheet on Dinner).
        v3.60: an empty day still to come shows it too, in place of "Nothing planned" (the household's Plan redesign). */
-    const past = k < todayK;
+    const past = k < todayK, occDay = occDayHTML(k);   // v4.11: an occasion, on its day
     /* v3.88: with meal times off, an empty day shows "+ Meal", now that a day's + is its name */
     const ghost = !past && (slotsOn ? dinnerFree(es0, slotsOn) : !es0.length) ? `<button class="pghost" data-pdg="${esc(k)}"><span class="pgbox">+</span> <span>${t(slotsOn ? "Dinner" : "Meal")}</span></button>` : "";
     /* v3.60: on this week, the days before today fold into one line ("Mon – Tue · 2 meals ▸"); a tap opens them */
@@ -5652,7 +5663,7 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
     days.push(`<section class="planday${isToday?' today':''}${past?' past':''}"${past?"":` data-day="${k}"`}>
       <div class="pdhead">
         <${planWeek<0 ? `span class="pdmore pdwhen"` : `button class="pdmore pdwhen" data-pd="${esc(k)}" aria-label="${tf("Add to {x}", { x:esc(d.toLocaleDateString(dateLoc(),{weekday:"long"})) })}"`}><span class="pdname">${esc(isToday ? today : short(d))}</span><span class="pddate">${esc(isToday ? short(d)+" "+d.getDate() : d.toLocaleDateString(dateLoc(),{day:"numeric",month:"short"}))}</span></${planWeek<0 ? "span" : "button"}>
-        ${(chips||ghost) ? `<div class="pdchips">${chips}${ghost}</div>` : `<span class="pdempty">${t("Nothing planned")}</span>`}
+        ${(chips||ghost||occDay) ? `<div class="pdchips">${occDay}${chips}${ghost}</div>` : `<span class="pdempty">${t("Nothing planned")}</span>`}
       </div>
     </section>`);
   }
@@ -5677,8 +5688,8 @@ function renderPlanTab(){ if(planPick && !planPickRecipe()){ const p=planPick; p
   ${planView!=="recipes" ? `<div class="barfade" aria-hidden="true"></div>`+planStickHTML(WS) : ""}${bottomNav({planId:"planNavP",planActive:true,cartId:"cartNavP",cartActive:false,plus:plusOn()?"planAddFab":"",plusName:planView==="recipes" ? t("Add recipe") : t("Plan the week")+(weekNew(WS) ? ", "+(WS.newN===1 ? t("1 new item") : tf("{n} new items", { n:WS.newN })) : ""),plusN:planView==="recipes" ? 0 : weekNew(WS)})}${userTilesHTML()}
   ${planWeekOpen?planWeekSheet():""}
   ${(planView==="recipes"||planPick)?recipePageHTML():""}${planAdd?(readPageHTML()||planAddSheet()):""}${daySheetHTML()}${twiceHTML()}
-  ${changeHTML()}${fillIsOpen()?fillSheet():""}
-  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+  ${changeNow()==="occ" ? "" : changeHTML()}${fillIsOpen()?fillSheet():""}
+  ${linkAsk?linkAskHTML():""}${smartOpen?smartSheet():""}${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occHTML()}${givenHTML()}${changeOver()}${listAskHTML()}${shareHTML1()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
   ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}
   ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
@@ -6073,7 +6084,7 @@ function styleRecPut(r, quiet){ const rec = Object.assign({}, r); if(_styRecs) _
     if(listCode === code && !quiet) showToast(/permission/i.test(String(e && (e.code || e.message))) ? t("Not saved: only the one who made that style, or the list's owner, can change it") : t("The style was not saved — try again")); }); }
 /* v3.52: each phone keeps a library (ml_stylelib) of every style it has seen on any list, with tombstones for deletions,
    the default and the look for every phone. stylesSync() folds the open list into it and copies it back into that list. */
-function libLoad(){ let o = null; try{ o = JSON.parse(localStorage.getItem("ml_stylelib") || "null"); }catch(e){ o = null; }
+function libGet(){ let o = null; try{ o = JSON.parse(localStorage.getItem("ml_stylelib") || "null"); }catch(e){ o = null; }
   if(o) return libNorm(o);
   /* the first time: every list this phone has kept (its cache) gives its styles */
   let L = libEmpty();
@@ -6094,7 +6105,7 @@ function stylesSync(){ if(!me || !listCode || typingNow() || _styMode === "wait"
     recs.filter(r => r.gone).forEach(r => { tomb[r.id] = +r.gone || +r.at || 1; });
     S = { list: recs.filter(r => !r.gone), tomb, def: M ? String(M.def || "") : "", defAt: M ? (+M.at || 0) : 0 }; }
   else S = lk["#styles"];
-  const was = libLoad(), L = libFold(was, S, star); if(JSON.stringify(L) !== JSON.stringify(was)) libSave(L);
+  const was = libGet(), L = libFold(was, S, star); if(JSON.stringify(L) !== JSON.stringify(was)) libSave(L);
   const want = libWant(L), needStar = !!(L.star && (!star || +L.star.at > (+star.at || 0)));
   if(_styMode === "recs" && _styRecs){
     if(!_stySrv) return;   // not before stylesMigrate has moved the list record's styles (it gives each its maker's account)
@@ -6170,7 +6181,7 @@ function stylesWrite(S){ const list = S.list.slice(0, STYLE_MAX); if(JSON.string
   (Array.isArray(old.list) ? old.list : []).forEach(s => { if(s && s.id && !list.some(x => x.id === s.id)) tomb[s.id] = now; });   // v3.52: a deleted style stays deleted on every list
   const def = S.def || "", defAt = def !== String(old.def || "") ? now : (+old.defAt || 0);   // v3.52: when the default last changed
   state.looks = Object.assign({}, state.looks, { "#styles":{ at:now, by:me, def, defAt, tomb, list } });
-  try{ libSave(libFold(libLoad(), state.looks["#styles"], state.looks["*"])); }catch(e){}
+  try{ libSave(libFold(libGet(), state.looks["#styles"], state.looks["*"])); }catch(e){}
   return true; }
 /* the look worn now, written as the style s; the phone follows it, and if that look was its own it is not "Your own" any more */
 function styleKeepLook(s){ const S = stylesGet(), own = lookOwn(); if(!styleWrite(s)) return false;
@@ -6687,6 +6698,36 @@ function homeRowHTML(){ const L=getLists(); if(L.length<2) return ""; const h=ho
   return `<div class="optrow optrow-wide optnl"><span class="optlabel">${t("Home list")}</span><div class="optwide"><div class="storegrid">${L.map(l=>`<button data-home="${esc(l.code)}" class="storechip ${l.code===h?'on':''}" aria-pressed="${l.code===h}">${esc(l.name||"Groceries")}</button>`).join("")}</div></div></div><div class="opthint">${t("The week and the recipes are kept with this list, and shared with the people on it. They’re the same whichever list you have open.")}</div>`; }
 function wireHome(){ app.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{ homeSet(b.dataset.home); render(); }); app.querySelectorAll("[data-homeno]").forEach(b=>b.onclick=()=>{ homeBring(b.dataset.homeno, true); render(); });
   app.querySelectorAll("[data-homebring]").forEach(b=>b.onclick=()=>{ const prev=snapState(), n=homeBring(b.dataset.homebring); showUndo(prev, n===1 ? t("1 recipe brought in") : tf("{n} recipes brought in", { n })); }); }
+const changeOver = () => changeNow()==="occ" ? changeHTML() : "";   // over the occasion's page, on whichever tab that is
+/* ── v4.11: sharing one thing, and what a link from someone brings (js/sharing.js, js/occasion.js) ── */
+var givenRec = null;   // a shared recipe being looked at. var: render() reads it at boot
+const EDIT_SVG_18 = ICO('<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/>', 20);
+function occDrawing(n, c, dish){ return dish ? recipeDrawing(n, []) : (()=>{ const k=drawKey(n); return k ? illSVG(k) : itemEmoji(n, c||guessCat(n)||"others")||""; })(); }
+function occRecipes(){ return planSaved().map(r=>({ key:"mine|"+r.id, n:r.name||"", pic:picOf("mine", r) })).concat((LIB||[]).filter(L=>!libHeld(L)).map(L=>({ key:"lib|"+L.id, n:L.name, pic:picOf("lib", L) }))); }
+function occRecipe(key){ const i=key.indexOf("|"), kind=key.slice(0,i), r=kind==="lib" ? libById(key.slice(i+1)) : recipeById(key.slice(i+1)); return r ? { r, pic:picOf(kind, r) } : null; }
+function occToList(ing, name, done){ whichList(ing.length, name, ()=>{ slideList(ing, 0, name, 0, ""); done(); if(!smartOpen) render(); }); }
+async function homePeople(){ const c=homeCode(), a=c===listCode && accessInfo ? accessInfo : await read(ref("access", c)), out={}; Object.keys((a && a.acl)||{}).forEach(u=>{ if(a.acl[u]===true) out[u]=(a.names||{})[u]||""; }); return out; }
+function addGuestItem(n, by){ const cat=guessCat(n)||"others"; const i={ id:uid(), name:cap(n), qty:1, cat, weight:"", sub:null, note:"", where:"", tags:[], checked:false, by }; state.items.push(i); markDirty(i.id); histLog("add", n); }
+function shareRecipe(r, kind){ const L=kind==="lib" ? r : null, m=Math.round(+(r.minutes||0)), pic=picOf(kind==="lib" ? "lib" : "mine", r); shareOne({ k:"recipe", key:"recipe|"+r.id, n:cap(r.name||""), sub:[r.cuisine ? t(r.cuisine) : "", m ? planMins(m) : "", tf("serves {n}", { n:r.servings||4 })].filter(Boolean).join(" · "), pic:mealPic(L ? Object.assign({}, r, { lib:r.id }) : r), json:()=>JSON.stringify(giveRecipe(r, pic)) }); }
+/* the week, with the recipes its days hold: each once */
+function weekShare(){ const P=planData().days, ks=planWeekKeys(planWeek).filter(k=>(P[k]||[]).length), rec={}, n=ks.reduce((a,k)=>a+P[k].length, 0); if(!n) return;
+  const day=ks.map(k=>({ d:k, m:P[k].map(e=>{ const r=e.kind==="recipe" ? recipeById(e.rid) : null; if(r) rec[r.id]=r; return { n:cap((r && r.name)||e.name||""), s:e.slot||"", f:e.serves||0, r:r ? r.id : "" }; }) }));
+  shareOne({ k:"week", key:"week|"+dayKey(weekStart(planWeek)), n:weekLabel(planWeek), sub:n===1 ? t("1 meal") : tf("{n} meals", { n }), day:dayKey(weekStart(planWeek)), pic:`<span class="shi">${CAL_NAV_SVG}</span>`,
+    json:()=>{ const o={ days:day, rec:Object.fromEntries(Object.values(rec).map(r=>[r.id, giveRecipe(r, picOf("mine", r))])) }; let s=JSON.stringify(o); while(s.length>780000){ const b=Object.values(o.rec).filter(r=>/^data:/.test(r.p||"")).sort((x,y)=>y.p.length-x.p.length)[0]; if(!b) break; delete b.p; s=JSON.stringify(o); } return s; } }); }
+/* the household: one invitation for the home list and the others, so the week, the recipes and every list are shared */
+function inviteHome(){ shareOpen(homeCode(), true); }
+function givenHTML(){ if(!givenRec) return ""; const r=givenRec; return `<div class="sheet-bg rpbg" id="gvBg"><div class="sheet rpage" id="gvSheet" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><header class="octop"><button class="rwback" id="gvBack" aria-label="${t("Back")}">${PREV_SVG}</button><h2 class="disp">${esc(r.name)}</h2></header><div class="ocin gvin">${/^(data:image\/|\/?img\/)/.test(r.pic||"") ? `<img class="gvpic" src="${esc(r.pic)}" alt="">` : ""}${r.desc ? `<p>${esc(r.desc)}</p>` : ""}<div class="ochd">${t("Ingredients")} <em>${tf("serves {n}", { n:r.servings })}</em></div><ul class="gving">${r.ing.map(i=>`<li><span>${esc(cap(i.name))}</span><em>${esc([i.weight, i.qty>1 ? "×"+i.qty : ""].filter(Boolean).join(" "))}</em></li>`).join("")}</ul>${r.steps.length ? `<div class="ochd">${t("Method")}</div><ol class="gvst">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>` : ""}<button class="newlist" id="gvSave">${t("Save to your recipes")}</button></div></div></div>`; }
+function wireGiven(){ const b=app.querySelector("#gvBack"), s=app.querySelector("#gvSave"); if(b) b.onclick=()=>{ givenRec=null; render(); }; if(s) s.onclick=()=>{ const prev=snapState(), r=givenRec; givenRec=null; keepGiven([r]); showUndo(prev, t("Saved to Your recipes")); }; }
+/* a link from someone: from their page (/?keep=…), or pasted into Join with a link. Kept until this phone has a name and a list */
+function shareArrive(id){ try{ localStorage.setItem("ml_keep", id); }catch(e){} keepSoon(0); }
+let _keepT=0;
+function keepSoon(n){ clearTimeout(_keepT); let id=""; try{ id=localStorage.getItem("ml_keep")||""; }catch(e){} if(!id) return; if(!me || _hold || _invite || !storeReady() || !myUid()){ if(n<200) _keepT=setTimeout(()=>keepSoon(n+1), 600); return; }
+  try{ localStorage.removeItem("ml_keep"); }catch(e){}
+  ideasGet().catch(()=>{}).then(()=>shareTake(id)).then(d=>{ const j=d.j, by=d.by||t("Someone"); if(d.k==="occ"){ optOpen=false; occJoin(id, d); return; } const prev=snapState();
+    if(d.k==="recipe"){ keepGiven([takeRecipe(j)]); optOpen=false; view="plan"; planView="recipes"; showUndo(prev, tf("Saved: {x}", { x:d.n })); return; }
+    if(d.k==="week"){ const rec=j.rec||{}, ids=Object.keys(rec), got=keepGiven(ids.map(k=>takeRecipe(rec[k]))), P=planData(), wk=planWeekKeys(0); P.days=Object.assign({}, P.days); let n=0; (j.days||[]).forEach(x=>{ const i=(new Date(x.d+"T00:00:00").getDay()+6)%7, k=x.d>=wk[0] ? x.d : wk[i]; if((P.days[k]||[]).length) return; P.days[k]=(x.m||[]).map(m=>{ n++; const r=ids.indexOf(m.r); return r>=0 ? { id:uid(), kind:"recipe", rid:got[r], name:m.n, slot:m.s||"dinner", ...(m.f ? { serves:m.f } : {}) } : { id:uid(), kind:"food", name:m.n, slot:m.s||"dinner" }; }); }); writePlan(P); optOpen=false; view="plan"; planView="week"; showUndo(prev, tf("{n} meals from {x} are in your week", { n, x:by })); return; }
+    if(d.k==="list"){ const code=newListCode(); rememberList(code, d.n||"Groceries"); switchList(code); (j.items||[]).filter(i=>!i.x).forEach(i=>state.items.push({ id:uid(), name:String(i.n||""), qty:+i.q||1, cat:i.c && catList().some(c=>c.id===i.c) ? i.c : guessCat(i.n)||"others", weight:i.w||"", sub:null, note:i.o||"", where:"", tags:[], checked:false, by:me })); view="detail"; shopMode=true; optOpen=false; save(); render(); showToast(tf("Kept as a list of your own: {x}", { x:d.n })); } })
+  .catch(e=>{ if(/gone|permission/i.test(String(e && (e.code||e.message)))) showToast("That link was turned off, or it has ended"); else { try{ localStorage.setItem("ml_keep", id); }catch(x){} showToast("No answer from the database — check the signal and try again."); } }); }
 /* v4.11: with one week for every list, Add to list asks which one, the last used on top. The list picked is the one Shop then has open. A slide asks nothing: it goes to the
    last used, and its message has Change */
 var listAsk = null;   // { n, sub, fn }. var: render() reads it at boot
@@ -6699,7 +6740,7 @@ function wireListAsk(){ if(!listAsk) return; const bg=app.querySelector("#laBg")
   app.querySelectorAll("[data-lapick]").forEach(b=>b.onclick=()=>{ const c=b.dataset.lapick, f=listAsk.fn; listAsk=null; if(c!==listCode) switchList(c); f(); }); }
 /* the second button of a slide's message */
 function slideChange(again, n, sub){ if(getLists().length<2 || !toastAction) return; const undo=undoLog[undoLog.length-1]; toastAction.more={ label:"Change", fn:()=>{ toast=null; toastAction=null; clearTimeout(_toastT); if(undo) undoApply(undo); toast=null; whichList(n, sub, again); } }; render(); }
-function slideDo(act, key, ask){ const [a, b] = key.split("|"), wk = /^\d{4}-/.test(a);
+function slideDo(act, key, ask){ if(key.startsWith("occ|")){ occSlide(act, key.slice(4)); return; } const [a, b] = key.split("|"), wk = /^\d{4}-/.test(a);
   if(wk){ const e = planEntries(a).find(x=>x.id===b); if(!e) return; const r = e.kind==="recipe" ? recipeById(e.rid) : null, nm = cap((r && r.name) || e.name || "");
     if(act==="rm"){ const prev = snapState(); planRemoveEntry(a, b); showUndo(prev, tf("{x} removed", { x:nm })); return; }
     if(r && !(r.ing||[]).length && e.kind==="recipe"){ planPick = { day:a, id:b }; render(); return; }   // no ingredients written: its page says so
@@ -6865,7 +6906,7 @@ function wirePlanTab(){ wireSiri(); wireVoice();   // v2.62: the Siri / no-list 
   const cn=app.querySelector("#cartNavP"); if(cn) cn.onclick=()=>gotoPage(1);
   wireListsSheet();
   wireSmartSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wireOcc(); if(changeNow()==="occ") wireChange(); wireGiven(); wireShare1(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   wireUserTiles();
 }
 function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay sheet); v1.20 slides in/out
@@ -6890,7 +6931,7 @@ function wireSettingsPage(){   // v1.19 Settings is its own page (was an overlay
     b.setAttribute("aria-expanded", String(on)); groupOptions(); });
   wireOptions();
   wireEditSheet();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wireOcc(); wireGiven(); wireShare1(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }   // v2.09: Settings has no smart sheet, so the receipt sheet is wired here on its own
   const ub=app.querySelector("#undoBtn"); if(ub) ub.onclick=()=>{ if(toastAction) toastAction.fn(); }; { const um=app.querySelector("#undoMore"); if(um) um.onclick=()=>{ if(toastAction && toastAction.more) toastAction.more.fn(); }; }
 }
 /* v1.77 item 3: which sections are folded. Keyed by the section's own name rather than its index, so
@@ -7211,7 +7252,7 @@ function wireOptions(){
   const rai=app.querySelector("#optResetAI"); if(rai) rai.onclick=aiResetStore;
   app.querySelectorAll("[data-opt-style]").forEach(b=>b.onclick=()=>{ if(styl()!==b.dataset.optStyle) setStyle(b.dataset.optStyle); });
   app.querySelectorAll("[data-switch-user]").forEach(b=>b.onclick=()=>{ const nm=b.dataset.switchUser; if(nm && nm!==me){ me=nm; localStorage.setItem(LS.me, nm); } optOpen=false; render(); });
-  const osh=app.querySelector("#optShare"); if(osh) osh.onclick=()=>shareOpen(listCode);
+  const osh=app.querySelector("#optShare"); if(osh) osh.onclick=()=>inviteHome();
   /* v2.44 (members by account): Settings › People */
   app.querySelectorAll("[data-access-rm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.accessRm, nm=b.dataset.accessNm||"Someone";
     if(!confirm(tf("Remove {x} from this list? Their phone loses it, and the invite link is turned off.", { x:nm }))) return;
@@ -7765,7 +7806,7 @@ function optionsBody(){
     ${/* v3.74 (the household): about this phone, not a help matter */""}${row(t("New versions first"), `<div class="seg optsw"><button data-opt-tester="1" class="${testerOn()?'on':''}">${t("On")}</button><button data-opt-tester="0" class="${!testerOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${/* v3.20 */""}${t("This phone gets each new version as soon as it is out; the household's other phones get it a day later, so a problem shows here first.")}</div>
     ${(swStatusMaybe(), swPendHTML())}
     <div class="optsub" data-find="${t("Lists & people")}">${t("This list")}</div>
-    <button class="optaction" id="optShare" data-find="${t("Share link")}"><span class="optsname">${t("Invite someone")}</span><span class="optval">${t("Share link")}</span></button>
+    <button class="optaction" id="optShare" data-find="${t("Share link")}"><span class="optsname">${t("Invite someone home")}</span><span class="optval">${t("Share link")}</span></button>
     <button class="optaction optlookbtn" id="optExport"><span class="olb-t"><span>${t("Share the list as text")}</span><span class="olb-s">${t("To buy and Regulars")}</span></span></button>
     ${state.members.length ? `${accessLocked() ? accessHTML() : "" /* this phone was taken off the list: said where it is seen, not in the fold */}<button class="optgo optfold" data-optfold="People" aria-expanded="${optFolds.has("People")}"><span class="optsname">${t("People")}</span><span class="optval">${people().length}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="People"></i>${subhead("People")}
     <div class="optrow optnl" style="flex-direction:column;align-items:stretch;gap:7px">
@@ -7861,7 +7902,7 @@ function renderSettingsPage(){
     ${bottomNav({planId:"planNavS",planActive:false,cartId:"cartNav",cartActive:false})}${userTilesHTML()}
     ${diagOpen?diagSheet():""}
     ${listsOpen?listsSheet():""}${shareHTML()}${joinHTML()}${socSheet()}
-    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${listAskHTML()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
+    ${rcpt?rcptSheet():""}${MISS?MISS.html():""}${tenSheet?tenSheetHTML():""}${cmpOpen?cmpSheetHTML():""}${occHTML()}${givenHTML()}${changeOver()}${listAskHTML()}${shareHTML1()}${shopsHTML()}${spendOpen?spendSheetHTML():""}${amOpen?amSheetHTML():""}${shopPick?shopPickHTML():""}${priceDiagOpen?priceDiagHTML():""}${cardEdit?cardEditHTML():""}${cardShow?cardShowHTML():""}${stuckOpen?stuckHTML():""}${locDiagOpen?locDiagHTML():""}${rpt?rptSheet():""}${rst?rstSheet():""}${siriOpen?siriSheetHTML():""}${shareInOpen?shareInSheetHTML():""}${dictOpen?dictSheetHTML():""}${noListOpen?noListSheetHTML():""}
     ${listActOpen?listActSheet():""}
   ${newListOpen?newListSheet():""}
     ${editing?editSheet():(_editFoldKey="")}
@@ -7884,11 +7925,13 @@ function listsSheet(){
       + (listOptsCode===l.code ? `<div class="lp-opts" data-lo="${esc(l.code)}">
         <button class="optaction" data-lo-rename="${esc(l.code)}">${t("Rename")}</button>
         ${cur ? "" : `<button class="optaction" data-lo-share="${esc(l.code)}">${t("Share")}</button>`}
+        <button class="optaction" data-lo-member="${esc(l.code)}">${t("Add a member")}</button>
         <button class="optaction" data-lo-dup="${esc(l.code)}">${t("Duplicate list")}</button>
         <button class="optaction" data-lo-delete="${esc(l.code)}" style="border-color:#C24A33;color:#C24A33">${t("Delete")}</button></div>` : ""); }).join("");
   return `<div class="sheet-bg" id="listsBg"><div class="sheet" id="listsSheetEl">
     <div class="disp" style="font-weight:800;font-size:17px;margin-bottom:12px">${t("Your lists")}</div>
     <div class="listrows">${rows||`<p class="empty-sub">${t("No lists yet.")}</p>`}</div>
+    ${occRowsHTML()}
     <button class="newlist" id="newList">${t("+ Create new list")}</button>
     <button class="optaction" id="joinLink">${t("Join with a link")}</button>
   </div></div>`;
@@ -8049,7 +8092,7 @@ function wire(){
   const et=app.querySelector("#elseToggle"); if(et) et.onclick=()=>{ elseOpen=!elseOpen; render(); };   // v2.22 R17
   wireAddSheet();
   wireSmartSheet(); wireVoice(); wireSiri();
-  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
+  wireRcptSheet(); if(MISS) MISS.wire(); wireTenSheet(); wireCmp(); wireSpend(); wireLook(); wireAisleMap(); wireShopMenu(); wireShops(); wireListAsk(); wireHome(); wireOcc(); wireGiven(); wireShare1(); wirePriceDiag(); wireCards(); wireStuck(); wireBaNew(); wireLocDiag(); wireRptSheet(); wireRstSheet(); wireShare(); wireJoin(); { const lj=app.querySelector("#lockJoin"); if(lj) lj.onclick=joinOpen; }
   { const cb=app.querySelector("#checkedbar.drop"); if(_cartDropping){ const done=()=>{ _cartDropping=false; };
       if(cb && !matchMedia("(prefers-reduced-motion: reduce)").matches){ cb.addEventListener("animationend", done, { once:true }); setTimeout(done, 700); } else done(); } }
   const chh=app.querySelector("#checkedHead"); if(chh) chh.onclick=()=>{ if(_cartDropping) return;   /* v2.72: a stray tap from the tick that moved the list */
@@ -8481,5 +8524,6 @@ _booted=true; if(_pendingFinish){ const n=_pendingFinish; _pendingFinish=null; a
     if(_outsideNoList && o.source==="shortcut"){ try{ sessionStorage.removeItem("ml_pendingoutside"); }catch(e){} if(me){ noListOpen=true; render(); } }   // v2.62: a browser that knows no list — nothing added, and nothing kept for later
     else addFromOutside((_bootOutside && o.source==="shortcut" && o.text===_bootOutside.from.slice(0,1000).trim()) ? _bootOutside.text : o.text, o.source); } }   // v2.60 Siri (?add=) or a shared text (?text=) — first, and out of the app's own copy of the address too, so the recipe importer's rewrite below can never put it back
 try{ localStorage.removeItem("ml_rectry"); }catch(e){}   // left by the recording test (v3.85 to v3.93)
+{ const k=params.get("keep")||""; if(/^[a-z0-9]{24,40}$/.test(k)){ params.delete("keep"); shareArrive(k); } else keepSoon(0); }   // v4.11: from the page of something shared (s.html)
 takeSharedRecipe();   // v1.90 a page shared in from the phone's share sheet
 onOutsideText(addFromOutside);

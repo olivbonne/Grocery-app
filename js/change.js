@@ -8,6 +8,7 @@ let A = null, D = null, c = null; const KIND = {};
 export function changeKind(k, o){ KIND[k] = o; }
 export function openChange(kind, key, d, quiet){ c = { kind, ...key, d, open:"" }; if(!quiet) A.render(); }
 export function changeClose(){ c = null; }
+export const changeNow = () => c ? c.kind : "";
 export const changeIsOpen = () => !!c;
 const NOTE_MAX = 80, notes = s => String(s||"").split(/\s*,\s*/).filter(Boolean);
 
@@ -18,7 +19,7 @@ export function changeHTML(){ if(!c) return ""; const s = KIND[c.kind].spec(c); 
   return `<div class="sheet-bg kbpin" id="${id}Bg" data-chbg><div class="sheet chsheet" id="${id}Sheet" data-look="edit" role="dialog" aria-modal="true" aria-label="${A.esc(s.name)}"><div class="addedit">
     <div class="edtitlerow">${s.pic||""}${s.edit ? `<input id="chName" class="edtitle" value="${A.esc(d.name)}" aria-label="${A.t("Name")}" autocomplete="off" />` : `<h3 class="edtitle">${A.esc(s.name)}</h3>`}${s.right ? `<span class="chright">${A.esc(s.right)}</span>` : ""}</div>
     <div class="edrows">
-    ${s.note===false ? "" : cell("note", A.t("Note"), `<div class="edchips ednotesel">${notes(d.note).map((x, i)=>`<button class="catchip on" data-chnote="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x }))}">${A.esc(x)}<span class="ednotex" aria-hidden="true">×</span></button>`).join("")}<span class="ednotefree">${A.PENCIL}<input id="chNote" class="edval ednotein" value="" maxlength="${NOTE_MAX}" placeholder="${A.t("Add note")}" aria-label="${A.t("Note")}" autocomplete="off" enterkeyhint="done" /></span></div>`)}
+    ${s.note===false ? "" : cell("note", s.noteLabel||A.t("Note"), `<div class="edchips ednotesel">${notes(d.note).map((x, i)=>`<button class="catchip on" data-chnote="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x }))}">${A.esc(x)}<span class="ednotex" aria-hidden="true">×</span></button>`).join("")}<span class="ednotefree">${A.PENCIL}<input id="chNote" class="edval ednotein" value="" maxlength="${NOTE_MAX}" placeholder="${A.t("Add note")}" aria-label="${A.t("Note")}" autocomplete="off" enterkeyhint="done" /></span></div>`)}
     ${s.qty ? cell("qty", A.esc(s.qty.label), `<span class="eqty"><button data-chq="-1" aria-label="${A.t("Less")}"${s.qty.n<=s.qty.min ? " disabled" : ""}>−</button><span id="chN">${s.qty.n}</span><button data-chq="1" aria-label="${A.t("More")}">+</button></span>`) : ""}
     ${s.chips.map(chip).join("")}
     </div>
