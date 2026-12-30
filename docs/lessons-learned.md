@@ -594,3 +594,6 @@ the household asked for is not a lesson.*
     library's 778 lines fell under Others) and about chicken stock (put with the meat). *Rule:* when a list answers for new material, run all of that material through it, look at what falls
     through and at what lands in the wrong place, and keep that run as a test. What a thing is stands in its last word ("strawberry jam"), not in its longest. *Guard:* v411d runs every
     library ingredient through the app's own function, on both sets of categories.
+122. **A test database that answers later than the real one invents bugs, and one that shares too much hides them.** The first small database for two phones sent a phone its own older write back,
+    which the real one never does, and it shared every test phone's list because they all have the same code. *Rule:* a stand-in applies a write at once on the phone that made it, holds back
+    its echo, and shares only what the suite is about. *Guard:* `_open.js` `db`, used by v411o, v411p and v411q.

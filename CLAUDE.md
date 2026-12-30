@@ -11,7 +11,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   - **pure modules** (no imports, no DOM; the app passes in what they need; unit-tested by their version's suite):
     `data/catalog.js`, `data/drawings.js`, `tenpct.js`, `compare.js`, `spend.js`, `aisles.js`, `till.js`, `amounts.js`, `stepamts.js` (amounts in a method),
     `same.js` (names that are one thing),
-    `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `i18n.js`;
+    `parse.js`, `cards.js`, `env.js`, `tile.js`, `merge.js`, `shared.js`, `occ.js`, `i18n.js`;
   - **doors**: `platform.js` (the only module that touches the device), `store.js` (the only one that touches Firestore),
     `photos.js` (photos on items, removable), `addfan.js` (the round +);
   - **feature modules** that reach the app through a `<NAME>_APP` object of getters/setters, handed to `<name>Boot()` right
@@ -20,10 +20,10 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
     `recipes.js` (the photo wall, a recipe's page, the web search; the library's photos are `img/library/`, credits in
     `js/data/library-photos.js`), `social.js`, `comments.js`, `batch.js`, `printout.js`, `missing.js`, `inbox.js`,
     `cardsui.js`, `receiptui.js`, `smart.js`, `homesheets.js`, `onboarding.js`,
-    `invite.js` (Share list; pure: `sharekey.js`, `qr.js`).
-- Feature modules are made with `.claude/tools/gather.js` (gathers top-level functions; they are hoisted) and
-  `.claude/tools/lookmove.js` (moves a block; never overwrites a module). A block's start is the gather marker, never a
-  fixed line. An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
+    `invite.js` (joining a list; pure: `sharekey.js`, `qr.js`), `sharing.js` (one shared thing), `occasion.js`, `shops.js`, `home.js` (one
+    week for every list), `change.js` (the one sheet), `photoplus.js`, `regs.js`;
+  - **`s.html` + `guest.js`**: what a guest sees from a link; loads none of the app.
+- Feature modules are made with `.claude/tools/gather.js` and `.claude/tools/lookmove.js` (moves a block). An imported binding cannot be assigned: a name the app assigns needs a setter (`set_x`) in the APP object.
 - **Settings, Edit item and the Shop page stay in app.js on purpose** (they reach 80–300 app names); moving
   them needs a redesign (each feature owning its rows), not a move.
 - `api/` — ten CommonJS functions (Vercel, `maxDuration` 60s): `parse`, `recipe`, `recipe-search`, `receipt`, `aisle`,
@@ -151,17 +151,16 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `.claude/tests/README.md`. Never leave a suite in the scratchpad.
 - **RULE — the real Firebase SDK never runs in a test:** every suite routes `**/firebasejs/**` to the stub. The service
   worker is not registered under automation (a suite that needs it: `v215.js`).
-- `/verify-app` serves the repo, stubs Firebase, adds a sample list and screenshots at 390×844. For a UI change,
-  screenshot before and after.
+- `/verify-app` serves the repo with a sample list and screenshots it at 390×844: for a UI change, before and after.
 - **Sweep once, at the end of the batch:** while building, run the new suite and the syntax gate. CI
   (`.github/workflows/tests.yml`, four shards) is the sweep of record; never merge on a red or missing run.
-- **One version per batch**, not one per item; ship mid-batch only for a genuinely independent item, and say why.
+- **One version per batch**, not one per item.
 - When a version changes what an older check asserts, rewrite that check in place with a `SUPERSEDED by vX.YZ:` note
   saying what it still protects — never delete it, never leave it failing.
 
 ## Environment quirks (Claude Code on the web)
-- Egress blocks most external hosts, so claims about a third-party service (pricing, free tiers, URL formats, model
-  names) cannot be checked from here: say so, and build so being wrong is cheap (env vars, named error codes, fallbacks).
-- Vercel runtime logs (Vercel MCP tools) show what the live functions did; Hobby keeps them one hour.
+- Egress blocks most external hosts: say when a claim about a third-party service (pricing, URL formats, model names) is
+  unchecked, and build so being wrong is cheap (env vars, named error codes, fallbacks).
+- Vercel's runtime logs (Vercel MCP tools) are kept one hour.
 - GitHub: `gh api` REST only (no GraphQL, so no `gh pr`). Remote branch deletion is blocked — ask the owner.
 - `~/.claude` is ephemeral: anything durable belongs in the repo under `.claude/`.
