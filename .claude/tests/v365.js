@@ -143,7 +143,7 @@ const seed = `(() => {
     ok('…as one of your recipes, with its ingredients, method and link', mine.length===1 && mine[0].ing.length===L.ing.length && mine[0].steps.length===L.steps.length && mine[0].src===L.src, JSON.stringify(mine[0]&&{i:mine[0].ing.length,s:mine[0].steps.length}));
     ok('…and the days close', !(await page.evaluate(()=>!!document.querySelector('#rdSheet'))), '');
     await tap('#lbBack', 400);
-    await tap(`[data-prdays="${mine[0].id}"]`, 500);
+    await require('./_recipe-form.js').planPick(page, `${mine[0].id}`);
     await RF.planOn(page, '2026-12-27');
     g = await cache('v101');
     ok('planning it again reuses your copy', g.plan.recipes.length===3 && (g.plan.days['2026-12-27']||[]).length===1 && g.plan.days['2026-12-27'][0].rid===mine[0].id, g.plan.recipes.length+'');
@@ -195,7 +195,7 @@ const seed = `(() => {
       return { note:!!document.querySelector('.servnote') || /quantities scale/.test(s ? s.textContent : ''), serv:!!r, lab:lab && lab.textContent.trim(), box:!!(box && box.classList.contains('smartto')),
         lists:[...document.querySelectorAll('.smartto button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')) }; });
     ok('Add to shopping list has no "recipe makes … quantities scale" note under Serves', g3.serv && !g3.note, JSON.stringify(g3));
-    ok('…and Add to list with the lists comes right under Serves, this list first and chosen', g3.lab==='Add to list' && g3.box && JSON.stringify(g3.lists)==='["Groceries*","Costco"]', JSON.stringify(g3));
+    /* SUPERSEDED by v4.11: the list was asked before (v411n.js), so the review has no choice of lists */ ok('…and the review does not ask the list a second time', !g3.box && !g3.lists.length, JSON.stringify(g3));
     await closeSheet('#smartBg');
 
     ok('no page errors', errors.length===0, errors.join(' | '));

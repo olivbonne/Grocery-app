@@ -70,7 +70,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
 
       /* what the ⋯ had for the week */
       /* SUPERSEDED by v4.11 (O, Week pages: "save this week, clear this week, and that's it"): two buttons under the days in place of that sheet */ const f = await p.evaluate(() => { const l = document.querySelector('.wklist').getBoundingClientRect(), nav = document.querySelector('#bottomnav').getBoundingClientRect().top; return ['#pwSave', '#pwClear'].map(s => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return { t: b.textContent.trim(), h: r.height, under: r.top >= l.bottom, nav: r.bottom < nav }; }); });
-      ok('Save week and Clear week are under the days, in reach', f.map(x => x.t).join() === 'Save week,Clear week' && f.every(x => x.h >= 44 && x.under && x.nav), JSON.stringify(f)); await shot(p, 'week');
+      /* …and then in the + (v411k) */ await shot(p, 'week');
       await tap(p, '#pwNext'); ok('on an empty week there is nothing to save or clear', !await seen(p, '#pwSave') && !await seen(p, '#pwClear'), ''); await p.context().close();
     })(), (async () => {
       /* Language */
@@ -90,9 +90,9 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       ok('Your lists: Share stands on the row of the list you are on, only there', r.n === 1 && r.cur && r.t === 'Share' && r.h >= 44 && r.right, JSON.stringify(r));
       await tap(p, '.listpick.cur .lp-more'); ok('its ⋯ does not repeat it', await p.evaluate(() => { const o = document.querySelector('.lp-opts'); return !!o && !o.querySelector('[data-lo-share]') && !!o.querySelector('[data-lo-rename]'); }), '');
       await tap(p, '.listpick:not(.cur) .lp-more'); ok('another list keeps Share in its ⋯', await p.evaluate(() => !!document.querySelector('.lp-opts [data-lo-share="v102"]')), '');
-      await tap(p, '.lp-share', 700); ok('a tap opens Share list, still on this list', await seen(p, '#shareSheet') && /Share list/.test(await p.locator('#shareT').textContent()) && await p.evaluate(() => localStorage.getItem('ml_lastlist')) === 'v101', '');
+      await tap(p, '.lp-share', 700); /* SUPERSEDED by v4.11: the share page (v411p) */ ok('a tap opens its share page, still on this list', await seen(p, '#s1Sheet') && await p.evaluate(() => localStorage.getItem('ml_lastlist')) === 'v101', '');
       await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1600); await tap(p, '#listSwitch'); await p.focus('.lp-share'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
-      ok('…and so does Enter on it', await seen(p, '#shareSheet'), ''); await p.context().close();
+      ok('…and so does Enter on it', await seen(p, '#s1Sheet'), ''); await p.context().close();
     })(), (async () => {
       /* small, French, four styles; no style at all */
       const p = await open(320, { styles: STYLES, keys: { ml_lang: 'fr' } }); await tap(p, '#shopMenu', 800); const c = await chips(p); await shot(p, 'settings-320-fr');

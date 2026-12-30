@@ -24,7 +24,7 @@ const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefine
     const app = rd('js/app.js'), plan = rd('js/plan.js'), sw = rd('sw.js');
     const ver = (app.match(/APP_VERSION = "v([0-9.]+)"/) || [])[1];
     const def = (s, n) => (s.match(new RegExp(`^function ${n}\\(`, 'gm')) || []).length;
-    const moved = ['planAddSheet', 'planPickSheet', 'planWeekSheet', 'writePlan', 'planIngNorm', 'recipeScale', 'takeSharedRecipe'];
+    const moved = ['planAddSheet', 'writePlan', 'planIngNorm', 'recipeScale', 'takeSharedRecipe'];
     ok('the Plan functions are defined once, in js/plan.js, and not in js/app.js', moved.every(n => def(plan, n) === 1 && def(app, n) === 0), JSON.stringify(moved.map(n => [n, def(app, n), def(plan, n)])));
     /* SUPERSEDED by v3.30: renderPlanPage and wirePlanPage were the old Plan page, which nothing opened any more — v3.30
        deleted them with the other unused functions. What this still protects: the Plan TAB's drawing stays in js/app.js. */

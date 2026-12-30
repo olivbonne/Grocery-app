@@ -65,7 +65,7 @@ async function page(browser, port, errors, ls, items, geo) {
     /* 3. saving a shop's spot keeps a neighbour's */
     ({ pg, ctx } = await page(browser, port, errors, { ml_store: 'sb', ml_storelocs: JSON.stringify({ sa: { lat: A.lat, lng: A.lng } }) }, [it('1', 'Bananas', 'fruit')], { latitude: B.lat, longitude: B.lng, accuracy: 8 }));
     await openSettings(pg, true); await pg.waitForTimeout(800);
-    await pg.click('#optSetStore'); await pg.waitForTimeout(9000);
+    await pg.evaluate(() => document.querySelector('#optShops').click()); await pg.waitForTimeout(400); await pg.locator('[data-shgo]:has-text("Fruit stall")').click(); await pg.waitForTimeout(300); await pg.locator('#shHere, #shPlace').first().click(); await pg.waitForTimeout(9000);   /* SUPERSEDED by v4.11: on the shop's own page */
     const k = await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_storelocs')));
     ok('saving Fruit stall\'s spot 10 m away keeps Asian grocer\'s (v1.28 wiped it)', k.sa && k.sb && Math.abs(k.sb.lng - 145.10011) < 0.00001, JSON.stringify(k));
     await ctx.close();

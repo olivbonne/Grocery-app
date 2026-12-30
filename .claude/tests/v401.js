@@ -76,7 +76,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   try{
     await open();
     /* ── A. the row ───────────────────────────────────────────────────── */
-    await tap('[data-prdays="r2"]', 600); await pic('row'); const a = await row();
+    await require('./_recipe-form.js').planPick(page, 'r2'); await pic('row'); const a = await row();
     ok('the days are one row, from today for twelve weeks', a.n===84 && a.first==='2026-12-24' && a.last==='2027-03-17' && a.oneLine, JSON.stringify(a));
     ok('…seven of them in view, from edge to edge, and the sheet does not move sideways', a.x===0 && a.seen.length===7 && a.seen[0]==='2026-12-24' && a.edge && a.still, JSON.stringify(a));
     ok('…the months in view over it, the first free day chosen', a.month==='December' && a.on==='2026-12-25' && a.go==='Plan for Fri, dinner', JSON.stringify(a));
@@ -100,7 +100,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('#rpDay', 500); const c1 = await row(); await pic('later');
     ok('a meal planned further on opens in its own week', c1.on==='2027-02-10' && c1.seen.includes('2027-02-10') && c1.seen[0]==='2027-02-08' && c1.month==='February' && c1.first==='2026-12-24', JSON.stringify(c1));
     await tap('#rdCancel'); await tap('#lbBack');
-    await RF.toWeek(page); await tap('#pwNext', 500); await RF.openRecipes(page); await tap('[data-prdays="r3"]', 500); const c2 = await row();
+    await RF.toWeek(page); await tap('#pwNext', 500); await RF.openRecipes(page); await require('./_recipe-form.js').planPick(page, 'r3'); const c2 = await row();
     ok('with next week on the Plan page it opens on that week, and today is still there to slide back to', c2.seen[0]==='2026-12-28' && c2.on==='2026-12-28' && c2.first==='2026-12-24', JSON.stringify(c2)); await tap('#rdCancel');
 
     /* ── D. Share ─────────────────────────────────────────────────────── */

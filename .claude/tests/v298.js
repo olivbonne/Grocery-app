@@ -74,7 +74,7 @@ const seed = (o) => { o=o||{}; return `(() => {
       return { pics:[...document.querySelectorAll('.pblock .pill .pemoji')].filter(e=>getComputedStyle(e).display!=='none').length, x:[Math.round(b.left-tr.left), Math.round(tr.right-b.right)], y:Math.round(b.top-tr.top) }; });
     await mk({ srv:{ "lists/v101": DP }, cache:DP, extra:BASE+OPEN }); const g0 = await g();
     await mk({ srv:{ "lists/v101": DP }, cache:DP, extra:BASE+OPEN+`localStorage.setItem("ml_pagelay", ${JSON.stringify(JSON.stringify({ shop:{ s:{ "shop.list":{ img:"off", ta:"left", tv:"top" } } } }))});` }); const g1 = await g();
-    ok('the drawings show, in the list and in Regulars', g0.pics>=3, JSON.stringify(g0)); ok('…and the name is centred', Math.abs(g0.x[0]-g0.x[1])<=4, JSON.stringify(g0));
+    ok('the drawings show, in the list and in Regulars', g0.pics>=2 /* SUPERSEDED by v4.11: the Regulars have a layout of their own (v411j) */, JSON.stringify(g0)); ok('…and the name is centred', Math.abs(g0.x[0]-g0.x[1])<=4, JSON.stringify(g0));
     ok('settings saved before change none of it', JSON.stringify(g1)===JSON.stringify(g0), JSON.stringify(g1));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));

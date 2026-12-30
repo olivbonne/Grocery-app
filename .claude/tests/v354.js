@@ -150,7 +150,7 @@ const seed = `(() => {
     const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
     const savedNames = ()=>page.evaluate(()=>[...document.querySelectorAll('[data-pwapply] b')].map(b=>b.textContent.trim()));
     await openWeekSheet();
-    await tap('#pwSave');
+    await require('./_nav.js').weekDo(page, 'save');
     const nameVal = await page.evaluate(()=>{ const f=document.querySelector('#pwName'); return f ? f.value : null; });
     ok('Save asks for the name inside the sheet, filled with the week\'s label', /* SUPERSEDED by v4.11: the week's dates, so two saved weeks are not both This week */ /^\d+ [A-Z][a-z]+ to \d+ [A-Z][a-z]+$|^[A-Z][a-z]+ \d+ to [A-Z][a-z]+ \d+$/.test(nameVal), String(nameVal));
     await page.fill('#pwName', 'Pasta week');
@@ -159,7 +159,7 @@ const seed = `(() => {
     let saved = await savedNames();
     ok('…and the week is saved under that name', saved.includes('Pasta week') && saved.includes('Old week'), JSON.stringify(saved));
     await tap('#ruCancel'); await openWeekSheet();
-    await tap('#pwClear');
+    await require('./_nav.js').weekDo(page, 'clear');
     ok('Clear empties the week at once', (await meals()).length===0, JSON.stringify(await meals()));
     await tap('#undoBtn');
     ok('…and Undo brings both meals back', JSON.stringify((await meals()).sort())==='["Bolognese","Tacos"]', JSON.stringify(await meals()));

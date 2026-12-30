@@ -43,11 +43,11 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
 
     /* the bar */
     const bar = p => p.evaluate(() => [...document.querySelectorAll('#bottomnav .navbtn')].map(b => ({ t: b.textContent.replace(/\d/g, '').trim(), w: Math.round(b.getBoundingClientRect().width), on: b.classList.contains('active') })));
-    let b = await bar(pg); ok('the bottom bar has Plan and Shop only, each over 120 wide beside the +', b.map(x => x.t).join() === 'Plan,Shop' && b.every(x => x.w > 120) && b[1].on && await seen(pg, '#shopAddFab'), JSON.stringify(b));
+    let b = await bar(pg); ok('the bottom bar has Recipes, Week and Shop (SUPERSEDED by v4.11: Plan and Shop), each a finger wide beside the +', b.map(x => x.t).join() === 'Recipes,Week,Shop' && b.every(x => x.w >= 60) && b[2].on && await seen(pg, '#shopAddFab'), JSON.stringify(b));
 
     /* Settings, there and back */
     await tap(pg, '#shopMenu', 900); b = await bar(pg);
-    ok('the gear opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Plan,Shop' && !b.some(x => x.on), JSON.stringify(b));
+    ok('the gear opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Recipes,Week,Shop' && !b.some(x => x.on), JSON.stringify(b));
     const back = await pg.evaluate(() => { const e = document.querySelector('#setBack'), r = e.getBoundingClientRect(); return { l: e.getAttribute('aria-label'), w: r.width, h: r.height }; });
     ok('…with a ‹ that says where it goes, a finger wide', back.l === 'Back to Shop' && back.w >= 44 && back.h >= 44, JSON.stringify(back)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-settings.png') });
     await tap(pg, '#setBack', 900); ok('…and goes back to Shop', await page(pg) === 'shop', await page(pg));

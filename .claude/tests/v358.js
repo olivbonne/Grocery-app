@@ -80,7 +80,7 @@ const seedOf = (items, extra) => `(() => {
         rcLabel:rc?rc.getAttribute('aria-label'):'', rcText:rc?rc.textContent.trim():'x', pct:pr?pr.style.width:'', n:(bar.querySelector('.chk-n')||{}).textContent }; });
     /* SUPERSEDED by v3.93: the shop, the card and the receipt stay in the top bar whatever is in the cart (the household, top bar A). Still protects: the shop and
        the receipt are on the page during a trip, the receipt as an icon with a name */
-    ok('with something in the cart, the shop is still said in the header', a1 && /Coles Dandenong/.test(a1.loc), JSON.stringify(a1));
+    ok('with something in the cart, the shop is still said in the header', a1 && /Coles/.test(a1.loc), JSON.stringify(a1));
     ok('…Receipt is an icon there, named for screen readers', a1 && a1.rcLabel==='Read receipt' && a1.rcText==='', JSON.stringify(a1));
     ok('…and a line under it shows the trip\'s progress (1 of 3)', a1 && a1.pct==='33%' && a1.n==='1 of 3 in cart', JSON.stringify(a1));
     await tap('#checkedHead');

@@ -71,13 +71,13 @@ const seed = `(() => {
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once): Shop's Sort is in Settings › Shopping, the Plan page's own things are in the sheet under
        the week's days. Still protects: Sort sorts, the week's sheet, its review, and nothing to add on an empty week. */
     await tap('#cartNav, #cartNavP');
-    await openSettings(page); await page.evaluate(()=>document.querySelector('[data-opt-sort="alpha"]').click()); await page.waitForTimeout(400);
+    await page.evaluate(()=>document.querySelector('#lsBtn').click()); await page.waitForTimeout(300); await page.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>/^\s*A to Z/.test(b.textContent)).pop().click());   /* SUPERSEDED by v4.11: the sort is a button on Shop */ await page.waitForTimeout(400);
     ok('a tap on A–Z sorts', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), '');
 
     /* ── B. the Plan page ──────────────────────────────────────────────── */
     await tap('[id^="planNav"]'); await require('./_recipe-form.js').week(page);
     ok('the Plan page has the gear in its header', await has('header #shopMenuP'), '');
-    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ ok('Save week and Clear week are under the days', await has('.wkfoot #pwSave') && await has('.wkfoot #pwClear'), '');
+    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ /* …and then in the + */ ok('nothing is under the days', !await has('.wkfoot'), '');
     /* SUPERSEDED by v4.11: Add to list is in the + only */ await require('./_recipe-form.js').weekWay(page, 'list');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].map(n=>n.textContent.trim().replace(/\s+/g,' ')));
     ok('Add this week to the list opens the week\'s review', rows.length===2 && rows.some(r=>/Leeks$/.test(r)), JSON.stringify(rows));

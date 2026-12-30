@@ -129,7 +129,7 @@ function brute(pool, W, R, F){ let best=[0,0];
       rows: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flrow')].map(r=>({ day:r.dataset.flday, off:r.classList.contains('off'), name:(r.querySelector('.prname b')||{}).textContent||"", meta:(r.querySelector('.prname small')||{}).textContent||"", src:(r.querySelector('.flsrc')||{}).textContent||"" }))),
       sum: ()=>page.evaluate(()=>(document.querySelector('#flSheet .flsum b')||{}).textContent||""),
       msgs: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flmsg')].map(x=>x.textContent)),
-      openFill: async()=>{ await h.tap('#pwFill, #wkFill', 100); /* v4.11: on an empty week the button sits under the days */ await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
+      openFill: async()=>{ if(await page.locator('#pwFill, #wkFill').count()) await h.tap('#pwFill, #wkFill', 100); else await require('./_nav.js').weekDo(page, 'fill'); /* v4.11: on an empty week the button sits under the days */ await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
     await h.tap('#planNav, #pvRecipes', 700); await require('./_recipe-form.js').week(page); return h; };
 
   try{

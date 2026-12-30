@@ -51,7 +51,7 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     for (const { w, r, long } of wide) {
       ok(`${w}${long ? ', a long name, at a shop, with a cart' : ''}: name, count, location, receipt, cards, ⋯ in one row, none touching another`, r.order === ORDER && oneRow(r), brief(r));
       ok(`${w}${long ? ', a long name' : ''}: …the count is whole, the name ${long ? 'is cut' : 'fits'}, every icon is a finger wide`, r.countWhole && r.count === (long ? '21' : '25') && (long || w < 360 || !r.cut) && (!long || r.cut) && r.parts.filter(p => ['shop', 'receipt', 'card', 'dots'].includes(p.n)).every(p => p.w >= 40 && p.h >= 40), brief(r));
-      if (long) ok(`${w}: …the shop's name is under it, inside the bar and clear of the icons`, r.sub === 'Coles Vic Garden' && r.subIn, brief(r)); }
+      if (long) ok(`${w}: …the shop's name is under it, inside the bar and clear of the icons`, r.sub === 'Coles' /* v4.11: one name for each chain */ && r.subIn, brief(r)); }
     ok('the bar is as tall at a shop with a cart as at home with none', new Set(wide.map(s => s.r.h)).size === 1, wide.map(s => s.r.h).join());
     const pg = wide.find(s => s.w === 390 && !s.long).pg, sh = wide.find(s => s.w === 390 && s.long).pg, H = wide[0].r.h;
     ok('at home it says Home under the name' /* SUPERSEDED by v3.97 (the household: "show home below the list when at home"): it said nothing */+', and the count is said in words to a screen reader', wide[4].r.sub === 'Home' && wide[4].r.label === 'Groceries, 25 to buy', wide[4].r.label);
@@ -69,9 +69,9 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     const seen = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, s);
     await pg.locator('#tcShop').click(); await pg.waitForTimeout(400);
     const shops = await pg.evaluate(() => ({ rows: [...document.querySelectorAll('#spSheet [data-sm-store]')].map(b => b.textContent.trim()), on: [...document.querySelectorAll('#spSheet .on')].map(b => b.dataset.smStore).join(), h: Math.min(...[...document.querySelectorAll('#spSheet .sprow1')].map(b => b.getBoundingClientRect().height)) }));
-    ok('the pin opens the shops, with the one in use marked', shops.on === 'home' && shops.rows.includes('Coles Vic Garden') && shops.rows[0] === 'Auto-detect' && shops.h >= 40, JSON.stringify(shops));
-    await pg.locator('#spSheet [data-sm-store="cg"]').click(); await pg.waitForTimeout(500); r = await row(pg);
-    ok('…a pick closes them, and the shop is under the name and in the pin\'s words', !(await seen(pg, '#spSheet')) && r.sub === 'Coles Vic Garden' && r.h === H && await pg.evaluate(() => document.querySelector('#tcShop').getAttribute('aria-label')) === 'Shop: Coles Vic Garden', brief(r));
+    ok('the pin opens the shops, with the one in use marked', shops.on === 'home' && shops.rows.includes('Coles') && shops.rows[0] === 'Auto-detect' && shops.h >= 40, JSON.stringify(shops));
+    await pg.locator('#spSheet [data-sm-store="c:coles"]').click(); await pg.waitForTimeout(500); r = await row(pg);
+    ok('…a pick closes them, and the shop is under the name and in the pin\'s words', !(await seen(pg, '#spSheet')) && r.sub === 'Coles' /* v4.11: one name for each chain */ && r.h === H && await pg.evaluate(() => document.querySelector('#tcShop').getAttribute('aria-label')) === 'Shop: Coles Vic Garden', brief(r));
     await pg.locator('#tcShop').click(); await pg.waitForTimeout(300); await pg.locator('#spClose').click(); await pg.waitForTimeout(300);
     ok('…and Close leaves the shop as it was', !(await seen(pg, '#spSheet')) && (await row(pg)).sub === 'Coles Vic Garden', '');
 

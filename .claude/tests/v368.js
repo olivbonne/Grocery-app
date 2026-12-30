@@ -94,7 +94,7 @@ const seed = `(() => {
     const loaded = await page.evaluate(()=>[...document.querySelectorAll('#libList img')].filter(i=>i.complete && i.naturalWidth>100).length);
     ok('…and every photo loads', loaded===E.length && missing.length===0, loaded+' '+missing.join());
     const pins = await page.evaluate(()=>[...document.querySelectorAll('#libList .rwpin')].slice(0,6).map(b=>{ const r=b.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height),b.getAttribute('aria-label')]; }));
-    ok('the calendar buttons are big enough to tap and say what they do', pins.length===6 && pins.every(p=>p[0]>=40 && p[1]>=40 && /^Plan .+ on a day$/.test(p[2])), JSON.stringify(pins));
+    ok('the calendar buttons are big enough to tap and say what they do', pins.length===6 && pins.every(p=>p[0]>=40 && p[1]>=40 && /^Add to list, plan or share .+$/.test(p[2]) /* SUPERSEDED by v4.11: one + */), JSON.stringify(pins));
 
     /* ── C. a recipe's own page ───────────────────────────────────────── */
     const L = LIBRARY.find(x=>PH[x.id] && x.steps.length>2);

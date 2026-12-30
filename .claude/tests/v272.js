@@ -89,7 +89,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* 6. the shop. SUPERSEDED by v3.93, again by v3.96: the pin in the top bar picks it (v393.js), and Plan's ⋯ has no Store row either. Still protects: the pick is stored;
        "＋ New shop" adds and picks a shop. */
     await mk({ doc:DOC() });
-    await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('[data-sm-store="cdan"]').click(); await page.waitForTimeout(400);
+    await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('#spSheet [data-sm-store="id:cdan"], #spSheet [data-sm-store="n:dandenong market"]').click(); await page.waitForTimeout(400);
     ok('the pin picks a shop', await page.evaluate(()=>localStorage.getItem('ml_store')==='cdan' && !document.querySelector('#spSheet')), '');
     await page.locator('#tcShop').click(); await page.waitForTimeout(400); await page.locator('[data-sm-storeadd]').click(); await page.waitForTimeout(300);
     await page.locator('#smStoreName').fill('Corner deli'); await page.locator('#smStoreName').press('Enter'); await page.waitForTimeout(500);

@@ -68,9 +68,9 @@ const SEVEN = ["Look","Shopping","Planning","Account","Help"]; /* SUPERSEDED by 
     ok('Look holds the styles, the tiles and Advanced look, and not Convert amounts; no "Quick look"', /* SUPERSEDED by v3.92: the tiles are on Look again, a row for each page */ ['Style', 'Items on Shop', 'Recipes on Plan', 'Advanced look'].every(l => v.look.some(r => r.startsWith(l))) && ['Convert amounts' /* SUPERSEDED by v3.75: in Planning */].every(l => v.labels.some(r => r.startsWith(l)) && !v.look.some(r => r.startsWith(l))) && !v.look.some(r => /^Quick look/.test(r)), JSON.stringify(v.look));
     /* SUPERSEDED by v3.77: shorter, in the household's words */ ok('no Location row; the receipt row is "Read the receipt after a shop"', !v.labels.some(l => /^Location/.test(l)) && v.labels.some(l => /^Read the receipt after a shop/.test(l)), JSON.stringify(v.labels.filter(l => /Location|receipt/i.test(l))));
     await pg.evaluate(() => localStorage.setItem('ml_useloc', '0')); await pg.reload({ waitUntil:'domcontentloaded' }); await pg.waitForTimeout(2200); await settings();
-    if(!(await pg.$('[data-opt-store="auto"]'))) await settings();
+    await tap('#optShops');   /* SUPERSEDED by v4.11 (Your shops): the switch is Find my shop by itself */
     const loc0 = await ls('ml_useloc');
-    await tap('[data-opt-store="auto"]');
+    await tap('#shAuto'); await tap('#shBack');
     ok('Store › Auto-detect turns location on', loc0 !== '1' && await ls('ml_useloc') === '1', JSON.stringify({ loc0, loc1:await ls('ml_useloc') }));
     await tap('[data-opt-rcptask="0"]');
     const r0 = await ls('ml_rcptask'); await tap('[data-opt-rcptask="1"]');

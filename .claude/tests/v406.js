@@ -18,7 +18,7 @@ export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const NAMES = [['Lemon', 'fruit'], ['Arugula leaves', 'veg'], ['Fresh basil leaf', 'veg'], ['Garlic', 'veg'], ['Beef stock', 'meat'], ['Fontina cheese', 'dairy'], ['Fresh mozzarella', 'dairy'], ['Mozzarella', 'dairy'], ['Parmesan', 'dairy'], ['Butter', 'dairy'], ['Yeast', 'pantry'], ['Flour', 'pantry'], ['Oregano', 'pantry'], ['Sugar', 'pantry'], ['Broth', 'pantry'], ['Milk', 'dairy'], ['Eggs', 'dairy'], ['Bread', 'bakery'], ['Rice', 'pantry'], ['Pasta', 'pantry'], ['Yogurt', 'dairy'], ['Apple', 'fruit'], ['Banana', 'fruit'], ['Carrot', 'veg']];
-const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Richmond', 'Asian Glenferrie', 'Dandenong market'];
+const SHOPS = ['Coles', 'Woolworths', 'Aldi', 'Asian Richmond', 'Asian Glenferrie', 'Dandenong market'];   // SUPERSEDED by v4.11 (one name for each shop, the big ones always there)
 (async () => {
   const [port, out] = process.argv.slice(2); const errors = []; let browser;
   try {
@@ -74,7 +74,7 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
     await pg.reload(); await pg.waitForTimeout(1700); ok('…also after the app is opened again that day', !(await has(pg, '#hWhich')), '');
     await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('ml_onb')); o.whichDay = '2026-01-01'; localStorage.setItem('ml_onb', JSON.stringify(o)); });
     await pg.reload(); await pg.waitForTimeout(1700); ok('…and asked again another day', await has(pg, '#hWhich'), '');
-    await tap(pg, '#hWhich'); const vic = await pg.evaluate(() => [...document.querySelectorAll('#whPan [data-onb-here]')].find(b => b.textContent === 'Coles Vic Garden').dataset.onbHere); await tap(pg, `#whPan [data-onb-here="${vic}"]`); await pg.waitForTimeout(900);
+    await tap(pg, '#hWhich'); const vic = await pg.evaluate(() => [...document.querySelectorAll('#whPan [data-onb-here]')].find(b => b.textContent === 'Coles').dataset.onbHere); await tap(pg, `#whPan [data-onb-here="${vic}"]`); await pg.waitForTimeout(900);
     ok('a shop: it is saved here, its name takes the question\'s place', /Coles Vic Garden/.test(await pg.textContent('.hsub')) && !(await has(pg, '#hWhich')) && await pg.evaluate(v => !!JSON.parse(localStorage.getItem('ml_storelocs'))[v] && JSON.parse(localStorage.getItem('ml_cache_v101')).items[0].checkedStore === v, vic), await pg.textContent('.hsub').catch(() => 'no line'));
     await pic(pg, 'known'); await pg.context().close();
     pg = await open(); await tap(pg, '#hWhich'); await tap(pg, '#onbWhichNever'); await pg.reload(); await pg.waitForTimeout(1700);

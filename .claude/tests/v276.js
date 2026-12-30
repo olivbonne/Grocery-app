@@ -135,7 +135,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v3.93, again by v3.96: the pin's sheet has the shops, no menu has. Still protects: every shop shows, and the last can be reached */
     await page.locator('#tcShop').click(); await page.waitForTimeout(400);
     const sm = await page.evaluate(()=>{ const s=document.querySelector('#spSheet'), b=s.querySelectorAll('[data-sm-store]'), l=b[b.length-1]; l.scrollIntoView({ block:'center' }); const r=l.getBoundingClientRect(), o=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return { hit:l.contains(o), n:b.length }; });
-    ok('the pin shows every shop (none out of reach)', sm.hit && sm.n>=19, JSON.stringify(sm));
+    ok('the pin shows every shop (none out of reach)', sm.hit && sm.n>=9 /* SUPERSEDED by v4.11: one row for each chain, and the rest behind Show all */, JSON.stringify(sm));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

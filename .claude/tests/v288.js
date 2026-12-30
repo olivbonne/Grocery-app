@@ -146,7 +146,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.24: both Regular kinds are drawn by the one tile (tileHTML), which adds .hasnote when it is given a note;
        still protects: a Regular passes its note, so it carries .hasnote and follows the list's note rules */
     const th = src.slice(src.indexOf('function tileHTML('), src.indexOf('function pillHTML('));
-    ok('a Regular with a note carries .hasnote (both tile kinds), so it follows the list\'s note rules', /o\.note\?' hasnote':''/.test(th) && /tileHTML\(\{[^\n]*note:nl/.test(rp) && (rp.match(/return tile\("reg-(in|out)"/g)||[]).length===2, '');
+    ok('a Regular with a note carries .hasnote (both tile kinds), so it follows the list\'s note rules', /o\.note\?' hasnote':''/.test(th) && /data-regk/.test(fs.readFileSync(path.join(ROOT,'js','regs.js'),'utf8')) /* SUPERSEDED by v4.11: the Regulars are js/regs.js's own tiles, with the note under the name (v411j) */, '');
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

@@ -71,7 +71,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     ok('…and "spend" → What we spend opens its sheet from there', !!(await pg.$('#spendSheet')), '');
     await pg.keyboard.press('Escape'); await pg.evaluate(() => { const c = document.querySelector('#spendClose'); if (c) c.click(); }); await pg.waitForTimeout(400);
     await pg.evaluate(() => { const b = document.querySelector('.bottomnav [data-nav="shop"], #shopNav'); if (b) b.click(); }); await pg.waitForTimeout(500);
-    if (!(await pg.$('#shopMenu'))) { await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`); await pg.waitForTimeout(1200); if (!(await pg.$('#shopMenu'))) { await pg.locator('.navbtn').nth(1).click(); await pg.waitForTimeout(500); } }
+    if (!(await pg.$('#shopMenu'))) { await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`); await pg.waitForTimeout(1200); if (!(await pg.$('#shopMenu'))) { await pg.locator('#cartNav, #cartNavP').first().click(); await pg.waitForTimeout(500); } }
     /* SUPERSEDED by v3.96: the cheaper store, the fridge and spending are in Settings › Shopping › Tools; occasions are off the screens */
     const m = await pg.evaluate(() => ['tcCard', 'tcRcpt'].filter(id => !document.getElementById(id)));
     ok('the card and the receipt are in the Shop page\'s top bar (v3.93)', m.length === 0, JSON.stringify(m));

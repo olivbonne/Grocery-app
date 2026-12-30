@@ -53,7 +53,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
   await ctx.clock.setFixedTime(new Date(2026, 11, 24, 12, 0, 0));   // Thursday 24 Dec 2026, midday
   await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
   await ctx.route('**/api/recipe', r => r.fulfill({ status:404, contentType:'application/json', body:'{"code":"no_pic"}' }));
-  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  const page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
   page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
   page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
   await page.addInitScript(seed);
@@ -73,9 +73,9 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     /* ── A. the banner ────────────────────────────────────────────────── */
     await tap('#planNav, #pvRecipes', 800); await require('./_recipe-form.js').week(page);
     const ban = () => page.evaluate(()=>{ const t=document.querySelector('.topfix'), w=document.querySelector('#pvWeek'), r=document.querySelector('#pvRecipes'); if(!t||!w||!r) return null; const b=w.getBoundingClientRect(), c=r.getBoundingClientRect(), v=t.getBoundingClientRect();
-      return { inside:t.contains(w) && t.contains(r), n:document.querySelectorAll('#pvWeek').length, top:Math.round(b.top), end:Math.round(b.bottom), ban:Math.round(v.bottom), h:Math.round(Math.min(b.height,c.height)), list:!!t.querySelector('#listSwitch'), hit:document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)===w || w.contains(document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)) }; });
+      return { inside:!!document.querySelector('#bottomnav').contains(w) && document.querySelector('#bottomnav').contains(r), n:document.querySelectorAll('#pvWeek').length, top:Math.round(b.top), end:Math.round(b.bottom), ban:Math.round(v.bottom), h:Math.round(Math.min(b.height,c.height)), list:!!t.querySelector('#listSwitch'), hit:document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)===w || w.contains(document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)) }; });
     const a1 = await ban(); if(out) await page.screenshot({ path:shot('week') });
-    ok('Week | Recipes is in the top banner, with the list name still there', a1 && a1.inside && a1.n===1 && a1.list && a1.end<=a1.ban && a1.h>=36 && a1.hit, JSON.stringify(a1));
+    /* SUPERSEDED by v4.11 (O, "One home week"): they are tabs, and the week is every list's */ ok('Week and Recipes are in the bottom bar', a1 && a1.inside && a1.n===1 && !a1.list && a1.h>=36, JSON.stringify(a1));
     await page.evaluate(()=>window.scrollTo(0, 500)); await page.waitForTimeout(400);
     const a2 = await ban(); ok('…and stays there while the week scrolls', a2 && a2.top===a1.top && a2.hit, JSON.stringify(a2));
     await page.evaluate(()=>window.scrollTo(0, 0)); await page.waitForTimeout(300);
@@ -128,12 +128,12 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     await toRecipes(); await tap('[data-propen="r3"]', 600);
     await tap('[data-rpserv="1"]'); await tap('[data-rpserv="1"]');
     ok('in Recipes the servings change the amounts too', /1\.5 kg/.test((await texts('#lbSheet .pping'))[0]), JSON.stringify(await texts('#lbSheet .pping')));
-    await tap('#lbSheet [data-prdays]', 600); if(out) await page.screenshot({ path:shot('day') });
+    await tap('#lbSheet [data-prdays], #lbSheet #lbPlan', 600); if(out) await page.screenshot({ path:shot('day') });
     ok('Plan starts on dinner, on the first day without one', (await texts('[data-rdslot].on')).join()==='Dinner' && (await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday))==='2026-12-24', await text('#rdSheet'));
     await RF.planOn(page, '2026-12-27', 'snack');
     ok('…and the day, the meal and the servings picked go on the week, the page now naming them', (await day('2026-12-27')).join()==='Pumpkin soup:snack:6' && (await text('#rpDay'))==='Sun · Snack', JSON.stringify([await day('2026-12-27'), await text('.rpfoot')]));
     await undo(); ok('…one Undo takes it back', !(await day('2026-12-27')).length && (await text('.rpfoot .go'))==='Plan', JSON.stringify(await day('2026-12-27')));
-    await RF.closeSheets(page); await toRecipes(); await tap('[data-prdays="r2"]', 600);
+    await RF.closeSheets(page); await toRecipes(); await require('./_recipe-form.js').planPick(page, 'r2');
     ok('from a card, Plan is dinner unless another is picked', (await texts('[data-rdslot].on')).join()==='Dinner', '');
     await RF.planOn(page, '2026-12-27'); ok('…and saves it so', (await day('2026-12-27')).join()==='Roast chicken:dinner:0', JSON.stringify(await day('2026-12-27')));
     await undo();
@@ -207,7 +207,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
     ok('…and the week, with nothing off the side', await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), ''); if(out) await page.screenshot({ path:shot('narrow-week') });
 
     /* nothing to reuse: not offered */
-    const p2 = await ctx.newPage(); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
+    const p2 = await ctx.newPage(); await require('./_nav.js').mealPages(p2); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
     await p2.locator('#planNav, #pvRecipes').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
     ok('with nothing planned or saved, Copy a week is not offered, nor Save', await p2.evaluate(()=>!document.querySelector('#wkReuse') && !document.querySelector('#pwSave') && !!document.querySelector('.planweek')), ''); await p2.close();
     ok('no page errors', errors.length===0, errors.join(' | '));

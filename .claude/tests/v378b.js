@@ -55,7 +55,7 @@ const seed = `(() => {
   await ctx.clock.setFixedTime(new Date(2026, 11, 24, 12, 0, 0));   // Thursday 24 Dec 2026, midday
   await ctx.route('**/firebasejs/**', r => r.fulfill({ status:200, contentType:'text/javascript', body: STUB }));
   await ctx.route('**/api/recipe', r => r.fulfill({ status:404, contentType:'application/json', body:'{"code":"no_pic"}' }));
-  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  const page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
   page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text(); if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
   page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
   await page.addInitScript(seed); await page.addInitScript(EARS);

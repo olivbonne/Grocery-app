@@ -61,7 +61,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
     await Promise.all([(async () => {
       const p = await open(390); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await p.waitForTimeout(300);
       const groups = () => p.evaluate(() => { const g = []; for (const k of document.querySelectorAll('.optgrpbody[data-sc="Shopping"] > *')) { if (!k.getClientRects().length || !k.matches('.optcell')) continue; const n = (k.querySelector('.optsname, .optlabel') || k).childNodes[0].textContent.trim(), t = parseFloat(getComputedStyle(k).borderTopLeftRadius) > 4; if (t || !g.length) g.push([]); g[g.length - 1].push(n); } return g.map(x => x.join()).join(' | '); });
-      let G = await groups(); ok('Shopping: Your shop with Adding in it, Prices, Membership, each a card; no Tools', G === "Your shop,Store,Sort,Behaviour,Adding | Prices | Membership", G); await shot(p, 'shopping');
+      let G = await groups(); ok('Shopping: Your shop with Adding in it, Prices, Membership, each a card; no Tools', G === "Your shop,Your shopsYou’re at: Home,Behaviour,Adding | Prices | Membership", G); await shot(p, 'shopping');
       await tap(p, '[data-optfold="Membership"]'); G = await groups(); ok('Membership opens to the 10%, the cards, the question and the copy', /\| Membership,Monthly 10% off,\+?.*Add a card,Ask for a card after a shop,Copy of my cards$/.test(G), G); await shot(p, 'membership'); await tap(p, '#lookBack');
       for (const [q, s] of [['cheaper', '#optCompare'], ['spend', '#optSpend'], ['memberships', '[data-memb-on]'], ['cards at the till', '#optCardAdd'], ['receipt', '[data-opt-rcptask]'], ['siri', '#optSiri']]) { await p.fill('#optSearch', q); await p.waitForTimeout(250); ok(`the search finds "${q}"`, await seen(p, s)); }
       await p.context().close();
@@ -102,7 +102,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       await p.evaluate(() => Object.entries({ ml_sound: '1', ml_smart: '0', ml_histgroup: 'week', ml_useloc: '1' }).forEach(([k, v]) => localStorage.setItem(k, v))); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1800);
       const MINE = ['ml_sorts', 'ml_sound', 'ml_smart', 'ml_histgroup', 'ml_useloc'], all = () => ls(p, ...MINE);
       await tap(p, '#shopMenu', 900); ok('the ★ style is worn', await on(p) === 'Market', await on(p));
-      await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Sort"]'); await tap(p, '[data-opt-sort]:not(.on)'); const mine = await all(); await tap(p, '#lookBack');
+      await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Behaviour"]'); await tap(p, '[data-opt-sound]:not(.on)'); const mine = await all(); await tap(p, '#lookBack');
       ok('Sort picked: the style is still worn', await on(p) === 'Market' && /alpha/.test(mine), mine);
       await tap(p, '.optstytop [data-style-use="b"]', 2600); ok('Night, saved with other ones and an old sort, changes only the look', await ls(p, 'ml_theme') === 'dark' && await all() === mine && await on(p) === 'Night', await all());
       await tap(p, '.optstytop [data-style-use="a"]', 2600); ok('Market, saved with none, resets none of them', await ls(p, 'ml_theme') === 'light' && await all() === mine, await all());
@@ -119,7 +119,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
           let h = 5381; const str = JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;   // v4.08 left out the same five by LOOK_NOT
           localStorage.setItem('ml_mystyle', JSON.stringify({ id: '', at: 0, h: own ? '1' : String(h >>> 0), pend: 0 })); }, own);
         let loads = 0; p.on('load', () => loads++); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(2500); await tap(p, '#shopMenu', 900);
-        ok(own ? 'the update: a look of your own stays your own' : 'the update: a phone that wore Market still does, sorted as it was, with one start', await on(p) === (own ? 'Your own' : 'Market') && await ls(p, 'ml_sound', 'ml_sorts') === '1,{"shop":"alpha","plan":"alpha"}' && loads === 1, await on(p) + ' ' + loads + await ls(p, 'ml_sorts')); await p.context().close(); }
+        ok(own ? 'the update: a look of your own stays your own' : 'the update: a phone that wore Market still does, sorted as it was, with one start', await on(p) === (own ? 'Your own' : 'Market') && await ls(p, 'ml_sound', 'ml_sorts') === '1,{"shop":"cat","plan":"cat","v":2}' /* grouped by category it was by category all along; once, js/app.js */ && loads === 1, await on(p) + ' ' + loads + await ls(p, 'ml_sorts')); await p.context().close(); }
     })(), (async () => {
       const p = await open(390, { prices: 1 }); await tap(p, '#shopMenu', 900); await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Prices"]'); const pc = () => p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ml_cache_v101')).prices || {}).length);
       await p.locator('#optPriceClear').scrollIntoViewIfNeeded(); await shot(p, 'prices');
