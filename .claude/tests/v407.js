@@ -100,7 +100,7 @@ const seedOf = (o) => `(() => {
     if(!(await has('#rpList'))){ await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); } await tap('#rpList', 700); const c2 = await rows();
     ok('a second time, all of it is there and nothing is ticked', c2.length===4 && c2.every(r=>!r[1] && r[2].startsWith('in list')) && await page.evaluate(()=>document.querySelector('#smartConfirm').disabled), c2);
     await tick('Onion'); await tick('Butter'); await tap('#smartConfirm', 700); ok('ticked all the same, it comes on top of what is there', (await list())==='Onions|5|,butter|1|300 g,beef chuck|1|800 g,carrot|3|', await list()); await ctx.close();
-    await open({ lists:[{code:"v101",name:"Groceries"},{code:"v102",name:"Beach house"}] }); await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); await tap('#rpList', 700);
+    await open({ lists:[{code:"v101",name:"Groceries"},{code:"v102",name:"Beach house"}] }); await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); await tap('#rpList', 700); /* v4.11 (O's "One home week"): asked first which list; the review still has both */ if(await has('#laSheet')) await page.locator('#laSheet').getByText('Groceries', { exact:true }).click(); await page.waitForTimeout(700);
     if(await has('[data-smart-to="v102"]')){ await tap('[data-smart-to="v102"]'); const c3 = await rows(); ok('for another list everything is ticked, with nothing said to be in it', c3.every(r=>r[1] && !r[2]), c3); await tap('[data-smart-to="v101"]'); const c4 = await rows(); ok('…and back, as before', by(c4,'Onion')[1]===false && by(c4,'Onion')[2]==='in list · 3×', c4); }
     else ok('two lists are offered', false, ''); await ctx.close(); }
 

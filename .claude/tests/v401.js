@@ -108,15 +108,15 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     const spot = sel => page.evaluate(s=>{ const m=document.querySelector(s), r=m.getBoundingClientRect(); return { l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), w:Math.round(r.width), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), name:m.getAttribute('aria-label') }; }, sel);
     /* SUPERSEDED by v4.11 (O: "I want the share to be on top, then I want edit, print, and then feedback at the bottom"): Share is in the three dots, and no longer beside them */ const m1 = await spot('.rpmore'); ok('the three dots are on the photo, alone', m1.hit && !(await has('.rpshare')), JSON.stringify(m1));
     await tap('.rpmore'); ok('Share, Edit, Print, Feedback', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
-    await tap('.rpmenu [data-rpshare]'); const d1 = await page.evaluate(()=>window.__sent); ok('…it sends the recipe, and the page stays', d1.length===1 && d1[0].title==='Beef stew' && /800 g beef chuck/i.test(d1[0].text) && await has('.rpage'), JSON.stringify(d1));
+    await tap('.rpmenu [data-rpshare]', 600); /* SUPERSEDED by v4.11 (O, "The share page: Few buttons"): it opens the share page (v411p) */ ok('…it opens the share page, and the recipe stays behind it', await has('#s1Sheet') && await has('.rpage'), ''); await tap('#s1Close');
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
     const m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
     ok('scrolled, the dots are in the bar that stays', stuck && m2.hit, JSON.stringify([stuck, m2]));
-    await tap('.rpbarmore'); await tap('.rpmenu [data-rpshare]'); ok('…and it sends from there too', (await page.evaluate(()=>window.__sent)).length===2, '');
+    await tap('.rpbarmore'); await tap('.rpmenu [data-rpshare]', 600); ok('…and it opens from there too', await has('#s1Sheet'), ''); await tap('#s1Close');
     await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); /* v4.11: into the Archive, and back on Recipes */ ok('a tap on Saved, then Archive, takes the recipe out', !(await has('.rpage')) && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
     ok('…and Undo puts it back', !(await rec('r1')).hid && await has('[data-propen="r1"]'), ''); await RF.closeSheets(page);
     await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly');
-    await tap('.rpmore'); await tap('.rpmenu [data-rpshare]'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
+    await tap('.rpmore'); await tap('.rpmenu [data-rpshare]', 600); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in, not saved yet, goes as words, as before', d2.length===1 && d2[0].title==='Goulash' && /600 g beef/i.test(d2[0].text), JSON.stringify(d2));
     await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', ''); await ctx.close();
 
     /* ── E. the photos ────────────────────────────────────────────────── */

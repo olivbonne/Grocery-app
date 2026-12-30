@@ -67,15 +67,15 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
     ok('the fridge has no button there: Photo shows what is missing (SUPERSEDED by v4.10, vmissing.js)', !(await pg.locator('#optFridge').count()), '');
 
     /* the pin and the cards */
-    await tap(pg, '#cartNav', 900); await tap(pg, '#tcShop'); ok('at a shop, the pin has its aisle map', /Coles Vic Garden/.test(await pg.locator('#spAisle').textContent()), '');
-    await tap(pg, '#spAisle'); ok('…which opens it, with the shops put away', await seen(pg, '#amText') && !await seen(pg, '#spSheet'), ''); await tap(pg, '#amClose');
+    await tap(pg, '#cartNav', 900); await tap(pg, '#tcShop'); /* SUPERSEDED by v4.11 (O, "Shop's page"): it is on the shop's own page */ await tap(pg, '#spPage'); ok('at a shop, the pin leads to the shop\'s page, which has its aisle map', /Coles/.test(await pg.locator('#shSheet').textContent()) && await seen(pg, '[data-shmap]'), '');
+    await tap(pg, '[data-shmap]'); ok('…which opens it, with the shops put away', await seen(pg, '#amText') && !await seen(pg, '#spSheet'), ''); await tap(pg, '#amClose'); await pg.evaluate(() => { for (let i = 0; i < 3; i++) { const b = document.querySelector('#shBack'); if (b) b.click(); } }); await pg.waitForTimeout(300);
     await tap(pg, '#tcCard'); ok('the cards have the stock-up list of the membership that is on', await pg.locator('#cardSheet [data-sm-ten]').count() === 1 && /Coles stock-up list/.test(await pg.locator('#cardSheet [data-sm-ten]').textContent()), '');
     await tap(pg, '#cardSheet [data-sm-ten]', 600); ok('…which opens it, with the cards put away', await seen(pg, '#tenSheet') && !await seen(pg, '#cardSheet'), '');
-    const hm = await open(390, { at: 'home' }); await tap(hm, '#tcShop'); ok('at home the pin has no aisle map', !await seen(hm, '#spAisle') && await seen(hm, '#spSheet'), '');
+    const hm = await open(390, { at: 'home' }); await tap(hm, '#tcShop'); ok('at home the pin has no aisle map', !await seen(hm, '#spPage') && await seen(hm, '#spSheet'), '');
 
     /* Occasions */
     await tap(hm, '#spClose'); await openSettings(hm); await hm.fill('#optSearch', 'occasion'); await hm.waitForTimeout(400);
-    ok('Occasions is nowhere in Settings', await hm.evaluate(() => !document.querySelector('#optNoMatch').hidden && ![...document.querySelectorAll('[data-optact], .optsect')].some(e => e.getClientRects().length)), await hm.evaluate(() => document.querySelector('#optNoMatch').textContent));
+    ok('Occasions is nowhere in Settings', await hm.evaluate(() => ![...document.querySelectorAll('[data-optact], .optsect, .optgo, .optrow')].some(e => e.getClientRects().length && /occasion/i.test(e.textContent) && !/Occasion/.test((e.querySelector('.addord') || {}).textContent || ''))), await hm.evaluate(() => document.querySelector('#optNoMatch').textContent));
     await hm.fill('#optSearch', 'cheaper'); await hm.waitForTimeout(400); ok('…and the search still finds Which store is cheaper', await seen(hm, '#optCompare'), '');
     await openSettings(hm); await tap(hm, '#setBack', 900); await hm.locator('#zoomer [data-pill="i1"]').first().click(); await hm.waitForTimeout(900);
     const kept = await hm.evaluate(() => { const s = JSON.parse(localStorage.getItem('ml_cache_v101')); return { t: s.templates, ticked: s.items.find(i => i.id === 'i1').checked }; });

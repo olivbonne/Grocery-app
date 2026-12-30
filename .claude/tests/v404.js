@@ -69,9 +69,8 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       await tap(p, '#pvWeek'); ok('Week has it as well', await seen(p, '#shopMenuP'), '');
 
       /* what the ⋯ had for the week */
-      /* SUPERSEDED by v4.11 (O, Week pages: "save this week, clear this week, and that's it"): two buttons under the days in place of that sheet */ const f = await p.evaluate(() => { const l = document.querySelector('.wklist').getBoundingClientRect(), nav = document.querySelector('#bottomnav').getBoundingClientRect().top; return ['#pwSave', '#pwClear'].map(s => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return { t: b.textContent.trim(), h: r.height, under: r.top >= l.bottom, nav: r.bottom < nav }; }); });
-      /* …and then in the + (v411k) */ await shot(p, 'week');
-      await tap(p, '#pwNext'); ok('on an empty week there is nothing to save or clear', !await seen(p, '#pwSave') && !await seen(p, '#pwClear'), ''); await p.context().close();
+      /* SUPERSEDED by v4.11 (O, "Actions for the week: In the +"): Save week and Clear week are in the + (v411k, v411f) */ ok('nothing for the week in the gear or under its days', !await seen(p, '#pwSave') && !await seen(p, '#pwClear') && !await seen(p, '#pwMore'), ''); await shot(p, 'week');
+      await p.context().close();
     })(), (async () => {
       /* Language */
       const p = await open(390); await tap(p, '#shopMenu', 800); await tap(p, '.optsect[data-sect="Account"]'); await shot(p, 'account');
