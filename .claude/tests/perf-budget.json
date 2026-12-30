@@ -1,12 +1,12 @@
 {
   "measured": {
-    "bytes": 2136806,
-    "ms": 964,
-    "on": "2026-12-29"
+    "bytes": 2346045,
+    "ms": 1741,
+    "on": "2026-12-30"
   },
   "budget": {
-    "bytes": 2243647,
+    "bytes": 2463347,
     "ms": 3000
   },
-  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v4.11: v3.95 to v4.10 (Talk, the recipe form, collections, the empty Shop page, everyone's comments, the fridge photo) used what was left of the 5%, and this one adds 13 KB of words that say which aisle an ingredient is in (js/aisles.js, in English and French) and 4 KB to a recipe's page, less 9 KB of the page editor that is gone: 7 KB over. The first tile still takes about 1 s here. The words are asked for as soon as an item is added, so they can't load later; the page for the printer does."
+  "why": "bytes: measured +5% (exact, so a jump is a real change — raise it in the PR that adds code, and say why); ms: 3x measured, at least 3 s (machines differ, so only a big slowdown fails) | v4.11: 219 KB over v4.10, for one release with occasions, sharing one thing, slides, the + on photos, Regulars, one name for each shop, the week for all lists, print, and the words that say which aisle an ingredient is in. On the same machine the first tile takes 1.7 s where v4.10 took 1.4 s (CPU 4x slower). The shop map (136 KB), the guests' page (18 KB), the feedback page and the fridge photo load only when needed. If start-up has to shrink: js/occasion.js, js/sharing.js, js/regs.js and js/printout.js can be asked for later."
 }

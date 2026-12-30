@@ -18,7 +18,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Look:['Icons' /* v3.92: with the tiles; v3.77: in Shopping */], Shopping:['Store','Sort','Behaviour','Fly to cart','Adding','Prices','Membership','Memberships' /* v4.11: Prices & cards is two, and Cards is no fold of its own */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Look:['Icons' /* v3.92: with the tiles; v3.77: in Shopping */], Shopping:['Behaviour','Fly to cart','Adding','Prices','Membership','Memberships' /* v4.11: Prices & cards is two, and Cards is no fold of its own */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
@@ -117,10 +117,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
 
     /* ── F. the rows with a value ── */
     const val = n=>page.evaluate(n=>document.querySelector(`.optgo[data-optfold="${n}"] .optval`).textContent.trim(), n);
-    ok('Store and Sort say what is chosen', await val('Store')==='Auto-detect' && !!(await val('Sort')), `${await val('Store')} ${await val('Sort')}`);
-    await go('Sort'); await shot('sort'); await tap('[data-opt-sort="alpha"]'); await go('Sort'); /* v3.74: folds it away again */ ok('Picking A–Z shows on the Sort row', await title()==='Shopping' && await val('Sort')==='A–Z', await val('Sort'));
+    /* SUPERSEDED by v4.11 (O, "Shop's page", "The sort button: Named"): Store and Sort are no rows here; the shops have a page (v411n) and the sort a button on the list (v411j) */
     await go('Fly to cart'); await shot('fly'); await tap('[data-opt-fly="slow"]'); await go('Fly to cart'); /* v3.74: folds it away again */ ok('Picking Slow shows on the Fly to cart row', await val('Fly to cart')==='Slow', await val('Fly to cart'));
-    await go('Store'); await shot('store'); await tap('[data-opt-store="home"]'); await go('Store'); /* v3.74: folds it away again */ ok('Picking Home shows on the Store row', await val('Store')==='Home', await val('Store'));
 
     /* ── G. the search ── */
     await home(); await page.fill('#optSearch','meal slots'); await page.waitForTimeout(350); await shot('search');

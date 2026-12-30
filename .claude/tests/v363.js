@@ -69,7 +69,7 @@ const seed = `(() => {
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
   const closeSheet = async id=>{ await page.evaluate(i=>{ const b=document.querySelector(i); if(b) b.click(); }, id); await page.waitForTimeout(500); };
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
-  const view = ()=>page.evaluate(()=>({ recipes:(document.getElementById('pvRecipes')||{getAttribute:()=>null}).getAttribute('aria-selected')==='true',
+  const view = ()=>page.evaluate(()=>({ recipes:!!document.querySelector('#pvRecipes.active'),
     week:!!document.querySelector('.planday'), forD:((document.querySelector('.prfor span')||{}).textContent||'').trim() }));
 
   try{

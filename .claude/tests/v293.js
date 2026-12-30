@@ -117,7 +117,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.26: the Advanced look page moved to js/lookpage.js, where the app's t is A.t — the text is looked for in
        both files. Still protects: the setting says it is for every page, with its French. */
     const lpSrc = fs.readFileSync(path.join(ROOT, 'js', 'lookpage.js'), 'utf8');
-    ok('…and the setting says it is for every page (with its French)', (src + lpSrc).includes('t("The space around every page — Plan, Shop and Settings.")') && fr.includes('"The space around every page — Plan, Shop and Settings."') && fr.includes('"At the till"'));
+    ok('…and the setting says it is for every page (with its French)', (src + lpSrc).includes('t("The space around every page — Recipes, Week, Shop and Settings.")') && fr.includes('"The space around every page — Recipes, Week, Shop and Settings."') && fr.includes('"At the till"'));
 
     /* ── 3. the till prompts from the top ── */
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE+'localStorage.setItem("ml_store","dand"); localStorage.setItem("ml_cardnudge", String(Date.now())); localStorage.setItem("ml_rcptnudge", String(Date.now()));' });
