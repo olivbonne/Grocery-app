@@ -98,6 +98,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const toast = await page.evaluate(()=>(document.querySelector('#toast')||{}).textContent||'');
     ok('the editor saves one aisle per line, in order, for everyone (in the list), skipping blanks',
        am && am.aisles.length===4 && am.aisles[1].n==='3' && am.aisles[1].t==='Bread, spreads & cereal' && am.by==='O', JSON.stringify(am));
+    await page.evaluate(()=>{ for(let i=0;i<3;i++){ const b=document.querySelector('#shBack'); if(b) b.click(); } }); await page.waitForTimeout(300);
     ok('…and says how much of the list it places', /Saved 4 aisles · places 4 of 5 on the list/.test(toast), toast);
     await menu('smAisle');   // SUPERSEDED by v3.23: the count was on the Settings button; reopened, the editor holds the 4 aisles
     ok('…and the button then says how many aisles', (await page.locator('#amText').inputValue()).split('\n').filter(x=>x.trim()).length===4, '');

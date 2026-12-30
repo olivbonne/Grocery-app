@@ -1979,6 +1979,7 @@ export const FR = {
   "For {n}. Change {x}": "Pour {n}. Modifier {x}",
   "Pick another one for {d}": "Choisissez-en un autre pour {d}",
   // v4.11: shops, one home week, sharing, occasions
+  "Your list":"Votre liste",
   "You’re in. This is the week you share now":"C’est fait. Voici la semaine que vous partagez", "Show all {n}":"Tout afficher ({n})", "{x}: its aisle order and prices":"{x} : l’ordre de ses rayons et ses prix",
   "Location is off — tap Auto-detect in Settings › Shopping › Your shops":"La position est désactivée — touchez Détection auto dans Réglages › Courses › Vos magasins", "1 recipe is with {x}":"1 recette est avec {x}",
   "{n} recipes are with {x}":"{n} recettes sont avec {x}",

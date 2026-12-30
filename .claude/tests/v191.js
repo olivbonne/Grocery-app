@@ -98,25 +98,16 @@ const MODEL_ERR = { status:502, body:{ error:'The recipe reader\'s model is no l
        (await where())==='plan' && (await meals()).some(m=>/Bolognese/i.test(m)),
        JSON.stringify({page:await where(), meals:await meals()}));
 
-    await pick('v102');
-    ok('picking another list from the Plan page stays on Plan', (await where())==='plan', await where());
-    ok('…and it really switched — the name in the bar is the new list\'s',
-       /Hardware/.test(await title()), await title());
-    /* The title alone would pass if the switch half-happened, so the body has to agree with it. */
-    ok('…and the plan under it is the new list\'s, not the old one\'s',
-       (await meals()).some(m=>/Fish pie/i.test(m)) && !(await meals()).some(m=>/Bolognese/i.test(m)),
-       JSON.stringify(await meals()));
-    ok('…and the switcher closed behind it',
-       await page.evaluate(()=>!document.querySelector('#listsBg')), '');
-
-    /* Picking the list you are already on returns early, before any of the page-restoring code —
-       so it is its own path and has to be checked as one. */
-    await pick('v102');
-    ok('picking the list you are already on also stays on Plan', (await where())==='plan', await where());
-
+    /* SUPERSEDED by v4.11 (O, "One home week"): a list is chosen on Shop, and the week is the same whichever list is open. Still protected: switching never leaves the page it was done on,
+       and really switches */
     /* NOT CHANGED: this must not have become "always stay on Plan". */
     await tap('#cartNavP');
     ok('precondition: back on the Shop page', (await where())==='shop', await where());
+    await pick('v102');
+    ok('it really switched — the name in the bar is the new list\'s', /Hardware/.test(await title()) && (await where())==='shop', await title());
+    await tap('#weekNav'); await openPast();
+    ok('…and the week is still the home\'s', (await meals()).some(m=>/Bolognese/i.test(m)), JSON.stringify(await meals()));
+    await tap('#cartNavP');
     await pick('v101');
     ok('switching from the Shop page still leaves you on Shop', (await where())==='shop', await where());
     ok('…having switched there too', /Groceries/.test(await title()), await title());

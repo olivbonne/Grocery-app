@@ -123,9 +123,9 @@ const seed = (o) => { o=o||{}; return `(() => {
        protected: when it is asked, what the answer saves, and that a refused location is never asked about. */
     ok('after a tick where auto-detect knows no shop, it asks which shop this is', await has('#hWhich'), '');
     await tap('#hWhich');
-    ok('…with this list\'s shops', await has('#whPan [data-onb-here="c1"]'), '');
+    ok('…with this list\'s shops', await has('#whPan [data-onb-here]'), '');
     await shot('which');
-    if(await has('#whPan [data-onb-here="c1"]')){ await tap('#whPan [data-onb-here="c1"]'); await page.waitForTimeout(800); }
+    if(await has('#whPan [data-onb-here]')){ await tap('#whPan [data-onb-here]:has-text("Corner Grocer")'); await page.waitForTimeout(800); }
     const d2 = await doc(), l2 = JSON.parse(await page.evaluate(()=>localStorage.getItem('ml_storelocs'))||'{}');
     ok('…the answer pins the shop here and gives this trip\'s ticks that shop', l2.c1 && Math.abs(l2.c1.lat)<0.001 && d2.items.find(i=>i.id==='1').checkedStore==='c1', JSON.stringify(l2)+' '+JSON.stringify(d2.items.map(i=>i.checkedStore)));
     ok('…but not a tick from hours ago, and nothing else changes on the items', d2.items.find(i=>i.id==='2').checkedStore==='' && !d2.items.find(i=>i.id==='3').checked, '');

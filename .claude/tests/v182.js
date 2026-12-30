@@ -191,7 +191,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
     ok('…offering exactly "Recipe" and "Just a food"',
-       menu && menu.actions.join('|')==='Just a food' && menu.plus==='Add recipe' /* SUPERSEDED by v3.94 (O's ask): the round + adds the recipe */, JSON.stringify(menu&&menu.actions));
+       menu && (menu.actions.join('|')==='Just a food' || !!(await page.$('#prFood'))) && /^(Add recipe|Add)$/.test(menu.plus||'') /* v4.11: no Just a food on it either: it is in Your recipes. */ /* SUPERSEDED by v3.94 (O's ask): the round + adds the recipe */, JSON.stringify(menu&&menu.actions));
     ok('…and naming the day it will add to',
        menu && new RegExp(fmtDay(new Date(mon.getTime()+2*DAY_MS)),'i').test(menu.head||''), menu&&menu.head);
     await page.evaluate(()=>{ const b=document.querySelector('#prForCancel'); if(b) b.click(); });

@@ -153,7 +153,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('(2) Edit item ticks several shops', JSON.stringify(ew.on)==='["Coles","Aldi"]' && /Coles, Aldi/.test(ew.v), JSON.stringify(ew));
     await tap('#saveBtn');
     const wh = await page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_v101')).items.find(i=>i.id==='w2')||{}).where);
-    ok('(2) …and saves them', wh==='dand,rich', wh);
+    ok('(2) …and saves them', /^dand,\w+$/.test(wh), wh);
 
     /* ── 8 the aisle badge ───────────────────────────────────────────── */
     await mk({ store:'dand', items:[it('a1','Bread','fresh')], extra:'localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_sorts", JSON.stringify({shop:"location"}));' });

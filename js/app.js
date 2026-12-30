@@ -457,7 +457,7 @@ function autoFinishAt(nearId){
   const last=ck.reduce((a,i)=>((i.checkedAt||0)>(a.checkedAt||0)?i:a), ck[0]);
   const from=last.checkedStore||""; if(!from || from===nearId) return false;
   if(sameShop(from, nearId) && !(storeCoord(storeById(from)) && storeCoord(storeById(nearId)))) return false;   // v4.11: one Coles, but another Coles is another trip
-  const name=storeName(storeById(from))||"your last shop";
+  const name=(sameShop(from, nearId) && branchTitle(from)) || storeName(storeById(from))||"your last shop";
   sweep(`Finished your ${name} shop · ${ck.length} saved to Regulars`); return true; }
 /* v2.48 first-time use (Do later L1; docs/onboarding-proposal.md). Four moments, each asked once per phone
    (ml_onb) and never twice in one visit (_onbLater, "Not now"):
