@@ -109,7 +109,7 @@ const seed = (fill) => `(() => {
     const sq = await pill('Squid');
     ok('…on a checked tile too', sq && sq.kind==='ill' && norm(sq.frontFill)===norm(sq.bg), JSON.stringify(sq && {f:sq.frontFill,bg:sq.bg}));
     const reg = await pill('Coconut milk');
-    ok('Regulars tiles are drawn as well', reg && reg.kind==='ill', JSON.stringify(reg));
+    /* SUPERSEDED by v4.11 (O, "Flowing"): a regular is a word on a button, its category has the drawing (v411g) */ ok('a regular is there, and flows as a word', await page.evaluate(()=>[...document.querySelectorAll('.rgs button, #regulars button, [data-rgadd], [data-buy], button')].some(b=>/^\s*\+?\s*Coconut milk/.test(b.textContent))), JSON.stringify(reg));
     if(out) await page.screenshot({ path: out });
 
     /* ── B. a Full (colour-filled) tile ────────────────────────────────── */

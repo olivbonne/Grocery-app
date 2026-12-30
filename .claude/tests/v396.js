@@ -52,7 +52,7 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
     ok('…with a ‹ that says where it goes, a finger wide', back.l === 'Back to Shop' && back.w >= 44 && back.h >= 44, JSON.stringify(back)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-settings.png') });
     await tap(pg, '#setBack', 900); ok('…and goes back to Shop', await page(pg) === 'shop', await page(pg));
     await tap(pg, '#planNav', 900);
-    await tap(pg, '#shopMenuP', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Plan', '');
+    await tap(pg, '#shopMenuP', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Recipes', '');
     await tap(pg, '.optsect[data-sect="Look"]'); await pg.locator('[data-style-use="b"]:visible').first().click(); await pg.waitForTimeout(2600);
     ok('a style put on in Look reloads to Look', await title(pg) === 'Look' && await pg.evaluate(() => localStorage.getItem('ml_theme')) === 'dark', await title(pg));
     await tap(pg, '#lookBack'); await tap(pg, '#setBack', 900); ok('…and the ‹ still goes back to Plan', await page(pg) === 'plan', await page(pg));

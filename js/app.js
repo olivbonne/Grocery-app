@@ -487,7 +487,7 @@ function onbWire(){
   on("#onbPinLater", ()=>{ _onbLater["pin:"+storeSel]=1; render(); });
   on("#onbPinNever", ()=>{ const id=storeSel; onbSet(o=>{ o.pin=o.pin||{}; o.pin[id]="never"; }); render(); });
   app.querySelectorAll("[data-onb-here]").forEach(b=>b.onclick=()=>{ const id=pickKey(b.dataset.onbHere); _whichOpen=false; render();
-    const backfill=()=>{ for(const it of (state.items||[])){ if(it.checked && !it.checkedStore && (Date.now()-(it.checkedAt||0))<3*3600000){ it.checkedStore=id; markDirty(it.id); } } save(); };
+    const backfill=at=>{ const b=at||id; for(const it of (state.items||[])){ if(it.checked && !it.checkedStore && (Date.now()-(it.checkedAt||0))<3*3600000){ it.checkedStore=b; markDirty(it.id); } } save(); };   // v4.11: the very shop it was pinned as; the chain's id would look like another trip and finish the cart
     if(!hasGeolocation()){ backfill(); showToast(t("Location not available here")); render(); return; }
     pinStoreHere(id, backfill); });
   /* v4.06 "Which shop?", under the list's name. The pin opens it too while it is asked, and says so with a dot. */
@@ -524,11 +524,11 @@ function pinStoreHere(id, onDone, spot){   // v2.48 setStoreHere's body for any 
   /* v3.40 (the household): the precise reading, best of a few; and a shop saved here no longer wipes the saved spot of any other shop
      within 120 m (v1.28) — two stalls a few metres apart both keep theirs, and the app asks between them when it cannot tell */
   (spot ? Promise.resolve({ coords:{ latitude:spot.lat, longitude:spot.lng, accuracy:0 } }) : bestFix()).then(   // v4.11: the built-in map's own spot
-    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.round(+pos.coords.accuracy||0); { const b=branchHere(id, here); if(b!==id){ if(storeSel===id){ storeSel=b; localStorage.setItem("ml_store", b); } id=b; save(); } }
+    pos=>{ const here={lat:pos.coords.latitude,lng:pos.coords.longitude}, acc=Math.round(+pos.coords.accuracy||0); { const b=branchHere(id, here); if(b!==id){ if(storeSel===id){ storeSel=b; localStorage.setItem("ml_store", b); } for(const it of (state.items||[])) if(it.checked && it.checkedStore===id && (Date.now()-(it.checkedAt||0))<3*3600000){ it.checkedStore=b; markDirty(it.id); } id=b; save(); } }   // what was just ticked here goes with it
       storeLocs[id]={ lat:here.lat, lng:here.lng, n:1 }; localStorage.setItem("ml_storelocs", JSON.stringify(storeLocs));
       _lookAt=0; locState = spot && storeSel==="auto" ? { checked:true, busy:false, ts:Date.now(), err:0, nearId:id, dist:0, here, acc:0 } : { checked:false, busy:false, ts:0, err:0, nearId:null, dist:Infinity };   // force a fresh detection; a spot from the map was just answered with Yes
       showToast(tf("Saved {x} ✓", { x:storeName(storeById(id))||t("store") }) + (acc ? " · " + tf("±{n} m", { n:acc }) : ""));
-      onDone && onDone(); render(); },
+      onDone && onDone(id); render(); },
     err=>{ showToast("Couldn’t get location — check permissions"); });
 }
 // Known stores. Coords are best-estimate centres; refine on-site with “Set … location here”.
@@ -1176,7 +1176,7 @@ function sortBarHTML(){ const now = sortNow(), st = locActive() ? activeStore() 
   return `<div class="lbar"><span class="lbsort"><button class="lbbtn" id="lsBtn" aria-haspopup="menu" aria-expanded="${sortOpen}" aria-label="${esc(tf("Sorted by {x}, change", { x:t(SORT_NAME[now]) }))}">${t(SORT_NAME[now])}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${sortOpen ? `<span class="lbbg" id="lsBg"></span><span class="lbmenu" role="menu" aria-label="${t("Sort")}">${["cat", "location", "alpha"].map(k=>`<button role="menuitemradio" data-lsort="${k}" aria-checked="${k===now}"${k==="location" && !st ? " disabled" : ""}><span>${t(SORT_NAME[k])}${k==="location" ? `<small>${st ? esc(storeName(st)) : t("When you’re in a shop")}</small>` : ""}</span>${k===now ? LOW_TICK : ""}</button>`).join("")}</span>` : ""}</span></div>`; }
 function wireSortBar(){ const b=app.querySelector("#lsBtn"); if(b) b.onclick=()=>{ sortOpen=!sortOpen; render(); }; const g=app.querySelector("#lsBg"); if(g) g.onclick=()=>{ sortOpen=false; render(); };
   app.querySelectorAll("[data-lsort]").forEach(b=>b.onclick=()=>{ sortOpen=false; setSort(b.dataset.lsort); }); }
-/* v3.92 (O's ask): the recipes on Plan have the same five layouts as the tiles on Shop, and a switch says whether the two differ. They do until it is turned
+/* v3.92 (O's ask): the recipes have the same five layouts as the tiles on Shop, and a switch says whether the two differ. They do until it is turned
    off: a phone that has touched neither key shows its recipes two across, as before. Both are part of the LOOK, so neither is in APP_EXCLUDE:
    ml_rcpcols (0 variable, 1 list, 2 to 4 across; nothing stored = 2) and ml_looksame ("1" = the recipes follow Shop's tiles; Plan's own pick is kept). */
 function looksApart(){ try{ return localStorage.getItem("ml_looksame")!=="1"; }catch(e){ return true; } }
@@ -7686,10 +7686,10 @@ function optionsBody(){
     <i class="optgap"></i>${/* v3.92 (O: "move the tile settings into looks, and have a toggle allowing different look for plan and shop"): the tiles are here, from Shopping. Off: one row for both; on: a row each */""}${subhead("Tiles")}
     ${(() => { const looks = (attr, now, grouped) => '<div class="seg segfull seg4 seg5 seglook">' + QUICK_LOOKS.map(q => `<button ${attr}="${q.id}" class="${now===q.id?'on':''}" aria-label="${t(q.label)}">${lookPic(q.id, grouped)}<span>${t(q.short)}</span></button>`).join("") + '</div>', two = looksApart();
       const how = `<div class="opthint">${t("Sets how many tiles sit across: List (one per row), Simple (2), Comfortable (3), Compact (4), Variable (each as wide as its words). Colours and everything else stay as they are — Advanced tile look, below, has every detail.")}</div>`;
-      return `${rowNL(t("Different look for Plan and Shop"), `<div class="seg optsw"><button data-opt-apart="1" class="${two?'on':''}">${t("On")}</button><button data-opt-apart="0" class="${!two?'on':''}">${t("Off")}</button></div>`)}
-    <div class="opthint">${t("On: the items on Shop and the recipes on Plan each have their own layout. Off: one layout for both.")}</div>
-    ${rowNL(two ? t("Items on Shop") : t("Items on Shop, recipes on Plan"), looks("data-opt-qlook", quickLookNow(), catOn), 1)}
-    ${how}${two ? rowNL(t("Recipes on Plan"), looks("data-opt-rlook", recipeLookNow(), false), 1) : ""}`; })()}
+      return `${rowNL(t("Different look for Recipes and Shop"), `<div class="seg optsw"><button data-opt-apart="1" class="${two?'on':''}">${t("On")}</button><button data-opt-apart="0" class="${!two?'on':''}">${t("Off")}</button></div>`)}
+    <div class="opthint">${t("On: the items on Shop and the recipes each have their own layout. Off: one layout for both.")}</div>
+    ${rowNL(two ? t("Items on Shop") : t("Items and recipes"), looks("data-opt-qlook", quickLookNow(), catOn), 1)}
+    ${how}${two ? rowNL(t("Recipes"), looks("data-opt-rlook", recipeLookNow(), false), 1) : ""}`; })()}
     ${rowNL(t("Regulars on Shop"), regSeg("data-opt-reglay", REG_LAY, regLay()), 1)}
     <div class="opthint">${t("Your regulars and More groceries, at the end of Shop. Variable: each as wide as its words.")}</div>
     ${rowNL(t("Their categories"), regSeg("data-opt-regcat", REG_CAT, regCat()), 1)}
@@ -7734,8 +7734,8 @@ function optionsBody(){
     <i class="optsubat" data-optsub=""></i>${/* v4.11 (O: "store, sort, behaviour, adding … that be under your shop") */""}
     <button class="optgo optfold" data-optfold="Adding" aria-expanded="${optFolds.has("Adding")}"><span class="optsname">${t("Adding")}</span><span class="optcaret" aria-hidden="true"></span></button><i class="optsubat" data-optsub="Adding"></i>${subhead("Adding")}
     ${/* the round +: this phone's own side and order */srchAlign()==="bar" ? `${row(t("The + sits on the"), `<div class="seg"><button data-opt-addside="l" class="${addSide()==="l"?'on':''}">${t("Left")}</button><button data-opt-addside="r" class="${addSide()==="r"?'on':''}">${t("Right")}</button></div>`)}
-    <div class="opthint">${t("On Shop and on Plan. Its colours, and the order of what it opens, are in Look › Advanced look › + button.")}</div>` : ""}
-    ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes on the Plan page have their own reader and work either way.")}</div>` : ""}
+    <div class="opthint">${t("On Shop, Recipes and Week. Its colours, and the order of what it opens, are in Look › Advanced look › + button.")}</div>` : ""}
+    ${(view!=="lists") ? `${row(t("Smart add"), `<div class="seg optsw"><button data-opt-smart="1" class="${smartOn()?'on':''}">${t("On")}</button><button data-opt-smart="0" class="${!smartOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("The ✨ button in the add bar. Type or paste a whole list or a recipe — “2 kg chicken, milk and eggs for pancakes” — and it becomes separate items with amounts and categories. What you type is sent to the AI reader; nothing else. Recipes have their own reader and work either way.")}</div>` : ""}
     ${canTalkRec() ? `${row(t("Talk without the keyboard"), `<div class="seg optsw"><button data-opt-talkrec="1" class="${talkRecOn()?'on':''}">${t("On")}</button><button data-opt-talkrec="0" class="${!talkRecOn()?'on':''}">${t("Off")}</button></div>`)}<div class="opthint">${t("Talk listens as soon as you press it, and your voice goes to Google to become text; the app keeps no recording. Off, Talk opens the keyboard, whose own microphone is Apple's. Each phone has its own choice.")}</div>` : ""}
     ${row(t("New items in Regulars"), `<div class="seg optsw"><button data-opt-regnow="1" class="${regNowPref()?'on':''}">${t("On")}</button><button data-opt-regnow="0" class="${!regNowPref()?'on':''}">${t("Off")}</button></div>`)}
     <div class="opthint">${t("What you add with + is kept in Regulars straight away, not only after a shop.")}</div>
@@ -7880,7 +7880,7 @@ function renderSettingsPage(){
       <header>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           ${(setLook || optPg) ? `<button class="backbtn" id="lookBack" aria-label="${t("Back to Settings")}">‹</button><span class="title disp" role="heading" aria-level="1">${t(setLook ? lookName(lookArea) : optPg)}</span>`
-                    : `<button class="backbtn" id="setBack" aria-label="${t(settingsFrom ? "Back to Shop" : "Back to Plan")}">‹</button><span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
+                    : `<button class="backbtn" id="setBack" aria-label="${t(settingsFrom ? "Back to Shop" : planView==="recipes" ? "Back to Recipes" : "Back to Week")}">‹</button><span class="title disp" role="heading" aria-level="1">${t("Settings")}</span>`}
         </div>
         <div style="display:flex;align-items:center;gap:8px">${updChip()}${syncChip()}</div>
       </header>

@@ -102,7 +102,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…and says how much of the list it places', /Saved 4 aisles · places 4 of 5 on the list/.test(toast), toast);
     await menu('smAisle');   // SUPERSEDED by v3.23: the count was on the Settings button; reopened, the editor holds the 4 aisles
     ok('…and the button then says how many aisles', (await page.locator('#amText').inputValue()).split('\n').filter(x=>x.trim()).length===4, '');
-    await tap('#amClose'); await openSettings(page);
+    await tap('#amClose'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.evaluate(()=>{ for(let i=0;i<4;i++){ const b=document.querySelector('#shBack, #spClose, #shClose'); if(b) b.click(); } }); await page.waitForTimeout(400); await openSettings(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
     ok('a backup carries the aisle maps', bk.list && bk.list.aislemap && bk.list.aislemap.dand && bk.list.aislemap.dand.aisles.length===4, '');

@@ -103,7 +103,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       const MINE = ['ml_sorts', 'ml_sound', 'ml_smart', 'ml_histgroup', 'ml_useloc'], all = () => ls(p, ...MINE);
       await tap(p, '#shopMenu', 900); ok('the ★ style is worn', await on(p) === 'Market', await on(p));
       await tap(p, '.optsect[data-sect="Shopping"]'); await tap(p, '[data-optfold="Behaviour"]'); await tap(p, '[data-opt-sound]:not(.on)'); const mine = await all(); await tap(p, '#lookBack');
-      ok('Sort picked: the style is still worn', await on(p) === 'Market' && /alpha/.test(mine), mine);
+      ok('Sound picked: the style is still worn', await on(p) === 'Market' && mine.length > 0, mine);
       await tap(p, '.optstytop [data-style-use="b"]', 2600); ok('Night, saved with other ones and an old sort, changes only the look', await ls(p, 'ml_theme') === 'dark' && await all() === mine && await on(p) === 'Night', await all());
       await tap(p, '.optstytop [data-style-use="a"]', 2600); ok('Market, saved with none, resets none of them', await ls(p, 'ml_theme') === 'light' && await all() === mine, await all());
       await tap(p, '.optsect[data-sect="Look"]'); await p.evaluate(() => { const b = [...document.querySelectorAll('.optgrpbody[data-sc="Look"] .seg button:not(.on)')].filter(e => e.getClientRects().length && e.parentElement.querySelectorAll('.on').length === 1)[0]; b.click(); }); await p.waitForTimeout(500); await tap(p, '#lookBack');

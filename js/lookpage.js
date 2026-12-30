@@ -18,7 +18,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
       <div class="numbtns"><button id="optNumSave" class="colbtn2">${A.t("Set as my default")}</button>${
         hasNumDefs()?`<button id="optNumReset" class="colbtn2">${A.t("Reset to mine")}</button>`:""
       }<button id="optNumFactory" class="colbtn2">${A.t("Factory default")}</button></div></div></div>
-    <div class="opthint">${A.t("The space around every page — Plan, Shop and Settings.")}</div>
+    <div class="opthint">${A.t("The space around every page — Recipes, Week, Shop and Settings.")}</div>
     ${/* v1.75 item 3: the two page-change controls sit with Text size and the wallpaper — the settings
           that change how the whole app looks and moves rather than one part of it. */""}
     ${/* v3.49: one row — the direction is automatic */""}
@@ -92,7 +92,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
 
     ${sectHR("The + button")}
     ${rowNL(A.t("Place"), `<div class="addplace">${A.addPlaceHTML("data-opt-srchalign", "data-opt-addside")}</div>`)}
-    ${/* beside the bar, the wide button's own rows would do nothing; over the list, the round one's */srchAlign()==="bar" ? `<div class="opthint">${A.t("The round + is on Shop and on Plan. It takes the bar's height and your accent colour. Over the list it is a wide button, on Shop only.")}</div>
+    ${/* beside the bar, the wide button's own rows would do nothing; over the list, the round one's */srchAlign()==="bar" ? `<div class="opthint">${A.t("The round + is on Shop, Recipes and Week. It takes the bar's height and your accent colour. Over the list it is a wide button, on Shop only.")}</div>
     ${rowNL(A.t("Colours"), A.addColsHTML())}
     <div class="opthint">${A.t("For the buttons that open when you press +. A style carries them.")}</div>
     ${rowNL(A.t("Order on Recipes"), A.addOrdHTML("plan"))}

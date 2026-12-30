@@ -106,7 +106,7 @@ const seed = `(() => {
     ok('what repeats is the bell alone: it rings from its first moment, with no ticking before it', rp.loop && rp.start>.1 && rp.weakest>.1 && rp.len>4 && rp.len<5, JSON.stringify(rp));
     ok('…with a small pause, about a second, before it rings again', rp.quiet>=.7 && rp.quiet<=1.3, JSON.stringify(rp));
     ok('…round after round, never back to the ticking', rp.rounds>=2 && rp.same && !rp.paused, JSON.stringify(rp));
-    await RF.closeSheets(page); await tap('#pvRecipes', 700);
+    await RF.closeSheets(page); await page.evaluate(()=>document.querySelector('#pvRecipes').click()); /* the bar that rings is over the tabs (v3.78), so not by a tap */ await page.waitForTimeout(700);
     const r3 = await loud(4500), b2 = await bar();
     if(out) await page.screenshot({ path:shot('elsewhere') }); ok('it goes on after the recipe is closed, on another page', !!b2 && b2.free && r3>0.05, JSON.stringify([b2,r3]));
     await tap('#timerBar .tbar', 500); const s1 = await ears(); await page.waitForTimeout(3800); const s2 = await ears();
@@ -153,14 +153,14 @@ const seed = `(() => {
 
     /* ── E. the ticks cannot be read; the sound file does not come ── */
     for(const [name, how] of [['the ticks cannot be read', ()=>page.evaluate(()=>{ OfflineAudioContext.prototype.decodeAudioData = AudioContext.prototype.decodeAudioData = ()=>Promise.reject(new Error('no')); })], ['the sound file does not come', ()=>ctx.route('**/js/eggtimer.js*', r=>r.abort())]]){
-      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await how(); await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page);
+      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await how(); await RF.toWeek(page);
       await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod'); await tap(T6, 700); await pass_(361); const l = await loud(3000);
       ok(name+': the bell still rings, and stops', l>0.05 && !!(await bar()) && (await tap('#timerBar .tbar', 400), !(await bar())), String(l)); }
     await ctx.unroute('**/js/eggtimer.js*');
 
     /* ── F. the element is refused, or says yes and stands still: the engine rings instead; and the test in Settings ── */
     for(const [name, how] of [['the phone refuses the element', 'deny'], ['the element says yes and stands still', 'dead']]){
-      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page);
+      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await RF.toWeek(page);
       await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod'); await tap(T6, 900); await page.evaluate(k=>{ window.__ears[k] = true; }, how); await pass_(361); await page.waitForTimeout(900);
       const l = await loud(4500), q = await ears(); ok(name+': the engine rings instead', l>0.05 && q.src===1 && q.state==='running' && !q.on, JSON.stringify([l,q]));
       const lp = await page.evaluate(()=>window.__ears.at.slice(0,2)); ok('…the bell and the pause again and again, not the ticking', lp[0]>TICKS-.3 && lp[1]-lp[0]>4 && lp[1]-lp[0]<5, JSON.stringify(lp));

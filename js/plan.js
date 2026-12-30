@@ -363,7 +363,7 @@ function planReuseSheet(){ const off=A.planWeek, L=planReuseList(off);
     <div class="disp" style="font-weight:800;font-size:18px;margin-bottom:2px">${A.t("Copy a week")}</div>
     <p class="ppsub">${A.tf("Into {x}. Days you’ve already planned stay as they are.", { x:A.esc(off===0 || off===1 ? weekLabel(off).toLowerCase() : weekLabel(off)) })}</p>
     ${L.past.length ? `<p class="palabel">${A.t("Your weeks")}</p>${L.past.map(x=>row(x, `data-pwcopy="${x.off}"`)).join("")}` : ""}
-    ${L.saved.length ? `<p class="palabel">${A.t("Saved weeks")}</p>${L.saved.map(x=>row(x, `data-pwapply="${A.esc(x.id)}"`, `<button class="precdel" data-pwdel="${A.esc(x.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(x.name) })}">×</button>`)).join("")}` : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it, then tap Save week under its days.")}</p>`}
+    ${L.saved.length ? `<p class="palabel">${A.t("Saved weeks")}</p>${L.saved.map(x=>row(x, `data-pwapply="${A.esc(x.id)}"`, `<button class="precdel" data-pwdel="${A.esc(x.id)}" aria-label="${A.tf("Delete {x}", { x:A.esc(x.name) })}">×</button>`)).join("")}` : `<p class="hint" style="text-align:left">${A.t("To keep a week for later, plan it, then press + and Save week.")}</p>`}
     <button class="optaction" id="ruCancel">${A.t("Cancel")}</button>
   </div></div>`; }
 function weekDates(off){ const s=weekStart(off), e=new Date(s.getTime()+6*A.DAY_MS), f=d=>d.toLocaleDateString(A.dateLoc(),{day:"numeric",month:"short"}).replace(/\.$/,""); return A.tf("{a} to {b}", { a:f(s), b:f(e) }); }

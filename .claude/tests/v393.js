@@ -38,10 +38,10 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
       await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1900); return pg; };
     /* every part of the row, left to right, with its box; for the count and the name, whether their text is cut */
     const row = pg => pg.evaluate(() => { const box = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; }, q = s => document.querySelector('.topfix ' + s);
-      const parts = [['name', '.lsname'], ['chev', '.lschev'], ['count', '.hcount'], ['shop', '#tcShop'], ['receipt', '#tcRcpt'], ['card', '#tcCard'], ['dots', '.hshare']].filter(([, s]) => q(s)).map(([n, s]) => ({ n, ...box(q(s)) }));
-      const n = q('.lsname'), c = q('.hcount'), sub = q('.hsub');
+      const parts = [['name', '.lsname, .tabttl'], ['chev', '.lschev'], ['count', '.hcount'], ['shop', '#tcShop'], ['receipt', '#tcRcpt'], ['card', '#tcCard'], ['dots', '.hshare']].filter(([, s]) => q(s)).map(([n, s]) => ({ n, ...box(q(s)) }));
+      const n = q('.lsname') || q('.tabttl'), c = q('.hcount'), sub = q('.hsub');
       return { parts, order: parts.map(p => p.n).join(), gaps: parts.slice(1).map((p, i) => Math.round((p.l - parts[i].r) * 10) / 10), cut: n.scrollWidth > n.clientWidth, count: c ? c.textContent : null, countWhole: !c || c.scrollWidth <= c.clientWidth + 1, sub: sub ? sub.textContent.trim() : '', subIn: !sub || (box(sub).b <= box(document.querySelector('#topfix')).b && sub.getBoundingClientRect().right <= (q('.hgrp').getBoundingClientRect().left + 1)),
-        h: Math.round(box(document.querySelector('#topfix')).h), sw: document.documentElement.scrollWidth, vw: innerWidth, label: q('#listSwitch').getAttribute('aria-label') }; });
+        h: Math.round(box(document.querySelector('#topfix')).h), sw: document.documentElement.scrollWidth, vw: innerWidth, label: (q('#listSwitch') || q('.tabttl')).getAttribute('aria-label') || q('.tabttl').textContent }; });
     const oneRow = r => { const mid = r.parts.filter(p => ['shop', 'receipt', 'card', 'dots'].includes(p.n)).map(p => (p.t + p.b) / 2); return Math.max(...mid) - Math.min(...mid) <= 1.5 && r.gaps.every(g => g >= -0.6) && r.parts[0].l >= 8 && r.vw - r.parts[r.parts.length - 1].r >= 0 && r.sw <= r.vw; };
     const brief = r => JSON.stringify({ o: r.order, g: r.gaps, h: r.h, cut: r.cut, c: r.count, s: r.sub, w: r.parts.map(p => Math.round(p.w)) });
     const ORDER = 'name,chev,count,shop,receipt,card,dots', LONG = 'Christmas at the beach house';
@@ -71,9 +71,9 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     const shops = await pg.evaluate(() => ({ rows: [...document.querySelectorAll('#spSheet [data-sm-store]')].map(b => b.textContent.trim()), on: [...document.querySelectorAll('#spSheet .on')].map(b => b.dataset.smStore).join(), h: Math.min(...[...document.querySelectorAll('#spSheet .sprow1')].map(b => b.getBoundingClientRect().height)) }));
     ok('the pin opens the shops, with the one in use marked', shops.on === 'home' && shops.rows.includes('Coles') && shops.rows[0] === 'Auto-detect' && shops.h >= 40, JSON.stringify(shops));
     await pg.locator('#spSheet [data-sm-store="c:coles"]').click(); await pg.waitForTimeout(500); r = await row(pg);
-    ok('…a pick closes them, and the shop is under the name and in the pin\'s words', !(await seen(pg, '#spSheet')) && r.sub === 'Coles' /* v4.11: one name for each chain */ && r.h === H && await pg.evaluate(() => document.querySelector('#tcShop').getAttribute('aria-label')) === 'Shop: Coles Vic Garden', brief(r));
+    ok('…a pick closes them, and the shop is under the name and in the pin\'s words', !(await seen(pg, '#spSheet')) && r.sub === 'Coles' /* v4.11: one name for each chain */ && r.h === H && await pg.evaluate(() => document.querySelector('#tcShop').getAttribute('aria-label')) === 'Shop: Coles', brief(r));
     await pg.locator('#tcShop').click(); await pg.waitForTimeout(300); await pg.locator('#spClose').click(); await pg.waitForTimeout(300);
-    ok('…and Close leaves the shop as it was', !(await seen(pg, '#spSheet')) && (await row(pg)).sub === 'Coles Vic Garden', '');
+    ok('…and Close leaves the shop as it was', !(await seen(pg, '#spSheet')) && (await row(pg)).sub === 'Coles', '');
 
     /* the cards: at the shop its own card, at home all of them, with none the way to add one */
     await pg.locator('#tcCard').click(); await pg.waitForTimeout(500);
@@ -91,7 +91,7 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
 
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: Plan's row at 320 */
     await none.keyboard.press('Escape'); const pl = wide.find(s => s.w === 320 && !s.long).pg; await pl.locator('#planNav').click(); await pl.waitForTimeout(700); r = await row(pl);
-    ok('Plan at 320: the name and the gear in one row, no count and no cards' /* SUPERSEDED by v3.97 (the household: "on plan page remove card") */, r.order === 'name,chev,dots' && oneRow(r) && r.label === 'Groceries', brief(r));
+    ok('Plan at 320: the name and the gear in one row, no count and no cards' /* SUPERSEDED by v3.97 (the household: "on plan page remove card") */, r.order === 'name,dots' && oneRow(r) && r.label === 'Recipes' /* v4.11: the tab's name, as there is one home week */, brief(r));
 
     /* the cart, above the bar */
     const cart = p => p.evaluate(() => { const b = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height) }; };
@@ -117,7 +117,7 @@ const CARDS = [{ id: 'c1', name: 'Flybuys', chain: 'coles', num: '60081234123412
     const dk = await open(390, { at: 'cg', done: 4, keys: { ml_theme: 'dark' } });
     const con = await dk.evaluate(() => { const rgb = s => (s.match(/[\d.]+/g) || []).slice(0, 4).map(Number), lum = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
       const under = e => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length < 4 || c[3] > .9) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
-      return ['.lsname', '.hcount', '#tcShop', '#tcRcpt', '#tcCard', '.hshop', '.chk-n', '#sweepBtn'].map(s => { const e = document.querySelector(s), a = lum(rgb(getComputedStyle(e).color)), b = lum(under(e)); return [s, Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 10) / 10]; }); });
+      return ['.lsname', '.hcount', '#tcShop', '#tcRcpt', '#tcCard', '.hsub', '.chk-n', '#sweepBtn'].map(s => { const e = document.querySelector(s), a = lum(rgb(getComputedStyle(e).color)), b = lum(under(e)); return [s, Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 10) / 10]; }); });
     ok('in the dark theme every part of the row and the cart can be read (4.5 to 1; icons and Done, which is large and bold, 3 to 1)', con.every(([s, v]) => v >= (s.startsWith('#') ? 3 : 4.5)), JSON.stringify(con));
     ok('no errors', !errors.length, errors.join(' | '));
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

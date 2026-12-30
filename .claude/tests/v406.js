@@ -75,7 +75,7 @@ const SHOPS = ['Coles', 'Woolworths', 'Aldi', 'Asian Richmond', 'Asian Glenferri
     await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('ml_onb')); o.whichDay = '2026-01-01'; localStorage.setItem('ml_onb', JSON.stringify(o)); });
     await pg.reload(); await pg.waitForTimeout(1700); ok('…and asked again another day', await has(pg, '#hWhich'), '');
     await tap(pg, '#hWhich'); const vic = await pg.evaluate(() => [...document.querySelectorAll('#whPan [data-onb-here]')].find(b => b.textContent === 'Coles').dataset.onbHere); await tap(pg, `#whPan [data-onb-here="${vic}"]`); await pg.waitForTimeout(900);
-    ok('a shop: it is saved here, its name takes the question\'s place', /Coles Vic Garden/.test(await pg.textContent('.hsub')) && !(await has(pg, '#hWhich')) && await pg.evaluate(v => !!JSON.parse(localStorage.getItem('ml_storelocs'))[v] && JSON.parse(localStorage.getItem('ml_cache_v101')).items[0].checkedStore === v, vic), await pg.textContent('.hsub').catch(() => 'no line'));
+    ok('a shop: it is saved here, its name takes the question\'s place', /^Coles$/.test((await pg.textContent('.hsub')).trim()) && !(await has(pg, '#hWhich')) && await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ml_storelocs'))).length === 1 && JSON.parse(localStorage.getItem('ml_cache_v101')).items.some(i => i.checked && i.checkedStore && i.checkedStore === Object.keys(JSON.parse(localStorage.getItem('ml_storelocs')))[0])) /* a shop of that name, kept behind it */, await pg.textContent('.hsub').catch(() => 'no line'));
     await pic(pg, 'known'); await pg.context().close();
     pg = await open(); await tap(pg, '#hWhich'); await tap(pg, '#onbWhichNever'); await pg.reload(); await pg.waitForTimeout(1700);
     ok('Don\'t ask again is kept, and the pin opens every shop as before', !(await has(pg, '#hWhich')) && await tap(pg, '#tcShop').then(() => has(pg, '#spSheet')), ''); await pg.context().close();
@@ -97,7 +97,7 @@ const SHOPS = ['Coles', 'Woolworths', 'Aldi', 'Asian Richmond', 'Asian Glenferri
     const same = async (p, a, b) => p.evaluate(async ([a, b]) => { const im = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data; };
       const [m, n] = [await im(a), await im(b)]; let d = 0; for (let i = 0; i < m.length; i += 4) if (Math.max(Math.abs(m[i] - n[i]), Math.abs(m[i + 1] - n[i + 1]), Math.abs(m[i + 2] - n[i + 2])) > 6) d++; return d; }, [a.toString('base64'), b.toString('base64')]);
     for (const [nm, ls] of [['a wallpaper', { ml_wall: 'wall-4' }], ['none', { ml_wall: '' }], ['a plain colour', { ml_wall: '#7BA05B' }], ['none, in the dark', { ml_theme: 'dark', ml_wall: '' }]]) {
-      pg = await open(390, { ls: { ...ls, ml_store: 'home' } }); await pg.evaluate(() => window.scrollTo(0, 180)); await pg.waitForTimeout(400);
+      pg = await open(390, { ls: { ...ls, ml_store: 'home' } }); await pg.evaluate(() => window.scrollTo(0, 60) /* v4.11: the regulars left the end of the list, so it is shorter */); await pg.waitForTimeout(400);
       const top = Math.round((await box(pg, '#checkedbar')).t);
       const a = await strip(pg, top, 844 - top), a2 = await strip(pg, top - 40, 34); if (nm === 'a wallpaper') await pic(pg, 'fade');
       await pg.evaluate(() => { document.querySelector('.zoomwrap').style.visibility = 'hidden'; }); await pg.waitForTimeout(200);

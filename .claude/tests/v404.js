@@ -64,7 +64,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       await p.fill('#optSearch', 'style'); await p.waitForTimeout(400); ok('a search for style shows Look\'s row, not both', !await seen(p, '.optstytop') && await seen(p, '.optgrpbody[data-sc="Look"] .stylechips'), '');
       await tap(p, '#optSearchClear'); await tap(p, '#setBack', 900); ok('the ‹ goes back to Shop', await seen(p, '#shopMenu') && !await seen(p, '.optpage'), '');
       await tap(p, '#planNav', 900); g = await gear(p, '#shopMenuP'); ok('Recipes has the gear too', g.l === 'Settings' && g.w >= 44 && !await seen(p, '#pwMore'), JSON.stringify(g));
-      await tap(p, '#shopMenuP', 800); ok('…which opens Settings, and its ‹ says Back to Plan', await title(p) === 'Settings' && await p.getAttribute('#setBack', 'aria-label') === 'Back to Plan', await title(p));
+      await tap(p, '#shopMenuP', 800); ok('…which opens Settings, and its ‹ says Back to Recipes (SUPERSEDED by v4.11: Plan)', await title(p) === 'Settings' && await p.getAttribute('#setBack', 'aria-label') === 'Back to Recipes', await title(p));
       await tap(p, '.optstytop [data-style-use="a"]', 2600); await tap(p, '#setBack', 900); ok('…also after a style was put on there', await seen(p, '#shopMenuP'), '');
       await tap(p, '#pvWeek'); ok('Week has it as well', await seen(p, '#shopMenuP'), '');
 
