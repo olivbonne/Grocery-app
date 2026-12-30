@@ -45,7 +45,7 @@ const FULL = 844, KB = 291, BAR = 45;   // the keyboard, and the suggestion bar 
   const near = (a, b) => Math.abs(a-b)<=1;
   try{
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await wait(1500);
-    await page.locator('#planNav, #planNavP').first().click(); await wait(800); await RF.editRecipe(page, 'Beef stew'); await page.locator('#lbMethod').click(); await wait(400);
+    await page.locator('#planNav, #pvRecipes').first().click(); await wait(800); await RF.editRecipe(page, 'Beef stew'); await page.locator('#lbMethod').click(); await wait(400);
 
     /* ── A. a field that is already in view ─────────────────────────────── */
     const S = '[data-pstep="2"]'; await put(S, 260); const a0 = await see(S); await focus(S); await wait(550); const a1 = await see(S);

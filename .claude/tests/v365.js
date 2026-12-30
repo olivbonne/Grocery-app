@@ -79,7 +79,7 @@ const seed = `(() => {
   const sameSet = (a,b)=>a.length===b.length && [...a].sort().join('|')===[...b].sort().join('|');
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     await tap('#pvRecipes', 1000);
 
     /* ── B. Your recipes | Library, and the filters ─────────────────────── */
@@ -218,7 +218,7 @@ const seed = `(() => {
       c.plan.days['2026-12-25']=[{id:"e1",kind:"recipe",name:"Ragu",emoji:"",cat:"",rid:"rl",slot:"dinner",serves:0}]; localStorage.setItem('ml_cache_v101', JSON.stringify(c)); } });
     await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await p2.waitForTimeout(1600);
-    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
+    await p2.locator('#planNav, #pvRecipes').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
     await p2.locator('.pchip[data-pchip="2026-12-25|e1"]').first().click(); await p2.waitForTimeout(900);
     const pages0 = ctx2.pages().length;
     await p2.locator('#ppSheet a.ppsrc').first().click(); await p2.waitForTimeout(700);

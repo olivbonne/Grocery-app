@@ -72,7 +72,7 @@ const seed = `(() => {
   const cache = code=>page.evaluate(c=>JSON.parse(localStorage.getItem('ml_cache_'+c)||'null'), code);
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. the meal's three buttons ───────────────────────────────────── */
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);

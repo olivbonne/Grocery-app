@@ -74,7 +74,7 @@ const SEED = `(() => {
     await page.addInitScript(SEED);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page);
   };
   const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(650); };
   /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
@@ -100,7 +100,7 @@ const SEED = `(() => {
     await page.waitForTimeout(500); };
   const setUnits = async(mode)=>{ await openSettings(page);
     await tap(`[data-opt-units="${mode}"]`); await page.waitForTimeout(350);
-    await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
+    await tap('#planNavS, #pvRecipes, #planNav'); await require('./_recipe-form.js').week(page); };
 
   try{
     await mk();

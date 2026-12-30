@@ -116,7 +116,7 @@ const seed = (units) => `(() => {
   try{
     /* ── A. the week, onto the list ────────────────────────────────────── */
     await mk();
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await openPast();
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page); await openPast();
     const chips = await mondayChips();
     ok('a day is ordered by meal slot, not by when things were added',
        chips.map(c=>c.id).join(',')==='e3,e1', JSON.stringify(chips));
@@ -221,7 +221,7 @@ const seed = (units) => `(() => {
     ok('Settings has a Plan section', await page.evaluate(()=>/* SUPERSEDED by v3.74: five sections (Look, Shopping, Planning, Account, Help). Still protects the same: it is the Planning section */ [...document.querySelectorAll('.optsect[data-sect="Planning"] + .optgrpbody .optsub')].some(h=>h.textContent==='Plan & recipes') && !!document.querySelector('.optgrpbody[data-sc="Planning"] [data-opt-mealslots]')), '');
     await tap('[data-opt-mealslots="0"]');
     ok('…whose switch is remembered on this device', await page.evaluate(()=>localStorage.getItem('ml_mealslots'))==='0', '');
-    await tap('#planNavS, #planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNavS, #planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     const bare = await page.evaluate(()=>document.querySelectorAll('.pcslot').length);
     ok('with slots off, no chip carries a meal label', bare===0, String(bare));
     await tap('[data-pchip$="|e1"]');
@@ -232,7 +232,7 @@ const seed = (units) => `(() => {
 
     /* ── E. Metric: pounds convert, cups never do ──────────────────────── */
     await mk('metric');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     rs = await rows();
     ok('with Metric on, 1 lb of beef reads in grams', row(rs,'beef') && /^45\d g Beef$/.test(row(rs,'beef').name), JSON.stringify(row(rs,'beef')));
@@ -240,7 +240,7 @@ const seed = (units) => `(() => {
     if(out) await page.screenshot({ path: out });
     await dismiss();
     await mk('imperial');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
     rs = await rows();
     ok('…and with Imperial on, still 3 cups', row(rs,'rice') && row(rs,'rice').name==='3 cups Rice', JSON.stringify(row(rs,'rice')));

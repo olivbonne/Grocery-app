@@ -160,7 +160,7 @@ const SEED = `(() => {
     /* listActSheet() used to be rendered only by the Lists page. This is the check that would have
        caught v1.81's dead "Create new list" button, so it is done per page rather than assumed. */
     for(const [where, nav] of [['the Shop page','#cartNav, #cartNavL, #cartNavP, #cartNavS'],
-                               ['the Plan page','#planNav, #planNavL, #planNavP, #planNavS']]){
+                               ['the Plan page','#planNav, #planNavL, #pvRecipes, #planNavS']]){
       await tap(nav);
       await openSwitcher();
       ok(`precondition: the switcher opens from ${where}`, (await sheet()).open===true, where);

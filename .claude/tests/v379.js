@@ -82,7 +82,7 @@ const seed = extra => `(() => {
   const texts = sel => page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\u25B6\uFE0E?\s*/g,'').replace(/\s+/g,' ').trim()), sel);
   const saved = () => page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('ml_cache_v101')).plan.recipes.map(r=>[r.steps, r.ing])));
   const settings = async s => { await openSettings(page, true); await page.waitForTimeout(500); await tap(`.optsect[data-sect="${s}"]`); };
-  const week = async()=>{ await RF.closeSheets(page); if(!(await has('#pvWeek'))) await tap('#planNav, #planNavP, #planNavS', 800); await RF.toWeek(page); };
+  const week = async()=>{ await RF.closeSheets(page); if(!(await has('#pvWeek'))) await tap('#planNav, #pvRecipes, #planNavS', 800); await RF.toWeek(page); };
   const meal = async k => { await week(); await tap(`.pchip[data-pchip^="${k}|"]`, 700); };
   try{
     /* ── A. the rows ───────────────────────────────────────────────────── */
@@ -124,7 +124,7 @@ const seed = extra => `(() => {
     const c0 = await col(); ok('on the app\'s own colours it is bold, in the accent on a soft tint of it', c0.r>=4.5 && +c0.w===800 && c0.f[0]>c0.f[1]+60 && c0.b[0]>c0.b[2], JSON.stringify(c0));
     const low=[]; for(const th of ['light','dark']) for(const ac of ['auto','white','black','red','orange','yellow','green','blue','purple','pink','grey','sand']){
       await page.evaluate(([a,b])=>{ localStorage.setItem('ml_theme', a); localStorage.setItem('ml_accent', b); }, [th, ac]); await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(900);
-      await tap('#planNav, #planNavP, #planNavS', 500); await RF.toWeek(page); await tap('.pchip[data-pchip^="2026-12-24|"]', 400); await tap('#ppMethod', 250); const c = await col(); if(c.r<4.4) low.push([th, ac, c.r]);
+      await tap('#planNav, #pvRecipes, #planNavS', 500); await RF.toWeek(page); await tap('.pchip[data-pchip^="2026-12-24|"]', 400); await tap('#ppMethod', 250); const c = await col(); if(c.r<4.4) low.push([th, ac, c.r]);
       if(out && ((th==='dark' && ac==='auto') || (th==='light' && ac==='orange'))) await page.screenshot({ path:shot(th+'-'+ac) });
       if(th==='light' && ac==='orange') ok('…with the household\'s orange, the colours of the mock-up', Math.abs(c.f[0]-179)<=14 && Math.abs(c.f[1]-63)<=14 && Math.abs(c.f[2]-34)<=14 && c.b.every((v,i)=>Math.abs(v-[243,221,208][i])<=8), JSON.stringify(c)); }
     ok('…and in both themes with every accent colour', !low.length, JSON.stringify(low));
@@ -132,10 +132,10 @@ const seed = extra => `(() => {
 
     /* ── D. the setting ────────────────────────────────────────────────── */
     await settings('Planning'); ok('Settings › Planning has it, on to start with', await page.evaluate(()=>{ const b=document.querySelector('[data-opt-stepamt="1"]'); return b.classList.contains('on') && b.closest('.optrow').querySelector('.optlabel').textContent.trim()==='Amounts in the method'; }), ''); if(out) await page.screenshot({ path:shot('setting') });
-    await tap('[data-opt-stepamt="0"]'); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
+    await tap('[data-opt-stepamt="0"]'); await tap('#planNav, #pvRecipes, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
     ok('off: the method is as it is written, timers and all', JSON.stringify(await texts('#ppSheet .ppsteps li'))===JSON.stringify(FOC.steps) && !(await has('.ppamt')) && await page.locator('.ptimer').count()>=5, JSON.stringify((await texts('#ppSheet .ppsteps li'))[0]));
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500); await settings('Planning'); ok('…it is remembered', await page.evaluate(()=>document.querySelector('[data-opt-stepamt="0"]').classList.contains('on')), '');
-    await tap('[data-opt-stepamt="1"]'); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod'); ok('…and on again they are back', await page.locator('.ppamt').count()===5, '');
+    await tap('[data-opt-stepamt="1"]'); await tap('#planNav, #pvRecipes, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod'); ok('…and on again they are back', await page.locator('.ppamt').count()===5, '');
     const src = require('fs').readFileSync(path.join(__dirname, '../../js/app.js'), 'utf8'); ok('it is not part of a saved look (both lists)', (src.match(/ml_mealslots\$\|ml_stepamt\$/g)||[]).length===2, '');
 
     /* ── E. the name at the top ────────────────────────────────────────── */
@@ -158,7 +158,7 @@ const seed = extra => `(() => {
     await ctx.close();
 
     /* ── French, at 320 px ─────────────────────────────────────────────── */
-    ({ ctx, page } = await mk('localStorage.setItem("ml_lang","fr");')); await page.setViewportSize({ width:320, height:640 }); await tap('#planNav, #planNavP, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
+    ({ ctx, page } = await mk('localStorage.setItem("ml_lang","fr");')); await page.setViewportSize({ width:320, height:640 }); await tap('#planNav, #pvRecipes, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod');
     const fr = await texts('#ppSheet .ppsteps li'); ok('in French the total says so', /half the olive oil 25 g au total while/.test(fr[1]), fr[1]); await to(-1); const b5 = await bar(); if(out) await page.screenshot({ path:shot('fr') });
     ok('…and the bar fits a narrow phone', b5.on && b5.side<=0 && await page.evaluate(()=>[...document.querySelectorAll('.rptabs > *')].every(e=>e.scrollWidth<=e.clientWidth+1 || e.matches('.ppsrc'))), JSON.stringify(b5)); await RF.closeSheets(page);
     await settings('Planning'); ok('…the setting too', /Quantités dans la préparation/.test((await texts('.optlabel')).join('|')), '');

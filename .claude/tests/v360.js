@@ -75,7 +75,7 @@ const seed = `(() => {
 
   try{
     ok('precondition: the page\'s clock reads Thursday 24 Dec', (await page.evaluate(()=>{ const d=new Date(); return d.getDay()===4 && d.getDate()===24; })), '');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. this week's past days fold into one line ───────────────────── */
     let w = await week();

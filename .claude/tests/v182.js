@@ -89,7 +89,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
   const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
-  const plan = async()=>{ await tap('#planNav, #planNavL, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await openPast(); };
+  const plan = async()=>{ await tap('#planNav, #planNavL, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page); await openPast(); };
   const shop = ()=>tap('#cartNav, #cartNavL, #cartNavP, #cartNavS');
   const nav = ()=>page.evaluate(()=>[...document.querySelectorAll('.bottomnav .navbtn')].map(b=>({
     label:(b.querySelector('span:not(.cartwrap):not(.cartnum)')||{}).textContent,

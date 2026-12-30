@@ -2145,7 +2145,7 @@ function inviteDone(I, nm){ const code = I.code; try{ localStorage.setItem("ml_j
   if(I.home) homeJoined(I);
   takePendingOutside(); takePendingRecipe(); }
 /* v4.11: invited home: its other lists come too, and its week and recipes are the ones this phone shows. What was here before stays, and is offered on Recipes */
-function homeJoined(I){ const u=myUid(); (I.more||[]).forEach(l=>{ put(ref("access", l.code), { acl:{[u]:true}, names:{[u]:me||""}, joinProof:{[u]:l.k} }, true).then(()=>{ try{ localStorage.setItem("ml_jk_"+l.code, l.k); }catch(e){} rememberList(l.code, l.n||"Groceries"); render(); }).catch(e=>console.error(e)); });
+function homeJoined(I){ const u=myUid(); (I.more||[]).forEach(l=>{ put(ref("access", l.code), { acl:{[u]:true}, names:{[u]:me||""}, joinProof:{[u]:l.k} }, true).then(()=>{ try{ localStorage.setItem("ml_jk_"+l.code, l.k); }catch(e){} return read(ref("lists", l.code)); }).then(d=>{ rememberList(l.code, (d && d.name)||"Groceries"); render(); }).catch(e=>console.error(e)); });
   homeSet(I.code); view="plan"; planView="week"; render(); showToast("You’re in. This is the week you share now"); }
 function inviteDrop(){ _invite = null; if(_hold){ location.href = location.pathname; return; } addrSet(); render(); }
 function accessWrite(part, okMsg, then){ const ref=accessRef(); if(!ref || accessBusy && accessBusy.busy) return;
@@ -6712,7 +6712,7 @@ function shareRecipe(r, kind){ const L=kind==="lib" ? r : null, m=Math.round(+(r
 /* the week, with the recipes its days hold: each once */
 function weekShare(){ const P=planData().days, ks=planWeekKeys(planWeek).filter(k=>(P[k]||[]).length), rec={}, n=ks.reduce((a,k)=>a+P[k].length, 0); if(!n) return;
   const day=ks.map(k=>({ d:k, m:P[k].map(e=>{ const r=e.kind==="recipe" ? recipeById(e.rid) : null; if(r) rec[r.id]=r; return { n:cap((r && r.name)||e.name||""), s:e.slot||"", f:e.serves||0, r:r ? r.id : "" }; }) }));
-  shareOne({ k:"week", key:"week|"+dayKey(weekStart(planWeek)), n:weekLabel(planWeek), sub:n===1 ? t("1 meal") : tf("{n} meals", { n }), day:dayKey(weekStart(planWeek)), pic:`<span class="shi">${CAL_NAV_SVG}</span>`,
+  shareOne({ k:"week", key:"week|"+dayKey(weekStart(planWeek)), n:tf("Week of {x}", { x:weekStart(planWeek).toLocaleDateString(dateLoc(), { day:"numeric", month:"short" }) }), sub:n===1 ? t("1 meal") : tf("{n} meals", { n }), day:dayKey(weekStart(planWeek)), pic:`<span class="shi">${CAL_NAV_SVG}</span>`,
     json:()=>{ const o={ days:day, rec:Object.fromEntries(Object.values(rec).map(r=>[r.id, giveRecipe(r, picOf("mine", r))])) }; let s=JSON.stringify(o); while(s.length>780000){ const b=Object.values(o.rec).filter(r=>/^data:/.test(r.p||"")).sort((x,y)=>y.p.length-x.p.length)[0]; if(!b) break; delete b.p; s=JSON.stringify(o); } return s; } }); }
 /* the household: one invitation for the home list and the others, so the week, the recipes and every list are shared */
 function inviteHome(){ shareOpen(homeCode(), true); }

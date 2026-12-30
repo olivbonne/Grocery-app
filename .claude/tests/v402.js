@@ -43,7 +43,7 @@ const { FSTUB, AUTHSTUB } = require('./_social.js');
     P.tap = async (s, w) => { await page.locator(s).first().click(); await P.wait(w || 350); }; P.has = s => page.evaluate(s => !!document.querySelector(s), s); P.ls = k => page.evaluate(k => localStorage.getItem(k), k);
     P.txt = s => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, s); P.db = p => page.evaluate(p => window.__srv.docs[p], p); P.srv = k => page.evaluate(k => window.__srv[k], k);
     P.set = o => page.evaluate(o => { Object.assign(window.__srv, o); }, o); P.shot = async n => { if(out) await page.screenshot({ path:out.replace(/\.png$/, '') + '-' + n + '.png' }); };
-    P.recipes = async () => { await P.tap('#planNav, #planNavP, #planNavS', 900); if(await P.has('[data-planview="recipes"]')) await P.tap('[data-planview="recipes"]', 700); };
+    P.recipes = async () => { await P.tap('#planNav, #pvRecipes, #planNavS', 900); if(await P.has('[data-planview="recipes"]')) await P.tap('[data-planview="recipes"]', 700); };
     P.open = async (id, w) => { await P.tap(`[data-propen="${id}"]`, w || 600); }; P.back = () => P.tap('#lbBack', 500);
     P.planning = async () => { await openSettings(page, true); await P.wait(500); await page.evaluate(() => [...document.querySelectorAll('.optsect')].find(x => x.dataset.sect === 'Planning').click()); await P.wait(400); };
     await P.go(o.wait); return P; };

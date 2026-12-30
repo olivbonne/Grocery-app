@@ -42,7 +42,7 @@ let sheet = null;   // { code, busy, err, d, off, qr }
 /* home: one invitation for the week, the recipes and every list (v4.11): the home list's link, with the other lists' keys in it */
 export function shareOpen(code, home){ sheet = { code, busy:true, home:!!home && code===A.homeCode() }; A.closeLists(); A.render(); shareKey(""); }
 function shareKey(how){ const s = sheet; if(!s) return; s.busy = true; s.err = ""; draw();
-  setKey(s.code, how).then(async d => { if(s.home && how !== "off"){ s.more = []; for(const l of A.getLists().filter(l => l.code !== s.code && !/sandbox/i.test(l.name||"")).slice(0, 6)){ try{ const e = await setKey(l.code, ""); s.more.push({ code:l.code, k:e.joinKey, n:l.name }); }catch(e){} } } return d; }).then(d => { if(sheet !== s) return; s.busy = false; s.d = d; s.off = !keyShares(d.joinKey, Date.now()); if(s.off) s.qr = false; draw(); })
+  setKey(s.code, how).then(async d => { if(s.home && how !== "off"){ s.more = []; for(const l of A.getLists().filter(l => l.code !== s.code && !/sandbox/i.test(l.name||"")).slice(0, 5)){ try{ const e = await setKey(l.code, ""); s.more.push({ code:l.code, k:e.joinKey }); }catch(e){} } } return d; }).then(d => { if(sheet !== s) return; s.busy = false; s.d = d; s.off = !keyShares(d.joinKey, Date.now()); if(s.off) s.qr = false; draw(); })
     .catch(e => { if(sheet !== s) return; s.busy = false; s.err = refused(e) ? A.t("You're not on this list any more, or its link has changed. Ask someone on it for a new link.") : slow(); draw(); }); }
 function draw(){ A.renderOnly("shareBg", shareHTML, wireShare); }
 function listName(code){ return (code === A.listCode && A.state.name) || (A.getLists().find(l => l.code === code) || {}).name || "Groceries"; }

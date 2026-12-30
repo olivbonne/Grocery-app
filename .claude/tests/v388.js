@@ -56,7 +56,7 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf({ days:DAYS, saved:[{ id:"s1", name:"Holiday week", days:{ "0":[M("","r2","Butter chicken")] } }], recipes }, o.more)); await page.addInitScript(WAKE);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP', 1200); };
+    await tap('#planNav, #pvRecipes', 1200); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
@@ -143,7 +143,7 @@ const WAKE = `(()=>{ window.__wl={req:0,rel:0}; Object.defineProperty(navigator,
     ok('Not had lately (SUPERSEDED by v4.11: Longest ago): the last day planned decides; then coming up; then never planned', o1.join()==='Moussaka,Old favourite,Butter chicken,Fish tacos,Shakshuka,Goulash,Never tried', JSON.stringify(o1));
     ok('…and each tile says how long it has been', a1[0]==='11 weeks ago' && a1.slice(1,5).every(x=>x==='This week') && a1[5]==='Coming up' && a1[6]==='Not planned yet', JSON.stringify(a1));
     await page.fill('#prSearch','ta'); await page.waitForTimeout(400); ok('the search keeps the order', (await names()).join()==='Fish tacos', JSON.stringify(await names())); await page.fill('#prSearch',''); await page.waitForTimeout(300);
-    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #planNavP', 1000); ok('the choice is remembered', (await names())[0]==='Moussaka' && (await page.getAttribute('#prSort','aria-label'))==='Sort: Not had lately', JSON.stringify(await names()));
+    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #pvRecipes', 1000); ok('the choice is remembered', (await names())[0]==='Moussaka' && (await page.getAttribute('#prSort','aria-label'))==='Sort: Not had lately', JSON.stringify(await names()));
     await tap('#prSort'); await tap('[data-prsort="az"]', 500); ok('A to Z is A to Z', (await names()).join()===[...(await names())].sort().join() && (await names()).length===7, JSON.stringify(await names()));
     /* v4.11 (O: "newest, oldest … when you have the newer recipe, you want to show it on top"): by when each came to the Library */
     const ids = async () => (await plan()).recipes.filter(r=>!r.hid).map(r=>r.name), was = await ids(); await tap('#prSort'); await tap('[data-prsort="new"]', 500);

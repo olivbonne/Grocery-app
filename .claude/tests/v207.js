@@ -102,7 +102,7 @@ const SEED = `(() => {
     await page.evaluate(()=>localStorage.setItem('ml_icosize','s')); await load();
 
     /* ── B. one tap opens the recipe ───────────────────────────────────── */
-    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page);
     const chip = page.locator('.pchip').filter({ hasText:'Pad Thai' }).first();
     const bb = await chip.boundingBox();
     await page.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up(); await page.waitForTimeout(600);

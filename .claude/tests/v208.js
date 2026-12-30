@@ -70,7 +70,7 @@ const SEED = `(() => {
 
   try{
     /* ── A. the sheet, top to bottom ──────────────────────────────────── */
-    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page);
     await page.locator('.pchip').filter({ hasText:'Pad Thai' }).first().click(); await page.waitForTimeout(600);
     /* SUPERSEDED by v3.59: the sheet is Method / Ingredients / Link as tabs (Method open), then Add to shopping list and
        "Remove from <day>". Still protected: every one of them is there, in a set order, and the link goes to the recipe. */

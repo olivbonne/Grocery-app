@@ -55,7 +55,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf({ days:DAYS, saved:[], recipes })); await page.addInitScript(`window.__sent=[];Object.defineProperty(navigator,"share",{configurable:true,value:d=>{ window.__sent.push(d); return Promise.resolve(); }});${extra||''}`);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP', 1500); };
+    await tap('#planNav, #pvRecipes', 1500); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);

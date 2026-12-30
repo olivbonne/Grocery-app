@@ -44,7 +44,7 @@ const seed = x => `(() => { if(localStorage.getItem("ml_me")) return;
       js:async(sel, w)=>{ await page.evaluate(s=>{ const e=document.querySelector(s); if(!e) throw new Error('not there: '+s); e.click(); }, sel); await page.waitForTimeout(w||350); },
       ls:k=>page.evaluate(k=>localStorage.getItem(k), k), n:sel=>page.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).length, sel), text:sel=>page.evaluate(s=>{ const e=document.querySelector(s); return e ? e.textContent.replace(/\s+/g,' ').trim() : ''; }, sel),
       shot:async n=>{ if(out) await page.screenshot({ path:out.replace(/\.png$/,'')+'-'+n+'.png' }); } };
-    P.plan = () => P.tap('#planNav, #planNavP, #planNavS', 1300); P.shop = () => P.tap('#cartNav, #cartNavP, #shopNavP', 1300);
+    P.plan = () => P.tap('#planNav, #pvRecipes, #planNavS', 1300); P.shop = () => P.tap('#cartNav, #cartNavP, #shopNavP', 1300);
     P.sett = async s => { await openSettings(page, true); await openSettings(page, true); await P.js(`.optsect[data-sect="${s}"]`, 400); };
     /* the wall as it is drawn: how many cards on its fullest row, and what is wrong with any card */
     P.wall = sel => page.evaluate(sel => { const w=document.querySelector(sel || '.rwall'), cs=[...w.querySelectorAll('.rwc')].filter(c=>c.getClientRects().length), R=e=>e.getBoundingClientRect(), rows={}, bad=[];

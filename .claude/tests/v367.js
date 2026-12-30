@@ -122,7 +122,7 @@ function brute(pool, W, R, F){ let best=[0,0];
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seed);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
-    await page.waitForSelector('#planNav, #planNavP'); await page.waitForTimeout(900);
+    await page.waitForSelector('#planNav, #pvRecipes'); await page.waitForTimeout(900);
     const h = { page, ctx,
       tap: async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||350); },
       plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan),
@@ -130,7 +130,7 @@ function brute(pool, W, R, F){ let best=[0,0];
       sum: ()=>page.evaluate(()=>(document.querySelector('#flSheet .flsum b')||{}).textContent||""),
       msgs: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flmsg')].map(x=>x.textContent)),
       openFill: async()=>{ await h.tap('#pwFill, #wkFill', 100); /* v4.11: on an empty week the button sits under the days */ await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
-    await h.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(page); return h; };
+    await h.tap('#planNav, #pvRecipes', 700); await require('./_recipe-form.js').week(page); return h; };
 
   try{
     const A = await open(seedOf(RECIPES, DAYS)); const { page, tap } = A;
@@ -228,8 +228,8 @@ function brute(pool, W, R, F){ let best=[0,0];
     const held = await G.page.evaluate(async(stub)=>{ await navigator.serviceWorker.ready; for(let i=0;i<80 && !navigator.serviceWorker.controller;i++) await new Promise(r=>setTimeout(r,100));
       const c=await caches.open('ml-shell-1'); for(const f of ['firebase-app.js','firebase-firestore.js']) await c.put('/vendor/firebasejs/10.12.2/'+f, new Response(stub,{headers:{'content-type':'text/javascript'}}));   // as v219.js: never the real SDK
       return !!navigator.serviceWorker.controller; }, STUB);
-    await G.ctx.setOffline(true); await G.page.reload({ waitUntil:'domcontentloaded' }); await G.page.waitForSelector('#planNav, #planNavP'); await G.page.waitForTimeout(900);
-    await G.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(G.page); await G.openFill(); const o1 = await G.rows();
+    await G.ctx.setOffline(true); await G.page.reload({ waitUntil:'domcontentloaded' }); await G.page.waitForSelector('#planNav, #pvRecipes'); await G.page.waitForTimeout(900);
+    await G.tap('#planNav, #pvRecipes', 700); await require('./_recipe-form.js').week(G.page); await G.openFill(); const o1 = await G.rows();
     ok('with no connection it still fills six days from the library', held && o1.length===6 && o1.every(r=>r.name && r.src==="New") && (await G.msgs()).length===0, JSON.stringify(o1.map(r=>r.name)));
     await G.tap('#flGo', 500); ok('…and plans them', Object.keys((await G.plan()).days).length===6, '');
     await G.ctx.close();

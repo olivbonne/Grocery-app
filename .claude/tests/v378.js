@@ -68,7 +68,7 @@ const seed = `(() => {
     await inset(59, 34);
     const probe = await page.evaluate(()=>{ const d=document.createElement('div'); d.style.cssText='position:fixed;height:env(safe-area-inset-top)'; document.body.append(d); const h=d.getBoundingClientRect().height; d.remove(); return h; });
     ok('precondition: the page has a 59 px clock strip', probe===59, String(probe));
-    await tap('#planNav, #planNavP', 800); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes', 800); await require('./_recipe-form.js').week(page);
 
     /* ── A–C. the same on every way in ────────────────────────────────── */
     const run = async(name, open, ing, method, pic)=>{ await open();

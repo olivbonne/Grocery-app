@@ -45,7 +45,7 @@ const seedOf = (o) => `(() => {
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf(o||{}));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    await tap('#planNav, #planNavP', 1200); };
+    await tap('#planNav, #pvRecipes', 1200); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const cache = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')));

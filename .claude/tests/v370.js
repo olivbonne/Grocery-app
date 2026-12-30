@@ -56,7 +56,7 @@ const seed = `(() => {
     return { hero:r('.rphero'), back:r('#lbBack'), tabs:r('.rptabs'), foot:r('.rpfoot'), wide:document.querySelector('#lbSheet').scrollWidth-document.querySelector('#lbSheet').clientWidth }; });
   try{
     /* ── A. the wall ──────────────────────────────────────────────────── */
-    await tap('#planNav, #planNavP', 700); await tap('#pvRecipes', 900);
+    await tap('#planNav, #pvRecipes', 700); await tap('#pvRecipes', 900);
     const wall = () => page.evaluate(()=>{ const w=document.querySelector('#prList .rwall'), t=[...w.children].map(x=>{ const r=x.getBoundingClientRect(); return { f:x.classList.contains('rwfind'), l:r.left, t:r.top, w:r.width, h:r.height, over:[...x.querySelectorAll('.rwt b, .rwt small')].some(e=>e.getBoundingClientRect().top<r.top) }; });
       return { n:t.length, find:t.filter(x=>x.f).length, square:t.every(x=>Math.abs(x.w-x.h)<1), same:t.every(x=>Math.abs(x.w-t[0].w)<1), rows:t.every((x,i)=>Math.abs(x.t-t[i-i%2].t)<1 && (i%2 ? x.l>t[i-1].l : true)), over:t.some(x=>x.over), side:document.documentElement.scrollWidth-innerWidth }; });
     const w1 = await wall();

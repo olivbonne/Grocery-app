@@ -80,7 +80,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     /* ── A. Week | Recipes ─────────────────────────────────────────────── */
     ok('the Plan page opens on Week, with a Week | Recipes switch', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await has('#pvRecipes')), '');
 

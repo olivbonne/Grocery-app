@@ -64,7 +64,7 @@ const GRID4 = 'localStorage.setItem("ml_displays", JSON.stringify({shop:"large"}
   try{
     /* ── 1. three-letter day names ─────────────────────────────────────── */
     await mk([it("1","Eggs","fresh")]);
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     const days = await page.evaluate(()=>[...document.querySelectorAll('.pdname')].map(x=>x.textContent.trim()));
     ok('the plan\'s day names are three letters', days.length===7 && days.filter(d=>d!=='Today' /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): today's row says Today */).every(d=>/^[A-Za-z]{3}$/.test(d)) && days.filter(d=>d==='Today').length===1, JSON.stringify(days));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-plan.png') });

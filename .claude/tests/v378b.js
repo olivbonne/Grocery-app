@@ -74,7 +74,7 @@ const seed = `(() => {
   const TICKS = +/TICKS = ([\d.]+)/.exec(require('fs').readFileSync(path.join(__dirname, '../../js/alarm.js'), 'utf8'))[1];   // how long it ticks: O's number
   const T6 = '.ptimer[data-ptimer="360"]', T20 = '.ptimer[data-ptimer="1200"]';
   try{
-    await inset(59, 34); await tap('#planNav, #planNavP', 800); await RF.toWeek(page);
+    await inset(59, 34); await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page);
     await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod');
     /* SUPERSEDED by v3.88 (O: "when on methods, make sure the screen stays on as well"): the method is open all through these checks, so the screen is
        kept on, timer or not. That it may sleep once nothing asks for it is checked on Ingredients, below. */
@@ -112,7 +112,7 @@ const seed = `(() => {
     await tap('#timerBar .tbar', 500); const s1 = await ears(); await page.waitForTimeout(3800); const s2 = await ears();
     ok('a tap on the bar stops it for good', !(await bar()) && !s1.on && !s2.on && s2.plays===s1.plays && s2.buzz===s1.buzz, JSON.stringify([s1,s2]));
     ok('…and the phone is as it was: its own sound setting, the screen may sleep, the engine rests', s2.tag==='auto' && s2.awake===0 && s2.state==='suspended', JSON.stringify(s2));
-    if(!(await has('#pvWeek'))) await tap('#planNav, #planNavP', 800); await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod');
+    if(!(await has('#pvWeek'))) await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod');
     ok('back on the recipe the timer still says Done, and a tap clears it', /Done/.test(await text(T6)) && (await tap(T6, 400), /6 minutes/.test(await text(T6))) && !(await bar()), await text(T6));
     await tap(T6, 500); await pass_(361); const c1 = await ears(); await tap(T6, 600); const c2 = await ears(); await page.waitForTimeout(3600); const c3 = await ears();
     ok('a second time, with the same element: a tap on the timer itself stops it too', c1.tag==='playback' && c1.on && c1.made.length===1 && !(await bar()) && !c3.on && c3.plays===c2.plays && c3.tag==='auto' && c3.awake===1 && /6 minutes/.test(await text(T6)), JSON.stringify([c1,c2,c3]));
@@ -153,14 +153,14 @@ const seed = `(() => {
 
     /* ── E. the ticks cannot be read; the sound file does not come ── */
     for(const [name, how] of [['the ticks cannot be read', ()=>page.evaluate(()=>{ OfflineAudioContext.prototype.decodeAudioData = AudioContext.prototype.decodeAudioData = ()=>Promise.reject(new Error('no')); })], ['the sound file does not come', ()=>ctx.route('**/js/eggtimer.js*', r=>r.abort())]]){
-      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await how(); await tap('#planNav, #planNavP', 800); await RF.toWeek(page);
+      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await how(); await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page);
       await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod'); await tap(T6, 700); await pass_(361); const l = await loud(3000);
       ok(name+': the bell still rings, and stops', l>0.05 && !!(await bar()) && (await tap('#timerBar .tbar', 400), !(await bar())), String(l)); }
     await ctx.unroute('**/js/eggtimer.js*');
 
     /* ── F. the element is refused, or says yes and stands still: the engine rings instead; and the test in Settings ── */
     for(const [name, how] of [['the phone refuses the element', 'deny'], ['the element says yes and stands still', 'dead']]){
-      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #planNavP', 800); await RF.toWeek(page);
+      await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600); await tap('#planNav, #pvRecipes', 800); await RF.toWeek(page);
       await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await tap('#ppMethod'); await tap(T6, 900); await page.evaluate(k=>{ window.__ears[k] = true; }, how); await pass_(361); await page.waitForTimeout(900);
       const l = await loud(4500), q = await ears(); ok(name+': the engine rings instead', l>0.05 && q.src===1 && q.state==='running' && !q.on, JSON.stringify([l,q]));
       const lp = await page.evaluate(()=>window.__ears.at.slice(0,2)); ok('…the bell and the pause again and again, not the ticking', lp[0]>TICKS-.3 && lp[1]-lp[0]>4 && lp[1]-lp[0]<5, JSON.stringify(lp));

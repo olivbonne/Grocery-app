@@ -11,7 +11,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD:
    - v1.60: drive the real control; the seed is only a precondition.
-   - v1.77: each page's nav carries its own ids (#planNav, #planNavP, #cartNav, #cartNavP…).
+   - v1.77: each page's nav carries its own ids (#planNav, #pvRecipes, #cartNav, #cartNavP…).
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */

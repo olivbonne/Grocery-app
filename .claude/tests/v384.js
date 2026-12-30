@@ -59,7 +59,7 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
       await ctx.clock.setFixedTime(new Date(2026, 11, 21, 12, 0, 0));   // a Monday: every day of the week is still to come
       await ctx.route('**/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: STUB })); pg = await ctx.newPage(); pg.setDefaultTimeout(9000);
       pg.on('console', m => { if (m.type() !== 'error' || /Failed to load resource/i.test(m.text())) return; errors.push(m.text().slice(0, 160)); }); pg.on('pageerror', e => errors.push('PAGEERR ' + e.message));
-      await pg.addInitScript(seed(o)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); };
+      await pg.addInitScript(seed(o)); await pg.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(pg); };
     const tap = async s => { await pg.locator(s).first().click(); await pg.waitForTimeout(500); };
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with nothing new to add the button goes; the page's ⋯ keeps the way to the week's review. */
     const toList = async () => { if (await pg.locator('#pwToList').count()) return tap('#pwToList'); await require('./_recipe-form.js').weekWay(pg, 'list'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
@@ -99,7 +99,7 @@ const seed = o => `(() => { if(localStorage.getItem("ml_me")) return; const o=${
     const again = Object.assign({}, week, { planned: 1, meals: [[I('onion', 2), I('flour', 1, '500 g')], [I('brown onion', 3), I('flour', 1, '300 g')]] });
     await open(again); await toList(); await tap('#smartConfirm');
     await pg.evaluate(() => { const L = JSON.parse(localStorage.getItem('ml_cache_v101')); L.plan.days['2026-12-22'] = [{ id: 'e9', kind: 'recipe', name: 'Meal 2', emoji: '', cat: '', rid: 'r1', slot: 'dinner', serves: 4 }]; localStorage.setItem('ml_cache_v101', JSON.stringify(L)); });
-    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(pg); await toList(); const r4 = await rows();
+    await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1400); await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(pg); await toList(); const r4 = await rows();
     ok('a meal added later brings only the 3 new onions, onto the line that is there', r4.some(r => r[0] === '3× Onion' && r[2]), r4);
     await tap('#smartConfirm'); const l2 = await list();
     ok('the list then holds the week\'s 5 onions and 800 g of flour, once', is(l2, [['flour', 1, '800 g'], ['onion', 5, '']]), l2);

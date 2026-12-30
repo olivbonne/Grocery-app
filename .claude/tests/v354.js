@@ -81,7 +81,7 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>(JSON.parse(localStorage.getItem('ml_cache_v101')||'{}').plan)||{});
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await openPast();
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page); await openPast();
     let w = await week();
     ok('the seed is on screen: Bolognese on Monday, Tacos on Wednesday',
        w[0].meals.join()==='Bolognese' && w[2].meals.join()==='Tacos', JSON.stringify(w.map(d=>d.meals)));

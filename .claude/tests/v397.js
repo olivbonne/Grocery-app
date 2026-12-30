@@ -103,7 +103,7 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
     else ok('the wide Add items button can be chosen (the key it is stored under)', false);
 
     /* ── Plan: the top row, the week, the wall ── */
-    await tap(pl, '#planNav, #planNavP', 900);
+    await tap(pl, '#planNav, #pvRecipes', 900);
     const pt = await top(pl); ok('Plan: no card beside the gear', !pt.card && pt.n === 0 && await has(pl, '#shopMenuP'), JSON.stringify(pt));
     await openRecipes(pl); await shot(pl, 'recipes');
     const wall = async p => p.evaluate(() => ({ web: /on the web/i.test((document.querySelector('.rwall') || {}).textContent || ''), n: [...document.querySelectorAll('.rwall .rwc')].filter(e=>!e.closest('#libList, .rwslide')).length, find: !!document.querySelector('.rwfind') }));
@@ -114,12 +114,12 @@ const PLAN = { days: { [day(0)]: [M('m1', 'dinner')], [day(1)]: [M('m2', 'lunch'
     await week(pl); await pl.waitForTimeout(400); await shot(pl, 'week');
     const slots = p => p.evaluate(() => [...document.querySelectorAll('.pchip')].map(c => { const s = c.querySelector('.pcslot'), n = c.querySelector('.pcname').getBoundingClientRect(), r = s && s.getBoundingClientRect(); return s ? s.textContent.trim() + (r.width > 20 && r.height > 8 && r.top >= n.bottom - 1 ? '' : ' (unseen)') : '-'; }).join());
     ok('Week: Dinner is under the name of the meal, as Lunch is', (await slots(pl)) === 'Dinner,Lunch,Dinner', await slots(pl));
-    await tap(off, '#planNav, #planNavP', 900); await week(off); ok('…and not with Meal slots off', (await slots(off)) === '-,-,-', await slots(off));
-    await tap(none, '#planNav, #planNavP', 900); await openRecipes(none); const nw = await wall(none); ok('with nothing saved: the words, and no tile', nw.n === 0 && !nw.web && /Pick a few you like/.test(await none.locator('#prList').textContent()), JSON.stringify(nw));
+    await tap(off, '#planNav, #pvRecipes', 900); await week(off); ok('…and not with Meal slots off', (await slots(off)) === '-,-,-', await slots(off));
+    await tap(none, '#planNav, #pvRecipes', 900); await openRecipes(none); const nw = await wall(none); ok('with nothing saved: the words, and no tile', nw.n === 0 && !nw.web && /Pick a few you like/.test(await none.locator('#prList').textContent()), JSON.stringify(nw));
 
     /* ── the same categories on the recipe as in Add to list ── */
     for (const nine of [false, true]) {
-      const p = nine ? rec9 : rec13; await tap(p, '#planNav, #planNavP', 900); await openRecipes(p); await tap(p, '#prList .rwopen', 700);
+      const p = nine ? rec9 : rec13; await tap(p, '#planNav, #pvRecipes', 900); await openRecipes(p); await tap(p, '#prList .rwopen', 700);
       const page = await p.evaluate(() => { const o = {}; document.querySelectorAll('.rpage .recgroup').forEach(h => { o[h.textContent.split(' · ')[0].trim()] = [...h.nextElementSibling.querySelectorAll('.ppingname')].map(x => x.textContent.trim().toLowerCase()).sort(); }); return o; });
       if (!nine) { await p.evaluate(() => { const h = document.querySelector('.rpage .recgroup'); if (h) h.scrollIntoView(); }); await p.waitForTimeout(200); await shot(p, 'recipe'); }
       await p.getByRole('button', { name: 'Add to list' }).first().click(); await p.waitForTimeout(700); if (!nine) await shot(p, 'addtolist');

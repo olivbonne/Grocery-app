@@ -71,7 +71,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
   const undo = ()=>tap('#undoBtn', 500);
   try{
     /* ── A. the banner ────────────────────────────────────────────────── */
-    await tap('#planNav, #planNavP', 800); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes', 800); await require('./_recipe-form.js').week(page);
     const ban = () => page.evaluate(()=>{ const t=document.querySelector('.topfix'), w=document.querySelector('#pvWeek'), r=document.querySelector('#pvRecipes'); if(!t||!w||!r) return null; const b=w.getBoundingClientRect(), c=r.getBoundingClientRect(), v=t.getBoundingClientRect();
       return { inside:t.contains(w) && t.contains(r), n:document.querySelectorAll('#pvWeek').length, top:Math.round(b.top), end:Math.round(b.bottom), ban:Math.round(v.bottom), h:Math.round(Math.min(b.height,c.height)), list:!!t.querySelector('#listSwitch'), hit:document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)===w || w.contains(document.elementFromPoint(b.left+b.width/2, b.top+b.height/2)) }; });
     const a1 = await ban(); if(out) await page.screenshot({ path:shot('week') });
@@ -208,7 +208,7 @@ const seed = seedOf({ days:DAYS, saved:SAVED, recipes });
 
     /* nothing to reuse: not offered */
     const p2 = await ctx.newPage(); await p2.addInitScript('localStorage.clear();'+seedOf({ days:{}, saved:[], recipes:[] })); await p2.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await p2.waitForTimeout(1500);
-    await p2.locator('#planNav, #planNavP').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
+    await p2.locator('#planNav, #pvRecipes').first().click(); await p2.waitForTimeout(700); await require('./_recipe-form.js').week(p2);
     ok('with nothing planned or saved, Copy a week is not offered, nor Save', await p2.evaluate(()=>!document.querySelector('#wkReuse') && !document.querySelector('#pwSave') && !!document.querySelector('.planweek')), ''); await p2.close();
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }
