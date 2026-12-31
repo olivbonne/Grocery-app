@@ -1,0 +1,39 @@
+ok   A: the two are in the style row, after the list’s own
+ok   claude-light: the page, the cards, the words and the phone’s bar as measured
+ok   claude-light: lit in the row
+ok   claude-light: three across stays, the colours picked by hand go
+ok   claude-dark: the page, the cards, the words and the phone’s bar as measured
+ok   claude-dark: lit in the row
+ok   claude-dark: three across stays, the colours picked by hand go
+ok   nothing of them is written in the list
+ok   Theme turns it light, in the same palette
+ok   another style takes the palette off
+ok   its menu can make it the default, and not change or delete it
+ok   made the default: in the list once, for every phone
+ok   …and in the row once, first
+ok   Claude light: every word can be read, on every page
+ok   B: 11 pages have the same round way back (light)
+ok   Claude dark: every word can be read, on every page
+ok   B: 11 pages have the same round way back (dark)
+ok   no page has a way back of another kind (left: the +’s own, Cook’s Back beside Next, and two words that go nowhere)
+ok   the privacy page has it too
+ok   C: Shop’s + opens on Type
+ok   C: tapped away with Type in front: Type
+ok   C: turned to Talk
+ok   …and tapped away: nothing opened
+ok   C: it opens on Talk
+ok   the hold still gives the way used last, and Talk was not used
+ok   C: Escape is a tap away too
+ok   Photo opens
+ok   C: used: Photo is first next time
+ok   C: Recipes has its own: Type
+ok   C: …then Talk
+ok   C: Week has its own
+ok   …turned
+ok   C: …and kept
+ok   C: the next day too
+ok   C: a new order in Settings starts at its first
+ok   no style carries it
+ok   no page errors
+37/37 passed
+exit 0
