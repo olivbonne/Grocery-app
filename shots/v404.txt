@@ -1,0 +1,35 @@
+PASS  Your lists: Share stands on the row of the list you are on, only there   {"n":1,"cur":true,"t":"Share","h":44,"right":true}
+PASS  its ⋯ does not repeat it
+PASS  Shop has a gear named Settings, a finger wide, and it is no menu   {"l":"Settings","w":44,"h":44,"right":376,"pop":false,"c":1,"n":1}
+PASS  another list keeps Share in its ⋯
+PASS  320, French, four styles: all of them inside the row, and no two rows with one name   [{"t":"★ Market","on":true,"x":28,"y":161,"h":44,"r":137},{"t":"Night","on":false,"x":143,"y":161,"h":44,"r":208.671875},{"t":"Green dinner","on":false,"x":28,"y":211,"h":44,"r":142.671875},{"t":"Compact","on":false,"x":149,"y":211,"h":44,"r":237.53125}]
+PASS  one tap opens Settings, with nothing of the old menu   Settings
+PASS  its first screen: the styles, then the five sections, and no Language   Styles,Look,Shopping,Planning,Account,Help
+PASS  the ★ style first, worn, every one a finger high   [{"t":"★ Market","on":true,"x":28,"y":161,"h":44,"r":137},{"t":"Night","on":false,"x":143,"y":161,"h":44,"r":208.671875}]
+PASS  …between the search and Look   115,129,263,275
+PASS  a tap opens its share page, still on this list
+PASS  Account: You, Your account, Your setup (v4.11), then Language   You,Your account,Your setup,Language
+PASS  …with a button a language, the one in use lit   English,true,true Français,false,true
+PASS  a tap on the style that is on opens its menu under the row, and nothing moves   {"m":{"top":263,"w":334,"y":0,"n":2},"c":{"t":"★ Market","on":true,"x":28,"y":161,"h":44,"r":137},"c2":{"t":"★ Market","on":true,"x":28,"y":161,"h":44,"r":137}}
+PASS  …and the next tap closes it
+PASS  a tap changes the language, and Account stays open   Compte
+PASS  …and Share fits beside the list's name
+PASS  …and so does Enter on it
+PASS  left there and opened again by the gear, Settings is on Account still (SUPERSEDED by v4.11: it was on its first screen), and ‹ brings the styles   Compte
+PASS  …   Réglages
+PASS  a tap on a style puts it on, and you are still on the first screen of Settings   [{"t":"★ Market","on":false,"x":28,"y":161,"h":44,"r":120},{"t":"Night","on":true,"x":126,"y":161,"h":44,"r":208.671875}]
+PASS  the search finds it by "language"
+PASS  a search for style shows Look's row, not both
+PASS  a list with no style has the two that come with the app (SUPERSEDED by v4.12: it had no row)   Styles,Look,Shopping,Planning,Account,Help
+PASS  the search finds it by "langue"
+PASS  …and it can be changed right there
+PASS  the ‹ goes back to Shop
+PASS  Recipes has the gear too   {"l":"Settings","w":44,"h":44,"right":376,"pop":false,"c":1,"n":1}
+PASS  …which opens Settings, and its ‹ says Back to Recipes (SUPERSEDED by v4.11: Plan)   Settings
+PASS  …also after a style was put on there
+PASS  Week has it as well
+PASS  nothing for the week in the gear or under its days
+PASS  no console errors anywhere in the run
+
+32/32 passed
+exit 0
