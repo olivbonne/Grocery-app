@@ -1,0 +1,6 @@
+PASS  the gear opens Settings on its sections, after the styles that come with the app   Styles Look Shopping Planning Account Help
+PASS  the new words have their French
+PASS  no console errors anywhere in the run   []
+
+3/3 passed
+exit 0
