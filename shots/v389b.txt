@@ -1,0 +1,40 @@
+PASS 360: the + is a round button in the bar's row, and the pill is gone
+PASS 360: …centred with the bar, 10 px or more from both edges, nothing sideways
+PASS 360: …every tab a finger wide with its whole name
+PASS 390: the + is a round button in the bar's row, and the pill is gone
+PASS 390: …centred with the bar, 10 px or more from both edges, nothing sideways
+PASS 390: …every tab a finger wide with its whole name
+PASS 428: the + is a round button in the bar's row, and the pill is gone
+PASS 428: …centred with the bar, 10 px or more from both edges, nothing sideways
+PASS 428: …every tab a finger wide with its whole name
+PASS it wears the accent colour
+PASS the last row can be scrolled clear of the bar
+PASS a narrower, taller, lower bar of their own: same row, centred together
+PASS …and a place saved under the old key does not bring the pill back
+PASS 360: + opens Type at the bottom, Talk, then Photo at the top, over it
+PASS 390: + opens Type at the bottom, Talk, then Photo at the top, over it
+PASS 428: + opens Type at the bottom, Talk, then Photo at the top, over it
+PASS the ×, the dimmed page and Escape close it, and the page did nothing
+PASS …round their own bar too
+PASS Photo asks the phone for a picture, camera or album
+PASS Type opens the add sheet, its field focused
+PASS …and it is back in its row afterwards
+PASS a hold opens the one used last, with no column
+PASS …and a hold on the wide one still asks where it should sit
+PASS Centre brings the wide button back over a full bar
+PASS …and that one opens the add sheet straight away, as before
+PASS beside the bar on the left: the same row, mirrored, centred together
+PASS …and the three open the other way, in the same order
+PASS Plan has its + in the same place (v3.94; it had none)
+PASS Settings too
+PASS Settings: the side in Shopping › Adding, the order in Advanced look › + button, both kept
+PASS …and the + follows
+PASS they are this phone's own: no look carries them
+PASS whatever was stored, each way is there once
+PASS in French, each word fits its button
+PASS Talk on an iPhone opens the sheet that listens, with no keyboard, and the box to dictate in one press away
+PASS …focused, so the keyboard and its microphone come up
+PASS beside the bar, Settings leaves out the rows that would do nothing
+PASS no console or page errors
+38/38
+exit 0
