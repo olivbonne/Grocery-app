@@ -1,0 +1,14 @@
+PASS  the v3.41 single button is gone
+PASS  the owner saves named styles from the look on their phone, kept in the list   [["Market","-"],["Bold","bold"]]
+PASS  …makes one the default: every phone takes it (looks["*"]), and the owner's phone wears it   {"def":"vxyfbexmyaxj3vv","by":"O","lw":null}
+PASS  another phone takes the default style by itself   {"fill":"empty","seen":1798683201986}
+PASS  Settings › Look shows the list's styles, ★ on the default, which this phone uses   ["★ Market*","Bold","Claude light","Claude dark"]
+PASS  …and can pick another style for this phone   {"lw":"bold","mine":"b"}
+PASS  a phone that picked a style keeps it when the default changes   {"lw":"bold","fill":null}
+PASS  …takes the owner's changes to its style   {"lw":"bold","fill":"empty"}
+PASS  …and goes back to the default when its style is deleted   {"lw":null,"fill":"full","mine":""}
+PASS  others can save styles but not make one the default; they are told who chooses it   {"save":true,"def":false,"who":"Made by O. Only O chooses the default style."}
+PASS  no console errors anywhere in the run   []
+
+11/11 passed
+exit 0
