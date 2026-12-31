@@ -1,0 +1,72 @@
+PASS at 320 px, in French, everything fits
+PASS the button beside Search is gone, and its room is Search's
+PASS on Week the + says it plans the week, with the number that is new for the list
+PASS …the two buttons over the bar are gone
+PASS right: Plan's + is exactly where Shop's is
+PASS right: …and says what it does
+PASS Tab goes through the three, each one in view
+PASS Plan the week, Add to list and Single meal are in view, then Occasion (SUPERSEDED by v4.11, O's "In the +")
+PASS …each with what it needs said: what is new, and the next free day
+PASS a hold shows the way used last, in the +
+PASS Type: the box, ready to type in, with nothing left open over it
+PASS …and letting go opens it, its box ready
+PASS the arrows turn it, and Escape closes it and gives the + back
+PASS right: four ways (SUPERSEDED by v4.11: five), Plan the week, Add to list and Single meal in view from the +, up
+PASS right: …straight above it, clear of it and of each other, words beside them, nothing off the screen
+PASS right: …the next one small and faded at the top, four dots with three lit, and a line that says to slide
+PASS Dinner opens Recipes for the next free day
+PASS …where the + adds a recipe again, with no number
+PASS …Back leads to the page the + was on
+PASS Advanced look › + button: six colours, Cream chosen, and an order for each page
+PASS right: a slide down of one place brings the next in
+PASS right: …the line is gone, for good
+PASS Photo asks the phone, camera or album, with nothing opened behind
+PASS sliding off says it will cancel, and nothing opens
+PASS …and the photo is read
+PASS right: two more, round the end
+PASS …the week's too
+PASS …both can be changed, each page its own
+PASS Fill my week opens its sheet
+PASS right: a slide up over the dimmed page goes back one, and closes nothing
+PASS …sliding back on opens it after all
+PASS right: a flick goes on and stops on a place
+PASS right: …nothing opened, and the page behind did not move
+PASS Plan's column follows
+PASS right: a tap on a word opens that way
+PASS Copy a week, with none yet, is not offered (SUPERSEDED by v4.11: it said so)
+PASS a page redrawn in the middle of a hold does not lose it
+PASS its settings page fits too
+PASS Add to list opens the review
+PASS picking for a day: the day is said, Just a food is there, and the + is Add recipe
+PASS and Shop's, with its three standing still and no dots
+PASS a short press opens the column, and it stays open
+PASS …and once it is on the list the number goes
+PASS …and what it adds is for that day
+PASS …its × closes it
+PASS left: Plan's + is exactly where Shop's is
+PASS left: …and says what it does
+PASS left: four ways (SUPERSEDED by v4.11: five), Plan the week, Add to list and Single meal in view from the +, up
+PASS left: …straight above it, clear of it and of each other, words beside them, nothing off the screen
+PASS left: …the next one small and faded at the top, four dots with three lit, and a line that says to slide
+PASS a hold takes the one used last on Week, apart from Recipes
+PASS left: a slide down of one place brings the next in
+PASS left: …the line is gone, for good
+PASS on Shop, before any was used, the hold is the first of the order
+PASS Save week is in the + (SUPERSEDED by v4.11: in a sheet)
+PASS with the wide button over Shop's list, Plan is as it was: the whole bar, and Add recipe beside Search
+PASS left: two more, round the end
+PASS left: a slide up over the dimmed page goes back one, and closes nothing
+PASS left: a flick goes on and stops on a place
+PASS left: …nothing opened, and the page behind did not move
+PASS left: a tap on a word opens that way
+PASS in each of the six, the drawings read on their circles
+PASS a style carries the colours, and not the orders or the way used last
+PASS a mouse can hold it too
+PASS with every dinner planned, Fill my week says so
+PASS Reuse lists the weeks before
+PASS on a past week there is nothing to fill or copy into (SUPERSEDED by v4.11: it said the week has passed)
+PASS …and Dinner is for today
+PASS with the wide button over Shop's list, the week keeps its two buttons
+PASS no console or page errors
+70/70
+exit 0
