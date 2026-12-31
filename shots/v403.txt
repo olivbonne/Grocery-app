@@ -1,0 +1,37 @@
+PASS right: Type, Talk and Photo from the +, up, and Type again, small, at the top
+PASS right: …no dots and no line, as all three are in view
+PASS right: a slide down of one place brings Type in at the top
+PASS a recipe read in is shown to check
+PASS right: three more, round the end
+PASS …Back is the box again, as it was typed, with no list
+PASS right: a slide up goes back one
+PASS right: …nothing opened
+PASS …then the recipes
+PASS Type: Back is the recipes, where they were
+PASS right: turned round, Type still opens the add sheet with the keyboard, and is the one a hold shows
+PASS a link that can't be read: the ways on, no list
+PASS …Paste the recipe text, then Back: the box again, with the link in it
+PASS with the wide button over Shop's list, Add recipe opens its list
+PASS …then the recipes
+PASS …Type opens the page
+PASS …and Back leads to the recipes
+PASS left: Type, Talk and Photo from the +, up, and Type again, small, at the top
+PASS left: …no dots and no line, as all three are in view
+PASS left: a slide down of one place brings Type in at the top
+PASS a photo that can't be read says so, with Back and no list
+PASS …Back is the recipes
+PASS left: three more, round the end
+PASS left: a slide up goes back one
+PASS left: …nothing opened
+PASS while a photo is read: what it is doing, Back, no list
+PASS …Back calls it off: the answer opens nothing
+PASS left: turned round, Type still opens the add sheet with the keyboard, and is the one a hold shows
+PASS a keyboard meets each way once, in the order chosen in Settings, then Close
+PASS …and VoiceOver is given each once
+PASS picking for Friday: the page is for Friday
+PASS …and Back still picks for Friday
+PASS the narrowest phone, French: nothing is off the screen
+PASS …Cancel goes to the week, as before
+PASS no console or page errors
+35/35
+exit 0
