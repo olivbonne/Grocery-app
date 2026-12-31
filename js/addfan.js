@@ -57,16 +57,17 @@ const shell = (cls, inner) => { const d = document.createElement("div"); d.class
    — act runs inside the tap: an iPhone opens the keyboard and the photo menu only for a tap */
 export function openFan(o){ if(box) return;
   if(o.still){ stillFan(o); return; }
-  const n = o.ways.length, dots = n > 3, hint = dots && !ls("ml_addslid"), W = dots ? o.ways : o.ways.concat(o.ways), m = W.length;   // three go round as two sets of three: the one coming in at the top is also the one going out
+  /* the way that was in front comes first, the others follow it round; each keeps its colour (c) */
+  const all = o.ways.map((w, i) => Object.assign({}, w, { c:i % 5 })), k0 = Math.max(0, all.findIndex(w => w.k === addFront(o.pg))), ways = all.slice(k0).concat(all.slice(0, k0));
+  const n = ways.length, dots = n > 3, hint = dots && !ls("ml_addslid"), W = dots ? ways : ways.concat(ways), m = W.length;   // three go round as two sets of three: the one coming in at the top is also the one going out
   const d = shell(" turns", bar => `<div class="fandim" id="fanDim"></div>${bar}`
-    + W.map((w, i) => `<button class="fanb k${i % n % 5}" ${i < n ? `data-way="${w.k}"` : `data-again="${w.k}" aria-hidden="true" tabindex="-1"`} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}${w.more ? MORE : ""}</span></button>`).join("")
-    + (dots ? o.ways.map(() => `<i class="fandot"></i>`).join("") : "")
+    + W.map((w, i) => `<button class="fanb k${w.c}" ${i < n ? `data-way="${w.k}"` : `data-again="${w.k}" aria-hidden="true" tabindex="-1"`} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}${w.more ? MORE : ""}</span></button>`).join("")
+    + (dots ? ways.map(() => `<i class="fandot"></i>`).join("") : "")
     + (hint ? `<p class="fantip once" style="--at:4">${o.arrows}${o.t("Slide for more")}</p>` : "")
     + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.x}</button></div>`);
   d.id = "addFan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.tabIndex = -1; d.setAttribute("aria-label", o.name);
   const B = [...d.querySelectorAll(".fanb")], D = [...d.querySelectorAll(".fandot")];
-  const first = Math.max(0, o.ways.findIndex(w => w.k === addFront(o.pg)));
-  let rot = -first, goal = rot, raf = 0, drag = null, spunAt = -1e9;
+  let rot = 0, goal = 0, raf = 0, drag = null, spunAt = -1e9;
   const at = i => ((i + rot + .75) % m + m) % m - .75;
   const lay = () => { B.forEach((b, i) => { const p = at(i), s = SEE(p); b.style.setProperty("--up", UP(p).toFixed(1) + "px"); b.style.setProperty("--big", BIG(p).toFixed(3)); b.style.opacity = s; b.classList.toggle("far", s < .2); if(D[i]) D[i].classList.toggle("on", p > -.4 && p < 2.4); }); };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,7 +77,7 @@ export function openFan(o){ if(box) return;
   D.forEach((e, i) => e.style.setProperty("--i", i)); lay();
   document.body.appendChild(d); box = d; back = o.from || null; document.addEventListener("keydown", onKey, true);
   d.querySelector("#fanDim").onclick = closeFan; d.querySelector("#fanX").onclick = closeFan;
-  shutBy = () => { const i = ((-Math.round(goal)) % n + n) % n; if(i !== first) put(FRONT[o.pg], o.ways[i].k); };   // tapped away: what it was turned to
+  shutBy = () => { const i = ((-Math.round(goal)) % n + n) % n; if(i) put(FRONT[o.pg], ways[i].k); };   // tapped away: what it was turned to
   d.addEventListener("touchmove", e => e.preventDefault(), { passive:false }); d.oncontextmenu = e => e.preventDefault();
   B.forEach(b => { b.onclick = () => { const k = b.dataset.way || b.dataset.again; shutBy = null; used(o.pg, k); back = null; closeFan(); o.act(k, o.kbd); }; });
   turnBy = k => { slid(); glide(Math.round(rot) + k, 230); };
@@ -90,7 +91,7 @@ export function openFan(o){ if(box) return;
   d.onpointerup = end; d.onpointercancel = end;
   d.addEventListener("click", e => { if(e.detail && performance.now() - spunAt < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
   d.addEventListener("focusin", e => { const i = B.indexOf(e.target); if(i < 0 || drag) return; const p = at(i); if(p < -.4 || p > 2.4) glide(Math.round(rot) + (p < 0 ? 1 : 2 - Math.round(p)), 160); });
-  (o.kbd && B[first] || d).focus({ preventScroll:true }); }   // a finger needs no ring round the first one; a keyboard starts on it
+  (o.kbd && B[0] || d).focus({ preventScroll:true }); }   // a finger needs no ring round the first one; a keyboard starts on it
 
 /* v4.11: what a way opens in its place (Plan the week, on Week): all of them at once, closer together, nothing to turn, with the way back nearest the thumb.
    o: as for openFan, with back(), and a way can carry cls "del" (red) */

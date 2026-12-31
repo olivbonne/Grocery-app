@@ -73,7 +73,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: one tap, nothing folded away in between; on a list with no style there is no empty Styles row */
     await page.locator('#shopMenu').click(); await page.waitForTimeout(900);
     const seq = await page.evaluate(()=>[...document.querySelectorAll('.optpage > :is(.optstytop, .optsect)')].filter(e=>e.getClientRects().length).map(e=>e.dataset.sect||'Styles').join(' '));
-    ok('the gear opens Settings on its sections, with no Styles row on a list with no style', seq==='Look Shopping Planning Account Help', seq);
+    ok('the gear opens Settings on its sections, after the styles that come with the app' /* SUPERSEDED by v4.12: Claude light and Claude dark are there for a list with no style of its own */, seq==='Styles Look Shopping Planning Account Help', seq);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
     ok('the new words have their French', ['"Settings"','"Styles"','"Style"','"Sort"'] /* SUPERSEDED by v4.11: "Your list" went with Edit this page */.every(k=>fr.includes(k+':')));
