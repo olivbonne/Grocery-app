@@ -134,7 +134,7 @@ async function swUnit(){
     ok('…its styles apply (Outfit, the bar fixed at the bottom)', /Outfit/.test(l1.font) && l1.nav==='fixed', JSON.stringify(l1));
     ok('…the drawings come from the data module (a drawn croissant, drawn category marks)', l1.drawn && l1.mark, JSON.stringify(l1));
     await openSettings(page); await page.waitForTimeout(700);
-    ok('…and so do the stores (Settings › Sort lists Coles Dandenong)', await page.evaluate(()=>[...document.querySelectorAll('.storechip')].some(b=>/Coles Dandenong/.test(b.textContent))), '');
+    ok('…and so do the stores (Settings › Shopping has Your shops; SUPERSEDED by v4.11)', await page.evaluate(()=>!!document.querySelector('#optShops')), '');
 
     /* ── offline, with the worker ─────────────────────────────────────── */
     await mk('localStorage.setItem("ml_swtest","1");');

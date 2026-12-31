@@ -80,9 +80,9 @@ const seed = `(() => {
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     /* ── A. Week | Recipes ─────────────────────────────────────────────── */
-    ok('the Plan page opens on Week, with a Week | Recipes switch', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await has('#pvRecipes')), '');
+    ok('Week is a tab beside Recipes (SUPERSEDED by v4.11)', await has('#pvWeek.active') && (await has('#pvRecipes')), '');
 
     /* ── B. where the week stands, the sticky button ───────────────────── */
     /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): no line of totals; the button says Add to list, with how many. Still protects: the count is right and the button stays in reach. */
@@ -129,12 +129,12 @@ const seed = `(() => {
 
     /* ── F. Recipes ────────────────────────────────────────────────────── */
     await tap('#pvRecipes');
-    const f1 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt')].map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent));
+    const f1 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.querySelector('b').textContent+' | '+b.querySelector('small').textContent.toLowerCase()));
     ok('Recipes lists each recipe with how often and how lately it was planned', f1.length===2 && f1[0]==='Leek stew | planned 1×' && f1[1]==='Lemon tart | not planned yet' /* SUPERSEDED by v3.68: a card has room for how often; how lately is on the recipe's page, below */, JSON.stringify(f1));
     await page.fill('#prSearch', 'lem'); await page.waitForTimeout(400);
-    const f2 = await page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent));
+    const f2 = await page.evaluate(()=>/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent));
     ok('the search narrows the list as you type', JSON.stringify(f2)==='["Lemon tart"]', JSON.stringify(f2));
-    await tap('[data-prdays="r2"]');
+    await require('./_recipe-form.js').planPick(page, 'r2');
     const f3 = await page.evaluate(()=>document.querySelectorAll('#rdSheet [data-rdday]').length);
     ok('the calendar button on a card opens the days, today first', f3===84 /* SUPERSEDED by v4.01: twelve weeks and more in one row */ && (await page.locator('[data-rdday]').first().getAttribute('data-rdday'))===todayK, String(f3));
     await RF.planOn(page, todayK);
@@ -148,7 +148,7 @@ const seed = `(() => {
     ok('Edit on a recipe\'s page opens Edit recipe, where its course is chosen', /Edit recipe/.test(f4.head) && f4.course===4 && f4.name==='Leek stew', JSON.stringify(f4));
     await tap('#edCancel'); await tap('#lbBack');
     await tap('#pvWeek');
-    ok('…and Week comes back', (await page.getAttribute('#pvWeek','aria-selected'))==='true' && (await page.locator('.planday').count())===7, '');
+    ok('…and Week comes back', await has('#pvWeek.active') && (await page.locator('.planday').count())===7, '');
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 
   ok('no console errors anywhere in the run', errors.length===0, errors.join(' | '));

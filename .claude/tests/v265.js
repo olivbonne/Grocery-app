@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.65 — Edit item: values as tiles, the note always a field, one Save for the list and the Regulars.
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -98,13 +99,13 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* a Regular on the list, edited from Regulars */
     await mk({ docs:{ v101:DOC({ items:[it("1","Rice","bulk",{qty:1})], buyAgain:[{name:"Rice",cat:"bulk",qty:1},{name:"Oats",cat:"bulk",qty:1}] }) } }, '');
-    await page.locator('[data-regc="bulk"]').first().click(); await page.waitForTimeout(500);
-    await hold(page.locator('.pill.reg-in, .pill.reg-out', { hasText:'Rice' }).first()); await OPEN_MORE(page);
+    await page.locator('[data-rgcat="a|bulk"]').first().click(); await page.waitForTimeout(500);
+    await hold(page.locator('.rgi.reg-in, .rgi.reg-out', { hasText:'Rice' }).first()); await OPEN_MORE(page);
     const isReg = await page.locator('#sheet #editName').count();
     if(isReg){ await page.locator('#qPlus').click(); await page.waitForTimeout(200); await page.locator('#saveBtn').click(); await page.waitForTimeout(500); }
     c = await cache();
     ok('Save on a Regular that is on the list updates the list item too', isReg && c.items.find(i=>i.name==='Rice').qty===2 && c.buyAgain.find(r=>r.name==='Rice').qty===2, JSON.stringify({ items:c.items, regs:c.buyAgain }));
-    await hold(page.locator('.pill.reg-in, .pill.reg-out', { hasText:'Oats' }).first()); await OPEN_MORE(page);
+    await hold(page.locator('.rgi.reg-in, .rgi.reg-out', { hasText:'Oats' }).first()); await OPEN_MORE(page);
     if(await page.locator('#sheet #editName').count()){ await page.locator('#qPlus').click(); await page.waitForTimeout(200); await page.locator('#saveBtn').click(); await page.waitForTimeout(500); }
     c = await cache();
     /* SUPERSEDED by v3.41: the household asked that Save on a Regular not on the list also puts it on the list; still protects: the

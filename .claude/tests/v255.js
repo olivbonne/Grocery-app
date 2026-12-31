@@ -85,7 +85,7 @@ const seed = (lang) => `(() => { if(localStorage.getItem("t_seeded")) return; lo
     const langBtns = await page.evaluate(() => [...document.querySelectorAll('[data-opt-lang]')].map(b => [b.dataset.optLang, b.classList.contains('on')]));
     ok('a stored language the app does not know means English; the setting shows one button per language', langBtns.length === 2 && langBtns.find(b => b[0] === 'en')[1] === true, JSON.stringify(langBtns));
     await mk('fr');
-    ok('French still works', /Menus/.test(await page.evaluate(() => document.querySelector('#bottomnav').textContent)) /* SUPERSEDED by v3.96: Settings' name is not in the bar */ && /Courses/.test(await page.evaluate(() => document.body.innerText)), '');
+    ok('French still works', /Semaine/.test(await page.evaluate(() => document.querySelector('#bottomnav').textContent)) /* SUPERSEDED by v3.96: Settings' name is not in the bar */ && /Courses/.test(await page.evaluate(() => document.body.innerText)), '');
   } catch (e) { ok('suite ran to the end', false, (e.stack || e.message).slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

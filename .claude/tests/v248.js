@@ -123,9 +123,9 @@ const seed = (o) => { o=o||{}; return `(() => {
        protected: when it is asked, what the answer saves, and that a refused location is never asked about. */
     ok('after a tick where auto-detect knows no shop, it asks which shop this is', await has('#hWhich'), '');
     await tap('#hWhich');
-    ok('…with this list\'s shops', await has('#whPan [data-onb-here="c1"]'), '');
+    ok('…with this list\'s shops', await has('#whPan [data-onb-here]'), '');
     await shot('which');
-    if(await has('#whPan [data-onb-here="c1"]')){ await tap('#whPan [data-onb-here="c1"]'); await page.waitForTimeout(800); }
+    if(await has('#whPan [data-onb-here]')){ await tap('#whPan [data-onb-here]:has-text("Corner Grocer")'); await page.waitForTimeout(800); }
     const d2 = await doc(), l2 = JSON.parse(await page.evaluate(()=>localStorage.getItem('ml_storelocs'))||'{}');
     ok('…the answer pins the shop here and gives this trip\'s ticks that shop', l2.c1 && Math.abs(l2.c1.lat)<0.001 && d2.items.find(i=>i.id==='1').checkedStore==='c1', JSON.stringify(l2)+' '+JSON.stringify(d2.items.map(i=>i.checkedStore)));
     ok('…but not a tick from hours ago, and nothing else changes on the items', d2.items.find(i=>i.id==='2').checkedStore==='' && !d2.items.find(i=>i.id==='3').checked, '');
@@ -157,9 +157,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('ml_onb is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_onb\$/.test(x)).length===2, '');
     await mk({ onb:{ fresh:1, shops:'skip', tip:1, visits:{ c1:[DAY(0)] } } });
     await openSettings(page); await tap('#optDiagFold');   // SUPERSEDED by v3.23: First-time questions is in Help › Diagnostics
-    await page.locator('#optOnbReset').scrollIntoViewIfNeeded(); await tap('#optOnbReset');
+    /* SUPERSEDED by v4.11: a switch, not an Ask again button; off and on again does what the button did (v411.js checks Off) */
+    await page.locator('[data-opt-onb="0"]').scrollIntoViewIfNeeded(); await tap('[data-opt-onb="0"]'); await tap('[data-opt-onb="1"]');
     const o2 = await onb();
-    ok('Settings › First-time questions › Ask again clears the answers and keeps the visit days', o2.fresh===1 && !o2.shops && !o2.tip && o2.visits && o2.visits.c1, JSON.stringify(o2));
+    ok('Settings › First-time questions, off and on again, clears the answers and keeps the visit days', o2.fresh===1 && !o2.shops && !o2.tip && o2.visits && o2.visits.c1, JSON.stringify(o2));
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   await browser.close();

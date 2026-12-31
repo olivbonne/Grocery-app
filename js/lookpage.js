@@ -3,7 +3,7 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=4.10";   /* the look's own names, straight from it */
+import { LK_ALIAS, LK_LAYOUT, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, addUserTile, applyTheme, arrowSVG, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, patchTile, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, set_lookSheet, srchAlign, srchBar, textCol, tileBg, tileBrd, tileTxt, topBar, topTile, uTileBg, uTileBrd, uTileTxt, userTiles, writeTiles } from "./look.js?v=4.11";   /* the look's own names, straight from it */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* v3.26: the Advanced look page's sections (Layout & motion … Sheets), cut from optionsBody byte for byte — step 1 of
    moving the page out of app.js. L carries optionsBody's helpers it uses. */
@@ -18,9 +18,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
       <div class="numbtns"><button id="optNumSave" class="colbtn2">${A.t("Set as my default")}</button>${
         hasNumDefs()?`<button id="optNumReset" class="colbtn2">${A.t("Reset to mine")}</button>`:""
       }<button id="optNumFactory" class="colbtn2">${A.t("Factory default")}</button></div></div></div>
-    <div class="opthint">${A.t("The space around every page — Plan, Shop and Settings.")}</div>
-    <div class="optrow"><span class="optlabel">${A.t("Page layout")}</span><div class="numbtns"><button id="optEditShop" class="colbtn2">${A.t("Edit Shop")}</button><button id="optEditPlan" class="colbtn2">${A.t("Edit Plan")}</button><button id="optPageReset" class="colbtn2">${A.t("Reset all")}</button></div></div>
-    <div class="opthint">${A.t("Move, hide and resize the parts of the Shop and Plan pages.")}</div>
+    <div class="opthint">${A.t("The space around every page — Recipes, Week, Shop and Settings.")}</div>
     ${/* v1.75 item 3: the two page-change controls sit with Text size and the wallpaper — the settings
           that change how the whole app looks and moves rather than one part of it. */""}
     ${/* v3.49: one row — the direction is automatic */""}
@@ -56,6 +54,8 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
     ${subhead("Bottom bar")}
     ${colRow(A.t("Background"), "opt-navbar", navBar, "navbar", {page:true})}
     ${colRow(A.t("Selected tab"), "opt-navsel", navSel, "navsel", {page:true})}
+    <div class="optrow optrow-wide optnl"><span class="optlabel">${A.t("Order")}</span><div class="optwide">${A.tabOrdHTML()}</div></div>
+    <div class="opthint">${A.t("The first one is the page the app opens on. Opened again within an hour, or during a shop, it is where you left it.")}</div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Size and place")}</span><div class="optwide">
       <div class="numgrid">${numCell("navx")}${numCell("navy")}${numCell("navw")}${numCell("barB")}${numCell("navr")}</div></div></div>
     <div class="optrow optrow-wide optnl optrow-num"><span class="optlabel">${A.t("Transparency")}</span><div class="optwide">
@@ -92,7 +92,7 @@ function lookPageHTML(L){ const { row, rowNL, numCell, colRow, tileColRow, subhe
 
     ${sectHR("The + button")}
     ${rowNL(A.t("Place"), `<div class="addplace">${A.addPlaceHTML("data-opt-srchalign", "data-opt-addside")}</div>`)}
-    ${/* beside the bar, the wide button's own rows would do nothing; over the list, the round one's */srchAlign()==="bar" ? `<div class="opthint">${A.t("The round + is on Shop and on Plan. It takes the bar's height and your accent colour. Over the list it is a wide button, on Shop only.")}</div>
+    ${/* beside the bar, the wide button's own rows would do nothing; over the list, the round one's */srchAlign()==="bar" ? `<div class="opthint">${A.t("The round + is on Shop, Recipes and Week. It takes the bar's height and your accent colour. Over the list it is a wide button, on Shop only.")}</div>
     ${rowNL(A.t("Colours"), A.addColsHTML())}
     <div class="opthint">${A.t("For the buttons that open when you press +. A style carries them.")}</div>
     ${rowNL(A.t("Order on Recipes"), A.addOrdHTML("plan"))}

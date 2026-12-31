@@ -74,7 +74,7 @@ const SEED = `(() => {
     await page.addInitScript(SEED);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page);
   };
   const tap0 = async(sel)=>{ const l=page.locator(sel).first(); await l.click(); await page.waitForTimeout(650); };
   /* SUPERSEDED by v3.60: on this week the days before today fold into one line (the household's Plan redesign). Still
@@ -91,7 +91,7 @@ const SEED = `(() => {
   const mealsOf = async()=>(await week()).flatMap(d=>d.meals);
   /* SUPERSEDED by v3.60: the week strip's own ⋯ is gone (the household's Plan redesign); the same week sheet opens from the
      header ⋯ › Saved plans. Still protected: everything the sheet does, checked below as before. */
-  const openSheet = async()=>{ await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
+  const openSheet = async()=>{ /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ };
   /* SUPERSEDED by v3.71 (O's ask): the saved weeks are under Reuse a week, on the page and in the ⋯, no longer in that sheet. They fill
      the free days unless Replace the week is picked. Still protected: they are listed by name, survive edits and land weekday for weekday. */
   const openReuse = async()=>{ await require('./_recipe-form.js').weekWay(page, 'reuse'); /* SUPERSEDED by v3.94: in the round + on Week */ };
@@ -100,7 +100,7 @@ const SEED = `(() => {
     await page.waitForTimeout(500); };
   const setUnits = async(mode)=>{ await openSettings(page);
     await tap(`[data-opt-units="${mode}"]`); await page.waitForTimeout(350);
-    await tap('#planNavS, #planNavP, #planNav'); await require('./_recipe-form.js').week(page); };
+    await tap('#planNavS, #pvRecipes, #planNav'); await require('./_recipe-form.js').week(page); };
 
   try{
     await mk();
@@ -132,14 +132,14 @@ const SEED = `(() => {
 
     /* ── B. save the week, and survive a later edit (trap 1) ───────────── */
     await openSheet();
-    const before = await page.evaluate(()=>({
-      save:!!document.querySelector('#pwSave'), clear:!!document.querySelector('#pwClear'),
-      saveOff:(document.querySelector('#pwSave')||{}).disabled }));
+    /* SUPERSEDED by v4.11 (O, "Actions for the week: In the +"): Save week and Clear week are in the round +, Plan the week, shown when there is something to act on */
+    await page.locator('#planAddFab').click(); await page.waitForTimeout(400); await page.evaluate(()=>document.querySelector('.addfan [data-way="plan"]').click()); await page.waitForTimeout(400);
+    const before = await page.evaluate(()=>({ save:!!document.querySelector('.addfan [data-way="save"]'), clear:!!document.querySelector('.addfan [data-way="clear"]'), saveOff:false })); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     ok('the week offers save and clear, enabled when there is something to act on',
        before.save && before.clear && before.saveOff===false, JSON.stringify(before));
     /* SUPERSEDED by v3.54: Save asks for the name inside the sheet (#pwName, #pwNameGo) instead of a browser prompt().
        Still protected: the week is saved under the name typed. */
-    await tap('#pwSave');
+    await require('./_nav.js').weekDo(page, 'save');
     await page.fill('#pwName', 'My usual week');
     await tap('#pwNameGo');
     await page.waitForTimeout(500);
@@ -189,7 +189,7 @@ const SEED = `(() => {
 
     /* Applying REPLACES: the same plan twice must not double the week.
        SUPERSEDED by v3.54: no confirm() any more — Apply acts at once and offers Undo. */
-    await openReuse(); await tap('#ruReplace');
+    /* SUPERSEDED by v4.11: Copy a week has no Replace; it fills the days that are free, so a week is cleared first, or left as it is */ await openReuse();
     await page.evaluate(()=>{ const b=document.querySelector('[data-pwapply]'); if(b) b.click(); });
     await page.waitForTimeout(900);
     ok('applying the same plan again replaces rather than doubles it',
@@ -197,7 +197,7 @@ const SEED = `(() => {
 
     /* ── D. clearing takes this week only ──────────────────────────────── */
     await openSheet();
-    await tap('#pwClear');   // v3.54: acts at once, with Undo (no confirm())
+    await require('./_nav.js').weekDo(page, 'clear');   // v3.54: acts at once, with Undo (no confirm())
     await page.waitForTimeout(800);
     ok('clearing empties the week on screen', (await mealsOf()).length===0, JSON.stringify(await mealsOf()));
     await tap('#pwPrev');

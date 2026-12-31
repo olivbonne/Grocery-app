@@ -38,7 +38,7 @@ const seed = `(() => {
     for(const [th, ac] of [['light','orange'],['light','black'],['dark','white']]){
       await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.evaluate(([a,b])=>{ localStorage.setItem('ml_theme', a); localStorage.setItem('ml_accent', b); }, [th, ac]);
       await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-      await page.locator('#planNav, #planNavP').first().click(); await page.waitForTimeout(800); await RF.editRecipe(page, 'Beef stew');
+      await page.locator('#planNav, #pvRecipes').first().click(); await page.waitForTimeout(800); await RF.editRecipe(page, 'Beef stew');
       const see = sel => page.evaluate(s=>{ const e=document.querySelector(s), c=getComputedStyle(e), p=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), d=document.createElement('i'); d.style.color=p; document.body.append(d); const acc=getComputedStyle(d).color; d.remove();
         const paper=getComputedStyle(e.closest('.rpage')).backgroundColor; return { on:document.activeElement===e, line:c.borderBottomColor, lw:parseFloat(c.borderBottomWidth), o:c.outlineStyle, ow:parseFloat(c.outlineWidth), oc:c.outlineColor, acc, paper, h:Math.round(e.getBoundingClientRect().height) }; }, sel);
       const clear = c => c==='transparent' || /^rgba\(.*,\s*0\)$/.test(c), bad=[], first={};
@@ -122,7 +122,7 @@ const seed = `(() => {
     const f1 = { name:(await field('#paName'))[0], amt:await field('[data-pinamt]') }; await page.locator('#lbMethod').click(); await wait(300); const f2 = await order();
     ok('Go back to original fills in its name, amounts and steps in their order', f1.name==='Beef stew' && f1.amt[0]==='900 g' && f1.amt.length===4 && JSON.stringify(f2)===JSON.stringify(REC.steps) && !(await page.locator('#edOrig').count()), JSON.stringify([f1,f2.slice(0,2)]));
     ok('…saving nothing by itself', JSON.stringify(await recd())===JSON.stringify(q1), ''); await page.locator('#edCancel').click(); await wait(500); ok('…so Cancel keeps the changed recipe', JSON.stringify(await recd())===JSON.stringify(q1) && (await page.locator('#lbSheet h2').textContent())==='Winter stew', '');
-    await page.reload({ waitUntil:'domcontentloaded' }); await wait(1500); await page.locator('#planNav, #planNavP').first().click(); await wait(800); await RF.editRecipe(page, 'Winter stew'); await page.locator('#edOrig').click(); await wait(300); await page.locator('#undoBtn, .toastact').first().click().catch(()=>{}); await wait(400);
+    await page.reload({ waitUntil:'domcontentloaded' }); await wait(1500); await page.locator('#planNav, #pvRecipes').first().click(); await wait(800); await RF.editRecipe(page, 'Winter stew'); await page.locator('#edOrig').click(); await wait(300); await page.locator('#undoBtn, .toastact').first().click().catch(()=>{}); await wait(400);
     ok('…Undo gives back what was in the fields', (await field('#paName'))[0]==='Winter stew' && await page.locator('#edOrig').count()===1, JSON.stringify(await field('#paName')));
     await page.locator('#edOrig').click(); await wait(300); await page.locator('#paGo').click(); await wait(600); const q2 = await recd();
     ok('Save puts the original back, and there is nothing to go back to any more', q2.name==='Beef stew' && !('orig' in q2) && JSON.stringify(q2.steps)===JSON.stringify(REC.steps) && q2.ing.map(x=>x.name+x.weight+x.qty).join()===REC.ing.map(x=>x.name+x.weight+x.qty).join(), JSON.stringify(q2).slice(0,300));

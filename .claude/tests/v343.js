@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v3.43 — the household (December 2026): "after undoing an item taken off the list, when the undo message disappears the list
    jumps back up; the '“item” taken off the list — Undo' message is jittery, moving slightly up and down while removing items
    from Regulars; remove the undo when an item is taken off the list: not useful"; "all my cards disappeared and the appearance
@@ -48,18 +49,18 @@ const CARDS = [{ id: "c1", name: "Woolworths Rewards", num: "9300601234567" }, {
     const c0 = await copy();
     ok('the cards get a second copy on the phone as soon as the app starts', typeof c0 === 'string' && JSON.parse(c0).length === 2, String(c0).slice(0, 80));
     /* 1 — taking a Regular off the list: no message */
-    await pg.evaluate(() => { const s = document.querySelector('[data-regc="meat"]'); if (s) s.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { const s = document.querySelector('[data-rgcat="a|meat"]'); if (s) s.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(300);
     /* v3.46 (test bug, CI): an element handle goes stale when a render rebuilds the markup between finding and clicking it — a locator finds it again */
-    const lab = pg.locator('[data-regc="meat"]').first(); if (await lab.count()) { await lab.click(); await pg.waitForTimeout(500); }
+    const lab = pg.locator('[data-rgcat="a|meat"]').first(); if (await lab.count()) { await lab.click(); await pg.waitForTimeout(500); }
     const rm = pg.locator('[data-reg-rm]').first(); await rm.scrollIntoViewIfNeeded(); await rm.click(); await pg.waitForTimeout(400);
     const t1 = await pg.evaluate(() => ({ toast: !!document.getElementById('toast'), undo: !!document.getElementById('undoBtn'), n: JSON.parse(localStorage.getItem('ml_cache_v101')).items.length }));
     ok('a tap on a Regular on the list takes it off with no message and no Undo', !t1.toast && !t1.undo && t1.n === 2, JSON.stringify(t1));
     /* 2 — a message already showing stays still when the page is redrawn */
-    const t2 = pg.locator('.pill.reg-out').first(); const b2 = await t2.boundingBox();
+    const t2 = pg.locator('.rgi.reg-out').first(); const b2 = await t2.boundingBox();
     await t2.dispatchEvent('pointerdown', { pointerId: 1, clientX: b2.x + 5, clientY: b2.y + 5 }); await pg.waitForTimeout(700); await t2.dispatchEvent('pointerup', { pointerId: 1 }); await pg.waitForTimeout(700);
     await pg.click('#saveBtn'); await pg.waitForTimeout(400);   // "“X” saved and added to the list"
     const s1 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animationName } : null; });
-    await pg.locator('.pill.reg-out').nth(1).click(); await pg.waitForTimeout(150);   // a redraw under the message
+    await pg.locator('.rgi.reg-out').nth(1).click(); await pg.waitForTimeout(150);   // a redraw under the message
     const s2 = await pg.evaluate(() => { const e = document.getElementById('toast'); return e ? { top: Math.round(e.getBoundingClientRect().top), anim: e.style.animationName } : null; });
     ok('a message already on screen does not slide in again, nor move, when the page is redrawn', s1 && s2 && s2.anim === 'none' && s2.top === s1.top, JSON.stringify({ s1, s2 }));
     /* 3 — the cards come back by themselves when they go missing */

@@ -75,7 +75,7 @@ const seed = `(() => {
 
   try{
     ok('precondition: the page\'s clock reads Thursday 24 Dec', (await page.evaluate(()=>{ const d=new Date(); return d.getDay()===4 && d.getDate()===24; })), '');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. this week's past days fold into one line ───────────────────── */
     let w = await week();
@@ -113,12 +113,12 @@ const seed = `(() => {
     /* ── D. the week strip, the week sheet and Your recipes ────────────── */
     const strip = await page.evaluate(()=>[...document.querySelectorAll('.planweek button')].map(b=>b.id));
     ok('the week strip is ‹, the week and › — its own ⋯ is gone', JSON.stringify(strip)==='["pwPrev","pwNow","pwNext"]', JSON.stringify(strip));
-    await tap('#pwMore'); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */
+    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ 
     const rb = await page.evaluate(()=>{ const b=document.querySelector('#pwRecipes'); return b ? b.textContent.trim() : null; });
-    ok('the header ⋯ › Saved plans opens the week sheet, with Your recipes', rb==='Saved recipes · 2'   /* SUPERSEDED by v3.86 (O's ask): Yours is Saved */, String(rb));
-    await tap('#pwRecipes');
-    const rv = await page.evaluate(()=>({ sel:(document.querySelector('#pvRecipes')||{getAttribute:()=>null}).getAttribute('aria-selected'), sheet:!!document.querySelector('.sheet-bg'),
-      rows:[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()).sort() }));
+    ok('nothing of the week\'s is under its days (SUPERSEDED by v4.11: in the +)', rb===null && !await has('#pwSave') && !await has('#pwClear'), String(rb));
+    await tap('#pvRecipes');
+    const rv = await page.evaluate(()=>({ sel:String(!!document.querySelector('#pvRecipes.active')), sheet:!!document.querySelector('.sheet-bg'),
+      rows:[...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent.trim()).sort() }));
     ok('…which opens the Recipes view, not a sheet', rv.sel==='true' && !rv.sheet && JSON.stringify(rv.rows)==='["Curry","Lemon tart"]', JSON.stringify(rv));
     await tap('#pvWeek');
 
@@ -130,7 +130,7 @@ const seed = `(() => {
     ok('…which no longer carries "Recipes ›"', !(await has('#paRecView')), '');
     await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(500);
     await tap('#pvRecipes');
-    ok('…and the Recipes view is one tap away', (await page.getAttribute('#pvRecipes','aria-selected'))==='true', '');
+    ok('…and the Recipes view is one tap away', await has('#pvRecipes.active'), '');
     await tap('#pvWeek');
     if(out) await page.screenshot({ path: out });
   }catch(e){ ok('the suite ran to the end', false, e.message); }

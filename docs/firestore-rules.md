@@ -24,7 +24,8 @@ What they do:
 | Everyone's likes, dislikes and saves (v4.02): `ratings/{key}` holds eight totals and nothing else, read by any signed-in phone at most 30 at a time; a total changes only together with the writer's own `votes/{uid}`, by exactly what that vote changed, and a vote is 0 or 1 | The totals cannot be set by hand, one account counts once, and nobody can read what somebody else voted. (One person with several phones can still count several times.) |
 | Comments everyone can read (v4.09): `ratings/{key}/comments/{cid}`, 600 characters and a 30-character name at most, no links; read by any signed-in phone, forty at a time, except hidden ones; one in 20 seconds per account (`talkers/{uid}`); likes (`likes/{uid}`) and reports (`reports/{id}`) each move the comment's count by exactly one per account; the third report hides it | Nobody can write as somebody else, change another's words or count twice, and something nasty goes away by itself before the owner has seen it. (One person with three accounts can hide a comment; the owner brings it back with Keep, and it then stays.) |
 | Who looks after them (v4.09): `admin/{uid}`, made only here in the console; that account alone reads reports, keeps or deletes any comment, and writes `banned/{uid}` | No phone can make itself the owner. |
-| Nothing outside `lists/`, `access/`, `users/`, `shared/`, `quota/`, `ratings/`, `talkers/`, `reports/`, `banned/` and `admin/` | The app uses no other collection. |
+| One shared thing (v4.11): `shares/{id}` is a copy of one recipe, week, list or occasion, read by any signed-in phone that has its id (24 to 40 random characters; there is no way to list them) while it is on and not ended; written by its hosts only. `parts/{uid}` under it is one guest's own: what they take, add or tick | A guest reads one thing and nothing else of the household, and can change only their own part. |
+| Nothing outside `lists/`, `access/`, `users/`, `shares/`, `shared/`, `quota/`, `ratings/`, `talkers/`, `reports/`, `banned/` and `admin/` | The app uses no other collection. |
 
 The app only ever reads or listens to `lists/{code}` and writes it whole with `setDoc` (a create, or an update).
 Those are all allowed, so publishing should change nothing the household notices.
@@ -36,6 +37,11 @@ until it updates. **The v2.51 rules** add `itemTomb`: publish them only after ev
 New lists also get stronger codes from v2.25 on: 128 random bits (25 characters) from the browser's cryptographic
 generator, instead of 8 characters from `Math.random()`. Existing lists keep their codes. To move the household's
 list to a strong code, make a new list and use Settings › Account › Backup › Restore › From a backup file, or copy items across.
+
+## v4.11 — sharing one thing, and occasions
+
+The v4.11 rules add `shares/{id}` and `shares/{id}/parts/{uid}`, and hold everything from v4.09. Publish them the same way as below, in both projects. Until then the app says
+"the new database rules may not be published yet" when something is shared, and all else works. Run in the emulator: `.claude/tests/rules-shares.mjs`.
 
 ## v4.09 — comments everyone can read
 
@@ -106,7 +112,7 @@ To check, in the console look at Firestore › `lists` › `<code>` › `styles`
 Two changes. The list record may hold two new fields, `feedPins` (the products pinned in Edit item › More › Shelf prices:
 a map, at most 500 entries) and `feedAt` (when the prices were last fetched: a whole number); and the daily count gains a
 `prices` counter (`/api/prices`, at most +1 a call like the others). **Publish them to BOTH projects — the live one first,
-then `market-list-preview-fcccf` — BEFORE switching Shelf prices on** (Settings › Shopping › Prices & cards; greyed since v3.77). A list that never pins
+then `market-list-preview-fcccf` — BEFORE switching Shelf prices on** (Settings › Shopping › Prices; greyed since v3.77). A list that never pins
 writes neither field, so nothing changes until then; but until the rules are published, the phone that pins a product or
 runs the weekly refresh has its list write refused and shows "Not syncing — check Firestore rules" (the other phones carry
 on), and the server's `prices` count is refused (the call still goes through, held to the in-memory fallback count).

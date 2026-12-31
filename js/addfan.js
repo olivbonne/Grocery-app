@@ -10,7 +10,7 @@
    This phone's own, so in both APP_EXCLUDE lists: ml_addside ("l" or "r"), ml_addorder, 2 and 3 (the order on Shop, on Recipes and on Week), ml_addlast, 2 and 3 (the way
    used last), ml_addslid (it has been turned once, so the hint goes). ml_addcol, the colours, is a look: a style carries it. */
 
-export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["type", "talk", "photo"], week:["din", "fill", "list", "reuse", "food"] };
+export const ADD_WAYS = { shop:["type", "talk", "photo"], plan:["type", "talk", "photo"], week:["plan", "list", "din", "occ"] };
 export const ADD_COLS = [["cream", "Cream", 1], ["accent", "Accent colour", 1], ["dark", "Dark", 1], ["each", "One each", 5], ["soft", "Soft", 5], ["sunset", "Sunset", 5]];
 const ORDER = { shop:"ml_addorder", plan:"ml_addorder2", week:"ml_addorder3" }, LAST = { shop:"ml_addlast", plan:"ml_addlast2", week:"ml_addlast3" };
 function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -22,6 +22,7 @@ export function addCol(){ const v = ls("ml_addcol"); return ADD_COLS.some(c => c
 export function setAddCol(v){ put("ml_addcol", v); }
 /* every way once, whatever was stored */
 export function addOrder(pg, raw){ const all = ADD_WAYS[pg], a = String((raw === undefined ? ls(ORDER[pg]) : raw) || "").split(",").filter((k, i, l) => all.includes(k) && l.indexOf(k) === i);
+  if(pg === "week" && a.length && !a.includes("plan")) a.unshift("plan");   // an order kept from before v4.11 has no Plan the week: it is the first
   return a.concat(all.filter(k => !a.includes(k))); }
 export function addOrderUp(pg, k){ const a = addOrder(pg), i = a.indexOf(k); if(i > 0){ a.splice(i, 1); a.splice(i - 1, 0, k); put(ORDER[pg], a.join(",")); } }
 /* the way used last; before any, the first in the order */
@@ -49,9 +50,10 @@ const shell = (cls, inner) => { const d = document.createElement("div"); d.class
    ways:[{ k, face (what is in the circle), word, tag (a count beside the word) }], act(k), x (the +'s drawing), arrows (the hint's), kbd (opened from a keyboard) }
    — act runs inside the tap: an iPhone opens the keyboard and the photo menu only for a tap */
 export function openFan(o){ if(box) return;
+  if(o.still){ stillFan(o); return; }
   const n = o.ways.length, dots = n > 3, hint = dots && !ls("ml_addslid"), W = dots ? o.ways : o.ways.concat(o.ways), m = W.length;   // three go round as two sets of three: the one coming in at the top is also the one going out
   const d = shell(" turns", bar => `<div class="fandim" id="fanDim"></div>${bar}`
-    + W.map((w, i) => `<button class="fanb k${i % n % 5}" ${i < n ? `data-way="${w.k}"` : `data-again="${w.k}" aria-hidden="true" tabindex="-1"`} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}</span></button>`).join("")
+    + W.map((w, i) => `<button class="fanb k${i % n % 5}" ${i < n ? `data-way="${w.k}"` : `data-again="${w.k}" aria-hidden="true" tabindex="-1"`} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}${w.more ? MORE : ""}</span></button>`).join("")
     + (dots ? o.ways.map(() => `<i class="fandot"></i>`).join("") : "")
     + (hint ? `<p class="fantip once" style="--at:4">${o.arrows}${o.t("Slide for more")}</p>` : "")
     + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.x}</button></div>`);
@@ -68,7 +70,7 @@ export function openFan(o){ if(box) return;
   document.body.appendChild(d); box = d; back = o.from || null; document.addEventListener("keydown", onKey, true);
   d.querySelector("#fanDim").onclick = closeFan; d.querySelector("#fanX").onclick = closeFan;
   d.addEventListener("touchmove", e => e.preventDefault(), { passive:false }); d.oncontextmenu = e => e.preventDefault();
-  B.forEach(b => { b.onclick = () => { const k = b.dataset.way || b.dataset.again; put(LAST[o.pg], k); back = null; closeFan(); o.act(k); }; });
+  B.forEach(b => { b.onclick = () => { const k = b.dataset.way || b.dataset.again; put(LAST[o.pg], k); back = null; closeFan(); o.act(k, o.kbd); }; });
   turnBy = k => { slid(); glide(Math.round(rot) + k, 230); };
   /* a slide anywhere turns them; the tap that a slide ends with presses nothing */
   d.onpointerdown = e => { if(drag || e.button) return; cancelAnimationFrame(raf); drag = { id:e.pointerId, y0:e.clientY, y:e.clientY, at:e.timeStamp, v:0, on:false }; };
@@ -81,6 +83,20 @@ export function openFan(o){ if(box) return;
   d.addEventListener("click", e => { if(e.detail && performance.now() - spunAt < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
   d.addEventListener("focusin", e => { const i = B.indexOf(e.target); if(i < 0 || drag) return; const p = at(i); if(p < -.4 || p > 2.4) glide(Math.round(rot) + (p < 0 ? 1 : 2 - Math.round(p)), 160); });
   (o.kbd && B[0] || d).focus({ preventScroll:true }); }   // a finger needs no ring round the first one; a keyboard starts on it
+
+/* v4.11: what a way opens in its place (Plan the week, on Week): all of them at once, closer together, nothing to turn, with the way back nearest the thumb.
+   o: as for openFan, with back(), and a way can carry cls "del" (red) */
+const MORE = `<svg class="fanmore" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`, BACK = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+function stillFan(o){ const step = Math.min(68, Math.max(50, (innerHeight - 190) / o.ways.length)), at = i => `style="--up:${(i * step).toFixed(1)}px;--big:${(Math.min(1, (step - 8) / 68)).toFixed(3)}"`;
+  const d = shell(" still", bar => `<div class="fandim" id="fanDim"></div>${bar}<button class="fanb fanback" id="fanBack" ${at(0)} aria-label="${o.t("Back")}">${BACK}<span class="fanw" aria-hidden="true">${o.name}</span></button>`
+    + o.ways.map((w, i) => `<button class="fanb k${i % 5}${w.cls ? " " + w.cls : ""}" data-way="${w.k}" ${at(i + 1)} aria-label="${w.word}${w.tag ? ", " + w.tag : ""}">${w.face}<span class="fanw" aria-hidden="true">${w.word}${w.tag ? `<small>${w.tag}</small>` : ""}</span></button>`).join("")
+    + `<button class="navplus fanx" id="fanX" aria-label="${o.t("Close")}">${o.x}</button></div>`);
+  d.id = "addFan"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.tabIndex = -1; d.setAttribute("aria-label", o.name);
+  document.body.appendChild(d); box = d; back = o.from || null; document.addEventListener("keydown", onKey, true);
+  d.querySelector("#fanDim").onclick = closeFan; d.querySelector("#fanX").onclick = closeFan; d.querySelector("#fanBack").onclick = () => { back = null; closeFan(); o.back(); };
+  d.addEventListener("touchmove", e => e.preventDefault(), { passive:false }); d.oncontextmenu = e => e.preventDefault();
+  d.querySelectorAll("[data-way]").forEach(b => { b.onclick = () => { back = null; closeFan(); o.act(b.dataset.way); }; });
+  (o.kbd && d.querySelector("[data-way]") || d).focus({ preventScroll:true }); }
 
 /* The + itself: a tap opens the column, a hold shows one way and letting go opens that one. A finger is followed by its touch events, on the + it began on: they go on
    coming when a change from another phone redraws the page and takes that + away (pointer events do not), and the lift is still the person's own tap for the keyboard and

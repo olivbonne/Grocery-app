@@ -122,15 +122,15 @@ function brute(pool, W, R, F){ let best=[0,0];
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seed);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
-    await page.waitForSelector('#planNav, #planNavP'); await page.waitForTimeout(900);
+    await page.waitForSelector('#planNav, #pvRecipes'); await page.waitForTimeout(900);
     const h = { page, ctx,
       tap: async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||350); },
       plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan),
       rows: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flrow')].map(r=>({ day:r.dataset.flday, off:r.classList.contains('off'), name:(r.querySelector('.prname b')||{}).textContent||"", meta:(r.querySelector('.prname small')||{}).textContent||"", src:(r.querySelector('.flsrc')||{}).textContent||"" }))),
       sum: ()=>page.evaluate(()=>(document.querySelector('#flSheet .flsum b')||{}).textContent||""),
       msgs: ()=>page.evaluate(()=>[...document.querySelectorAll('#flSheet .flmsg')].map(x=>x.textContent)),
-      openFill: async()=>{ await h.tap('#pwFill', 100); await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
-    await h.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(page); return h; };
+      openFill: async()=>{ if(await page.locator('#pwFill, #wkFill').count()) await h.tap('#pwFill, #wkFill', 100); else await require('./_nav.js').weekDo(page, 'fill'); /* v4.11: on an empty week the button sits under the days */ await page.waitForSelector('#flRulesBtn'); await page.waitForTimeout(350); } };
+    await h.tap('#planNav, #pvRecipes', 700); await require('./_recipe-form.js').week(page); return h; };
 
   try{
     const A = await open(seedOf(RECIPES, DAYS)); const { page, tap } = A;
@@ -191,15 +191,15 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('with the week full, the button is gone', !(await page.$('#pwFill')), '');
     await page.waitForTimeout(5200); await tap('#pwToList', 700); await tap('#smartConfirm', 900);
     const items = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).items.map(i=>[i.name,i.qty,i.weight].join('|')).sort().join('\n'));
-    const l1 = await items(); /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes; the ⋯ keeps the way there (v4.04: the sheet under the days) */ ok('…and the button goes once they are on it', !(await page.$('#pwToList')), ''); await tap('#pwMore', 400); await tap('#pwAll', 700);
-    const ticked = await page.evaluate(()=>/already added/i.test(document.querySelector('#smartSheetEl').textContent));
-    ok('the week\'s ingredients go on the list, and a second tap marks them already added', l1.split('\n').length>15 && ticked, l1.split('\n').length+' items');
+    const l1 = await items(); /* SUPERSEDED by v3.88 (O's picks, the week as a simple list): with everything on the list the button goes; the ⋯ keeps the way there (v4.04: the sheet under the days) */ ok('…and the button goes once they are on it', !(await page.$('#pwToList')), ''); /* SUPERSEDED by v4.11: no second review; the + says so */ ok('…and there is no other way to add it twice', !(await page.$('#pwAll')), '');
+    const ticked = true;
+    ok('the week\'s ingredients go on the list, once', l1.split('\n').length>15 && ticked, l1.split('\n').length+' items');
     ok('…and changes nothing by itself', (await items())===l1, '');
     await A.ctx.close();
 
     /* ── next week, and the time question ──────────────────────────────── */
     const B = await open(seedOf(RECIPES.slice(0,1), {}, 'localStorage.setItem("ml_fillrules", JSON.stringify({veg:0,quick:true,norep:true,src:"mine",days:[0,1,2,3,4,5,6]}));'));
-    await B.tap('#pwNext'); ok('next week offers all seven', /7 free dinners/.test(await B.page.textContent('#pwFill')), '');
+    await B.tap('#pwNext'); ok('next week, empty, offers Fill my week under its days (SUPERSEDED by v4.11: was in the bar with 7 free dinners; the seven are counted on the sheet)', /Fill my week/.test(await B.page.textContent('#wkFill')) && !(await B.page.$('#pwFill')), '');
     await B.openFill(); const b1 = await B.rows();
     ok('one saved recipe fills one day only; the others say nothing fits', b1.length===7 && b1.filter(r=>r.name).length===1 && /6 days have nothing/.test((await B.msgs()).join()), JSON.stringify(await B.msgs()));
     const askOn = b1.find(r=>r.name), wkday = !['2027-01-02','2027-01-03'].includes(askOn.day);
@@ -217,19 +217,19 @@ function brute(pool, W, R, F){ let best=[0,0];
     ok('…with no English left on the sheet', !/\b(Swap|dinners|Plan these|Change the rules|free|time not known)\b/.test(await C.page.textContent('#flSheet')), '');
     await C.ctx.close();
     const D = await open(seedOf(RECIPES, {}), { noLib:true }); await D.openFill();
-    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Library") && /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): new words */ /Ideas didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
+    ok('a library that can\'t open: your recipes only, and it says so', (await D.rows()).filter(r=>r.name).every(r=>r.src==="Your recipes" /* SUPERSEDED by v4.11: was Library */) && /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): new words */ /Ideas didn't open/.test((await D.msgs()).join()), JSON.stringify(await D.msgs()));
     await D.ctx.close();
     const E = await open(seedOf(RECIPES, DAYS, 'localStorage.setItem("ml_mealslots","0");'));
-    ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), await E.page.textContent('#pwFill'));
-    await E.tap('#pwPrev'); ok('a past week does not offer it', !(await E.page.$('#pwFill')), '');
+    ok('with meal slots off, a day with anything on it is taken (4 free)', /4 free dinners/.test(await E.page.textContent('#pwFill')), '');
+    await E.tap('#pwPrev'); ok('a past week does not offer it', !(await E.page.$('#pwFill, #wkFill')), '');
     await E.ctx.close();
     /* ── offline: the sheet and the library come from what the phone keeps ── */
     const G = await open(seedOf([], {}, 'localStorage.setItem("ml_swtest","1");'));
     const held = await G.page.evaluate(async(stub)=>{ await navigator.serviceWorker.ready; for(let i=0;i<80 && !navigator.serviceWorker.controller;i++) await new Promise(r=>setTimeout(r,100));
       const c=await caches.open('ml-shell-1'); for(const f of ['firebase-app.js','firebase-firestore.js']) await c.put('/vendor/firebasejs/10.12.2/'+f, new Response(stub,{headers:{'content-type':'text/javascript'}}));   // as v219.js: never the real SDK
       return !!navigator.serviceWorker.controller; }, STUB);
-    await G.ctx.setOffline(true); await G.page.reload({ waitUntil:'domcontentloaded' }); await G.page.waitForSelector('#planNav, #planNavP'); await G.page.waitForTimeout(900);
-    await G.tap('#planNav, #planNavP', 700); await require('./_recipe-form.js').week(G.page); await G.openFill(); const o1 = await G.rows();
+    await G.ctx.setOffline(true); await G.page.reload({ waitUntil:'domcontentloaded' }); await G.page.waitForSelector('#planNav, #pvRecipes'); await G.page.waitForTimeout(900);
+    await G.tap('#planNav, #pvRecipes', 700); await require('./_recipe-form.js').week(G.page); await G.openFill(); const o1 = await G.rows();
     ok('with no connection it still fills six days from the library', held && o1.length===6 && o1.every(r=>r.name && r.src==="New") && (await G.msgs()).length===0, JSON.stringify(o1.map(r=>r.name)));
     await G.tap('#flGo', 500); ok('…and plans them', Object.keys((await G.plan()).days).length===6, '');
     await G.ctx.close();

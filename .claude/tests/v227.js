@@ -88,20 +88,21 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     /* the editor */
     await mk({ map:{} });
-    await tap('#tcShop');   /* SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: it is under the pin. Still protects: the chosen shop is named; the editor, the count, the backup and Clear */
-    const b = await page.evaluate(()=>(document.querySelector('#spAisle')||{}).textContent||'');
-    ok('the pin offers the chosen shop\'s aisle map', /Aisle map for Coles Dandenong/.test(b), b);
-    await tap('#spAisle');
+    await tap('#tcShop'); await tap('#spPage');   /* SUPERSEDED by v4.11: on the shop's own page, from the pin. SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: it is under the pin. Still protects: the chosen shop is named; the editor, the count, the backup and Clear */
+    const b = await page.evaluate(()=>(document.querySelector('#shSheet')||{}).textContent||'');
+    ok('the pin offers the chosen shop\'s aisle map', /Coles/.test(b) && !!(await page.$('[data-shmap]')), b);
+    await tap('[data-shmap]');
     await page.locator('#amText').fill('1 Fruit & veg\nAisle 3 — Bread, spreads & cereal\n\n7 Pasta, rice & sauces\n14 Toilet paper');
     await tap('#amSave');
     const am = ((await cache()).aislemap||{}).dand;
     const toast = await page.evaluate(()=>(document.querySelector('#toast')||{}).textContent||'');
     ok('the editor saves one aisle per line, in order, for everyone (in the list), skipping blanks',
        am && am.aisles.length===4 && am.aisles[1].n==='3' && am.aisles[1].t==='Bread, spreads & cereal' && am.by==='O', JSON.stringify(am));
+    await page.evaluate(()=>{ for(let i=0;i<3;i++){ const b=document.querySelector('#shBack'); if(b) b.click(); } }); await page.waitForTimeout(300);
     ok('…and says how much of the list it places', /Saved 4 aisles · places 4 of 5 on the list/.test(toast), toast);
     await menu('smAisle');   // SUPERSEDED by v3.23: the count was on the Settings button; reopened, the editor holds the 4 aisles
     ok('…and the button then says how many aisles', (await page.locator('#amText').inputValue()).split('\n').filter(x=>x.trim()).length===4, '');
-    await tap('#amClose'); await openSettings(page);
+    await tap('#amClose'); await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.evaluate(()=>{ for(let i=0;i<4;i++){ const b=document.querySelector('#shBack, #spClose, #shClose'); if(b) b.click(); } }); await page.waitForTimeout(400); await openSettings(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#optBackup').click()]);
     const bk = JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
     ok('a backup carries the aisle maps', bk.list && bk.list.aislemap && bk.list.aislemap.dand && bk.list.aislemap.dand.aisles.length===4, '');

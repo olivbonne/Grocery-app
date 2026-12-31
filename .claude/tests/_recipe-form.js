@@ -32,7 +32,10 @@ async function blankRecipe(page){
   await page.waitForSelector('#paName'); await wait(page, 400);
 }
 /* v3.94 (O's pick A for Week): Dinner, Fill my week, Add to list, Reuse a week and Just a food are in the round + on Week (din, fill, list, reuse, food) */
-async function weekWay(page, k){ await page.locator('#planAddFab').click(); await wait(page, 350); await page.evaluate(k=>document.querySelector(`#addFan [data-way="${k}"]`).click(), k); await wait(page, 500); }
+async function weekWay(page, k){ await require('./_nav.js').weekDo(page, k); }   // v4.11: some are one step in, under Plan the week
+/* SUPERSEDED by v4.11 (O, "Recipes as one page"): there is no Library | Ideas choice. Your own are on top and the ideas under them, all of them until there are twelve of your own,
+   then one row with See all. ideas() shows them all */
+async function ideas(page){ const all = page.locator('[data-ideasall]'); if(await all.count()) await all.first().click(); await page.waitForSelector('#libList [data-libopen], #libList [data-libplan], #libList .rwnomine'); await wait(page, 300); }
 async function closeSheets(page){
   await page.evaluate(()=>{ ['#paBg','#pmBg','#ppBg','#smartBg','#rdBg','#edCancel','#lbBack'].forEach(s=>{ const b=document.querySelector(s); if(b) b.click(); }); });
   await wait(page, 400);
@@ -71,4 +74,7 @@ async function toWeek(page){
   await closeSheets(page);
   await page.locator('#pvWeek').click(); await wait(page, 500);
 }
-module.exports = { add, weekWay, sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };
+/* SUPERSEDED by v4.11 (O, "Recipe photos: One +"): the calendar button on a card is the + with Add to list, Plan and Share. planPick(page, id): its Plan */
+async function planPick(page, id){ if(!(await page.locator(`[data-tp$="|${id}"], [data-slact$="|${id}"]`).count())){ const h = page.locator(`[data-tphold$="|${id}"]`).first(); await h.scrollIntoViewIfNeeded(); const b = await h.boundingBox(); await page.mouse.move(b.x + b.width/2, b.y + b.height/2); await page.mouse.down(); await wait(page, 700); await page.mouse.up(); await wait(page, 500); await page.locator('[data-tpact^="plan|"]').first().click(); await wait(page, 600); return; } /* four across, the photo has no room for a +: a hold */
+  if(!(await page.locator(`[data-tp$="|${id}"]`).count())){ await page.evaluate(id => document.querySelector(`[data-slact^="plan|"][data-slact$="|${id}"]`).click(), id); await wait(page, 600); return; } /* in the list there is no +: it slides */ await page.locator(`[data-tp$="|${id}"]`).first().click(); await wait(page, 350); await page.locator('[data-tpact^="plan|"]').first().click(); await wait(page, 600); }
+module.exports = { planPick, ideas, add, weekWay, sheetDay, planOn, takeOff, week, more, openEdit, blankRecipe, openRecipes, editRecipe, toWeek, closeSheets, webSearch, webCards, webNote, webOut };

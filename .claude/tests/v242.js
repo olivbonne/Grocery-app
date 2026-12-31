@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.42 — the household's items of 19 October.
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -82,7 +83,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.locator('#addDone').click({ force:true }); await page.waitForTimeout(1600);
 
     await mk({ doc:{ buyAgain:[{ name:'Sourdough', cat:'fresh', qty:2, ts:1 }] } });
-    await tap('[data-regc="fresh"]'); await tap('[data-reg-add^="Sourdough|"]'); await page.waitForTimeout(500);
+    await tap('[data-rgcat="a|fresh"]'); await tap('[data-reg-add^="Sourdough|"]'); await page.waitForTimeout(500);
     const a2 = await page.evaluate(()=>({ sheet:!!document.querySelector('#addSheet'), panel:!!document.querySelector('[data-ae-name]'), it:JSON.parse(localStorage.getItem('ml_cache_v101')).items.filter(i=>i.name==='Sourdough') }));
     ok('(1) a Regular tapped under "Add from your regulars" goes on the list with its amount — no sheet, no Edit item panel', !a2.sheet && !a2.panel && a2.it.length===1 && a2.it[0].qty===2, JSON.stringify(a2));
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }

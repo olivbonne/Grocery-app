@@ -3,7 +3,7 @@
    anything is read. Then each recipe is read by the reader a single photo has always used, two at a time, with its own line of progress; each can be opened and checked, and
    they are saved together, in one collection. Fetched when Photo is pressed (batchGet, js/recipes.js). The app's side comes through A, drawings and the sheet of
    collections through H. The photos stay on this phone: only the picture cut from one is saved. */
-import { CUISINES, SAID_CODES, TURNS, planFull, planHero, planImpMessage, planKeepMany, planMins, planPicDraw, planReadIng, planExtras, planShrinkImage, planThumb, recipeById, shotCut } from "./plan.js?v=4.10";
+import { CUISINES, SAID_CODES, TURNS, planFull, planHero, planImpMessage, planKeepMany, planMins, planPicDraw, planReadIng, planExtras, planShrinkImage, planThumb, recipeById, shotCut } from "./plan.js?v=4.11";
 let A = null, H = null;
 export function boot(app, own){ A = app; H = own; }
 
@@ -84,7 +84,7 @@ function sortHTML(){ const gs = left(), n = nPics();
     `<button class="newlist" id="btRead"${B.getting ? " disabled" : ""}>${wantRead ? words(wantRead, "Read this recipe", "Read {n} recipes") : A.t("See what was read")}</button>`); }
 function readHTML(){ const gs = B.g, on = gs.filter(g=>g.st==="wait" || g.st==="read").length, ok = ready(), done = gs.length-on, bad = gs.filter(g=>g.st==="err").length;
   const row = (g, i) => { const nm = A.esc(nameOf(g, i)), pg = words(g.ids.length, "1 page", "{n} pages"), pic = g.d && g.d.pic ? H.imgHTML(g.d.pic, true) : face(B.pics.get(g.ids[0])), m = g.d && g.d.minutes ? planMins(g.d.minutes) : "";
-    const sub = g.st==="ok" ? [m, words(g.d.ing.length, "1 ingredient", "{n} ingredients"), pg].filter(Boolean).join(" · ") : g.st==="saved" ? A.t("In your Library") : g.st==="err" ? g.err : g.st==="read" ? A.t(g.slow ? "Still reading. A full page can take up to a minute." : g.ids.length>1 ? "Reading the pages…" : "Reading the page…") : A.t("Waiting");
+    const sub = g.st==="ok" ? [m, words(g.d.ing.length, "1 ingredient", "{n} ingredients"), pg].filter(Boolean).join(" · ") : g.st==="saved" ? A.t("In Your recipes") : g.st==="err" ? g.err : g.st==="read" ? A.t(g.slow ? "Still reading. A full page can take up to a minute." : g.ids.length>1 ? "Reading the pages…" : "Reading the page…") : A.t("Waiting");
     const end = g.st==="ok" ? `<em>${A.t("Check")} ›</em>` : g.st==="saved" ? `<i class="btok">${H.TICK(17)}</i>` : g.st==="err" ? "" : g.st==="read" ? `<span class="spin" aria-hidden="true"></span>` : `<i class="btwt"></i>`, inner = `<span class="btface">${pic}</span><span class="bttx"><b>${nm}</b><small>${A.esc(sub)}</small></span>${end}`;
     return g.st==="ok" ? `<button class="btline" data-btcheck="${i}">${inner}</button>` : `<div class="btline${g.st==="err" ? " err" : ""}">${inner}${g.st==="err" ? `<button class="btagain" data-btagain="${i}">${A.t("Try again")}</button>` : ""}</div>`; };
   const title = on ? A.tf("Reading {n} of {m}", { n:Math.min(done+1, gs.length), m:gs.length }) : ok.length ? words(ok.length, "1 recipe ready", "{n} recipes ready") : bad ? words(bad, "1 recipe couldn't be read", "{n} recipes couldn't be read") : A.t("All saved");
@@ -108,6 +108,6 @@ export function wire($, on, all){ if(!B || !$("#btBg")) return; const me = B, gs
   on("#btSave", ()=>{ const ok = ready(), bare = ok.find(g=>!(g.d.name||"").trim()); if(bare){ A.planAdd = bare.d; draw(); A.showToast("A recipe needs a name."); return; }
     if(planFull(ok.map(g=>g.d))){ me.note = A.t("There is no more room for recipes on this list. Delete some first."); draw(); window.scrollTo(0, 0); return; }
     const prev = A.snapState(), ids = planKeepMany(ok.map(g=>g.d)); ok.forEach((g, i)=>{ g.st = "saved"; g.rid = ids[i]; });
-    const c = me.cols[0]||"", say = c ? A.tf(ok.length===1 ? "1 recipe saved in {x}" : "{n} recipes saved in {x}", { n:ok.length, x:c }) : words(ok.length, "1 recipe saved in your Library", "{n} recipes saved in your Library");
+    const c = me.cols[0]||"", say = c ? A.tf(ok.length===1 ? "1 recipe saved in {x}" : "{n} recipes saved in {x}", { n:ok.length, x:c }) : words(ok.length, "1 recipe saved in Your recipes", "{n} recipes saved in Your recipes");
     H.show(c); if(!left().length) B = null; A.showUndo(prev, say); if(!B) window.scrollTo(0, 0); });
   on("#btClose", close); }

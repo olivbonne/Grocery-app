@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.76 — Edit item: Unit counters (pack in twos, grams by 100, kilos and litres by 0.5), the flags fit their text in a
    variable layout, an opened row stays where it is, one text size with the name bigger, the whole shop list; "If on sale";
    a Regular not on the list has Where to buy, Urgent and If on sale, carried onto the list when it is added.
@@ -106,8 +107,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
 
     /* 4. a Regular not on the list */
     await mk({ doc:D({ buyAgain:[{ name:"Rice", cat:"bulk", qty:1, weight:"", ts:1 }], stores:[{ id:"cdan", name:"Dandenong market", aisles:[] }] }) });
-    await page.locator('[data-regc="bulk"]').click(); await page.waitForTimeout(400);
-    await hold(page.locator('.pill[data-reg-add^="Rice|"]').first()); await OPEN_MORE(page);
+    await page.locator('[data-rgcat="a|bulk"]').click(); await page.waitForTimeout(400);
+    await hold(page.locator('.rgi[data-reg-add^="Rice|"]').first()); await OPEN_MORE(page);
     const rg = await page.evaluate(()=>{ const s=document.querySelector('#sheet'); return s ? { where:!!s.querySelector('#ewHead'), flags:[...s.querySelectorAll('.flagchip')].map(b=>b.textContent.trim()) } : null; });
     ok('a Regular not on the list: Edit item has Where to buy, Urgent and If on sale', rg && rg.where && rg.flags.includes('Urgent') && rg.flags.includes('If on sale'), JSON.stringify(rg));
     await page.locator('#sheet .flagchip', { hasText:'Urgent' }).click(); await page.waitForTimeout(300);
@@ -134,7 +135,7 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* SUPERSEDED by v3.93, again by v3.96: the pin's sheet has the shops, no menu has. Still protects: every shop shows, and the last can be reached */
     await page.locator('#tcShop').click(); await page.waitForTimeout(400);
     const sm = await page.evaluate(()=>{ const s=document.querySelector('#spSheet'), b=s.querySelectorAll('[data-sm-store]'), l=b[b.length-1]; l.scrollIntoView({ block:'center' }); const r=l.getBoundingClientRect(), o=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return { hit:l.contains(o), n:b.length }; });
-    ok('the pin shows every shop (none out of reach)', sm.hit && sm.n>=19, JSON.stringify(sm));
+    ok('the pin shows every shop (none out of reach)', sm.hit && sm.n>=9 /* SUPERSEDED by v4.11: one row for each chain, and the rest behind Show all */, JSON.stringify(sm));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

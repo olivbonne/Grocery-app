@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.63 — the household's batch: Ink and Noir gone, Regulars over a wallpaper, Text size in the Shop menu, Edit item redesign.
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -67,8 +68,8 @@ const seed = (o) => { o=o||{}; return `(() => { if(localStorage.getItem("t_seede
     /* Regulars over a wallpaper */
     for(const [thm, fill] of [["dark","accent"],["light","full"]]){
       await mk({ docs:D(), extra:`localStorage.setItem("ml_theme","${thm}"); localStorage.setItem("ml_wall","wall-1"); localStorage.setItem("ml_fill","${fill}"); localStorage.setItem("ml_fill_v141","1");` }, '');
-      await page.locator('[data-regc="meat"]').first().click(); await page.waitForTimeout(600);
-      const f = await page.evaluate(()=>{ const p=[...document.querySelectorAll('.pill.reg-out')].find(x=>/Chicken/.test(x.textContent)); const s=p&&p.querySelector('.if'); return s ? getComputedStyle(s).fill : 'none-found'; });
+      await page.locator('[data-rgcat="a|meat"]').first().click(); await page.waitForTimeout(600);
+      const f = await page.evaluate(()=>{ const p=[...document.querySelectorAll('.rgi.reg-out')].find(x=>/Chicken/.test(x.textContent)); const s=p&&p.querySelector('.if'); return s ? getComputedStyle(s).fill : 'none-found'; });
       ok(`…(${thm}) the Regular is there to check`, f!=='none-found', f);
       ok(`over a wallpaper (${thm}, ${fill} fill) a Regular not on the list draws its icon unfilled`, /rgba\(0, 0, 0, 0\)|transparent|^none$/.test(f), f);
       if(out) await page.screenshot({ path: out.replace(/\.png$/,`-regs-${thm}.png`) });

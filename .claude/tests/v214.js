@@ -73,8 +73,8 @@ const SMALL = n => SMALL0(n);
       const sv=btn.querySelector('svg'), vb=sv.viewBox.baseVal, r=sv.getBoundingClientRect(), k=Math.min(r.width/vb.width, r.height/vb.height);
       const shape=[...sv.querySelectorAll('path,rect,circle,line,polyline')].find(e=>getComputedStyle(e).stroke!=='none');
       return +(parseFloat(getComputedStyle(shape).strokeWidth)*k).toFixed(3); }));
-    /* SUPERSEDED by v3.96: two buttons; Settings is in the ⋯ */
-    ok('Plan and Shop are drawn with the same line weight (to 0.02px)', w.length===2 && Math.max(...w)-Math.min(...w) <= 0.02, JSON.stringify(w));
+    /* SUPERSEDED by v3.96: two buttons; Settings is in the ⋯. v4.11: three, Recipes, Week, Shop */
+    ok('Plan and Shop are drawn with the same line weight (to 0.02px)', w.length===3 && Math.max(...w)-Math.min(...w) <= 0.02, JSON.stringify(w));
     ok('…the cart\'s, about 2.17px — Plan is no longer heavier (it was 2.47px) nor the gear lighter (1.73px)', w.every(x=>Math.abs(x-2.167)<=0.02), JSON.stringify(w));
     for(const lw of ['fine','bold']){
       await mk(LIST, SMALL(3)+`localStorage.setItem("ml_linew","${lw}");`);

@@ -82,7 +82,7 @@ const SEED = `(() => {
         prices:[...s.querySelectorAll('.rcprice')].map(x=>x.textContent.trim()),
         onList:[...s.querySelectorAll('.rcrow')].map(r=>/on your list/.test(r.textContent)) }; });
     ok('the review opens', !!rv, '');
-    ok('…with the store matched to the SAVED store, not the receipt\'s capitals', rv && rv.store.length===1 && rv.store[0]==='Coles Dandenong', JSON.stringify(rv && rv.store));
+    ok('…with the store matched to the SAVED store, by its chain (SUPERSEDED by v4.11: one name for each chain)', rv && rv.store.length===1 && rv.store[0]==='Coles', JSON.stringify(rv && rv.store));
     ok('…the receipt\'s date', rv && rv.date==='2026-10-02', rv && rv.date);
     ok('…every line with its price', rv && JSON.stringify(rv.names)==='["free range eggs","full cream milk","tim tam"]' && JSON.stringify(rv.prices)==='["$5.50","$3.10","$3.50"]', JSON.stringify(rv));
     ok('…and which lines are on the list (eggs, milk — not the biscuits)', rv && JSON.stringify(rv.onList)==='[true,true,false]', JSON.stringify(rv && rv.onList));
@@ -96,7 +96,7 @@ const SEED = `(() => {
     const c = await cache();
     const P = c.prices||{};
     ok('Save records each kept line under its (corrected) name', JSON.stringify(Object.keys(P).sort())==='["free range egg","milk"]', JSON.stringify(Object.keys(P)));
-    ok('…with price, store and date', P['milk'] && P['milk'][0].p===3.1 && P['milk'][0].sn==='Coles Dandenong' && P['milk'][0].d==='2026-10-02' && !!P['milk'][0].s, JSON.stringify(P['milk']));
+    ok('…with price, store and date', P['milk'] && P['milk'][0].p===3.1 && P['milk'][0].sn==='Coles' && P['milk'][0].d==='2026-10-02' && !!P['milk'][0].s, JSON.stringify(P['milk']));
     ok('…and the line left out is not saved at all', !Object.keys(P).some(k=>/tim/.test(k)), JSON.stringify(Object.keys(P)));
     const ticked = (c.items||[]).filter(i=>i.checked).map(i=>i.name).sort();
     ok('it ticks off exactly the list items the receipt names (Eggs, Milk — not Bread)', JSON.stringify(ticked)==='["Eggs","Milk"]', JSON.stringify(ticked));
@@ -113,7 +113,7 @@ const SEED = `(() => {
        Dandenong" in the title row. Still protected: the sheet says what was last paid, and where. */
     /* SUPERSEDED by v2.72: a price for a weighed or measured line is shown per kilo / litre — the 2 L milk at $3.10 reads
        "$1.55/L". Still protected: the sheet says what was last paid (or its unit price), and where. */
-    ok('the item\'s sheet says what was last paid, and where', /^\$(3\.10|1\.55\/L) · Coles Dandenong/.test(mem||''), mem);
+    ok('the item\'s sheet says what was last paid, and where', /^\$(3\.10|1\.55\/L) · Coles/.test(mem||''), mem);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-item.png') });
     await page.evaluate(()=>{ const b=document.querySelector('#sheetBg'); if(b) b.click(); }); await page.waitForTimeout(300);
     ok('the prices survive a reload', Object.keys((await cache()).prices||{}).length===2, '');

@@ -76,7 +76,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('the gear opens Settings on its sections, with no Styles row on a list with no style', seq==='Look Shopping Planning Account Help', seq);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-closed.png') });
     const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-    ok('the new words have their French', ['"Settings"','"Styles"','"Style"','"Sort"','"Your list"'].every(k=>fr.includes(k+':')));
+    ok('the new words have their French', ['"Settings"','"Styles"','"Style"','"Sort"'] /* SUPERSEDED by v4.11: "Your list" went with Edit this page */.every(k=>fr.includes(k+':')));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

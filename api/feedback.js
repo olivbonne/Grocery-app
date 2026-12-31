@@ -1,24 +1,27 @@
-// api/feedback.js — Vercel Node serverless function (CommonJS). v2.13.
+// api/feedback.js — Vercel Node serverless function (CommonJS). v2.13; v4.11: feedback is kept.
 //
-// "Send feedback" (until v3.73 "Report a problem"): a short note from the household, sent to the developer as a GitHub issue when
-// a token is configured, and written to the server log otherwise.
+// "Send feedback" (until v3.73 "Report a problem"): a short note to the person who builds the app. v4.11 (O): it is kept in a private file of
+// the project's own (lib/inbox.js), never in the public repo or its issues, for O to read in Settings › Help and for a daily look.
 //
 // Contract:  POST /api/feedback  { kind, text, diag }
 //            kind  one of "feedback", "broken", "looks", "idea", "complaint", "crash"
 //                  "feedback" is what the app sends since v3.74 (no kinds to pick); "broken", "looks", "idea" and
 //                  "complaint" still come from phones on an older version.
 //                  "crash" is sent by the app itself when it hits an error (v2.15) — version, page, the
-//                  error's first line — never the list.
+//                  error's first line — never the list. A crash is not kept: a GitHub issue when configured, otherwise the log.
 //            text  1–2000 characters after trimming
 //            diag  optional { version, page, layout, icons, theme, screen, ua } — anything else is dropped
-//            ->  { ok: true, via: "github" | "log", ref? }   (ref is the issue number)
-//            errors are { error, code }: method, bad_request, unexpected.
+//            ->  { ok: true, via: "kept" | "github" | "log", ref? }   ("log": no store is connected; ref is the issue number)
+//            { kind:"list" } -> { ok, items }, { kind:"drop", id } -> { ok, items }: only for an account with a record admin/{uid}
+//            GET /api/feedback?new=1 -> { ok, new:<count> } and nothing else; the notes go to the private log as "[feedback-new]" lines
+//            GET /api/feedback?seen=<id>,<id> -> { ok, marked:<count> }
+//            errors are { error, code }: method, bad_request, full (429: enough for today), not_kept (503), owner (403), unexpected.
 //
-// Env: FEEDBACK_GITHUB_TOKEN and FEEDBACK_REPO ("owner/name"). Both are read per request. The token
-// never appears in a log line, a response or a URL. Request headers and the IP are never logged; the
-// note itself is meant for the developer, so the log path writes it — and nothing else from the request.
+// Env: BLOB_STORE_ID (lib/inbox.js); for crashes FEEDBACK_GITHUB_TOKEN and FEEDBACK_REPO ("owner/name"). All read per request. No key
+// ever appears in a log line, a response or a URL. Request headers and the IP are never logged.
 
 const { guard, cors } = require('../lib/guard.js');
+const inbox = require('../lib/inbox.js');
 const KINDS = ['feedback', 'broken', 'looks', 'idea', 'complaint', 'crash'];
 const LABELS = { feedback: 'Feedback', broken: 'Broken', looks: 'Looks wrong', idea: 'Idea', complaint: 'Complaint', crash: 'Crash' };
 const DIAG_KEYS = ['version', 'page', 'layout', 'icons', 'theme', 'screen', 'ua'];
@@ -108,25 +111,72 @@ async function toGithub(token, repo, kind, text, diag) {
   }
 }
 
+/* The account that looks after the app: a record admin/{uid}, which only the Firebase console can make. Asked of the database as that phone. */
+const PROJECT = process.env.FIREBASE_PROJECT_ID || 'grocery-list-88109';
+async function isOwner(req, uid) {
+  if (!uid) return false;
+  const h = req.headers || {}, headers = { authorization: String(h.authorization || h.Authorization || '') }, ac = h['x-firebase-appcheck'] || h['X-Firebase-AppCheck'];
+  if (ac) headers['x-firebase-appcheck'] = String(ac);
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/admin/' + encodeURIComponent(uid), { headers, signal: AbortSignal.timeout(8000) });
+  if (r.ok) return true;
+  if (r.status === 404 || r.status === 403) return false;
+  throw Object.assign(new Error('admin'), { code: 'admin', status: r.status });
+}
+const notKept = (res, e) => { console.error('feedback store ' + String((e && e.code) || (e && e.name) || 'error') + ' ' + ((e && e.status) || 0)); return fail(res, 503, 'not_kept', "Couldn't save it"); };
+
+async function ownerPage(req, res, body) {
+  const gate = await guard(req, 'feedback-page');
+  if (gate.block) return fail(res, gate.status, gate.code, gate.error);
+  try {
+    if (!(await isOwner(req, gate.uid))) return fail(res, 403, 'owner', 'Not for this account');
+    if (!inbox.ready(req)) return res.status(200).json({ ok: true, off: true, items: [] });
+    if (body.kind === 'drop' && !/^[0-9a-f]{16}$/.test(String(body.id || ''))) return fail(res, 400, 'bad_request', 'Unknown note');
+    return res.status(200).json({ ok: true, items: body.kind === 'drop' ? await inbox.drop(req, body.id) : await inbox.list(req, true) });
+  } catch (e) { return notKept(res, e); }
+}
+async function dailyLook(req, res, q) {
+  if (typeof res.setHeader === 'function') res.setHeader('Cache-Control', 'no-store');
+  if (!inbox.ready(req)) return res.status(200).json({ ok: true, off: true, new: 0 });
+  try {
+    if (q.get('new') === '1') return res.status(200).json({ ok: true, new: await inbox.newLines(req) });
+    const ids = String(q.get('seen') || '').split(',').filter(x => /^[0-9a-f]{16}$/.test(x)).slice(0, 100);
+    if (!ids.length) return fail(res, 400, 'bad_request', 'Nothing to mark');
+    return res.status(200).json({ ok: true, marked: await inbox.seen(req, ids) });
+  } catch (e) { return notKept(res, e); }
+}
+
 module.exports = async (req, res) => {
   if (cors(req, res)) return;   // v2.49 S13: the app shells' preflight — see lib/guard.js
   try {
+    const q = req.method === 'GET' ? new URL(String(req.url || ''), 'http://x').searchParams : null;
+    if (q && (q.has('new') || q.has('seen'))) return await dailyLook(req, res, q);
     if (req.method !== 'POST') return fail(res, 405, 'method', 'Method not allowed');
-    const gate = await guard(req, 'feedback');   // v2.39 (architecture review A1): who is calling, and how often — see lib/guard.js
-    if (gate.block) return fail(res, gate.status, gate.code, gate.error);
-
     let body = req.body;
     if (typeof body === 'string') {
       try { body = JSON.parse(body); } catch (e) { return fail(res, 400, 'bad_request', 'Invalid JSON body'); }
     }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return fail(res, 400, 'bad_request', 'Invalid body');
 
+    if (body.kind === 'list' || body.kind === 'drop') return await ownerPage(req, res, body);
+    const gate = await guard(req, 'feedback');   // v2.39 (architecture review A1): who is calling, and how often — see lib/guard.js
+    if (gate.block) return fail(res, gate.status, gate.code, gate.error);
     const kind = body.kind;
     if (!KINDS.includes(kind)) return fail(res, 400, 'bad_request', 'Unknown kind');
     const text = typeof body.text === 'string' ? body.text.trim() : '';
     if (!text) return fail(res, 400, 'bad_request', 'Missing text');
     if (text.length > MAX_TEXT) return fail(res, 400, 'bad_request', 'Text too long');
     const diag = cleanDiag(body.diag);
+
+    if (kind !== 'crash') {
+      if (inbox.ready(req)) {
+        try {
+          const k = await inbox.keep(req, gate.uid || 'unsigned', { kind, text, diag });
+          return k === 'kept' ? res.status(200).json({ ok: true, via: 'kept' }) : fail(res, 429, 'full', 'Enough feedback for today');
+        } catch (e) { return notKept(res, e); }   // the app says it wasn't sent
+      }
+      console.log('[feedback] ' + JSON.stringify({ kind, text, diag, at: new Date().toISOString() }));   // no store connected: the log, kept an hour
+      return res.status(200).json({ ok: true, via: 'log' });
+    }
 
     const token = process.env.FEEDBACK_GITHUB_TOKEN;
     const repo = process.env.FEEDBACK_REPO;

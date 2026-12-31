@@ -29,6 +29,12 @@ export function hasShare(){ return !!navigator.share; }
 export function canShare(data){ return !!(navigator.canShare && navigator.canShare(data)); }
 export function share(data){ return navigator.share(data); }
 
+/* v4.11, a recipe on paper: "print" (the browser's own print window), "file" (a PDF for the share sheet, which has Print) or "" (neither).
+   An iPhone's Home Screen app may take window.print() and do nothing, with no error, so it is never asked there. */
+export function printWay(){ let f = false; try{ f = hasShare() && canShare({ files:[new File(["x"], "x.pdf", { type:"application/pdf" })] }); }catch(e){}
+  if(isNativeApp() || (isAppleMobile() && isHomeScreenApp())) return f ? "file" : ""; return typeof window.print==="function" ? "print" : f ? "file" : ""; }
+export function printPage(){ window.print(); }
+
 export function hasClipboard(){ return !!(navigator.clipboard && navigator.clipboard.writeText); }
 /* throws (or rejects) where there is no clipboard, as the raw call did */
 export function copyText(t){ return navigator.clipboard.writeText(t); }

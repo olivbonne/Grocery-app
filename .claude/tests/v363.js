@@ -69,13 +69,13 @@ const seed = `(() => {
   const has = sel=>page.evaluate(s=>!!document.querySelector(s), sel);
   const closeSheet = async id=>{ await page.evaluate(i=>{ const b=document.querySelector(i); if(b) b.click(); }, id); await page.waitForTimeout(500); };
   const plan = ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
-  const view = ()=>page.evaluate(()=>({ recipes:(document.getElementById('pvRecipes')||{getAttribute:()=>null}).getAttribute('aria-selected')==='true',
+  const view = ()=>page.evaluate(()=>({ recipes:!!document.querySelector('#pvRecipes.active'),
     week:!!document.querySelector('.planday'), forD:((document.querySelector('.prfor span')||{}).textContent||'').trim() }));
 
   try{
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d');
       x.fillStyle='#E2502C'; x.fillRect(0,0,300,400); return c.toDataURL('image/png'); });
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. Add recipe at the top of Recipes ───────────────────────────── */
     await tap('#pvRecipes', 1200);
@@ -102,7 +102,7 @@ const seed = `(() => {
     /* ── B. a day's + picks from Recipes ───────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-25"]', 900);
     const b1 = await view();
-    const b2 = await page.evaluate(()=>({ add:[...document.querySelectorAll('#prList .rwpin.add')].map(b=>/^Add .+ to Friday$/.test(b.getAttribute('aria-label')) ? 'Add' : b.getAttribute('aria-label')), food:!!document.querySelector('#prFood'), first:(document.querySelector('.prview button')||{}).id }));
+    const b2 = await page.evaluate(()=>({ add:/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwpin.add')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>/^Add .+ to Friday$/.test(b.getAttribute('aria-label')) ? 'Add' : b.getAttribute('aria-label')), food:!!document.querySelector('#prFood'), first:(document.querySelector('.prview button')||{}).id }));
     ok('a day\'s + opens Recipes, picking for that day', b1.recipes && !b1.week && b1.forD==='Adding to Friday', JSON.stringify(b1));
     ok('…with Add recipe and Just a food at the top, and Add on every recipe', b2.food && b2.add.length===3 && b2.add.every(x=>x==='Add'), JSON.stringify(b2));
     await page.locator('#prList .rwopen', { hasText:'Curry' }).first().click(); await page.waitForTimeout(800);

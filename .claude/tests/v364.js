@@ -59,7 +59,7 @@ const seed = `(() => {
     if(b.url==='https://vt.tiktok.com/ZSnoodle/') return send(200, { title:'Garlic noodles', servings:2, items:[{ name:'noodles', qty:1, weight:'200 g', category:'bulk' }], steps:['Boil.'] });
     return send(400, { error:'?', code:'missing' });
   });
-  const page = await ctx.newPage(); page.setDefaultTimeout(9000);
+  const page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
   page.on('console',m=>{ if(m.type()!=='error') return; const t=m.text();
     if(/Failed to load resource/i.test(t)) return; errors.push(t.slice(0,160)); });
   page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
@@ -72,7 +72,7 @@ const seed = `(() => {
   const cache = code=>page.evaluate(c=>JSON.parse(localStorage.getItem('ml_cache_'+c)||'null'), code);
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. the meal's three buttons ───────────────────────────────────── */
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);
@@ -115,12 +115,12 @@ const seed = `(() => {
     /* the week's "Add N new items to the list" — the shortcut O named — and a meal's own Add to shopping list both lead here */
     await tap('.pchip[data-pchip="2026-12-24|a1"]', 900);
     await tap('#ppList', 900);
-    ok('a meal\'s Add to shopping list offers the lists too', (await page.locator('.smartto button').count())===2, '');
-    await closeSheet('#smartBg');
+    /* SUPERSEDED by v4.11 ("Add to list asks which"): asked first, on a sheet of its own */ ok('a meal\'s Add to shopping list offers the lists too', (await page.locator('#laSheet [data-lapick]').count())===2, '');
+    await closeSheet('#laBg'); await require('./_recipe-form.js').closeSheets(page); await page.evaluate(()=>{ const b=document.querySelector('.rpage .rpback, .rpage .rwback'); if(b) b.click(); }); await page.waitForTimeout(400);
     await require('./_recipe-form.js').weekWay(page, 'list'); /* SUPERSEDED by v3.94: in the round + on Week */
-    const e1 = await page.evaluate(()=>[...document.querySelectorAll('.smartto button')].map(b=>b.textContent.trim()+(b.classList.contains('on')?'*':'')));
-    ok('from the Plan, the review offers your lists, this one first and chosen', JSON.stringify(e1)==='["Groceries*","Costco"]', JSON.stringify(e1));
-    await tap('[data-smart-to="v102"]');
+    const e1 = await page.evaluate(()=>[...document.querySelectorAll('#laSheet [data-lapick]')].map(b=>b.textContent.trim()));
+    ok('from the Plan, your lists are offered first, the last used on top', /^Groceries/.test(e1[0]) && /^Costco/.test(e1[1]) && e1.length===2, JSON.stringify(e1));
+    await tap('[data-lapick="v102"]', 900);
     await tap('#smartConfirm', 1500);
     const g = await cache('v101'), c = await cache('v102');
     const where = await page.evaluate(()=>({ list:new URLSearchParams(location.search).get('list'), shop:!!document.querySelector('#mainInput, .addbar, [data-add-photo]') }));

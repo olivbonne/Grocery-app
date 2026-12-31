@@ -64,7 +64,7 @@ const BREAD = { title:'Sunday flatbread', servings:8, about:'An airy flatbread w
     const { ctx, page, tap, has, plan } = await mk(true);
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=576; c.height=1024; const x=c.getContext('2d'); x.fillStyle='#C98A3B'; x.fillRect(0,0,576,1024); x.fillStyle='#6B3E14'; x.beginPath(); x.arc(288,512,200,0,7); x.fill(); return c.toDataURL('image/png'); });
     const text = sel=>page.evaluate(s=>{ const e=document.querySelector(s); return e ? e.textContent.replace(/\s+/g,' ').trim() : null; }, sel);
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. Add recipe ─────────────────────────────────────────────────── */
     await tap('.pdmore[data-pd="2026-12-25"]', 800); await require('./_recipe-form.js').add(page);

@@ -74,7 +74,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.87: the Lists page is gone. Its role here was "the page with no back button to
      go back to", which the Plan page now fills — so the alignment this version bought is still
      measured across three pages, one of which has no real back button. */
-  const lists = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); };
+  const lists = async()=>{ await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page); };
 
   /* The INK of a glyph, not its box. The boxes were already centred — that is why this bug lived so
      long — so the only measurement that can prove the fix reads the painted pixels. Each element is
@@ -138,8 +138,9 @@ const SEED = (extra)=>`(() => {
      shopT.tile!==null && shopT.x===shopT.tile, JSON.stringify({title:shopT.x, tile:shopT.tile}));
   /* SUPERSEDED by v3.71 (O's ask): Plan's bar has the Week | Recipes switch on a second row, one tap high; v177.js measures that row.
      Still protected: Shop and Settings match, and Plan adds that one row and nothing more. */
-  ok('…and the bar is still the same height on Shop and Settings, with one more row on Plan',
-     shopT.h===setT.h && listT.h>=shopT.h+36 && listT.h<=shopT.h+56, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
+  /* SUPERSEDED by v4.11: that row is gone (Recipes and Week are tabs) */
+  ok('…and the bar is still the same height on Shop, Settings and Plan',
+     shopT.h===setT.h && Math.abs(listT.h-shopT.h)<=1, JSON.stringify({shop:shopT.h, set:setT.h, plan:listT.h}));
   ok('…without giving the root page something to go back to', listT.back===null,
      JSON.stringify(listT.back));
   /* SUPERSEDED by v2.13: the household asked for Settings' back arrow to go too ("remove the back arrow on

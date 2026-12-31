@@ -79,7 +79,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const nav = ()=>page.evaluate(()=>[...document.querySelectorAll('#bottomnav button, #bottomnav a')].map(b=>b.textContent.replace(/\s+/g,' ').trim()).join('|'));
     const n1 = await nav();
     /* SUPERSEDED by v3.96: the bar has Plan and Shop; Settings' name is looked for on its page */
-    ok('English is the default: Plan, Shop', /Plan/.test(n1) && /Shop/.test(n1) && await page.evaluate(()=>document.documentElement.lang)==='en', n1);
+    ok('English is the default: Plan, Shop', /Week/.test(n1) /* SUPERSEDED by v4.11: Recipes, Week, Shop */ && /Shop/.test(n1) && await page.evaluate(()=>document.documentElement.lang)==='en', n1);
     ok('…and the count reads "N to buy" (to a screen reader since v3.93; the number alone is on the screen)', /\d+ to buy/.test(await page.evaluate(()=>document.querySelector('#listSwitch').getAttribute('aria-label'))), '');
 
     /* ── Français ────────────────────────────────────────────────────── */
@@ -91,11 +91,11 @@ const seed = (o) => { o=o||{}; return `(() => {
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
     await tap('[id^="cartNav"]:visible'); await page.waitForTimeout(400);   // the reload comes back on Settings; the list is on Shop
     const n2 = await nav(), b2 = await page.evaluate(()=>document.body.innerText);
-    ok('…kept across a reload: the bottom bar and the count are French, and the page says it is French', /Courses/.test(n2) && /Menus/.test(n2) && /\d+ à acheter/.test(await page.evaluate(()=>document.querySelector('#listSwitch').getAttribute('aria-label'))) /* v3.93 */ && await page.evaluate(()=>document.documentElement.lang)==='fr', n2);
+    ok('…kept across a reload: the bottom bar and the count are French, and the page says it is French', /Courses/.test(n2) && /Semaine/.test(n2) && /\d+ à acheter/.test(await page.evaluate(()=>document.querySelector('#listSwitch').getAttribute('aria-label'))) /* v3.93 */ && await page.evaluate(()=>document.documentElement.lang)==='fr', n2);
     ok('…while the list\'s own names stay as they are', /Salad rocket/.test(b2) && /Frozen raspberries/.test(b2), '');
     await shot('fr-shop');
     await openSettings(page); await tap('[data-opt-lang="en"]'); await page.waitForTimeout(400);
-    ok('English comes back the same way', /Plan.*Shop/.test(await nav()) && /Settings/.test(await page.evaluate(()=>document.querySelector('.topfix').textContent)) && !/Réglages/.test(await page.evaluate(()=>document.body.innerText)), await nav());
+    ok('English comes back the same way', /Week.*Shop/.test(await nav()) && /Settings/.test(await page.evaluate(()=>document.querySelector('.topfix').textContent)) && !/Réglages/.test(await page.evaluate(()=>document.body.innerText)), await nav());
 
     ok('the language is kept in both appearance-slot exclusion lists', (src.match(/const APP_EXCLUDE(?:_BOOT)? = \/\^\(([^)]*)\)\//g)||[]).filter(x=>/ml_lang\$/.test(x)).length===2, '');
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }

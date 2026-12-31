@@ -81,9 +81,10 @@ const SEED = (extra)=>`(() => {
     await mk();
     let n = await nav();
     /* SUPERSEDED by v3.96: two; Settings is in the ⋯ */
-    ok('the nav is two tabs', n.length===2, JSON.stringify(n.map(b=>b.label)));
-    ok('…Plan · Shop, with Lists gone',
-       n.map(b=>b.label).join('|')==='Plan|Shop', JSON.stringify(n.map(b=>b.label)));
+    /* SUPERSEDED by v4.11: Recipes, Week, Shop */
+    ok('the nav is three tabs', n.length===3, JSON.stringify(n.map(b=>b.label)));
+    ok('…Recipes · Week · Shop, with Lists gone',
+       n.map(b=>b.label).join('|')==='Recipes|Week|Shop', JSON.stringify(n.map(b=>b.label)));
     ok('we start on the shop', (await where())==='shop', await where());
     const gone = await page.evaluate(()=>({
       grid:document.querySelectorAll('.listgrid').length,
@@ -165,10 +166,9 @@ const SEED = (extra)=>`(() => {
     await page.waitForTimeout(600);
 
     /* the switcher is reachable from the Plan page too, which matters more now that it is the only route */
+    /* SUPERSEDED by v4.11 (O, "One home week"): the week is the same whichever list is open, so Plan has no list's name */
     await tap('#planNav'); await require('./_recipe-form.js').week(page);
-    await tap('#listSwitch');
-    ok('the switcher is reachable from the Plan page as well',
-       (await page.locator('#listsSheetEl').count())===1, String(await page.locator('#listsSheetEl').count()));
+    ok('the Plan page has no switcher', (await page.locator('#listSwitch').count())===0, '');
     await page.evaluate(()=>{ const b=document.querySelector('#listsBg'); if(b) b.click(); });
     await page.waitForTimeout(600);
 

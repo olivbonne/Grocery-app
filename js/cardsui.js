@@ -11,15 +11,18 @@ function cardsPut(a){ a = a.slice(0, A.CARD_MAX);
   const was = new Map(); try{ A.cardsParse(localStorage.getItem("ml_cards")).forEach(c => was.set(c.id, c.photo)); }catch(e){}
   const pend = [];
   const out = a.map(c => { const p = c.photo || "";
-    if(!p && !A._cardPhReady && was.get(c.id) === "idb") return Object.assign({}, c, { photo:"idb" });   // not read yet: an empty photo is "not loaded", never a delete
+    /* v4.11 (O: "all the pictures are now gone"): an empty photo is "not read", never a delete: the store may have failed to open, or be read by another window.
+       Only Remove takes a photo off (nophoto, kept with the card so that a start doesn't bring it back). */
+    if(p && c.nophoto){ c = Object.assign({}, c); delete c.nophoto; }
+    if(!p && !c.nophoto && was.get(c.id) === "idb") return Object.assign({}, c, { photo:"idb" });
     if(A._cardPhOk && /^data:/.test(p)){
       if(was.get(c.id) === "idb" && A._cardPh.get(c.id) === p) return Object.assign({}, c, { photo:"idb" });   // unchanged, already in the store
       A._cardPh.set(c.id, p); pend.push([c.id, p]); }   // inline until the store has it (cardPhMark)
     return c; });
   try{ localStorage.setItem("ml_cards", JSON.stringify(out)); }catch(e){ return false; }
   if(A.cardCopyPut) A.cardCopyPut(JSON.stringify(out));   // v3.43: the second copy on this phone
-  if(A._cardPhOk && A._cardPhReady){ const keep = new Set(out.filter(c => c.photo).map(c => c.id));
-    for(const id of [...A._cardPh.keys()]) if(!keep.has(id)){ A._cardPh.delete(id); A.cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }
+  { const keep = new Set(out.filter(c => c.photo).map(c => c.id));   // a card deleted, or its photo removed: only those
+    for(const [id, p] of was) if(p && !keep.has(id)){ A._cardPh.delete(id); A.cardDbDo("readwrite", st => st.delete(id)).catch(() => {}); } }
   pend.forEach(([id, p]) => A.cardPhStore(id, p));
   return true; }
 /* v2.34 (the household's items 1–3): the card comes down from the TOP of the screen — a phone is scanned by its top end —
@@ -129,7 +132,7 @@ function cardPick(){ A.pickFile({ accept:"image/*" }).then(file=>{ if(!file || !
     A.cardEdit.busy=true; A.cardEdit.err=""; A.render();
     const slow=new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")), 20000));   // every wait ends
     Promise.race([A.planShrinkImage(file, 1000, 0.85), slow])
-      .then(img=>{ if(!A.cardEdit) return; A.cardEdit.busy=false; A.cardEdit.photo=img; A.render(); })
+      .then(img=>{ if(!A.cardEdit) return; A.cardEdit.busy=false; A.cardEdit.photo=img; delete A.cardEdit.nophoto; A.render(); })
       .catch(()=>{ if(!A.cardEdit) return; A.cardEdit.busy=false; A.cardEdit.err="Couldn't use that photo. Try another."; A.render(); }); }); }
 function cardNudgeClear(){ try{ localStorage.removeItem("ml_cardnudge"); }catch(e){} }
 function noCardAdd(id){ if(!id) return; const a=A.noCardGet().filter(x=>x!==id); a.push(id); try{ localStorage.setItem("ml_nocard", JSON.stringify(a.slice(-200))); }catch(e){} }
@@ -159,7 +162,7 @@ function wireCards(){
     const ph=A.app.querySelector("#cePhoto"); if(ph) ph.onclick=()=>{ keep(); cardPick(); };
     A.app.querySelectorAll("[data-ce-store]").forEach(b=>b.onclick=()=>{ keep(); const id=b.dataset.ceStore, cur=Array.isArray(A.cardEdit.stores)?A.cardEdit.stores:[];   // v2.56 item 8
       A.cardEdit.stores = cur.includes(id) ? cur.filter(x=>x!==id) : [...cur, id]; renderCardEdit(); });
-    const np=A.app.querySelector("#ceNoPhoto"); if(np) np.onclick=()=>{ keep(); A.cardEdit.photo=""; renderCardEdit(); };
+    const np=A.app.querySelector("#ceNoPhoto"); if(np) np.onclick=()=>{ keep(); A.cardEdit.photo=""; A.cardEdit.nophoto=1; renderCardEdit(); };
     const close=()=>{ const back=A.cardEdit && A.cardEdit._back; A.cardEdit=null; if(back) A.cardShow=back; A.render(); };   // v2.37: cardShow is untouched, so an inline Cancel stays on the add panel; v3.03: an edit opened from the card sheet goes back there
     const cc=A.app.querySelector("#ceCancel"); if(cc) cc.onclick=close;
     const bg=A.app.querySelector("#ceBg"); if(bg) bg.onclick=e=>{ if(e.target===bg && !A.cardEdit.busy) close(); };
@@ -167,9 +170,10 @@ function wireCards(){
       if(back) A.cardShow = cardsGet().length ? { grid:true } : null; A.render(); };   // v3.03: after a Delete from the card sheet, My cards
     const sv=A.app.querySelector("#ceSave"); if(sv) sv.onclick=()=>{ keep(); const e=A.cardEdit, num=String(e.num||"").replace(/\s+/g,"");
       if(!e.name.trim()){ e.err="Give the card a name."; A.render(); return; }
-      if(!num && !e.photo){ e.err="Add the card's number, or a photo of it."; A.render(); return; }
+      if(!num && !e.photo && !(e.id && !e.nophoto && A.cardPhKept(e.id))){ e.err="Add the card's number, or a photo of it."; A.render(); return; }
       if(num && !A.code128SVG(num)){ e.err="That number has characters a barcode can't carry. Check it, or add a photo instead."; A.render(); return; }
       const c={ id:e.id || ("c"+Date.now().toString(36)), name:e.name.trim().slice(0,40), chain:A.cardChainOf(e.name, num) || e.chain || "", num, photo:e.photo||"" };   // v2.35: worked out, not asked
+      if(e.nophoto && !c.photo) c.nophoto=1;   // v4.11: taken off with Remove
       if(Array.isArray(e.stores) && e.stores.length) c.stores=e.stores.slice();   // v2.56 item 8: the shops it is for
       const a=cardsGet(), i=a.findIndex(x=>x.id===c.id);
       if(i<0 && !A.cardRoom(a)){ e.err=A.tf("Up to {n} cards", { n:A.CARD_MAX }); A.render(); return; }   // v3.04: refused with a word, never trimmed away by cardsPut

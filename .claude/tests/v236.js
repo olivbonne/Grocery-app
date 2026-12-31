@@ -1,3 +1,4 @@
+/* SUPERSEDED by v4.11 (Regulars, js/regs.js): a category is picked with its picture; a regular is .rgi */
 /* v2.36 — the household's items 1 and 2 of 15 October (item 3, card logos, waits on their choice between two mockups).
 
    WHAT THESE CHECKS HAVE TO PROVE:
@@ -56,7 +57,7 @@ const seed = (o) => { o=o||{}; return `(() => {
   try{
     /* ── 1 a Regular opens the add sheet's panel ─────────────────────── */
     await mk({ doc:{ buyAgain:[{ name:'Sourdough', cat:'fresh', qty:1, ts:1 }] } });
-    await tap('[data-regc="fresh"]');
+    await tap('[data-rgcat="a|fresh"]');
     await tap('[data-reg-add^="Sourdough|"]'); await page.waitForTimeout(700);
     const s1 = await page.evaluate(()=>({ sheet:!!document.querySelector('#addSheet'), name:(document.querySelector('[data-ae-name]')||{}).value||'', on:JSON.parse(localStorage.getItem('ml_cache_v101')).items.filter(i=>i.name==='Sourdough').length }));
     /* SUPERSEDED by v2.42: the household asked for no Edit item panel when a Regular is added — a tap adds it, with no sheet.

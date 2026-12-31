@@ -5,10 +5,10 @@
    imported binding cannot be assigned. */
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: functions (moved here unchanged; declarations are hoisted) ==== */
-function spendAll(){ const log = Array.isArray(A.state.spend) ? A.state.spend : [];
+export function spendAll(){ const log = Array.isArray(A.state.spend) ? A.state.spend : [];
   /* v3.19: a shelf price from the feed (f:1) is not a purchase — never counted as spending */
   const P = {}; for(const [k, recs] of Object.entries(A.state.prices || {})){ const a = Array.isArray(recs) ? recs.filter(r => !(r && r.f)) : []; if(a.length) P[k] = a; }
-  return log.concat(A.spendFromPrices(P, log, k => (A.knownEntry(k) || {}).cat || A.guessCat(k) || "others")); }
+  return log.concat(A.spendFromPrices(P, log, k => (A.knownEntry(k) || {}).cat || A.guessCat(k) || "others")).map(A.shopRec); }   // v4.11: each chain is one shop
 function spendMonthName(m, year){ const [y, mo] = String(m).split("-").map(Number);
   return new Date(y, mo - 1, 1).toLocaleDateString(A.dateLoc(), year ? { month:"long", year:"numeric" } : { month:"long" }); }
 function spendSheetHTML(){ const all = spendAll(), months = A.spendMonths(all).slice(0, 12);

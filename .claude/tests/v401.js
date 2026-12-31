@@ -55,7 +55,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf({ days:DAYS, saved:[], recipes })); await page.addInitScript(`window.__sent=[];Object.defineProperty(navigator,"share",{configurable:true,value:d=>{ window.__sent.push(d); return Promise.resolve(); }});${extra||''}`);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP', 1500); };
+    await tap('#planNav, #pvRecipes', 1500); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
@@ -76,7 +76,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   try{
     await open();
     /* ── A. the row ───────────────────────────────────────────────────── */
-    await tap('[data-prdays="r2"]', 600); await pic('row'); const a = await row();
+    await require('./_recipe-form.js').planPick(page, 'r2'); await pic('row'); const a = await row();
     ok('the days are one row, from today for twelve weeks', a.n===84 && a.first==='2026-12-24' && a.last==='2027-03-17' && a.oneLine, JSON.stringify(a));
     ok('…seven of them in view, from edge to edge, and the sheet does not move sideways', a.x===0 && a.seen.length===7 && a.seen[0]==='2026-12-24' && a.edge && a.still, JSON.stringify(a));
     ok('…the months in view over it, the first free day chosen', a.month==='December' && a.on==='2026-12-25' && a.go==='Plan for Fri, dinner', JSON.stringify(a));
@@ -100,28 +100,27 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('#rpDay', 500); const c1 = await row(); await pic('later');
     ok('a meal planned further on opens in its own week', c1.on==='2027-02-10' && c1.seen.includes('2027-02-10') && c1.seen[0]==='2027-02-08' && c1.month==='February' && c1.first==='2026-12-24', JSON.stringify(c1));
     await tap('#rdCancel'); await tap('#lbBack');
-    await RF.toWeek(page); await tap('#pwNext', 500); await RF.openRecipes(page); await tap('[data-prdays="r3"]', 500); const c2 = await row();
+    await RF.toWeek(page); await tap('#pwNext', 500); await RF.openRecipes(page); await require('./_recipe-form.js').planPick(page, 'r3'); const c2 = await row();
     ok('with next week on the Plan page it opens on that week, and today is still there to slide back to', c2.seen[0]==='2026-12-28' && c2.on==='2026-12-28' && c2.first==='2026-12-24', JSON.stringify(c2)); await tap('#rdCancel');
 
     /* ── D. Share ─────────────────────────────────────────────────────── */
     await tap('[data-propen="r1"]', 800); await pic('page');
     const spot = sel => page.evaluate(s=>{ const m=document.querySelector(s), r=m.getBoundingClientRect(); return { l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), w:Math.round(r.width), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), name:m.getAttribute('aria-label') }; }, sel);
-    const s1 = await spot('.rpshare'), m1 = await spot('.rpmore');
-    ok('Share is on the photo, beside the three dots and as big', s1.hit && m1.hit && s1.t===m1.t && s1.w===m1.w && m1.l-s1.r>=6 && m1.l-s1.r<=14 && s1.name==='Share', JSON.stringify([s1, m1]));
-    await tap('.rpshare'); const d1 = await page.evaluate(()=>window.__sent); ok('…it sends the recipe, and the page stays', d1.length===1 && d1[0].title==='Beef stew' && /800 g beef chuck/i.test(d1[0].text) && await has('.rpage'), JSON.stringify(d1));
+    /* SUPERSEDED by v4.11 (O: "I want the share to be on top, then I want edit, print, and then feedback at the bottom"): Share is in the three dots, and no longer beside them */ const m1 = await spot('.rpmore'); ok('the three dots are on the photo, alone', m1.hit && !(await has('.rpshare')), JSON.stringify(m1));
+    await tap('.rpmore'); ok('Share, Edit, Print, Feedback', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
+    await tap('.rpmenu [data-rpshare]', 600); /* SUPERSEDED by v4.11 (O, "The share page: Few buttons"): it opens the share page (v411p) */ ok('…it opens the share page, and the recipe stays behind it', await has('#s1Sheet') && await has('.rpage'), ''); await tap('#s1Close');
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
-    const s2 = await spot('.rpbarshare'), m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
-    ok('scrolled, it is in the bar that stays, beside the dots', stuck && s2.hit && m2.hit && s2.t===m2.t && m2.l>s2.r, JSON.stringify([stuck, s2, m2]));
-    await tap('.rpbarshare'); ok('…and sends from there too', (await page.evaluate(()=>window.__sent)).length===2, '');
-    await tap('.rpbarmore'); ok('the three dots hold only Edit', (await texts('.rpmenu button')).join()==='Edit', JSON.stringify(await texts('.rpmenu button'))); await tap('.rpdim');
-    await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); ok('a tap on Saved, then Remove from Library, takes the recipe out', (await text('#lbSave'))==='Save' && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
-    ok('…and Undo puts it back', (await text('#lbSave'))==='Saved' && !(await rec('r1')).hid, await text('#lbSave')); await RF.closeSheets(page);
+    const m2 = await spot('.rpbarmore'), stuck = await page.evaluate(()=>document.querySelector('.rphead').classList.contains('stuck'));
+    ok('scrolled, the dots are in the bar that stays', stuck && m2.hit, JSON.stringify([stuck, m2]));
+    await tap('.rpbarmore'); await tap('.rpmenu [data-rpshare]', 600); ok('…and it opens from there too', await has('#s1Sheet'), ''); await tap('#s1Close');
+    await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): it opens the collections, with Remove from Library */ await tap('#collRm', 600); /* v4.11: into the Archive, and back on Recipes */ ok('a tap on Saved, then Archive, takes the recipe out', !(await has('.rpage')) && (await rec('r1')).hid, JSON.stringify(await rec('r1'))); await undo();
+    ok('…and Undo puts it back', !(await rec('r1')).hid && await has('[data-propen="r1"]'), ''); await RF.closeSheets(page);
     await RF.add(page); await tap('[data-pimp="type"]'); await page.fill('#webQ','https://goulash.example.com/r'); await tap('#webGo', 1500); await page.waitForSelector('#paSaveOnly');
-    await tap('.rpshare'); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in has it too', d2.length===3 && d2[2].title==='Goulash' && /600 g beef/i.test(d2[2].text), JSON.stringify(d2));
-    await tap('.rpmore'); ok('…its dots hold only Edit', (await texts('.rpmenu button')).join()==='Edit', ''); await ctx.close();
+    await tap('.rpmore'); await tap('.rpmenu [data-rpshare]', 600); const d2 = await page.evaluate(()=>window.__sent); ok('a recipe just read in, not saved yet, goes as words, as before', d2.length===1 && d2[0].title==='Goulash' && /600 g beef/i.test(d2[0].text), JSON.stringify(d2));
+    await tap('.rpmore'); ok('…its dots hold the same three (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', ''); await ctx.close();
 
     /* ── E. the photos ────────────────────────────────────────────────── */
-    await open(); await tap('[data-prsrc="library"]', 1200);
+    await open(); await RF.ideas(page);
     const { LIBRARY_PHOTOS } = await import('file://'+path.join(__dirname, '../../js/data/library-photos.js')), none = LIBRARY.filter(l=>!LIBRARY_PHOTOS[l.id]).map(l=>l.name);
     ok('all sixty library recipes have a photo', LIBRARY.length===60 && !none.length, none.join());
     const bad = await page.evaluate(async fs=>(await Promise.all(fs.map(f=>new Promise(r=>{ const i=new Image(); i.onload=()=>r(i.naturalWidth>=400 && Math.abs(i.naturalWidth-i.naturalHeight)<=1 ? '' : f+' '+i.naturalWidth+'x'+i.naturalHeight); i.onerror=()=>r(f); i.src='/img/library/'+f+'.webp'; })))).filter(Boolean), Object.values(LIBRARY_PHOTOS).map(p=>p.f));
@@ -163,7 +162,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     ok('in French on a narrow phone the row and its words fit', f1.month==='Décembre' && f1.seen.length>=5 && f1.edge && f1.still && !(await cut('#rdSheet button')).length && !/\b(Today|Meal|Dinner)\b/.test(await text('#rdSheet')), JSON.stringify([f1, await cut('#rdSheet button'), await text('#rdSheet')]));
     await tap('#rdCancel'); await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 150; }); await page.waitForTimeout(300); await pic('fr-side'); const f2 = await duo(); ok('…Cook and Serves too, in French', f2.word==='Portions' && f2.big && f2.side<=0 && f2.hit.every(Boolean) && !(await cut('.rprow button, .rprow .servlbl')).length && (await text('#rpCook'))==='Cuisiner', JSON.stringify([f2, await cut('.rprow button, .rprow .servlbl')]));
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('fr-stuck');
-    ok('…and the bar holds the way back, the name, Share and the dots', await page.evaluate(()=>{ const b=[...document.querySelectorAll('.rpbar > *')].map(x=>x.getBoundingClientRect()); return b.length===4 && b.every((r,i)=>!i || r.left>=b[i-1].right-1) && b[3].right<=innerWidth && b[1].width>60; }), ''); await ctx.close();
+    ok('…and the bar holds the way back, the name and the dots (v4.11: Share is in them)', await page.evaluate(()=>{ const b=[...document.querySelectorAll('.rpbar > *')].map(x=>x.getBoundingClientRect()); return b.length===3 && b.every((r,i)=>!i || r.left>=b[i-1].right-1) && b[2].right<=innerWidth && b[1].width>60; }), ''); await ctx.close();
     await open('localStorage.setItem("ml_theme","dark");'); await tap('[data-propen="r1"]', 800); await pic('dark'); await tap('#rpDay', 500); await pic('dark-row');
     ok('no page errors', errors.length===0, errors.join(' | '));
   }catch(e){ ok('suite ran to the end', false, String(e && e.message || e).slice(0,300)); if(out) await page.screenshot({ path:shot('stopped') }).catch(()=>{}); }

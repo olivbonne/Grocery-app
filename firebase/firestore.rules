@@ -12,7 +12,9 @@ rules_version = '2';
 //  - shared shelf prices (shared/{key}, v2.47): read by any signed-in phone; each email account writes only its own entry;
 //  - likes, dislikes and saves of recipes (ratings/{key}): sums anyone signed in can read; an account moves them only by its own vote;
 //  - comments everyone can read (ratings/{key}/comments): written in one's own name, hidden at the third report, looked after by the owner (admin/{uid});
-//  - nothing outside lists/, access/, users/, shared/, quota/, ratings/, admin/, banned/, talkers/ and reports/ can be read or written.
+//  - one shared thing (shares/{id}, v4.11): a recipe, a week, a list or an occasion, seen by whoever has its link and by nobody else; changed only by its hosts, and each
+//    guest writes only their own part;
+//  - nothing outside lists/, access/, users/, shared/, quota/, ratings/, admin/, banned/, talkers/, reports/ and shares/ can be read or written.
 // The app only ever does: get/listen to lists/{code}, and set it whole (create or update); since v2.58 it also
 // listens to lists/{code}/items and sets each lists/{code}/items/{id} whole (one record per item, never deleted); since v2.75
 // also lists/{code}/regulars/{rid}, prices/{pid} and spend/{sid} (Regulars, prices and spending, one record each, never deleted); since
@@ -352,6 +354,42 @@ service cloud.firestore {
             && exists(here()) && getAfter(here()).data.n == get(here()).data.n + request.resource.data.v - (resource == null ? 0 : resource.data.v);
           allow delete: if false;
         }
+      }
+    }
+
+    // v4.11: one shared thing (O's ask of 29 December 2026: "we don't want to share the recipe of the week with them, just that"). shares/{id}: a read-only copy of a
+    // recipe, a week or a list, or an occasion with who brings what. {id} is 128 random bits or more, in the link; there is no list of them. It holds only what was
+    // shared: never the list's code, nor anything else of the household's. hosts: the accounts that may change it, turn it off or bring it back (the maker always).
+    // A guest needs no account of their own (the page signs in quietly) and writes only parts/{their uid}: a name, what they bring, what they ticked or added.
+    match /shares/{id} {
+      function me() { return request.auth.uid; }
+      function host(d) { return request.auth != null && d.hosts.get(me(), false) == true; }
+      function open(d) { return d.off == false && (d.until == 0 || d.until > request.time.toMillis()); }
+      function shareOk(d) {
+        return d.keys().hasOnly(['k', 'owner', 'hosts', 'n', 'by', 'at', 'until', 'off', 'ed', 'day', 'json'])
+          && d.keys().hasAll(['k', 'owner', 'hosts', 'n', 'by', 'at', 'until', 'off', 'ed', 'day', 'json'])
+          && d.k in ['recipe', 'week', 'list', 'occ'] && d.hosts is map && d.hosts.size() <= 12 && d.hosts.get(d.owner, false) == true
+          && d.n is string && d.n.size() <= 120 && d.by is string && d.by.size() <= 60 && d.day is string && d.day.size() <= 10
+          && d.at is int && d.until is int && d.until >= 0 && d.off is bool && d.ed is bool && d.json is string && d.json.size() <= 800000;
+      }
+      allow get: if request.auth != null && (resource == null || open(resource.data) || host(resource.data));
+      allow list: if false;
+      allow create: if request.auth != null && id.matches('^[a-z0-9]{24,40}$') && shareOk(request.resource.data) && request.resource.data.owner == me();
+      allow update: if host(resource.data) && shareOk(request.resource.data)
+        && request.resource.data.owner == resource.data.owner && request.resource.data.k == resource.data.k;
+      allow delete: if request.auth != null && resource.data.owner == me();
+
+      match /parts/{uid} {
+        function share() { return get(/databases/$(database)/documents/shares/$(id)).data; }
+        function partOk(d) {
+          return d.keys().hasOnly(['by', 'at', 'json']) && d.by is string && d.by.size() >= 1 && d.by.size() <= 40
+            && d.at is int && d.json is string && d.json.size() <= 20000;
+        }
+        allow get, list: if request.auth != null && (open(share()) || host(share()));
+        // an occasion takes parts; a list only when its maker lets people add and tick; a recipe or a week never
+        allow create, update: if request.auth != null && uid == me() && partOk(request.resource.data) && open(share())
+          && (share().k == 'occ' || (share().k == 'list' && share().ed == true));
+        allow delete: if request.auth != null && (uid == me() || host(share()));
       }
     }
 

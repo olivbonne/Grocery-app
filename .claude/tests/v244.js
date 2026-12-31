@@ -115,7 +115,7 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     ok('…and the phone keeps the key', (await ls('ml_jk_v101'))===(c && c.d.joinKey), String(await ls('ml_jk_v101')));
     await openSettings(page); await tap('#optShare'); await page.waitForTimeout(700); await tap('#shGo');   // SUPERSEDED by v3.91: Invite someone opens the Share list sheet, whose key ends in 7 days; it asks the server for it, so the key is a new one
     const sh = await page.evaluate(()=>window.__shared);
-    ok('the app\'s share link carries the join key', sh && /[?&]k=[A-Za-z0-9_-]{22}\.\d{10}$/.test(sh.url) && sh.url.endsWith('k='+encodeURIComponent(await ls('ml_jk_v101'))), JSON.stringify(sh));
+    ok('the app\'s share link carries the join key', sh && /[?&]k=[A-Za-z0-9_-]{22}\.\d{10}&home=1$/.test(sh.url) /* v4.11: Invite someone home */ && sh.url.includes('k='+encodeURIComponent(await ls('ml_jk_v101'))+'&home=1'), JSON.stringify(sh));
 
     /* ── joining with a link ─────────────────────────────────────────── */
     const KEY='abcdefghijklmnop1234';

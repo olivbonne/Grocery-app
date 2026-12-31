@@ -44,7 +44,7 @@ const seed = (extra) => `(() => {
     await page.addInitScript(seed(extra));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' });
     await page.waitForTimeout(1500);
-    for(const s of ['#cartNav','#tcShop','#spAisle']){ await page.locator(s).first().click(); await page.waitForTimeout(400); } };   /* SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: under the pin. Still protects: the reader tests on the sheet */
+    for(const s of ['#cartNav','#tcShop','#spPage','[data-shmap]']){ await page.locator(s).first().click(); await page.waitForTimeout(400); } };   /* SUPERSEDED by v3.23: Aisle map left Settings for the Shop ⋯ menu; by v3.96: under the pin. Still protects: the reader tests on the sheet */
   const status = ()=>page.evaluate(()=>{ const s=document.querySelector('.amread'); return s ? { t:s.textContent.replace(/\s+/g,' ').trim(), role:s.getAttribute('role') } : null; });
   const box = ()=>page.evaluate(()=>(document.querySelector('#amText')||{}).value);
   const read = async()=>{ const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#amCam').click()]);

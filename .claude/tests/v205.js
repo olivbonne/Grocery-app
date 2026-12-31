@@ -57,14 +57,14 @@ const IDEAS = { source:"model", provider:"", results:[{ title:"Mushroom pizza", 
   const tap = async(sel)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(550); };
   const open = async()=>{ await page.evaluate(()=>{ const b=document.querySelector('#paBg'); if(b) b.click(); }); await page.waitForTimeout(400);
     await tap('.pdmore'); await require('./_recipe-form.js').add(page); };
-  const rows = ()=>page.evaluate(()=>[...document.querySelectorAll('#prList .rwt b')].map(b=>b.textContent.trim()));
+  const rows = ()=>page.evaluate(()=>/* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own; only your own are read here */ [...document.querySelectorAll('#prList .rwt b')].filter(e=>!e.closest('#libList, .rwslide')).map(b=>b.textContent.trim()));
   const has = (sel)=>page.evaluate(s=>!!document.querySelector(s), sel);
   const accent = ()=>page.evaluate(()=>{ const s=document.querySelector('#paSheet, #lbSheet.editing'); if(!s) return null;
     return [...s.querySelectorAll('button')].filter(b=>{ const m=getComputedStyle(b).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
       return m && Math.abs(+m[1]-226)<40 && Math.abs(+m[2]-80)<45 && Math.abs(+m[3]-44)<45; }).map(b=>b.id||b.textContent.trim().slice(0,16)); });
 
   try{
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page); await open();
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page); await open();
 
     /* ── A. one search ─────────────────────────────────────────────────── */
     /* SUPERSEDED by v3.68 (O's photo wall): Search the web is its own screen, and the approved design has All sites | TikTok | Saved on it. Still protected:

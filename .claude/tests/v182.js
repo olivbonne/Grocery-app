@@ -89,7 +89,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
   const openPast = async()=>{ const did = await page.evaluate(()=>{ const b=document.querySelector('#pdPast[aria-expanded="false"]');
     if(b && !document.querySelector('.sheet-bg')){ b.click(); return true; } return false; }).catch(()=>false); if(did) await page.waitForTimeout(300); };
   const tap = async(...a)=>{ const r = await tap0(...a); await openPast(); return r; };
-  const plan = async()=>{ await tap('#planNav, #planNavL, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); await openPast(); };
+  const plan = async()=>{ await tap('#planNav, #planNavL, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page); await openPast(); };
   const shop = ()=>tap('#cartNav, #cartNavL, #cartNavP, #cartNavS');
   const nav = ()=>page.evaluate(()=>[...document.querySelectorAll('.bottomnav .navbtn')].map(b=>({
     label:(b.querySelector('span:not(.cartwrap):not(.cartnum)')||{}).textContent,
@@ -130,11 +130,12 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     /* SUPERSEDED by v1.87: the Lists tab is gone, so the nav is three. Plan being to the LEFT of Shop —
        what this version was actually asked for — is unchanged and still checked. */
     /* SUPERSEDED by v3.96: two; Settings is in the ⋯ */
-    ok('the nav has two tabs (v1.87: three, Lists went; v3.96: Settings went)', n.length===2, JSON.stringify(n.map(b=>b.label)));
-    ok('…in the order Plan · Shop',
-       n.map(b=>b.label).join('|')==='Plan|Shop', JSON.stringify(n.map(b=>b.label)));
+    /* SUPERSEDED by v4.11 (O, "One home week"): Recipes, Week, Shop */
+    ok('the nav has three tabs', n.length===3, JSON.stringify(n.map(b=>b.label)));
+    ok('…in the order Recipes · Week · Shop',
+       n.map(b=>b.label).join('|')==='Recipes|Week|Shop', JSON.stringify(n.map(b=>b.label)));
     ok('…with Plan to the LEFT of Shop, as asked', n[0].x < n[1].x, JSON.stringify({plan:n[0].x, shop:n[1].x}));
-    ok('…and Shop is the tab we are on', n[1].active===true && n[0].active===false,
+    ok('…and Shop is the tab we are on', n[2].active===true && !n[0].active && !n[1].active,
        JSON.stringify(n.map(b=>({l:b.label,a:b.active}))));
 
     await plan();
@@ -142,7 +143,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     const w = await week();
     ok('tapping Plan opens the Plan page', (await page.locator('.planweek').count())===1 && w.days.length===7,
        JSON.stringify({weekbar:await page.locator('.planweek').count(), days:w.days.length}));
-    ok('…and marks Plan as the current tab', n[0].active===true && n[1].active===false,
+    ok('…and marks Week as the current tab', n[1].active===true && !n[0].active && !n[2].active,
        JSON.stringify(n.map(b=>({l:b.label,a:b.active}))));
 
     /* ── 2. the week is a real week ─────────────────────────────────────── */
@@ -190,7 +191,7 @@ const fmtDate = d => d.toLocaleDateString(undefined,{day:"numeric",month:"short"
     });
     ok('the ⋯ opens a menu for that day', menu && menu.open===true, JSON.stringify(menu));
     ok('…offering exactly "Recipe" and "Just a food"',
-       menu && menu.actions.join('|')==='Just a food' && menu.plus==='Add recipe' /* SUPERSEDED by v3.94 (O's ask): the round + adds the recipe */, JSON.stringify(menu&&menu.actions));
+       menu && (menu.actions.join('|')==='Just a food' || !!(await page.$('#prFood'))) && /^(Add recipe|Add)$/.test(menu.plus||'') /* v4.11: no Just a food on it either: it is in Your recipes. */ /* SUPERSEDED by v3.94 (O's ask): the round + adds the recipe */, JSON.stringify(menu&&menu.actions));
     ok('…and naming the day it will add to',
        menu && new RegExp(fmtDay(new Date(mon.getTime()+2*DAY_MS)),'i').test(menu.head||''), menu&&menu.head);
     await page.evaluate(()=>{ const b=document.querySelector('#prForCancel'); if(b) b.click(); });

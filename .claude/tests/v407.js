@@ -45,7 +45,7 @@ const seedOf = (o) => `(() => {
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf(o||{}));
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500);
-    await tap('#planNav, #planNavP', 1200); };
+    await tap('#planNav, #pvRecipes', 1200); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const cache = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')));
@@ -63,14 +63,14 @@ const seedOf = (o) => `(() => {
     /* ── A. the sheet with the days ──────────────────────────────────── */
     const chip = async (k, id)=>{ await RF.toWeek(page); await tap(`[data-pchip="${k}|${id}"]`, 700); }, by = (R, n)=>R.find(r=>r[0].includes(n))||[];
     if(part('A')){ await open(); await RF.openRecipes(page);
-    await tap('[data-prdays="r1"]', 500); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 500); await pic('ask');
+    await require('./_recipe-form.js').planPick(page, 'r1'); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 500); await pic('ask');
     ok('a meal planned on a day that has it: asked first, with the day and the meal it is there for', (await text('#twT'))==='Plan it twice?' && /^Beef stew is already on Thursday.*24.*, for dinner\./.test(await text('#twD')), await text('#twD'));
     ok('…and nothing planned yet', (await day('2026-12-24'))==='Beef stew:dinner', await day('2026-12-24'));
     await tap('#twNo', 400); ok('Cancel leaves the day as it was, and the sheet there to pick another', !(await has('#twSheet')) && (await has('#rdSheet')) && (await day('2026-12-24'))==='Beef stew:dinner', await day('2026-12-24'));
     await tap('#rdGo', 400); await tap('#twGo', 600); ok('yes plans it a second time', !(await has('#twSheet')) && !(await has('#rdSheet')) && (await day('2026-12-24'))==='Beef stew:dinner,Beef stew:dinner', await day('2026-12-24'));
     await tap('#undoBtn', 500); ok('…and Undo takes only that one back', (await day('2026-12-24'))==='Beef stew:dinner', await day('2026-12-24'));
-    await tap('[data-prdays="r1"]', 500); await tap('[data-rdday="2026-12-27"]'); await tap('#rdGo', 600); ok('a day without it: planned at once', !(await has('#twSheet')) && (await day('2026-12-27'))==='Beef stew:dinner', await day('2026-12-27'));
-    await tap('[data-prdays="r2"]', 500); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 600); ok('…and so is another dish on the same day', !(await has('#twSheet')) && (await day('2026-12-24'))==='Beef stew:dinner,Roast chicken:dinner', await day('2026-12-24'));
+    await require('./_recipe-form.js').planPick(page, 'r1'); await tap('[data-rdday="2026-12-27"]'); await tap('#rdGo', 600); ok('a day without it: planned at once', !(await has('#twSheet')) && (await day('2026-12-27'))==='Beef stew:dinner', await day('2026-12-27'));
+    await require('./_recipe-form.js').planPick(page, 'r2'); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 600); ok('…and so is another dish on the same day', !(await has('#twSheet')) && (await day('2026-12-24'))==='Beef stew:dinner,Roast chicken:dinner', await day('2026-12-24'));
 
     /* ── B. the other ways ───────────────────────────────────────────── */
     await chip('2026-12-24', 'p1'); await tap('#rpDay', 500); await tap('[data-rdslot="lunch"]'); await tap('#rdGo', 500);
@@ -79,10 +79,10 @@ const seedOf = (o) => `(() => {
     ok('…Cancel moves nothing', (await day('2026-12-24')).includes('Beef stew:lunch') && (await day('2026-12-27'))==='Beef stew:dinner', await day('2026-12-27'));
     await tap('#rdCopy', 500); ok('copied there: asked', await has('#twSheet'), ''); await tap('#twGo', 500); ok('…and yes copies it', (await day('2026-12-27'))==='Beef stew:dinner,Beef stew:lunch', await day('2026-12-27'));
     await ctx.close(); }
-    if(part('B')){ await open(); await RF.openRecipes(page); await tap('[data-prsrc="library"]', 900);
-    const lib = await page.evaluate(()=>document.querySelector('[data-libdays]').dataset.libdays);
-    const planLib = async()=>{ await tap(`[data-libdays="${lib}"]`, 500); await tap('[data-rdday="2026-12-28"]'); await tap('#rdGo', 600); };
-    await planLib(); const n1 = (await cache()).plan.recipes.length; if(!(await has(`[data-libdays="${lib}"]`))){ ok('a dish of Ideas that is planned is not offered there again', true, ''); }
+    if(part('B')){ await open(); await RF.openRecipes(page); await RF.ideas(page);
+    const lib = await page.evaluate(()=>document.querySelector('#libList [data-tp^="lib|"]').dataset.tp.slice(4));
+    const planLib = async()=>{ await require('./_recipe-form.js').planPick(page, lib); await tap('[data-rdday="2026-12-28"]'); await tap('#rdGo', 600); };
+    await planLib(); const n1 = (await cache()).plan.recipes.length; if(!(await has(`[data-tp="lib|${lib}"]`))){ ok('a dish of Ideas that is planned is not offered there again', true, ''); }
     else { await planLib(); ok('a dish from Ideas, planned there before: asked', await has('#twSheet'), await day('2026-12-28')); await tap('#twNo'); ok('…and Cancel keeps one meal and one recipe', (await cache()).plan.days['2026-12-28'].length===1 && (await cache()).plan.recipes.length===n1, n1); await tap('#rdCancel'); }
     await ctx.close();
     await open(); await RF.toWeek(page); await tap('[data-pd="2026-12-26"], [data-pdg="2026-12-26"]', 700); await tap('#prFood', 500); await page.fill('#paName', 'leftovers'); await page.press('#paName', 'Enter'); await page.waitForTimeout(500);
@@ -100,7 +100,7 @@ const seedOf = (o) => `(() => {
     if(!(await has('#rpList'))){ await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); } await tap('#rpList', 700); const c2 = await rows();
     ok('a second time, all of it is there and nothing is ticked', c2.length===4 && c2.every(r=>!r[1] && r[2].startsWith('in list')) && await page.evaluate(()=>document.querySelector('#smartConfirm').disabled), c2);
     await tick('Onion'); await tick('Butter'); await tap('#smartConfirm', 700); ok('ticked all the same, it comes on top of what is there', (await list())==='Onions|5|,butter|1|300 g,beef chuck|1|800 g,carrot|3|', await list()); await ctx.close();
-    await open({ lists:[{code:"v101",name:"Groceries"},{code:"v102",name:"Beach house"}] }); await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); await tap('#rpList', 700);
+    await open({ lists:[{code:"v101",name:"Groceries"},{code:"v102",name:"Beach house"}] }); await RF.openRecipes(page); await tap('[data-propen="r1"]', 700); await tap('#rpList', 700); /* v4.11 (O's "One home week"): asked first which list; the review still has both */ if(await has('#laSheet')) await page.locator('#laSheet').getByText('Groceries', { exact:true }).click(); await page.waitForTimeout(700);
     if(await has('[data-smart-to="v102"]')){ await tap('[data-smart-to="v102"]'); const c3 = await rows(); ok('for another list everything is ticked, with nothing said to be in it', c3.every(r=>r[1] && !r[2]), c3); await tap('[data-smart-to="v101"]'); const c4 = await rows(); ok('…and back, as before', by(c4,'Onion')[1]===false && by(c4,'Onion')[2]==='in list · 3×', c4); }
     else ok('two lists are offered', false, ''); await ctx.close(); }
 
@@ -114,7 +114,7 @@ const seedOf = (o) => `(() => {
 
     /* ── F. French, narrow, dark ─────────────────────────────────────── */
     if(part('F')) for(const [n, o, size] of [['fr', { extra:'localStorage.setItem("ml_lang","fr");' }, {width:320,height:640}], ['dark', { extra:'localStorage.setItem("ml_theme","dark");' }, {width:390,height:844}]]){
-      await open(o, size); await RF.openRecipes(page); await tap('[data-prdays="r1"]', 500); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 500); await pic(n+'-ask'); const f1 = await off();
+      await open(o, size); await RF.openRecipes(page); await require('./_recipe-form.js').planPick(page, 'r1'); await tap('[data-rdday="2026-12-24"]'); await tap('#rdGo', 500); await pic(n+'-ask'); const f1 = await off();
       ok(n+': the question fits', !f1.wide && !f1.out && !f1.cut.length && !f1.low && (n!=='fr' || /est déjà prévu jeudi 24 décembre, pour le dîner\./.test(await text('#twD'))), [f1, await text('#twD')]);
       await tap('#twNo'); await tap('#rdCancel'); await tap('[data-propen="r1"]', 700); await tap('#rpList', 700); await pic(n+'-list'); const f2 = await off();
       ok(n+': the review fits', !f2.wide && !f2.past && !f2.cut.length, f2); await ctx.close(); }

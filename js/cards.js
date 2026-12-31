@@ -24,8 +24,8 @@ export function cardNumFmt(n){ return String(n||"").replace(/\s+/g,"").replace(/
 /* the stored list, read safely: an array of cards that have an id and a name */
 export function cardsParse(json){ try{ const a = JSON.parse(json || "[]"); return Array.isArray(a) ? a.filter(c => c && c.id && c.name) : []; }catch(e){ return []; } }
 /* the card for a shop: one tied to it, then its chain's, then a shared word in the names. chainOf(name) is tenpct's chainOfStore */
-export function cardForStore(all, store, chainOf){ if(!store) return null;
-  const tied = all.find(c => Array.isArray(c.stores) && c.stores.includes(store.id)); if(tied) return tied;
+export function cardForStore(all, store, chainOf, same){ if(!store) return null;
+  const tied = all.find(c => Array.isArray(c.stores) && (c.stores.includes(store.id) || (same && c.stores.some(id => same(id, store.id))))); if(tied) return tied;
   const k = chainOf(store.name); const byChain = k ? all.find(c => cardChain(c) === k) : null; if(byChain) return byChain;
   const sw = new Set(cardWords(store.name)); if(!sw.size) return null;
   return all.find(c => cardWords(c.name).some(w => sw.has(w))) || null; }

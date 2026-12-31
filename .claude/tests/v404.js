@@ -64,26 +64,22 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       await p.fill('#optSearch', 'style'); await p.waitForTimeout(400); ok('a search for style shows Look\'s row, not both', !await seen(p, '.optstytop') && await seen(p, '.optgrpbody[data-sc="Look"] .stylechips'), '');
       await tap(p, '#optSearchClear'); await tap(p, '#setBack', 900); ok('the ‹ goes back to Shop', await seen(p, '#shopMenu') && !await seen(p, '.optpage'), '');
       await tap(p, '#planNav', 900); g = await gear(p, '#shopMenuP'); ok('Recipes has the gear too', g.l === 'Settings' && g.w >= 44 && !await seen(p, '#pwMore'), JSON.stringify(g));
-      await tap(p, '#shopMenuP', 800); ok('…which opens Settings, and its ‹ says Back to Plan', await title(p) === 'Settings' && await p.getAttribute('#setBack', 'aria-label') === 'Back to Plan', await title(p));
+      await tap(p, '#shopMenuP', 800); ok('…which opens Settings, and its ‹ says Back to Recipes (SUPERSEDED by v4.11: Plan)', await title(p) === 'Settings' && await p.getAttribute('#setBack', 'aria-label') === 'Back to Recipes', await title(p));
       await tap(p, '.optstytop [data-style-use="a"]', 2600); await tap(p, '#setBack', 900); ok('…also after a style was put on there', await seen(p, '#shopMenuP'), '');
       await tap(p, '#pvWeek'); ok('Week has it as well', await seen(p, '#shopMenuP'), '');
 
       /* what the ⋯ had for the week */
-      const f = await p.evaluate(() => { const b = document.querySelector('#pwMore'), r = b.getBoundingClientRect(), l = document.querySelector('.wklist').getBoundingClientRect(); return { t: b.textContent, h: r.height, under: r.top >= l.bottom, nav: r.bottom < document.querySelector('#bottomnav').getBoundingClientRect().top }; });
-      ok('Save or clear this week is under the days, in reach', f.t === 'Save or clear this week' && f.h >= 44 && f.under && f.nav, JSON.stringify(f)); await shot(p, 'week');
-      await tap(p, '#pwMore'); ok('its sheet can add the week to the list, save it, reuse one, and clear it', await seen(p, '#pwAll') && await seen(p, '#pwSave') && await seen(p, '#pwReuse') && await seen(p, '#pwClear'), ''); await shot(p, 'week-sheet');
-      await tap(p, '#pwAll', 800); ok('Add this week to the list opens the review, with the sheet put away', !await seen(p, '#pwSheet') && /Leeks/.test(await p.locator('.smartchip').first().textContent()), '');
-      await p.evaluate(() => document.querySelector('#smartCancel').click()); await p.waitForTimeout(500); await tap(p, '#pwNext'); await tap(p, '#pwMore');
-      ok('on an empty week there is nothing to add or save, and Reuse is there', !await seen(p, '#pwAll') && await p.evaluate(() => document.querySelector('#pwSave').disabled && document.querySelector('#pwClear').disabled) && await seen(p, '#pwReuse'), ''); await p.context().close();
+      /* SUPERSEDED by v4.11 (O, "Actions for the week: In the +"): Save week and Clear week are in the + (v411k, v411f) */ ok('nothing for the week in the gear or under its days', !await seen(p, '#pwSave') && !await seen(p, '#pwClear') && !await seen(p, '#pwMore'), ''); await shot(p, 'week');
+      await p.context().close();
     })(), (async () => {
       /* Language */
       const p = await open(390); await tap(p, '#shopMenu', 800); await tap(p, '.optsect[data-sect="Account"]'); await shot(p, 'account');
       const a = await p.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Account"] > .optcell')].filter(e => e.getClientRects().length).slice(0, 4).map(e => (e.querySelector('.optsname, .optlabel') || e).textContent.replace(/i$/, '').trim()));
-      ok('Account: You, Your account, then Language just under it, then New versions first', a.join() === 'You,Your account,Language,New versions first', a.join());
+      ok('Account: You, Your account, Your setup (v4.11), then Language', a.join() === 'You,Your account,Your setup,Language', a.join());
       const s = await p.evaluate(() => [...document.querySelectorAll('.optlang .seg button')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent, b.classList.contains('on'), r.right <= innerWidth - 12].join(); }).join(' '));
       ok('…with a button a language, the one in use lit', s === 'English,true,true Français,false,true', s);
       await tap(p, '[data-opt-lang="fr"]', 900); ok('a tap changes the language, and Account stays open', await title(p) === 'Compte' && await seen(p, '.optlang') && /Langue/.test(await p.locator('.optlang').textContent()), await title(p)); await shot(p, 'account-fr');
-      await tap(p, '[id^="cartNav"]', 900); await tap(p, '#shopMenu', 800); ok('left there and opened again by the gear, Settings is on its first screen', await title(p) === 'Réglages' && await seen(p, '.optstytop'), await title(p));
+      await tap(p, '[id^="cartNav"]', 900); await tap(p, '#shopMenu', 800); ok('left there and opened again by the gear, Settings is on Account still (SUPERSEDED by v4.11: it was on its first screen), and ‹ brings the styles', await title(p) === 'Compte', await title(p)); await tap(p, '#lookBack'); ok('…', await title(p) === 'Réglages' && await seen(p, '.optstytop'), await title(p));
       for (const q of ['language', 'langue']) { await p.fill('#optSearch', q); await p.waitForTimeout(400); ok(`the search finds it by "${q}"`, await seen(p, '.optlang [data-opt-lang="en"]'), ''); }
       await tap(p, '[data-opt-lang="en"]', 900); ok('…and it can be changed right there', await p.evaluate(() => localStorage.getItem('ml_lang')) === 'en', ''); await p.context().close();
     })(), (async () => {
@@ -93,9 +89,9 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       ok('Your lists: Share stands on the row of the list you are on, only there', r.n === 1 && r.cur && r.t === 'Share' && r.h >= 44 && r.right, JSON.stringify(r));
       await tap(p, '.listpick.cur .lp-more'); ok('its ⋯ does not repeat it', await p.evaluate(() => { const o = document.querySelector('.lp-opts'); return !!o && !o.querySelector('[data-lo-share]') && !!o.querySelector('[data-lo-rename]'); }), '');
       await tap(p, '.listpick:not(.cur) .lp-more'); ok('another list keeps Share in its ⋯', await p.evaluate(() => !!document.querySelector('.lp-opts [data-lo-share="v102"]')), '');
-      await tap(p, '.lp-share', 700); ok('a tap opens Share list, still on this list', await seen(p, '#shareSheet') && /Share list/.test(await p.locator('#shareT').textContent()) && await p.evaluate(() => localStorage.getItem('ml_lastlist')) === 'v101', '');
+      await tap(p, '.lp-share', 700); /* SUPERSEDED by v4.11: the share page (v411p) */ ok('a tap opens its share page, still on this list', await seen(p, '#s1Sheet') && await p.evaluate(() => localStorage.getItem('ml_lastlist')) === 'v101', '');
       await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1600); await tap(p, '#listSwitch'); await p.focus('.lp-share'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
-      ok('…and so does Enter on it', await seen(p, '#shareSheet'), ''); await p.context().close();
+      ok('…and so does Enter on it', await seen(p, '#s1Sheet'), ''); await p.context().close();
     })(), (async () => {
       /* small, French, four styles; no style at all */
       const p = await open(320, { styles: STYLES, keys: { ml_lang: 'fr' } }); await tap(p, '#shopMenu', 800); const c = await chips(p); await shot(p, 'settings-320-fr');

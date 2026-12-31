@@ -1,12 +1,5 @@
-/* v2.98 — Edit this page, step 2: each block's own settings (Pictures, Text, Position).
-
-   WHAT THESE CHECKS HAVE TO PROVE:
-   - in edit mode each block's toolbar has a settings button that opens a panel inside the block; tile blocks offer Pictures,
-     Text and Position, text blocks Text only; the defaults show as chosen;
-   - Your list › Pictures Off hides the drawings in that block only (Regulars keep theirs); Text Left puts the names at the
-     tile's left; Position Top puts the contents at the top of the tile; all three survive a relaunch;
-   - the panel works while the block's own contents ignore taps; Reset clears the settings. */
-const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
+/* v2.98 — Edit this page, step 2: each block's own settings (Pictures, Text, Position). SUPERSEDED by v4.11: the editor is gone (v295.js). What this suite still protects:
+   - block settings saved before (Pictures off, Text left, Position top) do nothing: every drawing shows, and a tile's name is centred as the tiles draw it, at 3 across. */
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -77,45 +70,12 @@ const seed = (o) => { o=o||{}; return `(() => {
 
     const DP = DOC({ items:[ it("1","Milk","dairy"), it("2","Bread","bakery") ], buyAgain:[{ name:"Rice", cat:"bulk", qty:1, weight:"", sub:"", note:"", where:"", ts:2000 }] });
     const OPEN='localStorage.setItem("ml_collapse_v101", JSON.stringify({cats:[],ba:false,regAll:true,regOpen:["bulk","others"]})); localStorage.setItem("ml_largecols","3");';
-    await mk({ srv:{ "lists/v101": DP }, cache:DP, extra:BASE+OPEN });
-    await moved(page, 'smEditPage'); await page.waitForTimeout(900);   /* SUPERSEDED by v3.96: from Settings › Look › Advanced look */
-   
-    await page.locator('.pblock[data-pb="shop.list"] [data-pbset]').click(); await page.waitForTimeout(400);
-    const panel = await page.evaluate(()=>{ const p=document.querySelector('.pblock[data-pb="shop.list"] .pbset'); if(!p) return null;
-      return { rows:[...p.querySelectorAll('.pbsrow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()), on:[...p.querySelectorAll('.on')].map(b=>b.textContent.trim()) }; });
-    ok('a tile block\'s settings: Pictures, Text and Position, with the defaults chosen (On, Centre, Middle)', panel && panel.rows.length===3 && /Pictures/.test(panel.rows[0]) && /Text/.test(panel.rows[1]) && /Position/.test(panel.rows[2]) && ['On','Centre','Middle'].every(x=>panel.on.includes(x)), JSON.stringify(panel));
-    const pick = async(row, val)=>{ await page.locator(`.pblock[data-pb="shop.list"] .pbset [data-pbs="${row}"][data-pbsv="${val}"]`).click(); await page.waitForTimeout(400); };
-    await pick('img','off'); await pick('ta','left'); await pick('tv','top');
-    await page.locator('#peDone').click(); await page.waitForTimeout(400);
-    await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
-    const g = await page.evaluate(()=>{ const t=document.querySelector('.pblock[data-pb="shop.list"] .pill[data-pill="1"]'), nm=t.querySelector('.pname');
-      const tr=t.getBoundingClientRect(), nr=nm.getBoundingClientRect(), em=t.querySelector('.pemoji');
-      const regEm=document.querySelector('.pblock[data-pb="shop.regulars"] .pill .pemoji');
-      return { emHidden: !em || getComputedStyle(em).display==='none', regShown: !!regEm && getComputedStyle(regEm).display!=='none',
-        txt:(()=>{ const r=document.createRange(); r.selectNodeContents(nm); const b=r.getBoundingClientRect(); return [Math.round(b.left-tr.left), Math.round(tr.right-b.right)]; })(),
-        leftGap: Math.round(nr.left-tr.left), rightGap: Math.round(tr.right-nr.right), topGap: Math.round(nr.top-tr.top), botGap: Math.round(tr.bottom-nr.bottom) }; });
-    if(out) await page.screenshot({ path: out.replace(/\.png$/,'-settings.png') });
-    ok('Your list › Pictures Off hides the drawings there only — Regulars keep theirs (after a relaunch)', g.emHidden && g.regShown, JSON.stringify(g));
-    /* SUPERSEDED by v3.24: the one tile's name is a full-width line, so its box no longer shows where the text sits — the
-       text's own glyphs are measured. Still protects: Text Left puts the name at the left, Position Top at the top. */
-    ok('…Text Left puts the name at the tile\'s left, Position Top puts it at the top', g.txt[0] < g.txt[1] && g.topGap < g.botGap, JSON.stringify(g));
-    /* a text block offers Text only */
-    await page.locator('#bottomnav .navbtn').nth(0).click(); await page.waitForTimeout(900);
-    /* SUPERSEDED by v3.60: the week sheet opens from the header ⋯ › Saved plans now. */ await require('./_recipe-form.js').week(page); await page.locator('#pwMore').click(); /* SUPERSEDED by v4.04: the gear took the ⋯'s place; the week's own things are in the sheet under its days */ await page.waitForTimeout(500); await page.locator('#pwEdit').click(); await page.waitForTimeout(500);
-    await page.locator('.pblock[data-pb="plan.hint"] [data-pbset]').click(); await page.waitForTimeout(400);
-    const tp = await page.evaluate(()=>[...document.querySelectorAll('.pblock[data-pb="plan.hint"] .pbset .pbsrow')].map(r=>r.textContent.replace(/\s+/g,' ').trim()));
-    ok('a text block (the Plan tip) offers Text only', tp.length===1 && /Text/.test(tp[0]), JSON.stringify(tp));
-    /* Reset clears the settings */
-    await page.locator('#peDone').click(); await page.waitForTimeout(300);
-    await page.locator('#bottomnav .navbtn').nth(1).click(); await page.waitForTimeout(900);
-    page.once('dialog', d=>d.accept());
-    await moved(page, 'smEditPage'); await page.waitForTimeout(900);   /* SUPERSEDED by v3.96: from Settings › Look › Advanced look */
-   
-    await page.locator('#peReset').click(); await page.waitForTimeout(500);
-    const lay = await page.evaluate(()=>JSON.parse(localStorage.getItem('ml_pagelay')||'{}'));
-    ok('Reset clears this page\'s block settings', !lay.shop, JSON.stringify(lay));
-    const fr = fs.readFileSync(path.join(ROOT,'js','i18n.js'),'utf8');
-    ok('the new words have their French', ['Pictures','Settings for {x}','Middle'].every(k=>fr.includes(`"${k}"`)));
+    const g = async()=>page.evaluate(()=>{ const t=document.querySelector('.pblock[data-pb="shop.list"] .pill[data-pill="1"]'), nm=t.querySelector('.pname'), tr=t.getBoundingClientRect(), r=document.createRange(); r.selectNodeContents(nm); const b=r.getBoundingClientRect();
+      return { pics:[...document.querySelectorAll('.pblock .pill .pemoji')].filter(e=>getComputedStyle(e).display!=='none').length, x:[Math.round(b.left-tr.left), Math.round(tr.right-b.right)], y:Math.round(b.top-tr.top) }; });
+    await mk({ srv:{ "lists/v101": DP }, cache:DP, extra:BASE+OPEN }); const g0 = await g();
+    await mk({ srv:{ "lists/v101": DP }, cache:DP, extra:BASE+OPEN+`localStorage.setItem("ml_pagelay", ${JSON.stringify(JSON.stringify({ shop:{ s:{ "shop.list":{ img:"off", ta:"left", tv:"top" } } } }))});` }); const g1 = await g();
+    ok('the drawings show, in the list and in Regulars', g0.pics>=2 /* SUPERSEDED by v4.11: the Regulars have a layout of their own (v411j) */, JSON.stringify(g0)); ok('…and the name is centred', Math.abs(g0.x[0]-g0.x[1])<=4, JSON.stringify(g0));
+    ok('settings saved before change none of it', JSON.stringify(g1)===JSON.stringify(g0), JSON.stringify(g1));
   } catch(e){ ok('suite ran to the end', false, (e.stack||e.message).slice(0,300)); }
   ok('no console errors anywhere in the run', errors.length===0, JSON.stringify(errors.slice(0,5)));
   if(browser) await browser.close();

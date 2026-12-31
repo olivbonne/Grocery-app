@@ -80,7 +80,7 @@ const SEED = `(() => {
     await page.mouse.move(b.x+b.width/2, b.y+b.height/2);
     await page.mouse.down(); await page.waitForTimeout(750); await page.mouse.up();   // 450ms threshold + slack
     await page.waitForTimeout(800); };
-  const openSwitcher = async()=>{ if(await page.locator('#listsSheetEl').count()) return; await tap('#listSwitch'); };   // v2.57: renaming inline leaves the sheet open
+  const openSwitcher = async()=>{ if(await page.locator('#listsSheetEl').count()) return; await require('./_nav.js').lists(page); };   // v2.57: renaming inline leaves the sheet open
   const sheet = ()=>page.evaluate(()=>{
     const el=document.querySelector('#listsSheetEl');
     if(!el) return { open:false };
@@ -159,8 +159,8 @@ const SEED = `(() => {
     /* ── 5. it works from every page the switcher opens from ────────────── */
     /* listActSheet() used to be rendered only by the Lists page. This is the check that would have
        caught v1.81's dead "Create new list" button, so it is done per page rather than assumed. */
-    for(const [where, nav] of [['the Shop page','#cartNav, #cartNavL, #cartNavP, #cartNavS'],
-                               ['the Plan page','#planNav, #planNavL, #planNavP, #planNavS']]){
+    /* SUPERSEDED by v4.11 (O, "One home week"): Recipes and Week have no list's name, so Shop is the one page */
+    for(const [where, nav] of [['the Shop page','#cartNav, #cartNavL, #cartNavP, #cartNavS']]){
       await tap(nav);
       await openSwitcher();
       ok(`precondition: the switcher opens from ${where}`, (await sheet()).open===true, where);

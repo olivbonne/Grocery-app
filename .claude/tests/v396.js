@@ -43,39 +43,39 @@ const SETS = [{ id: 'bbq', name: 'BBQ', at: 1, items: [{ name: 'Sausages', cat: 
 
     /* the bar */
     const bar = p => p.evaluate(() => [...document.querySelectorAll('#bottomnav .navbtn')].map(b => ({ t: b.textContent.replace(/\d/g, '').trim(), w: Math.round(b.getBoundingClientRect().width), on: b.classList.contains('active') })));
-    let b = await bar(pg); ok('the bottom bar has Plan and Shop only, each over 120 wide beside the +', b.map(x => x.t).join() === 'Plan,Shop' && b.every(x => x.w > 120) && b[1].on && await seen(pg, '#shopAddFab'), JSON.stringify(b));
+    let b = await bar(pg); ok('the bottom bar has Recipes, Week and Shop (SUPERSEDED by v4.11: Plan and Shop), each a finger wide beside the +', b.map(x => x.t).join() === 'Recipes,Week,Shop' && b.every(x => x.w >= 60) && b[2].on && await seen(pg, '#shopAddFab'), JSON.stringify(b));
 
     /* Settings, there and back */
     await tap(pg, '#shopMenu', 900); b = await bar(pg);
-    ok('the gear opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Plan,Shop' && !b.some(x => x.on), JSON.stringify(b));
+    ok('the gear opens Settings, with neither page lit in the bar', await page(pg) === 'settings' && await title(pg) === 'Settings' && b.map(x => x.t).join() === 'Recipes,Week,Shop' && !b.some(x => x.on), JSON.stringify(b));
     const back = await pg.evaluate(() => { const e = document.querySelector('#setBack'), r = e.getBoundingClientRect(); return { l: e.getAttribute('aria-label'), w: r.width, h: r.height }; });
     ok('…with a ‹ that says where it goes, a finger wide', back.l === 'Back to Shop' && back.w >= 44 && back.h >= 44, JSON.stringify(back)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-settings.png') });
     await tap(pg, '#setBack', 900); ok('…and goes back to Shop', await page(pg) === 'shop', await page(pg));
     await tap(pg, '#planNav', 900);
-    await tap(pg, '#shopMenuP', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Plan', '');
+    await tap(pg, '#shopMenuP', 900); ok('Settings opened from Plan says so', await page(pg) === 'settings' && await pg.getAttribute('#setBack', 'aria-label') === 'Back to Recipes', '');
     await tap(pg, '.optsect[data-sect="Look"]'); await pg.locator('[data-style-use="b"]:visible').first().click(); await pg.waitForTimeout(2600);
     ok('a style put on in Look reloads to Look', await title(pg) === 'Look' && await pg.evaluate(() => localStorage.getItem('ml_theme')) === 'dark', await title(pg));
     await tap(pg, '#lookBack'); await tap(pg, '#setBack', 900); ok('…and the ‹ still goes back to Plan', await page(pg) === 'plan', await page(pg));
     await tap(pg, '#shopMenuP', 900); await tap(pg, '#cartNav', 900); ok('Shop in the bar leaves Settings too', await page(pg) === 'shop', await page(pg));
 
     /* Tools */
-    await openSettings(pg); await tap(pg, '.optsect[data-sect="Shopping"]'); const T = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, s = [...document.querySelectorAll('.optsub')].filter(v).map(e => e.firstChild.textContent.trim()), ids = ['optCompare', 'optSpend'], r = ids.map(i => document.querySelector('#' + i).getBoundingClientRect());
+    await openSettings(pg); await tap(pg, '.optsect[data-sect="Shopping"]'); await tap(pg, '[data-optfold="Prices"]'); const T = await pg.evaluate(() => { const v = e => e.getClientRects().length > 0, s = [...document.querySelectorAll('.optsub')].filter(v).map(e => e.firstChild.textContent.trim()), ids = ['optCompare', 'optSpend'], r = ids.map(i => document.querySelector('#' + i).getBoundingClientRect());
       return { s, ids: ids.every(i => v(document.querySelector('#' + i))), end: Math.round(r[r.length - 1].bottom), nav: Math.round(document.querySelector('#bottomnav').getBoundingClientRect().top), h: r.map(x => Math.round(x.height)) }; });
-    ok('Shopping ends with Tools, open, and all of it is above the bottom bar', T.s[T.s.length - 1] === 'Tools' && T.ids && T.end < T.nav && T.h.every(h => h >= 44), JSON.stringify(T)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-tools.png') });
+    /* SUPERSEDED by v4.11: the two rows left are the first of Prices, and Tools is gone */ ok('Prices starts with them, above the bottom bar, and there is no Tools heading', !T.s.includes('Tools') && T.ids && T.end < T.nav && T.h.every(h => h >= 44), JSON.stringify(T)); if (out) await pg.screenshot({ path: out.replace(/\.png$/, '-tools.png') });
     await tap(pg, '#optCompare'); ok('Which store is cheaper opens there', await seen(pg, '#cmpClose'), ''); await tap(pg, '#cmpClose'); ok('…and closes back to Shopping', await title(pg) === 'Shopping', await title(pg));
     await tap(pg, '#optSpend'); ok('What we spend opens there', await seen(pg, '#spendClose'), ''); await tap(pg, '#spendClose');
     ok('the fridge has no button there: Photo shows what is missing (SUPERSEDED by v4.10, vmissing.js)', !(await pg.locator('#optFridge').count()), '');
 
     /* the pin and the cards */
-    await tap(pg, '#cartNav', 900); await tap(pg, '#tcShop'); ok('at a shop, the pin has its aisle map', /Coles Vic Garden/.test(await pg.locator('#spAisle').textContent()), '');
-    await tap(pg, '#spAisle'); ok('…which opens it, with the shops put away', await seen(pg, '#amText') && !await seen(pg, '#spSheet'), ''); await tap(pg, '#amClose');
+    await tap(pg, '#cartNav', 900); await tap(pg, '#tcShop'); /* SUPERSEDED by v4.11 (O, "Shop's page"): it is on the shop's own page */ await tap(pg, '#spPage'); ok('at a shop, the pin leads to the shop\'s page, which has its aisle map', /Coles/.test(await pg.locator('#shSheet').textContent()) && await seen(pg, '[data-shmap]'), '');
+    await tap(pg, '[data-shmap]'); ok('…which opens it, with the shops put away', await seen(pg, '#amText') && !await seen(pg, '#spSheet'), ''); await tap(pg, '#amClose'); await pg.evaluate(() => { for (let i = 0; i < 3; i++) { const b = document.querySelector('#shBack'); if (b) b.click(); } }); await pg.waitForTimeout(300);
     await tap(pg, '#tcCard'); ok('the cards have the stock-up list of the membership that is on', await pg.locator('#cardSheet [data-sm-ten]').count() === 1 && /Coles stock-up list/.test(await pg.locator('#cardSheet [data-sm-ten]').textContent()), '');
     await tap(pg, '#cardSheet [data-sm-ten]', 600); ok('…which opens it, with the cards put away', await seen(pg, '#tenSheet') && !await seen(pg, '#cardSheet'), '');
-    const hm = await open(390, { at: 'home' }); await tap(hm, '#tcShop'); ok('at home the pin has no aisle map', !await seen(hm, '#spAisle') && await seen(hm, '#spSheet'), '');
+    const hm = await open(390, { at: 'home' }); await tap(hm, '#tcShop'); ok('at home the pin has no aisle map', !await seen(hm, '#spPage') && await seen(hm, '#spSheet'), '');
 
     /* Occasions */
     await tap(hm, '#spClose'); await openSettings(hm); await hm.fill('#optSearch', 'occasion'); await hm.waitForTimeout(400);
-    ok('Occasions is nowhere in Settings', await hm.evaluate(() => !document.querySelector('#optNoMatch').hidden && ![...document.querySelectorAll('[data-optact], .optsect')].some(e => e.getClientRects().length)), await hm.evaluate(() => document.querySelector('#optNoMatch').textContent));
+    ok('Occasions is nowhere in Settings', await hm.evaluate(() => ![...document.querySelectorAll('[data-optact], .optsect, .optgo, .optrow')].some(e => e.getClientRects().length && /occasion/i.test(e.textContent) && !/Occasion/.test((e.querySelector('.addord') || {}).textContent || ''))), await hm.evaluate(() => document.querySelector('#optNoMatch').textContent));
     await hm.fill('#optSearch', 'cheaper'); await hm.waitForTimeout(400); ok('…and the search still finds Which store is cheaper', await seen(hm, '#optCompare'), '');
     await openSettings(hm); await tap(hm, '#setBack', 900); await hm.locator('#zoomer [data-pill="i1"]').first().click(); await hm.waitForTimeout(900);
     const kept = await hm.evaluate(() => { const s = JSON.parse(localStorage.getItem('ml_cache_v101')); return { t: s.templates, ticked: s.items.find(i => i.id === 'i1').checked }; });

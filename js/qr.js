@@ -1,7 +1,7 @@
 /* Market List — a QR code drawn on the phone (the Share list sheet), so the invite never goes to a QR website. Pure: no imports, no DOM.
-   Byte mode, error correction M, versions 1 to 12 (up to 287 bytes; an invite is about 110). The standard is ISO/IEC 18004.
+   Byte mode, error correction M, versions 1 to 16 (up to 450 bytes; an invite is about 110, one home with five more lists about 410; v4.11: was 12). The standard is ISO/IEC 18004.
    qrMatrix(text) → rows of true (dark) / false, or null when the text is too long; qrSVG(text, label) → the picture. */
-const ECC = [0,10,16,26,18,24,16,18,22,22,26,30,22], BLOCKS = [0,1,1,1,2,2,4,4,4,5,5,5,8];   // level M, by version: check bytes a block, blocks
+const ECC = [0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28], BLOCKS = [0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10];   // level M, by version: check bytes a block, blocks
 const EXP = [], LOG = []; for(let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x > 255) x ^= 0x11D; }
 const mul = (a, b) => a && b ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
 function rawModules(v){ let n = (16*v + 128)*v + 64; if(v >= 2){ const a = Math.floor(v/7) + 2; n -= (25*a - 10)*a - 55; if(v >= 7) n -= 36; } return n; }

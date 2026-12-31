@@ -161,7 +161,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     ok('…replacing that chain\'s older feed price, and keeping the receipt price', pm.some(r=>r.s==='c9' && r.p===3.5) && !pm.some(r=>r.p===2.9), JSON.stringify(pm));
     await menu('smSpend');   /* SUPERSEDED by v3.23: What we spend left Settings for the Shop ⋯ menu. Still protects: the feed price is not spending */
     const sp = await page.evaluate(()=>{ const s=document.querySelector('#spendSheet'); return s ? s.textContent.replace(/\s+/g,' ') : null; });
-    ok('a feed price is never counted in What we spend', sp!==null && !/Coles online/.test(sp) && /Coles Dandenong/.test(sp), sp && sp.slice(0,200));
+    ok('a feed price is never counted in What we spend', sp!==null && !/Coles online/.test(sp) && /Coles/.test(sp), sp && sp.slice(0,200));
 
     const D2 = DOC({ feedPins:D.feedPins, feedAt:Date.now()-3600000 });
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:ON }); await page.waitForTimeout(5500);

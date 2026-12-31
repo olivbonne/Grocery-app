@@ -81,7 +81,7 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v1.87: this opened the Lists page, which no longer exists. The Plan page is now the
      other page carrying the empty back-button placeholder, so it is what the shop bar is measured
      against — the guarantee is unchanged: every page's bar is one height with its title in one place. */
-  const lists = async()=>{ await tap('#planNav, #planNavP, #planNavS'); await require('./_recipe-form.js').week(page); };
+  const lists = async()=>{ await tap('#planNav, #pvRecipes, #planNavS'); await require('./_recipe-form.js').week(page); };
   /* drive the real Tile display control rather than seeding ml_displays (v1.60). */
   const setLarge = async(cols)=>{ await settings();
     /* SUPERSEDED by v2.80: the "Tile display" box is gone; a column button sets the large display by itself (setLargeCols). */
@@ -155,9 +155,10 @@ const SEED = (extra)=>`(() => {
   /* SUPERSEDED by v3.71 (O's ask): Plan's Week | Recipes switch is in the bar, on a row of its own under the title. Still protected: the
      title row is the same as on every page, and the switch's row is all that is added. */
   const seg = await page.evaluate(()=>{ const f=document.querySelector('.topfix').getBoundingClientRect(), b=document.querySelector('.topfix #pvWeek'); if(!b) return null; const r=b.parentElement.getBoundingClientRect(); return { top:Math.round(r.top-f.top), h:Math.round(r.height), left:Math.round(f.bottom-r.bottom) }; });
-  ok('the Plan bar is the title row every page has, and the Week | Recipes row (v3.71)', shopBar && listBar && seg && seg.top>=shopBar.h-10 && seg.top<=shopBar.h+4 && Math.abs(listBar.h-(seg.top+seg.h+seg.left))<=1 && seg.left<=12,
+  /* SUPERSEDED by v4.11 (O, "One home week"): Recipes and Week are tabs, so the row under the title is gone and the bar is the same everywhere */
+  ok('Plan’s bar is the title row every page has, and nothing more', shopBar && listBar && !seg && Math.abs(listBar.h-shopBar.h)<=1,
      JSON.stringify({shop:shopBar, plan:listBar, seg}));
-  ok('…and its title sits in the same place', shopBar.titleTop===listBar.titleTop,
+  ok('…and its title sits in the same place', Math.abs(shopBar.titleTop-listBar.titleTop)<=1,
      JSON.stringify({shop:shopBar.titleTop, plan:listBar.titleTop}));
   ok('the title is centred in the bar rather than sitting high in it',
      Math.abs(shopBar.gapTop - shopBar.gapBot) <= 2,

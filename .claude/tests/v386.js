@@ -54,7 +54,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(seedOf({ days:DAYS, saved:[], recipes })); await page.addInitScript(`window.__sent=[];Object.defineProperty(navigator,"share",{configurable:true,value:d=>{ window.__sent.push(d); return Promise.resolve(); }});${extra||''}`);
     await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1600);
-    await tap('#planNav, #planNavP', 1500); };
+    await tap('#planNav, #pvRecipes', 1500); };
   const tap = async(sel, w)=>{ await page.locator(sel).first().click(); await page.waitForTimeout(w||400); };
   const has = sel => page.evaluate(s=>!!document.querySelector(s), sel);
   const plan = () => page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan);
@@ -70,12 +70,12 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   try{
     await open();
     /* ── A. the Plan page ─────────────────────────────────────────────── */
-    const seg = await page.evaluate(()=>[...document.querySelectorAll('.pvseg button')].map(b=>[b.textContent.trim(), b.getAttribute('aria-selected'), Math.round(b.getBoundingClientRect().left)]));
+    /* SUPERSEDED by v4.11: tabs */ const seg = await page.evaluate(()=>['#pvRecipes','#pvWeek'].map(s=>document.querySelector(s)).map(b=>[b.textContent.trim(), String(b.classList.contains('active')), Math.round(b.getBoundingClientRect().left)]));
     ok('Plan opens on Recipes, which is left of Week', seg.length===2 && seg[0][0]==='Recipes' && seg[0][1]==='true' && seg[1][0]==='Week' && seg[0][2]<seg[1][2], JSON.stringify(seg));
     const row = await page.evaluate(()=>[...document.querySelectorAll('.rfrow button')].map(b=>{ const r=b.getBoundingClientRect(); return { t:b.textContent.replace('▾','').trim(), y:Math.round(r.top), h:Math.round(r.height), on:b.classList.contains('on'), svg:!!b.querySelector('svg') }; })); await pic('wall');
-    ok(/* SUPERSEDED by v4.05 (O's pick, "Covers on top"): Saved is the Library, the Library is Ideas */ 'one row of filters: Library, Ideas, Course and Main ingredient, the Library chosen and with its bookmark', row.map(x=>x.t).join()==='Library · 3,Ideas · 60,Course,Main ingredient' && row[0].on && row[0].svg && row.every(x=>x.y===row[0].y && x.h>=44), JSON.stringify(row));
-    ok('a saved tile has the bookmark, and the button that plans it', (t=>t && t.saved && t.pin==='Plan Beef stew on a day')(await tile('Beef stew')), JSON.stringify(await tile('Beef stew')));
-    await tap('[data-prsrc="library"]', 900); const L = LIBRARY.find(x=>x.name==='Beef and broccoli');
+    ok(/* SUPERSEDED by v4.05 (O's pick, "Covers on top"): Saved is the Library, the Library is Ideas */ 'one row of filters, for your own and the ideas together, none chosen', /* SUPERSEDED by v4.11 (O, "Recipes as one page"): the ideas are on the same page, under your own */ row.map(x=>x.t).join()==='Cuisine,Course,Main ingredient,Under 30 min,Under 600 kcal' && !row.some(x=>x.on) && row.every(x=>x.y===row[0].y && x.h>=44), JSON.stringify(row));
+    ok('a saved tile has the bookmark, and the button that plans it', (t=>t && t.saved && t.pin==='Add to list, plan or share Beef stew')(await tile('Beef stew')), JSON.stringify(await tile('Beef stew')));
+    await RF.ideas(page); const L = LIBRARY.find(x=>x.name==='Beef and broccoli');
     ok(/* SUPERSEDED by v4.05 (O's pick, "Covers on top"): the mark of what isn't saved is an empty one, and saves it */ 'in Ideas, what isn\'t saved has an empty mark', await page.evaluate(id=>{ const b=document.querySelector(`[data-libmark="${id}"]`); return !!b && b.classList.contains('off') && !document.querySelector(`.rwc:has([data-libopen="${id}"]) .rwmark:not(.off)`); }, L.id), '');
     await page.evaluate(()=>{ document.querySelector('.rfrow').scrollLeft = 260; }); await page.waitForTimeout(300); await tap('[data-libquick]');
     ok('the row stays where it was slid when a filter is tapped', (await page.evaluate(()=>document.querySelector('.rfrow').scrollLeft))>=200 && await has('[data-libquick].on'), String(await page.evaluate(()=>document.querySelector('.rfrow').scrollLeft))); await tap('[data-libquick]');
@@ -94,7 +94,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
     /* ── C. the actions and the three dots ────────────────────────────── */
     ok('its foot is Save, Add to list and Plan', (await texts('.rpfoot button')).join()==='Save,Add to list,Plan' && !(await small()).length, JSON.stringify([await texts('.rpfoot button'), await small()]));
-    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit', (await texts('.rpmenu button')).join()==='Edit', JSON.stringify(await texts('.rpmenu button')));
+    await tap('.rpmore'); ok('the three dots of one that isn\'t saved: Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback', JSON.stringify(await texts('.rpmenu button')));
     await page.mouse.click(40, 700); await page.waitForTimeout(300); ok('…closed by a tap beside them', !(await has('.rpmenu')) && await has('.rpage'), '');
     await tap('#lbSave', 600); const lr = (await plan()).recipes.find(r=>r.lib===L.id);
     ok('Save keeps it, and the page stays, now saying Saved', !!lr && await has('.rpact.kept') && (await text('.rpact.kept'))==='Saved' && (await text('.rpbody h2'))===L.name, await text('.rpfoot'));
@@ -103,18 +103,18 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     ok('Edit on a library recipe saves it first and opens its fields', await has('.rpage.editing #paName') && (await plan()).recipes.some(r=>r.lib===L.id) && !(await has('.rpmenu')), ''); await tap('#edCancel');
     ok('…Cancel leaves it saved, with no menu open', (await text('#lbSave'))==='Saved' && !(await has('.rpmenu')), ''); await tap('#lbBack');
     ok('…and its tile has the bookmark now', (await tile(L.name)).saved, '');
-    await tap('[data-prsrc="mine"]', 500); await tap('[data-propen="r1"]', 900); await pic('saved');
+    await tap('[data-propen="r1"]', 900); await pic('saved');
     const s2 = await text('.ppsrc'); ok('a site is named as it names itself, else by its address', s2==='Stew & Co' && (await page.evaluate(()=>document.querySelector('.ppsrc').title))==='stew.example.com', s2);
     await page.evaluate(()=>{ document.querySelector('.rpage').scrollTop = 600; }); await page.waitForTimeout(400); await pic('stuck');
     const st = await page.evaluate(()=>{ const m=document.querySelector('.rpbarmore'), r=m.getBoundingClientRect(), b=document.querySelector('.ppsrc'), i=b.querySelector('img').getBoundingClientRect(), n=b.querySelector('span').getBoundingClientRect(); return { stuck:document.querySelector('.rphead').classList.contains('stuck'), hit:m.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2)), inline:Math.abs((i.top+i.bottom)-(n.top+n.bottom))<6, w:document.querySelector('.rpage').scrollWidth-innerWidth }; });
     if(st.stuck) ok('scrolled, the bar keeps the three dots and the site\'s icon', st.hit && st.inline && st.w<=0, JSON.stringify(st));
-    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit', (await texts('.rpmenu button')).join()==='Edit' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
-    await tap('.rpdim'); await tap('[data-rpshare]:visible'); const sent = await page.evaluate(()=>window.__sent); ok('Share sends the name, the amounts, the method and the link', sent.length===1 && sent[0].title==='Beef stew' && /Serves 4/.test(sent[0].text) && /- 800 g beef chuck/i.test(sent[0].text) && /2\. Simmer for 90 minutes\./.test(sent[0].text) && /https:\/\/www\.stew\.example\.com\/beef$/.test(sent[0].text) && !(await has('.rpmenu')), JSON.stringify(sent));
+    await tap(st.stuck ? '.rpbarmore' : '.rpmore'); await pic('menu'); ok('the three dots of a saved one: Edit, Print, Feedback (SUPERSEDED by v4.11: only Edit)', (await texts('.rpmenu button')).join()==='Share,Edit,Print,Feedback' && !(await small()).length, JSON.stringify([await texts('.rpmenu button'), await small()]));
+    /* SUPERSEDED by v4.11 (O): Share is in the dots, first */ await tap('.rpmenu [data-rpshare]'); const sent = await page.evaluate(()=>window.__sent); /* SUPERSEDED by v4.11 (O, "The share page: Few buttons"): a page with Send, a QR code and Copy link (v411p.js) */ ok('Share opens the share page for that recipe', await has('#s1Sheet') && /Beef stew/.test(await page.evaluate(()=>document.querySelector('#s1Sheet').textContent)) && !(await has('.rpmenu')), JSON.stringify(sent)); await tap('#s1Close');
 
     /* ── D. out of Saved ──────────────────────────────────────────────── */
     await tap('#lbSave', 600); /* SUPERSEDED by v4.05 (O's pick, "Covers on top"): a tap on Saved opens its collections, with Remove from Library */ await tap('#collRm', 600);
-    ok('taken out of the Library leaves Thursday\'s stew whole', (await text('#lbSave'))==='Save' && (await day('2026-12-24')).join()==='Beef stew:dinner:0' && (await rec('r1')).ing.length===3, JSON.stringify(await rec('r1')));
-    await tap('#lbBack'); ok('…it is gone from the Library and its count', (await text('[data-prsrc="mine"]'))==='Library · 3' && !(await tile('Beef stew')), await text('[data-prsrc="mine"]'));
+    ok('taken out of the Library leaves Thursday\'s stew whole', !(await has('.rpage')) /* v4.11: into the Archive, and back on Recipes */ && (await day('2026-12-24')).join()==='Beef stew:dinner:0' && (await rec('r1')).ing.length===3, JSON.stringify(await rec('r1')));
+    ok('…it is gone from Your recipes and its count', /^Your recipes ?3$/.test(await text('.rwsh')) && !(await tile('Beef stew')), await text('.rwsh'));
     await RF.toWeek(page); await tap('.pchip[data-pchip="2026-12-24|p1"]', 700); await pic('week');
     ok('…and still opens from the week, where Save puts it back', (await text('.rpbody h2'))==='Beef stew' && (await texts('.rpfoot button')).join()==='Save,Add to list,Thu · Dinner', JSON.stringify(await texts('.rpfoot button')));
     await RF.closeSheets(page); await RF.weekWay(page, 'fill'); await page.waitForTimeout(400); /* SUPERSEDED by v3.94: in the round + on Week */ ok('Fill my week does not pick it', !/Beef stew/.test((await texts('#flSheet .prname')).join()) && !(await rec('r1')).ing.length===false, (await texts('#flSheet .prname')).join()); await page.evaluate(()=>document.querySelector('#flSheet').parentElement.click()); await page.waitForTimeout(500);
@@ -129,7 +129,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     await tap('#rpDay'); await RF.planOn(page, '2027-01-02'); ok('a meal can go to a later week, its page with it', (await day('2027-01-02')).join()==='Beef stew:dinner:0' && !(await day('2026-12-24')).length && /^Sat/.test(await text('#rpDay')), JSON.stringify((await plan()).days));
     await undo(); ok('…and Undo brings both back', (await day('2026-12-24')).length===1 && (await text('#rpDay'))==='Thu · Dinner', await text('#rpDay'));
     await RF.takeOff(page); ok('Remove from day closes its page, and Undo is there', !(await has('.rpage')) && !(await day('2026-12-24')).length, ''); await undo();
-    await RF.openRecipes(page); await tap('[data-prdays="r2"]', 500); await pic('plan');
+    await RF.openRecipes(page); await require('./_recipe-form.js').planPick(page, 'r2'); await pic('plan');
     ok('Plan on a tile starts on the first day without a dinner', (await page.evaluate(()=>document.querySelector('.rddays .on').dataset.rdday))==='2026-12-25' && (await text('#rdGo'))==='Plan for Fri, dinner' && (await text('.rdtitle'))==='Plan Roast chicken', await text('#rdSheet')); await tap('#rdCancel');
     await tap('[data-propen="r2"]', 500); ok('a TikTok\'s Link box has its logo and its name', (await text('.ppsrc'))==='TikTok' && await has('.ppsrc img[src="/img/brand/tiktok.svg"]') && !asked.some(u=>/tiktok/.test(u)), JSON.stringify(asked));
     await RF.closeSheets(page); await tap('[data-propen="r3"]', 500); ok('a recipe with no link, time or method still has a whole page', (await text('.ppsrc'))==='Link' && !(await has('.rptags .t')) && (await texts('.rpfoot button')).join()==='Saved,Add to list,Plan', await text('.rpage')); await RF.closeSheets(page);

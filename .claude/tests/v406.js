@@ -18,7 +18,7 @@ export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results = []; const ok = (n, c, x) => results.push([n, !!c, x === undefined ? '' : String(x)]);
 const NAMES = [['Lemon', 'fruit'], ['Arugula leaves', 'veg'], ['Fresh basil leaf', 'veg'], ['Garlic', 'veg'], ['Beef stock', 'meat'], ['Fontina cheese', 'dairy'], ['Fresh mozzarella', 'dairy'], ['Mozzarella', 'dairy'], ['Parmesan', 'dairy'], ['Butter', 'dairy'], ['Yeast', 'pantry'], ['Flour', 'pantry'], ['Oregano', 'pantry'], ['Sugar', 'pantry'], ['Broth', 'pantry'], ['Milk', 'dairy'], ['Eggs', 'dairy'], ['Bread', 'bakery'], ['Rice', 'pantry'], ['Pasta', 'pantry'], ['Yogurt', 'dairy'], ['Apple', 'fruit'], ['Banana', 'fruit'], ['Carrot', 'veg']];
-const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Richmond', 'Asian Glenferrie', 'Dandenong market'];
+const SHOPS = ['Coles', 'Woolworths', 'Aldi', 'Asian Richmond', 'Asian Glenferrie', 'Dandenong market'];   // SUPERSEDED by v4.11 (one name for each shop, the big ones always there)
 (async () => {
   const [port, out] = process.argv.slice(2); const errors = []; let browser;
   try {
@@ -74,8 +74,8 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
     await pg.reload(); await pg.waitForTimeout(1700); ok('…also after the app is opened again that day', !(await has(pg, '#hWhich')), '');
     await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem('ml_onb')); o.whichDay = '2026-01-01'; localStorage.setItem('ml_onb', JSON.stringify(o)); });
     await pg.reload(); await pg.waitForTimeout(1700); ok('…and asked again another day', await has(pg, '#hWhich'), '');
-    await tap(pg, '#hWhich'); const vic = await pg.evaluate(() => [...document.querySelectorAll('#whPan [data-onb-here]')].find(b => b.textContent === 'Coles Vic Garden').dataset.onbHere); await tap(pg, `#whPan [data-onb-here="${vic}"]`); await pg.waitForTimeout(900);
-    ok('a shop: it is saved here, its name takes the question\'s place', /Coles Vic Garden/.test(await pg.textContent('.hsub')) && !(await has(pg, '#hWhich')) && await pg.evaluate(v => !!JSON.parse(localStorage.getItem('ml_storelocs'))[v] && JSON.parse(localStorage.getItem('ml_cache_v101')).items[0].checkedStore === v, vic), await pg.textContent('.hsub').catch(() => 'no line'));
+    await tap(pg, '#hWhich'); const vic = await pg.evaluate(() => [...document.querySelectorAll('#whPan [data-onb-here]')].find(b => b.textContent === 'Coles').dataset.onbHere); await tap(pg, `#whPan [data-onb-here="${vic}"]`); await pg.waitForTimeout(900);
+    ok('a shop: it is saved here, its name takes the question\'s place', /^Coles$/.test((await pg.textContent('.hsub')).trim()) && !(await has(pg, '#hWhich')) && await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ml_storelocs'))).length === 1 && JSON.parse(localStorage.getItem('ml_cache_v101')).items.some(i => i.checked && i.checkedStore && i.checkedStore === Object.keys(JSON.parse(localStorage.getItem('ml_storelocs')))[0])) /* a shop of that name, kept behind it */, await pg.textContent('.hsub').catch(() => 'no line'));
     await pic(pg, 'known'); await pg.context().close();
     pg = await open(); await tap(pg, '#hWhich'); await tap(pg, '#onbWhichNever'); await pg.reload(); await pg.waitForTimeout(1700);
     ok('Don\'t ask again is kept, and the pin opens every shop as before', !(await has(pg, '#hWhich')) && await tap(pg, '#tcShop').then(() => has(pg, '#spSheet')), ''); await pg.context().close();
@@ -97,7 +97,7 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
     const same = async (p, a, b) => p.evaluate(async ([a, b]) => { const im = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data; };
       const [m, n] = [await im(a), await im(b)]; let d = 0; for (let i = 0; i < m.length; i += 4) if (Math.max(Math.abs(m[i] - n[i]), Math.abs(m[i + 1] - n[i + 1]), Math.abs(m[i + 2] - n[i + 2])) > 6) d++; return d; }, [a.toString('base64'), b.toString('base64')]);
     for (const [nm, ls] of [['a wallpaper', { ml_wall: 'wall-4' }], ['none', { ml_wall: '' }], ['a plain colour', { ml_wall: '#7BA05B' }], ['none, in the dark', { ml_theme: 'dark', ml_wall: '' }]]) {
-      pg = await open(390, { ls: { ...ls, ml_store: 'home' } }); await pg.evaluate(() => window.scrollTo(0, 180)); await pg.waitForTimeout(400);
+      pg = await open(390, { ls: { ...ls, ml_store: 'home' } }); await pg.evaluate(() => window.scrollTo(0, 60) /* v4.11: the regulars left the end of the list, so it is shorter */); await pg.waitForTimeout(400);
       const top = Math.round((await box(pg, '#checkedbar')).t);
       const a = await strip(pg, top, 844 - top), a2 = await strip(pg, top - 40, 34); if (nm === 'a wallpaper') await pic(pg, 'fade');
       await pg.evaluate(() => { document.querySelector('.zoomwrap').style.visibility = 'hidden'; }); await pg.waitForTimeout(200);
@@ -116,12 +116,12 @@ const SHOPS = ['Coles Dandenong', 'Coles Vic Garden', 'Coles Traders', 'Asian Ri
     const PLANNED = { [D(-20)]: [{ id: 'p1', kind: 'food', name: 'Pizza', slot: 'dinner' }] };
     pg = await open(390, { dpr: 2, days: PLANNED, ls: { ml_wall: 'wall-4' } }); await tap(pg, '#planNav'); await RF.week(pg); await tap(pg, '#pwNext'); await pg.waitForTimeout(300); await pic(pg, 'week');
     const wk = await pg.evaluate(() => { const r = [...document.querySelectorAll('.planday')].map(e => e.getBoundingClientRect()), l = document.querySelector('.planweek').getBoundingClientRect(), n = document.querySelector('#bottomnav').getBoundingClientRect();
-      return { n: r.length, card: !!document.querySelector('.planhint, #pwHint'), text: /Plan Monday|Plan today|one tap/.test(document.querySelector('#zoomer').textContent), gap: Math.round(r[0].top - l.bottom), h: r.map(x => Math.round(x.height)), clear: Math.round(n.top - r[6].bottom), box: document.querySelector('.pgbox').getBoundingClientRect().width }; });
+      return { n: r.length, card: !!document.querySelector('.wklead, #pwHint'), text: /Plan Monday|Plan today|one tap/.test(document.querySelector('#zoomer').textContent), gap: Math.round(r[0].top - l.bottom), h: r.map(x => Math.round(x.height)), clear: Math.round(n.top - r[6].bottom), box: document.querySelector('.pgbox').getBoundingClientRect().width }; });
     ok('next week, empty: the days right under the week\'s name, no card, no Plan Monday', wk.n === 7 && !wk.card && !wk.text && wk.gap <= 14, JSON.stringify(wk));
     ok('all seven days are in view on a tall phone, clear of the bar, with a little more room each (they were 53)', wk.clear >= 0 && wk.h.every(h => h >= 60 && h <= 66) && wk.box === 48, JSON.stringify(wk));
     await tap(pg, '.planday .pghost'); ok('a day\'s own + still starts it', await has(pg, '.prview .prfor'), ''); await pg.context().close();
     pg = await open(390, {}); await tap(pg, '#planNav'); await RF.week(pg);
-    ok('a list that has never planned a meal gets the sentence, with no button', await has(pg, '.planhint') && !(await has(pg, '.planhint button')), ''); await pic(pg, 'never'); await pg.context().close();
+    ok('a list that has never planned a meal gets the sentence, with no button', await has(pg, '.wklead') && !(await has(pg, '.wklead button')) /* v4.11: new words, .planhint before */, ''); await pic(pg, 'never'); await pg.context().close();
     pg = await open(375, { h: 667, days: PLANNED }); await tap(pg, '#planNav'); await RF.week(pg); await tap(pg, '#pwNext');
     ok('a small phone keeps its rows', (await box(pg, '.planday')).h <= 54, (await box(pg, '.planday')).h); await pg.context().close();
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }

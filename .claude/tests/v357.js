@@ -9,7 +9,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD:
    - v1.60: drive the real control; the seed is only a precondition.
-   - v1.77: each page's nav carries its own ids (#planNav, #planNavP, #cartNav, #cartNavP…).
+   - v1.77: each page's nav carries its own ids (#planNav, #pvRecipes, #cartNav, #cartNavP…).
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
@@ -59,7 +59,7 @@ const seed = `(() => {
   try{
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu). Still protects: the way to Settings is one button in the header of both pages, and Plan has no card */
     await tap('#cartNav, #cartNavP'); ok('Shop has the gear', await has('header #shopMenu'), '');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
     ok('Plan has it too, and the cards are on Shop only', await has('header #shopMenuP') && !(await has('#tcCard')), '');
     await tap('#shopMenuP'); ok('…and it opens Settings', await has('.optpage'), '');
     if(out) await page.screenshot({ path: out });

@@ -66,7 +66,7 @@ const SMALL = n => SMALL0(n);
     await mk(LIST, SMALL(3));
     /* SUPERSEDED by v4.04: the gear is in the top bar, where the ⋯ was (v3.96: beside More settings, in the ⋯) */
     const g = await page.evaluate(()=>{ const sv=document.querySelector('#shopMenu svg'), vb=sv.viewBox.baseVal, p=sv.querySelector('path'), b=p.getBBox(), sw=parseFloat(sv.getAttribute('stroke-width'))/2;
-      const cal=document.querySelectorAll('#bottomnav .navbtn')[0].querySelector('svg');
+      const cal=document.querySelector('#weekNav svg');
       const ext=s=>{ const r=s.getBoundingClientRect(), v=s.viewBox.baseVal, bb=s.getBBox(); return (bb.height)*(r.height/v.height); };
       return { inside: b.x-sw>=vb.x && b.y-sw>=vb.y && b.x+b.width+sw<=vb.x+vb.width && b.y+b.height+sw<=vb.y+vb.height, gearH:ext(sv), calH:ext(cal) }; });
     ok('the gear is drawn whole — every stroke inside its box (v2.12 cut the teeth off)', g.inside, JSON.stringify(g));

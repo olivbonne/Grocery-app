@@ -11,7 +11,7 @@
 
    TEST-BUG NOTES CARRIED FORWARD:
    - v1.60: drive the real control; the seed is only a precondition.
-   - v1.77: each page's nav carries its own ids (#planNav, #planNavP, #cartNav, #cartNavP…).
+   - v1.77: each page's nav carries its own ids (#planNav, #pvRecipes, #cartNav, #cartNavP…).
    - v1.86: dismiss whatever is open before opening the next thing.
    - v1.91: assert WHICH value appeared, never merely that something appeared.
    - v2.00: addInitScript re-runs on every navigation, so the seed returns early once seeded. */
@@ -71,26 +71,21 @@ const seed = `(() => {
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once): Shop's Sort is in Settings › Shopping, the Plan page's own things are in the sheet under
        the week's days. Still protects: Sort sorts, the week's sheet, its review, and nothing to add on an empty week. */
     await tap('#cartNav, #cartNavP');
-    await openSettings(page); await page.evaluate(()=>document.querySelector('[data-opt-sort="alpha"]').click()); await page.waitForTimeout(400);
+    await page.evaluate(()=>document.querySelector('#lsBtn').click()); await page.waitForTimeout(300); await page.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>/^\s*A to Z/.test(b.textContent)).pop().click());   /* SUPERSEDED by v4.11: the sort is a button on Shop */ await page.waitForTimeout(400);
     ok('a tap on A–Z sorts', /alpha/.test(await page.evaluate(()=>localStorage.getItem('ml_sorts')||'')), '');
 
     /* ── B. the Plan page ──────────────────────────────────────────────── */
     await tap('[id^="planNav"]'); await require('./_recipe-form.js').week(page);
     ok('the Plan page has the gear in its header', await has('header #shopMenuP'), '');
-    await tap('#pwMore');
-    ok('Save or clear this week, under the days, opens the week sheet', await has('#pwSheet') && await has('#pwSave') && await has('#pwClear'), '');
-    await tap('#pwAll');
+    /* SUPERSEDED by v4.11 (O: "save this week, clear this week, and that's it"): Save week and Clear week are on the page, under the days */ /* …and then in the + */ ok('nothing is under the days', !await has('.wkfoot'), '');
+    /* SUPERSEDED by v4.11: Add to list is in the + only */ await require('./_recipe-form.js').weekWay(page, 'list');
     const rows = await page.evaluate(()=>[...document.querySelectorAll('.smartchip .smartchip-name')].map(n=>n.textContent.trim().replace(/\s+/g,' ')));
     ok('Add this week to the list opens the week\'s review', rows.length===2 && rows.some(r=>/Leeks$/.test(r)), JSON.stringify(rows));
     await page.evaluate(()=>{ const b=document.querySelector('#smartCancel'); if(b) b.click(); }); await page.waitForTimeout(500);
-    await tap('#pwNext'); await tap('#pwMore');
-    ok('on an empty week there is nothing to add to the list', !(await has('#pwAll')) && await page.evaluate(()=>document.querySelector('#pwSave').disabled), '');
-    await page.evaluate(()=>document.querySelector('#pwBg').click()); await page.waitForTimeout(400);
-    await toMoved(page, 'smEditPage'); await tap('#optEditPlan', 900);   /* SUPERSEDED by v3.96: Edit this page is in Settings › Look › Advanced look, one button a page */
-    const ed = await page.evaluate(()=>({ bar:!!document.getElementById('pageEditBar'), plan:!!document.querySelector('.pblocks.editing[data-page="plan"]'), days:document.querySelectorAll('.planday').length }));
-    ok('its button for Plan edits the Plan page', ed.bar && ed.plan && ed.days>=7, JSON.stringify(ed));
+    await tap('#pwNext'); await require('./_recipe-form.js').weekWay(page, 'list');
+    ok('on an empty week there is nothing to add to the list, and nothing to save', !(await has('#smartSheetEl')) && !(await has('#pwSave')) && !(await has('#pwClear')), '');
+    /* SUPERSEDED by v4.11: Edit this page is gone (v295.js) */ ok('the week\'s sheet has gone and the week is there', await page.evaluate(()=>!document.querySelector('#pwSheet') && document.querySelectorAll('.planday').length>=7), '');
     if(out) await page.screenshot({ path: out });
-    await page.evaluate(()=>{ const b=document.querySelector('#peDone'); if(b) b.click(); }); await page.waitForTimeout(400);
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 
   ok('no console errors anywhere in the run', errors.length===0, errors.join(' | '));

@@ -153,8 +153,8 @@ const today = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getM
     await page.locator('#zoomer [data-cat="others"]').first().dispatchEvent('pointerdown'); await page.locator('#zoomer [data-cat="others"]').first().dispatchEvent('pointerup'); await page.waitForTimeout(400);
     ok('…and that Others header still folds on a tap', await page.evaluate(()=>![...document.querySelectorAll('#zoomer .pill[data-pill]')].some(p=>/Frozen raspberries/i.test(p.textContent))), '');
     const showAll = page.locator('[data-reg-showall][aria-expanded="false"]'); if(await showAll.count()) { await showAll.first().click(); await page.waitForTimeout(400); }
-    const o3 = await page.evaluate(()=>{ const b=document.querySelector('[data-regc="others"]'); return b ? b.textContent.replace(/\s+/g,' ').trim() : null; });
-    ok('a Regular whose category is gone is listed under Others in Regulars', o3 && /Others\s*1/.test(o3), o3);
+    const o3 = await page.evaluate(()=>{ const b=/* SUPERSEDED by v4.11 */ document.querySelector('[data-rgcat="a|others"]'); if(b) b.click(); return !!b && [...document.querySelectorAll('.rgi[data-regk]')].map(x=>x.dataset.regk+'>'+x.dataset.regcat).join(); });
+    ok('a Regular whose category is gone is listed under Others in Regulars', o3 && /\|drinks>others$/.test(o3), o3);
     const stored = await page.evaluate(()=>{ const c=JSON.parse(localStorage.getItem('ml_cache_v101')); return { item:(c.items.find(i=>i.id==='o1')||{}).cat, reg:(c.buyAgain[0]||{}).cat }; });
     ok('…and nothing is rewritten: the stored categories are untouched (display only)', stored.item==='frozen' && stored.reg==='drinks', JSON.stringify(stored));
   } catch(e){ ok('suite ran to the end', false, e.message.slice(0,300)); }

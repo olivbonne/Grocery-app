@@ -29,7 +29,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     /* 1: delete an item (an undoable action), then open the ⋯ menu */
     await pg.evaluate(() => document.querySelector('[data-reg-showall]') && 0);
     const h = await pg.evaluate(() => (document.querySelector('[data-reg-showall] span') || {}).textContent || '');
-    ok('the Regulars heading says "Regular items"', h.trim() === 'Regular items', h);
+    ok('the Regulars heading says "Regular items"', /^Your regulars/.test(h.trim()) /* SUPERSEDED by v4.11 (O's mock-up): was Regular items */, h);
     const d = await pg.evaluate(() => { let t = document.querySelector('.pill.done'); if (!t) { const z = document.getElementById('zoomer'); z.insertAdjacentHTML('beforeend', '<button class="pill tile done" id="mkdone"><span class="pname">Milk</span></button>'); t = document.getElementById('mkdone'); }   /* a ticked tile, as the cart draws it */ const n = t.querySelector('.pname') || t;
       return [getComputedStyle(t).textDecorationLine, getComputedStyle(n).textDecorationLine]; });
     ok('a ticked tile has no line through its name', d && d.every(x => !/line-through/.test(x)), JSON.stringify(d));
@@ -37,7 +37,7 @@ const it = (id, n, c, x) => Object.assign({ id, name: n, cat: c, qty: 1, weight:
     if (out) await pg.screenshot({ path: out });
     await pg.evaluate(() => { localStorage.setItem('ml_lang', 'fr'); }); await pg.reload(); await pg.waitForTimeout(1400);
     const hf = await pg.evaluate(() => (document.querySelector('[data-reg-showall] span') || {}).textContent || '');
-    ok('…and in French "Articles habituels"', hf.trim() === 'Articles habituels', hf);
+    ok('…and in French "Articles habituels"', /^Vos habituels/.test(hf.trim()), hf);
   } catch (e) { ok('suite ran to the end', false, e.message.slice(0, 300)); }
   ok('no console errors anywhere in the run', errors.length === 0, JSON.stringify(errors.slice(0, 5)));
   if (browser) await browser.close();

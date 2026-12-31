@@ -197,7 +197,7 @@ So a photo of the fridge takes two requests of the AI, one more for each photo a
 
 `POST /api/prices` (`api/prices.js`) asks [Apify](https://apify.com), a paid scraping service, for Coles, Woolworths and ALDI
 shelf prices — the plan and its caveats are in `docs/price-feed.md` (household use only: the supermarkets' terms do not allow
-scraping). Greyed out on every phone until `FEED_SET_UP` in `js/app.js` is true (v3.77); then off until a person switches Settings › Shopping › Prices & cards › "Weekly shelf prices" on.
+scraping). Greyed out on every phone until `FEED_SET_UP` in `js/app.js` is true (v3.77); then off until a person switches Settings › Shopping › Prices › "Weekly shelf prices" on.
 
 | Variable | What it is |
 |---|---|
@@ -221,20 +221,20 @@ first line of its stack, at most 3 a day per phone, never the list),
 page, layout, icon setting, theme, screen size and browser. Never the list. It returns
 `{ ok:true, via, ref? }`.
 
-Where it goes:
+Where it goes (v4.11; until then both kinds went to GitHub or the log):
 
-- **A GitHub issue**, when both `FEEDBACK_GITHUB_TOKEN` and `FEEDBACK_REPO` (`owner/name`, e.g.
-  `olivbonne/Grocery-app`) are set. Use a fine-grained token limited to that one repository with
-  **Issues: Read and write** and nothing else. Issues are labelled `from-app` and the kind.
-  Since v3.11 the same token also writes **server-failure issues** (`lib/report.js`): a 5xx from an AI function becomes one
-  issue per function and error code, label `server-failure`, with a "Happened again" comment for each repeat. It needs no
-  more than the Issues: Read and write it already has. `SERVER_REPORTS` (optional) — set it to `off` to switch this off.
-- **Otherwise the Vercel runtime log**, as one line starting `[feedback]`. Search the logs for that word.
-  If GitHub was configured but failed, the log path still catches it, and an error line names the status.
+- **A note somebody wrote** is kept in one private file, `feedback.json`, in a Vercel Blob store connected to the project (`lib/inbox.js`): Vercel ›
+  the project › Storage › Create › Blob, **private**, named `market-list-feedback`, connected to the project. That sets `BLOB_STORE_ID`; the function uses its
+  own short-lived key, so there is no secret to copy. The file holds the date, the words and the app's details, and nothing about who sent it. At most ten a
+  day a person, forty a day in all; the newest 500 stay, for a year. A store that is down, locked or full answers `not_kept` or `full`, and the app says it
+  wasn't sent. The owner (an account with a record `admin/{uid}`) reads and deletes them in Settings › Help; `?new=1` and `?seen=` are the daily look
+  (`docs/monitoring.md`). With no store connected a note is one `[feedback]` line in the log, kept an hour.
+- **A crash** becomes a GitHub issue when both `FEEDBACK_GITHUB_TOKEN` and `FEEDBACK_REPO` (`owner/name`) are set. Use a fine-grained token limited to that
+  one repository with **Issues: Read and write** and nothing else. Since v3.11 the same token also writes **server-failure issues** (`lib/report.js`): a 5xx
+  from an AI function becomes one issue per function and error code, label `server-failure`, with a "Happened again" comment for each repeat.
+  `SERVER_REPORTS` (optional) — set it to `off` to switch this off. Otherwise, or when GitHub fails, it is one `[feedback]` line in the log.
 
-Unlike the receipt endpoint, this one DOES write what was typed to the log. That is the point of it: the
-text is a note written for the person who builds the app. The token is never logged, returned or put in a URL.
-Each phone sends at most 10 reports a day.
+The words of a note reach the private log only through `?new=1`. No key is logged, returned or put in a URL.
 
 ## Searching for a recipe
 

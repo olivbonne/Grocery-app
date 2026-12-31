@@ -72,7 +72,7 @@ const PARSE_STUB = JSON.stringify({ items:[
     /* There is no backend in this environment, so Smart add's endpoint is stubbed. The app's own
        request, response handling, review sheet and commit all run for real against it. */
     await ctx.route('**/api/parse', r => r.fulfill({ status:200, contentType:'application/json', body: PARSE_STUB }));
-    page = await ctx.newPage(); page.setDefaultTimeout(9000);
+    page = await ctx.newPage(); await require('./_nav.js').mealPages(page); page.setDefaultTimeout(9000);
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160));});
     page.on('pageerror',e=>errors.push('PAGEERR '+e.message));
     await page.addInitScript(SEED);
@@ -215,9 +215,9 @@ const PARSE_STUB = JSON.stringify({ items:[
     await page.locator('.pchip').filter({ hasText:'Leftovers' }).first().click();
     await page.waitForTimeout(800);
     const foodBtn = await page.evaluate(()=>{ const s=document.querySelector('#ppSheet');
-      return s ? [...s.querySelectorAll('.optaction')].map(b=>b.textContent.trim()) : null; });
+      return s ? [...s.querySelectorAll('#ppList')].map(b=>b.textContent.trim()) : null; });   // SUPERSEDED by v4.11: on the sheet that changes it
     ok('precondition: the food entry offers its actions', !!foodBtn, JSON.stringify(foodBtn));
-    ok('…phrased as an add, since there is nothing to review', /Add to the shopping list/i.test((foodBtn||[])[0]||''),
+    ok('…phrased as an add, since there is nothing to review', /Add to list/i.test((foodBtn||[])[0]||''),
        JSON.stringify(foodBtn));
     await tap('#ppList');
     const a3 = await listNames();

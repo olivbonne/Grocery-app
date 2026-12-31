@@ -11,7 +11,9 @@
    the sheet and "Not today" puts it away until tomorrow (in both exclude lists); too few prices says so.
 
    TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163; v2.20 the clock
-   is moved with a Date subclass installed before the app loads, so the 60-day window is a fixed one. */
+   is moved with a Date subclass installed before the app loads, so the 60-day window is a fixed one.
+
+   SUPERSEDED by v4.11 (O, "One name for each shop"): a chain is one shop, called by its name: Coles, where this suite's list has Coles Dandenong. */
 const { moved } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -89,14 +91,14 @@ const seed = (o) => { o=o||{}; return `(() => {
     const HOME = 'localStorage.setItem("ml_storelocs", JSON.stringify({ home:{lat:-37.9700,lng:145.2140} }));';
     await mk({ memb:{ coles:{ on:true, pct:10, cap:50, day:1, used:{} } }, extra:HOME });
     const c1 = await card();
-    ok('before a shop, the Shop page says where it is cheaper', c1 && /Cheaper at Asian Richmond/.test(c1) && /About \$7\.00 less than Coles Dandenong for 3 of the 5 things/.test(c1), c1);
+    ok('before a shop, the Shop page says where it is cheaper', c1 && /Cheaper at Asian Richmond/.test(c1) && /About \$7\.00 less than Coles for 3 of the 5 things/.test(c1), c1);
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-card.png') });
     await tap('#cmpCardGo');
     let s = await sheet();
-    ok('"Compare" opens the sheet, headline first', s && /Asian Richmond is about \$7\.00 cheaper than Coles Dandenong on the 3 things both have prices for \(\$26\.00 against \$33\.00\)/.test(s.best), JSON.stringify(s));
-    ok('…then a row per store: how many of the list it has prices for, and their total', s && s.rows.some(x=>/^Asian Richmond.*4 of 5 priced.*\$28\.00$/.test(x)) && s.rows.some(x=>/^Coles Dandenong.*3 of 5 priced.*\$33\.00$/.test(x)), JSON.stringify(s&&s.rows));
+    ok('"Compare" opens the sheet, headline first', s && /Asian Richmond is about \$7\.00 cheaper than Coles on the 3 things both have prices for \(\$26\.00 against \$33\.00\)/.test(s.best), JSON.stringify(s));
+    ok('…then a row per store: how many of the list it has prices for, and their total', s && s.rows.some(x=>/^Asian Richmond.*4 of 5 priced.*\$28\.00$/.test(x)) && s.rows.some(x=>/^Coles.*3 of 5 priced.*\$33\.00$/.test(x)), JSON.stringify(s&&s.rows));
     ok('…Coles\'s row knows the household\'s unused 10% (about $29.70 with it), and how far it is from home',
-       s && s.rows.some(x=>/^Coles Dandenong/.test(x) && /10% off with your Coles shop: about \$29\.70/.test(x) && /2\.0 km from home/.test(x)), JSON.stringify(s&&s.rows));
+       s && s.rows.some(x=>/^Coles/.test(x) && /10% off with your Coles shop: about \$29\.70/.test(x) && /2\.0 km from home/.test(x)), JSON.stringify(s&&s.rows));
     if(out) await page.screenshot({ path: out.replace(/\.png$/,'-sheet.png') });
     await tap('#cmpClose');
     ok('Close puts it away', (await sheet())===null, '');

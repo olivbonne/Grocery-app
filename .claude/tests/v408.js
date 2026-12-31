@@ -42,7 +42,7 @@ const REG = [['Lemon', 'fruit'], ['Garlic', 'veg'], ['Milk', 'dairy'], ['Pasta',
       const T = [...document.querySelectorAll('[data-low]')], nav = q('.bottomnav, .botnav, #cartNav');
       return { low: T.map(e => e.querySelector('.pname').textContent), note: T.map(e => (e.querySelector('.pnote') || {}).textContent || ''), on: T.filter(e => e.getAttribute('aria-pressed') === 'true').map(e => e.querySelector('.pname').textContent),
         box: T.map(r), title: (q('.empty-title') || {}).textContent || '', sub: (q('.empty-sub') || {}).textContent || '', basket: !!q('.empty .emptybasket'), mic: !!q('#emptyMic, .empty [aria-label*="Say"]'), plus: !!q('#emptyAdd'), pluses: [...document.querySelectorAll('.baplus')].length,
-        fab: !!q('#shopAddFab'), regrow: !!q('.plansec.regrow'), reg: r(q('.plansec-h')), cats: document.querySelectorAll('.regcat').length, nav: r(nav), pills: [...document.querySelectorAll('[data-pb="shop.list"] .pill .pname')].map(e => e.textContent),
+        fab: !!q('#shopAddFab'), fold: !q('.rgi'), reg: r(q('.rgh')), cats: document.querySelectorAll('.rgics button').length, nav: r(nav), pills: [...document.querySelectorAll('[data-pb="shop.list"] .pill .pname')].map(e => e.textContent),
         toast: (q('#toast') || {}).innerText || '', wide: document.documentElement.scrollWidth, over: document.documentElement.scrollHeight - innerHeight }; });
     const items = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('ml_cache_v101')).items.map(i => [i.name, i.qty, i.cat]));
     const tap = async (pg, n) => { await pg.locator('[data-low]', { hasText: n }).first().click(); await pg.waitForTimeout(250); };
@@ -54,15 +54,15 @@ const REG = [['Lemon', 'fruit'], ['Garlic', 'veg'], ['Milk', 'dairy'], ['Pasta',
     ok('six things due, the most bought first', s.low.join() === 'Milk,Bread,Bananas,Eggs,Chicken,Butter', s.low.join());
     ok('how often, in words', s.note.join() === 'every 6 days,every 5 days,every week,every 9 days,every week,every 3 weeks', s.note.join());
     ok('it says the list is empty, and what the tiles are', s.title === 'Your list is empty' && /Probably running low/.test(s.sub), s.title + ' / ' + s.sub);
-    ok('Regular items is one row, on the screen, just over the bar; the page is no taller than with any short list (61, the top bar)', s.regrow && s.cats === 0 && s.reg.b <= s.nav.t && s.reg.b > s.nav.t - 40 && s.over <= 61, JSON.stringify([s.regrow, s.cats, s.reg, s.nav, s.over]));
+    ok('Your regulars start on the screen, below them (SUPERSEDED by v4.11: were one folded row over the bar)', s.cats > 3 && !s.fold && s.reg.b <= s.nav.t, JSON.stringify([s.fold, s.cats, s.reg, s.nav]));
     const b0 = s.box;
     await tap(p, 'Milk'); await tap(p, 'Eggs'); s = await S(p); await shot(p, 'tapped');
     ok('a tap adds, and every tile stays where it was', s.on.join() === 'Milk,Eggs' && JSON.stringify(s.box) === JSON.stringify(b0), s.on.join() + JSON.stringify([s.box[0], b0[0]]));
     ok('added once each, Milk with its usual two', JSON.stringify((await items(p)).map(i => i.slice(0, 2))) === '[["Milk",2],["Eggs",1]]', JSON.stringify(await items(p)));
-    ok('the count, and the way to the list', s.title === '2 on your list' && /Tap Shop/.test(s.sub), s.title + ' / ' + s.sub);
+    ok('the count, and what was tapped is in the list below them (SUPERSEDED by v4.11: one had to tap Shop)', s.title === '2 on your list' && s.pills.slice().sort().join() === 'Eggs,Milk', s.title + ' / ' + s.sub);
     await tap(p, 'Eggs'); s = await S(p); ok('a second tap takes it off', s.on.join() === 'Milk' && (await items(p)).length === 1, s.on.join());
     await p.locator('#cartNav').click(); await p.waitForTimeout(500); s = await S(p);
-    ok('Shop pressed again: the usual list', !s.low.length && s.pills.join() === 'Milk' && !s.regrow, JSON.stringify([s.low, s.pills]));
+    ok('Shop pressed again: the usual list', !s.low.length && s.pills.join() === 'Milk', JSON.stringify([s.low, s.pills]));
     await p.context().close();
 
     p = await open(); await tap(p, 'Milk'); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(300);
@@ -75,10 +75,9 @@ const REG = [['Lemon', 'fruit'], ['Garlic', 'veg'], ['Milk', 'dairy'], ['Pasta',
     ok('a list this page did not make is never tiles to take off', !s.low.length && s.pills.join() === 'Milk', JSON.stringify(s.low)); await p.context().close();
 
     p = await open(); await p.locator('[data-reg-showall]').click(); await p.waitForTimeout(300); s = await S(p);
-    ok('Regular items opens in place', s.cats > 3 && !s.regrow && s.low.length === 6, s.cats);
-    await p.locator('[data-reg-showall]').click(); await p.waitForTimeout(300); ok('and folds again', (await S(p)).regrow, '');
-    await p.locator('[data-reg-showall]').click(); await p.waitForTimeout(300); await p.locator('[data-regc]').first().click(); await p.waitForTimeout(300);
-    await tap(p, 'Milk'); const c = p.locator('[data-reg-add]').first(); if (!await c.count()) for (const x of await p.locator('[data-regc]').all()) { await x.click(); await p.waitForTimeout(150); if (await c.count()) break; }
+    ok('Your regulars fold in place, and the six stay', s.low.length === 6 && !(await p.locator('.rgi[data-regk]').count()), s.cats);
+    await p.locator('[data-reg-showall]').click(); await p.waitForTimeout(300); ok('and open again', await p.locator('.rgi[data-regk]').count() > 0, '');
+    await tap(p, 'Milk'); const c = p.locator('[data-reg-add]').first(); 
     await c.click(); await p.waitForTimeout(400); s = await S(p);
     ok('something else added: the usual list, with both, and Regular items still open', !s.low.length && s.pills.length === 2 && s.cats > 3, JSON.stringify([s.low, s.pills, s.cats])); await p.context().close();
 
@@ -91,9 +90,9 @@ const REG = [['Lemon', 'fruit'], ['Garlic', 'veg'], ['Milk', 'dairy'], ['Pasta',
 
     for (const [n, o] of [['nothing due', { purch: NOT.slice(0, 3) }], ['Restock suggestions off', { ls: { ml_predict: '{"on":false}' } }]]) {
       p = await open(o); s = await S(p); if (n === 'nothing due') await shot(p, 'calm');
-      ok(n + ': the basket and one line, nothing to press but the + and Regular items', !s.low.length && s.basket && s.title === 'Your list is empty' && !s.sub && !s.mic && !s.plus && s.regrow && s.over <= 61, JSON.stringify(s)); await p.context().close(); }
+      ok(n + ': the basket and one line, nothing to press but the + and Regular items', !s.low.length && s.basket && s.title === 'Your list is empty' && !s.sub && !s.mic && !s.plus && !s.fold, JSON.stringify(s)); await p.context().close(); }
     p = await open({ purch: [], reg: [] }); s = await S(p); await shot(p, 'new');
-    ok('a list with no Regulars yet keeps its Ideas in view', s.basket && !s.regrow && s.cats > 3 && await p.evaluate(() => !!document.querySelector('[data-ideas]')), s.cats); await p.context().close();
+    ok('a list with no Regulars yet keeps its Ideas in view', s.basket && s.cats > 3 && await p.evaluate(() => !!document.querySelector('[data-idea]')), s.cats); await p.context().close();
 
     const G = v => JSON.stringify({ shop: v, plan: v });
     for (const [n, o] of [['320', { w: 320, h: 568 }], ['428', { w: 428, h: 926 }], ['3 across', { ls: { ml_displays: G('grid3'), ml_fill: 'full' } }], ['4 across at 320', { w: 320, h: 640, ls: { ml_displays: G('grid4') } }], ['a list', { ls: { ml_displays: G('list') } }], ['dark', { ls: { ml_theme: 'dark', ml_displays: G('grid3') } }]]) {

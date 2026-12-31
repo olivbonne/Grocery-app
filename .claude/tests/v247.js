@@ -13,7 +13,9 @@
    - the setting is kept in BOTH appearance-slot exclusion lists; the rules, the privacy page and the Playground steps say
      what is shared and who may write it.
 
-   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163. */
+   TEST-BUG NOTES CARRIED FORWARD: v2.00 the seed returns early once seeded; v2.10 seed ml_appmig163.
+
+   SUPERSEDED by v4.11 (O, "One name for each shop"): a chain is one shop, called by its name: Coles, where this suite's list has Coles Dandenong. */
 const { openSettings, moved } = require('./_nav.js');   // SUPERSEDED by v3.96: Settings is in the ⋯, no longer a tab of the bottom bar
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
@@ -130,8 +132,8 @@ const LINK = 'https://grocery-list-88109.firebaseapp.com/__/auth/action?apiKey=k
     await menu('smCompare');   /* SUPERSEDED by v3.23: Which store is cheaper left Settings for the Shop ⋯ menu. Still protects: the comparison, off and on */
     await page.waitForTimeout(900);
     const r1 = await rows();
-    ok('turned on: the gaps are filled from other households, and the store\'s line says so', r1.some(x=>/^Woolworths Box Hill.*3 from other households/.test(x)) && r1.some(x=>/^Coles Dandenong/.test(x) && !/other households/.test(x)), JSON.stringify(r1));
-    ok('…using the middle price (a $50 outlier among $1 and $1.20 does not count)', r1.some(x=>/^Woolworths Box Hill.*\$3\.60/.test(x)), JSON.stringify(r1));
+    ok('turned on: the gaps are filled from other households, and the store\'s line says so', r1.some(x=>/^Woolworths.*3 from other households/.test(x)) && r1.some(x=>/^Coles/.test(x) && !/other households/.test(x)), JSON.stringify(r1));
+    ok('…using the middle price (a $50 outlier among $1 and $1.20 does not count)', r1.some(x=>/^Woolworths.*\$3\.60/.test(x)), JSON.stringify(r1));
     await shot('compare');
 
     /* ── sharing your own, and the paperwork ──────────────────────── */

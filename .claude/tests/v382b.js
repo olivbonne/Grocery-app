@@ -57,7 +57,7 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     return { ctx, page, tap, err, plan: ()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ml_cache_v101')).plan) };
   };
   try{
-    const A = await mk(); await A.tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(A.page);
+    const A = await mk(); await A.tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(A.page);
     const a = await A.err(IG); if(out) await A.page.screenshot({ path:shot('hidden') });
     ok('a caption Instagram never showed is said to be that, with the way on', a.t==="Instagram didn't show us this post's caption, so it can't be read here." /* v4.03: O doesn't want screenshots as a way in */ && a.ways && a.over<=0, JSON.stringify(a));
     await RF.toWeek(A.page); const b = await A.err('https://www.instagram.com/p/SHORT/');
@@ -65,7 +65,7 @@ const ING = [{ name:'spaghetti', qty:1, weight:'200 g', category:'bulk' }, { nam
     await RF.toWeek(A.page); const c = await A.err(TT);
     ok('…also when the reader answers with an empty recipe, with the same ways on', /^That TikTok's description doesn't list the ingredients/.test(c.t) && c.ways, JSON.stringify(c));
     await A.ctx.close();
-    const F = await mk('', 'fr'); await F.tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(F.page); const f = await F.err(IG); if(out) await F.page.screenshot({ path:shot('fr') });
+    const F = await mk('', 'fr'); await F.tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(F.page); const f = await F.err(IG); if(out) await F.page.screenshot({ path:shot('fr') });
     ok('…and in French', /^Instagram ne nous a pas montré la légende/.test(f.t) && f.over<=0, JSON.stringify(f)); await F.ctx.close();
 
     calls.length=0; const W = await mk('&import='+encodeURIComponent(WORDS)); await W.page.waitForSelector('#paSaveOnly', { timeout:9000 }).catch(()=>{});

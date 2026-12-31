@@ -70,7 +70,7 @@ const seed = (lang, coll) => `(() => {
     /* ── B. the red block ──────────────────────────────────────────────── */
     await mk(undefined, []);
     await openSettings(page);
-    const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger'); if(!d) return null;
+    const blk = await page.evaluate(()=>{ const d=document.querySelector('.optdanger:not(.optapart)'); if(!d) return null;
       const body=d.closest('.optgrpbody'), head=body && body.previousElementSibling;
       const kids=[...d.children].filter(k=>!k.matches('.rcbusy,.rpterr'));
       return { sect: head && head.dataset.sect, last: body && [...body.querySelectorAll('.optsub')].pop().textContent.trim()==='Privacy' /* SUPERSEDED by v3.75: it is the end of Privacy, the last group; it had a group of its own */ && [...body.children].filter(k=>!k.matches('.optsubat')).pop()===d /* v3.72: its own page's end marker follows it */,
@@ -82,12 +82,12 @@ const seed = (lang, coll) => `(() => {
        blk && blk.sect==='Account' /* SUPERSEDED by v3.74: Leave or erase is the last group of Account */ && blk.last && blk.ids.join()==='optLeave,optEmpty,optForget,acctDel', JSON.stringify(blk));
     ok('…each with its own line under it', blk && blk.pairs==='optLeave optdhint optEmpty optdhint optForget optdhint acctDel optdhint', blk && blk.pairs);
     ok('…in a bordered block', blk && /^solid /.test(blk.border) && parseFloat(blk.border.split(' ')[1])>=1, blk && blk.border);
-    ok('"Clear prices and spending" is under Prices & cards now', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));
+    ok('"Clear prices and spending" is under Prices now (SUPERSEDED by v4.11: it was Prices & cards)', blk && blk.priceIn==='Shopping' /* SUPERSEDED by v3.74: the group Prices & cards is in Shopping */, JSON.stringify(blk && blk.priceIn));
     await page.fill('#optSearch', 'forget everything'); await page.waitForTimeout(400);
-    const sr = await page.evaluate(()=>[...document.querySelectorAll('.optdanger > *')].filter(e=>e.offsetParent!==null).map(e=>e.id||e.className));
+    const sr = await page.evaluate(()=>[...document.querySelectorAll('.optdanger:not(.optapart) > *')].filter(e=>e.offsetParent!==null).map(e=>e.id||e.className));
     ok('the Settings search finds one of the four on its own, with its line', JSON.stringify(sr)==='["optForget","optdhint"]', JSON.stringify(sr));
     await page.fill('#optSearch', 'in regulars'); await page.waitForTimeout(400);
-    ok('…and a search that matches only the words under another one leaves the block out', await page.evaluate(()=>document.querySelector('.optdanger').offsetParent===null), '');
+    ok('…and a search that matches only the words under another one leaves the block out', await page.evaluate(()=>document.querySelector('.optdanger:not(.optapart)').offsetParent===null), '');
     await page.fill('#optSearch', ''); await page.waitForTimeout(400);
     answer=false; dialogs=[];
     await tap('#optEmpty');
@@ -107,7 +107,7 @@ const seed = (lang, coll) => `(() => {
     dialogs=[];
     await tap('#optLeave');
     ok('…and so does Leave', dialogs.length===1 && /^Quitter « Groceries »/.test(dialogs[0]), JSON.stringify(dialogs));
-    const fh = await page.evaluate(()=>[...document.querySelectorAll('.optdanger .optdhint')].map(h=>h.textContent.trim().slice(0,12)));
+    const fh = await page.evaluate(()=>[...document.querySelectorAll('.optdanger:not(.optapart) .optdhint')].map(h=>h.textContent.trim().slice(0,12)));
     ok('…and the lines under the four are in French', fh.length===4 && /^Retire votre/.test(fh[0]) && /^Efface/.test(fh[1]), JSON.stringify(fh));
   }catch(e){ ok('the suite ran to the end', false, e.message); }
 

@@ -18,7 +18,7 @@ export const initializeFirestore=()=>({});export const persistentLocalCache=()=>
 export const persistentMultipleTabManager=()=>({});export const doc=()=>({});
 export const onSnapshot=()=>()=>{};export const setDoc=async()=>{};export default {};`;
 const results=[]; const ok=(n,c,x)=>results.push([n,!!c,x||'']);
-const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Look:['Icons' /* v3.92: with the tiles; v3.77: in Shopping */], Shopping:['Store','Sort','Behaviour','Fly to cart','Adding','Prices & cards','Memberships','Cards' /* v3.77: was Cards at the till */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
+const SECTS=['Look','Shopping','Planning','Account','Help']; /* SUPERSEDED by v3.74: were seven */ const FOLDS={ Look:['Icons' /* v3.92: with the tiles; v3.77: in Shopping */], Shopping:['Behaviour','Fly to cart','Adding','Prices','Membership','Memberships' /* v4.11: Prices & cards is two, and Cards is no fold of its own */], Account:['People','History','Backup' /* v3.77 */,'Restore','From this phone','From online'] /* v3.75: People and Restore fold; the last two are inside Restore */ };
 const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
   localStorage.setItem("ml_cache_v101", JSON.stringify({ items:[{id:"1",name:"Milk",cat:"dairy",qty:1,weight:"",checked:false,tags:[]}],
     buyAgain:[], baTomb:{}, stores:[], storeMeta:{}, members:["O","Sam"], name:"Groceries",
@@ -81,7 +81,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
 
     /* ── C. nothing was lost ── */
     await open('Shopping'); await go('Adding'); if(await page.locator('[data-pred-on="1"]:not(.on)').count()) await tap('[data-pred-on="1"]'); await home();
-    await open('Shopping'); await go('Prices & cards'); await go('Memberships'); await tap('[data-memb-on="coles|1"]'); await home();
+    await open('Shopping'); await go('Membership'); await go('Memberships'); await tap('[data-memb-on="coles|1"]'); await home();
     await open('Help'); await tap('#optDiagFold');
     const all = await controls(false), seen = {};
     for(const p of PAGES){ await goPage(p); for(const c of await controls(true)) (seen[c]=seen[c]||[]).push(p.join('/')); }
@@ -117,10 +117,8 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
 
     /* ── F. the rows with a value ── */
     const val = n=>page.evaluate(n=>document.querySelector(`.optgo[data-optfold="${n}"] .optval`).textContent.trim(), n);
-    ok('Store and Sort say what is chosen', await val('Store')==='Auto-detect' && !!(await val('Sort')), `${await val('Store')} ${await val('Sort')}`);
-    await go('Sort'); await shot('sort'); await tap('[data-opt-sort="alpha"]'); await go('Sort'); /* v3.74: folds it away again */ ok('Picking A–Z shows on the Sort row', await title()==='Shopping' && await val('Sort')==='A–Z', await val('Sort'));
+    /* SUPERSEDED by v4.11 (O, "Shop's page", "The sort button: Named"): Store and Sort are no rows here; the shops have a page (v411n) and the sort a button on the list (v411j) */
     await go('Fly to cart'); await shot('fly'); await tap('[data-opt-fly="slow"]'); await go('Fly to cart'); /* v3.74: folds it away again */ ok('Picking Slow shows on the Fly to cart row', await val('Fly to cart')==='Slow', await val('Fly to cart'));
-    await go('Store'); await shot('store'); await tap('[data-opt-store="home"]'); await go('Store'); /* v3.74: folds it away again */ ok('Picking Home shows on the Store row', await val('Store')==='Home', await val('Store'));
 
     /* ── G. the search ── */
     await home(); await page.fill('#optSearch','meal slots'); await page.waitForTimeout(350); await shot('search');
@@ -133,7 +131,7 @@ const seed = (extra) => `(() => { if(localStorage.getItem("ml_me")) return;
     /* ── H. the styles and Advanced look belong to Look ── */
     await home(); await open('Look'); ok('The styles are on Look, no page of their own (SUPERSEDED by v3.74: Manage styles was one)', await page.locator('#optStyles').count()===0 && await page.locator('#styleReset').isVisible(), '');
     await tap('#optLook'); await shot('advanced'); ok('Advanced look opens', await title()==='Advanced look', await title()); await back(); ok('…and goes back to Look', await title()==='Look', await title());
-    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await openSettings(page); await page.waitForTimeout(600); ok('Leaving Settings and coming back opens its first screen (SUPERSEDED by v4.04: it kept the page you were on; the gear now always opens where the styles are)', await title()==='Settings', await title());
+    await tap('#planNavS'); await require('./_recipe-form.js').week(page); await page.waitForTimeout(600); await openSettings(page); await page.waitForTimeout(600); ok('Leaving Settings and coming back, its first screen is within reach (SUPERSEDED by v4.11: the gear opens the page you were on, see v411.js, and ‹ goes up from there)', await title()==='Settings', await title());
 
     /* ── I. a phone that had folded sections, dark, French, narrow ── */
     await mk(`localStorage.setItem("ml_optcoll", JSON.stringify(["Look","Help"])); localStorage.setItem("ml_theme","dark"); localStorage.setItem("ml_lang","fr");`, 360); await shot('fr-home');

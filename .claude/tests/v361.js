@@ -89,7 +89,7 @@ const seed = `(() => {
     PNG = await page.evaluate(()=>{ const c=document.createElement('canvas'); c.width=400; c.height=300; const x=c.getContext('2d');
       x.fillStyle='#E2502C'; x.fillRect(0,0,400,300); x.fillStyle='#21351F'; x.fillRect(100,50,200,200); return c.toDataURL('image/png'); });
     ok('precondition: the page\'s clock reads Thursday 24 Dec, and a stand-in cover picture was made', (await page.evaluate(()=>{ const d=new Date(); return d.getDay()===4 && d.getDate()===24; })) && /^data:image\/png;base64,/.test(PNG), '');
-    await tap('#planNav, #planNavP'); await require('./_recipe-form.js').week(page);
+    await tap('#planNav, #pvRecipes'); await require('./_recipe-form.js').week(page);
 
     /* ── A. the meal sheet ─────────────────────────────────────────────── */
     await tap('.pchip[data-pchip^="2026-12-24|"]');

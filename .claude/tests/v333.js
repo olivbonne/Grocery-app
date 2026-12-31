@@ -44,8 +44,8 @@ const C13 = [["fruit","Fruit","#C98A06"],["vegetable","Vegetables","#3E7C3A"],["
     if (out) await pg.screenshot({ path: out });
     await pg.click('#onbGuideIdeas'); await pg.waitForTimeout(900);
     const top = await pg.evaluate(() => Math.round(document.querySelector('.plansec').getBoundingClientRect().top));
-    ok('Show me brings the Regulars, with their Ideas, into view', top >= 0 && top < 400 && !!(await pg.$('[data-ideas]')), String(top));
-    for (const n of ['Bananas', 'Apples', 'Strawberries']) { await pg.click('[data-ideas="fruit"]').catch(() => {}); await pg.waitForTimeout(300);
+    ok('Show me brings the Regulars, with More groceries (SUPERSEDED by v4.11: were Ideas), into view', top >= 0 && top < 400 && !!(await pg.$('[data-idea]')), String(top));
+    for (const n of ['Bananas', 'Apples', 'Strawberries']) { if (n === 'Bananas') { await pg.click('[data-rgcat="a|fruit"]'); await pg.waitForTimeout(300); }
       await pg.evaluate(s => { const b = document.querySelector(s); if (b) b.scrollIntoView({ block: 'center' }); }, `[data-idea="${n}|fruit"]`); await pg.click(`[data-idea="${n}|fruit"]`); await pg.waitForTimeout(400); }
     await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
     const g1 = await guide(pg);
@@ -71,7 +71,7 @@ const C13 = [["fruit","Fruit","#C98A06"],["vegetable","Vegetables","#3E7C3A"],["
 
     ({ ctx, pg } = await open({ baTomb: { 'bananas|fruit': 1700000000000 } }, { done: 1 }));
     ok('a phone already in use never sees the guide', !(await guide(pg)), '');
-    await pg.click('[data-ideas="fruit"]'); await pg.waitForTimeout(400);
+    await pg.click('[data-rgcat="a|fruit"]'); await pg.waitForTimeout(400);
     const f = await pg.evaluate(() => [...document.querySelectorAll('[data-idea$="|fruit"]')].map(b => b.dataset.idea.split('|')[0]));
     ok('Ideas never offer what the household removed from its Regulars (Bananas)', f.length >= 6 && !f.includes('Bananas') && f[0] === 'Apples', JSON.stringify(f));
     await ctx.close();

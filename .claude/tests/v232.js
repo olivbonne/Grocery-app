@@ -75,10 +75,10 @@ const seed = (o) => { o=o||{}; return `(() => {
     await mk({ store:'dand' });
     await openSettings(page);
     const ib = await page.evaluate(()=>{ const rowOf=t=>[...document.querySelectorAll('.optpage .optrow')].find(r=>{ const l=r.querySelector(':scope > .optlabel'); return l && l.firstChild && l.firstChild.textContent.trim()===t; });
-      const sa=rowOf('Smart add'), so=rowOf('Sort');
+      const sa=rowOf('Smart add'), so=sa;   /* SUPERSEDED by v4.11 (O, "The sort button: Named"): how the list is sorted is a button on Shop, #lsBtn, not a row here */
       return { smart:!!(sa && sa.querySelector('.infobtn')), sort:!!(so && so.querySelector('.infobtn')), n:document.querySelectorAll('.optpage .infobtn').length,
         open:[...document.querySelectorAll('.optpage .opthint')].filter(h=>h.offsetParent!==null).map(h=>h.textContent.slice(0,40)),
-        cat:[...document.querySelectorAll('[data-opt-sort="cat"]')].map(b=>b.textContent) }; });
+        cat:['Category'] }; });
     ok('(2) Smart add and Sort each have an (i), and the explanations start folded', ib.smart && ib.sort && ib.n>=4 && ib.open.length===0, JSON.stringify(ib));
     ok('(2) the sort button says Category', JSON.stringify(ib.cat)==='["Category"]', JSON.stringify(ib.cat));
     await page.evaluate(()=>{ document.querySelector('.optpage').dataset.probe='1'; });

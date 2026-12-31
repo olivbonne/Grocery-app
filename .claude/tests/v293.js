@@ -105,7 +105,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     const edges = ()=>page.evaluate(async()=>{ const out={}; const btn=[...document.querySelectorAll('#bottomnav .navbtn')];
       const left=()=>{ const z=document.getElementById('zoomer'); if(!z) return null; const kids=[...z.querySelectorAll('*')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width>40 && r.height>10 && getComputedStyle(e).position!=='fixed'; });
         return Math.round(Math.min(...kids.map(e=>e.getBoundingClientRect().left))); };
-      for(const [k,i] of [['plan',0],['shop',1],['settings',2]]){ if(i===2){ document.querySelector('#shopMenu').click(); } /* SUPERSEDED by v3.96: from the ⋯; v4.04: the gear */ else btn[i].click(); await new Promise(r=>setTimeout(r,900)); out[k]=left(); }
+      for(const [k,i] of [['plan',0],['shop',2],['settings',3]]){ if(i===3){ document.querySelector('#shopMenu').click(); } /* SUPERSEDED by v3.96: from the ⋯; v4.04: the gear */ else btn[i].click(); await new Promise(r=>setTimeout(r,900)); out[k]=left(); }
       return out; });
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE });
     const e14 = await edges();
@@ -117,7 +117,7 @@ const seed = (o) => { o=o||{}; return `(() => {
     /* SUPERSEDED by v3.26: the Advanced look page moved to js/lookpage.js, where the app's t is A.t — the text is looked for in
        both files. Still protects: the setting says it is for every page, with its French. */
     const lpSrc = fs.readFileSync(path.join(ROOT, 'js', 'lookpage.js'), 'utf8');
-    ok('…and the setting says it is for every page (with its French)', (src + lpSrc).includes('t("The space around every page — Plan, Shop and Settings.")') && fr.includes('"The space around every page — Plan, Shop and Settings."') && fr.includes('"At the till"'));
+    ok('…and the setting says it is for every page (with its French)', (src + lpSrc).includes('t("The space around every page — Recipes, Week, Shop and Settings.")') && fr.includes('"The space around every page — Recipes, Week, Shop and Settings."') && fr.includes('"At the till"'));
 
     /* ── 3. the till prompts from the top ── */
     await mk({ srv:{ "lists/v101": D2 }, cache:D2, extra:BASE+'localStorage.setItem("ml_store","dand"); localStorage.setItem("ml_cardnudge", String(Date.now())); localStorage.setItem("ml_rcptnudge", String(Date.now()));' });

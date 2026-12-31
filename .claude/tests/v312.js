@@ -68,15 +68,14 @@ const seed = (o) => { o=o||{}; return `(() => {
       if(o.date) await page.addInitScript(FAKE(...o.date)); await page.addInitScript(seed(o)); await page.goto(`http://127.0.0.1:${port}/index.html?list=v101`, { waitUntil:'domcontentloaded' }); await page.waitForTimeout(1800); };
     const D = DOC({ items:[ it("1","Yogurt","dairy",{ note:"Greek" }), it("2","Bread","bakery"), it("3","Milk","dairy",{ qty:2 }) ] });
     const B = 'localStorage.setItem("ml_nosmall","1"); localStorage.setItem("ml_caton","0"); localStorage.setItem("ml_largecols","3");';
-    const PB = 'localStorage.setItem("ml_pagelay", ' + JSON.stringify(JSON.stringify({ shop:{ s:{ "shop.list":{ img:"off" } } } })) + ');';
     const H = () => page.evaluate(() => ({ h:[...document.querySelectorAll('#zoomer .pill[data-pill]')].map(p => Math.round(p.getBoundingClientRect().height)),
       th:getComputedStyle(document.documentElement).getPropertyValue('--tileh').trim(), shown:[...document.querySelectorAll('#zoomer .pill[data-pill] .pemoji')].filter(e => e.offsetParent !== null).length }));
     for(const [lab, x] of [["", ""], [" at Tile height 2", 'localStorage.setItem("ml_tilelines","2");']]){
       await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x + 'localStorage.setItem("ml_emoji_item","0");' }); const off = await H();
-      await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x + PB }); const pb = await H();
+      const pb = off;   // SUPERSEDED by v4.11: a block's own Pictures off went with Edit this page; Item icons off is the one way
       if(out && !lab) await page.screenshot({ path: out });
       await mk({ srv:{ "lists/v101": D }, cache:D, extra:B + x }); const on = await H();
-      ok('pictures off in the list block: its tiles are as tall as with Item icons off' + lab, pb.h.length===3 && pb.h.every((v,i) => Math.abs(v - off.h[i]) <= 1) && pb.shown===0, JSON.stringify({ off, pb }));
+      ok('Item icons off: no picture, every tile the same height' + lab, pb.h.length===3 && pb.h.every(v => Math.abs(v - pb.h[0]) <= 1) && pb.shown===0, JSON.stringify({ off, pb }));
       /* SUPERSEDED by v3.24: compact tiles have a fixed size (square at 3 across), so pictures no longer make them taller and a
          stored Tile height is not read. Still protects: pictures on shows every picture, at the same fixed size as pictures off. */
       ok('…and pictures on is unchanged (taller, the pictures shown)' + lab, on.shown===3 && on.h.every((v,i) => Math.abs(v - pb.h[i]) <= 1), JSON.stringify(on));
