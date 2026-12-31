@@ -1,0 +1,39 @@
+PASS French at 320: every word in its place, nothing off the side
+PASS Type opens the page with the box ready
+PASS “mushroom quiche” is a dish
+PASS “something quick with chicken, rice and 200 g” is a dish
+PASS a way an older version stored is not there to open: the hold is the first of the order
+PASS “https://www.tiktok.com/@a/video/1” is a link
+PASS “Look at this https://youtu.be/abcdefghijk so” is a link
+PASS “tiktok.com/@a/video/1” is a link
+PASS “https://www.example.com/pie” is a link
+PASS “Pie / 2 eggs / Bake it” is a text
+PASS “Soup: 300 g lentils, 1 l stock, one onion, t” is a text
+PASS “Lentil soup for four. Three hundred grams of” is a text
+PASS Type, Talk and Photo, each once, in the order that was kept
+PASS “Sauce no. 5” is a dish
+PASS “Pie from https://a.example.com/x / 500 g flour” is a text
+PASS …and nothing was sent while typing
+PASS …nor did the keyboard drop
+PASS the link alone is read, out of the sentence round it
+PASS Back has the box as it was
+PASS …and they turn
+PASS Enter searches Google
+PASS …and the button is gone, as these words are found
+PASS one tap on TikTok repeats it there
+PASS other words: the old results go, and the button names the site
+PASS × empties the box, ready to type again
+PASS with nothing typed, a site is only chosen, and the keyboard stays
+PASS a search that fails says so and can be tried again
+PASS where the + is over Shop's list, Add recipe lists the same three
+PASS once saved, Back is the recipes, with it there
+PASS …Talk, on a phone that can't record, is the page and the keyboard's own microphone
+PASS …and then works
+PASS Instagram and Facebook: it says some can't be read, and offers no screenshots
+PASS …Photo asks which
+PASS a whole recipe is sent as it was typed, lines and all
+PASS picking for Friday: the button says so
+PASS …and it is on Friday, on the week
+PASS no console or page errors
+37/37
+exit 0
