@@ -73,7 +73,6 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   file `<input>` in app.js. A split list's items live in `lists/{code}/items/{id}`; `save()` writes only what changed.
 - **New `localStorage` keys that are preferences or data (not a look) go in BOTH `APP_EXCLUDE_BOOT` and `APP_EXCLUDE`**,
   or applying a style wipes them.
-- An accent as words is `var(--accent-tx)`; a page's way back is `.rwback` or `.backbtn`. A palette (`ml_pal`, `[data-pal]`) goes over Light and Dark.
 - **Settings is pages of cards:** a first screen (search, the styles, the five sections) and a page per section;
   `optPg` is the page, `optGo(name)` goes there. All rows stay in the page as flat siblings: `groupOptions` hides the other pages'
   (`.optoff`), `optCards` rounds each card's first and last row. A group is one card: its name (`.optsub`, or a row given `ttl`) starts
