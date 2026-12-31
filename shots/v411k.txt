@@ -1,0 +1,50 @@
+ok   each photo has the flag and one +
+ok   the cuisine is before the time
+ok   …on an idea too
+ok   it opens downwards on its own photo
+ok   a tap on another photo only closes it
+ok   one is open at a time
+ok   its × closes it
+ok   Add to list adds what it needs
+ok   …and the + is a back arrow
+ok   a tap on it takes it back
+ok   holding any + takes back the last thing
+ok   with nothing left it says so
+ok   Plan opens the days
+ok   Share opens
+ok   an idea has the same +
+ok   its flag saves it
+ok   …and its + takes that back
+ok   gone again
+ok   on yours the flag opens the collections, Archive last
+ok   three across: the flag and a smaller +
+ok   …it opens over the page
+ok   Escape closes it
+ok   3 across: holding opens the same
+ok   3 across: it adds
+ok   4 across: no + on it
+ok   4 across: holding opens the same, with Collections
+ok   4 across: it adds
+ok   1 across: no + on it
+ok   1 across: holding opens the same
+ok   1 across: it adds
+ok   nothing under the week’s days
+ok   Week’s + has three things first
+ok   Plan the week opens the five in its place
+ok   they all fit on the page
+ok   one tap goes back
+ok   Clear empties it, with Undo
+ok   …back
+ok   Save asks for a name
+ok   then there is one to copy
+ok   Single meal starts at the first day without a dinner
+ok   Just a food is the first tile
+ok   then the next one
+ok   a day can be skipped, and a planned one is passed over
+ok   after the last it is the week again
+ok   no Just a food while only looking
+ok   in French it stays on the photo
+ok   an empty week has only what it can use
+ok   no page errors
+48/48 passed
+exit 0
