@@ -6,7 +6,7 @@
    Missing is never "not in the photo" alone, because things hide at the back: a tile is something not seen AND due to be bought, by the household's own past
    shops, or needed by a dinner in the next seven days. The rest that wasn't seen waits under "Maybe, or just hidden".
    The photos stay on this phone but for the reading; none is saved. Fetched when Photo is pressed (missGet, js/app.js). The app's side comes through A. */
-import { planShrinkImage, planEntries, planIngNorm, planIsWater, planNoteSent, planWeekRows, recipeById } from "./plan.js?v=4.11";
+import { planShrinkImage, planEntries, planIngNorm, planIsWater, planNoteSent, planWeekRows, recipeById } from "./plan.js?v=4.12";
 let A = null, M = null;
 export function boot(app){ A = app; }
 

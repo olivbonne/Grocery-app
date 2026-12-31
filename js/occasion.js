@@ -2,10 +2,10 @@
    Week, in Your lists, and made from Week's +. Guests get a link and see that day and nothing else of the household's; what is theirs goes on their own list. The rules of who has
    what are js/occ.js's; the record is shares/{id} (js/sharing.js). The household's occasions are named in the home plan (plan.occ: { id, n, day, tm }), the ones this phone was invited to in ml_occg.
    ml_occ_{id}: the last copy seen, so the page opens with no signal. */
-import { changeClose, changeKind, openChange } from "./change.js?v=4.11";
-import { planData, planSaved, recipeById, writePlan } from "./plan.js?v=4.11";
-import { giveRecipe, shareIsOpen, shareLink, shareOne, takeRecipe } from "./sharing.js?v=4.11";
-import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.11";
+import { changeClose, changeKind, openChange } from "./change.js?v=4.12";
+import { planData, planSaved, recipeById, writePlan } from "./plan.js?v=4.12";
+import { giveRecipe, shareIsOpen, shareLink, shareOne, takeRecipe } from "./sharing.js?v=4.12";
+import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.12";
 let A = null, pg = null; const LS = "ml_occg";   // pg: { id } | { form:{ n, day, tm, f }, id? } , with add / q / y
 const get = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)||"null") || d; }catch(e){ return d; } }, put = (k, v) => { try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const mem = {}, offs = {}; let on = "";

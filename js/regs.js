@@ -2,7 +2,7 @@
    app's own common groceries, once each. A tap on a regular puts it on the list or takes it off, a hold edits it; a tap in More groceries keeps it in the regulars.
    How the things look (Variable, as wide as their words; a list, 2 or 3 across) and how the categories do (icons, headings, one row, shelves) are two rows in Look, part of a style.
    Nothing here writes to the list: app.js wires the same data-reg-* handles as before v4.11. It replaces the category folds of v1.24 and the Ideas tiles of v3.31. */
-import { IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.11";
+import { IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.12";
 let A = null;
 export const REG_LAY = [["flow", "Variable"], ["list", "List"], ["two", "2 across"], ["three", "3 across"]];
 export const REG_CAT = [["icons", "Icons"], ["heads", "Headings"], ["row", "One row"], ["shelves", "Shelves"]];

@@ -2,8 +2,8 @@
    link. What the other person gets is a copy in shares/{id}, which holds that thing and nothing else of yours, on a page of its own (s.html, js/guest.js); id is 130 random bits, after
    the # of the link, so no server is told it. The link can be turned off. ml_shares (this phone): what it has shared, { "recipe|pr1": { id, k, at, ed, got } }: the same link serves again,
    and a shared list keeps up with this phone's while the app is open. */
-import { qrSVG } from "./qr.js?v=4.11";
-import { newId, parse } from "./occ.js?v=4.11";
+import { qrSVG } from "./qr.js?v=4.12";
+import { newId, parse } from "./occ.js?v=4.12";
 let A = null, sh = null; const KEY = "ml_shares";
 const read = () => { try{ const o = JSON.parse(localStorage.getItem(KEY)||"{}"); return o && typeof o==="object" ? o : {}; }catch(e){ return {}; } }, write = o => { try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} };
 export const shareLink = id => location.origin+"/s.html#"+id;

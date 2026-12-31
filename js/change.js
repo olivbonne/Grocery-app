@@ -3,7 +3,7 @@
    one step, with Undo; a tap outside leaves things as they were, as on Shop.
    A kind is what can be changed: a planned meal (here), and what others register with changeKind(): { spec(c) → { id, name, edit, pic, right, note, qty:{ label, n, min, max },
    chips:[{ k, label, value, list:[[value, words, on]] } | { k, value, go }], del }, save(c), del(c), go(c, k) }; c is { kind, key…, d (the draft), open (the chip whose choices show) }. */
-import { mealSlotsOn, planData, planEntries, planMins, planMoveEntry, planOnce, planRemoveEntry, planUpdateEntry, planWeekKeys, recipeById, recipeCuisine } from "./plan.js?v=4.11";
+import { mealSlotsOn, planData, planEntries, planMins, planMoveEntry, planOnce, planRemoveEntry, planUpdateEntry, planWeekKeys, recipeById, recipeCuisine } from "./plan.js?v=4.12";
 let A = null, D = null, c = null; const KIND = {};
 export function changeKind(k, o){ KIND[k] = o; }
 export function openChange(kind, key, d, quiet){ c = { kind, ...key, d, open:"" }; if(!quiet) A.render(); }
