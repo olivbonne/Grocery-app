@@ -465,6 +465,11 @@ const THEMES = {
   light:    { dark:false, tc:"#F6F2E7" },
   dark:     { dark:true,  tc:"#141C18" }
 };
+/* v4.12: a palette over the theme (app.css, [data-pal]): the styles Claude light and Claude dark. Kept in ml_pal, which is a look: a style carries it, and putting on a style
+   without one takes it off. tc: the page's own colour, for the phone's status bar; br and dot: Settings' two pictures of it */
+const PALS = { claude:{ light:{ tc:"#F6F6F6", br:"#E5E5E5", dot:"#2C66C4" }, dark:{ tc:"#191919", br:"#373737", dot:"#3A73CF" } } };
+let pal = "";
+function themeSwatch(k){ return pal ? PALS[pal][k] : null; }
 let theme;
 
    // v1.28 removed themes migrate
@@ -477,8 +482,9 @@ function normTheme(v){ return v==="ink" ? "light" : v==="noir" ? "dark" : v; }
 
 function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.light;
   document.documentElement.setAttribute("data-theme", theme); document.body.setAttribute("data-theme", theme);
+  [document.documentElement, document.body].forEach(e=>{ if(pal) e.setAttribute("data-pal", pal); else e.removeAttribute("data-pal"); });
   document.body.classList.toggle("dark", t.dark); document.documentElement.classList.toggle("dark", t.dark);
-  const tc=document.getElementById("themeColor"); if(tc) tc.content = t.tc;
+  const tc=document.getElementById("themeColor"); if(tc) tc.content = pal ? PALS[pal][theme].tc : t.tc;
   document.body.classList.toggle("haswall", !!(typeof wall!=="undefined" && wall));
   /* v1.71: a flat custom colour skips the paper wash — see body.flatwall::after. */
   document.body.classList.toggle("flatwall", isCustomWall(typeof wall!=="undefined" ? wall : ""));
@@ -494,8 +500,8 @@ function applyTheme(){ A._cardHexMemo=null; const t = THEMES[theme] || THEMES.li
   const ac=accentHex() || autoToken("accent","--accent");
   const tx=textColHex() || autoToken("text","--text"), mixPct=ac && amtMix(ac, themeToken("--ink"), themeToken("--paper"))+"%";
   els.forEach(rs=>{
-    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--on-accent", onAccent(ac)); rs.setProperty("--amtmix", mixPct); }
-    else  { rs.removeProperty("--accent"); rs.removeProperty("--on-accent"); rs.removeProperty("--amtmix"); }
+    if(ac){ rs.setProperty("--accent", ac); rs.setProperty("--accent-tx", ac); rs.setProperty("--on-accent", onAccent(ac)); rs.setProperty("--amtmix", mixPct); }
+    else  { rs.removeProperty("--accent"); rs.removeProperty("--accent-tx"); rs.removeProperty("--on-accent"); rs.removeProperty("--amtmix"); }
     rs.removeProperty("--text");
     if(tx) rs.setProperty("--text", tx);
     /* v1.54 item 1: geometry is always written (a number always has a value); the two surface
@@ -761,6 +767,7 @@ else if(theme==="mono"){ theme="dark"; localStorage.setItem("ml_theme","dark"); 
   theme="light"; try{ localStorage.setItem("ml_theme","light"); }catch(e){}
 }
   if(!THEMES[theme]) theme = "light";
+  { const v = localStorage.getItem("ml_pal")||""; pal = Object.prototype.hasOwnProperty.call(PALS, v) ? v : ""; }
   try{ localStorage.setItem("ml_theme", theme); }catch(e){}
   wall = localStorage.getItem("ml_wall") || "";
   /* v1.67 item 2: the red wallpaper is retired. Custom colours exist now, so rather than dropping
@@ -770,4 +777,4 @@ else if(theme==="mono"){ theme="dark"; localStorage.setItem("ml_theme","dark"); 
   wallPos = localStorage.getItem("ml_wallpos") || "bottom";
 }
 export function set_lookSheet(v){ lookSheet = v; }
-export {ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles };
+export {ACCENTS, LK_ALIAS, LK_LAYOUT, NUMOPT, SHADE_MAX, SHEET_LOOKS, SHEET_PROPS, SRCH_ALIGN, TEXTCOLS, TILE_ACTS, TILE_NUM, accent, accentHex, addUserTile, applyTheme, arrowSVG, autoShade, barAlpha, bumpBarAlpha, bumpNum, bumpTile, bumpTileAlpha, bumpTileShade, catHdBg, catHdBrd, catTxt, deleteTile, factoryNums, fillMode, hasNumDefs, lineW, lkAttr, lkGet, lkId, lkLay, lkNumKey, lookSheet, navBar, navSel, numShown, numVal, onAccent, patchTile, pickHex, regHdBg, regHdBrd, regHdTxt, resetNums, saveNumDefs, setAccent, setCatHdBg, setCatHdBrd, setCatTxt, setEPillBg, setEPillBrd, setEPillTxt, setFill, setLS, setLineW, setLk, setLkLay, setNavBar, setNavSel, setRegHdBg, setRegHdBrd, setRegHdTxt, setShade, setSrchAlign, setSrchBar, setTextCol, setTheme, setTileBg, setTileBrd, setTileTxt, setTopBar, setTopTile, setUTileBg, setUTileBrd, setUTileTxt, setWall, setWallPos, shadeHex, shadeOn, srchAlign, srchBar, textCol, theme, themeSwatch, tileBg, tileBgHex, tileBrd, tileBrdHex, tileTxt, tileTxtHex, topBar, topTile, uTileBg, uTileBgHex, uTileBrd, uTileBrdHex, uTileTxt, uTileTxtHex, userTiles, userTilesHTML, wall, wallPos, wireUserTiles, writeTiles };

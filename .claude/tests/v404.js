@@ -10,7 +10,8 @@
    - Share stands on the row of the list you are on, in Your lists: a tap, or Enter, opens Share list and does not pick the list; the other lists keep it in their ⋯;
    - Save or clear this week is under the week's days, above the bottom bar's reach, also on an empty week; its sheet has what the ⋯ had: Add this week to the list,
      Save, Reuse, Clear; it is not on Recipes;
-   - nothing of the old menu is left on the page. */
+   - nothing of the old menu is left on the page. 
+   SUPERSEDED by v4.12: the row of styles also holds two that come with the app (claude-light, claude-dark; v412.js). Still protects: the list's own, in their order. */
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const STUB = `export const initializeApp=()=>({});export const getFirestore=()=>({});
 export const initializeFirestore=()=>({});export const persistentLocalCache=()=>({});
@@ -43,7 +44,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
     const title = p => p.evaluate(() => document.querySelector('.topfix [role="heading"]').textContent.trim());
     const shot = async (p, n) => { if (out) await p.screenshot({ path: out.replace(/\.png$/, `-${n}.png`) }); };
     const first = p => p.evaluate(() => [...document.querySelectorAll('.optpage > :is(.optstytop, .optlang, .optsect, .optgo)')].filter(e => e.getClientRects().length).map(e => e.dataset.sect || (e.matches('.optstytop') ? 'Styles' : 'other')).join());
-    const chips = p => p.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].map(b => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), on: b.classList.contains('on'), x: Math.round(r.x), y: Math.round(r.y), h: r.height, r: r.right }; }));
+    const chips = p => p.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), on: b.classList.contains('on'), x: Math.round(r.x), y: Math.round(r.y), h: r.height, r: r.right }; }));
     const old = p => p.evaluate(() => document.querySelectorAll('#shopMenuEl, .smenu, .smbg, #smSettings, [data-sm-sort], [role="menu"]').length);
     const gear = (p, s) => p.evaluate(s => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return { l: b.getAttribute('aria-label'), w: r.width, h: r.height, right: r.right, pop: b.hasAttribute('aria-haspopup'), c: b.querySelectorAll('svg circle').length, n: b.parentElement.querySelectorAll('button').length }; }, s);
 
@@ -97,7 +98,7 @@ const STYLES = [['a', 'Market', 'light'], ['b', 'Night', 'dark'], ['c', 'Green d
       const p = await open(320, { styles: STYLES, keys: { ml_lang: 'fr' } }); await tap(p, '#shopMenu', 800); const c = await chips(p); await shot(p, 'settings-320-fr');
       ok('320, French, four styles: all of them inside the row, and no two rows with one name', c.length === 4 && c.every(x => x.r <= 308 && x.h >= 44) && await p.evaluate(() => document.querySelector('.optstytop .optlabel').textContent === 'Mes styles' && document.documentElement.scrollWidth <= innerWidth), JSON.stringify(c));
       await tap(p, '#setBack', 900); await tap(p, '#listSwitch'); ok('…and Share fits beside the list\'s name', await p.evaluate(() => { const n = document.querySelector('.listpick.cur .lp-name').getBoundingClientRect(), s = document.querySelector('.lp-share').getBoundingClientRect(); return n.width > 60 && n.right <= s.left && s.right <= innerWidth; }), ''); await shot(p, 'lists-320-fr'); await p.context().close();
-      const q = await open(390, { styles: null }); await tap(q, '#shopMenu', 800); ok('a list with no style has no empty row', await first(q) === 'Look,Shopping,Planning,Account,Help', await first(q)); await q.context().close();
+      const q = await open(390, { styles: null }); await tap(q, '#shopMenu', 800); ok('a list with no style has the two that come with the app (SUPERSEDED by v4.12: it had no row)', await first(q) === 'Styles,Look,Shopping,Planning,Account,Help' && await q.evaluate(() => [...document.querySelectorAll('.optstytop .stylechips > button')].map(b => b.textContent.trim()).join()) === 'Claude light,Claude dark', await first(q)); await q.context().close();
     })()]);
     ok('no console errors anywhere in the run', errors.length === 0, errors.slice(0, 3).join(' | '));
   } catch (e) { ok('suite ran to completion', false, String(e && e.message).slice(0, 300)); }

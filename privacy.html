@@ -18,6 +18,8 @@
   main{ max-width:480px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 16px 48px; }
   a{ color:var(--accent); font-weight:700; }
   .back{ display:inline-block; margin:2px 0 14px; text-decoration:none; font-weight:800; }
+  .back.top{ width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:50%; background:var(--card); color:var(--ink); }
+  .back.top svg{ width:22px; height:22px; margin-left:-2px; }
   h1{ font-size:26px; line-height:1.15; margin:0 0 6px; font-weight:800; }
   .lede{ color:var(--muted); font-weight:600; margin:0 0 18px; }
   h2{ font-size:17px; margin:26px 0 8px; font-weight:800; }
@@ -30,7 +32,7 @@
 </head>
 <body>
 <main>
-  <a class="back" href="/">← Back to the list</a>
+  <a class="back top" href="/" aria-label="Back to the list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1>What Market List keeps, and where</h1>
   <p class="lede">No accounts, no ads, no tracking. The short version: a list lives in one place online and anyone you send an invite link can join it; a few features send what you give them to an AI service to be read; nothing is sold.</p>
 
@@ -105,8 +107,9 @@
     <li><b>Scanning a membership card</b> — if the phone can read the card's barcode itself, the photo stays on the phone.
       Otherwise the photo goes to Gemini or Groq to read the card's name and number. The app's server never keeps or logs the
       photo or the number; the card itself is then kept on this phone only.</li>
-    <li><b>Reading an aisle sign</b> (mapping a shop's aisles) — the photo goes to Gemini or Groq to read the aisle's number and
-        what the sign lists. The server never keeps or logs the photo or what it read.</li>
+    <li><b>Reading an aisle sign or a shop's aisle guide</b> (mapping a shop's aisles) — the photo, or one of each side of the guide, goes to
+        Gemini or Groq to read the products and their aisle numbers. The server never keeps or logs the photo or what it read. You check the
+        result first; when you save it, the aisle order is kept with the list, for everyone on it. The photos are not.</li>
     <li><b>Photo, on Shop and on Recipes</b> (from v4.10) — a small copy of the photo goes to Gemini or Groq first, to see what it is: a fridge, a
         recipe, a list or a receipt. A recipe, a list or a receipt is then read as described here. <b>For a fridge or freezer</b>, to show what is probably
         missing, the photo goes to Gemini or Groq again (up to four of them), with the names of up to 80 things: what is on your list, what this week's meals

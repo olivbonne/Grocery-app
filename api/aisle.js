@@ -1,11 +1,14 @@
-// api/aisle.js — Vercel Node serverless function (CommonJS). v2.28.
+// api/aisle.js — Vercel Node serverless function (CommonJS). v2.28; aisle guides v4.12.
 //
 // Reads a photo of a supermarket AISLE SIGN into the aisle's number and what the sign says is there, so a household can
 // map a shop by walking it once with the camera. Same Gemini or Groq key as /api/receipt, kept SERVER-SIDE; built from
 // receipt.js, so the provider choice, retries, time budget and error codes are the same.
 //
-// Contract:  POST /api/aisle  { image }   a data: URL of a photo of an aisle sign
-//            ->  { aisle, items: [string] }   aisle "" when the sign shows no number; items [] when it is not a sign
+// v4.12: or one side of the shop's AISLE GUIDE, the card at the end of an aisle that lists products A to Z, each with its aisle.
+//
+// Contract:  POST /api/aisle  { image }   a data: URL of a photo of an aisle sign, or of a side of an aisle guide
+//            ->  { aisle, items: [string] }   aisle "" when the sign shows no number; items [] when it is neither
+//            ->  { aisle: "", items: [], guide: [[product, aisle], …] }   for a guide; aisle "" where its number can't be read
 //            errors are { error, code }: bad_image, too_large, missing, not_configured, model, busy,
 //            quota, vision_model, upstream, unreadable, unexpected.
 //
@@ -63,12 +66,17 @@ function aiProvider() {
   return null;
 }
 const SYSTEM = [
-  'You read a photo of the sign above an aisle in a supermarket.',
-  'Respond with a JSON object of exactly this shape: {"aisle": string, "items": [string, ...]}.',
+  'You read a photo taken in a supermarket. It shows either the sign above ONE aisle, or an AISLE GUIDE: a card or poster that lists many products, usually',
+  '  in alphabetical order and in two or more columns, each product with the number of the aisle it is in.',
+  'For the sign above one aisle, respond with a JSON object of exactly this shape: {"aisle": string, "items": [string, ...]}.',
   '"aisle": the aisle\'s number or letter as printed, e.g. "5" or "12B"; "" if the sign shows none.',
   '"items": what the sign says is in the aisle, one short entry per heading, in the order printed, in plain lowercase',
   '  words (e.g. "pasta", "rice", "sauces", "canned vegetables"); at most 12; leave out prices, promotions and brand names.',
-  'If the photo is not an aisle sign, return {"aisle":"","items":[]}.',
+  'For an aisle guide, respond with {"guide": [[product, aisle], ...]}, two strings per row, e.g. {"guide": [["Air freshener","9"],["Asian","5"]]}.',
+  '  Every product row, column by column from top to bottom, leaving none out. Copy the product as printed and leave out the big index letters (A, B, C).',
+  '  The aisle is the number on the SAME row, straight across from the product: rows may be tilted in the photo, so follow the shaded bands.',
+  '  Where a number is hidden by glare, a finger or the edge of the photo, put "" for it. Never work a number out from the rows around it or from what a product is.',
+  'If the photo is neither, return {"aisle":"","items":[]}.',
   'Return only the JSON object — no prose, no markdown fences.',
 ].join('\n');
 
@@ -140,6 +148,25 @@ function looseJson(s) {
   return null;
 }
 
+/* A guide's rows, coerced: a short plain product and a short aisle code, or "" for one that can't be read. The same product twice keeps the
+   first row that has a number. Nothing else the model says leaves. */
+const GUIDE_MIN = 6, GUIDE_MAX = 250;
+function guideRows(list) {
+  const out = [], seen = new Map();
+  for (const x of Array.isArray(list) ? list.slice(0, 400) : []) {
+    const p = Array.isArray(x) ? x[0] : x && typeof x === 'object' ? (x.product || x.name) : '', a = Array.isArray(x) ? x[1] : x && typeof x === 'object' ? x.aisle : '';
+    if (typeof p !== 'string') continue;
+    const name = p.replace(/[^\p{L}\p{N} &'\/-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+    if (!/\p{L}{2}/u.test(name)) continue;
+    const c = String(a === null || a === undefined ? '' : a).trim().toUpperCase().replace(/^AISLE\s*/, '').replace(/\s+/g, ''), aisle = /^[0-9]{1,3}[A-Z]?$/.test(c) ? c : '';
+    const k = name.toLowerCase(), was = seen.get(k);
+    if (was) { if (!was[1]) was[1] = aisle; continue; }
+    const row = [name, aisle]; seen.set(k, row); out.push(row);
+    if (out.length >= GUIDE_MAX) break;
+  }
+  return out;
+}
+
 function fail(res, status, code, error) {
   res.status(status).json({ error: error || 'Parse failed', code });
   return reportFailure('aisle', status, code);   // v3.11 (H3): a 5xx is written down where it lasts (lib/report.js)
@@ -181,7 +208,7 @@ module.exports = async (req, res) => {
         ],
       }],
       temperature: 0.1,
-      max_tokens: 600,
+      max_tokens: 6000,   // a side of a guide has some seventy rows
     };
 
     const attempt = await callModel(ai, payload, MODEL_BUDGET_MS);
@@ -214,6 +241,9 @@ module.exports = async (req, res) => {
     }
 
     const parsed = looseJson(reply);
+    const guide = parsed ? guideRows(parsed.guide) : [];
+    if (guide.length >= GUIDE_MIN) { res.status(200).json({ aisle: '', items: [], guide }); return; }
+    if (parsed && Array.isArray(parsed.guide) && !Array.isArray(parsed.items)) { res.status(200).json({ aisle: '', items: [] }); return; }   // called a guide, with next to nothing on it
     if (!parsed || !Array.isArray(parsed.items)) {
       console.error(ai.name + ' unreadable, reply length ' + String(reply).length);
       return fail(res, 502, 'unreadable', 'Parse failed');

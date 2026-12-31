@@ -15,7 +15,8 @@
    - any member saves their own style from the menu (made by them, and their phone follows it); they can change or delete
      their own style but not someone else's, cannot take another's style's name, and never see Make default;
    - the owner can change or delete anyone's style and make any one the default;
-   - no console error. */
+   - no console error. 
+   SUPERSEDED by v4.12: the row of styles also holds two that come with the app (claude-light, claude-dark; v412.js). Still protects: the list's own, in their order. */
 const { openSettings, openLook } = require('./_nav.js');   // SUPERSEDED by v3.96: what the ⋯ held is reached where it is now
 const { chromium } = require(require.resolve('playwright', { paths: [__dirname, '/opt/node22/lib/node_modules', '/tmp'] }));
 const ST = require('./_styles.js');   // v3.74: styles are managed from their chips now
@@ -47,7 +48,7 @@ const MKT = { ml_fill_v141: "1", ml_fill: "empty" }, BOLD = { ml_fill_v141: "1",
     const looksOf = p => p.evaluate(() => (JSON.parse(localStorage.getItem('ml_cache_v101')).looks) || {});
     /* SUPERSEDED by v4.04 (O: the gear opens Settings at once; there is no ⋯ menu): its styles are the first row of Settings, .optstytop; "the menu" below is that row */
     const menu = async p => { await openSettings(p, true); await p.waitForTimeout(500); };
-    const menuChips = p => p.evaluate(() => { const r = document.querySelector('.optstytop'); return r ? [...r.querySelectorAll('.stylechips > button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) : null; });
+    const menuChips = p => p.evaluate(() => { const r = document.querySelector('.optstytop'); return r ? [...r.querySelectorAll('.stylechips > button')].filter(b => !/^claude-/.test(b.dataset.styleUse || '')).map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : '')) : null; });
     const advanced = async p => { await openSettings(p, true); await p.waitForTimeout(700); await p.click('#optLook'); await p.waitForTimeout(700); };
     const T = Date.now();
     const styles = (over) => Object.assign({ '#styles': { at: T, by: 'O', def: 'm', list: [{ id: 'm', name: 'Market', keys: MKT, at: T }, { id: 'b', name: 'Bold', keys: BOLD, at: T }] }, '*': { at: T, by: 'O', keys: MKT } }, over || {});

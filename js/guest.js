@@ -1,9 +1,9 @@
 /* What someone sees who opens a shared link (v4.11, s.html): one recipe, one week, one list or one occasion, and nothing else of the person who shared it. Works in any browser, with no app and
    no account: a quiet anonymous sign-in, so what a guest takes or ticks is their own record (shares/{id}/parts/{uid}). Light on purpose: it loads none of the app, and has its own few words
    in French. Names come from whoever has the link, so everything goes through esc(). */
-import { firebaseConfigFor, isPreviewHost } from "./env.js?v=4.11";
-import { col, listen, listenAll, put, ref, storeInit } from "./store.js?v=4.11";
-import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.11";
+import { firebaseConfigFor, isPreviewHost } from "./env.js?v=4.12";
+import { col, listen, listenAll, put, ref, storeInit } from "./store.js?v=4.12";
+import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.12";
 /* the live project's web config, public by design: the same as in index.html (a suite compares the two) */
 const LIVE = { apiKey:"AIzaSyDaDqbsLY2wpWdF28GCfP_-bu7Q5NSHvNY", authDomain:"grocery-list-88109.firebaseapp.com", projectId:"grocery-list-88109", storageBucket:"grocery-list-88109.firebasestorage.app", messagingSenderId:"237398844171", appId:"1:237398844171:web:2a922c658eb04e1fb1780e" };
 const SITE_KEY = "6LcX4vwtAAAAACbmrxOgibD3Gv8wOrIrUc-icGU9", FB = "/vendor/firebasejs/10.12.2/firebase-", FR = /^fr/i.test(navigator.language||""), LOC = (()=>{ try{ new Date().toLocaleDateString(navigator.language); return navigator.language||"en"; }catch(e){ return FR ? "fr" : "en"; } })();   // some browsers give a language no date can be written in
@@ -24,11 +24,12 @@ const av = n => `<i class="av" style="--h:${[...String(n)].reduce((a, c)=>(a*31+
 const thumb = (r, dish) => { const p = safe(r && r.p); return p ? `<img class="pic" src="${esc(p)}" alt="">` : `<i class="pic" aria-hidden="true">${dish ? "🍽️" : "🧺"}</i>`; };
 const head = (h, sub) => `<p class="from">${esc(tf("From {x}", { x:D.by||t("Someone") }))}</p><h1>${esc(h)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
 const foot = k => `<div class="foot"><a class="big" href="/?keep=${id}">${t(k)}</a><p class="hint">${t("Opens Market List, a shopping list and meal planner. No account needed.")}</p>${/iPhone|iPad/.test(navigator.userAgent) ? `<p class="hint">${t("Market List on your Home Screen? Copy the link, then in the app open Your lists and Join with a link.")}</p><button class="two" id="copy">${t("Copy the link")}</button>` : ""}</div>`;
-const ingRows = (L, k) => `<div class="card">${L.map((i, x)=>k ? `<button class="row${got(k, x) ? " on" : ""}" data-got="${esc(k)}:${x}" aria-pressed="${got(k, x)}"><i class="tick">${OK}</i><span><b>${esc(cap(i.n))}</b></span><em>${esc(amount(i))}</em></button>` : `<div class="row"><span><b>${esc(cap(i.n))}</b></span><em>${esc(amount(i))}</em></div>`).join("")}</div>`;
+const ingAmt = i => i.w || (+i.q>1 ? String(i.q) : "");   // v4.12: a recipe's weight is the whole of it, as on the app's recipe page: "450 g" of 3 potatoes, not "450 g × 3"
+const ingRows = (L, k) => `<div class="card">${L.map((i, x)=>k ? `<button class="row${got(k, x) ? " on" : ""}" data-got="${esc(k)}:${x}" aria-pressed="${got(k, x)}"><i class="tick">${OK}</i><span><b>${esc(cap(i.n))}</b></span><em>${esc(ingAmt(i))}</em></button>` : `<div class="row"><span><b>${esc(cap(i.n))}</b></span><em>${esc(ingAmt(i))}</em></div>`).join("")}</div>`;
 const gots = () => parse(ls("ml_ggot_"+id), {}), got = (k, x) => !!gots()[k+":"+x];
 const steps = r => (r.st||[]).length ? `<h2>${t("Method")}</h2><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>` : "";
 function recipe(r, top, ing){ const p = safe(r.p); return `${p ? `<img class="hero" src="${esc(p)}" alt="">` : ""}${top}${r.d ? `<p>${esc(r.d)}</p>` : ""}<h2>${t("Ingredients")} <em>${esc(tf("for {n}", { n:ing ? ing.f : r.s||4 }))}</em></h2>${ingRows(ing ? ing.l : r.ing||[])}${steps(r)}${/^https?:\/\//.test(r.src||"") ? `<p class="hint"><a href="${esc(r.src)}" target="_blank" rel="noopener noreferrer">${t("The original recipe")}</a></p>` : ""}`; }
-const backB = () => `<button class="back" id="back">‹ ${t("Back")}</button>`;
+const backB = () => `<button class="back" id="back" aria-label="${t("Back")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
 
 const V = { recipe(){ return recipe(J, head(D.n, [J.cu ? cap(J.cu) : "", J.m ? tf("{n} min", { n:J.m }) : ""].filter(Boolean).join(" · ")))+foot("Keep this recipe"); },
   week(){ const R = J.rec||{}; if(view && R[view]) return backB()+recipe(R[view], `<h1>${esc(R[view].n)}</h1>`); const S = { breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner", snack:"Snack" };

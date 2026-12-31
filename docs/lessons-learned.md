@@ -597,3 +597,7 @@ the household asked for is not a lesson.*
 122. **A test database that answers later than the real one invents bugs, and one that shares too much hides them.** The first small database for two phones sent a phone its own older write back,
     which the real one never does, and it shared every test phone's list because they all have the same code. *Rule:* a stand-in applies a write at once on the phone that made it, holds back
     its echo, and shares only what the suite is about. *Guard:* `_open.js` `db`, used by v411o, v411p and v411q.
+123. **A place typed by hand is checked against the map.** The app's own spot for Coles Vic Garden stood a kilometre from the shop, further than "you are here" reaches (250 m), so the shop was
+    never found by itself there and nothing said why. *Rule:* a place built into the app is compared with the map that is in the app too. *Guard:* v412 stands at the map's spot and looks for the shop.
+124. **An amount has one meaning per kind of line.** On a list, "450 g" and 3 are three packs of 450 g; in a recipe they are three potatoes that weigh 450 g together. The page a guest sees used the
+    list's words for a recipe ("450 g × 3"). *Rule:* a recipe's weight is the whole of it, wherever it is written. *Guard:* v411p's shared recipe has a count and a weight.

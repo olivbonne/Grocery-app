@@ -39,6 +39,8 @@
     --done-bg:#EDE7D6; --done-line:#E4DDCB; --done-text:#A49E8E; --done-edge:#C9C2AE;
     --mic-img:url('img/mic-light.png');
     --glass-bg:rgba(252,249,240,.62); --glass-brd:rgba(255,255,255,.55); --glass-hi:rgba(255,255,255,.75); --glass-blur:16px;
+    --back-bg:var(--card); --back-brd:var(--line);   /* v4.12: the round way back */
+    --accent-tx:var(--accent);   /* v4.12: the accent as words on a page or a card: the same, unless a palette's fill is too dark to read as text */
   }
   body.dark, html.dark{
     --ink:#E7EEE5; --paper:#141C18; --accent:#E2502C;
@@ -47,6 +49,25 @@
     --done-bg:#212E28; --done-line:#33433B; --done-text:#7E9286; --done-edge:#52685C;
     --mic-img:url('img/mic-dark.png');
     --glass-bg:rgba(22,30,26,.66); --glass-brd:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.14);
+    --back-bg:var(--chip);
+  }
+  /* v4.12: the palette of the styles Claude light and Claude dark (js/look.js, PALS; ml_pal). A palette goes over Light and over Dark, so Theme still turns one into the
+     other. The colours were measured in O's two pictures: the page F6F6F6 / 191919, a card FFFFFF / 202020, a dividing line E5E5E5 / 373737, words 191919 / F6F6F6, grey
+     words 5F5F5F / A6A6A6, the round button's fill 373737, a switch 5C5B60. The slider's blue is 407BD9; the accent is that blue made dark enough to be read against
+     (4.5:1 as words on the light page, and under white words on both). */
+  html[data-pal="claude"], body[data-pal="claude"]{
+    --ink:#191919; --paper:#F6F6F6; --accent:#2C66C4; --card:#FFFFFF; --line:#E5E5E5; --chip:#ECECEC; --muted:#5F5F5F; --muted2:#666666;
+    --btn:#191919; --btn-text:#FFFFFF; --on-accent:#FFFFFF; --cattext:var(--ink);
+    --done-bg:#EFEFEF; --done-line:#E5E5E5; --done-text:#6A6A6A; --done-edge:#C6C6C6;
+    --glass-bg:rgba(250,250,250,.9); --glass-brd:rgba(255,255,255,.7); --glass-hi:rgba(255,255,255,.85); --scrim:20,20,20; --go:#237A35;
+    --fc-paper:#FFFFFF; --fc-rust:#191919; --back-bg:#FBFBFB; --back-brd:#D2D2D2;
+  }
+  html.dark[data-pal="claude"], body.dark[data-pal="claude"]{
+    --ink:#F6F6F6; --paper:#191919; --accent:#3A73CF; --accent-tx:#74A5F2; --card:#202020; --line:#373737; --chip:#2E2E2E; --muted:#A6A6A6; --muted2:#A1A1A1;
+    --btn:#5C5B60;
+    --done-bg:#1D1D1D; --done-line:#303030; --done-text:#8C8C8C; --done-edge:#555555;
+    --glass-bg:rgba(36,36,36,.74); --glass-brd:rgba(255,255,255,.09); --glass-hi:rgba(255,255,255,.08);
+    --back-bg:#373737; --back-brd:#474747;
   }
   /* === Named themes (palette only — dark family also gets the .dark class from applyTheme) === */
   /* v1.42 item 6: the "mono" and "calm" token blocks lived here. Both themes were removed — calm
@@ -160,7 +181,7 @@
   .smartcheck.on { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   .smartchip.off { opacity:.45; }
   .smarthd { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 0 8px; }
-  .smarthd button { border:none; background:transparent; color:var(--accent); font-weight:800;
+  .smarthd button { border:none; background:transparent; color:var(--accent-tx); font-weight:800;
     font-size:13px; padding:6px 2px; font-family:'Outfit',system-ui,sans-serif; }
   .smartedit{ padding:4px 14px 10px 16px; animation:rise .15s ease; }   /* v2.67: Edit item's rows */
   .smartedit .edtitle { font-size:17px; }
@@ -241,13 +262,13 @@
      cart moves left by that much and "Shop" sits under the basket and its wheels. */
   .bottomnav .cartwrap { left:-2.6px; height:26px; }
   .bottomnav .navico { flex:none; display:block; }
-  .cartcount { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:3px; font-size:11px; font-weight:800; color:var(--accent); line-height:1; white-space:nowrap; }
+  .cartcount { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:3px; font-size:11px; font-weight:800; color:var(--accent-tx); line-height:1; white-space:nowrap; }
   .cartbadge { position:absolute; top:-7px; right:-12px; min-width:17px; height:17px; padding:0 5px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:10px; font-weight:800; line-height:1; white-space:nowrap; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
   .baheadchip { background:transparent !important; border:1.5px solid var(--muted) !important; color:var(--muted) !important; }
   .baheadchip .cname, .baheadchip .cnum, .baheadchip .cemoji { color:var(--muted) !important; }
   .basub { margin-left:6px; font-size:10px; font-weight:700; color:var(--muted2); background:var(--chip); border-radius:6px; padding:1px 6px; }
   .sweepbtn { width:100%; padding:12px; border-radius:14px; border:none; background:var(--btn); color:var(--btn-text); font-weight:800; font-size:14px; }
-  .sweepbanner { background:#2F9E44; color:#fff; margin-top:12px; }
+  .sweepbanner { background:var(--go, #2F9E44); color:#fff; margin-top:12px; }
   .optrow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
   .optrow.optnl { border-bottom:none; }
   .optlabel { font-weight:700; font-size:15px; }   /* v2.30: was 14px — too small (the household) */
@@ -364,7 +385,7 @@
   .listrow.cur { border-color:var(--accent); }
   .listrow-name { flex:1; min-width:0; text-align:left; border:none; background:transparent; color:var(--text); font-weight:700; font-size:15px; padding:6px 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .listrow .iconmini { width:30px; height:34px; flex:none; }
-  .listrow-cur { font-size:11px; color:var(--accent); font-weight:800; margin-left:6px; }
+  .listrow-cur { font-size:11px; color:var(--accent-tx); font-weight:800; margin-left:6px; }
   .listrow-go { color:var(--muted); font-size:18px; }
   /* v1.81 switcher rows: name over count, selection as a radio on the right */
   .listpick { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 13px;
@@ -372,7 +393,7 @@
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
   /* v2.56 item 3: the current list is obvious — solid accent border, an accent tint, its name in the accent */
   .listpick.cur { border:2px solid var(--accent); background:color-mix(in srgb, var(--accent) 12%, var(--card)); padding:10.5px 12.5px; }
-  .listpick.cur .lp-name { color:var(--accent); }
+  .listpick.cur .lp-name { color:var(--accent-tx); }
   .listpick .lp-more { flex:none; width:36px; height:36px; margin:-6px -6px -6px 0; display:flex; align-items:center; justify-content:center;
     border:none; border-radius:50%; background:transparent; color:var(--muted); }
   .lp-share { flex:none; display:inline-flex; align-items:center; gap:7px; min-height:44px; margin:-8px 0; padding:0 14px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:15px; font-weight:700; }
@@ -402,7 +423,7 @@
      stop off the end of the word, which is a piece of the wordmark, not a separate object. */
   .lschev { display:inline-flex; align-items:center; opacity:.5; flex:none; margin-left:6px;
     align-self:center; }
-  .dot { color:var(--accent); }
+  .dot { color:var(--accent-tx); }
   /* v3.93 (the household, from the top bar mock-ups: A): one row on Shop and Plan. The name takes what is left and is cut with an ellipsis; the count beside
      it and the buttons never shrink. The buttons sit on one tile, and it and the ⋯ take "Buttons at the top" (--toptile). */
   .topfix header.onerow { gap:6px; }
@@ -500,7 +521,7 @@
   .suggest:empty { display:none; }
   .sugchip { flex:none; padding:7px 12px; border-radius:999px; border:1.5px solid var(--line); background:var(--card);
     color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
-  .sugchip.sugba { border-color:var(--accent); color:var(--accent); font-weight:800; }
+  .sugchip.sugba { border-color:var(--accent); color:var(--accent-tx); font-weight:800; }
   .cicon { object-fit:contain; border-radius:3px; vertical-align:middle; display:inline-block; }
   .iconbtn img.uiicon { width:18px; height:18px; object-fit:contain; display:block; }
   .iconbtn img.uiicon2 { width:18px; height:18px; object-fit:contain; display:block; }
@@ -648,7 +669,7 @@
     background:var(--card); color:var(--text); font-family:'Outfit',system-ui,sans-serif;
     font-weight:700; font-size:13.5px; white-space:nowrap;
     display:flex; align-items:center; justify-content:center; gap:6px; }
-  .pimp.on { border-color:var(--accent); color:var(--accent); }
+  .pimp.on { border-color:var(--accent); color:var(--accent-tx); }
   .pimppanel { display:flex; gap:8px; align-items:stretch; margin:0 0 12px; }
   .pimppanel.col { flex-direction:column; }
   /* v2.00 item 3b: Find/Read it is the SECOND filled button in this sheet, and the one that actually
@@ -662,7 +683,7 @@
   .pingrow { display:flex; gap:8px; align-items:center; }
   .pingrow #paIngIn { flex:1; }
   .pimpnote { margin:0 0 10px; font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.45; }
-  .pimpnote.err { color:var(--accent); }
+  .pimpnote.err { color:var(--accent-tx); }
   .precwrap { display:inline-flex; align-items:stretch; }
   /* v2.03: the recipe sheet's "choose" step — saved recipes as full-width rows, quiet text buttons. */
   /* v2.05: "Your recipes" fold + sort. The sort's on-state is outlined like .slotseg — no accent on the choose step. */
@@ -673,12 +694,12 @@
   .recsort button{flex:none;padding:7px 14px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);color:var(--text);font-size:13px;font-weight:600}
   .recsort button.on{border:2px solid var(--ink);font-weight:800}
   .patext{background:none;border:0;padding:6px 2px;color:var(--text);font-weight:700;font-size:14px}
-  .paback{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
+  .paback{ margin-right:10px; vertical-align:middle; }
   .precwrap .sugchip { border-top-right-radius:0; border-bottom-right-radius:0; }
   .precdel { flex:none; padding:0 10px; border:1.5px solid var(--line); border-left:none;
     border-top-right-radius:999px; border-bottom-right-radius:999px;
     background:var(--card); color:var(--muted2); font-weight:800; font-size:15px; line-height:1; }
-  .precdel:active { color:var(--accent); }
+  .precdel:active { color:var(--accent-tx); }
   /* v2.03: beside a recipe row (manage mode) the delete stands on its own, not glued to a chip. */
   .patext svg { vertical-align:-3px; }
   /* v2.03: the ingredient Add sits beside a 46px box and matches it, rather than floating at half height. */
@@ -699,13 +720,13 @@
   .predict-top { display:flex; align-items:center; justify-content:space-between; }
   .predict-ttl { font-size:14px; font-weight:800; color:var(--text); }
   .predict-ttl svg { vertical-align:-3px; }
-  .predict-why { border:none; background:transparent; color:var(--accent); font-size:12px; font-weight:800; padding:2px 4px; }
+  .predict-why { border:none; background:transparent; color:var(--accent-tx); font-size:12px; font-weight:800; padding:2px 4px; }
   .predict-whytxt { font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.5; }
   .predict-list { display:flex; flex-wrap:wrap; gap:7px; }
   .predchip { display:inline-flex; align-items:stretch; border-radius:999px; overflow:hidden; border:1.5px solid var(--accent); }
   .predchip-add { border:none; background:transparent; color:var(--text); font-weight:700; font-size:13px;
     padding:8px 4px 8px 12px; display:inline-flex; align-items:center; gap:6px; }
-  .predchip-plus { color:var(--accent); font-weight:900; font-size:15px; }
+  .predchip-plus { color:var(--accent-tx); font-weight:900; font-size:15px; }
   .predchip-cad { color:var(--muted2); font-weight:700; font-size:11px; }
   .predchip-x { border:none; background:transparent; color:var(--muted2); font-size:15px; font-weight:800; padding:0 10px 0 6px; }
   .predict-hide { align-self:flex-start; border:none; background:transparent; color:var(--muted); font-size:12px; font-weight:700; padding:2px 2px; }
@@ -739,7 +760,7 @@
   .undobtn { margin-left:10px; background:rgba(255,255,255,.22); border:none; color:#fff; font-weight:800;
     font-size:13px; padding:4px 12px; border-radius:999px; white-space:nowrap; flex:none; }
   .toast > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .sheet-bg { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); background:rgba(33,53,31,.45); display:flex; align-items:flex-end;
+  .sheet-bg { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); background:rgba(var(--scrim, 33,53,31),.45); display:flex; align-items:flex-end;
     justify-content:center; z-index:50; }
   .sheet { background:var(--paper); width:100%; max-width:480px; border-radius:22px 22px 0 0;
     padding:18px 18px calc(28px + env(safe-area-inset-bottom)); animation:rise .18s ease;
@@ -793,17 +814,12 @@
   .onb p.rpterr { color:#C24A33; font-size:15px; font-weight:700; }
   .onb .invapp { margin-top:28px; }
   .iconbtn.on { background:var(--accent); color:var(--on-accent); }
-  /* v1.58 item 2: the back chevron was a 20px glyph in an 8px pad — a small target for the control
-     that leaves the page. 30px glyph, 44px tall, which is the minimum comfortable touch target. */
-  /* v1.79 item 2: an optical nudge, not a layout change. The button box is already centred on the
-     title's; it is the glyph inside it that sits low — measured, the chevron's ink centre falls 3.5px
-     below its line box's centre against the title's 2.0px. bottom padding lifts the centred content by
-     half its value, and 5px is what measuring the painted pixels asked for — the first estimate of
-     3px came from the font's own metrics and left the arrow 1.25px low, because the title's ink band
-     is its capitals (no descender in "Groceries.") rather than the em box those metrics describe. The 44px hit area is untouched. */
-  .backbtn { border:none; background:transparent; color:var(--text); font-weight:800; font-size:30px;
-    line-height:1; border-radius:12px; padding:0 12px 5px; min-height:44px; min-width:44px;
-    display:inline-flex; align-items:center; justify-content:center; }
+  /* v4.12 (O, from pictures of another app: "The top arrow back should be a circle with arrow inside"): the way back at the top of a page is one round button, the
+     same everywhere: 44px, which is also its place to tap. Over a photo and in the slim bar of a recipe it was round already (.rpback, .rpbarback). */
+  .backbtn, .rwback, .paback { flex:none; box-sizing:border-box; width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid var(--back-brd); border-radius:50%; background:var(--back-bg); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  :is(.backbtn, .rwback, .paback):focus-visible { border-radius:50%; }
+  :is(.backbtn, .rwback, .paback) > svg { width:22px; height:22px; margin-left:-2px; }
   /* v1.82 the Plan tab: a week of days, each a row you can add to */
   .planweek { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 14px; }
   .planweek .pwlbl { flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--text);
@@ -908,7 +924,7 @@
   /* v3.89 added while you shop: the line that counts it, and Show */
   .tripnew { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; margin:0 0 10px; padding:8px 14px; box-sizing:border-box;
     border:1.5px dashed var(--accent); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; text-align:left; }
-  .tripnew b { color:var(--accent); font-weight:800; }
+  .tripnew b { color:var(--accent-tx); font-weight:800; }
   .shopnow { display:flex; flex-direction:column; gap:4px; margin:0 0 10px; padding:9px 12px; border-radius:12px; background:var(--chip); color:var(--text); font-size:13px; font-weight:700; }
   /* v2.24 What we spend: month chips, the month's total, a bar per store and per category */
   .spmonths { display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; }
@@ -931,13 +947,13 @@
   .amread { min-height:18px; margin:8px 2px 0; font-size:12.5px; font-weight:600; color:var(--muted2); display:flex; align-items:center; gap:6px; }
   /* on a preview the version stands under the gear, so nobody takes one for the real list (v3.05) */
   .smwrap { position:relative; display:inline-flex; }
-  .appver { position:absolute; top:100%; right:0; margin-top:-3px; font-size:10.5px; font-weight:700; white-space:nowrap; pointer-events:none; letter-spacing:.02em; color:var(--accent); }
+  .appver { position:absolute; top:100%; right:0; margin-top:-3px; font-size:10.5px; font-weight:700; white-space:nowrap; pointer-events:none; letter-spacing:.02em; color:var(--accent-tx); }
   /* v3.93: the shops, from the pin in the top bar */
   .sprows { border:1.5px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden; }
   .sprow1 { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:50px; padding:8px 14px; border:none; border-top:1px solid var(--line);
     background:none; color:var(--text); font:inherit; font-size:16px; font-weight:700; text-align:left; }
   .sprow1:first-child { border-top:none; } .sprow1 > span { min-width:0; overflow-wrap:anywhere; } .sprow1 small { flex:none; font-size:14px; font-weight:600; color:var(--muted); }
-  .sprow1.on { color:var(--accent); } .sprow1.on::after { content:"✓"; font-weight:800; } .sprow1.on small { margin-left:auto; }
+  .sprow1.on { color:var(--accent-tx); } .sprow1.on::after { content:"✓"; font-weight:800; } .sprow1.on small { margin-left:auto; }
   #spSheet .smaddrow { margin-top:10px; }
   /* Camera, Photo library, File (js/photoask.js) */
   .phtitle { font-weight:800; font-size:17px; margin-bottom:10px; } .phway { justify-content:flex-start; min-height:54px; } .phway svg { flex:none; } .photoask .optaction { margin-top:12px; }
@@ -1004,7 +1020,7 @@
   .rcmiss{margin-top:4px;color:var(--muted2);font-weight:600}
   .rccart{display:block;margin-top:4px;width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:700;color:var(--text);background:var(--chip);border:none;border-radius:9px;padding:5px 8px}   /* 16px: iOS zooms into a smaller field */
   .rccart.guess{outline:1.5px dashed var(--accent);outline-offset:-1.5px}
-  .rcguess{display:block;font-size:11.5px;font-weight:700;color:var(--accent);margin-top:2px}
+  .rcguess{display:block;font-size:11.5px;font-weight:700;color:var(--accent-tx);margin-top:2px}
   /* v2.31 a membership card at the till: black on white whatever the theme — a scanner needs it (the one place colours are not tokens) */
   .cardface{background:#fff;border-radius:14px;padding:14px 10px 10px;text-align:center}
   /* v3.03: My cards — two columns of tiles in the programme's colour, the name in the tile */
@@ -1014,7 +1030,7 @@
   .cardtile-n { font-weight:800; font-size:17px; line-height:1.15; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .cardtile-tools { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:space-between; gap:4px; padding:4px; background:rgba(0,0,0,.28); }
   .cardtile-tools button { border:0; background:rgba(255,255,255,.9); color:#21351F; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
-  .cardtile-add { border:1.5px dashed var(--accent); background:transparent; color:var(--accent); font-weight:800; font-size:15px; justify-content:center; align-items:center; cursor:pointer; }
+  .cardtile-add { border:1.5px dashed var(--accent); background:transparent; color:var(--accent-tx); font-weight:800; font-size:15px; justify-content:center; align-items:center; cursor:pointer; }
   .cardtile:has(.cardtile-tools) .cardtile-open { padding-bottom:46px; }
   /* v2.37 (item 3, option A): the programme's colour and name above the barcode */
   .cardband{display:flex;align-items:center;margin:-14px -10px 12px;padding:11px 14px;border-radius:14px 14px 0 0;text-align:left}
@@ -1546,7 +1562,7 @@
   .navdiv { width:1px; height:28px; background:var(--line); border-radius:1px; }
   .navstat { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     padding:6px 0; line-height:1; }
-  .navstat-n { font-size:17px; font-weight:900; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .navstat-n { font-size:17px; font-weight:900; color:var(--accent-tx); font-variant-numeric:tabular-nums; }
   .navstat-l { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.2px; }
   /* v1.08 line-list display — one item per row */
   .zoomer.linelist .pills { flex-direction:column; align-items:stretch; }
@@ -1667,7 +1683,7 @@
   .addfan { position:fixed; inset:0 0 calc(-1 * var(--short, 0px)); z-index:48; }
   .addfan.turns { touch-action:none; user-select:none; -webkit-user-select:none; }
   .addfan.peek { pointer-events:none; }
-  .fandim { position:absolute; inset:0; background:rgba(33,53,31,.55); touch-action:none; }
+  .fandim { position:absolute; inset:0; background:rgba(var(--scrim, 33,53,31),.55); touch-action:none; }
   .bottomnav.fanbar { --first:max(78px, calc(var(--navh, 66px) / 2 + 44px)); --mid:calc(9px + var(--navh, 66px) / 2); height:var(--navh, 66px); box-sizing:border-box; background:none; border-color:transparent; box-shadow:none;
     -webkit-backdrop-filter:none; backdrop-filter:none; pointer-events:none; }
   .fanbar > button { pointer-events:auto; }
@@ -2146,8 +2162,8 @@
     background:var(--chip); color:var(--text); font-weight:900; font-size:15px; }
   .addrow-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .addrow-meta { flex:none; font-size:12.5px; font-weight:800; color:var(--muted2); }
-  .addrow-cad { flex:none; font-size:11px; font-weight:800; color:var(--accent); border:1.5px solid var(--accent); border-radius:999px; padding:2px 8px; }
-  .addrow.addtyped { border-style:dashed; border-color:var(--accent); color:var(--accent); }
+  .addrow-cad { flex:none; font-size:11px; font-weight:800; color:var(--accent-tx); border:1.5px solid var(--accent); border-radius:999px; padding:2px 8px; }
+  .addrow.addtyped { border-style:dashed; border-color:var(--accent); color:var(--accent-tx); }
   .addrow.addtyped .addrow-plus { background:var(--accent); color:var(--on-accent); }
   /* v1.09/1.14 page-slide transitions (Lists ▸ Plan ▸ Shop) — single-layer slide of the incoming .wrap */
   @keyframes tickpop { 0%{transform:scale(.5)} 55%{transform:scale(1.3)} 100%{transform:scale(1)} }
@@ -2209,7 +2225,7 @@
   .talkrow { padding:4px 4px 4px 10px; }
   .talkname { flex:1; min-width:0; min-height:40px; padding:4px 0; border:none; background:transparent; color:var(--text); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
   .talkbin { flex:none; width:44px; height:44px; border:none; background:transparent; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .talksheet .voicewave { gap:4px; color:var(--accent); }
+  .talksheet .voicewave { gap:4px; color:var(--accent-tx); }
   .talksheet .voicewave i, .talksheet.on .voicewave i { width:4px; height:34px; opacity:1; transform:scaleY(.12); transition:transform .09s linear; animation:none; }
   .talkadd { flex:1; margin:0; min-height:52px; background:var(--accent); color:var(--on-accent, #fff); border-color:var(--accent); display:flex; align-items:center; justify-content:center; gap:8px; }
   .talkadd[disabled] { opacity:.5; }
@@ -2682,7 +2698,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwq input::placeholder { text-overflow:ellipsis; }
 #webForm { gap:6px; }
 /* Add a recipe, one page: the box, the five sites as filters, and one button that says what it will do */
-.rwtop { display:flex; align-items:center; gap:4px; margin:0 0 8px; }
+.rwtop { display:flex; align-items:center; gap:10px; margin:0 0 8px; }
 .rwtop h2 { margin:0; font-size:21px; font-weight:800; }
 .rwbox { display:flex; align-items:flex-start; gap:4px; min-height:54px; box-sizing:border-box; padding:4px 4px 4px 14px; border:2px solid var(--ink); border-radius:18px; background:var(--card); }
 .rwbox textarea { flex:1; min-width:0; min-height:42px; max-height:170px; box-sizing:border-box; padding:10px 0; border:none; outline:none; resize:none; background:transparent; color:var(--text); font-family:inherit; font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
@@ -2704,7 +2720,6 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwadd { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 14px; border:1.5px solid var(--accent); border-radius:14px; background:var(--accent); color:var(--on-accent); font-family:inherit; font-weight:800; font-size:14px; white-space:nowrap; }
 .rwadd.quiet { background:var(--card); border-color:var(--line); color:var(--text); }
 .rwfindrow.two > .rwadd { flex:1; } #prSkip { margin-left:auto; }
-.rwback { flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:46px; margin-left:-8px; border:none; background:transparent; color:var(--text); }
 /* v4.11: Recipes is one page: yours, the Archive's row, then the ideas */
 .rwsh { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; margin:10px 0 0; } .rwsh h2 { margin:0; min-width:0; overflow-wrap:anywhere; font-family:'Outfit',system-ui,sans-serif; font-size:19px; font-weight:800; } .rwsh span { font-size:14px; font-weight:700; color:var(--muted2); }
 .rwsh button { flex:none; min-height:44px; padding:0 2px 0 10px; border:none; background:transparent; color:color-mix(in srgb, var(--accent) 80%, var(--ink)); font-family:inherit; font-size:15px; font-weight:800; }
@@ -2780,7 +2795,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .rwfood.c1 { aspect-ratio:auto; min-height:68px; flex-direction:row; justify-content:flex-start; gap:12px; padding:8px 16px; border-radius:14px; text-align:left; }
 .rwpin.add { color:var(--on-accent); }
 .rwpin.add::before { background:var(--accent); }
-.rwsaved { position:absolute; top:9px; left:9px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--paper); color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
+.rwsaved { position:absolute; top:9px; left:9px; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--paper); color:var(--accent-tx); box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
 .rwsaved + .rwlogo { left:54px; }
 /* v3.88: how long ago, in place of the bookmark while Saved is in that order; and the sort button beside Search, with its menu */
 .rwago { position:absolute; top:9px; left:9px; max-width:calc(100% - 66px); box-sizing:border-box; padding:5px 10px; border-radius:99px; background:var(--paper); color:var(--ink); font-size:12.5px; font-weight:800; line-height:1.2; box-shadow:0 1px 4px rgba(0,0,0,.28); pointer-events:none; }
@@ -2938,7 +2953,7 @@ html[data-theme="ink"] .pchip .pctick, html[data-theme="noir"] .pchip .pctick { 
 .socrow button { display:flex; align-items:center; gap:6px; min-width:44px; min-height:44px; padding:0 9px; border:none; background:transparent; color:var(--text); font-family:inherit; font-size:15.5px; font-weight:700; }
 .socth.dn { transform:rotate(180deg); }
 .socrow .on svg path { fill:currentColor; }
-.socrow .on.sv svg { color:var(--accent); }
+.socrow .on.sv svg { color:var(--accent-tx); }
 .socrow .on.up svg, .socbox .up { color:color-mix(in srgb, #1F8A4C 78%, var(--text)); }
 .socrow .on.dn svg, .socbox .dn { color:color-mix(in srgb, #D0281C 78%, var(--text)); }
 .socwho { display:flex; align-items:center; gap:10px; margin:0 0 10px; color:var(--text); font-size:14px; font-weight:600; line-height:1.35; }
@@ -3470,6 +3485,9 @@ html[data-theme="ink"] .optic, html[data-theme="noir"] .optic { background:var(-
 .optpage .optcell { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 14px; border:none; border-top:1px solid var(--line); border-radius:0; background:var(--card); }
 .optpage .optcell.cdtop { border-top:none; margin-top:12px; border-top-left-radius:18px; border-top-right-radius:18px; }
 .optpage .optcell.cdend { border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
+/* v4.12: the Claude styles' Settings cards, as round as in O's pictures (26 of 402 points) */
+[data-pal="claude"] .optpage :is(.optstytop, .optcell.cdtop) { border-top-left-radius:26px; border-top-right-radius:26px; }
+[data-pal="claude"] .optpage :is(.optstytop, .optcell.cdend) { border-bottom-left-radius:26px; border-bottom-right-radius:26px; }
 .optpage .optgrpbody[data-layer="look"] > .optcell { min-height:40px; padding:4px 14px; }   /* Advanced look: many short rows, kept close */
 .optpage .optgrpbody[data-layer="look"] > .optsub { margin-top:14px; }
 .optpage .optgrpbody > .optsub { margin:20px 14px 7px; font-size:14px; font-weight:700; color:var(--muted); }
@@ -3629,7 +3647,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .mspage .shop { padding:0; min-height:0; } .mspage .zoomer { width:100%; min-height:0; padding:0; }
 .msrow { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:12px 0 0; padding:8px 14px; text-align:left; font-size:15.5px; font-weight:700; }
 .msrow > span { flex:1; min-width:0; overflow-wrap:anywhere; } .msrow > svg { flex:none; } .msrow small { display:block; margin-top:2px; font-size:13.5px; font-weight:600; color:var(--muted); } .msrow em { font-style:normal; color:var(--muted); }
-.msspare { border:1.5px solid var(--line); border-radius:14px; } .msspare button { flex:none; min-height:44px; padding:0 4px; border:none; background:transparent; color:var(--accent); font:inherit; font-weight:800; }
+.msspare { border:1.5px solid var(--line); border-radius:14px; } .msspare button { flex:none; min-height:44px; padding:0 4px; border:none; background:transparent; color:var(--accent-tx); font:inherit; font-weight:800; }
 .mschips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; } .mschips .storechip { min-height:44px; }
 .msfoot { position:sticky; bottom:0; padding:10px 16px calc(6px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--paper); } .msfoot .newlist { width:100%; min-height:52px; margin:0; }
 .mslnk { display:block; width:100%; min-height:44px; border:none; background:transparent; color:var(--muted); font:inherit; font-size:14.5px; font-weight:600; } .msask { margin-top:12px; }
@@ -3654,7 +3672,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .btline:first-child { border-top:none; }
 .btface { flex:none; width:58px; height:58px; overflow:hidden; border-radius:13px; } .btface > * { width:100%; height:100%; object-fit:cover; display:block; }
 .bttx { flex:1; min-width:0; } .bttx b { display:block; font-size:17px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; } .bttx small { display:block; margin-top:2px; font-size:14px; font-weight:600; line-height:1.3; color:var(--muted2); }
-.btline.err { flex-wrap:wrap; row-gap:8px; } .btline.err .bttx { flex:1 1 calc(100% - 80px); } .btbody .sr { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); } .btline.err small { color:var(--accent); }
+.btline.err { flex-wrap:wrap; row-gap:8px; } .btline.err .bttx { flex:1 1 calc(100% - 80px); } .btbody .sr { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); } .btline.err small { color:var(--accent-tx); }
 .btline em { flex:none; font-style:normal; font-size:15px; font-weight:800; }
 .btagain { min-height:44px; padding:0 16px; margin-left:70px; border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); font-family:inherit; font-size:15px; font-weight:700; }
 .btok, .btwt { flex:none; width:26px; height:26px; box-sizing:border-box; display:grid; place-items:center; border-radius:50%; background:var(--ink); color:var(--paper); } .btwt { border:3px solid var(--line); background:transparent; }
@@ -3668,7 +3686,7 @@ html[data-theme="noir"] .optsw:has(> button:first-child.on)::after { background:
 .inbmeta { color:var(--muted2); font-size:13px; } .inbnew { margin-left:6px; padding:2px 8px; border-radius:99px; background:#2F7D3B; color:#fff; font-size:12px; }
 .inbdo { display:flex; align-items:center; justify-content:flex-end; gap:6px; } .inbdo span { margin-right:auto; } .inbdo button { min-width:44px; min-height:44px; padding:0 10px; border:none; background:transparent; color:var(--muted2); font:inherit; font-size:14px; font-weight:700; } .inbdo .inbdel { color:#C0392B; } .dark .inbdo .inbdel { color:#FF8A7A; }
 /* v4.11: your shops (js/shops.js): the page with all of them, a shop's own, and "At Coles?" under the top bar */
-.shpage .shtop { display:flex; align-items:center; gap:6px; flex:none; padding:calc(8px + env(safe-area-inset-top)) 12px 6px; } .shpage .shtop h2 { flex:1; margin:0; text-align:left; font-size:21px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shpage .shtop { display:flex; align-items:center; gap:10px; flex:none; padding:calc(8px + env(safe-area-inset-top)) 12px 6px; } .shpage .shtop h2 { flex:1; margin:0; text-align:left; font-size:21px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .shin { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:6px 14px calc(28px + env(safe-area-inset-bottom)); }
 .shcard { margin:0 0 14px; padding:4px 14px; border-radius:18px; background:var(--card); } .shcard h3 { margin:10px 0 2px; font-size:14px; font-weight:700; color:var(--muted); } .shcard .hint { text-align:left; margin:4px 0 10px; }
 .shoprow { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 0; border:none; border-top:1px solid var(--line); background:none; color:var(--text); font:inherit; font-size:16px; font-weight:600; text-align:left; } .shcard > .shoprow:first-child, .shcard h3 + .shoprow { border-top:none; }
@@ -3685,9 +3703,9 @@ button.hshop::after { content:""; position:absolute; inset:-5px -14px -21px; }
 /* v4.11: three tabs, in place of Plan with its switch */
 .bottomnav.tabs3 .navbtn { min-width:0; padding-left:2px; padding-right:2px; } .title.tabttl { display:inline-block; cursor:default; }
 /* v4.11: occasions (js/occasion.js), the share page (js/sharing.js), a shared recipe */
-.ocday { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:7px 12px; border:none; border-radius:15px; background:color-mix(in srgb, var(--accent) 15%, var(--card)); color:var(--text); font:inherit; text-align:left; } .ocday i { flex:none; display:flex; color:var(--accent); } .ocday span { min-width:0; } .ocday b { display:block; font-size:16px; font-weight:700; overflow-wrap:anywhere; } .ocday small { display:block; margin-top:1px; font-size:13px; color:var(--muted); }
+.ocday { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:7px 12px; border:none; border-radius:15px; background:color-mix(in srgb, var(--accent) 15%, var(--card)); color:var(--text); font:inherit; text-align:left; } .ocday i { flex:none; display:flex; color:var(--accent-tx); } .ocday span { min-width:0; } .ocday b { display:block; font-size:16px; font-weight:700; overflow-wrap:anywhere; } .ocday small { display:block; margin-top:1px; font-size:13px; color:var(--muted); }
 .sheet .ocday { margin:0 0 8px; } .ochd { margin:18px 2px 8px; font-size:17px; font-weight:700; } .ochd em { margin-left:6px; font-style:normal; font-size:14px; font-weight:600; color:var(--muted); }
-.octop { display:flex; align-items:center; gap:4px; flex:none; padding:calc(8px + env(safe-area-inset-top)) 14px 6px; } .octop h2 { flex:1; min-width:0; margin:0; font-size:21px; line-height:1.2; text-align:left; overflow-wrap:anywhere; } .octop h2 small { display:block; margin-top:2px; font-family:inherit; font-size:14px; font-weight:600; color:var(--muted); }
+.octop { display:flex; align-items:center; gap:10px; flex:none; padding:calc(8px + env(safe-area-inset-top)) 14px 6px; } .octop h2 { flex:1; min-width:0; margin:0; font-size:21px; line-height:1.2; text-align:left; overflow-wrap:anywhere; } .octop h2 small { display:block; margin-top:2px; font-family:inherit; font-size:14px; font-weight:600; color:var(--muted); }
 .ocin { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:6px 14px calc(30px + env(safe-area-inset-bottom)); } .ocin .hint { text-align:left; margin:10px 2px; }
 .ocppl { display:flex; align-items:center; margin:0 0 10px; } .ocppl > span { flex:1; min-width:0; margin-left:12px; font-size:14px; line-height:1.35; color:var(--muted); } .ocppl .optaction { flex:none; width:auto; margin:0; padding:0 14px; display:inline-flex; align-items:center; gap:7px; }
 .ocav { flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border:2px solid var(--paper); border-radius:50%; background:hsl(var(--h) 42% 38%); color:#fff; font-style:normal; font-size:13px; font-weight:800; } .ocppl .ocav + .ocav { margin-left:-9px; }
