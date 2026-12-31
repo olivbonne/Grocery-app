@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "aisle-shots": false } },
   "functions": {
     "api/*.js": {
       "maxDuration": 60
