@@ -467,7 +467,7 @@ const THEMES = {
 };
 /* v4.12: a palette over the theme (app.css, [data-pal]): the styles Claude light and Claude dark. Kept in ml_pal, which is a look: a style carries it, and putting on a style
    without one takes it off. tc: the page's own colour, for the phone's status bar; br and dot: Settings' two pictures of it */
-const PALS = { claude:{ light:{ tc:"#F6F6F6", br:"#E5E5E5", dot:"#2C66C4" }, dark:{ tc:"#191919", br:"#373737", dot:"#3B75D2" } } };
+const PALS = { claude:{ light:{ tc:"#F6F6F6", br:"#E5E5E5", dot:"#2C66C4" }, dark:{ tc:"#191919", br:"#373737", dot:"#3A73CF" } } };
 let pal = "";
 function themeSwatch(k){ return pal ? PALS[pal][k] : null; }
 let theme;
