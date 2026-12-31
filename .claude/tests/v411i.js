@@ -22,7 +22,6 @@ const start = require('./_open.js'), { rec, week } = start;
     await H.slide(row('m2'), 260, { from: 100, back: 20 }); ok('sliding back changes your mind', await names(pg) === 'carrots,leeks,rice' && await off(pg, row('m2')) === 0);
     await H.slide(row('m2'), -230, { from: 330 }); ok('a long slide left takes the meal off its day', await dayOf(pg, 'm2') === '' && /Pie removed/.test(await pg.words('#toast')) && (await pg.plan()).recipes.length === 3, await pg.words('#toast')); await pg.undo(); ok('…with Undo', await dayOf(pg, 'm2') === W[4]);
     await H.slide(row('m1'), 8, { dy: 160 }); ok('moving up or down is a scroll, not a slide', await off(pg, row('m1')) === 0 && await dayOf(pg, 'm1') === T);
-    await H.slide(row('m1'), 200, { from: 10 }); ok('a slide from the very edge is left to the iPhone', await off(pg, row('m1')) === 0);
     await pg.tap(row('m1') + ' .pchip'); await pg.waitForTimeout(300); ok('a tap opens the recipe, as before', await pg.has('.rpage')); await pg.context().close(); }
 
   { const pg = await open({ now, at: 'week', recipes, days }), H = await hand(pg), [x, y] = await H.mid(row('m1')), [, y2] = await H.mid(`.planday[data-day="${W[3]}"]`), [, y4] = await H.mid(`.planday[data-day="${W[4]}"]`);
@@ -38,6 +37,9 @@ const start = require('./_open.js'), { rec, week } = start;
   { const pg = await open({ now, at: 'recipes', recipes, ls: { ml_rcpcols: '1' } }), H = await hand(pg); await pg.waitForTimeout(500);
     const list = await pg.has('.rwall.c1'); ok('the recipes show as a list', list, await pg.evaluate(() => [...document.querySelectorAll('.rwall')].map(e => e.className).join()));
     if (list) { const A = '.slrow:has([data-propen="a"])', first = '#libList .slrow';
+      /* in the list, as a meal's row starts right of the edge. Looked at before the finger lifts, then called off: in a full Chromium (GitHub's) lifting it here is the browser's own Back, as on an iPhone, and the page is gone */
+      const from = async x0 => { const y = (await H.mid(A))[1]; await H.send('touchStart', x0, y); for (let i = 1; i <= 12; i++) { await H.send('touchMove', x0 + 100 * i / 12, y); await pg.waitForTimeout(12); } const v = await off(pg, A); await H.send('touchCancel'); await pg.waitForTimeout(500); return v; };
+      const e1 = [(await H.mid(A))[2].x, await from(20), await from(40)]; ok('a slide from the very edge is left to the iPhone, one from just beside it is not', e1[0] < 20 && e1[1] === 0 && e1[2] > 40, e1);
       await H.slide(A, 100, { from: 100 }); ok('a short slide right shows Add to list and Plan', await off(pg, A) === 156 && (await pg.words(A + ' .slac.l')) === 'Add to list Plan', [await off(pg, A), await pg.words(A + ' .slac.l')]); await pg.shot('rec');
       await pg.tap(A + ' [data-slact^="plan|"]'); await pg.waitForTimeout(250); ok('Plan opens the days', await pg.evaluate(() => /Plan/.test((document.querySelector('.sheet') || {}).innerText || ''))); await pg.context().close();
       const p2 = await open({ now, at: 'recipes', recipes, ls: { ml_rcpcols: '1' } }), G = await hand(p2); await p2.waitForTimeout(500);
