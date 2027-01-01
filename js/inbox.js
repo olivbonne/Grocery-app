@@ -24,3 +24,20 @@ export function wire(){ const on = (s, f) => A.app.querySelectorAll(s).forEach(b
 const t9 = () => A.t("Not saved. Check your connection and try again.");
 /* leaving the page: the next visit reads it again */
 export function leave(){ if(!busy){ got = null; err = ""; armed = ""; open = 30; } }
+
+/* v4.13: Settings › Help › Send diagnostics, on the same account only (O, 1 January 2027: "make a new version where you can read it"). What the three diagnostics show for
+   the list that is open. Left out: names of people, notes, cards, the list's code, home, and where the phone is. A shop's place goes as it was saved, with what js/app.js pinLog kept of each save. */
+export function pack(){ const S = A.state, pick = (o, ks) => { const r = {}; ks.forEach(k => { if(o[k] !== undefined && o[k] !== null && o[k] !== "") r[k] = o[k]; }); return r; }, lines = m => (m && m.aisles || []).map(a => pick(a, ["n", "t"])); let cart = null, log = [];
+  const place = id => { const c = id !== "home" && A.storeCoord(A.storeById(id)); return c ? [c.lat, c.lng, A.storeLocs[id] ? A.storeLocs[id].n || 1 : 0] : 0; };   // the last: readings it rests on, 0 when it is the app's own
+  try{ log = (JSON.parse(localStorage.getItem("ml_storelog") || "[]") || []).filter(x => x && x.id !== "home"); }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem("ml_lastcart") || "null"); if(c && c.code === A.listCode) cart = { t:c.t, items:(c.items || []).map(i => [i.name, i.cat]) }; }catch(e){}
+  const ids = [...new Set([...A.STORES.map(s => s.id), ...(S.stores || []).map(s => s.id), ...Object.keys(A.aiItems), ...Object.keys(A.aiOrder)])];
+  return { v:1, app:A.APP_VERSION, at:Date.now(), tz:new Date().getTimezoneOffset(), list:S.name || "", sort:A.sortModeFor(), shop:A.storeSel, loc:A.useLoc ? 1 : 0, cats:A.catList().map(c => [c.id, c.label]), predict:A.predictCfg, log,
+    shops:ids.map(id => { const s = A.storeById(id) || {}, own = (S.aislemap || {})[id]; return { id, ...pick(s, ["name", "chain", "market", "naisles"]), own:S.stores && S.stores.some(x => x.id === id) ? 1 : 0, hidden:A.storeOverride(id).hidden ? 1 : 0, pin:place(id),
+      ...(own ? { map:lines(own), mapAt:own.at, g:own.g } : A.builtMap(id) ? { guide:1 } : s.aisles && s.aisles.length ? { layout:1 } : {}),
+      items:A.aiItems[id], used:A.aiItemsApplied[id], cats:A.aiOrder[id], sharedAt:((S.aisle || {})[id] || {}).ts }; }),
+    bought:Object.values(A.purch).map(r => [r.name, r.cat, r.qty, r.weight || "", r.ts]), buys:A.histRead(A.listCode).filter(h => h.a === "buy").map(h => [h.t, h.n]), cart, now:S.items.map(i => [i.name, i.cat, i.checked ? i.checkedAt || 1 : 0]),
+    prices:Object.fromEntries(Object.entries(S.prices || {}).map(([k, a]) => [k, (a || []).map(r => pick(r, ["d", "sn", "s", "p", "q", "w", "u", "per", "n", "l", "f", "t"]))])) }; }
+export async function sendDiag(){ const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+  try{ const r = await A.apiFetch("/api/feedback", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ kind:"diagnostics", data:pack() }), signal:ctl.signal }), j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.ok) throw Object.assign(new Error("no"), { code:j.code || "http" }); } finally{ clearTimeout(timer); } }

@@ -1,9 +1,9 @@
 /* What someone sees who opens a shared link (v4.11, s.html): one recipe, one week, one list or one occasion, and nothing else of the person who shared it. Works in any browser, with no app and
    no account: a quiet anonymous sign-in, so what a guest takes or ticks is their own record (shares/{id}/parts/{uid}). Light on purpose: it loads none of the app, and has its own few words
    in French. Names come from whoever has the link, so everything goes through esc(). */
-import { firebaseConfigFor, isPreviewHost } from "./env.js?v=4.12";
-import { col, listen, listenAll, put, ref, storeInit } from "./store.js?v=4.12";
-import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.12";
+import { firebaseConfigFor, isPreviewHost } from "./env.js?v=4.13";
+import { col, listen, listenAll, put, ref, storeInit } from "./store.js?v=4.13";
+import { amount, dishFor, newId, occLines, occName, occPeople, parse, partAdd, partBack, partTake } from "./occ.js?v=4.13";
 /* the live project's web config, public by design: the same as in index.html (a suite compares the two) */
 const LIVE = { apiKey:"AIzaSyDaDqbsLY2wpWdF28GCfP_-bu7Q5NSHvNY", authDomain:"grocery-list-88109.firebaseapp.com", projectId:"grocery-list-88109", storageBucket:"grocery-list-88109.firebasestorage.app", messagingSenderId:"237398844171", appId:"1:237398844171:web:2a922c658eb04e1fb1780e" };
 const SITE_KEY = "6LcX4vwtAAAAACbmrxOgibD3Gv8wOrIrUc-icGU9", FB = "/vendor/firebasejs/10.12.2/firebase-", FR = /^fr/i.test(navigator.language||""), LOC = (()=>{ try{ new Date().toLocaleDateString(navigator.language); return navigator.language||"en"; }catch(e){ return FR ? "fr" : "en"; } })();   // some browsers give a language no date can be written in

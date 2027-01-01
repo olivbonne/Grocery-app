@@ -15,7 +15,10 @@
 //            { kind:"list" } -> { ok, items }, { kind:"drop", id } -> { ok, items }: only for an account with a record admin/{uid}
 //            GET /api/feedback?new=1 -> { ok, new:<count> } and nothing else; the notes go to the private log as "[feedback-new]" lines
 //            GET /api/feedback?seen=<id>,<id> -> { ok, marked:<count> }
-//            errors are { error, code }: method, bad_request, full (429: enough for today), not_kept (503), owner (403), unexpected.
+//            v4.13: { kind:"diagnostics", data } -> { ok }: what the app learnt on the owner's own list, same account only; kept until it is read, 30 days at most
+//            GET /api/feedback?diag=<from>&size=<characters> -> { ok, lines:<in all> }; the pieces go to the private log as "[diag] <id> <n>/<of>" lines
+//            GET /api/feedback?diagdone=<id> -> { ok, emptied }
+//            errors are { error, code }: too_big (413), method, bad_request, full (429: enough for today), not_kept (503), owner (403), unexpected.
 //
 // Env: BLOB_STORE_ID (lib/inbox.js); for crashes FEEDBACK_GITHUB_TOKEN and FEEDBACK_REPO ("owner/name"). All read per request. No key
 // ever appears in a log line, a response or a URL. Request headers and the IP are never logged.
@@ -129,6 +132,11 @@ async function ownerPage(req, res, body) {
   if (gate.block) return fail(res, gate.status, gate.code, gate.error);
   try {
     if (!(await isOwner(req, gate.uid))) return fail(res, 403, 'owner', 'Not for this account');
+    if (body.kind === 'diagnostics') {
+      if (!body.data || typeof body.data !== 'object' || Array.isArray(body.data)) return fail(res, 400, 'bad_request', 'Nothing to keep');
+      if (!inbox.ready(req)) return fail(res, 503, 'not_kept', 'No store');
+      return await inbox.diagKeep(req, body.data) ? res.status(200).json({ ok: true }) : fail(res, 413, 'too_big', 'Too much to keep');
+    }
     if (!inbox.ready(req)) return res.status(200).json({ ok: true, off: true, items: [] });
     if (body.kind === 'drop' && !/^[0-9a-f]{16}$/.test(String(body.id || ''))) return fail(res, 400, 'bad_request', 'Unknown note');
     return res.status(200).json({ ok: true, items: body.kind === 'drop' ? await inbox.drop(req, body.id) : await inbox.list(req, true) });
@@ -139,6 +147,8 @@ async function dailyLook(req, res, q) {
   if (!inbox.ready(req)) return res.status(200).json({ ok: true, off: true, new: 0 });
   try {
     if (q.get('new') === '1') return res.status(200).json({ ok: true, new: await inbox.newLines(req) });
+    if (q.has('diag')) return res.status(200).json({ ok: true, lines: await inbox.diagLines(req, Math.min(5000, Math.max(0, parseInt(q.get('diag'), 10) || 0)), Math.min(8000, Math.max(500, parseInt(q.get('size'), 10) || 3000))) });
+    if (q.has('diagdone')) return /^[0-9a-f]{16}$/.test(q.get('diagdone')) ? res.status(200).json({ ok: true, emptied: await inbox.diagDone(req, q.get('diagdone')) }) : fail(res, 400, 'bad_request', 'Unknown id');
     const ids = String(q.get('seen') || '').split(',').filter(x => /^[0-9a-f]{16}$/.test(x)).slice(0, 100);
     if (!ids.length) return fail(res, 400, 'bad_request', 'Nothing to mark');
     return res.status(200).json({ ok: true, marked: await inbox.seen(req, ids) });
@@ -149,7 +159,7 @@ module.exports = async (req, res) => {
   if (cors(req, res)) return;   // v2.49 S13: the app shells' preflight — see lib/guard.js
   try {
     const q = req.method === 'GET' ? new URL(String(req.url || ''), 'http://x').searchParams : null;
-    if (q && (q.has('new') || q.has('seen'))) return await dailyLook(req, res, q);
+    if (q && (q.has('new') || q.has('seen') || q.has('diag') || q.has('diagdone'))) return await dailyLook(req, res, q);
     if (req.method !== 'POST') return fail(res, 405, 'method', 'Method not allowed');
     let body = req.body;
     if (typeof body === 'string') {
@@ -157,7 +167,7 @@ module.exports = async (req, res) => {
     }
     if (!body || typeof body !== 'object' || Array.isArray(body)) return fail(res, 400, 'bad_request', 'Invalid body');
 
-    if (body.kind === 'list' || body.kind === 'drop') return await ownerPage(req, res, body);
+    if (body.kind === 'list' || body.kind === 'drop' || body.kind === 'diagnostics') return await ownerPage(req, res, body);
     const gate = await guard(req, 'feedback');   // v2.39 (architecture review A1): who is calling, and how often — see lib/guard.js
     if (gate.block) return fail(res, gate.status, gate.code, gate.error);
     const kind = body.kind;

@@ -1,0 +1,39 @@
+/* v4.13 (O, 1 January 2027: "Why don't you make a new version where you can read it?"; and of two stalls in one market: "these are two different spots … this should be logged").
+   Everything in here is made up.
+
+   WHAT THESE CHECKS HAVE TO PROVE:
+   - Settings › Help has Send the diagnostics only for the account that looks after the app, naming the list; nothing is sent before the tap;
+   - what goes: the learnt order of each shop, purchases, prices, aisles, saved places; what never goes: people's names, notes, cards, home, the list's code;
+   - it says Sent only when it was, and why when it wasn't; a second tap sends again;
+   - two shops saved a few metres apart are both kept, and each save is logged with the phone's accuracy and the distance to the other; an answer to "Which shop?" too; home is not. */
+const start = require('./_open.js');
+(async () => { const { ok, open, done } = await start(); let mode = 200, sent = [];
+  const day = Date.UTC(2026, 11, 20), A = { lat: -37.95, lng: 145.1 }, ls = { ml_soc_own: '1', ml_aiitems_v101: JSON.stringify({ sa: { 'milk|dairy': 3.2, 'bread|bakery': 1 } }), ml_aiorder_v101: JSON.stringify({ sa: { dairy: 2, bakery: 1 } }),
+    ml_lastcart: JSON.stringify({ code: 'v101', t: day, items: [{ name: 'Milk', cat: 'dairy', note: 'SECRETNOTE' }] }), ml_hist_v101: JSON.stringify([{ t: day, a: 'buy', n: 'Milk', by: 'PERSONONE' }, { t: day, a: 'add', n: 'Milk', by: 'PERSONONE' }]),
+    ml_cards: JSON.stringify([{ id: 'c1', name: 'CARDNAME', num: '12345678' }]), ml_storelocs: JSON.stringify({ home: { lat: -11.1234, lng: 111.1234, n: 1 }, sa: { ...A, n: 2 } }) };
+  const state = { stores: [{ id: 'sa', name: 'Butcher stall', aisles: [] }, { id: 'sb', name: 'Poultry stall', aisles: [] }], members: ['O', 'PERSONONE'], purch: { 'milk|dairy': { name: 'Milk', cat: 'dairy', qty: 1, weight: '2 L', ts: [day - 6e8, day] } },
+    prices: { milk: [{ d: '2026-12-20', sn: 'Butcher stall', s: 'sa', p: 3.5, q: 1, w: '2 L', t: day, by: 'PERSONONE' }] }, aislemap: { sa: { at: 1, by: 'PERSONONE', aisles: [{ n: '1', t: 'Bread' }, { n: '2', t: 'Milk' }] } } };
+  const items = [{ id: 'i1', name: 'Eggs', cat: 'dairy', qty: 1, note: 'SECRETNOTE' }];
+  const help = async o => { const pg = await open(Object.assign({ at: 'shop', state, items, ls }, o)); await pg.route('**/api/feedback', async r => { sent.push(JSON.parse(r.request().postData())); await new Promise(f => setTimeout(f, 250)); await r.fulfill({ status: mode, contentType: 'application/json', body: mode === 200 ? '{"ok":true}' : mode === 403 ? '{"error":"x","code":"owner"}' : '{"error":"x","code":"not_kept"}' }); });
+    await pg.evaluate(() => document.querySelector('#shopMenu').click()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('.optsect[data-sect="Help"]').click()); await pg.waitForTimeout(250); return pg; };
+  { const pg = await help({ ls: {} }); ok('anyone else: no such button', await pg.locator('#optReport').isVisible() && !(await pg.has('#optDiagSend'))); await pg.context().close(); }
+  { const pg = await help({}); ok('the owner: the button, with the list\'s name, and nothing sent yet', await pg.locator('#optDiagSend').isVisible() && /Send the diagnostics of Groceries/.test(await pg.words('#optDiagSend')) && !sent.length, await pg.words('#optDiagSend'));
+    ok('it says what goes', await pg.locator('#optDiagSaid').isVisible() && /No names, no cards/.test(await pg.words('#optDiagSaid'))); await pg.shot('before');
+    await pg.locator('#optDiagSend').click(); await pg.waitForTimeout(120); ok('while it goes: says so', /Sending/.test(await pg.words('#optDiagSend')) && await pg.locator('#optDiagSend').isDisabled(), await pg.words('#optDiagSend'));
+    await pg.waitForTimeout(700); ok('then: sent', /^Sent/.test(await pg.words('#optDiagSaid')) && sent.length === 1, await pg.words('#optDiagSaid')); await pg.shot('sent'); ok('nothing off the edge', !(await pg.wide()));
+    const d = sent[0] && sent[0].data || {}, t = JSON.stringify(d), sa = (d.shops || []).find(s => s.id === 'sa') || {}; ok('the learnt order, per shop', sent[0].kind === 'diagnostics' && sa.items && sa.items['milk|dairy'] === 3.2 && sa.cats.bakery === 1, sa);
+    ok('its aisles and its saved place', sa.map && sa.map.length === 2 && sa.map[1].t === 'Milk' && sa.pin && sa.pin[0] === A.lat && sa.pin[2] === 2, sa); ok('a shop never saved has no place', (d.shops.find(s => s.id === 'sb') || {}).pin === 0, d.shops.find(s => s.id === 'sb'));
+    ok('purchases, prices and the last cart', d.bought.length === 1 && d.bought[0][4].length === 2 && d.prices.milk[0].p === 3.5 && d.cart.items[0][0] === 'Milk' && d.buys.length === 1, [d.bought, d.cart, d.buys]);
+    ok('no people, notes, cards, home or list code', !/PERSONONE|SECRETNOTE|CARDNAME|12345678|-11\.1234|v101/.test(t), t); mode = 503; await pg.tap('#optDiagSend'); await pg.waitForTimeout(600); ok('not kept: it says it wasn\'t sent', /Couldn't send it/.test(await pg.words('#optDiagSaid')), await pg.words('#optDiagSaid'));
+    mode = 403; await pg.tap('#optDiagSend'); await pg.waitForTimeout(600); ok('not that account: says so', /Only the person/.test(await pg.words('#optDiagSaid')), await pg.words('#optDiagSaid')); mode = 200; await pg.context().close(); }
+  { const pg = await help({ fr: true, dark: true, w: 360, h: 700, state: { ...state, name: 'Groceries' }, ls }); ok('in French', /Envoyer les diagnostics de Groceries/.test(await pg.words('#optDiagSend')) && /Ni noms/.test(await pg.words('#optDiagSaid')), await pg.words('#optDiagSend')); ok('nothing off the edge at 360', !(await pg.wide())); await pg.shot('fr'); await pg.context().close(); }
+  /* two stalls, ten metres apart: the second is saved on its own page */
+  { const B = { latitude: A.lat, longitude: A.lng + 0.00011, accuracy: 12 }, pg = await open({ at: 'shop', state, items, geo: B, ls: { ...ls, ml_useloc: '1', ml_store: 'sb', ml_shop: '1' } });
+    await pg.evaluate(() => document.querySelector('#shopMenu').click()); await pg.waitForTimeout(500); await pg.evaluate(() => document.querySelector('.optsect[data-sect="Shopping"]').click()); await pg.waitForTimeout(250);
+    await pg.evaluate(() => document.querySelector('#optShops').click()); await pg.waitForTimeout(400); await pg.locator('[data-shgo]:has-text("Poultry stall")').click(); await pg.waitForTimeout(300); await pg.locator('#shHere, #shPlace').first().click(); await pg.waitForTimeout(7000);   // as v340 does
+    const s = await pg.evaluate(() => ({ L: JSON.parse(localStorage.getItem('ml_storelocs')), log: JSON.parse(localStorage.getItem('ml_storelog') || '[]') }));
+    ok('both places are kept', s.L.sa && s.L.sb && s.L.sa.lng === A.lng && Math.abs(s.L.sb.lng - B.longitude) < 1e-6, s.L); const e = s.log[0] || {}; ok('and the save is logged: which shop, how sure, how far the other is', s.log.length === 1 && e.k === 'save' && e.id === 'sb' && e.acc === 12 && e.near.length === 1 && e.near[0][0] === 'sa' && e.near[0][1] >= 9 && e.near[0][1] <= 11, s.log); await pg.context().close(); }
+  { const B = { latitude: A.lat, longitude: A.lng + 0.00004, accuracy: 20 }, pg = await open({ at: 'shop', state, items, geo: B, ls: { ...ls, ml_useloc: '1', ml_store: 'auto', ml_shop: '1', ml_storelocs: JSON.stringify({ sa: { ...A, n: 1 }, sb: { lat: A.lat, lng: A.lng + 0.00011, n: 1 } }) } });
+    await pg.locator('[data-locpick="sb"]').waitFor({ timeout: 15000 }); await pg.tap('[data-locpick="sb"]'); const log = await pg.evaluate(() => JSON.parse(localStorage.getItem('ml_storelog') || '[]')), e = log[0] || {};
+    ok('an answer to "Which shop?" is logged, with both distances and no place', log.length === 1 && e.k === 'pick' && e.id === 'sb' && e.acc === 20 && e.of.length === 2 && e.of[0][0] === 'sa' && e.of[0][1] < e.of[1][1] && e.lat === undefined, log); await pg.context().close(); }
+  await done(); })();
