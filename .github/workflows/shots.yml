@@ -1,12 +1,12 @@
 name: shots
 on: { push: { branches: [feedback-shots] } }
-permissions: { contents: read }
+permissions: { contents: write }
 concurrency: { group: shots-feedback, cancel-in-progress: true }
 jobs:
   shots:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { v: [v414, "v411j v411m v411l v411k", "v392 v374 v375 v379", "v213 v371 v398 v401"] } }
+    strategy: { fail-fast: false, matrix: { v: [v414, "v374 v375 v379"] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,8 +18,19 @@ jobs:
           sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
       - run: |
           python3 -m http.server 8971 >/dev/null 2>&1 &
-          sleep 2; mkdir -p shots
+          set +e; sleep 2; mkdir -p shots
           for v in ${{ matrix.v }}; do timeout 300 node .claude/tests/$v.js 8971 shots/$v.png > shots/$v.txt 2>&1; echo "== $v exit $?"; grep -v '^ok' shots/$v.txt; done; true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "shots-${{ strategy.job-index }}", path: shots, retention-days: 5 }
+  keep:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: shots, merge-multiple: true }
+      - run: |
+          git config user.name shots; git config user.email shots@users.noreply.github.com
+          git add -f shots; git commit -q -m "shots [skip ci]"; git pull -q --rebase origin feedback-shots; git push -q
