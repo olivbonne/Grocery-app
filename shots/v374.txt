@@ -26,7 +26,7 @@ PASS  Discard my changes: the style it was made from (★ Market), and "Your own
 PASS  …made from another style, that one   {"there":false,"on":false,"lit":"Airy","menu":"","save":false}
 PASS  Save as a new style asks for a name, ready to type
 PASS  an empty name and a taken one are refused, in words   ["Enter a name first","That name is taken. Pick another."]
-PASS  …a new one makes it a style of the list, worn; "Your own" is gone   {"o7":{"there":false,"on":false,"lit":"Cosy","menu":"","save":false},"saved":{"s":{"id":"k2f3px9mydu0p9g","name":"Cosy","keys":{"ml_accent":"black","ml_fill_v141":"1","ml_linew":"bold","ml_theme":"light"},"at":1798858691044,"by":"O"},"leak":false}}
+PASS  …a new one makes it a style of the list, worn; "Your own" is gone   {"o7":{"there":false,"on":false,"lit":"Cosy","menu":"","save":false},"saved":{"s":{"id":"b4tpkpmmyduiafq","name":"Cosy","keys":{"ml_accent":"black","ml_fill_v141":"1","ml_linew":"bold","ml_theme":"light"},"at":1798859511638,"by":"O"},"leak":false}}
 PASS  Reset look keeps it too: ★ Market worn, "Your own" beside it   {"there":true,"on":false,"lit":"★ Market","menu":"","save":false}
 PASS  the first row of Settings does the same: back on with a tap, its menu with the next   {"there":true,"on":true,"lit":"Your own","menu":"Save as a new style|Update Cosy with this look|Discard my changes","save":false}
 PASS  the order the lists share is as it was   p,a,m,d
@@ -83,9 +83,9 @@ PASS  Rows and Choices: Variable first and lit, then 1 to 5, on every slider   {
 PASS  …a number is stored, and Variable again is as if never touched   [null,"3"]
 PASS  a new phone on the list wears the ★ style without being asked   ["empty",true]
 PASS  a list with no ★ style: Reset look gives the app's own Market   light,orange,accent,12
-FAIL  nothing in Settings or Advanced look runs past its frame: 360 px, fr, text 100%   Planning: hides 43px .seg.cookfor "−Comme écrit+", past 26px #optCookMore. "+"
-FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 100%   Planning: hides 21px .seg.cookfor "−As written+", past 4px #optCookMore. "+"
-FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 130%   Planning: hides 64px .seg.cookfor "−As written+", past 18px . "As written", past 62px #optCookMore. "+"
+PASS  nothing in Settings or Advanced look runs past its frame: 360 px, fr, text 100%
+PASS  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 100%
+FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 130%   Planning: hides 20px .seg.cookfor "−As written+", past 4px #optCookMore. "+"
 PASS  no console errors anywhere in the run   []
 
-86/89 passed
+88/89 passed
