@@ -3,8 +3,8 @@
    boot(A) at the very point of start-up where this code used to run. Its getters reach the app's own bindings (A.render,
    A.state, A.t…), so values are read when used. Names the app assigns have a setter here (set_<name>), because an
    imported binding cannot be assigned. */
-import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.13";
-import { stepAmounts } from "./stepamts.js?v=4.13";
+import { ingWords, nameAt, pickAmt, oneSystem, LOOSE_NAME } from "./amounts.js?v=4.14";
+import { stepAmounts } from "./stepamts.js?v=4.14";
 let A = null;   // the app's side: set by boot() before anything here runs
 /* ==== gathered by .claude/tools/gather.js: 62 functions (moved here unchanged; declarations are hoisted) ==== */
 /* v2.01: meal slots on a day — default ON. ml_mealslots is in APP_EXCLUDE_BOOT and APP_EXCLUDE. */
@@ -13,6 +13,16 @@ function setMealSlots(on){ try{ localStorage.setItem("ml_mealslots", on?"1":"0")
 /* v3.79 (O's ask: "a setting in recipe to say whether we want the quantity in the method or not"): on to start with, on this phone; ml_stepamt is in both exclusion lists too */
 function stepAmtOn(){ try{ return localStorage.getItem("ml_stepamt")!=="0"; }catch(e){ return true; } }
 function setStepAmt(on){ try{ localStorage.setItem("ml_stepamt", on?"1":"0"); }catch(e){} A.render(); }
+/* v4.14 (O: "How many it's for: implement it and then I will see if it works in practice"): how many this home cooks for, 1 to 12, or 0 for as each recipe is written.
+   O's worry was a setting that changes amounts and is then forgotten, so: a recipe's own number is never changed; where amounts are for another number the page says so, with
+   the recipe's own and a way back; planning writes the number on the meal itself, where the week shows it to everyone; and meals already planned keep theirs when it is changed.
+   This phone's own, kept with Your setup: ml_cookfor is in both exclusion lists. Made for you, later, uses this same one. */
+const COOK_MAX = 12;
+function cookFor(){ try{ const n=+localStorage.getItem("ml_cookfor"); return Number.isInteger(n) && n>0 && n<=COOK_MAX ? n : 0; }catch(e){ return 0; } }
+function setCookFor(n){ try{ if(n>0) localStorage.setItem("ml_cookfor", String(Math.min(COOK_MAX, n))); else localStorage.removeItem("ml_cookfor"); }catch(e){} A.render(); }
+const addServes = d => d.serves || cookFor() || d.servings || 4;   // a recipe being added: what its Serves shows, and what goes on the day
+/* the week's meals whose amounts are for another number than their recipe's, in words */
+function planSized(off){ const L=[]; planWeekKeys(off).forEach(k=>planEntries(k).forEach(e=>{ const r=e.kind==="recipe" ? recipeById(e.rid) : null; if(r && (r.ing||[]).length && e.serves && e.serves!==(r.servings||4)) L.push(A.tf("{x} for {n}", { x:A.cap(r.name||""), n:e.serves })); })); return L; }
 function playPlan(add){ if(!A.soundOn) return;
   try { A.__ac = A.__ac || new (window.AudioContext||window.webkitAudioContext)(); if(A.__ac.state==="suspended") A.__ac.resume();
     const o=A.__ac.createOscillator(), g=A.__ac.createGain(), t=A.__ac.currentTime; o.type="triangle";
@@ -189,13 +199,13 @@ function weekKeysOf(k){ const d=new Date(k+"T00:00:00"); d.setDate(d.getDate()-(
 /* v3.54: a one-tap chip plans the recipe as it is: dinner when meal slots are on, the recipe's own servings. */
 /* v3.71: `o` carries the meal and the servings picked on the recipe's page or on Plan on a day; without it, dinner as written */
 function planAddRecipeTo(k, rid, o){ const r=recipeById(rid); if(!r) return false; planResave(rid);   // v3.86: planned is saved
-  planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn() ? ((o && o.slot) || "dinner") : "", serves:(o && +o.serves) || 0 }); return true; }
+  planAddEntry(k, { id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid, slot: mealSlotsOn() ? ((o && o.slot) || "dinner") : "", serves:(o && +o.serves) || cookFor() }); return true; }
 /* v3.67: Fill my week plans its dinners in one write — each { day, rid } or { day, recipe } (a library recipe becoming yours) —
    so one Undo takes them all back, the new recipes too. */
 function planFillDays(picks){ const P=planData(); P.days=Object.assign({},P.days); P.recipes=P.recipes.slice();
   for(const x of picks){ if(x.recipe) P.recipes.push(x.recipe); let r = x.recipe || P.recipes.find(y=>y.id===x.rid); if(!r) continue;
     if(r.hid){ const n=Object.assign({}, r); delete n.hid; P.recipes=P.recipes.map(y=>y===r ? n : y); r=n; }   // v3.86: planned is saved
-    P.days[x.day]=(P.days[x.day]||[]).concat([{ id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid:r.id, slot: mealSlotsOn()?"dinner":"", serves:0 }]); }
+    P.days[x.day]=(P.days[x.day]||[]).concat([{ id:planEntryId(), kind:"recipe", name:r.name||"", emoji:"", rid:r.id, slot: mealSlotsOn()?"dinner":"", serves:cookFor() }]); }
   writePlan(P); }
 /* v3.67: whether a saved recipe can be cooked in 30 minutes, once the household has said so ("y" or "n") */
 function planSetQuick(rid, v){ const P=planData(); P.recipes=P.recipes.map(r=>r.id===rid ? Object.assign({}, r, { quick:v }) : r); writePlan(P); }
@@ -253,8 +263,8 @@ function planWords(x, all){ const n=planIngNorm(x), L=(all||[]).map(planIngNorm)
   return { main:n.name, more:"" }; }
 /* what "toppings" needs to be bought: the choices, as the item's note. Any other name says it by itself, and gets none. */
 function planIngNote(x, all){ if(!LOOSE_NAME.test(planIngNorm(x).name)) return ""; const w=planWords(x, all); return w.more.replace(/^[\s,:;–-]+/,"").replace(/^\((.*)\)$/,"$1").slice(0,140); }
-function planIngRow(x, i, all, sort){ const w=planWords(x, all), n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
-  return `<li class="pping">${sort?`<button class="ppingcat" data-ingcat="${A.esc(n.name)}" aria-label="${A.esc(A.tf("{x}, change its category", { x:A.cap(w.main) }))}"></button>`:""}<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em||""}</span><span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${sort && cid==="others"?`<span class="ppingtag" aria-hidden="true">${A.tf("Sort {x}", { x:"" }).trim()}</span>`:""}${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
+function planIngRow(x, i, all, sort, was){ const w=planWords(x, all), n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid), amt=A.showAmt(planIngAmt(x));
+  return `<li class="pping">${sort?`<button class="ppingcat" data-ingcat="${A.esc(n.name)}" aria-label="${A.esc(A.tf("{x}, change its category", { x:A.cap(w.main) }))}"></button>`:""}<span class="ppingico" aria-hidden="true" style="color:${c.color||"inherit"}">${em||""}</span><span class="ppingname">${A.esc(A.cap(w.main))}${w.more?`<span class="ppingmore">${/^[,:;]/.test(w.more)?"":" "}${A.esc(w.more)}</span>`:""}</span>${sort && cid==="others"?`<span class="ppingtag" aria-hidden="true">${A.tf("Sort {x}", { x:"" }).trim()}</span>`:""}${was && was!==amt ? `<s class="ppingwas" aria-hidden="true">${A.esc(was)}</s>` : ""}${amt?`<span class="ppingamt">${A.esc(amt)}</span>`:""}${i===undefined?"":`<button class="ppingx" data-pingrm="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x:n.name }))}">×</button>`}</li>`; }
 /* v3.70: the same row while its recipe is being edited: the name and the amount are typed where they stand. The amount shows as
    it does on the page, and is only kept in those words when it is changed. */
 function planIngEditRow(x, i){ const n=planIngNorm(x), cid=ingCatId(x), c=A.CAT(cid)||{}, em=A.itemIcon(n.name, cid);
@@ -772,7 +782,7 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
   let srcHost = "";
   if(/^https?:\/\//i.test(A.planAdd.src||"")){ try{ srcHost = new URL(A.planAdd.src).hostname.replace(/^www\./,""); }catch(e){} }
   const servRow = isR ? `<div class="servrow" style="margin:12px 0 0"><span class="servlbl">${A.t("Serves")}</span>
-      <div class="qstep2"><button data-paserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${A.planAdd.serves||A.planAdd.servings||4}</span><button data-paserv="1" aria-label="${A.t("More servings")}">+</button></div></div>` : "";
+      <div class="qstep2"><button data-paserv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${addServes(A.planAdd)}</span><button data-paserv="1" aria-label="${A.t("More servings")}">+</button></div></div>` : "";
   const ingRow = isR ? `<div class="pingrow"><input id="paIngIn" placeholder="${A.t("Add an ingredient — “2 lb beef”")}" value="${A.esc(A.planAdd.q||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="${ingCSS}" /><button class="pimpgo" id="paIngAdd" aria-label="${A.t("Add this ingredient")}">${A.t("Add")}</button></div>` : "";
   const nameIn = `<input id="paName" placeholder="${isR?A.t('Recipe name'):A.t('What are you eating?')}" value="${A.esc(A.planAdd.name||"")}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="${fieldCSS}" />`;
   /* v3.70: a recipe just read in is shown by readPageHTML (js/recipes.js), laid out like a saved recipe's own page */
@@ -793,7 +803,9 @@ function planAddSheet(){ if(A.planAdd.edit) return "";   // v3.70: a saved recip
 /* v3.71 (O's ask: "one integrated view basically that I like, coming from the recipe, and on when I go into the week"). A planned recipe
    opens the recipe's own page (recipePageHTML, js/recipes.js). This small sheet is left for a planned food, and for a meal whose recipe
    was deleted. */
-function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), cat=ingSort()==="cat", li=x=>planIngRow(x, undefined, list, cat), at=cat ? list.map(ingCatId) : [], ids=A.catList().map(c=>c.id);
+/* v4.14: the amount as written, crossed out before the one it became */
+function ingWas(ing, f){ return !(f>0) || f===1 ? [] : (ing||[]).map(x=>A.showAmt(planIngAmt(planIngNorm(x)))); }
+function planIngListHTML(ing, f){ const list=(ing||[]).map(x=>planIngScaled(x, f)), cat=ingSort()==="cat", was=ingWas(ing, f), li=x=>planIngRow(x, undefined, list, cat, was[list.indexOf(x)]), at=cat ? list.map(ingCatId) : [], ids=A.catList().map(c=>c.id);
   const group=(h, g)=>g.length ? `<p class="palabel recgroup">${h} · ${g.length}</p><ul class="ppings">${g.map(li).join("")}</ul>` : "";
   const body = cat ? A.catList().map(c=>group(A.esc(A.catLabel(c)), list.filter((x,i)=>at[i]===c.id))).join("") + group(A.t("Others"), list.filter((x,i)=>!ids.includes(at[i])))
                    : `<ul class="ppings">${list.map(li).join("")}</ul>`;
@@ -1032,7 +1044,7 @@ function planCommitAdd(saveOnly, sure){   // v3.66: saveOnly === true keeps the 
     if(saveOnly==="keep"){ A.planAdd=null; return; }   // v3.86: js/recipes.js goes on with it
     if(saveOnly===true){ A.planAdd=null; A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); return; }
     planAddEntry(day, { id:"pe"+Date.now().toString(36), kind:"recipe", name:nm, emoji:"", rid,
-                        slot: A.planAdd.slot||"", serves: A.planAdd.serves||0 });
+                        slot: A.planAdd.slot||"", serves: A.planAdd.serves||(A.planAdd.kind==="recipe" ? cookFor() : 0) });
   } else {
     planAddEntry(day, { id:"pe"+Date.now().toString(36), kind:"food", name:nm,
                         emoji:A.planAdd.emoji||"", cat:A.planAdd.cat||"", slot: A.planAdd.slot||"" });
@@ -1085,4 +1097,4 @@ export function boot(app){ A = app;
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && planTimersAwake()) A.alarm.alarmWake(); });
 }
 
-export {writePlan, weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};
+export {cookFor, setCookFor, COOK_MAX, addServes, planSized, ingWas, writePlan, weekKeysOf, planOnce, twiceHTML, wireTwice, planWeekOf, ingCatId, planDiet, planIngScaled, planIngAmt, planWords, planSaved, planUnsave, planResave, planOriginal, stepAmtOn, setStepAmt, planStepsHTML, planIngNote, planReuseHas, planIngListHTML, VIA, socialIcon, slotPicker, coursePicker, guessCourse, planDynHTML, planFillDays, planSetQuick, planPicBackfill, recipeCourse, planWeekRows, planWeekStatus, planMealSent, planRecipeStats, planWeekKeys, applyServingsScale, ingSort, looksLikeRecipe, mealSlotsOn, planAddRecipeTo, planAddSheet, planApplySaved, planClearWeek, planCommitAdd, planCopyWeek, planData, planDeleteRecipe, planDeleteSaved, planEntries, planImpDish, planImpGo, planImpKeep, planImpPaste, planImport, planPicOk, planIngFromText, planIngNorm, planMoveEntry, planNoteSent, planRemove, planRemoveEntry, planSaveRecipe, planSaveWeek, planShrinkImage, planQuickAdd, planMins, planIngRow, planSearchMessage, planUpdateEntry, planWeekCount, planWeekSheet, planWeekToList, playPlan, recipeById, recipeScale, refreshPlanDyn, setIngSort, setMealSlots, takeSharedRecipe, weekLabel, weekStart, wirePlanDyn, planExtrasKept, planIsWater, planStepHTML, takePendingRecipe, planSameAnswer, planSameParts, planCooked, planCookStep, planTimersIn};

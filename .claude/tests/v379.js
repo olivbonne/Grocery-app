@@ -136,7 +136,7 @@ const seed = extra => `(() => {
     ok('off: the method is as it is written, timers and all', JSON.stringify(await texts('#ppSheet .ppsteps li'))===JSON.stringify(FOC.steps) && !(await has('.ppamt')) && await page.locator('.ptimer').count()>=5, JSON.stringify((await texts('#ppSheet .ppsteps li'))[0]));
     await page.reload({ waitUntil:'domcontentloaded' }); await page.waitForTimeout(1500); await settings('Planning'); ok('…it is remembered', await page.evaluate(()=>document.querySelector('[data-opt-stepamt="0"]').classList.contains('on')), '');
     await tap('[data-opt-stepamt="1"]'); await tap('#planNav, #pvRecipes, #planNavS', 800); await require('./_recipe-form.js').week(page); await meal('2026-12-24'); await tap('#ppMethod'); ok('…and on again they are back', await page.locator('.ppamt').count()===5, '');
-    const src = require('fs').readFileSync(path.join(__dirname, '../../js/app.js'), 'utf8'); ok('it is not part of a saved look (both lists)', (src.match(/ml_mealslots\$\|ml_stepamt\$/g)||[]).length===2, '');
+    const src = require('fs').readFileSync(path.join(__dirname, '../../js/app.js'), 'utf8'); ok('it is not part of a saved look (both lists)', (src.match(/ml_mealslots\$\|ml_stepamt\$\|ml_cookfor\$/g)||[]).length===2, '');
 
     /* ── E. the name at the top ────────────────────────────────────────── */
     const bar = () => page.evaluate(()=>{ const s=document.querySelector('.rpage'), h=s.querySelector('.rphead'), b=h.querySelector('.rpbar'), n=b.querySelector('span'), k=b.querySelector('button'), r=e=>e.getBoundingClientRect(), kids=[...h.querySelector('.rptabs').children], hit=(x,y)=>document.elementFromPoint(x,y);

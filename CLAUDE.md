@@ -82,7 +82,7 @@ Firebase Firestore syncs the list live; Vercel serves `main` as static files plu
   `class="seg optsw"`: two buttons drawn as one switch, the one that is on takes no tap. A suite that stores `ml_optcoll` `"[]"` sees
   every section on one page (`optFlat`, under automation only); `v372.js` walks the pages and checks that every control is on one.
 - **Settings:** sections in `LOOK_SECTS` show only on the two look pages: Advanced look and Advanced tile look (both from Look). Everyday Settings is five sections that
-  follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, with the closed rows Behaviour and Adding; Prices; Membership, on one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, Amounts in the method, Recipes from other apps),
+  follow the app: Look (Style, Theme, Tiles), Shopping (Your shop, with the closed rows Behaviour and Adding; Prices; Membership, on one screen; `OPT_FOLD`, `OPT_FOLD_IN`, `OPT_FOLD_GROUP`), Planning (Meal slots, Convert amounts, How many you cook for, Amounts in the method, Recipes from other apps),
   Account (You with Language, This list, Privacy), Help: a new row
   joins one of their groups. Advanced look is an extra: it is drawn only when
   `hasExtra("look")` (a paid extra joins `EXTRAS`; the switch is on the phone, not a paywall yet).

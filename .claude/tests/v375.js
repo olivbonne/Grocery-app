@@ -104,7 +104,7 @@ const LOOKS = { '#styles': { at: T, by: 'O', def: 'm', list: [
     /* ── E. Convert amounts ── */
     await open('Planning'); await shot('planning'); const pl = await pg.evaluate(() => [...document.querySelectorAll('.optgrpbody[data-sc="Planning"] > .optrow')].filter(e => e.getClientRects().length).map(e => e.querySelector('.optlabel').childNodes[0].textContent.trim()).join());
     /* SUPERSEDED by v3.79 (O's ask): Amounts in the method is under Convert amounts; by v3.81: then Recipe timer, with its Test */
-    ok('Planning: Meal slots, Convert amounts, Amounts in the method, Recipe timer, Recipes from other apps', pl === 'Meal slots,Convert amounts,Amounts in the method,Recipe timer,Recipes from other apps', pl);
+    ok('Planning: Meal slots, Convert amounts, How many you cook for (SUPERSEDED by v4.14, O\'s ask), Amounts in the method, Recipe timer, Recipes from other apps', pl === 'Meal slots,Convert amounts,How many you cook for,Amounts in the method,Recipe timer,Recipes from other apps', pl);
     await tap('[data-opt-units="imperial"]'); const u = await pg.evaluate(() => document.querySelector('[data-opt-units="imperial"]').classList.contains('on')); await open('Shopping');
     ok('…a pick is kept, and it is not in Shopping any more', u && await seen('[data-opt-units]') === 0 && await pg.evaluate(() => document.querySelectorAll('[data-opt-units]').length) === 3, String(u)); 
 

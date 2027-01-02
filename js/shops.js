@@ -11,8 +11,9 @@ const BACK = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke
 const CH = [
   { k:"coles", name:"Coles", re:/\bcoles\b(?!\s*express)/i }, { k:"wmetro", name:"Woolworths Metro", re:/\b(woolworths?|woolies|ww)\b.*\bmetro\b|\bmetro\b.*\bwoolworths?\b/i },
   { k:"woolworths", name:"Woolworths", re:/\bwoolworths?\b|\bwoolies\b/i }, { k:"aldi", name:"Aldi", re:/\baldi\b/i }, { k:"iga", name:"IGA", re:/\biga\b/i }, { k:"costco", name:"Costco", re:/\bcostco\b/i },
-  { k:"harris", name:"Harris Farm", re:/\bharris\s*farm\b/i }, { k:"foodworks", name:"FoodWorks", re:/\bfood\s*works\b/i }, { k:"foodland", name:"Foodland", re:/\bfoodland\b/i }, { k:"drakes", name:"Drakes", re:/\bdrakes?\b(?=.*(super|market|food)|$)/i }, { k:"spar", name:"SPAR", re:/\bspar\b/i } ];
-export const BIG = ["coles", "woolworths", "aldi"];
+  { k:"harris", name:"Harris Farm", re:/\bharris\s*farm\b/i }, { k:"foodworks", name:"FoodWorks", re:/\bfood\s*works\b/i }, { k:"foodland", name:"Foodland", re:/\bfoodland\b/i }, { k:"drakes", name:"Drakes", re:/\bdrakes?\b(?=.*(super|market|food)|$)/i }, { k:"spar", name:"SPAR", re:/\bspar\b/i },
+  { k:"bunnings", name:"Bunnings", re:/\bbunnings\b/i }, { k:"officeworks", name:"Officeworks", re:/\boffice\s*works\b/i } ];
+export const BIG = ["coles", "woolworths", "aldi", "bunnings", "officeworks"];   // v4.14 (O: "add Bunnings and Officeworks to the location picker"): always in the list, visited or not
 export function chainFor(name){ const n = String(name||""); return CH.find(c=>c.re.test(n)) || null; }
 const chain = k => CH.find(c=>c.k===k);
 /* the shop's name without its chain: "Coles Vic Garden" is Vic Garden */
@@ -31,7 +32,7 @@ export function onlyReceipts(s){ const m = meta(s.id); if(m.own===true || chainF
 export function shopList(o){ const m = new Map(); for(const s of all()){ if(meta(s.id).hidden || !raw(s)) continue; const rc = onlyReceipts(s); if(rc !== !!(o && o.receipts)) continue; const k = shopKey(s.id); if(o && o.receipts && k.startsWith("c:")) continue;
     const e = m.get(k) || { key:k, name:shopTitle(s.id), chain:k.startsWith("c:") ? k.slice(2) : "", ids:[] }; e.ids.push(s.id); m.set(k, e); }
   if(!(o && o.receipts)) for(const k of BIG) if(!m.has("c:"+k)) m.set("c:"+k, { key:"c:"+k, name:chain(k).name, chain:k, ids:[] });
-  const big = e => e.chain ? (BIG.includes(e.chain) ? BIG.indexOf(e.chain) : 5) : 9, use = lastUsed();
+  const big = e => e.chain ? (BIG.includes(e.chain) ? BIG.indexOf(e.chain) : BIG.length) : BIG.length+1, use = lastUsed();
   return [...m.values()].sort((a, b)=>big(a)-big(b) || (a.chain && b.chain ? a.name.localeCompare(b.name) : Math.max(0, ...b.ids.map(i=>use[i]||0))-Math.max(0, ...a.ids.map(i=>use[i]||0)) || a.name.localeCompare(b.name))); }
 /* when each shop was last shopped at: its receipts, and what was ticked there */
 function lastUsed(){ const u = {}, put = (id, t)=>{ if(id && t>(u[id]||0)) u[id] = t; }; (A.state.spend||[]).forEach(e=>put(e && e.s, +e.t||0)); (A.state.items||[]).forEach(i=>put(i.checkedStore, i.checkedAt||0)); return u; }
@@ -58,11 +59,11 @@ export const branchTitle = id => { const s = all().find(x=>x.id===id); return s 
 export function branchHere(id, here){ const k = shopKey(id); if(!k.startsWith("c:")) return id; const e = shopList().find(x=>x.key===k), l = (e ? e.ids : [id]).map(i=>({ i, c:A.storeCoord(A.storeRaw(i)) })), near = l.filter(x=>x.c && A.distM(here, x.c)<=250)[0]; if(near) return near.i;
   if(!l.find(x=>x.i===id && x.c)) return id; const no = l.find(x=>!x.c); return no ? no.i : newShop(chain(k.slice(2)).name); }
 
-/* ── the map of the big supermarkets ── */
+/* ── the map of the big shops ── */
 let MAP = null, mapping = null;
 export function mapGet(){ if(MAP) return Promise.resolve(MAP); return mapping || (mapping = D.map().then(m=>MAP = m.SHOPMAP||[]).catch(()=>{ mapping = null; return []; })); }
 /* rows: [chain's letter, latitude and longitude in 1e-5 degrees, where it is] */
-const LET = { c:"coles", w:"woolworths", m:"wmetro", a:"aldi", i:"iga", o:"costco", h:"harris", f:"foodworks", l:"foodland", d:"drakes", s:"spar" };
+const LET = { c:"coles", w:"woolworths", m:"wmetro", a:"aldi", i:"iga", o:"costco", h:"harris", f:"foodworks", l:"foodland", d:"drakes", s:"spar", b:"bunnings", q:"officeworks" };
 export function mapNear(here, far){ return (MAP||[]).filter(r=>Math.abs(r[1]/1e5-here.lat)<.01 && Math.abs(r[2]/1e5-here.lng)<.013).map(r=>({ k:LET[r[0]], lat:r[1]/1e5, lng:r[2]/1e5, at:r[3]||"" })).map(r=>Object.assign(r, { d:A.distM(here, r) })).filter(r=>r.d<=far && chain(r.k)).sort((a, b)=>a.d-b.d); }
 let said = {};   // the map's shops said No to, this visit
 const mk = r => r.k+"|"+r.lat+"|"+r.lng;

@@ -3,7 +3,7 @@
    one step, with Undo; a tap outside leaves things as they were, as on Shop.
    A kind is what can be changed: a planned meal (here), and what others register with changeKind(): { spec(c) → { id, name, edit, pic, right, note, qty:{ label, n, min, max },
    chips:[{ k, label, value, list:[[value, words, on]] } | { k, value, go }], del }, save(c), del(c), go(c, k) }; c is { kind, key…, d (the draft), open (the chip whose choices show) }. */
-import { mealSlotsOn, planData, planEntries, planMins, planMoveEntry, planOnce, planRemoveEntry, planUpdateEntry, planWeekKeys, recipeById, recipeCuisine } from "./plan.js?v=4.13";
+import { mealSlotsOn, planData, planEntries, planMins, planMoveEntry, planOnce, planRemoveEntry, planUpdateEntry, planWeekKeys, recipeById, recipeCuisine } from "./plan.js?v=4.14";
 let A = null, D = null, c = null; const KIND = {};
 export function changeKind(k, o){ KIND[k] = o; }
 export function openChange(kind, key, d, quiet){ c = { kind, ...key, d, open:"" }; if(!quiet) A.render(); }
@@ -20,7 +20,7 @@ export function changeHTML(){ if(!c) return ""; const s = KIND[c.kind].spec(c); 
     <div class="edtitlerow">${s.pic||""}${s.edit ? `<input id="chName" class="edtitle" value="${A.esc(d.name)}" aria-label="${A.t("Name")}" autocomplete="off" />` : `<h3 class="edtitle">${A.esc(s.name)}</h3>`}${s.right ? `<span class="chright">${A.esc(s.right)}</span>` : ""}</div>
     <div class="edrows">
     ${s.note===false ? "" : cell("note", s.noteLabel||A.t("Note"), `<div class="edchips ednotesel">${notes(d.note).map((x, i)=>`<button class="catchip on" data-chnote="${i}" aria-label="${A.esc(A.tf("Remove {x}", { x }))}">${A.esc(x)}<span class="ednotex" aria-hidden="true">×</span></button>`).join("")}<span class="ednotefree">${A.PENCIL}<input id="chNote" class="edval ednotein" value="" maxlength="${NOTE_MAX}" placeholder="${A.t("Add note")}" aria-label="${A.t("Note")}" autocomplete="off" enterkeyhint="done" /></span></div>`)}
-    ${s.qty ? cell("qty", A.esc(s.qty.label), `<span class="eqty"><button data-chq="-1" aria-label="${A.t("Less")}"${s.qty.n<=s.qty.min ? " disabled" : ""}>−</button><span id="chN">${s.qty.n}</span><button data-chq="1" aria-label="${A.t("More")}">+</button></span>`) : ""}
+    ${s.qty ? cell("qty", A.esc(s.qty.label)+(s.qty.sub ? `<small class="edsub">${A.esc(s.qty.sub)}</small>` : ""), `<span class="eqty"><button data-chq="-1" aria-label="${A.t("Less")}"${s.qty.n<=s.qty.min ? " disabled" : ""}>−</button><span id="chN">${s.qty.n}</span><button data-chq="1" aria-label="${A.t("More")}">+</button></span>`) : ""}
     ${s.chips.map(chip).join("")}
     </div>
     ${gos.length ? `<div class="edchips edflags">${gos.map(h=>`<button class="flagchip" id="${id}${h.k}" data-chgo="${h.k}">${h.value}</button>`).join("")}</div>` : ""}
@@ -47,7 +47,7 @@ KIND.meal = {
   spec(x){ const m = mealOf(x); if(!m) return null; const { e, r } = m, d = x.d, L = r && r.lib ? D.libById(r.lib) : null, cu = r ? recipeCuisine(r, L) : "", mins = r ? (L ? L.minutes : Math.round(+r.minutes||0)) : 0, today = A.dayKey(new Date());
     const off = planWeekKeys(0).includes(x.day) ? 0 : A.planWeek, days = [...new Set(planWeekKeys(off).concat(planWeekKeys(off+1), [d.day]))].filter(k=>k>=today || k===d.day).sort();
     return { id:"pp", name:A.cap((r && r.name) || e.name || ""), pic:D.mealPic(r, e), right: r ? [cu ? A.t(cu) : "", mins ? planMins(mins) : ""].filter(Boolean).join(" · ") : A.t("No recipe"),
-      qty: r ? { label:A.t("People"), n:d.n||4, min:1, max:99 } : null,
+      qty: r ? { label:A.t("People"), sub:A.tf("The recipe serves {n}.", { n:r.servings||4 }), n:d.n||4, min:1, max:99 } : null,
       chips:[{ k:"day", label:A.t("Day"), value:dayWords(d.day), list:days.map(k=>[k, dayWords(k), k===d.day]) },
         ...(mealSlotsOn() ? [{ k:"slot", label:A.t("Meal"), value:d.slot ? A.t(A.SLOT_LABEL[d.slot]) : A.t("None"), list:Object.keys(A.SLOT_LABEL).map(k=>[k, A.t(A.SLOT_LABEL[k]), k===d.slot]) }] : []),
         { k:"Swap", value:A.t("Swap") }, r ? { k:"Recipe", value:A.t("Recipe") } : { k:"List", value:A.t("Add to list") }] }; },

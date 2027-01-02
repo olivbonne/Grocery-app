@@ -19,6 +19,11 @@ have a list to work from.
   tube. **Every Regular is drawn**, and v2.06 changed none of them. The name map is `DRAW_EXACT` (every
   name below, lower-cased) and then `DRAW_HINTS`, which catches variants such as "Hot dog buns" and
   "Sunflower seeds". Line: clean, by choice. A hand-drawn variant exists as a setting and is off.
+- **v4.14 (2027-01-02): 280 drawings.** 32 are new or redrawn (`V414` in `js/data/drawings.js`): the whole thing at the
+  back, a cut piece in front. Redrawn: strawberry, pear, mango, peach, watermelon, pineapple, grapes, mushroom, pumpkin,
+  potatoes, zucchini, pepper, eggplant, beet, corn, mandarins. Names that had shared one and now have their own: wipes,
+  blueberries, raspberries, rocket, bay leaf, cloves, feta, parmesan, yoghurt pot, lollies, sticky notes, peanuts, almonds,
+  fettuccine, cocoa, sourdough.
 - The ✅ marks below track the reference catalogue's names only. A Regular with a different name
   (Taugeh, Kangkung, Kicap manis…) is drawn but has no row here.
 
