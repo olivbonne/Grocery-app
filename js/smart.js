@@ -92,11 +92,12 @@ function smartSheet(){
         <span class="servlbl">${A.t("Serves")}</span>
         <div class="qstep2"><button data-recipe-serv="-1" aria-label="${A.t("Fewer servings")}">−</button><span>${A.smartServings.target}</span><button data-recipe-serv="1" aria-label="${A.t("More servings")}">+</button></div>
         ${""/* v3.65 (O's ask, on the phone): no "recipe makes {n} · quantities scale" note under Serves; the scaling stays */}
-      </div>` : "";
+      </div>${/* v4.14: said again, when the amounts are not the recipe's own */A.smartServings.target!==A.smartServings.src ? `<div class="ppserves-note rpfor"><span><b>${A.tf("Amounts for {n}", { n:A.smartServings.target })}</b><small>${A.tf("The recipe serves {n}.", { n:A.smartServings.src })}</small></span></div>` : ""}` : "";
+    const sized = A.smartItems.some(it=>it.planWk) ? A.planSized(A.planWeek) : [], sizedRow = sized.length ? `<div class="ppserves-note rpfor"><span><b>${A.t("Amounts changed for how many eat")}</b><small>${A.esc(sized.join(", "))}</small></span></div>` : "";
     const nSel=A.smartItems.filter(it=>it.sel!==false).length;
     const head=`<div class="smarthd" style="justify-content:flex-end">
       <button id="smartToggleAll">${nSel?A.t("Deselect all"):A.t("Select all")}</button></div>`;
-    inner=`${scaler}${listRow()}${asksHTML()}${head}${sortRow}<div class="smartchips">${chips}</div>
+    inner=`${scaler}${sizedRow}${listRow()}${asksHTML()}${head}${sortRow}<div class="smartchips">${chips}</div>
       <div style="display:flex;gap:8px;margin-top:14px">
         <button class="optaction" id="smartCancel" style="flex:1">${A.t("Cancel")}</button>
         <button class="optaction" id="smartConfirm" style="flex:1;background:var(--accent);color:var(--on-accent);border-color:var(--accent)${nSel?'':';opacity:.4'}"${nSel?'':' disabled'}>${nSel===1?A.t('Add 1 item'):A.tf('Add {n} items', { n:nSel })}</button>

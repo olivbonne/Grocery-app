@@ -601,3 +601,8 @@ the household asked for is not a lesson.*
     never found by itself there and nothing said why. *Rule:* a place built into the app is compared with the map that is in the app too. *Guard:* v412 stands at the map's spot and looks for the shop.
 124. **An amount has one meaning per kind of line.** On a list, "450 g" and 3 are three packs of 450 g; in a recipe they are three potatoes that weigh 450 g together. The page a guest sees used the
     list's words for a recipe ("450 g × 3"). *Rule:* a recipe's weight is the whole of it, wherever it is written. *Guard:* v411p's shared recipe has a count and a weight.
+125. **A button must not borrow its only picture from something a setting can hide.** The category buttons over the regulars took their drawing from the same function as the headings, so with Icons, Categories
+    off every one of them was an empty coloured square, and so was the square in an item's sheet. *Rule:* where a mark is the button itself, or an item's only picture, ask for it in a way no setting
+    empties (`catIconSure`), and give the button its name in words as well. *Guard:* v414 opens all five kinds of category buttons with those icons on and off.
+126. **A setting that changes amounts says so wherever the amounts are.** How many you cook for (v4.14) changes what a recipe shows and what goes on the list; the worry was that it would be forgotten. *Rule:* the
+    recipe's own number is never written over, every page with changed amounts names both numbers, and a meal on the plan keeps the number it was planned with. *Guard:* v414 A.

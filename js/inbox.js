@@ -11,7 +11,7 @@ export async function load(){ if(busy) return; busy = true; err = ""; A.render()
   catch(e){ console.warn("[inbox] not read", (e && (e.code || e.name)) || "error"); err = e && e.code === "owner" ? "Only the person who looks after the app can read this." : "Couldn't load this page. Check the signal and try again."; }
   busy = false; A.render(); }
 const when = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleString(A.dateLoc(), { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" }); };
-const PAGE = { plan:"Plan", shop:"Shop", settings:"Settings" };
+const PAGE = { general:"General", recipes:"Recipes", week:"Week", recipe:"Recipe", plan:"Plan", shop:"Shop", settings:"Settings" };
 export function html(){ const t = A.t, e = A.esc;
   if(!got || err) return `<div class="inbox">${busy || !err ? `<p role="status"><span class="spin" aria-hidden="true"></span> ${t("Loading…")}</p>` : `<p role="alert">${t(err)}</p><button class="storechip" id="inbAgain">${t("Try again")}</button>`}</div>`;
   return `<div class="inbox"><p class="inbhint">${t("Sent with Send feedback. Only you can read them here.")}</p>${!got.length ? `<p>${t("Nothing yet.")}</p>` : got.slice(0, open).map(x => { const d = x.diag || {};

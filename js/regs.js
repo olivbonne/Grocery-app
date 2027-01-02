@@ -2,15 +2,19 @@
    app's own common groceries, once each. A tap on a regular puts it on the list or takes it off, a hold edits it; a tap in More groceries keeps it in the regulars.
    How the things look (Variable, as wide as their words; a list, 2 or 3 across) and how the categories do (icons, headings, one row, shelves) are two rows in Look, part of a style.
    Nothing here writes to the list: app.js wires the same data-reg-* handles as before v4.11. It replaces the category folds of v1.24 and the Ideas tiles of v3.31. */
-import { IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.13";
+import { IDEAS, IDEAS_CAT9 } from "./data/catalog.js?v=4.14";
 let A = null;
 export const REG_LAY = [["flow", "Variable"], ["list", "List"], ["two", "2 across"], ["three", "3 across"]];
-export const REG_CAT = [["icons", "Icons"], ["heads", "Headings"], ["row", "One row"], ["shelves", "Shelves"]];
+/* v4.14 (O: "the regular category [buttons] show colour and not text only when selected"; then "can I have that in settings"): the drawing and the name come first now */
+export const REG_CAT = [["both", "Drawing and name"], ["row", "One row"], ["icons", "Drawings only"], ["heads", "Headings"], ["shelves", "Shelves"]];
+/* v4.14 (O: Tile style, "can I have that in settings"): own = Shop's list as Advanced tile look has it, the regulars coloured once they are on the list; colour and soft = the same everywhere */
+export const TILE_STY = [["own", "Each its own"], ["colour", "Colour"], ["soft", "Soft"]];
+export const tileSty = () => kept("ml_tilesty", TILE_STY);
 const kept = (k, L) => { let v = null; try{ v = localStorage.getItem(k); }catch(e){} return L.some(x=>x[0]===v) ? v : L[0][0]; };
 export const regLay = () => kept("ml_reglay", REG_LAY);
 export const regCat = () => kept("ml_regcat", REG_CAT);
 /* the first of each is what a phone that never chose shows, so it is not stored (as ml_rcpcols) */
-export function setReg(k, v){ const L = k==="ml_reglay" ? REG_LAY : REG_CAT; try{ if(v===L[0][0]) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} A.render(); }
+export function setReg(k, v){ const L = k==="ml_reglay" ? REG_LAY : k==="ml_tilesty" ? TILE_STY : REG_CAT; try{ if(v===L[0][0]) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} A.render(); }
 /* this visit only: the category picked, the shelf open, and whether More groceries shows all */
 let pick = "", pick2 = "", shelf = "", all = false;
 export function regsRest(){ pick = pick2 = shelf = ""; all = false; }
@@ -31,12 +35,14 @@ function regTile(e, cat, it){ const note = A.noteLine(it || e), amt = A.amtText(
 const moreTile = (x, cat) => `<button class="rgi idea" data-idea="${A.esc(x.name)}|${A.esc(x.cat)}" aria-label="${A.esc(A.tf("Keep {x} in your regulars", { x:x.name }))}" style="${color(cat)}">${pic(x.name, cat)}<span class="rgn">${A.esc(A.cap(x.name))}</span><i class="rga" aria-hidden="true">+</i></button>`;
 const newTile = cat => `<button class="rgi rgnew" data-ba-new="${A.esc(cat.id)}" style="${color(cat)}" aria-label="${A.esc(A.tf("Add a Regular to {x}", { x:A.catLabel(cat) }))}"><span aria-hidden="true">+</span></button>`;
 
-const box = h => `<div class="rgbox rg-${regLay()}">${h}</div>`;
+const box = h => `<div class="rgbox rg-${regLay()}${tileSty()==="colour" ? " rgsol" : ""}">${h}</div>`;
 const mark = c => `<span class="rgm" aria-hidden="true">${A.catMark(c)}</span>`;
 const catHead = (c, plus) => `<div class="rgch" style="${color(c)}">${mark(c)}<h3>${A.esc(A.catLabel(c))}</h3>${plus ? newTile(c) : ""}</div>`;
-/* the categories to press: pictures that wrap, all in view at once, or names in one row that slides */
-function catBar(cats, part, at, words){ const b = (id, on, h, l, st) => `<button data-rgcat="${part}|${A.esc(id)}" class="${on ? "on" : ""}" aria-pressed="${on}"${l ? ` aria-label="${A.esc(l)}"` : ""}${st ? ` style="${st}"` : ""}>${h}</button>`;
-  return `<div class="${words ? "rgrow" : "rgics"}" role="group" aria-label="${A.t("Category")}">${b("", !at, A.t("All"))}${cats.map(c=>{ const on = at===c.id; return b(c.id, on, mark(c)+(words || on ? `<span>${A.esc(A.catLabel(c))}</span>` : ""), A.catLabel(c), color(c)); }).join("")}</div>`; }
+/* the categories to press, three ways (v4.14): "both" a drawing over a short name, all in view; "row" the names in one row that slides; "icons" the drawings, with the
+   name of the one that is on. Its own mark always: with Icons, Categories switched off in Look the buttons were empty squares (v4.11 to v4.13) */
+const short = c => String(A.catLabel(c)).split(/\s*[,&]\s*|\s+et\s+/)[0];
+function catBar(cats, part, at, way){ const words = way==="row", both = way==="both", pic = c => `<span class="rgm" aria-hidden="true">${A.catMark(c) || A.catMarkSure(c)}</span>`; const b = (id, on, h, l, st) => `<button data-rgcat="${part}|${A.esc(id)}" class="${on ? "on" : ""}" aria-pressed="${on}"${l ? ` aria-label="${A.esc(l)}"` : ""}${st ? ` style="${st}"` : ""}>${h}</button>`;
+  return `<div class="${words ? "rgrow" : both ? "rgics rgnm" : "rgics"}" role="group" aria-label="${A.t("Category")}">${b("", !at, both ? `<span class="rgm">${A.t("All")}</span><span>${A.t("Everything")}</span>` : A.t("All"), both ? A.t("All") : "")}${cats.map(c=>{ const on = at===c.id; return b(c.id, on, pic(c)+(both ? `<span>${A.esc(short(c))}</span>` : words || on ? `<span>${A.esc(A.catLabel(c))}</span>` : ""), A.catLabel(c), color(c)); }).join("")}</div>`; }
 function shelves(groups, part, plus){ return `<div class="rgshl">${groups.map(([c, L, h])=>{ const o = shelf===part+c.id; return `<div class="rgsh${o ? " op" : ""}" style="${color(c)}"><button data-rgshelf="${part}${A.esc(c.id)}" aria-expanded="${o}"><span class="rgsp" aria-hidden="true">${L.slice(0, 3).map(x=>pic(x.name, c)).join("")}</span><b>${A.esc(A.catLabel(c))}</b><small>${L.length}</small><i aria-hidden="true">${o ? "▴" : "▾"}</i></button>${o ? box(h()+(plus ? newTile(c) : "")) : ""}</div>`; }).join("")}</div>`; }
 
 /* the first few of More groceries: one or two from each category rather than only fruit, in the categories' order */
@@ -45,21 +51,21 @@ export function regsHTML(){ const S = A.state, cats = A.catList(), mode = regCat
   const by = c => S.buyAgain.filter(e=>A.catShown(e.cat)===c.id).slice().sort(A.regSortCmp), on = (e, c) => S.items.find(i=>!i.checked && i.name.toLowerCase()===e.name.toLowerCase() && A.catShown(i.cat)===c.id && A.noteKey(i.note)===A.noteKey(e.note));
   const mine = cats.map(c=>[c, by(c)]).filter(x=>x[1].length), more = moreList(), mg = cats.map(c=>[c, more.filter(x=>x.cat===c.id)]).filter(x=>x[1].length), n = S.buyAgain.length, none = !n;
   if(pick && !at(pick)) pick = ""; if(pick2 && !at(pick2)) pick2 = "";
-  const tiles = (c, L) => L.map(e=>regTile(e, c, on(e, c))).join(""), one = mode==="icons", sel = one || mode==="row" ? pick : "", sel2 = one ? pick : mode==="row" ? pick2 : "";
+  const tiles = (c, L) => L.map(e=>regTile(e, c, on(e, c))).join(""), one = mode==="icons" || mode==="both", sel = one || mode==="row" ? pick : "", sel2 = one ? pick : mode==="row" ? pick2 : "";
   const old = A.oldRegulars().length;
   const head = (id, words, count, o, attr) => `<button class="rgh" id="${id}" ${attr} aria-expanded="${o}"><span>${words}</span><small>${count}</small><i aria-hidden="true">${o ? "▾" : "▸"}</i></button>`;
   let h = head("rgMine", A.t("Your regulars"), n || "", open, "data-reg-showall");
-  const icons = one && (open || wide) ? catBar(cats.filter(c=>mine.some(x=>x[0]===c) || mg.some(x=>x[0]===c)), "a", pick) : "";
+  const icons = one && (open || wide) ? catBar(cats.filter(c=>mine.some(x=>x[0]===c) || mg.some(x=>x[0]===c)), "a", pick, mode) : "";
   if(open){ const G = mine.filter(x=>!sel || x[0].id===sel);
     h += `<p class="rgl">${none ? A.t("What you buy again and again lives here. Tap a few below to start.") : A.t("Tap to put it on your list. Hold to change it.")}</p>${old ? `<div class="regsort" role="note"><span>${A.tf("{n} of these are from the old categories.", { n:old })}</span><button class="colbtn2" data-reg-sortold>${A.t("Sort them")}</button></div>` : ""}${icons}`;
-    if(!none){ if(mode==="row") h += catBar(mine.map(x=>x[0]), "a", pick, true);
+    if(!none){ if(mode==="row") h += catBar(mine.map(x=>x[0]), "a", pick, "row");
       h += mode==="shelves" ? shelves(mine.map(([c, L])=>[c, L, ()=>tiles(c, L)]), "a", true) : mode==="heads" ? mine.map(([c, L])=>catHead(c, true)+box(tiles(c, L))).join("")
         : G.length ? box(G.map(([c, L])=>tiles(c, L)).join("")+(sel ? newTile(at(sel)) : "")) : `<p class="rgl">${A.esc(A.tf("None of yours in {x}.", { x:A.catLabel(at(sel)) }))}</p>${box(newTile(at(sel)))}`; }
     else if(sel) h += box(newTile(at(sel))); }
   if(!more.length) return `<section class="plansec rg">${h}</section>`;
   const L2 = more.filter(x=>!sel2 || x.cat===sel2), N = regLay()==="list" ? 6 : 12, cut = !all && !sel2 && mode!=="shelves" && !none && more.length>N, show = cut ? taste(mg, N) : L2;
   h += head("rgMore", A.t("More groceries"), sel2 ? A.esc(A.catLabel(at(sel2))) : more.length, wide, "data-rgmore");
-  if(wide){ h += `<p class="rgl">${A.t("Tap to keep it in your regulars.")}</p>${!open ? icons : ""}${mode==="row" ? catBar(mg.map(x=>x[0]), "b", pick2, true) : ""}`;
+  if(wide){ h += `<p class="rgl">${A.t("Tap to keep it in your regulars.")}</p>${!open ? icons : ""}${mode==="row" ? catBar(mg.map(x=>x[0]), "b", pick2, "row") : ""}`;
     h += mode==="shelves" ? shelves(mg.map(([c, L])=>[c, L, ()=>L.map(x=>moreTile(x, c)).join("")]), "b") : mode==="heads" ? cats.map(c=>{ const L = show.filter(x=>x.cat===c.id); return L.length ? catHead(c)+box(L.map(x=>moreTile(x, c)).join("")) : ""; }).join("")
       : show.length ? box(show.map(x=>moreTile(x, at(x.cat))).join("")) : `<p class="rgl">${A.t("Nothing here you don’t have already.")}</p>`;
     if(cut) h += `<button class="rgall" data-rgall>${A.tf("See all {n}", { n:more.length })} <span aria-hidden="true">▾</span></button>`; }

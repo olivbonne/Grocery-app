@@ -2,19 +2,19 @@
    across; a tap opens the recipe on its own page; the calendar button on a card plans it; and a web search whose results are
    photo cards with a + that adds the recipe in one tap. Planning, saving and reading a recipe stay in js/plan.js; the app's own
    side comes through A — one object (RECIPES_APP) handed to boot(A). */
-import { slideRow, slideClose } from "./slide.js?v=4.13";
-import { boot as plusBoot, plusHTML, plusOpen, plusReset, turned } from "./photoplus.js?v=4.13";   /* the + on a recipe's photo */
-import { planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean, planKeepMany, writePlan } from "./plan.js?v=4.13";
-import { printWay, printPage, share } from "./platform.js?v=4.13";
-import { mainOf } from "./fill.js?v=4.13";
-import { textW } from "./tile.js?v=4.13";
+import { slideRow, slideClose } from "./slide.js?v=4.14";
+import { boot as plusBoot, plusHTML, plusOpen, plusReset, turned } from "./photoplus.js?v=4.14";   /* the + on a recipe's photo */
+import { cookFor, addServes, ingWas, planOnce, planEntries, planIngListHTML, planIngScaled, planIngAmt, planWords, planMoveEntry, planUpdateEntry, planRemoveEntry, planSaved, planArchived, planDeleteRecipe, planUnsave, planResave, planCommitAdd, VIA, socialIcon, coursePicker, guessCourse, mealSlotsOn, slotPicker, planAddRecipeTo, planDynHTML, planData, planDiet, planImport, planIngNorm, planIngRow, planMins, planPicBackfill, planPicOk, planQuickAdd, planRecipeStats, planSaveRecipe, planSearchMessage, planStepsHTML, planOriginal, planWeekKeys, playPlan, recipeById, recipeCourse, weekLabel, planCooked, planCookStep, planTimersIn, planPhotoRead, planPhotoGo, planPhotoFix, recipeCuisine, cuisinePicker, stepsShown, recipeColls, inColl, planColls, planCollsOf, planCollPut, planCollDrop, COL_MAX, colClean, planKeepMany, writePlan } from "./plan.js?v=4.14";
+import { printWay, printPage, share } from "./platform.js?v=4.14";
+import { mainOf } from "./fill.js?v=4.14";
+import { textW } from "./tile.js?v=4.14";
 let A = null;   // the app's side: set by boot() before anything here runs
 
 /* ── the library's data: sixty recipes, and the photo and credit of each (js/data/, loaded when Recipes is first opened) ──── */
 export let LIB = null;
 let PHOTOS = {}, libLoading = null, libErr = false;
 export function libGet(){ if(LIB) return Promise.resolve(LIB);
-  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.13"), import("./data/library-photos.js?v=4.13").catch(()=>({}))])   // without the photos the library still opens
+  if(!libLoading) libLoading = Promise.all([import("./data/library.js?v=4.14"), import("./data/library-photos.js?v=4.14").catch(()=>({}))])   // without the photos the library still opens
     .then(([m, p])=>{ PHOTOS = p.LIBRARY_PHOTOS || {}; LIB = Array.isArray(m.LIBRARY) ? m.LIBRARY : []; return LIB; }).catch(e=>{ libLoading = null; throw e; });
   return libLoading; }
 export function libById(id){ return (LIB||[]).find(r=>r.id===id) || null; }
@@ -59,14 +59,14 @@ export function recipesPageOpen(){ return !!page; }
 
 /* ── likes, dislikes and saves (js/social.js): loaded with the first recipe opened; nothing is drawn until the database answers for this list ─────────── */
 let SOC = null, socLoading = null;
-function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.13").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
+function socLoad(){ if(!socLoading) socLoading = import("./social.js?v=4.14").then(m=>{ m.boot(A, { BOOKMARK }); SOC = m; return m; }).catch(e=>{ socLoading = null; throw e; }); return socLoading; }
 function soc(){ if(!A.canSplit()) return null; if(!SOC){ socLoad().then(m=>{ m.start(); A.softRender(); }).catch(()=>{}); return null; } SOC.start(); return SOC.live() ? SOC : null; }
 export function socStop(){ if(SOC) SOC.stop(); }
 /* Delete my account takes this phone's likes back first: it waits for the list's records, five seconds at most */
 export async function socWipe(){ if(!A.canSplit() || !socKnown()) return; const m = await socLoad(); m.start(); for(let i=0; i<25 && !m.live(); i++) await new Promise(ok=>setTimeout(ok, 200)); if(m.live()) await m.wipe(); }
 /* v4.05: several photos at once (js/batch.js), fetched when Photo is pressed */
 let BAT = null, batLoading = null;
-export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.13").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ arch = null; coll = n; q0 = ""; noFilters(); } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
+export function batchGet(){ if(BAT) return Promise.resolve(BAT); if(!batLoading) batLoading = import("./batch.js?v=4.14").then(m=>{ m.boot(A, { BACK, TICK, PLUS, CUT, JOIN, imgHTML, collsOpen:(d, sync)=>{ cs = { kind:"of", d, sync }; A.render(); }, collsRow, coll:recipesColl, show:n=>{ arch = null; coll = n; q0 = ""; noFilters(); } }); BAT = m; return m; }).catch(e=>{ batLoading = null; throw e; }); return batLoading; }
 export function batchFiles(files, y){ batchGet().then(m=>m.start(files, y)).catch(()=>A.showToast("Couldn't open this page. Check your connection and try again.")); }
 /* the collection a new recipe goes into without being asked: the one being looked at */
 export function recipesColl(){ return coll && !arch && A.planView==="recipes" ? [coll] : []; }
@@ -381,7 +381,7 @@ const heroHTML = (pic, name, ing, T) => `<div class="rphero${pic?"":" none"}">${
 /* v3.86 (O: "I have 3 actions that I think should be displayed: Save, Add to shopping list, Plan"): the same three at the foot of every recipe */
 const MORE = SVG("M6 9.500l6 6 6-6", 12, 3);   // Saved opens its collections and Archive
 function footHTML(b){ const btn = (x, cls, icon, label, more) => x ? `<button ${x} class="${cls}">${icon}<span>${A.esc(label)}${more||""}</span></button>` : `<button class="${cls}" disabled>${icon}<span>${A.esc(label)}</span></button>`;
-  return btn(b.save, "rpact"+(b.saved?" kept":""), BOOKMARK(21), b.saved ? A.t("Saved") : A.t("Save"), b.saved && MORE) + btn(b.list, "rpact", CART, A.t("Add to list")) + btn(b.plan, "rpact go", CAL, b.label); }
+  return btn(b.save, "rpact"+(b.saved?" kept":""), BOOKMARK(21), b.saved ? A.t("Saved") : A.t("Save"), b.saved && MORE) + btn(b.list, "rpact", CART, b.for ? A.tf("Add for {n}", { n:b.for }) : A.t("Add to list")) + btn(b.plan, "rpact go", CAL, b.label); }
 const PLAN = () => A.tf("Plan {x}", { x:"" }).trim();   // the verb: "Plan" alone is the tab's name, another word in French
 const shortDay = k => dayName(k, false), slotName = k => { const x = A.MEAL_SLOTS.find(m=>m[0]===k); return x && mealSlotsOn() ? A.t(x[1]) : ""; };
 /* Edit, behind the three dots (O's pick: what is on the page already isn't repeated there). v4.01: Share is a button beside them, and Saved, at the foot, takes a recipe out */
@@ -392,10 +392,10 @@ function menuHTML(o, items){ items = [["data-rpshare", SEND, "Share"]].concat(it
 function ingWords(r, f){ const all = (r.ing||[]).map(planIngNorm).filter(x=>x.name); return all.map(x=>{ const n = planIngScaled(x, f), w = planWords(x, all); return [A.showAmt(planIngAmt(n)), w.main+(w.more ? (/^[,:;]/.test(w.more)?"":" ")+w.more : "")]; }); }
 /* v4.11: the recipe on paper (js/printout.js), for the servings shown, with the page's own words and amounts. A Home Screen app on an iPhone shares it as a
    file, and the phone lets that happen only soon after a tap: when the photo took too long, the page is kept and one more tap sends it. */
-let PRT = null, prtFile = null, prtBusy = false; const printGet = ()=>PRT || (PRT = import("./printout.js?v=4.13").catch(e=>{ PRT = null; throw e; }));
+let PRT = null, prtFile = null, prtBusy = false; const printGet = ()=>PRT || (PRT = import("./printout.js?v=4.14").catch(e=>{ PRT = null; throw e; }));
 async function printRecipe(r, serves, L, pic){ const way = printWay(); if(!way){ A.showToast("This phone can't print from the app. Open Market List in Safari and print from there."); return; } if(prtBusy) return; prtBusy = true;
   const n = serves||r.servings||4, f = n/(r.servings||4), ing = ingWords(r, f), steps = stepsShown(r.steps).filter(x=>String(x||"").trim()), link = httpUrl(r.src), cr = L ? PHOTOS[L.id] : null, box = document.createElement("template"), m = L ? L.minutes : Math.round(+r.minutes||0);
-  const d = { name:r.name||"", facts:[ing.length ? A.tf("Serves {n}", { n }) : "", m ? (!L && r.minutesEst ? A.tf("about {x}", { x:planMins(m) }) : planMins(m)) : ""].filter(Boolean).join(" · "), from: link ? A.tf("From {x}", { x:siteName(link, L && L.site) }) : "", pic, credit: pic && cr ? A.tf("Photo: {a}, {b}, cropped", { a:cr.by, b:cr.lic })+". "+A.t("It shows the dish, not this exact recipe.") : "",
+  const d = { name:r.name||"", facts:[ing.length ? A.tf("Serves {n}", { n })+(n!==(r.servings||4) ? " ("+A.tf("written for {n}", { n:r.servings||4 })+")" : "") : "", m ? (!L && r.minutesEst ? A.tf("about {x}", { x:planMins(m) }) : planMins(m)) : ""].filter(Boolean).join(" · "), from: link ? A.tf("From {x}", { x:siteName(link, L && L.site) }) : "", pic, credit: pic && cr ? A.tf("Photo: {a}, {b}, cropped", { a:cr.by, b:cr.lic })+". "+A.t("It shows the dish, not this exact recipe.") : "",
     ing, steps:steps.map((_, i)=>{ box.innerHTML = planCookStep(steps, i, r.ing||[], f).html; return [...box.content.childNodes].map(x=>({ t:x.textContent, b:x.nodeName==="B" })); }), w:{ ing:A.t("Ingredients"), method:A.t("Method") } };
   try{ const key = JSON.stringify(d), P = await printGet();
     if(way==="print"){ await P.layPages(await P.drawPages(d)); printPage(); return; }
@@ -413,7 +413,15 @@ function recipeWords(r, serves){ const f = (serves||r.servings||4)/(r.servings||
 function doRow(cook, attr, serves){ const c = cook===undefined ? "" : `<button class="rpcook"${cook ? ` id="${cook}"` : " disabled"}>${POT(24)}${A.t("Cook")}</button>`;
   const s = !serves ? "" : `<div class="servrow rpserv"><span class="servlbl">${A.t("Serves")}</span><div class="qstep2">${attr ? `<button data-${attr}="-1" aria-label="${A.t("Fewer servings")}">−</button>` : "<i></i>"}<span>${serves}</span>${attr ? `<button data-${attr}="1" aria-label="${A.t("More servings")}">+</button>` : "<i></i>"}</div></div>`;
   return c || s ? `<div class="rprow${c && s ? " two" : ""}" role="group">${c}${s}</div>` : ""; }
-const servesNote = (serves, written) => serves!==written ? `<div class="ppserves-note">${A.tf("as written it serves {n}", { n:A.esc(String(written)) })}</div>` : "";
+/* v4.14: whenever the amounts are not the recipe's own, or could be taken for it, a box says for how many they are, why, and what the recipe itself serves. `at` is the planned
+   meal the page is about: its number belongs to that day. Otherwise one tap goes back to the recipe's own, or to this home's */
+function servesNote(serves, written, at){ const mine = cookFor(), off = serves!==written, n = x => A.esc(String(x)); if(!off && (!mine || mine===written)) return "";
+  const own = A.tf("The recipe serves {n}.", { n:n(written) }), usual = mine ? A.tf("You usually cook for {n}.", { n:n(mine) }) : "", far = at && mine ? serves-mine : 0;
+  const head = at ? A.tf("For {n} on {d}", { n:n(serves), d:A.esc(shortDay(at.day)) }) : off ? A.tf("Shown for {n}", { n:n(serves) }) : A.tf("As written, for {n}", { n:n(written) });
+  const why = at ? (far>0 ? A.tf("{n} more than usual.", { n:far }) : far<0 ? A.tf("{n} fewer than usual.", { n:-far }) : "") : off && mine && serves!==mine ? "" : usual, to = at ? 0 : off ? written : mine;
+  return `<div class="ppserves-note rpfor"><span><b>${head}</b><small>${[off ? own : "", why].filter(Boolean).join(" ")}</small></span>${to ? `<button data-rpfor="${to}">${A.tf("Show for {n}", { n:to })}</button>` : ""}</div>`; }
+/* on a recipe just read in the amounts are typed in, so they stay as written; the number is for the day and the list */
+const readNote = d => { const n = addServes(d), w = d.servings||4; return n===w ? "" : `<div class="ppserves-note rpfor"><span><b>${A.tf("Plan and Add to list use {n}", { n })}</b><small>${A.tf("The recipe serves {n}.", { n:w })} ${A.t("Its amounts below are as written.")}</small></span></div>`; };
 /* v3.70 (O's ask: "why do you have a different view? It'd be nice to have the same presentation"). A recipe opened from the web
    search, or read from a link, a photo or text, is laid out like a recipe's own page: photo, name, facts, the three boxes. The name
    and the ingredients can still be put right, and the meal, course and servings are under the list, before it is saved or planned. */
@@ -441,8 +449,8 @@ export function readPageHTML(){ const d = A.planAdd; if(!d || d.edit || d.kind!=
       ${busy ? `<h2 class="disp">${A.esc(name)}</h2>` : `<input class="rpin rpname" id="paName" value="${A.esc(name)}" placeholder="${A.t("Recipe name")}" aria-label="${A.t("Recipe name")}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" />`}
       ${busy ? `<div class="rcbusy" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span>${A.t("Reading the recipe…")}</div>` : `${d.shot && pic ? `<div class="shotfix" role="group" aria-label="${A.t("Picture")}"><button data-shotfix="turn">${TURN}<span>${A.t("Turn")}</span></button>${d.shot.box ? `<button data-shotfix="whole">${FRAME}<span>${A.t(d.shot.whole ? "Only the dish" : "Whole photo")}</span></button>` : ""}${d.many ? "" : `<button id="paShotMore">${PLUS}<span>${A.t("Add a page")}</span></button>`}</div>` : ""}${d.about ? `<p class="paabout">${A.esc(d.about)}</p>` : ""}
       ${tabsHTML(name, "paTabIng", "paTabMethod", tab, n, ns, link, false, "", more)}
-      ${doRow(undefined, "paserv", d.serves||d.servings||4)}
-      <div class="rppart${d.hold?" hold":""}">${servesNote(d.serves||d.servings||4, d.servings||4)}
+      ${doRow(undefined, "paserv", addServes(d))}
+      <div class="rppart${d.hold?" hold":""}">${readNote(d)}
       ${tab==="method" ? planStepsHTML(steps, d.ing, 1) : cuisinePicker(recipeCuisine(d))+collsRow("paCols", d.cols||[])+ingEditHTML(d)}</div>`}
     </div>
     ${busy ? "" : `<div class="rpfoot three">${footHTML({ save:'id="paSaveOnly"', list: n ? 'id="paList"' : "", plan: d.pick ? 'id="paGo"' : 'id="paPlan"', label: d.pick ? A.tf("Add to {x}", { x:shortDay(d.pick) }) : PLAN() })}</div>`}
@@ -454,14 +462,14 @@ function recipeHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) A.planAdd =
   if(!isLib && r.lib && !LIB && !libErr) libGet().then(()=>A.softRender()).catch(()=>{ libErr = true; });   // its photo comes with the library, which the week has not opened
   const L = isLib ? r : (r.lib ? libById(r.lib) : null), pic = isLib ? libPic(r.id) : minePic(r), link = httpUrl(r.src), host = hostOf(link), written = r.servings || 4;
   const steps = ed ? ed.steps : stepsShown(r.steps).filter(x=>String(x||"").trim()), ing = ed ? ed.ing : r.ing || [], ns = steps.length, n = ing.length;
-  const at = ed ? null : plannedAt(c), v = { serves: (at ? at.e.serves : o.serves) || written };
+  const at = ed ? null : plannedAt(c), v = { serves: (at ? at.e.serves : o.serves || cookFor()) || written };
   const tab = ed ? (o.tab==="method" || (!o.tab && !n && ns) ? "method" : "ing") : o.tab==="method" && ns ? "method" : o.tab==="ing" && n ? "ing" : n ? "ing" : ns ? "method" : "";
   if(!ed && tab!==o.tab) o.tab = tab;   // v3.70: Edit opens on the list being looked at, even after the last step was removed
   const cr = L ? PHOTOS[L.id] : null, id = A.esc(r.id), day = on ? "" : A.planForDay, saved = !isLib && !r.hid, about = r.about || (L && L.about) || "";
   if(ed) o.menu = false; if(link && !ed) setTimeout(()=>siteAsk(link), 0);
   const has = ed ? { s:stepsShown(r.steps).filter(x=>String(x||"").trim()).length, n:(r.ing||[]).length } : { s:ns, n }, row = doRow(has.s ? (ed ? "" : "rpCook") : undefined, ed ? "" : "rpserv", has.n ? (ed ? written : v.serves) : 0);
   const foot = ed ? `<button class="optaction" id="edCancel">${A.t("Cancel")}</button><button class="newlist" id="paGo">${A.t("Save")}</button>`
-    : footHTML({ saved, save:'id="lbSave"', list: n ? `id="${on?"ppList":"rpList"}"` : "",
+    : footHTML({ saved, save:'id="lbSave"', for: n && v.serves!==written ? v.serves : 0, list: n ? `id="${on?"ppList":"rpList"}"` : "",
         plan: day ? `data-${isLib?"lib":"pr"}plan="${id}|${A.esc(day)}"` : at ? 'id="rpDay"' : `data-${isLib?"lib":"pr"}days="${id}"`,
         label: day ? A.tf("Add to {x}", { x:shortDay(day) }) : at ? [A.cap(shortDay(at.day)), slotName(at.e.slot)].filter(Boolean).join(" · ") : PLAN() });
   return `<div class="sheet-bg rpbg${ed?" kbpin":""}" id="${P}Bg"><div class="sheet rpage${ed?" editing":""}" id="${P}Sheet" role="dialog" aria-modal="true" aria-label="${ed ? A.t("Edit recipe") : A.esc(r.name||"")}">
@@ -472,7 +480,7 @@ function recipeHTML(){ if(A.planAdd && A.planAdd.edit && !editing()) A.planAdd =
       ${about ? `<p class="paabout">${A.esc(about)}</p>` : ""}
       ${!ed && soc() ? SOC.rowHTML(r, saved) : ""}
       ${tabsHTML(ed ? ed.name||r.name : r.name, on ? "ppIng" : "lbIng", on ? "ppMethod" : "lbMethod", tab, n, ns, link, !!ed, L && L.site, !ed, ed ? "" : row)}${ed ? row : ""}
-      <div class="rppart${o.hold?" hold":""}">${ed || !n ? "" : servesNote(v.serves, written)}
+      <div class="rppart${o.hold?" hold":""}">${ed || !n ? "" : servesNote(v.serves, written, at)}
       ${ed ? (tab==="method" ? stepsEditHTML(ed) : ingEditHTML(ed)) : tab==="method" ? planStepsHTML(steps, ing, v.serves/written) : tab==="ing" ? planIngListHTML(ing, v.serves/written) : `<p class="hint" style="text-align:left">${A.t("Nothing written yet. Tap Edit to add the ingredients.")}</p>`}
       ${ed ? `<p class="palabel rpcourse">${A.t("Course")}</p>${coursePicker("pacourse", ed.course || guessCourse(ed.name))}${cuisinePicker(typeof ed.cuisine==="string" ? ed.cuisine : recipeCuisine(r, L))}${origHTML(ed, r)}<button class="optaction ppdel" data-precdel="${id}">${A.t("Delete recipe")}</button>` : ""}
       ${!ed && soc() ? SOC.boxHTML(r)+SOC.commentsHTML(r) : ""}
@@ -490,8 +498,8 @@ const cookAt = new Map(), COOK_KEEP = 6*3600000;   // recipe → { i, t }: this 
 const cookKey = c => c.r.lib || c.r.id;
 function cookHTML(c, steps, ing, f, pic){ const k = c.o.cook, n = steps.length; if(!k) return ""; if(!n){ c.o.cook = null; return ""; }
   const i = k.i = Math.max(0, Math.min(n-1, k.i)), nm = A.esc(c.r.name||""), last = i===n-1, s = planCookStep(steps, i, ing, f), long = s.text.length>230 ? " longer" : s.text.length>140 ? " long" : "";
-  const bar = `<div class="ckbar"><button class="rpbarback" id="ckClose" aria-label="${A.t("Close")}">${CROSS}</button><span><b>${nm}</b>${A.screenKept() ? `<small>${SUN}${A.t("Screen stays on")}</small>` : ""}</span>${ing.length && !k.fin ? `<button class="rpbarback" id="ckIng" aria-label="${A.t("Ingredients")}">${ROWS}</button>` : ""}</div>`;
-  const list = ing.map(x=>planIngScaled(x, f));
+  const bar = `<div class="ckbar"><button class="rpbarback" id="ckClose" aria-label="${A.t("Close")}">${CROSS}</button><span><b>${nm}</b>${f!==1 ? `<small>${A.tf("Amounts for {n}, the recipe serves {m}", { n:Math.round(f*(c.r.servings||4)), m:c.r.servings||4 })}</small>` : A.screenKept() ? `<small>${SUN}${A.t("Screen stays on")}</small>` : ""}</span>${ing.length && !k.fin ? `<button class="rpbarback" id="ckIng" aria-label="${A.t("Ingredients")}">${ROWS}</button>` : ""}</div>`;
+  const list = ing.map(x=>planIngScaled(x, f)), was = ingWas(ing, f);
   const body = k.fin ? `<div class="ckfin">${pic ? `<div class="ckpic">${imgHTML(pic, true)}</div>` : ""}<h2 class="disp">${A.esc(A.tf("{x} is ready", { x:c.r.name||"" }))}</h2>${k.kept ? `<p>${A.t("Marked as cooked today.")}</p>` : ""}</div>
       <div class="cknav"><button id="ckBack">${A.t("Back")}</button><button class="go" id="ckDone">${A.t("Done")}</button></div>`
     : `<div class="ckseg" role="img" aria-label="${A.tf("Step {n} of {m}", { n:i+1, m:n })}">${steps.map((_, j)=>`<i class="${j<i?"d":j===i?"n":""}"></i>`).join("")}</div>
@@ -499,7 +507,7 @@ function cookHTML(c, steps, ing, f, pic){ const k = c.o.cook, n = steps.length; 
       <div class="ckbig"><p class="cktext${long}" id="ckText">${s.html}</p>${s.timers}</div>
       <p class="ckthen">${last ? A.t("Last step") : `<b>${A.t("Then:")}</b> ${A.esc(steps[i+1])}`}</p>
       <div class="cknav"><button id="ckBack"${i ? "" : " disabled"}>${A.t("Back")}</button><button class="go" id="ckNext">${last ? A.t("Finish") : A.t("Next")}</button></div>`;
-  return `<div class="ckview" id="ckView" role="dialog" aria-modal="true" aria-label="${A.esc(A.tf("Cook: {x}", { x:c.r.name||"" }))}"><div class="ckin">${bar}${body}</div>${k.ing && !k.fin ? `<div class="sheet-bg" id="ckIngBg"><div class="sheet" id="ckIngSheet" role="dialog" aria-modal="true" aria-label="${A.t("Ingredients")}"><div class="disp rdtitle">${A.t("Ingredients")}</div><ul class="ppings">${list.map(x=>planIngRow(x, undefined, list)).join("")}</ul><button class="optaction" id="ckIngOk">${A.t("Close")}</button></div></div>` : ""}</div>`; }
+  return `<div class="ckview" id="ckView" role="dialog" aria-modal="true" aria-label="${A.esc(A.tf("Cook: {x}", { x:c.r.name||"" }))}"><div class="ckin">${bar}${body}</div>${k.ing && !k.fin ? `<div class="sheet-bg" id="ckIngBg"><div class="sheet" id="ckIngSheet" role="dialog" aria-modal="true" aria-label="${A.t("Ingredients")}"><div class="disp rdtitle">${A.t("Ingredients")}</div><ul class="ppings">${list.map((x, j)=>planIngRow(x, undefined, list, false, was[j])).join("")}</ul><button class="optaction" id="ckIngOk">${A.t("Close")}</button></div></div>` : ""}</div>`; }
 function wireCook(c, $, on){ const n = (Array.isArray(c.r.steps) ? c.r.steps : []).filter(x=>String(x||"").trim()).length, key = cookKey(c), k = c.o.cook;
   const draw = f => { A.render(); const b = $(f||"#ckNext"); if(b) b.focus({ preventScroll:true }); }, keep = ()=>cookAt.set(key, { i:k.i, t:Date.now() });
   on("#rpCook", ()=>{ const m = cookAt.get(key); c.o.menu = false; c.o.cook = { i: m && Date.now()-m.t<COOK_KEEP ? m.i : 0 }; draw(); });
@@ -553,19 +561,20 @@ function dayRow(row, s, month, back){ const bs = [...row.children], step = bs[1]
   const name = ()=>{ s.x = row.scrollLeft; const i = Math.round(s.x/step), a = nm(i), b = nm(i+seen-1), t = a===b ? a : a+" – "+b; if(month.textContent!==t) month.textContent = t; };
   row.addEventListener("scroll", name, { passive:true }); name();
   back.onclick = ()=>row.scrollTo({ left:step*at(A.dayKey(new Date())), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
-function planned(name, day, prev){ playPlan(true); if(A.planForDay===day) A.planSwapEnd(day); const away = !planWeekKeys(0).includes(day) && !planWeekKeys(1).includes(day);
+function planned(name, day, prev, rid){ playPlan(true); if(A.planForDay===day) A.planSwapEnd(day); const away = !planWeekKeys(0).includes(day) && !planWeekKeys(1).includes(day);
   const d = away ? new Date(day+"T00:00:00").toLocaleDateString(A.dateLoc(),{ weekday:"long", day:"numeric", month:"short" }) : dayName(day);
   /* v4.11 (O): Single meal in Week's + goes on to the next day without a dinner, until there is none or it is cancelled */
   const next = A.planForDay===day && A.planSeq ? A.dinnerAfter(day) : ""; if(next){ page = daySheet = W = null; A.planForDay = next; A.showUndo(prev, A.tf("{x} added to {d}. Now {n}", { x:name, d, n:dayName(next) })); window.scrollTo(0,0); return; }
   if(A.planForDay){ A.planPickDone(); recipesReset(); } daySheet = null;   // v3.63: picked for a day — back to the week, where it now shows
-  A.showUndo(prev, A.tf("{x} added to {d}", { x:name, d })); }
+  const r = recipeById(rid), e = planEntries(day).filter(x=>x.rid===rid).pop();   // v4.14: for how many, when it isn't the recipe's own number
+  A.showUndo(prev, r && e && e.serves && e.serves!==(r.servings||4) ? A.tf("{x} added to {d}, for {n}", { x:name, d, n:e.serves }) : A.tf("{x} added to {d}", { x:name, d })); }
 /* the sheet starts at today, or at the week the Plan page is showing when that is a later one, on the first day without a dinner, with the servings of the page it was opened from */
 function dayPick(kind, id){ const p = page && page.id===id ? page : {}, today = A.dayKey(new Date()), mon = planWeekKeys(A.planWeek)[0], from = mon>today ? mon : today;
-  return { kind, id, from, day:freeDay(from, "dinner"), slot:"dinner", serves:p.serves }; }
+  return { kind, id, from, day:freeDay(from, "dinner"), slot:"dinner", serves:p.serves || cookFor() }; }
 function planIt(kind, v, o){ const i = v.lastIndexOf("|"), id = v.slice(0,i), day = v.slice(i+1), r = kind==="lib" ? libById(id) : recipeById(id); if(!r || !day) return;
   const p = o || (page && page.id===id ? { serves:page.serves } : {});
   planOnce(day, kind==="lib" ? { lib:r.id, name:r.name } : { rid:r.id, name:r.name, not:A.planSwap && A.planSwap.id }, ()=>{ const prev = A.snapState(), rid = kind==="lib" ? libAdopt(r) : r.id;
-    if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev); }); }
+    if(planAddRecipeTo(day, rid, p)) planned(r.name||"", day, prev, rid); }); }
 /* a recipe just read in: saved first, then planned or opened to edit; its page goes on as the saved recipe's */
 function readKeep(){ const d = A.planAdd; if(!d || !(d.name||"").trim()){ A.showToast(A.t("A recipe needs a name.")); return ""; }
   const rid = d.rid = newRid(); d.menu = false; planCommitAdd("keep"); if(d.many) d.many(rid); return rid; }
@@ -575,7 +584,7 @@ function sheetGo(copy, sure){ const s = daySheet; if(!s) return;
   if(!sure && s.kind==="read" && (A.planAdd && (A.planAdd.name||"").trim())){ planOnce(s.day, { name:A.planAdd.name }, ()=>sheetGo(copy, true)); return; }
   if(!sure && s.kind==="on" && (copy || s.day!==s.at.day)){ const e = planEntries(s.at.day).find(x=>x.id===s.at.id); if(e){ planOnce(s.day, { rid:e.rid, name:(recipeById(e.rid)||{}).name || e.name, not:copy ? "" : e.id }, ()=>sheetGo(copy, true)); return; } }
   /* Undo takes the meal back, not the recipe that was read */
-  if(s.kind==="read"){ const many = !!(A.planAdd && A.planAdd.many), sv = A.planAdd && A.planAdd.serves, rid = readKeep(); if(!rid) return; const prev = A.snapState(); planAddRecipeTo(s.day, rid, { slot:s.slot, serves:sv }); if(!many) readOpen(rid); planned((recipeById(rid)||{}).name||"", s.day, prev); return; }
+  if(s.kind==="read"){ const many = !!(A.planAdd && A.planAdd.many), sv = A.planAdd && A.planAdd.serves, rid = readKeep(); if(!rid) return; const prev = A.snapState(); planAddRecipeTo(s.day, rid, { slot:s.slot, serves:sv }); if(!many) readOpen(rid); planned((recipeById(rid)||{}).name||"", s.day, prev, rid); return; }
   if(s.kind!=="on"){ planIt(s.kind, s.id+"|"+s.day, s); return; }
   const prev = A.snapState(), at = s.at, e = planEntries(at.day).find(x=>x.id===at.id); if(!e){ daySheet = null; A.render(); return; }
   const nm = A.cap((recipeById(e.rid)||{}).name || e.name || ""), dn = dayName(s.day), same = s.day===at.day; daySheet = null;
@@ -665,7 +674,7 @@ async function webAdd(x){ if(x.st==="busy") return; const day = A.planForDay; x.
   if(!got.rid){ x.st = "err"; x.msg = got.err; x.code = got.code; A.softRender(); return; }
   x.st = "done"; x.rid = got.rid; const r = recipeById(got.rid);
   const kept = ()=>A.showAction(A.t("Added to Your recipes"), "Plan it", ()=>{ daySheet = dayPick("mine", got.rid); A.render(); });
-  if(day && A.planForDay===day) planOnce(day, { rid:got.rid, name:(r && r.name) || x.title }, ()=>{ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)) planned((r && r.name) || x.title, day, prev); else kept(); }, kept);
+  if(day && A.planForDay===day) planOnce(day, { rid:got.rid, name:(r && r.name) || x.title }, ()=>{ const prev = A.snapState(); if(planAddRecipeTo(day, got.rid)) planned((r && r.name) || x.title, day, prev, got.rid); else kept(); }, kept);
   else kept(); }
 /* the photo: look inside first — the same check-and-add page as Add recipe, which also has the ways on when a page can't be read */
 function webInside(x){ webTo({ imp:"link", impVal:x.url, web:{ title:x.title, url:x.url||"" }, webPic:x.pic||"" }, x.url ? { url:x.url } : { dish:x.title }); }
@@ -716,9 +725,10 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   /* the recipe's page */
   on("#lbBack", ()=>{ if(editing()){ keepPart(editStop); return; } if(A.planPick) A.planPick = null; else page = null; A.render(); });
   const c = openRecipe(), put = f => b=>{ f(b); A.render(); };   // v3.71: the choices of a recipe that is not on a day are kept with its page; app.js changes a planned meal
-  if(c){ all("[data-rpserv]", put(b=>{ const at = plannedAt(c), was = c.r.servings || 4, n = Math.max(1, Math.min(99, ((at ? at.e.serves : c.o.serves) || was) + (+b.dataset.rpserv)));
+  if(c){ all("[data-rpserv]", put(b=>{ const at = plannedAt(c), was = c.r.servings || 4, n = Math.max(1, Math.min(99, ((at ? at.e.serves : c.o.serves || cookFor()) || was) + (+b.dataset.rpserv)));
       if(at) planUpdateEntry(at.day, at.e.id, { serves:n }); else c.o.serves = n; }));   // v3.86: what the Plan button names is what changes
-    on("#rpList", ()=>{ const at = plannedAt(c); A.recipeToList(c.r, (at && at.e.serves) || c.o.serves, at ? at.day : ""); });
+    on("#rpList", ()=>{ const at = plannedAt(c); A.recipeToList(c.r, at ? at.e.serves : c.o.serves || cookFor(), at ? at.day : ""); });
+    all("[data-rpfor]", put(b=>{ c.o.serves = +b.dataset.rpfor; }));
     on("#rpDay", ()=>{ const at = plannedAt(c); if(!at) return; const t = A.dayKey(new Date()), mon = dayPlus(at.day, -((new Date(at.day+"T12:00:00").getDay()+6)%7));
       daySheet = { kind:"on", id:c.r.id, at:{ day:at.day, id:at.e.id }, day:at.day, slot:at.e.slot||"", from: at.day>=t && at.day<=dayPlus(t, 6) ? t : mon }; A.render(); });
     on("#lbSave", ()=>{ if(c.kind!=="lib" && !c.r.hid){ c.o.menu = false; cs = { kind:"of", id:c.r.id }; A.render(); return; } const prev = A.snapState(), was = c.kind==="lib" ? !!(libHeld(c.r)||{}).hid : !!c.r.hid; if(c.kind==="lib") libAdopt(c.r); else planResave(c.r.id); A.showUndo(prev, A.t(was ? "Back in Your recipes" : "Saved to Your recipes")); });
@@ -729,9 +739,9 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
     all("[data-rpmore]", ()=>{ o.menu = !o.menu; if(o.menu) printGet().catch(()=>{}); A.render(); const b = $(o.menu ? ".rpmenu button" : "[data-rpmore]"); if(b) b.focus({ preventScroll:true }); });
     const m = $(".rpmenu"); if(m) m.onkeydown = e=>{ if(e.key==="Escape"){ e.stopPropagation(); o.menu = false; A.render(); } };
     all("[data-rpprint]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }), L = !c ? null : c.kind==="lib" ? c.r : c.r.lib ? libById(c.r.lib) : null; o.menu = false; A.render();
-      printRecipe(r, (at && at.e.serves) || (c ? c.o.serves : o.serves), L, c ? (c.kind==="lib" ? libPic(c.r.id) : minePic(c.r)) : o.hero || (planPicOk(o.pic) ? o.pic : o.webPic || "")); });
+      printRecipe(r, (at ? at.e.serves : c ? c.o.serves || cookFor() : addServes(o)), L, c ? (c.kind==="lib" ? libPic(c.r.id) : minePic(c.r)) : o.hero || (planPicOk(o.pic) ? o.pic : o.webPic || "")); });
     all("[data-rpfeed]", ()=>{ o.menu = false; A.feedback(A.tf("Recipe: {x}", { x:(c ? c.r : o).name||"" })); });
-    all("[data-rpshare]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }); o.menu = false; A.render(); if(c) A.shareRecipe(r, c.kind); else A.shareWords(r.name||"", recipeWords(r, o.serves)); }); }
+    all("[data-rpshare]", ()=>{ const at = c && plannedAt(c), r = c ? c.r : Object.assign({}, o, { servings:o.servings||4 }); o.menu = false; A.render(); if(c) A.shareRecipe(r, c.kind); else A.shareWords(r.name||"", recipeWords(r, addServes(o))); }); }
   /* a recipe just read in */
   { const cz = $("#paCuisine"); if(cz) cz.onchange = ()=>{ if(!A.planAdd) return; A.planAdd.cuisine = cz.value; A.render(); }; }
   all("[data-shotfix]", b=>planPhotoFix(b.dataset.shotfix)); on("#paShotAgain", planPhotoGo);
@@ -739,7 +749,7 @@ export function wireRecipes(){ const app = A.app, $ = s => app.querySelector(s),
   wireColls($, on, all); if(BAT) BAT.wire($, on, all);
   on("#paShotOther", ()=>A.pickFile({ accept:"image/*" }).then(f=>{ if(f && A.planAdd && A.planAdd.shot) planPhotoRead(f); }));
   on("#paSaveOnly", ()=>{ const many = !!(A.planAdd && A.planAdd.many), rid = readKeep(), rec = A.planView==="recipes"; if(!rid) return; const nm = (recipeById(rid)||{}).name||""; if(rec && !many) readOpen(rid); A.render(); A.showToast(A.tf("Saved “{x}”", { x:nm.slice(0,40) })); });
-  on("#paList", ()=>A.recipeToList(Object.assign({}, A.planAdd, { servings:A.planAdd.servings||4 }), A.planAdd.serves));
+  on("#paList", ()=>A.recipeToList(Object.assign({}, A.planAdd, { servings:A.planAdd.servings||4 }), addServes(A.planAdd)));
   on("#paPlan", ()=>{ const s = dayPick("read", ""); s.slot = "dinner"; daySheet = s; A.render(); });
   on("#paEdit", ()=>{ const rid = readKeep(); if(!rid) return; readOpen(rid); A.editRecipe(rid); A.showToast(A.t("Saved, so you edit your own copy")); });
   on("#edCancel", ()=>keepPart(editStop));

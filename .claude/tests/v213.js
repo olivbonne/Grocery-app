@@ -111,8 +111,8 @@ const SMALL = n => SMALL0(n);
     /* SUPERSEDED by v2.32: "A complaint" was removed at the household's request — three kinds. Still protects: the sheet opens with its kinds. */
     /* SUPERSEDED by v3.74 (the household): it is Send feedback, one box with its hint in it, nothing to pick and nothing to tick; a line says what goes with it. */
     const rs = await page.evaluate(()=>{ const s=document.querySelector('#rptSheet'), a=s&&s.querySelector('#rptText'); return s && { title:s.querySelector('.disp').textContent.trim(), fields:s.querySelectorAll('textarea,input,select,[role="checkbox"]').length, btns:[...s.querySelectorAll('button')].map(b=>b.textContent.trim()).join(), hint:a.placeholder, label:a.getAttribute('aria-label'), info:(document.getElementById(a.getAttribute('aria-describedby'))||{}).textContent }; });
-    ok('…it opens Send feedback: one box, its hint in it and a name for a screen reader, Cancel and Send', rs && rs.title==='Send feedback' && rs.fields===1 && rs.btns==='Cancel,Send' && /went wrong.*expect.*change/.test(rs.hint) && rs.label==='Your feedback', JSON.stringify(rs));
-    ok('…and a line says what goes with it, and that the list never does', rs && /version, page, look, screen size and browser/.test(rs.info) && /Never your list/.test(rs.info), JSON.stringify(rs&&rs.info));
+    ok('…it opens Send feedback: one box, its hint in it and a name for a screen reader, Cancel and Send', rs && rs.title==='Send feedback' && rs.fields===1 && rs.btns==='General,Recipes,Week,Shop,Settings,Cancel,Send' /* SUPERSEDED by v4.14 (O): what it is about can be picked, General first */ && /went wrong.*expect.*change/.test(rs.hint) && rs.label==='Your feedback', JSON.stringify(rs));
+    ok('…and a line says what goes with it, and that the list never does', rs && /what it is about, the app's version, its look, the screen size and the browser/.test(rs.info) && /Never your list/.test(rs.info), JSON.stringify(rs&&rs.info));
     await shot('report');
     await tap('#rptSend');
     ok('…sending nothing asks for a few words', /few words/.test(await page.evaluate(()=>document.querySelector('#rptSheet').textContent)), '');
