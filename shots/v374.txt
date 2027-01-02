@@ -1,0 +1,91 @@
+PASS  Look shows the ★ style first, the others in their order   ["★ Market*","Paper","Airy","Dark"]
+PASS  a style picked on Look: the person is still on Look, with its way back   {"title":"Look","back":true,"y":60,"left":null,"chips":["★ Market","Paper","Airy*","Dark"],"menu":""}
+PASS  …the style is worn, and lit   ["★ Market","Paper","Airy*","Dark"]
+PASS  …at the same place on the page   60 → 60
+PASS  …and nothing is left written down for later   null
+PASS  …again, back to the ★ style: still on Look   {"title":"Look","back":true,"y":60,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"menu":""}
+PASS  Back goes to the first screen   {"title":"Settings","back":false,"y":0,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"menu":""}
+PASS  Manage styles, Start from, its ready looks and Factory default are gone
+PASS  Reset look from another style: the ★ style, followed, still on Look   {"w1":{"theme":"light","fill":"empty","lw":null,"acc":null,"id":"","own":false},"r1":{"title":"Look","back":true,"y":0,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"menu":""}}
+PASS  Reset look from a look changed by hand: the ★ style, nothing of the old look left   {"theme":"light","fill":"empty","lw":null,"acc":null,"id":"","own":false}
+PASS  …wearing it already, it says so and nothing reloads
+PASS  an update taken on Shopping with Behaviour open comes back to it, still open   ["Shopping","Shopping"]
+PASS  …and on a page inside a page, that page   Leave or erase
+PASS  …whose Back goes to its section
+PASS  the app opened again: Settings starts on its first screen   {"title":"Settings","back":false,"y":0,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"menu":""}
+PASS  the first row of Settings shows the ★ style first too   ["★ Market","Paper","Airy","Dark"]
+PASS  a style picked there stays on the first screen of Settings   {"title":"Settings"}
+PASS  …and Settings opened next starts on its first screen
+PASS  wearing a style as it is: no "Your own", nothing to save   {"there":false,"on":false,"lit":"★ Market","menu":"","save":false}
+PASS  Group by category changed (with Tiles, as before): "Your own" is there and lit   {"o1":{"there":true,"on":true,"lit":"Your own","menu":"","save":false},"cat0":null,"cat1":"0"}
+PASS  another style put on: "Your own" stays, not lit; still on Look   {"there":true,"on":false,"lit":"Airy","menu":"","save":false}
+PASS  …also after the app is closed and opened
+PASS  a tap puts the same look back   {"there":true,"on":true,"lit":"Your own","menu":"","save":false}
+PASS  a second tap opens its menu   {"there":true,"on":true,"lit":"Your own","menu":"Save as a new style|Update Market with this look|Discard my changes","save":false}
+PASS  Discard my changes: the style it was made from (★ Market), and "Your own" is gone   {"there":false,"on":false,"lit":"★ Market","menu":"","save":false}
+PASS  …made from another style, that one   {"there":false,"on":false,"lit":"Airy","menu":"","save":false}
+PASS  Save as a new style asks for a name, ready to type
+PASS  an empty name and a taken one are refused, in words   ["Enter a name first","That name is taken. Pick another."]
+PASS  …a new one makes it a style of the list, worn; "Your own" is gone   {"o7":{"there":false,"on":false,"lit":"Cosy","menu":"","save":false},"saved":{"s":{"id":"k2f3px9mydu0p9g","name":"Cosy","keys":{"ml_accent":"black","ml_fill_v141":"1","ml_linew":"bold","ml_theme":"light"},"at":1798858691044,"by":"O"},"leak":false}}
+PASS  Reset look keeps it too: ★ Market worn, "Your own" beside it   {"there":true,"on":false,"lit":"★ Market","menu":"","save":false}
+PASS  the first row of Settings does the same: back on with a tap, its menu with the next   {"there":true,"on":true,"lit":"Your own","menu":"Save as a new style|Update Cosy with this look|Discard my changes","save":false}
+PASS  the order the lists share is as it was   p,a,m,d
+PASS  a tap on the style that is on opens its menu; the ★ one says it is the default   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Market*","Paper","Airy","Dark"],"menu":"This is the default|Update with Your own|Delete"}
+PASS  Update with nothing of your own: it says so, and changes nothing
+PASS  another tap closes it
+PASS  another style's menu has Make default   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Market","Paper","Airy","Dark*"],"menu":"Make default|Update with Your own|Delete"}
+PASS  …which moves the ★: that style first, still on Look   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Dark*","Paper","Airy","Market"],"menu":""}
+PASS  …and Reset look gives the new ★ style   {"theme":"dark","fill":null,"lw":null,"acc":null,"id":"","own":false}
+PASS  Update Paper with this look: the style has it, worn; "Your own" is gone   {"there":false,"on":false,"lit":"Paper","menu":"","save":false}
+PASS  Update with Your own, from another style's menu: that style has it, worn; Paper is as it was   {"there":false,"on":false,"lit":"Airy","menu":"","save":false}
+PASS  Delete asks once more, on its own line   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Dark","Paper","Airy*","Market"],"menu":"Make default|Update with Your own|Tap again to delete Airy"}
+PASS  …then it is gone, and the phone wears the ★ style, on Look   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Dark*","Paper","Market"],"menu":""}
+PASS  deleting the ★ style: it says which one takes the ★   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Dark*","Paper","Market"],"menu":"This is the default|Update with Your own|Tap again to delete Dark. Paper becomes the default."}
+PASS  …and it does   {"title":"Look","back":true,"y":0,"left":null,"chips":["★ Paper*","Market"],"menu":""}
+PASS  the last style is kept, and it says so   p
+PASS  Look: Style, then Theme, then the tiles, then Advanced look   ["Style","Theme, Wallpaper, Text size","Tiles, Different look for Recipes and Shop, Items on Shop, Recipes, Regulars on Shop, Category buttons, Tile style, Group by category, Group by subcategory, Show all info, Icons","Advanced look, Advanced tile look"]
+PASS  every group has its name at the top of its card, set the same on every page, and no coloured icons   [["16px 800 rgb(35, 32, 25) 28","16px 800 rgb(35, 32, 25) 28","16px 800 rgb(35, 32, 25) 28"],["16px 800 rgb(35, 32, 25) 28"],["16px 800 rgb(35, 32, 25) 28"],["16px 800 rgb(35, 32, 25) 28","16px 800 rgb(35, 32, 25) 28","16px 800 rgb(35, 32, 25) 28"]]
+PASS  the wallpapers are one line: None, purple, teal, peach, green, any colour   {"v":",wall-4,wall-1,wall-2,wall-3,any","on":"none","lines":1,"steps":""}
+PASS  a phone that wears a dropped one keeps it, shown as chosen   {"v":",wall-4,wall-1,wall-2,wall-3,wall-pink,any","on":"wall-pink","lines":1,"steps":""}
+PASS  …until another is picked   {"v":",wall-4,wall-1,wall-2,wall-3,any","on":"wall-4","lines":1,"steps":""}
+PASS  a colour of your own: still one line, Darker and Lighter below it   {"v":",wall-4,wall-1,wall-2,wall-3,any","on":"any","lines":1,"steps":"Darker,Lighter"}
+PASS  Fly to cart drops down below its row, on Shopping   [{"open":false,"n":0,"below":null,"val":"Normal","title":"Shopping","y":0},{"open":true,"n":4,"below":true,"val":"Normal","title":"Shopping","y":0}]
+PASS  …a pick shows on the row, stays open and stays in place   {"y":90,"h2":{"open":true,"n":4,"below":true,"val":"Slow","title":"Shopping","y":90}}
+PASS  the first screen: the styles (SUPERSEDED by v4.04: it was Language), then Look, Shopping, Planning and Account in one card, then Help on its own   Styles^_,Look^,Shopping,Planning,Account_,Help^_
+PASS  Shopping: Your shop with Store, Sort and Behaviour, and Adding, then Prices and Membership, each its own card (SUPERSEDED by v4.11: Adding and Prices & cards shared one)   ["Your shop, Your shops, Behaviour, Adding","Prices","Membership"]
+PASS  …and with every row folded, nothing of what they open shows   []
+PASS  Planning: Meal slots, Convert amounts (v3.75), How many you cook for (SUPERSEDED by v4.14, O's ask), Amounts in the method (SUPERSEDED by v3.79, O's ask), Recipe timer (SUPERSEDED by v3.81), then Recipes from other apps   ["Plan & recipes, Meal slots, Convert amounts, How many you cook for, Amounts in the method, Recipe timer, Recipes from other apps"]
+PASS  Account: You, This list and Privacy, Leave or erase last   ["You, Your account, Your setup, Language, New versions first","This list, Invite someone home, Share the list as text, People, History, Backup, Use the new categories","Privacy, What the app keeps, and where, Leave or erase"]
+PASS  Restore: the row says how many backups, and drops down to them   [{"phone":"1 daily backup","online":"Not reached","rows":0,"note":false,"title":"Account","red":"rgb(194, 74, 51)","last":true},{"phone":"1 daily backup","online":"Not reached","rows":1,"note":true,"title":"Account","red":"rgb(194, 74, 51)","last":true}]
+PASS  …From online says so when the database cannot be read   Not reached
+PASS  …and when they are taken is said only once they are open   [false,true]
+PASS  Leave or erase is last, in red   [true,"rgb(194, 74, 51)"]
+PASS  History drops down inside Account, stays open while a day is opened, and folds away   [{"t":"Account","on":false},{"t":"Account","on":true},{"t":"Account","on":true},{"t":"Account","on":false}]
+PASS  Help is Send feedback and Diagnostics   ["Send feedback, Diagnostics"]
+PASS  …closed, none of the checks show; open, they sit in under Diagnostics, shaded, with no icons   [{"n":0,"tucked":true,"icons":0,"below":null,"ver":true},{"n":4,"tucked":true,"icons":0,"below":true,"ver":true}]
+PASS  …and the connection check says its result under its name
+PASS  …the search finds a check while they are folded
+PASS  Location diagnostics: each pinned shop says how far away it is   [{"n":"Coles Dandenong","s":"29 km away","pin":[-37.9881,145.214]},{"n":"Coles Vic Garden","s":"4.3 km away","pin":[-37.814,145.0116]},{"n":"Coles Traders","s":"no location pin","pin":null},{"n":"Asian Richmond","s":"no location pin","pin":null},{"n":"Asian Glenferrie","s":"no location pin","pin":null},{"n":"Dandenong market","s":"no location pin","pin":null}]
+PASS  …and one without a pin still says so
+PASS  …in metres when it is close (0.0045° north of the pin is 500 m)   500 m away
+PASS  …and with a store chosen by hand, today's words   can be detected,can be detected,no location pin,no location pin,no location pin,no location pin
+PASS  Privacy with no signal: it says so, on its page, with Try again   {"title":"Privacy","path":"/index.html","text":"Couldn't load this page. Check the signal and try again.Try again","alert":true,"links":0,"bg":"rgb(255, 253, 247)","ink":"rgb(35, 32, 25)","rows":1}
+PASS  Privacy opens inside Settings: the same text as /privacy.html, word for word, in the app's colours   {"title":"Privacy","path":"/index.html","text":"17922/17922","alert":false,"links":0,"bg":"rgb(255, 253, 247)","ink":"rgb(35, 32, 25)","rows":1,"card":["rgb(255, 253, 247)","rgb(35, 32, 25)"]}
+PASS  …and its Back is Account
+PASS  the text names the places as they are now
+PASS  another tap folds it away   {"open":false,"n":0,"below":null,"val":"","title":"Shopping","y":0}
+PASS  the search finds what is inside
+PASS  …and the icon choices
+PASS  …and the styles, by "make default"
+PASS  …and the styles, by "save as a new style"
+PASS  …and the styles, by "reset look"
+PASS  Rows and Choices: Variable first and lit, then 1 to 5, on every slider   {"edit":["v*12345","v*12345"],"smart":["v*12345","v*12345"],"add":["v*12345"],"card":["v*12345"],"other":["v*12345"]}
+PASS  …a number is stored, and Variable again is as if never touched   [null,"3"]
+PASS  a new phone on the list wears the ★ style without being asked   ["empty",true]
+PASS  a list with no ★ style: Reset look gives the app's own Market   light,orange,accent,12
+FAIL  nothing in Settings or Advanced look runs past its frame: 360 px, fr, text 100%   Planning: hides 43px .seg.cookfor "−Comme écrit+", past 26px #optCookMore. "+"
+FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 100%   Planning: hides 21px .seg.cookfor "−As written+", past 4px #optCookMore. "+"
+FAIL  nothing in Settings or Advanced look runs past its frame: 390 px, en, text 130%   Planning: hides 64px .seg.cookfor "−As written+", past 18px . "As written", past 62px #optCookMore. "+"
+PASS  no console errors anywhere in the run   []
+
+86/89 passed

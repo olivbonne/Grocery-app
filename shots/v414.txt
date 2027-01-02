@@ -1,0 +1,18 @@
+ok   A: as it comes, a recipe is as written, with nothing said about it
+ok   in Settings, off at first
+ok   the first + is two
+ok   …one
+ok   …and back to as written, nothing left stored
+ok   the meal already planned was not touched
+ok   set to two, a recipe for four shows half, and says so with the recipe's own number
+ok   the amount as written is there too, crossed out
+ok   nothing off the edge
+ok   one tap: as written
+ok   …and back
+ok   the list button says for how many
+FAIL …and the review too  -> ["Shown for 2 The recipe serves 4. You usually cook for 2. Show for 4",["200 g Carrots","100 g Rice"]]
+ok   the recipe itself still serves four
+ok   a recipe for two says nothing when you cook for two
+FAIL the suite ran to its end  ->   - waiting for locator('#pvWeek').first() /     2 × waiting for element to be visible, enabled and stable /       - <button id="rpList" class="rpact">…</button> from <div id="lbBg" class="sheet-bg rpbg">…</div> subtree intercepts pointer events /     2 × waiting for element to be visible, enabled a
+ok   no page errors
+15/17 passed
